@@ -1,0 +1,17 @@
+{"ms": 2236886, "event": "capture", "name": "0-start", "sha256": "086912411b8384074f0f9499cdbc90d8ea41ce4264c4bfaf1c7a2fea2f9ed44c"}
+{"ms": 2236895, "event": "click", "at": [21, 263], "button": "left"}
+{"ms": 2237440, "event": "click", "at": [384, 34], "button": "left"}
+{"ms": 2238032, "event": "key", "key": "Ctrl+A"}
+{"ms": 2238245, "event": "key", "key": "0"}
+{"ms": 2238627, "event": "key", "key": "."}
+{"ms": 2238903, "event": "key", "key": "0"}
+{"ms": 2239185, "event": "key", "key": "7"}
+{"ms": 2239449, "event": "key", "key": "Enter"}
+{"ms": 2239778, "event": "click", "at": [300, 200], "button": "left"}
+{"ms": 2240248, "event": "key", "key": "Ctrl+S"}
+{"ms": 2240582, "event": "capture", "name": "1-after-save", "sha256": "46c7c79ee2b1b000b16131a50c4e371ffbb5c59c78838f7f703534f68188feed"}
+{"ms": 2240582, "event": "save", "wrote": true, "sha256": "2abdb6a47d07a9a9db831df86de19483e4c36dde01e64c4eb2059901873f1f03"}
+{"ms": 2240583, "event": "click", "at": [330, 200], "button": "left"}
+{"ms": 2241123, "event": "key", "key": "Ctrl+S"}
+{"ms": 2241696, "event": "capture", "name": "2-changed-outside", "sha256": "84a7aefb78ef58fbedd6c22de7b45273f799464d9fa09f902778f45f1cbb7551"}
+{"ms": 2241700, "event": "save over an outside change", "kept_the_outside_bytes": true}

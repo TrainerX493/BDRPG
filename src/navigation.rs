@@ -110,16 +110,11 @@ pub enum Obstruction {
     AuthoredBoundary(Edge, BoundaryId),
     GeneratedWall(Edge),
     Surface(SurfaceRef),
-    StairTread(TransitionId),
-    /// The run is geometrically impossible: noncardinal, level, too steep or too long.
-    InvalidStairRun,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Traversal {
     Walk,
-    Stair,
-    AbstractStair,
     Portal,
     Blocked(Obstruction),
 }
@@ -129,17 +124,8 @@ pub enum FollowError {
     MissingStart,
     MissingLink(LinkId),
     WrongOrigin,
-    AbstractStair,
     Blocked(Obstruction),
     Denied,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct StairFlight {
-    /// Ordered foot points in meters, including vertical step motions.
-    pub route: Vec<[f64; 3]>,
-    /// Horizontal tread surfaces in meters.
-    pub treads: Vec<Block>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -148,6 +134,7 @@ pub struct CompiledMap {
     dimensions: Dimensions,
     ordinary_step_mm: u32,
     over_limit_steps: BTreeSet<(NodeId, u8)>,
+    beside_ramps: BTreeMap<(NodeId, u8), NodeId>,
     subdivisions: u16,
     ramps: BTreeMap<NodeId, Ramp>,
     profiles: profile::Profiles,
@@ -157,173 +144,8 @@ pub struct CompiledMap {
     generated_walls: BTreeMap<Edge, Block>,
     links: BTreeMap<LinkId, Link>,
     traversal: BTreeMap<LinkId, Traversal>,
-    stair_flights: BTreeMap<TransitionId, StairFlight>,
     occupancy: BTreeMap<NodeId, Obstruction>,
     start: Option<NodeId>,
-}
-
-/// Longer flights report `InvalidStairRun`, bounding allocation and sweep cost per flight.
-pub const MAX_STAIR_RISERS: usize = 1024;
-
-/// An explicitly enabled stair derives one cardinal flight between its nodes.
-/// Every riser fits the step allowance and each new tread has a minimum run.
-/// The upper flight reaches landing height before the body enters that floor.
-#[cfg(test)]
-fn stair_flight(from: Cell, to: Cell, dimensions: Dimensions) -> Result<StairFlight, Obstruction> {
-    stair_plan(from, to, dimensions).map(|plan| plan.build(None).0)
-}
-
-struct StairPlan {
-    axis: usize,
-    sign: f64,
-    descending: bool,
-    low: Point,
-    high: Point,
-    low_y10: i64,
-    rise10: i64,
-    count: usize,
-    stride: f64,
-    landing: f64,
-    body_half: f64,
-    cell_half: f64,
-}
-
-/// Validate a run and size its flight without allocating any of it.
-fn stair_plan(from: Cell, to: Cell, dimensions: Dimensions) -> Result<StairPlan, Obstruction> {
-    let invalid = Obstruction::InvalidStairRun;
-    let axis = match (from.x == to.x, from.z == to.z) {
-        (false, true) => 0,
-        (true, false) => 2,
-        _ => return Err(invalid),
-    };
-    let descending = from.level > to.level;
-    let (lower, upper) = if descending { (to, from) } else { (from, to) };
-    let low = dimensions.center_mm(lower);
-    let high = dimensions.center_mm(upper);
-    let run = (high[axis] - low[axis]).abs();
-    let sign = (high[axis] - low[axis]).signum();
-    let low_y10 = dimensions.height_mm10(lower.level);
-    let rise10 = dimensions.height_mm10(upper.level) - low_y10;
-    let allowance = dimensions.step_mm10();
-    if rise10 <= 0 || allowance == 0 {
-        return Err(invalid);
-    }
-    let count = (rise10 + allowance - 1) / allowance;
-    if count > MAX_STAIR_RISERS as i64 {
-        return Err(invalid);
-    }
-    let count = count as usize;
-    let cell_half = f64::from(dimensions.cell_mm) / 2.0;
-    let body_half = f64::from(dimensions.body_width_mm) / 2.0;
-    let landing = run - cell_half;
-    let tread = f64::from(dimensions.tread_min_mm);
-    let final_depth = body_half.max(tread);
-    let available = landing - body_half - final_depth;
-    if available < tread * (count - 1) as f64 {
-        return Err(invalid);
-    }
-    let stride = if count == 1 {
-        0.0
-    } else {
-        (available / (count - 1) as f64).floor()
-    };
-    Ok(StairPlan {
-        axis,
-        sign,
-        descending,
-        low,
-        high,
-        low_y10,
-        rise10,
-        count,
-        stride,
-        landing,
-        body_half,
-        cell_half,
-    })
-}
-
-impl StairPlan {
-    fn build(self, exact: Option<exact::Grid>) -> (StairFlight, Vec<exact::Point>) {
-        let StairPlan {
-            axis,
-            sign,
-            descending,
-            low,
-            high,
-            low_y10,
-            rise10,
-            count,
-            stride,
-            landing,
-            body_half,
-            cell_half,
-        } = self;
-        let point = |distance, y| {
-            let mut p = low;
-            p[axis] += sign * distance;
-            p[1] = y;
-            p
-        };
-        let mut route = vec![low];
-        let mut treads = Vec::with_capacity(count);
-        let mut current_y = low[1];
-        let denominator = (10 * count) as f64;
-        let base_y = low_y10 * count as i64;
-        let mut numerator = base_y;
-        let mut precise = Vec::new();
-        if let Some(grid) = exact {
-            precise.push(grid.legacy_vertex(low, numerator));
-        }
-        for step in 0..count {
-            let distance = stride * step as f64;
-            // Lift at front-edge contact with the next tread, before its higher
-            // surface would enter the body. During that step the body stays
-            // alongside the previous support surface.
-            let before = point(distance, current_y);
-            let before_y = numerator;
-            numerator = base_y + rise10 * (step + 1) as i64;
-            current_y = numerator as f64 / denominator;
-            let after = point(distance, current_y);
-            let edge = point(distance + body_half, current_y);
-            let end = point(
-                if step + 1 == count {
-                    landing
-                } else {
-                    distance + body_half + stride
-                },
-                current_y,
-            );
-            let transverse = 2 - axis;
-            let mut min = edge;
-            let mut max = end;
-            min[axis] = edge[axis].min(end[axis]);
-            max[axis] = edge[axis].max(end[axis]);
-            min[transverse] -= cell_half;
-            max[transverse] += cell_half;
-            treads.push(Block { min, max });
-            if route.last() != Some(&before) {
-                route.push(before);
-                if let Some(grid) = exact {
-                    precise.push(grid.legacy_vertex(before, before_y));
-                }
-            }
-            route.push(after);
-            if let Some(grid) = exact {
-                precise.push(grid.legacy_vertex(after, numerator));
-            }
-        }
-        route.push(high);
-        if let Some(grid) = exact {
-            precise.push(grid.legacy_vertex(high, numerator));
-        }
-        if descending {
-            route.reverse();
-            treads.reverse();
-            precise.reverse();
-        }
-        (StairFlight { route, treads }, precise)
-    }
 }
 
 /// Exact 0.7 on the native Elevation toolbar (100 ticks per displayed unit).
@@ -340,20 +162,9 @@ impl Dungeon {
     /// Compile with an explicit physical limit on ordinary neighbor admission.
     ///
     /// This does not alter authored Dimensions, actual support-transfer limits,
-    /// legacy stair risers, or the subsequent physical clearance verdict.
+    /// or the subsequent physical clearance verdict.
     pub fn compile_with_ordinary_step_mm(&self, ordinary_step_mm: u32) -> CompiledMap {
         let dimensions = self.dimensions();
-        // Retain marked flights' existing structural routes until retirement.
-        // A newly eligible pair must not add a parallel ordinary link on top of
-        // its flight; historically eligible pairs keep their existing behavior.
-        let marked_pairs: BTreeSet<_> = self
-            .stair_runs()
-            .iter()
-            .flat_map(|id| {
-                let t = self.transitions()[id];
-                [(t.from, t.to), (t.to, t.from)]
-            })
-            .collect();
         let mut links = BTreeMap::new();
         let mut over_limit_steps = BTreeSet::new();
         let mut boundaries = Vec::new();
@@ -380,7 +191,7 @@ impl Dungeon {
                             0
                         };
                     let upper = base + i64::from(dimensions.wall_height_mm) * 10;
-                    exact_solids.push((source, grid.block(block, lower, upper, 1)));
+                    exact_solids.push((source, grid.block(block, lower, upper)));
                 }
             }
             boundaries.push(PlanBoundary {
@@ -400,7 +211,7 @@ impl Dungeon {
                     .peekable();
                 // A neighboring column with only out-of-range heights is
                 // distinct from empty space. Record that before face rules,
-                // marked-flight precedence, or physical checks filter links.
+                // or physical checks filter links.
                 if candidates.peek().is_none() && adjacent.is_some_and(|n| self.has_floor_column(n))
                 {
                     over_limit_steps.insert((from, side.heading().index()));
@@ -408,10 +219,8 @@ impl Dungeon {
                 let mut joined = false;
                 let mut authored = boundary.is_some();
                 for (next, to) in candidates {
-                    if marked_pairs.contains(&(from, to))
-                        && !dimensions.allows_step(cell.level, next.level)
-                    {
-                        continue;
+                    if next.level > cell.level && self.closes_gap(cell, next, ordinary_step_mm) {
+                        stepped_faces.push((from, to, side));
                     }
                     // Each face of a step keeps its own record; a level edge has one.
                     let other = self.boundaries().get(&next.edge(side.opposite()));
@@ -430,15 +239,6 @@ impl Dungeon {
                         .map_or(Travel::Walk, |door| Travel::Door(door.id));
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
                     joined = true;
-                    if next.level > cell.level
-                        && travel == Travel::Walk
-                        && [boundary, other]
-                            .into_iter()
-                            .flatten()
-                            .all(|b| b.kind != BoundaryKind::Opening)
-                    {
-                        stepped_faces.push((from, to, side));
-                    }
                 }
                 if self.exterior_walls() && !joined && !authored {
                     let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
@@ -453,7 +253,6 @@ impl Dungeon {
                                 block,
                                 base,
                                 base + i64::from(dimensions.wall_height_mm) * 10,
-                                1,
                             ),
                         ));
                     }
@@ -464,7 +263,7 @@ impl Dungeon {
         let scale = f64::from(dimensions.cell_mm) / f64::from(layout.subdivisions());
         let density = i128::from(layout.subdivisions());
         let twice_cell_mm = 2 * i128::from(dimensions.cell_mm);
-        let custom_axis_mm = |index: i64, old: f64| {
+        let axis_mm = |index: i64| {
             let n = i128::from(index);
             let twice_mm = n * twice_cell_mm;
             // Only off-cell corners that share the body's exact half-mm lattice.
@@ -472,7 +271,7 @@ impl Dungeon {
             if n % density != 0 && twice_mm % density == 0 {
                 (twice_mm / density) as f64 / 2.0
             } else {
-                old
+                index as f64 * scale
             }
         };
         let surface_owners = || {
@@ -489,39 +288,15 @@ impl Dungeon {
                 .surface(owner, self.floors())
                 .expect("enumerated surface exists");
             let y = dimensions.height_mm10(surface.level) as f64 / 10.0;
-            let [x0, z0] = surface.min.map(|n| n as f64 * scale);
-            let [x1, z1] = surface.max.map(|n| n as f64 * scale);
-            let source = Obstruction::Surface(owner);
-            let legacy = Block {
+            let [x0, z0] = surface.min.map(axis_mm);
+            let [x1, z1] = surface.max.map(axis_mm);
+            let slab = Block {
                 min: [x0, y, z0],
                 max: [x1, y, z1],
             };
-            if matches!(owner, SurfaceRef::Custom(_)) {
-                let corner = |[x, z]: [i64; 2], [old_x, y, old_z]: [f64; 3]| {
-                    [custom_axis_mm(x, old_x), y, custom_axis_mm(z, old_z)]
-                };
-                let ordinary = Block {
-                    min: corner(surface.min, legacy.min),
-                    max: corner(surface.max, legacy.max),
-                };
-                solids.insert_flat_with_stair_legacy(source, ordinary, legacy);
-            } else {
-                solids.insert_flat(source, legacy);
-            }
+            solids.insert_flat(Obstruction::Surface(owner), slab);
         }
-        let legacy = if stepped_faces.is_empty() && self.smooth_uphill_tiles().next().is_none() {
-            Default::default()
-        } else {
-            grade::legacy_faces(self)
-        };
-        let mut grades = grade::infer(self, &links, &legacy);
-        let candidate_ramps = exact_grid
-            .filter(|_| !grades.ramps.is_empty() && !self.stair_runs().is_empty())
-            .map(|grid| exact::Scene::new(grid, profile::changed_surfaces(self, &grades, grid)));
-        let mut exact_treads = Vec::new();
-        let mut conflicted_ramps = BTreeSet::new();
-        let mut stair_flights = BTreeMap::new();
-        let mut refused_runs = BTreeMap::new();
+        let mut grades = grade::infer(self, &links);
         for t in self.transitions().values() {
             links.insert(
                 LinkId::Transition(t.id),
@@ -531,48 +306,9 @@ impl Dungeon {
                     travel: Travel::Transition(t.kind),
                 },
             );
-            if self.stair_runs().contains(&t.id) {
-                match stair_plan(self.floors()[&t.from], self.floors()[&t.to], dimensions) {
-                    Err(cause) => {
-                        refused_runs.insert(t.id, cause);
-                    }
-                    Ok(plan) => {
-                        let (risers, descending, base, rise) =
-                            (plan.count, plan.descending, plan.low_y10, plan.rise10);
-                        let (flight, route) = plan.build(candidate_ramps.as_ref().and(exact_grid));
-                        if let Some(ramps) = &candidate_ramps {
-                            // An old flight must not gain or lose an intersecting floor.
-                            // A truly separated floor below the flight can still be profiled.
-                            ramps.all_contacts(&route, risers, |cause| {
-                                if let Obstruction::Surface(SurfaceRef::Floor(owner)) = cause {
-                                    conflicted_ramps.insert(owner);
-                                }
-                            });
-                        }
-                        for (i, &block) in flight.treads.iter().enumerate() {
-                            let source = Obstruction::StairTread(t.id);
-                            solids.insert_tread(source, block, risers);
-                            if let Some(grid) = exact_grid {
-                                let step = if descending { risers - i } else { i + 1 };
-                                let y = base * risers as i64 + rise * step as i64;
-                                exact_treads.push((source, grid.block(block, y, y, risers)));
-                            }
-                        }
-                        stair_flights.insert(t.id, flight);
-                    }
-                }
-            }
-        }
-        drop(candidate_ramps);
-        for owner in &conflicted_ramps {
-            grades.ramps.remove(owner);
-            grades
-                .statuses
-                .insert(*owner, SmoothUphillStatus::LegacyFlight);
         }
         profile::remove_junctions(&mut grades);
-        let (collision, legacy_flight_collision) =
-            solids.index_with_stair_legacy(!stair_flights.is_empty());
+        let collision = solids.index();
         let profiles = exact_grid.map_or_else(profile::Profiles::default, |grid| {
             profile::Profiles::new(self, &grades, grid)
         });
@@ -598,54 +334,39 @@ impl Dungeon {
                 exact_solids.push((source, grid.surface(surface)));
             }
             exact_solids.extend(inclines);
-            exact_solids.extend(exact_treads);
             let changes = exact::Scene::new(grid, profile::changed_surfaces(self, &grades, grid));
             (grid, exact::Scene::new(grid, exact_solids), changes)
         });
-        let standing_obstructions = |collision: &collision::Collision| {
-            self.floors()
-                .iter()
-                .filter_map(|(&id, &cell)| {
-                    let at = || collision.at(dimensions.center_mm(cell));
-                    let obstruction = if let Some((grid, scene, changes)) = &precise {
-                        if let Some(point) = profiles.standing(*grid, dimensions, id, cell) {
-                            scene.segment(point, point, profile::Profiles::den(dimensions))
-                        } else {
-                            let point = grid.center(cell);
-                            if changes.segment(point, point, 1).is_some() {
-                                scene.segment(point, point, 1)
-                            } else {
-                                at()
-                            }
-                        }
+        let mut occupancy = self
+            .floors()
+            .iter()
+            .filter_map(|(&id, &cell)| {
+                let at = || collision.at(dimensions.center_mm(cell));
+                let obstruction = if let Some((grid, scene, changes)) = &precise {
+                    if let Some(point) = profiles.standing(*grid, dimensions, id, cell) {
+                        scene.segment(point, point, profile::Profiles::den(dimensions))
                     } else {
-                        at()
-                    };
-                    obstruction.map(|cause| (id, cause))
-                })
-                .collect::<BTreeMap<_, _>>()
-        };
-        let mut occupancy = standing_obstructions(&collision);
-        // A flight's landing fallback must use the same pre-seam occupancy as its old sweep.
-        // If those inputs agree, closing the seam again would yield the same result.
-        let legacy_flight_seam = legacy_flight_collision
-            .as_ref()
-            .zip(precise.as_ref())
-            .and_then(|(legacy, exact)| {
-                let mut old_occupancy = standing_obstructions(legacy);
-                (old_occupancy != occupancy)
-                    .then(|| seam::Seam::close(self, &links, &profiles, exact, &mut old_occupancy))
-            });
+                        let point = grid.center(cell);
+                        if changes.segment(point, point, 1).is_some() {
+                            scene.segment(point, point, 1)
+                        } else {
+                            at()
+                        }
+                    }
+                } else {
+                    at()
+                };
+                obstruction.map(|cause| (id, cause))
+            })
+            .collect::<BTreeMap<_, _>>();
         let seam = precise.as_ref().map_or_else(seam::Seam::default, |exact| {
             seam::Seam::close(self, &links, &profiles, exact, &mut occupancy)
         });
-        let flight_collision = legacy_flight_collision.as_ref().unwrap_or(&collision);
-        let flight_seam = legacy_flight_seam.as_ref().unwrap_or(&seam);
         let traversal = links
             .iter()
             .map(|(&id, link)| {
-                let result = match (id, link.travel) {
-                    (_, Travel::Walk | Travel::Door(_)) => {
+                let result = match link.travel {
+                    Travel::Walk | Travel::Door(_) => {
                         let from = self.floors()[&link.from];
                         let to = self.floors()[&link.to];
                         let ordinary = || {
@@ -674,52 +395,22 @@ impl Dungeon {
                         };
                         obstruction.map_or(Traversal::Walk, Traversal::Blocked)
                     }
-                    (_, Travel::Transition(TransitionKind::Portal)) => occupancy
+                    Travel::Transition(TransitionKind::Portal) => occupancy
                         .get(&link.from)
                         .or_else(|| occupancy.get(&link.to))
                         .map_or(Traversal::Portal, |&cause| Traversal::Blocked(cause)),
-                    (LinkId::Transition(id), Travel::Transition(TransitionKind::Stair)) => {
-                        if let Some(flight) = stair_flights.get(&id) {
-                            // Keep the old flight sweep and its first hit. Only a newly
-                            // obstructed exact landing can refuse a formerly clear flight.
-                            flight_collision
-                                .sweep(&flight.route)
-                                .or_else(|| flight_seam.blocked_landing(link.from))
-                                .or_else(|| flight_seam.blocked_landing(link.to))
-                                .map_or(Traversal::Stair, Traversal::Blocked)
-                        } else if let Some(&cause) = refused_runs.get(&id) {
-                            Traversal::Blocked(cause)
-                        } else {
-                            Traversal::AbstractStair
-                        }
-                    }
-                    _ => unreachable!("neighbor links use cardinal travel"),
                 };
                 (id, result)
             })
             .collect();
-        let step_risers = grade::step_risers(
-            self,
-            &links,
-            &traversal,
-            &grades.ramps,
-            &legacy,
-            &profiles,
-            stepped_faces,
-        );
-        for flight in stair_flights.values_mut() {
-            for point in &mut flight.route {
-                *point = point.map(|n| n / 1000.0);
-            }
-            for tread in &mut flight.treads {
-                *tread = tread.meters();
-            }
-        }
+        let step_risers = grade::step_risers(self, &grades.ramps, &profiles, stepped_faces);
+        let beside_ramps = grade::beside_ramps(self, &grades.ramps, ordinary_step_mm);
         CompiledMap {
             floors: self.floors().clone(),
             dimensions,
             ordinary_step_mm,
             over_limit_steps,
+            beside_ramps,
             subdivisions: layout.subdivisions(),
             ramps: grades.ramps,
             profiles,
@@ -729,7 +420,6 @@ impl Dungeon {
             generated_walls,
             links,
             traversal,
-            stair_flights,
             occupancy,
             start: self.start(),
         }
@@ -802,7 +492,16 @@ impl CompiledMap {
         )
     }
 
-    /// Faces for displaying clear ordinary steps, in meters. Not extra collision solids.
+    /// The floor that an upright face joins to the open side of a ramp's tile, if
+    /// any. For display: there may be a wall between them, and no link.
+    pub fn floor_beside_ramp(&self, id: NodeId, side: Side) -> Option<NodeId> {
+        self.beside_ramps
+            .get(&(id, side.heading().index()))
+            .copied()
+    }
+
+    /// Faces for displaying steps between two floors, in meters, whatever stands
+    /// on them or blocks the climb. Not extra collision solids.
     pub fn step_risers(&self) -> &[Block] {
         &self.step_risers
     }
@@ -846,10 +545,6 @@ impl CompiledMap {
     /// What blocks a standing body on each obstructed floor, even one with no links.
     pub fn obstructed_floors(&self) -> &BTreeMap<NodeId, Obstruction> {
         &self.occupancy
-    }
-
-    pub fn stair_flight(&self, id: TransitionId) -> Option<&StairFlight> {
-        self.stair_flights.get(&id)
     }
 
     pub fn preview(&self) -> Option<Preview<'_>> {
@@ -902,10 +597,8 @@ impl Preview<'_> {
         if link.from != self.current {
             return Err(FollowError::WrongOrigin);
         }
-        match self.revision.traversal[&id] {
-            Traversal::Blocked(cause) => return Err(FollowError::Blocked(cause)),
-            Traversal::AbstractStair => return Err(FollowError::AbstractStair),
-            _ => {}
+        if let Traversal::Blocked(cause) = self.revision.traversal[&id] {
+            return Err(FollowError::Blocked(cause));
         }
         if !permit(link) {
             return Err(FollowError::Denied);

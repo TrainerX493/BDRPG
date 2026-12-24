@@ -1,8 +1,5 @@
 //! Atomic publication of native projects and project files.
-pub(crate) mod copy;
-mod create;
-
-pub use create::{create_project, CreateError};
+pub(crate) mod binding;
 
 use crate::project::UnreadableManifest;
 use std::ffi::OsStr;
@@ -16,20 +13,31 @@ static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
 
 type Link = fn(&Path, &Path) -> io::Result<()>;
 
+/// Why a save replaced nothing.
 #[derive(Debug)]
 pub enum SaveError {
     BeforeReplace(io::Error),
-    /// The new file is visible. Persistence of the directory entry is uncertain.
-    AfterReplace(io::Error),
-    /// Nothing was replaced.
+    /// The open project's folder or file changed since it was opened or last saved.
+    Changed,
     Unreadable(UnreadableManifest),
+}
+
+/// What a save that replaced the file still has to tell.
+#[derive(Debug, Default)]
+pub struct SaveReport {
+    /// Where an unreadable manifest's bytes were kept.
+    pub kept: Option<PathBuf>,
+    /// The new file is visible, but the disk may not hold its directory entry yet.
+    pub unsynced: Option<io::Error>,
 }
 
 impl fmt::Display for SaveError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::BeforeReplace(err) => write!(f, "could not save project: {err}"),
-            Self::AfterReplace(err) => write!(f, "project replaced, directory sync failed: {err}"),
+            Self::Changed => {
+                f.write_str("the project folder or file changed since it was opened or last saved")
+            }
             Self::Unreadable(err) => write!(f, "could not save project over {err}"),
         }
     }
@@ -38,7 +46,8 @@ impl fmt::Display for SaveError {
 impl std::error::Error for SaveError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Self::BeforeReplace(err) | Self::AfterReplace(err) => Some(err),
+            Self::BeforeReplace(err) => Some(err),
+            Self::Changed => None,
             Self::Unreadable(err) => Some(err),
         }
     }
@@ -88,12 +97,21 @@ fn create_pending(parent: &Path, destination: &OsStr) -> io::Result<(PendingFile
     }
 }
 
+/// A visible new file, its directory, and the error if that directory did not sync.
+pub(crate) struct Published {
+    #[cfg(target_os = "linux")]
+    pub directory: File,
+    #[cfg(target_os = "linux")]
+    pub file: File,
+    pub unsynced: Option<io::Error>,
+}
+
 /// Encode a new file in the destination directory and publish it with one rename.
 /// Concurrent saves publish whole revisions in rename order.
-pub fn save_atomic(
+pub(crate) fn save_atomic(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
-) -> Result<(), SaveError> {
+) -> io::Result<Published> {
     publish(path, encode, None)
 }
 
@@ -102,11 +120,48 @@ pub(crate) fn create_snapshot(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
 ) -> io::Result<()> {
-    match publish(path, encode, Some(|from, to| fs::hard_link(from, to))) {
-        Ok(()) => Ok(()),
-        Err(SaveError::BeforeReplace(err) | SaveError::AfterReplace(err)) => Err(err),
-        Err(SaveError::Unreadable(err)) => Err(io::Error::new(io::ErrorKind::InvalidData, err)),
+    let published = publish(path, encode, Some(|from, to| fs::hard_link(from, to)))?;
+    published.unsynced.map_or(Ok(()), Err)
+}
+
+/// Run `save` on `directory`, first making the folder if only its parent exists. `fresh` refuses
+/// a folder that exists. A folder made here goes again if the save fails, and is synced into its
+/// parent if the save succeeds.
+pub(crate) fn in_folder<T>(
+    directory: &Path,
+    fresh: bool,
+    sync: fn(&Path) -> io::Result<()>,
+    save: impl FnOnce() -> Result<(T, SaveReport), SaveError>,
+) -> Result<(T, SaveReport), SaveError> {
+    match fs::create_dir(directory) {
+        Ok(()) => {}
+        Err(err) if !fresh && err.kind() == io::ErrorKind::AlreadyExists && directory.is_dir() => {
+            return save()
+        }
+        Err(err) => return Err(SaveError::BeforeReplace(err)),
     }
+    let (saved, mut report) = save().inspect_err(|_| {
+        // Only an empty folder is removed.
+        let _ = fs::remove_dir(directory);
+    })?;
+    if report.unsynced.is_none() {
+        report.unsynced = sync(parent(directory)).err();
+    }
+    Ok((saved, report))
+}
+
+pub(crate) fn sync_folder(directory: &Path) -> io::Result<()> {
+    #[cfg(unix)]
+    File::open(directory)?.sync_all()?;
+    #[cfg(not(unix))]
+    let _ = directory;
+    Ok(())
+}
+
+fn parent(path: &Path) -> &Path {
+    path.parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."))
 }
 
 /// On Linux, filesystems without hard links, such as FAT, get the staged file
@@ -158,114 +213,58 @@ fn publish(
     path: &Path,
     encode: impl FnOnce(&mut dyn Write) -> io::Result<()>,
     create_only: Option<Link>,
-) -> Result<(), SaveError> {
-    let name = path.file_name().ok_or_else(|| {
-        SaveError::BeforeReplace(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "missing filename",
-        ))
-    })?;
-    let parent = path
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
+) -> io::Result<Published> {
+    let name = path
+        .file_name()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing filename"))?;
+    let parent = parent(path);
     #[cfg(unix)]
-    let directory = File::open(parent).map_err(SaveError::BeforeReplace)?;
+    let directory = File::open(parent)?;
 
-    let (mut pending, mut file) = create_pending(parent, name).map_err(SaveError::BeforeReplace)?;
-    encode(&mut file).map_err(SaveError::BeforeReplace)?;
-    file.flush().map_err(SaveError::BeforeReplace)?;
+    let (mut pending, mut file) = create_pending(parent, name)?;
+    encode(&mut file)?;
+    file.flush()?;
     match fs::symlink_metadata(path) {
         Ok(meta) if meta.is_file() => {
             #[cfg(unix)]
-            file.set_permissions(meta.permissions())
-                .map_err(SaveError::BeforeReplace)?;
+            file.set_permissions(meta.permissions())?;
         }
         Ok(_) => {
-            return Err(SaveError::BeforeReplace(io::Error::new(
+            return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
                 "select a regular project file as the save destination",
-            )))
+            ))
         }
         Err(err) if err.kind() == io::ErrorKind::NotFound => {}
-        Err(err) => return Err(SaveError::BeforeReplace(err)),
+        Err(err) => return Err(err),
     }
-    file.sync_all().map_err(SaveError::BeforeReplace)?;
+    file.sync_all()?;
+    // Linux keeps the handle, to recognize this file at the next save.
+    #[cfg(not(target_os = "linux"))]
     drop(file);
     if let Some(link) = create_only {
-        publish_new(&mut pending, path, link).map_err(SaveError::BeforeReplace)?;
+        publish_new(&mut pending, path, link)?;
         drop(pending);
     } else {
-        fs::rename(&pending.path, path).map_err(SaveError::BeforeReplace)?;
+        fs::rename(&pending.path, path)?;
         pending.published = true;
     }
     #[cfg(unix)]
-    directory.sync_all().map_err(SaveError::AfterReplace)?;
-    Ok(())
+    let unsynced = directory.sync_all().err();
+    #[cfg(not(unix))]
+    let unsynced = None;
+    Ok(Published {
+        #[cfg(target_os = "linux")]
+        directory,
+        #[cfg(target_os = "linux")]
+        file,
+        unsynced,
+    })
 }
 
-#[cfg(all(test, target_os = "linux"))]
+#[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
-#[cfg(all(test, target_os = "linux"))]
-mod tests {
-    use super::common::TestDir;
-    use super::*;
-
-    fn no_hard_links(_: &Path, _: &Path) -> io::Result<()> {
-        Err(io::Error::from_raw_os_error(libc::EPERM))
-    }
-
-    fn names(dir: &Path) -> Vec<std::ffi::OsString> {
-        fs::read_dir(dir)
-            .unwrap()
-            .map(|entry| entry.unwrap().file_name())
-            .collect()
-    }
-
-    #[test]
-    fn snapshot_without_hard_links_is_renamed_into_place() {
-        let dir = TestDir::new();
-        let path = dir.0.join("project.pre-v2.json");
-        publish(&path, |out| out.write_all(b"original"), Some(no_hard_links)).unwrap();
-        assert_eq!(fs::read(&path).unwrap(), b"original");
-        assert_eq!(names(&dir.0), ["project.pre-v2.json"]);
-    }
-
-    #[test]
-    fn a_failed_fallback_reports_the_link_error() {
-        fn link_fails_after_losing_the_staged_file(from: &Path, _: &Path) -> io::Result<()> {
-            fs::remove_file(from)?;
-            no_hard_links(from, from)
-        }
-        let dir = TestDir::new();
-        let path = dir.0.join("project.pre-v2.json");
-        let result = publish(
-            &path,
-            |out| out.write_all(b"original"),
-            Some(link_fails_after_losing_the_staged_file),
-        );
-        let Err(SaveError::BeforeReplace(err)) = result else {
-            panic!("save did not fail: {result:?}");
-        };
-        assert_eq!(err.kind(), io::ErrorKind::PermissionDenied);
-        assert!(names(&dir.0).is_empty());
-    }
-
-    #[test]
-    fn snapshot_without_hard_links_never_replaces_an_existing_backup() {
-        for existing in [&b"original"[..], b"other"] {
-            let dir = TestDir::new();
-            let path = dir.0.join("project.pre-v2.json");
-            fs::write(&path, existing).unwrap();
-            let result = publish(&path, |out| out.write_all(b"original"), Some(no_hard_links));
-            let Err(SaveError::BeforeReplace(err)) = result else {
-                panic!("existing backup was not refused: {result:?}");
-            };
-            assert_eq!(err.kind(), io::ErrorKind::AlreadyExists);
-            assert_eq!(fs::read(&path).unwrap(), existing);
-            assert_eq!(names(&dir.0), ["project.pre-v2.json"]);
-        }
-    }
-}
+#[cfg(test)]
+mod tests;

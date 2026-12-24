@@ -1,0 +1,184 @@
+M1 up and down share a limit
+    ->
+    preview::panel::look_checks::default_limited_is_exact_and_full_covers_the_rear_continuously
+    preview::panel::look_checks::each_limit_bounds_its_own_direction_and_drags_add_up_to_it
+    preview::panel::tests::native::looking::a_limit_of_zero_leaves_nothing_to_undo
+    preview::panel::tests::native::looking::another_mode_faces_forward
+    preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends
+    preview::panel::tests::native::looking::walking_turns_to_the_side_in_view_and_the_view_faces_forward_again
+    preview::panel::tests::native::looking::with_a_key_the_view_stays_turned_until_v_and_steps_keep_the_heading
+    preview::panel::tests::native::vertical_look_limits_each_direction_and_releases_outside_without_stepping
+M2 a drag past the limit is remembered
+    ->
+    preview::panel::look_checks::default_limited_is_exact_and_full_covers_the_rear_continuously
+    preview::panel::look_checks::each_limit_bounds_its_own_direction_and_drags_add_up_to_it
+    preview::panel::tests::native::looking::a_limit_of_zero_leaves_nothing_to_undo
+    preview::panel::tests::native::vertical_look_limits_each_direction_and_releases_outside_without_stepping
+M3 the next drag starts over
+    ->
+    preview::panel::tests::native::looking::a_new_press_in_the_batch_that_ends_a_drag_starts_straight_ahead
+    preview::panel::tests::native::looking::a_view_that_stays_survives_pause_focus_loss_the_window_edge_and_reload
+    preview::panel::tests::native::looking::with_a_key_the_view_stays_turned_until_v_and_steps_keep_the_heading
+M4 letting go never faces forward
+    ->
+    preview::panel::look_checks::isolated_look_releases_outside_and_motion_needs_a_fresh_press_after_mode_change
+    preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption
+    preview::panel::tests::native::vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises
+    preview::panel::tests::native::vertical_look_limits_each_direction_and_releases_outside_without_stepping
+M5 letting go always faces forward
+    ->
+    preview::panel::tests::native::looking::a_limit_of_zero_leaves_nothing_to_undo
+    preview::panel::tests::native::looking::a_look_during_a_turn_goes_on_from_the_view_drawn
+    preview::panel::tests::native::looking::a_step_toward_the_view_climbs_stairs_and_smooth_rises
+    preview::panel::tests::native::looking::a_view_that_stays_survives_pause_focus_loss_the_window_edge_and_reload
+    preview::panel::tests::native::looking::a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly
+    preview::panel::tests::native::looking::a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go
+    preview::panel::tests::native::looking::another_mode_faces_forward
+    preview::panel::tests::native::looking::running_toward_the_view_works_in_limited_too_and_its_cone_reaches_a_side
+    preview::panel::tests::native::looking::tapping_forward_down_a_passage_in_view_keeps_the_view_along_it
+    preview::panel::tests::native::looking::the_last_movement_counts_when_the_release_comes_with_it
+    preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends
+    preview::panel::tests::native::looking::walking_turns_to_the_side_in_view_and_the_view_faces_forward_again
+    preview::panel::tests::native::looking::with_a_key_the_view_stays_turned_until_v_and_steps_keep_the_heading
+M6 the last movement before a release is lost
+    ->
+    preview::panel::tests::native::looking::a_look_during_a_turn_goes_on_from_the_view_drawn
+    preview::panel::tests::native::looking::a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly
+    preview::panel::tests::native::looking::the_last_movement_counts_when_the_release_comes_with_it
+M7 an unsteady click turns the view
+    ->
+    preview::panel::tests::native::looking::the_last_movement_counts_when_the_release_comes_with_it
+M8 a side needs three quarters of the way
+    ->
+    preview::panel::look_checks::the_nearest_side_changes_halfway_between_two
+    preview::panel::tests::native::looking::running_toward_the_view_works_in_limited_too_and_its_cone_reaches_a_side
+    preview::panel::tests::native::looking::walking_turns_to_the_side_in_view_and_the_view_faces_forward_again
+M9 walking ignores the side in view
+    ->
+    preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump
+    preview::panel::tests::native::looking::a_step_toward_the_view_climbs_stairs_and_smooth_rises
+    preview::panel::tests::native::looking::a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly
+    preview::panel::tests::native::looking::a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go
+    preview::panel::tests::native::looking::running_toward_the_view_works_in_limited_too_and_its_cone_reaches_a_side
+    preview::panel::tests::native::looking::tapping_forward_down_a_passage_in_view_keeps_the_view_along_it
+    preview::panel::tests::native::looking::walking_turns_to_the_side_in_view_and_the_view_faces_forward_again
+M10 Back turns to the view too
+    ->
+    preview::panel::tests::native::looking::back_and_turns_follow_the_heading_and_also_bring_the_view_back
+M11 the key's choice turns steps as well
+    ->
+    preview::panel::tests::native::looking::with_a_key_the_view_stays_turned_until_v_and_steps_keep_the_heading
+M12 a wall in view leaves you facing ahead
+    ->
+    preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump
+    preview::panel::tests::native::looking::a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly
+    preview::panel::tests::native::looking::a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go
+M13 the turn at a wall is instant
+    ->
+    preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump
+    preview::panel::tests::native::looking::a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go
+M14 the view jumps instead of easing back
+    ->
+    preview::panel::tests::native::looking::a_look_during_a_turn_goes_on_from_the_view_drawn
+    preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump
+    preview::panel::tests::native::looking::a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly
+    preview::panel::tests::native::looking::a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go
+    preview::panel::tests::native::looking::tapping_forward_down_a_passage_in_view_keeps_the_view_along_it
+    preview::panel::tests::native::looking::walking_turns_to_the_side_in_view_and_the_view_faces_forward_again
+M15 the tilt jumps back
+    ->
+    preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump
+    preview::panel::tests::native::looking::walking_turns_to_the_side_in_view_and_the_view_faces_forward_again
+M16 Reload faces forward
+    ->
+    preview::panel::tests::native::looking::a_view_that_stays_survives_pause_focus_loss_the_window_edge_and_reload
+M17 focus loss and Pause face forward
+    ->
+    preview::panel::tests::native::looking::a_view_that_stays_survives_pause_focus_loss_the_window_edge_and_reload
+M18 the window's edge faces forward
+    ->
+    preview::panel::tests::native::looking::a_view_that_stays_survives_pause_focus_loss_the_window_edge_and_reload
+M19 a new choice keeps the old view
+    ->
+    preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends
+M20 the key does nothing
+    ->
+    preview::panel::tests::native::looking::the_last_movement_counts_when_the_release_comes_with_it
+    preview::panel::tests::native::looking::with_a_key_the_view_stays_turned_until_v_and_steps_keep_the_heading
+M21 no hint while turned
+    ->
+    preview::panel::tests::native::looking::a_limit_of_zero_leaves_nothing_to_undo
+    preview::panel::tests::native::looking::with_a_key_the_view_stays_turned_until_v_and_steps_keep_the_heading
+M22 limits aren't saved
+    ->
+    preview::panel::look_preferences::tests::preview_look_preference_is_per_user_and_does_not_touch_projects
+    preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends
+M23 any number is a limit
+    ->
+    preview::panel::look_preferences::tests::a_preference_with_anything_unknown_is_refused_whole
+M24 saves during a drag
+    ->
+    preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends
+M25 the menu closes on a click in a number
+    ->
+    preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends
+M26 the Shortcuts list opens short
+    ->
+    dialogs::tests::save_shortcuts_is_offered_after_a_load_change_and_clears_its_notice
+M27 Teleport keeps the view
+    ->
+    preview::panel::tests::native::looking::teleporting_faces_forward
+M28 an old file moves no key
+    ->
+    shortcuts::tests::older_files_keep_keys_that_preview_controls_now_use_by_default
+M29 a new mode keeps the old view
+    ->
+    preview::panel::tests::native::looking::another_mode_faces_forward
+M30 keys sent with the opening click are lost
+    ->
+    preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends
+M31 a new press adds to the drag that ended with it
+    ->
+    preview::panel::tests::native::looking::a_new_press_in_the_batch_that_ends_a_drag_starts_straight_ahead
+M32 a quick second press drops what is left of the look
+    ->
+    preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump
+    preview::panel::tests::native::looking::tapping_forward_down_a_passage_in_view_keeps_the_view_along_it
+M33 a blocked press cuts a step short
+    ->
+    preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump
+    preview::panel::tests::native::looking::a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly
+M34 a wall in view during a step makes the view jump
+    ->
+    preview::panel::tests::native::looking::a_wall_in_view_during_a_step_waits_for_the_step_and_turns_smoothly
+M35 a turn sweeps the long way
+    ->
+    preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump
+    preview::panel::tests::native::looking::a_turn_sweeps_the_short_way_round
+M36 Escape keeps a half-typed limit
+    ->
+    preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends
+M37 saves while typing
+    ->
+    preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends
+M38 a drag against a limit of 0 is kept
+    ->
+    preview::panel::look_checks::each_limit_bounds_its_own_direction_and_drags_add_up_to_it
+    preview::panel::tests::native::looking::a_limit_of_zero_leaves_nothing_to_undo
+M39 the hint stays when a limit levels the view
+    ->
+    preview::panel::tests::native::looking::a_limit_of_zero_leaves_nothing_to_undo
+M40 a quick second press counts the turn twice
+    ->
+    preview::panel::tests::native::looking::a_look_during_a_turn_goes_on_from_the_view_drawn
+    preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump
+    preview::panel::tests::native::looking::tapping_forward_down_a_passage_in_view_keeps_the_view_along_it
+M41 a look during a turn jumps when the next press comes
+    ->
+    preview::panel::tests::native::looking::a_look_during_a_turn_goes_on_from_the_view_drawn
+M42 the click that closes the menu paints
+    ->
+    preview::panel::tests::native::looking::the_click_that_closes_the_look_menu_leaves_the_map_and_the_paused_picture_alone
+M43 the click that closes the menu resumes the walk
+    ->
+    preview::panel::tests::native::looking::the_click_that_closes_the_look_menu_leaves_the_map_and_the_paused_picture_alone

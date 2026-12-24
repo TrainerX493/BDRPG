@@ -72,17 +72,14 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
         .map(|(id, map)| (id, &map.name))
         .collect();
     let (folder, _) = super::workspace::project_caption(session.directory());
-    let records = bdrpg::project::canonical_records(session.map().dungeon());
+    let records = session.map().dungeon().records();
     let comparing = editor
         .canvas
         .comparisons
         .get(session.map_id())
         .and_then(|settings| {
             let reference = session.project().maps().get(&settings.reference)?;
-            Some((
-                comparison_settings(settings),
-                bdrpg::project::canonical_records(reference.dungeon()),
-            ))
+            Some((comparison_settings(settings), reference.dungeon().records()))
         });
     // Without a comparison, the same bytes as before comparisons existed.
     let input = match &comparing {
@@ -675,7 +672,7 @@ fn a_comparison_capture_fingerprints_the_reference_and_records_its_settings() {
         &folder,
         session.map_id(),
         names,
-        bdrpg::project::canonical_records(session.map().dungeon()),
+        session.map().dungeon().records(),
     ))
     .unwrap();
     assert_eq!(

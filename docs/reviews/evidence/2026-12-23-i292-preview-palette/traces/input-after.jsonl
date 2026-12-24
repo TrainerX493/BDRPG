@@ -1,0 +1,25 @@
+{"ms": 1548786, "event": "start", "program": "sway"}
+{"ms": 1548852, "event": "start", "program": "editor-after"}
+{"ms": 1551643, "event": "click", "point": "play", "at": [1030, 61]}
+{"ms": 1553000, "event": "rest", "at": [1024, 760]}
+{"ms": 1553992, "event": "capture", "name": "0-play", "sha256": "9780207fe6c1082b37ffe8fd8c311e152b6e533138615ad1e8562f6cbad8415c"}
+{"ms": 1554007, "event": "key", "key": "F", "ctrl": true}
+{"ms": 1554856, "event": "click", "point": "empty_cell", "at": [700, 250]}
+{"ms": 1556259, "event": "capture", "name": "1-floor", "sha256": "2fe2f01dbf998a1e44671a67d5c748fdc7feff767c6179e91ab27233f0d53cd4"}
+{"ms": 1556285, "event": "left", "drag_from": [700, 340], "by": [160, 0]}
+{"ms": 1558824, "event": "capture", "name": "2-floor-stroke", "sha256": "d5ab0b7ddbfc867cb75c10dc3cf7e23f0dbc458f9a3b1e1b4e45206e5d566a02"}
+{"ms": 1558839, "event": "key", "key": "W", "ctrl": true}
+{"ms": 1559740, "event": "click", "point": "empty_cell", "at": [700, 250]}
+{"ms": 1560839, "event": "capture", "name": "3-wall", "sha256": "c30e82d5b1e0e1bed240fbdb99cda9886ea6a22a83412fb5ec6c4c34be6d5a5e"}
+{"ms": 1560865, "event": "middle-", "drag_from": [600, 600], "by": [90, 60]}
+{"ms": 1563479, "event": "capture", "name": "4-panned", "sha256": "57214781334105f94ae21b82055665ee9865f17de6c4b3651c86da0fb1e2e180"}
+{"ms": 1563512, "event": "ctrl+wheel", "steps": -40}
+{"ms": 1564623, "event": "capture", "name": "5-zoomed-out", "sha256": "479edeb32cd2f4060c8f0703878b184a09194c66088dc251524255aebb5a286b"}
+{"ms": 1564642, "event": "ctrl+wheel", "steps": 20}
+{"ms": 1565650, "event": "capture", "name": "6-zoomed-in", "sha256": "b4587957fd4668a3b491ca07af71255e42e4353882c90e56b1b8cb842197ac72"}
+{"ms": 1565667, "event": "click", "point": "away", "at": [1150, 640]}
+{"ms": 1566601, "event": "key", "key": "Right", "ctrl": false}
+{"ms": 1567747, "event": "capture", "name": "7-walk-turned", "sha256": "86bb5be80e9be509dc1c9142d0be6fe3a2c71af6c139546647b23d4067a557f7"}
+{"ms": 1567762, "event": "key", "key": "Up", "ctrl": false}
+{"ms": 1569240, "event": "capture", "name": "8-walk-step", "sha256": "85cb8d26c9f5375298fbf8621d7c64389235b70711e1ad6dd4805405dfc836e1"}
+{"ms": 1569269, "event": "saved project", "unchanged": true}

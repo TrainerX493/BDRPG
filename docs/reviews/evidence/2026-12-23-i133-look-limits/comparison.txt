@@ -1,0 +1,51 @@
+  ok     all four windows are here
+1280x720@1
+  ok     defaults: both builds took the same 15 frames
+  ok     defaults: whole frames match, 14 byte for byte and ['08-full-held-1.png'] within 1 of 255 levels 
+  ok     both builds start from the same picture
+  ok     the same drag turns both to the same picture
+  ok     which is not the one ahead
+  ok     before: letting go faces forward
+  ok     after, when you walk or turn: letting go changes nothing (left 90% of the picture)
+  ok     after Up the two builds stand in different places
+  ok     straight up, straight down and 20° down differ
+  ok     limits are saved
+1280x720@1.5
+  ok     defaults: both builds took the same 15 frames
+  ok     defaults: whole frames match, 14 byte for byte and ['12-rise-held.png'] within 1 of 255 levels 
+  ok     both builds start from the same picture
+  ok     the same drag turns both to the same picture
+  ok     which is not the one ahead
+  ok     before: letting go faces forward
+  ok     after, when you walk or turn: letting go changes nothing (left 90% of the picture)
+  ok     after Up the two builds stand in different places
+  ok     straight up, straight down and 20° down differ
+  ok     limits are saved
+1366x768@1
+  ok     defaults: both builds took the same 15 frames
+  ok     defaults: whole frames match, 14 byte for byte and ['08-full-held-1.png'] within 1 of 255 levels 
+  ok     both builds start from the same picture
+  ok     the same drag turns both to the same picture
+  ok     which is not the one ahead
+  ok     before: letting go faces forward
+  ok     after, when you walk or turn: letting go changes nothing (left 90% of the picture)
+  ok     after Up the two builds stand in different places
+  ok     straight up, straight down and 20° down differ
+  ok     limits are saved
+  ok     a pause leaves the view turned
+  ok     a second drag goes on from there
+  ok     V faces forward
+  ok     two quick taps: all 14 frames look straight along the passage, 0.1% lopsided at most
+  ok     mode and return choice are saved
+  ok     the default mode is saved with its return choice
+1366x768@1.5
+  ok     defaults: both builds took the same 15 frames
+  ok     defaults: whole frames match, 15 byte for byte and [] within 1 of 255 levels 
+  ok     both builds start from the same picture
+  ok     the same drag turns both to the same picture
+  ok     which is not the one ahead
+  ok     before: letting go faces forward
+  ok     after, when you walk or turn: letting go changes nothing (left 90% of the picture)
+  ok     after Up the two builds stand in different places
+  ok     straight up, straight down and 20° down differ
+  ok     limits are saved

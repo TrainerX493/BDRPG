@@ -1,0 +1,41 @@
+ok   menu: the new default is not the old one
+ok   menu: unchecked in the new build = the old default, whole window
+ok   menu: the new default = checked in the old build, whole window
+ok   menu: the choice survives Stop and Play
+ok   menu: checking it again restores the start
+ok   compact: the new default is not the old one
+ok   compact: unchecked in the new build = the old default, whole window
+ok   compact: the new default = checked in the old build, whole window
+ok   compact: the choice survives Stop and Play
+ok   compact: checking it again restores the start
+ok   open: Play here starts low, as checked in the old build
+ok   open: unchecked = the old default
+ok   open: another project starts low again
+ok   abbey 00-play: same window outside the 3D picture, picture differs
+ok   abbey 01-U: same window outside the 3D picture, picture differs
+ok   abbey 02-U: same window outside the 3D picture, picture differs
+ok   abbey 03-U: same window outside the 3D picture, picture differs
+ok   abbey 04-U: same window outside the 3D picture, picture differs
+ok   abbey 05-U: same window outside the 3D picture, picture differs
+ok   abbey 06-U: same window outside the 3D picture, picture differs
+ok   abbey 07-U: same window outside the 3D picture, picture differs
+ok   culvert 00-play: same window outside the 3D picture, picture differs
+ok   culvert 01-R: same window outside the 3D picture, picture differs
+ok   culvert 02-U: same window outside the 3D picture, picture differs
+ok   culvert 03-U: same window outside the 3D picture, picture differs
+ok   culvert 04-U: same window outside the 3D picture, picture differs
+ok   culvert 05-U: same window outside the 3D picture, picture differs
+ok   culvert 06-U: same window outside the 3D picture, picture differs
+ok   culvert 07-U: same window outside the 3D picture, picture differs
+ok   culvert 08-U: same window outside the 3D picture, picture differs
+ok   culvert 09-U: same window outside the 3D picture, picture differs
+ok   culvert 10-L: same window outside the 3D picture, picture differs
+ok   culvert 11-U: same window outside the 3D picture, picture differs
+ok   culvert 12-U: same window outside the 3D picture, picture differs
+ok   culvert 13-U: same window outside the 3D picture, picture differs
+ok   hold 0-held-to-the-wall: same window outside the 3D picture, picture differs
+ok   input 0-play: same window outside the 3D picture, picture differs
+ok   input 1-painted: same window outside the 3D picture, picture differs
+ok   input 2-panned: same window outside the 3D picture, picture differs
+ok   input 3-zoomed: same window outside the 3D picture, picture differs
+ok   input: painting, panning and zooming each change the Map View

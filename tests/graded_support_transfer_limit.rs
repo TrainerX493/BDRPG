@@ -34,7 +34,6 @@ fn actual_fractional_side_transfer_straddles_268_and_269_mm_on_the_same_graph() 
         ])
         .unwrap();
     assert!(authored.transitions().is_empty());
-    assert!(authored.stair_runs().is_empty());
     let compile = |step_mm| {
         authored
             .edited(&[Edit::SetDimensions(Dimensions {

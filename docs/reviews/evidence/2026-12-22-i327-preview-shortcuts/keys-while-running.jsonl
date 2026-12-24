@@ -1,0 +1,25 @@
+{"ms": 9384108, "event": "start", "program": "sway"}
+{"ms": 9384166, "event": "start", "program": "editor-after"}
+{"ms": 9386123, "event": "click", "point": "outliner", "at": [100, 61]}
+{"ms": 9386985, "event": "click", "point": "tile", "at": [75, 143]}
+{"ms": 9388702, "event": "capture", "name": "0-stopped", "sha256": "d94b734e78d2f5535cf4402a28ff97dfc1c376ab84b85510c029e356f906e842"}
+{"ms": 9388710, "event": "key", "key": "Space", "ctrl": false, "shift": false}
+{"ms": 9389511, "event": "hold", "keys": "Shift+Up"}
+{"ms": 9389863, "event": "key while Shift+Up is down", "key": "Space"}
+{"ms": 9391136, "event": "capture", "name": "1-space-while-running", "sha256": "2e185e69c3b404ddff237d3037a92b4998d5babe5ea492910900ef2550bfe40c"}
+{"ms": 9391145, "event": "release", "keys": "Shift+Up"}
+{"ms": 9391496, "event": "key", "key": "Space", "ctrl": false, "shift": false}
+{"ms": 9392072, "event": "key", "key": "F", "ctrl": true, "shift": false}
+{"ms": 9392672, "event": "click", "point": "hole", "at": [608, 395]}
+{"ms": 9394282, "event": "capture", "name": "2-edited", "sha256": "9abc96919a348ea208682fae6f272932b50735d271facfc853b8a8c812ccea0b"}
+{"ms": 9394297, "event": "hold", "keys": "Shift+Up"}
+{"ms": 9394648, "event": "key while Shift+Up is down", "key": "/"}
+{"ms": 9395400, "event": "release", "keys": "Shift+Up"}
+{"ms": 9396294, "event": "capture", "name": "2-slash-while-running", "sha256": "a1ff67b915db00ddf0a3a67c45ff2c102dc45f432b3dee230243bf82f70937ff"}
+{"ms": 9396302, "event": "key", "key": "Z", "ctrl": true, "shift": false}
+{"ms": 9397559, "event": "capture", "name": "3-edited", "sha256": "b5f6cb678d46470565e512fd56c61ba051f811c326f58013f7ff1c94149eb40a"}
+{"ms": 9397567, "event": "hold", "keys": "Shift+Up"}
+{"ms": 9397919, "event": "key while Shift+Up is down", "key": "R"}
+{"ms": 9398633, "event": "release", "keys": "Shift+Up"}
+{"ms": 9399523, "event": "capture", "name": "3-R-while-running", "sha256": "7429bfe4a8975223ac1602c1ec0cabfdf63dc6555f98d0113c44f20205c70aa3"}
+{"ms": 9399531, "event": "saved project", "unchanged": true}

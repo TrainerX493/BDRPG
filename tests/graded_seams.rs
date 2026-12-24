@@ -181,7 +181,6 @@ fn promotion_follows_disagreeing_landings_but_not_beyond_an_agreeing_endpoint() 
     let whole = plain
         .edited(&[Edit::Move(B, Cell::new(2, EXTENSION_Z, 1))])
         .unwrap();
-    assert!(!whole.requires_v3());
     let whole = whole.compile();
     assert_eq!(
         whole.try_preview_at(R).err(),
@@ -281,123 +280,68 @@ fn promoted_walk_orders_real_contacts_by_direction_before_permission() {
 }
 
 #[test]
-fn a_promoted_landing_cannot_bypass_clearance_by_taking_a_flight_or_portal() {
-    let flight_start = NodeId(10);
+fn a_portal_cannot_reach_a_promoted_landing_without_clearance() {
     let portal_start = NodeId(11);
-    let stair = TransitionId(1);
-    let portal = TransitionId(2);
+    let portal = LinkId::Transition(TransitionId(2));
     // The earlier float solver gets the exact tangent and the tiny positive overlap
-    // wrong in opposite directions. Preserve the legacy flight and do not reopen it.
+    // wrong in opposite directions.
     for (cell_mm, body_width_mm, density, z, j, exact_blocks) in [
         (1990, 1592, 30, 0, 27, false),
         (1999, 891, 65_534, i32::MAX - 1, 47_372, true),
     ] {
-        let dimensions = Dimensions {
-            cell_mm,
-            body_width_mm,
-            ..Dimensions::default()
-        };
         let d = i64::from(density);
         let origin = i64::from(z) * d;
-        for reverse in [false, true] {
-            let (from, to) = if reverse {
-                (R, flight_start)
-            } else {
-                (flight_start, R)
-            };
-            let plain = Dungeon::default()
-                .edited(&[
-                    Edit::SetDimensions(dimensions),
-                    Edit::Layout(LayoutEdit::SetSubdivisions(density)),
-                    Edit::Paint(R, Cell::new(0, z, 0)),
-                    Edit::Paint(A, Cell::new(1, z, 0)),
-                    Edit::Paint(
-                        B,
-                        Cell {
-                            level: Elevation::from_tenths(6).unwrap(),
-                            ..Cell::new(2, z, 0)
-                        },
-                    ),
-                    Edit::Paint(flight_start, Cell::new(-2, z, -1)),
-                    Edit::Paint(portal_start, Cell::new(-30, -30, 0)),
-                    Edit::AddTransition(Transition {
-                        id: stair,
-                        from,
-                        to,
-                        kind: TransitionKind::Stair,
-                    }),
-                    Edit::SetStairRun(stair, true),
-                    Edit::AddTransition(Transition {
-                        id: portal,
-                        from: portal_start,
-                        to: R,
-                        kind: TransitionKind::Portal,
-                    }),
-                    roof(3, [0, origin + j], [d, origin + d]),
-                ])
-                .unwrap();
-            let before = plain.compile();
-            let after = plain
-                .edited(&[Edit::SetSmoothUphill(A, true)])
-                .unwrap()
-                .compile();
-            let refused = Traversal::Blocked(roof_cause(3));
-            assert!(after.ramps().contains_key(&A));
-            assert_eq!(after.links(), before.links());
-            assert_eq!(after.stair_flight(stair), before.stair_flight(stair));
+        let plain = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    cell_mm,
+                    body_width_mm,
+                    ..Dimensions::default()
+                }),
+                Edit::Layout(LayoutEdit::SetSubdivisions(density)),
+                Edit::Paint(R, Cell::new(0, z, 0)),
+                Edit::Paint(A, Cell::new(1, z, 0)),
+                Edit::Paint(
+                    B,
+                    Cell {
+                        level: Elevation::from_tenths(6).unwrap(),
+                        ..Cell::new(2, z, 0)
+                    },
+                ),
+                Edit::Paint(portal_start, Cell::new(-30, -30, 0)),
+                Edit::AddTransition(Transition {
+                    id: TransitionId(2),
+                    from: portal_start,
+                    to: R,
+                    kind: TransitionKind::Portal,
+                }),
+                roof(3, [0, origin + j], [d, origin + d]),
+            ])
+            .unwrap();
+        let before = plain.compile();
+        let after = plain
+            .edited(&[Edit::SetSmoothUphill(A, true)])
+            .unwrap()
+            .compile();
+        assert!(after.ramps().contains_key(&A));
+        assert_eq!(after.links(), before.links());
+        let mut p = after.try_preview_at(portal_start).unwrap();
+        let mut calls = 0;
+        let got = p.try_follow(portal, |_| {
+            calls += 1;
+            true
+        });
+        assert!(!after
+            .links()
+            .values()
+            .any(|l| l.from == R && l.to == portal_start));
+        if exact_blocks {
             assert_eq!(
-                before.traversal(LinkId::Transition(stair)),
-                Some(&if exact_blocks {
-                    Traversal::Stair
-                } else {
-                    refused
-                })
+                (got, calls, p.current()),
+                (Err(FollowError::Blocked(roof_cause(3))), 0, portal_start)
             );
-            assert_eq!(after.traversal(LinkId::Transition(stair)), Some(&refused));
-            if let Ok(mut p) = after.try_preview_at(from) {
-                assert_eq!(
-                    p.try_follow(LinkId::Transition(stair), |_| panic!(
-                        "a denied flight cannot ask permission"
-                    )),
-                    Err(FollowError::Blocked(roof_cause(3)))
-                );
-                assert_eq!(p.current(), from);
-            }
-            if exact_blocks {
-                let preblocked = plain
-                    .edited(&[roof(4, [-d, origin], [-d / 2, origin + d])])
-                    .unwrap();
-                let original = preblocked.compile();
-                let graded = preblocked
-                    .edited(&[Edit::SetSmoothUphill(A, true)])
-                    .unwrap()
-                    .compile();
-                let earlier = Traversal::Blocked(roof_cause(4));
-                assert_eq!(
-                    original.traversal(LinkId::Transition(stair)),
-                    Some(&earlier)
-                );
-                assert_eq!(graded.traversal(LinkId::Transition(stair)), Some(&earlier));
-                assert_eq!(graded.stair_flight(stair), original.stair_flight(stair));
-            }
-            let mut p = after.try_preview_at(portal_start).unwrap();
-            let mut calls = 0;
-            let got = p.try_follow(LinkId::Transition(portal), |_| {
-                calls += 1;
-                true
-            });
-            assert!(!after
-                .links()
-                .values()
-                .any(|l| l.from == R && l.to == portal_start));
-            if exact_blocks {
-                assert_eq!(
-                    (got, calls, p.current()),
-                    (Err(FollowError::Blocked(roof_cause(3))), 0, portal_start)
-                );
-            } else {
-                assert_eq!((got, calls, p.current()), (Ok(()), 1, R));
-            }
+        } else {
+            assert_eq!((got, calls, p.current()), (Ok(()), 1, R));
         }
     }
 }

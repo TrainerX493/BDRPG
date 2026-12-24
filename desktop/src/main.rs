@@ -5,6 +5,7 @@ mod compare;
 mod diagnoses;
 mod dialogs;
 mod elevation;
+mod focus_keys;
 mod folder_picker;
 mod input;
 mod inspect;
@@ -319,6 +320,13 @@ struct Rename {
 }
 
 impl Editor {
+    /// The object selected in Outliner, which Play here and Teleport use.
+    fn inspected(&self) -> Option<inspect::Target> {
+        self.inventory
+            .as_ref()
+            .and_then(|_| self.canvas.inspection.current(&self.session))
+    }
+
     fn new(
         session: Session,
         keymap: Keymap,
@@ -496,7 +504,7 @@ fn main() -> ExitCode {
     if let Some(job) = capture {
         capture::install(&mut app, job);
     } else {
-        app.add_plugins(input::plugin)
+        app.add_plugins((input::plugin, focus_keys::plugin))
             .add_systems(Update, (redraw_after_resize, guard_close));
     }
     if app.run().is_success() {
@@ -607,7 +615,7 @@ fn ui(
             _ => false,
         };
         if outside {
-            editor.play.recenter();
+            editor.play.release_look();
         }
     }
 
@@ -662,7 +670,7 @@ fn settle(ctx: &egui::Context, editor: &mut Editor, interrupted: bool) {
         editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
     }
     if interrupted {
-        editor.play.pause();
+        editor.play.release_inputs();
     }
     if interrupted || editor.dialog.is_some() {
         editor.canvas.close_palette();

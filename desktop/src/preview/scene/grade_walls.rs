@@ -1,200 +1,274 @@
-//! Presentation only: generated crests and inside ramp-flank contacts.
-use super::{ascent_axis, Plane};
+//! Presentation only: the drawn shape of walls beside sloped floors. The boxes
+//! that collision, clearance and saved maps use never change.
+use super::{ascent_axis, Plane, Profile};
 use bdrpg::dungeon::{BoundaryKind, NodeId};
-use bdrpg::navigation::{Block, CompiledMap, LinkId, Ramp, StairFlight, Travel, Traversal};
+use bdrpg::navigation::{Block, CompiledMap, LinkId, Travel, Traversal};
 use bdrpg::spatial::{Cell, Edge, Side};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 
 type Columns = HashMap<(i32, i32), Option<NodeId>>;
-type Trims = BTreeMap<Edge, Trim>;
+pub(super) type Slopes = BTreeMap<Edge, Slope>;
 
-pub(super) struct Trim {
-    pub(super) parts: Vec<(Block, Option<Plane>)>,
-    pub(super) contact: Option<Contact>,
+/// Each floor's ramp axis and rises, for floors with a ramp on either side.
+pub(super) type SlopedFloors = BTreeMap<NodeId, (usize, Rises)>;
+
+/// Meters gained from the middle of a wall to its low-coordinate and
+/// high-coordinate ends. Zero keeps that half level.
+pub(super) type Rises = [f64; 2];
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(super) struct Slope {
+    foot: Rises,
+    crest: Rises,
 }
 
-#[derive(Clone, Copy)]
-pub(super) struct Contact {
-    pub(super) bounds: Block,
-    pub(super) floor: Plane,
-    inside: [f64; 2],
-    heights: [f64; 2],
-}
-
-impl Contact {
-    fn new(mut bounds: Block, ramp: &Ramp, inner: f64, inside: [f64; 2]) -> Option<Self> {
-        let floor = Plane::ramp(ramp);
-        let axis = floor.axis;
-        bounds.min[axis] = bounds.min[axis].max(ramp.bounds.min[axis]);
-        bounds.max[axis] = bounds.max[axis].min(ramp.bounds.max[axis]);
-        bounds.min[2 - axis] = inner;
-        bounds.max[2 - axis] = inner;
-        bounds.max[1] = bounds.min[1]; // Preserve the true wall base above this finish.
-        bounds.min[1] = floor
-            .height_at(bounds.min[axis])
-            .min(floor.height_at(bounds.max[axis]));
-        (bounds.min[axis] < bounds.max[axis] && bounds.min[1] < bounds.max[1]).then_some(Self {
-            bounds,
-            floor,
-            inside,
-            heights: [ramp.bounds.min[1], ramp.bounds.max[1]],
-        })
-    }
-
-    pub(super) fn visible_from(self, eye: [f64; 3]) -> bool {
-        let along = self.floor.axis;
-        let across = eye[2 - along];
-        let ground = self
-            .floor
-            .height_at(eye[along])
-            .clamp(self.heights[0], self.heights[1]);
-        // The exact inner wall limits and supported surface form the visibility
-        // cutoff. Cull both faces from outside, even through a near wall's air.
-        // A legal standing eye in this isolated lane stays above that surface
-        // and between the side walls throughout approach, travel and turns.
-        self.inside[0] < across && across < self.inside[1] && eye[1] > ground
-    }
-}
-
-/// Finish only the actual inner face: this is a thin oriented display
-/// surface, not an expanded box. Do not hide the original exterior/underside.
-/// Ordinary scene depth tests it against the real floors and walls.
-pub(super) struct AuthoredContact {
-    pub(super) face: Contact,
-    low_flank: bool,
-}
-
-impl AuthoredContact {
-    pub(super) fn visible_from(&self, eye: [f64; 3]) -> bool {
-        // One plane and one normal, independent of the tile or floor the eye
-        // occupies. A far inside face can be seen through an actual open
-        // entrance; the near back face stays absent. The floor/depth test,
-        // not a camera-region guess, decides whether other geometry occludes it.
-        let cross = 2 - self.face.floor.axis;
-        let inner = self.face.bounds.min[cross];
-        if self.low_flank {
-            eye[cross] > inner
-        } else {
-            eye[cross] < inner
+/// Draw one wall or door from its compiled blocks, following any slope.
+pub(super) fn draw(
+    map: &CompiledMap,
+    slopes: &Slopes,
+    edge: Edge,
+    blocks: &[Block],
+    mut project: impl FnMut(Block, Option<Profile>),
+) {
+    let Some(slope) = slopes.get(&edge) else {
+        for &block in blocks {
+            project(block, None);
+        }
+        return;
+    };
+    let [start, end] = edge.endpoints();
+    let axis = if start[0] == end[0] { 2 } else { 0 };
+    let i = axis / 2;
+    let cell = map.dimensions().cell_meters();
+    let middle = (start[i] + end[i]) as f64 * cell * 0.5;
+    for (piece, &block) in blocks.iter().enumerate() {
+        // A door is two jambs, then the lintel. Its head stays level.
+        let foot = if piece == 2 { [0.; 2] } else { slope.foot };
+        let plane = |height, rises: Rises, half: usize| Plane {
+            axis,
+            start: middle,
+            height,
+            grade: rises[half] * if half == 0 { -2. } else { 2. } / cell,
+        };
+        let halves = [0, 1].map(|half| {
+            (
+                plane(block.min[1], foot, half),
+                plane(block.max[1], slope.crest, half),
+            )
+        });
+        // One straight piece needs no joint in the middle.
+        let straight =
+            halves[0].0.grade == halves[1].0.grade && halves[0].1.grade == halves[1].1.grade;
+        for (half, (foot, crest)) in halves.into_iter().enumerate() {
+            let mut part = block;
+            if straight {
+                if half == 1 {
+                    break;
+                }
+            } else if half == 0 {
+                part.max[axis] = part.max[axis].min(middle);
+            } else {
+                part.min[axis] = part.min[axis].max(middle);
+            }
+            let ends = [part.min[axis], part.max[axis]];
+            if ends[0] >= ends[1] {
+                continue;
+            }
+            // The planes cut the wall out of the smallest box that holds it.
+            part.min[1] = foot.height_at(ends[0]).min(foot.height_at(ends[1]));
+            part.max[1] = crest.height_at(ends[0]).max(crest.height_at(ends[1]));
+            project(part, Some(Profile::Wall { foot, crest }));
         }
     }
 }
 
-fn ordinary_both(map: &CompiledMap, from: NodeId, to: NodeId) -> bool {
-    [LinkId::Neighbor(from, to), LinkId::Neighbor(to, from)]
-        .into_iter()
-        .all(|link| {
-            map.links()
-                .get(&link)
-                .is_some_and(|link| link.travel == Travel::Walk)
-                && map.traversal(link) == Some(&Traversal::Walk)
-        })
+pub(super) fn flanks(axis: usize) -> [Side; 2] {
+    if axis == 0 {
+        [Side::North, Side::South]
+    } else {
+        [Side::West, Side::East]
+    }
 }
 
-pub(super) fn authored_contacts(
-    map: &CompiledMap,
-    flights: &[&StairFlight],
-) -> Vec<AuthoredContact> {
-    let mut contacts = Vec::new();
-    if map.boundaries().is_empty() || map.smooth_runs().is_empty() {
-        return contacts;
-    }
-    // Do not scan all floors just because some authored boundary and some
-    // smooth run exist. A matching, nonempty solid flank contact pays for the
-    // shared occupancy set only if its other plan column needs checking.
-    let mut columns = None;
-    'runs: for run in map.smooth_runs() {
-        let (axis, _) = ascent_axis(run.ascent);
-        let cross = 2 - axis;
-        let flanks = if axis == 0 {
-            [Side::North, Side::South]
-        } else {
-            [Side::West, Side::East]
-        };
-        let dims = map.dimensions();
-        if overlaps_flight(
-            dims.center(map.floors()[&run.from]),
-            dims.center(map.floors()[&run.to]),
-            dims.cell_meters(),
-            flights,
-        ) {
+/// Every wall and door within reach of the eye, in meters, with a shape other
+/// than its compiled box. Walls farther away may be left out.
+pub(super) fn slopes(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
+    let mut slopes = ramp_sides(map, eye, reach);
+    stepped_crests(map, &mut slopes);
+    slopes
+}
+
+/// Every floor that a ramp slopes, close enough for the eye to see a wall or a
+/// floor beside it.
+pub(super) fn sloped_floors(map: &CompiledMap, eye: [f64; 3], reach: f64) -> SlopedFloors {
+    let dims = map.dimensions();
+    // Two more cells keep both floors of every edge within reach.
+    let reach = reach + 2. * dims.cell_meters();
+    let mut floors = SlopedFloors::new();
+    for ramp in map.ramps().values() {
+        let Block { min, max } = ramp.bounds;
+        if [0, 2]
+            .into_iter()
+            .any(|axis| min[axis] > eye[axis] + reach || max[axis] < eye[axis] - reach)
+        {
             continue;
         }
-        // Follow the actual constituent ramps; matching a plan column or a
-        // boundary at another elevation is not an ownership match.
-        let mut segments = Vec::new();
-        let mut owner = run.from;
-        while owner != run.to {
-            let Some(segment) = map.ramps().get(&owner) else {
-                continue 'runs;
-            };
-            if segment.ascent != run.ascent || !ordinary_both(map, owner, segment.to) {
-                continue 'runs;
-            }
-            segments.push(segment);
-            owner = segment.to;
-        }
-        let half = f64::from(map.dimensions().wall_thickness_mm) / 2000.0;
-        let inside = [run.bounds.min[cross] + half, run.bounds.max[cross] - half];
-        for segment in segments {
-            // Only the uphill tile's downhill half can have a wall base above
-            // this segment's true surface. Clip to the actual segment first,
-            // then use the same maximal-run plane as floor rendering.
-            let cell = map.floors()[&segment.to];
-            for (i, flank) in flanks.into_iter().enumerate() {
-                let edge = cell.edge(flank);
-                let Ok(index) = map
-                    .boundaries()
-                    .binary_search_by_key(&edge, |plan| plan.edge)
-                else {
-                    continue;
-                };
-                let plan = &map.boundaries()[index];
-                if plan.boundary.kind != BoundaryKind::Wall {
-                    continue;
-                }
-                let [block] = plan.blocks.as_slice() else {
-                    continue;
-                };
-                let mut clipped = *block;
-                clipped.min[axis] = clipped.min[axis].max(segment.bounds.min[axis]);
-                clipped.max[axis] = clipped.max[axis].min(segment.bounds.max[axis]);
-                let inner = if i == 0 {
-                    block.max[cross]
-                } else {
-                    block.min[cross]
-                };
-                if let Some(face) = Contact::new(clipped, run, inner, inside) {
-                    if neighbor(cell, flank).is_some_and(|key| {
-                        columns
-                            .get_or_insert_with(|| {
-                                map.floors()
-                                    .values()
-                                    .map(|cell| (cell.x, cell.z))
-                                    .collect::<HashSet<_>>()
-                            })
-                            .contains(&key)
-                    }) {
-                        continue; // A floor on the other side is not empty flank air.
-                    }
-                    contacts.push(AuthoredContact {
-                        face,
-                        low_flank: i == 0,
-                    });
-                }
-            }
-        }
+        let ends = [ramp.from, ramp.to].map(|id| dims.center(map.floors()[&id]));
+        let (axis, positive) = ascent_axis(ramp.ascent);
+        let half = (ends[1][1] - ends[0][1]) * 0.5;
+        // A tile has ramps on one axis at most; crossing ones aren't inferred.
+        floors.entry(ramp.from).or_insert((axis, [0.; 2])).1[usize::from(positive)] = half;
+        floors.entry(ramp.to).or_insert((axis, [0.; 2])).1[usize::from(!positive)] = -half;
     }
-    contacts
+    floors
 }
 
-pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
-    let mut trims = Trims::new();
+/// Walls along a ramp stand on the drawn floor and keep their full height
+/// above it, so foot and top share its pitch.
+fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
+    let mut slopes = Slopes::new();
+    if map.ramps().is_empty() || (map.boundaries().is_empty() && map.generated_walls().is_empty()) {
+        return slopes;
+    }
+    let dims = map.dimensions();
+    let floors = sloped_floors(map, eye, reach);
+    // Look up only the columns beside these walls, in one pass over the floors.
+    let mut walls = Vec::new();
+    let mut columns = HashMap::<_, Vec<(NodeId, Cell)>>::new();
+    for (&id, &(axis, _)) in &floors {
+        let cell = map.floors()[&id];
+        for (flank, side) in flanks(axis).into_iter().enumerate() {
+            let edge = cell.edge(side);
+            let door = match boundary(map, edge) {
+                Some(BoundaryKind::Opening) => continue,
+                Some(kind) => kind == BoundaryKind::Door,
+                None if map.generated_walls().contains_key(&edge) => false,
+                None => continue,
+            };
+            let beside = neighbor(cell, side);
+            for key in [Some((cell.x, cell.z)), beside].into_iter().flatten() {
+                columns.entry(key).or_default();
+            }
+            walls.push((id, edge, beside, flank, door));
+        }
+    }
+    for (&id, &cell) in map.floors().iter() {
+        if let Some(column) = columns.get_mut(&(cell.x, cell.z)) {
+            column.push((id, cell));
+        }
+    }
+    let wall_height = f64::from(dims.wall_height_mm) / 1000.;
+    let door_height = f64::from(dims.door_height_mm) / 1000.;
+    // Along a crossing ramp, the wall takes up this last share of the rise.
+    let thickness_share = f64::from(dims.wall_thickness_mm) / f64::from(dims.cell_mm);
+    let door_share = f64::from(dims.door_width_mm) / f64::from(dims.cell_mm);
+    for (id, edge, beside, flank, door) in walls {
+        let cell = map.floors()[&id];
+        let (axis, own) = floors[&id];
+        let rises = |other: NodeId| match floors.get(&other) {
+            Some(&(other_axis, rises)) if other_axis == axis => rises,
+            // A wall at the end of a ramp stands on that ramp's level landing.
+            _ => [0.; 2],
+        };
+        let own_column = columns[&(cell.x, cell.z)].as_slice();
+        let far_column = beside.map_or(&[][..], |key| columns[&key].as_slice());
+        let far = far_column
+            .iter()
+            .find(|(_, other)| other.level == cell.level)
+            .map(|&(other, _)| rises(other));
+        let mut slope = Slope {
+            foot: own,
+            crest: own,
+        };
+        if let Some(far) = far {
+            // One wall serves both floors. Reach down to the lower one and keep
+            // the full height above the higher one.
+            for half in 0..2 {
+                slope.foot[half] = own[half].min(far[half]);
+                slope.crest[half] = own[half].max(far[half]);
+            }
+        } else if !far_column.is_empty() {
+            // Seen from a floor beside the ramp at another level, a rising foot
+            // would open a gap that the plain box covers.
+            slope.foot = own.map(|rise| rise.min(0.));
+        }
+        let base = dims.height(cell.level);
+        for (half, rise) in slope.crest.iter_mut().enumerate() {
+            // Never push the top through a floor above that it doesn't reach now.
+            let pierces = *rise > 0.
+                && [
+                    (own_column, true, flank),
+                    (far_column, far.is_some(), 1 - flank),
+                ]
+                .into_iter()
+                .any(|(column, room, face)| {
+                    column.iter().any(|&(other, above)| {
+                        let height = dims.height(above.level) - base;
+                        let roof = match floors.get(&other) {
+                            Some(&(other_axis, rises)) if other_axis == axis => {
+                                let end = height + rises[half];
+                                Roof {
+                                    middle: height,
+                                    end,
+                                    highest: height.max(end),
+                                }
+                            }
+                            // A crossing ramp is as high all along this wall.
+                            Some(&(_, rises)) => {
+                                let rise = rises[face];
+                                Roof::level(height + rise - rise.max(0.) * thickness_share)
+                            }
+                            None => Roof::level(height),
+                        };
+                        height > 0. && roof.is_pierced(wall_height, *rise, room)
+                    })
+                });
+            // Nor cut down into a doorway.
+            let cuts = door && wall_height + *rise * door_share <= door_height;
+            if pierces || cuts {
+                *rise = 0.;
+            }
+        }
+        slopes.insert(edge, slope);
+    }
+    slopes
+}
+
+/// Heights of a floor above half of a wall, from the wall's base. A roof that
+/// crosses the wall counts at its lowest point over the wall's thickness.
+struct Roof {
+    middle: f64,
+    end: f64,
+    highest: f64,
+}
+
+impl Roof {
+    fn level(height: f64) -> Self {
+        Self {
+            middle: height,
+            end: height,
+            highest: height,
+        }
+    }
+
+    /// Would raising the end of a level wall top push it through this floor,
+    /// or farther through it? Unless the floor covers a room at the wall's own
+    /// elevation, one that stays part way up the wall is a terrace, not a roof.
+    fn is_pierced(&self, level: f64, rise: f64, room: bool) -> bool {
+        let below = |roof: f64, top: f64| roof < top - 1e-9;
+        (below(self.middle, level) || below(self.end, level + rise))
+            && (room || !below(self.highest, level))
+    }
+}
+
+/// The straight wall tops beside an isolated, evenly stepped fractional grade.
+/// The feet stay on the level treads.
+fn stepped_crests(map: &CompiledMap, slopes: &mut Slopes) {
     if map.generated_walls().is_empty()
         || (map.smooth_runs().is_empty()
             && (map.step_risers().is_empty() || !map.floors().values().any(fractional)))
     {
-        return trims;
+        return;
     }
     let mut columns = Columns::new();
     for (&node, cell) in map.floors().iter() {
@@ -203,11 +277,6 @@ pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
             .and_modify(|found| *found = None)
             .or_insert(Some(node));
     }
-    let smooth_runs: BTreeMap<_, _> = map
-        .smooth_runs()
-        .iter()
-        .map(|run| (run.from, run))
-        .collect();
     for (&start, &cell) in map.floors().iter() {
         if columns[&(cell.x, cell.z)] != Some(start) {
             continue;
@@ -244,11 +313,7 @@ pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
                 continue;
             }
             let (axis, positive) = ascent_axis(side);
-            let flanks = if axis == 0 {
-                [Side::North, Side::South]
-            } else {
-                [Side::West, Side::East]
-            };
+            let flanks = flanks(axis);
             let outside_clear = |cell| {
                 flanks.into_iter().all(|flank| {
                     neighbor(cell, flank).is_none_or(|key| !columns.contains_key(&key))
@@ -261,7 +326,7 @@ pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
                 outside_clear(cell)
                     && Side::ALL
                         .into_iter()
-                        .all(|side| !authored(map, cell.edge(side)))
+                        .all(|side| boundary(map, cell.edge(side)).is_none())
                     && flanks
                         .into_iter()
                         .all(|flank| map.generated_walls().contains_key(&cell.edge(flank)))
@@ -279,82 +344,33 @@ pub(super) fn trims(map: &CompiledMap, flights: &[&StairFlight]) -> Trims {
                 }
                 Some(None) => false,
             };
-            let dims = map.dimensions();
-            let (low, high) = (dims.center(cell), dims.center(end_cell));
-            if !apron_clear(cell, back)
-                || !apron_clear(end_cell, side)
-                || overlaps_flight(low, high, dims.cell_meters(), flights)
-            {
+            if !apron_clear(cell, back) || !apron_clear(end_cell, side) {
                 continue;
             }
+            let dims = map.dimensions();
+            let foot = dims.height(cell.level);
             // Keep even the physical *bottoms* at their original height. If the
             // desired crest would come below one, it isn't a safe visual trim.
-            if dims.height(map.floors()[&next].level) - low[1]
+            if dims.height(map.floors()[&next].level) - foot
                 >= 2.0 * f64::from(dims.wall_height_mm) / 1000.0
             {
                 continue;
             }
-            let cross = 2 - axis;
-            let inside = [
-                map.generated_walls()[&cell.edge(flanks[0])].max[cross],
-                map.generated_walls()[&cell.edge(flanks[1])].min[cross],
-            ];
-            // A whole Smooth contour has one actual profile under all the
-            // contact pieces, so visibility cannot change at an interior tile.
-            let smooth = smooth_runs
-                .get(&start)
-                .copied()
-                .filter(|run| run.to == end && run.ascent == side);
-            for (flank, inner) in flanks.into_iter().zip(inside) {
-                let a = map.generated_walls()[&cell.edge(flank)];
-                let b = map.generated_walls()[&end_cell.edge(flank)];
-                let mut p = low;
-                let mut q = high;
-                (p[1], q[1]) = (a.max[1], b.max[1]);
-                let crest = Plane::through(axis, p, q);
+            let half = (dims.height(map.floors()[&next].level) - foot) * 0.5;
+            for flank in flanks {
                 for &node in &nodes {
                     let edge = map.floors()[&node].edge(flank);
-                    let block = map.generated_walls()[&edge];
-                    let mut pitched = block;
-                    let mut parts =
-                        Vec::with_capacity(if node == start || node == end { 2 } else { 1 });
-                    if node == start || node == end {
-                        let mut stub = block;
-                        let start = node == start;
-                        let split = if start { low[axis] } else { high[axis] };
-                        if start == positive {
-                            stub.max[axis] = split;
-                            pitched.min[axis] = split;
-                        } else {
-                            stub.min[axis] = split;
-                            pitched.max[axis] = split;
-                        }
-                        parts.push((stub, None));
+                    let crest = &mut slopes.entry(edge).or_default().crest;
+                    if node != start {
+                        crest[usize::from(!positive)] = -half;
                     }
-                    pitched.max[1] = crest.height_at(if positive {
-                        pitched.max[axis]
-                    } else {
-                        pitched.min[axis]
-                    });
-                    parts.push((pitched, Some(crest)));
-                    // Only the downhill half can be above the real surface.
-                    // This display face never extends beneath that surface.
-                    let contact = smooth.and_then(|run| {
-                        let center = dims.center(map.floors()[&node])[axis];
-                        let mut downhill = block;
-                        if positive {
-                            downhill.max[axis] = center;
-                        } else {
-                            downhill.min[axis] = center;
-                        }
-                        Contact::new(downhill, run, inner, inside)
-                    });
-                    trims.insert(edge, Trim { parts, contact });
+                    if node != end {
+                        crest[usize::from(positive)] = half;
+                    }
                 }
             }
         }
     }
-    trims
 }
 
 fn fractional(cell: &Cell) -> bool {
@@ -365,10 +381,10 @@ fn neighbor(cell: Cell, side: Side) -> Option<(i32, i32)> {
     cell.neighbor(side).map(|other| (other.x, other.z))
 }
 
-fn authored(map: &CompiledMap, edge: Edge) -> bool {
-    map.boundaries()
-        .binary_search_by_key(&edge, |plan| plan.edge)
-        .is_ok()
+fn boundary(map: &CompiledMap, edge: Edge) -> Option<BoundaryKind> {
+    let plans = map.boundaries();
+    let index = plans.binary_search_by_key(&edge, |plan| plan.edge).ok()?;
+    Some(plans[index].boundary.kind)
 }
 
 fn rise(map: &CompiledMap, columns: &Columns, from: NodeId, side: Side) -> Option<(NodeId, i32)> {
@@ -386,17 +402,4 @@ fn rise(map: &CompiledMap, columns: &Columns, from: NodeId, side: Side) -> Optio
                     && map.traversal(link) == Some(&Traversal::Walk)
             }))
     .then_some((to, pitch))
-}
-
-fn overlaps_flight(low: [f64; 3], high: [f64; 3], cell: f64, flights: &[&StairFlight]) -> bool {
-    flights.iter().any(|flight| {
-        let start = flight.route[0];
-        let end = flight.route[flight.route.len() - 1];
-        // Include the width of the full treads plus the cells at the ends and
-        // on each side of the grade. A distant flight is irrelevant.
-        [0, 2].into_iter().all(|axis| {
-            start[axis].min(end[axis]) - cell * 0.5 <= low[axis].max(high[axis]) + cell * 1.5
-                && start[axis].max(end[axis]) + cell * 0.5 >= low[axis].min(high[axis]) - cell * 1.5
-        })
-    })
 }

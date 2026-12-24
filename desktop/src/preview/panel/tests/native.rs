@@ -1,4 +1,5 @@
-use super::{playing, run_hall, Editor, Player, Walk};
+use super::super::CameraHeight;
+use super::{playing, run_hall, Control, Editor, Player, Walk};
 use bevy::input::{
     keyboard::{Key, KeyCode, KeyboardFocusLost, KeyboardInput, NativeKey},
     mouse::{mouse_button_input_system, MouseButton, MouseButtonInput},
@@ -20,11 +21,15 @@ use bevy_egui::{
     EguiPrimaryContextPass, EguiUserTextures, PrimaryEguiContext,
 };
 
+mod looking;
+
 struct Preview {
     app: App,
     window: Entity,
     camera: Entity,
-    frame: u32,
+    time: f64,
+    // Seconds between updates.
+    tick: f64,
     shapes: Vec<egui::epaint::ClippedShape>,
 }
 
@@ -75,7 +80,8 @@ impl Preview {
             app,
             window,
             camera,
-            frame: 0,
+            time: 0.,
+            tick: 0.2,
             shapes: vec![],
         };
         preview.step([]);
@@ -99,6 +105,13 @@ impl Preview {
         };
         key.repeat = true;
         WindowEvent::KeyboardInput(key)
+    }
+
+    fn focus(&self, focused: bool) -> WindowEvent {
+        WindowEvent::WindowFocused(WindowFocused {
+            window: self.window,
+            focused,
+        })
     }
 
     fn up(&self, state: ButtonState) -> WindowEvent {
@@ -132,8 +145,8 @@ impl Preview {
         self.app.update();
         let world = self.app.world_mut();
         let mut raw = world.get_mut::<EguiInput>(self.camera).unwrap();
-        raw.time = Some(f64::from(self.frame) * 0.2);
-        self.frame += 1;
+        raw.time = Some(self.time);
+        self.time += self.tick;
         raw.screen_rect = Some(egui::Rect::from_min_size(
             egui::Pos2::ZERO,
             egui::vec2(1280., 720.),
@@ -183,6 +196,16 @@ impl Preview {
 
     fn rendered(&self) -> crate::preview::Pose {
         self.walk().view.image.as_ref().unwrap().0
+    }
+
+    /// The picture without free-look: the walk's own pose, seen from the default High camera.
+    fn unturned(&self) -> crate::preview::Pose {
+        let walk = self.walk();
+        let height = self.editor().play.camera_height;
+        assert_eq!(height, CameraHeight::High);
+        let shown = height.view(walk.pose, walk.compiled.dimensions());
+        assert!(shown.eye[1] < walk.pose.eye[1]);
+        shown
     }
 
     fn pitch(&self) -> f64 {
@@ -353,9 +376,12 @@ fn native_touch_can_use_the_preview_controls() {
             assert_eq!(p.playback_state(), expected, "{button}, split={split}");
             if button == "Teleport" {
                 // Inspect the release frame, without stepping once more.
-                assert_eq!(p.rendered(), p.walk().pose);
+                assert_eq!(p.rendered(), p.unturned());
             }
             p.step([]);
+            if expected.is_some() {
+                assert_eq!(p.rendered(), p.unturned(), "{button}, split={split}");
+            }
         }
         assert!(!p.editor().session.unsaved() && !p.editor().session.can_undo());
     }
@@ -764,7 +790,7 @@ fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
             .unwrap();
         let mut project = Project::default();
         project.add_map("Grade".into(), dungeon.clone()).unwrap();
-        project.create_graded_copy(&copy).unwrap();
+        project.create_new(&copy).unwrap();
         let path = copy.join("project.json");
         let before = std::fs::read(&path).unwrap();
         let session = Session::open(&copy, None).unwrap();
@@ -784,13 +810,14 @@ fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
         assert_eq!(p.rendered(), old);
         p.pointer([primary(at, false)]);
         let pose = p.rendered();
-        assert_eq!(pose, p.walk().pose);
+        assert_eq!(pose, p.unturned());
         assert_eq!(p.walk().view.image.as_ref().unwrap().1.id(), texture);
         assert!(p.walk().paused);
         if let Some(y) = eye {
             assert_eq!(p.node(), 2);
             assert_eq!((pose.eye[0], pose.eye[2]), (1., -1.));
-            assert!((pose.eye[1] - y).abs() < 1e-12, "{pose:?}");
+            let stood = p.walk().pose;
+            assert!((stood.eye[1] - y).abs() < 1e-12, "{stood:?}");
             assert_eq!(pose.yaw, std::f64::consts::PI);
             p.position("Tile Space #2 · South · r0");
         } else {
@@ -806,7 +833,7 @@ fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
 }
 
 #[test]
-fn native_run_distinguishes_shift_overlap_from_a_gap() {
+fn native_run_continues_through_shift_changes_but_not_another_modifier() {
     for case in [
         "same frame",
         "two frames",
@@ -841,11 +868,8 @@ fn native_run_distinguishes_shift_overlap_from_a_gap() {
             ]),
         }
         p.step([]);
-        let expected = if matches!(case, "real gap" | "extra modifier") {
-            2
-        } else {
-            3
-        };
+        // Letting go of Shift for a moment walks for that moment. Alt ends the hold.
+        let expected = if case == "extra modifier" { 2 } else { 3 };
         assert_eq!(p.node(), expected, "{case}");
     }
 }
@@ -868,7 +892,7 @@ fn native_super_interrupts_run_without_a_focus_change() {
             p.step([up]);
         }
         p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
-        assert!(!p.walk().paused && !p.walk().run_held);
+        assert!(!p.walk().paused && p.walk().held.is_none());
         assert_eq!(p.node(), 2, "same frame release: {release_in_same_frame}");
         p.step([p.up(Released), p.up(Pressed)]);
         assert_eq!(p.node(), 3);
@@ -894,88 +918,693 @@ fn native_tap_and_alias_release_take_only_one_step() {
     p.step([p.key(KeyCode::Numpad8, Key::ArrowUp, Released)]);
     p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
     assert_eq!(p.node(), 3);
-    assert!(!p.walk().run_held);
+    assert!(p.walk().held.is_none());
 }
 
-#[test]
-fn native_hold_reaches_each_tile_then_stops_at_the_wall() {
-    let (_root, mut p) = launched();
-    p.step([p.shift(Pressed), p.up(Pressed)]);
-    let mut visited = vec![p.node()];
-    let mut bumps = 0;
-    for _ in 0..10 {
-        let was_nudging = p.walk().bump.is_some();
-        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
-        if visited.last() != Some(&p.node()) {
-            visited.push(p.node());
+// Hold a key for some 60 Hz updates. Returns each new step (true) or nudge (false) and
+// the update it began on.
+fn paces(p: &mut Preview, code: KeyCode, key: &Key, updates: usize) -> Vec<(usize, bool)> {
+    p.tick = 1. / 60.;
+    let mut begun = Vec::new();
+    for at in 0..updates {
+        let (node, nudging) = (p.node(), p.walk().bump.is_some());
+        p.step([p.repeat(code, key.clone())]);
+        if p.node() != node {
+            begun.push((at, true));
+        } else if !nudging && p.walk().bump.is_some() {
+            begun.push((at, false));
         }
-        bumps += usize::from(!was_nudging && p.walk().bump.is_some());
     }
-    assert_eq!(visited, [2, 3, 4]);
-    assert_eq!(bumps, 1);
-    assert!(p.walk().bump.is_none());
-    assert_eq!(p.walk().blocked.as_deref(), Some("North: exterior wall"));
-    let s = &p.editor().session;
-    assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+    begun
 }
 
 #[test]
-fn remapped_native_run_needs_a_fresh_press_after_an_interruption() {
-    for interruption in ["release", "pause", "stop", "menu", "turn", "focus"] {
+fn a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace() {
+    for (control, pace) in [(Control::Forward, 0.24), (Control::Run, 0.12)] {
+        let (_root, mut p) = launched();
+        if control == Control::Run {
+            p.step([p.shift(Pressed)]);
+        }
+        p.step([p.up(Pressed)]);
+        assert_eq!(p.node(), 2, "the press takes one step at once");
+        let begun = paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 120);
+        assert_eq!(p.node(), 4);
+        let kinds: Vec<_> = begun.iter().map(|&(_, step)| step).collect();
+        assert!(kinds.starts_with(&[true, true, false, false, false]));
+        assert!(!kinds[2..].contains(&true));
+        // One step, plus the update that draws the arrival and the one that starts the next.
+        let updates = (pace * 60_f64).ceil() as usize + 1;
+        for pair in begun.windows(2) {
+            let gap = pair[1].0 - pair[0].0;
+            assert!(
+                gap.abs_diff(updates) <= 1,
+                "{control:?}: {gap} of {updates}"
+            );
+        }
+        assert_eq!(p.walk().held, Some(control));
+        assert_eq!(p.walk().blocked.as_deref(), Some("North: exterior wall"));
+
+        p.step([p.up(Released)]);
+        assert!(paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 60).is_empty());
+        assert!(p.walk().bump.is_none() && p.walk().held.is_none());
+        let s = &p.editor().session;
+        assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+    }
+}
+
+#[test]
+fn a_native_back_hold_nudges_at_walking_pace_until_released_or_shifted() {
+    for end in ["release", "shift"] {
+        let (_root, mut p) = launched();
+        let down = |p: &Preview, state| p.key(KeyCode::ArrowDown, Key::ArrowDown, state);
+        let still = p.walk().player;
+        p.step([down(&p, Pressed)]);
+        assert!(p.walk().bump.is_some(), "the press nudges at once");
+        let begun = paces(&mut p, KeyCode::ArrowDown, &Key::ArrowDown, 90);
+        assert!(begun.len() >= 4 && begun.iter().all(|&(_, step)| !step));
+        // One step's time, plus the update that ends it and the one that starts the next.
+        for pair in begun.windows(2) {
+            assert!((pair[1].0 - pair[0].0).abs_diff(16) <= 1, "{begun:?}");
+        }
+        assert_eq!(p.walk().held, Some(Control::Back));
+        assert_eq!(p.walk().blocked.as_deref(), Some("South: exterior wall"));
+
+        // Shift swaps Forward and Run only.
+        p.step([if end == "release" {
+            down(&p, Released)
+        } else {
+            p.shift(Pressed)
+        }]);
+        assert!(p.walk().held.is_none(), "{end}");
+        assert!(paces(&mut p, KeyCode::ArrowDown, &Key::ArrowDown, 60).is_empty());
+        assert!(p.walk().bump.is_none(), "{end}");
+        assert_eq!(p.walk().player, still);
+        let s = &p.editor().session;
+        assert!(!s.unsaved() && !s.can_undo() && !s.can_redo());
+    }
+}
+
+#[test]
+fn space_pauses_a_repeating_nudge_while_up_stays_down() {
+    for run in [false, true] {
+        let (_root, mut p) = launched();
+        if run {
+            p.step([p.shift(Pressed)]);
+        }
+        p.step([p.up(Pressed)]);
+        let begun = paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 120);
+        assert!(begun.iter().filter(|&&(_, step)| !step).count() > 1);
+
+        p.step([p.key(KeyCode::Space, Key::Space, Pressed)]);
+        assert!(p.walk().paused && p.walk().held.is_none(), "run: {run}");
+        p.step([p.key(KeyCode::Space, Key::Space, Released)]);
+        assert!(paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 60).is_empty());
+    }
+}
+
+// Keep Up down until the test sees what it waits for.
+fn hold_until(p: &mut Preview, mut seen: impl FnMut(&Preview) -> bool) {
+    for _ in 0..40 {
+        if seen(p) {
+            return;
+        }
+        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+    }
+    panic!("nothing more happened while Up stayed down");
+}
+
+#[test]
+fn shift_changes_pace_only_after_the_step_or_nudge_finishes() {
+    let (_root, mut p) = launched();
+    p.tick = 0.05;
+    let pace = |p: &Preview| p.walk().motion.as_ref().map(|m| m.duration);
+    p.step([p.up(Pressed)]);
+    for (shift, during, after) in [(Pressed, 0.24, 0.12), (Released, 0.12, 0.24)] {
+        let node = p.node();
+        assert_eq!(pace(&p), Some(during));
+        p.step([p.shift(shift)]);
+        assert_eq!((p.node(), pace(&p)), (node, Some(during)));
+        hold_until(&mut p, |p| {
+            let next = p.node() != node;
+            assert!(next || pace(p).is_none_or(|at| at == during));
+            next
+        });
+        assert_eq!((p.node(), pace(&p)), (node + 1, Some(after)));
+    }
+    assert_eq!(p.node(), 4);
+    let interval = |p: &Preview| p.walk().bump.as_ref().map(|b| b.interval);
+    hold_until(&mut p, |p| interval(p).is_some());
+    assert_eq!(interval(&p), Some(0.24));
+    p.step([p.shift(Pressed)]);
+    assert_eq!(interval(&p), Some(0.24));
+    hold_until(&mut p, |p| {
+        let next = interval(p) == Some(0.12);
+        assert!(next || interval(p).is_none_or(|at| at == 0.24));
+        next
+    });
+    assert_eq!(p.node(), 4);
+}
+
+#[test]
+fn shift_ends_a_hold_unless_it_leads_straight_to_forward_or_run() {
+    // Each case starts on one binding and lets Shift take the chord off it.
+    for (binding, starts_shifted) in [
+        ("Preview forward=K\n", true),
+        ("Preview run=K\n", false),
+        // Shift+Up is neither control on the way to Run.
+        ("Preview run=Alt+Shift+Up\n", false),
+    ] {
         let root = tempfile::tempdir().unwrap();
         let config = tempfile::tempdir().unwrap();
         let mut e = run_hall(root.path());
         let path = config.path().join("shortcuts.conf");
-        std::fs::write(&path, "Preview run=J\n").unwrap();
+        std::fs::write(&path, binding).unwrap();
         e.keymap = crate::shortcuts::Keymap::from_path(Ok(path), e.session.directory());
         let mut p = Preview::new(e);
         p.click("Play");
-        let j = || Key::Character("j".into());
-        p.step([p.key(KeyCode::KeyJ, j(), Pressed)]);
-        assert_eq!(p.node(), 2);
-        assert!(p.walk().run_held);
-        match interruption {
-            "release" => p.step([p.key(KeyCode::KeyJ, j(), Released)]),
-            "pause" => {
-                p.click("Pause");
-                assert!(p.walk().paused);
-                p.click("Resume");
-            }
-            "stop" => {
-                p.click("Stop");
-                p.click("Play");
-            }
-            "menu" => {
-                p.click("View");
-                p.step([p.key(KeyCode::Escape, Key::Escape, Pressed)]);
-            }
-            "turn" => {
-                p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
-                assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
-                p.step([p.key(KeyCode::ArrowLeft, Key::ArrowLeft, Pressed)]);
-            }
-            _ => {
-                p.step([false, true].map(|focused| {
-                    WindowEvent::WindowFocused(WindowFocused {
-                        window: p.window,
-                        focused,
-                    })
-                }));
-                assert!(p.walk().paused);
-                p.click("Resume");
-            }
+        if starts_shifted {
+            p.step([p.shift(Pressed)]);
         }
-        p.step([p.repeat(KeyCode::KeyJ, j())]);
-        p.step([]);
-        assert!(!p.walk().run_held, "{interruption}");
-        let expected = if interruption == "stop" { 1 } else { 2 };
-        assert_eq!(p.node(), expected, "{interruption}");
-        p.step([
-            p.key(KeyCode::KeyJ, j(), Released),
-            p.key(KeyCode::KeyJ, j(), Pressed),
-        ]);
-        assert_eq!(p.node(), expected + 1, "{interruption}");
+        p.step([p.up(Pressed)]);
+        assert_eq!(p.node(), 2, "{binding}");
+        let (first, back) = if starts_shifted {
+            (Released, Pressed)
+        } else {
+            (Pressed, Released)
+        };
+        p.step([p.shift(first)]);
+        // Going back to the original chord doesn't pick the hold up again.
+        p.step([p.shift(back)]);
+        for _ in 0..6 {
+            p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+        }
+        assert_eq!(p.node(), 2, "{binding}");
+        assert!(p.walk().held.is_none(), "{binding}");
     }
+}
+
+#[test]
+fn passing_through_back_on_a_shared_key_ends_a_hold() {
+    for control in ["forward", "run"] {
+        for shifted in [false, true] {
+            let (own, back) = if shifted {
+                ("Shift+J", "J")
+            } else {
+                ("J", "Shift+J")
+            };
+            let bindings = format!("Preview {control}={own}\nPreview back={back}\n");
+            let root = tempfile::tempdir().unwrap();
+            let config = tempfile::tempdir().unwrap();
+            let mut e = run_hall(root.path());
+            let path = config.path().join("shortcuts.conf");
+            std::fs::write(&path, &bindings).unwrap();
+            e.keymap = crate::shortcuts::Keymap::from_path(Ok(path), e.session.directory());
+            let mut p = Preview::new(e);
+            p.click("Play");
+            let j = || Key::Character("j".into());
+            let (away, home) = if shifted {
+                p.step([p.shift(Pressed)]);
+                (Released, Pressed)
+            } else {
+                (Pressed, Released)
+            };
+            p.step([p.key(KeyCode::KeyJ, j(), Pressed)]);
+            assert_eq!(p.node(), 2, "{bindings}");
+            assert!(p.walk().held.is_some(), "{bindings}");
+            // Both changes land in one update, so only the history shows Back's chord.
+            p.step([p.shift(away), p.shift(home)]);
+            for _ in 0..6 {
+                p.step([p.repeat(KeyCode::KeyJ, j())]);
+            }
+            assert!(p.walk().held.is_none(), "{bindings}");
+            assert_eq!(p.node(), 2, "{bindings}");
+            p.step([
+                p.key(KeyCode::KeyJ, j(), Released),
+                p.key(KeyCode::KeyJ, j(), Pressed),
+            ]);
+            assert_eq!(p.node(), 3, "{bindings}");
+        }
+    }
+}
+
+#[test]
+fn releasing_forward_finishes_the_step_without_queueing_another() {
+    let (_root, mut p) = launched();
+    // A tap that ends before the next update, then one released mid-step.
+    p.step([p.up(Pressed), p.up(Released)]);
+    assert!(p.walk().held.is_none());
+    for _ in 0..4 {
+        p.step([]);
+    }
+    assert_eq!(p.node(), 2);
+
+    p.step([p.up(Pressed)]);
+    assert!(p.walk().motion.is_some());
+    p.step([p.up(Released)]);
+    for _ in 0..4 {
+        p.step([]);
+    }
+    assert_eq!(p.node(), 3);
+    assert!(p.walk().motion.is_none() && p.walk().bump.is_none());
+}
+
+#[test]
+fn holding_a_clear_back_step_or_a_turn_still_acts_once() {
+    let (_root, mut p) = launched();
+    p.step([p.up(Pressed)]);
+    hold_until(&mut p, |p| p.node() == 4);
+    p.step([p.up(Released)]);
+    let down = |p: &Preview, s| p.key(KeyCode::ArrowDown, Key::ArrowDown, s);
+    p.step([down(&p, Pressed)]);
+    for _ in 0..6 {
+        p.step([p.repeat(KeyCode::ArrowDown, Key::ArrowDown)]);
+    }
+    assert_eq!(p.node(), 3);
+    p.step([down(&p, Released)]);
+    p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
+    for _ in 0..6 {
+        p.step([p.repeat(KeyCode::ArrowRight, Key::ArrowRight)]);
+    }
+    assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
+    assert_eq!(p.node(), 3);
+}
+
+#[test]
+fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
+    // Forward and Run step into the hall. Back nudges the wall behind Start.
+    for (control, name, steps) in [
+        (Control::Forward, "Preview forward", 1),
+        (Control::Run, "Preview run", 1),
+        (Control::Back, "Preview back", 0),
+    ] {
+        for interruption in [
+            "release", "pause", "stop", "menu", "dialog", "turn", "focus", "dock",
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let config = tempfile::tempdir().unwrap();
+            let mut e = run_hall(root.path());
+            let path = config.path().join("shortcuts.conf");
+            std::fs::write(&path, format!("{name}=J\n")).unwrap();
+            e.keymap = crate::shortcuts::Keymap::from_path(Ok(path), e.session.directory());
+            let mut p = Preview::new(e);
+            p.click("Play");
+            let j = || Key::Character("j".into());
+            p.step([p.key(KeyCode::KeyJ, j(), Pressed)]);
+            assert_eq!(p.node(), 1 + steps);
+            assert_eq!(p.walk().held, Some(control));
+            match interruption {
+                "release" => p.step([p.key(KeyCode::KeyJ, j(), Released)]),
+                "pause" => {
+                    p.click("Pause");
+                    assert!(p.walk().paused);
+                    p.click("Resume");
+                }
+                "stop" => {
+                    p.click("Stop");
+                    p.click("Play");
+                }
+                "menu" => {
+                    p.click("View");
+                    p.step([p.key(KeyCode::Escape, Key::Escape, Pressed)]);
+                }
+                "turn" => {
+                    p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
+                    assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
+                    p.step([p.key(KeyCode::ArrowLeft, Key::ArrowLeft, Pressed)]);
+                }
+                "dialog" => {
+                    // A window-close request can open one with no key or click.
+                    let mut e = p.app.world_mut().resource_mut::<Editor>();
+                    let dialog = crate::dialogs::Dialog::Shortcuts(e.keymap.edit());
+                    e.dialog = Some(dialog);
+                    p.step([p.repeat(KeyCode::KeyJ, j())]);
+                    p.step([]);
+                    p.app.world_mut().resource_mut::<Editor>().dialog = None;
+                }
+                "dock" => {
+                    for open in [false, true] {
+                        p.app.world_mut().resource_mut::<Editor>().right_open = open;
+                        p.step([p.repeat(KeyCode::KeyJ, j())]);
+                    }
+                    assert!(p.walk().paused);
+                    p.click("Resume");
+                }
+                _ => {
+                    p.step([p.focus(false), p.focus(true)]);
+                    assert!(!p.walk().paused);
+                }
+            }
+            p.step([p.repeat(KeyCode::KeyJ, j())]);
+            p.step([]);
+            assert!(p.walk().held.is_none(), "{name}: {interruption}");
+            assert!(p.walk().bump.is_none(), "{name}: {interruption}");
+            let expected = if interruption == "stop" { 1 } else { 1 + steps };
+            assert_eq!(p.node(), expected, "{name}: {interruption}");
+            p.step([
+                p.key(KeyCode::KeyJ, j(), Released),
+                p.key(KeyCode::KeyJ, j(), Pressed),
+            ]);
+            assert_eq!(p.node(), expected + steps, "{name}: {interruption}");
+            assert_eq!(p.walk().held, Some(control), "{name}: {interruption}");
+        }
+    }
+}
+
+#[test]
+fn focus_loss_keeps_playing_and_lets_go_of_the_held_key() {
+    for away in ["one update", "several updates"] {
+        let (_root, mut p) = launched();
+        p.tick = 0.05;
+        p.step([p.up(Pressed)]);
+        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+        assert_eq!((p.node(), p.walk().held), (2, Some(Control::Forward)));
+        assert!(p.walk().motion.is_some(), "mid-step");
+        if away == "one update" {
+            p.step([p.focus(false), p.focus(true)]);
+        } else {
+            p.step([p.focus(false)]);
+            assert!(p.walk().motion.is_some(), "the step goes on unfocused");
+            for _ in 0..6 {
+                p.step([]);
+            }
+            assert!(p.walk().motion.is_none(), "and finishes there");
+            p.step([p.focus(true)]);
+        }
+        // Up is still physically down, so the keyboard keeps repeating it.
+        for _ in 0..12 {
+            p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+        }
+        assert!(!p.walk().paused, "{away}");
+        assert!(p.walk().motion.is_none() && p.walk().held.is_none());
+        assert_eq!(p.node(), 2, "{away}");
+        p.step([p.up(Released), p.up(Pressed)]);
+        assert_eq!(p.node(), 3, "{away}: a fresh press walks at once");
+
+        // Held against the wall, the nudge ends with the hold.
+        hold_until(&mut p, |p| p.walk().bump.is_some());
+        p.step([p.focus(false)]);
+        assert!(p.walk().bump.is_none() && p.walk().held.is_none());
+        p.step([p.focus(true)]);
+        assert!(
+            paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 30).is_empty(),
+            "{away}"
+        );
+        assert_eq!(p.playback_state(), Some((4, false)));
+    }
+}
+
+#[test]
+fn a_key_down_since_before_focus_returned_waits_for_a_fresh_press() {
+    let (_root, mut p) = launched();
+    p.step([p.up(Pressed)]);
+    p.step([p.focus(false)]);
+    p.step([p.focus(true)]);
+    // X11 sends the next repeat as a first press, then more as repeats.
+    let mut keys = p.app.world_mut().resource_mut::<crate::input::HeldKeys>();
+    keys.already_down(KeyCode::ArrowUp);
+    keys.already_down(KeyCode::ArrowRight);
+    let right = |p: &Preview, s| p.key(KeyCode::ArrowRight, Key::ArrowRight, s);
+    p.step([p.up(Pressed), right(&p, Pressed)]);
+    for _ in 0..4 {
+        p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
+    }
+    assert_eq!(p.playback_state(), Some((2, false)));
+    assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::North);
+    p.step([p.up(Released), right(&p, Released)]);
+    p.step([p.up(Pressed)]);
+    assert_eq!(p.node(), 3);
+    p.step([p.up(Released), right(&p, Pressed)]);
+    assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
+}
+
+#[test]
+fn space_held_through_a_window_switch_pauses_once() {
+    let (_root, mut p) = launched();
+    let space = |p: &Preview, s| p.key(KeyCode::Space, Key::Space, s);
+    p.step([space(&p, Pressed)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([p.focus(false)]);
+    p.step([p.focus(true)]);
+    // As on X11, the next repeat arrives as a first press.
+    let mut keys = p.app.world_mut().resource_mut::<crate::input::HeldKeys>();
+    keys.already_down(KeyCode::Space);
+    p.step([space(&p, Pressed)]);
+    p.step([p.repeat(KeyCode::Space, Key::Space)]);
+    p.step([space(&p, Released)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([space(&p, Pressed)]);
+    assert_eq!(p.playback_state(), Some((1, false)));
+}
+
+#[test]
+fn leaving_again_forgets_keys_whose_release_went_to_another_window() {
+    use bevy::winit::RawWinitWindowEvent;
+    let (_root, mut p) = launched();
+    p.app
+        .add_message::<RawWinitWindowEvent>()
+        .add_plugins(crate::focus_keys::plugin);
+    let world = p.app.world_mut();
+    world
+        .resource_mut::<crate::input::HeldKeys>()
+        .already_down(KeyCode::ArrowUp);
+    world.write_message(RawWinitWindowEvent {
+        window_id: winit::window::WindowId::dummy(),
+        event: winit::event::WindowEvent::Focused(false),
+    });
+    p.step([p.focus(false)]);
+    p.step([p.focus(true)]);
+    p.step([p.up(Pressed)]);
+    assert_eq!(p.node(), 2);
+}
+
+#[test]
+fn focus_loss_ends_a_back_nudge_held_against_a_wall() {
+    let (_root, mut p) = launched();
+    let down = |p: &Preview, s| p.key(KeyCode::ArrowDown, Key::ArrowDown, s);
+    p.step([down(&p, Pressed)]);
+    assert_eq!(p.walk().held, Some(Control::Back));
+    assert!(p.walk().bump.is_some());
+    p.step([p.focus(false)]);
+    assert!(p.walk().bump.is_none() && p.walk().held.is_none());
+    p.step([p.focus(true)]);
+    for _ in 0..6 {
+        p.step([p.repeat(KeyCode::ArrowDown, Key::ArrowDown)]);
+        assert!(p.walk().bump.is_none() && p.walk().held.is_none());
+    }
+    assert_eq!(p.playback_state(), Some((1, false)));
+    p.step([down(&p, Released), down(&p, Pressed)]);
+    assert!(p.walk().bump.is_some());
+}
+
+#[test]
+fn focus_loss_ends_a_look_without_pausing_or_restarting_it() {
+    use egui::{vec2, Event::PointerMoved};
+    let (_root, mut p) = launched();
+    let front = p.unturned();
+    let at = p.image().center();
+    let side = at + vec2(40., 0.);
+    p.pointer([PointerMoved(at), primary(at, true)]);
+    p.pointer([PointerMoved(side)]);
+    assert!(p.rendered().yaw > front.yaw);
+    p.step([p.focus(false)]);
+    assert_eq!(p.rendered(), front);
+    p.step([p.focus(true)]);
+    p.pointer([PointerMoved(at + vec2(60., 0.))]);
+    assert_eq!(p.rendered(), front, "the old press can't look again");
+    assert!(!p.walk().paused);
+}
+
+fn paused_preview() -> (tempfile::TempDir, Preview) {
+    let (root, mut p) = launched();
+    p.app.world_mut().resource_mut::<Editor>().play.pause();
+    p.step([]);
+    p.step([]);
+    (root, p)
+}
+
+#[test]
+fn clicking_the_paused_view_resumes_a_step_where_it_froze() {
+    for split in [true, false] {
+        let (_root, mut p) = launched();
+        p.tick = 0.05;
+        p.step([p.up(Pressed)]);
+        p.step([p.up(Released)]);
+        p.app.world_mut().resource_mut::<Editor>().play.pause();
+        p.step([]);
+        let frozen = p.walk().pose;
+        for _ in 0..8 {
+            p.step([]);
+        }
+        assert_eq!(p.walk().pose, frozen);
+        let at = p.image().center();
+        let press = [egui::Event::PointerMoved(at), primary(at, true)];
+        if split {
+            p.pointer(press);
+            assert!(p.walk().paused, "the press alone does nothing");
+            p.pointer([primary(at, false)]);
+        } else {
+            p.pointer(press.into_iter().chain([primary(at, false)]));
+        }
+        assert!(!p.walk().paused, "split={split}");
+        for _ in 0..8 {
+            p.step([]);
+        }
+        assert!(p.walk().motion.is_none());
+        assert_eq!(p.node(), 2, "the click resumes the step and adds none");
+        assert_eq!(p.rendered(), p.unturned(), "and doesn't look around");
+        // A click on the playing view still does nothing.
+        p.pointer([primary(at, true)]);
+        p.pointer([primary(at, false)]);
+        assert_eq!(p.playback_state(), Some((2, false)));
+    }
+}
+
+#[test]
+fn only_a_plain_click_inside_the_paused_view_resumes() {
+    use egui::{vec2, Event::PointerMoved, Modifiers, PointerButton};
+    let button = |pos, button, pressed, modifiers| egui::Event::PointerButton {
+        pos,
+        button,
+        pressed,
+        modifiers,
+    };
+    let plain = Modifiers::NONE;
+    let ctrl = Modifiers {
+        ctrl: true,
+        command: true,
+        ..plain
+    };
+    let left = PointerButton::Primary;
+    for batched in [false, true] {
+        let (_root, mut p) = paused_preview();
+        let image = p.image();
+        let at = image.center();
+        let below = egui::pos2(at.x, image.bottom() + 8.);
+        let map = egui::pos2(500., 400.);
+        for (name, events) in [
+            (
+                "Ctrl+click",
+                [button(at, left, true, ctrl), button(at, left, false, ctrl)],
+            ),
+            (
+                "Ctrl let go before the button",
+                [button(at, left, true, ctrl), button(at, left, false, plain)],
+            ),
+            (
+                "Ctrl added before the release",
+                [button(at, left, true, plain), button(at, left, false, ctrl)],
+            ),
+            (
+                "right click",
+                [true, false].map(|down| button(at, PointerButton::Secondary, down, plain)),
+            ),
+            (
+                "middle click",
+                [true, false].map(|down| button(at, PointerButton::Middle, down, plain)),
+            ),
+            (
+                "below the view",
+                [true, false].map(|down| button(below, left, down, plain)),
+            ),
+            (
+                "on the map",
+                [true, false].map(|down| button(map, left, down, plain)),
+            ),
+            (
+                "pressed outside",
+                [
+                    button(below, left, true, plain),
+                    button(at, left, false, plain),
+                ],
+            ),
+            (
+                "released outside",
+                [
+                    button(at, left, true, plain),
+                    button(below, left, false, plain),
+                ],
+            ),
+        ] {
+            let steps = events.map(|event| {
+                let egui::Event::PointerButton { pos, .. } = event else {
+                    unreachable!()
+                };
+                [PointerMoved(pos), event]
+            });
+            if batched {
+                p.pointer(steps.into_iter().flatten());
+            } else {
+                for step in steps {
+                    p.pointer(step);
+                }
+            }
+            p.step([]);
+            assert_eq!(p.playback_state(), Some((1, true)), "{name}, {batched}");
+        }
+        // A drag inside the view is not a click.
+        let far = at + vec2(50., 0.);
+        p.pointer([PointerMoved(at), primary(at, true)]);
+        p.pointer([PointerMoved(far)]);
+        p.pointer([primary(far, false)]);
+        assert_eq!(p.playback_state(), Some((1, true)), "drag");
+        p.pointer([PointerMoved(at), primary(at, true)]);
+        p.pointer([primary(at, false)]);
+        assert_eq!(p.playback_state(), Some((1, false)), "plain click");
+    }
+}
+
+#[test]
+fn an_interrupted_press_on_the_paused_view_does_not_resume() {
+    for interruption in ["focus", "escape", "edit", "menu"] {
+        let (_root, mut p) = paused_preview();
+        let at = p.image().center();
+        if interruption == "menu" {
+            // The click that closes a menu is spent on the menu.
+            p.click("View");
+            p.position("Frame map");
+        }
+        p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+        match interruption {
+            "focus" => p.step([p.focus(false), p.focus(true)]),
+            "escape" => p.step([p.key(KeyCode::Escape, Key::Escape, Pressed)]),
+            "edit" => edit_start(&mut p, 2),
+            _ => {}
+        }
+        p.pointer([primary(at, false)]);
+        assert_eq!(p.playback_state(), Some((1, true)), "{interruption}");
+        p.step([]);
+        let at = p.image().center();
+        p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+        p.pointer([primary(at, false)]);
+        assert_eq!(p.playback_state(), Some((1, false)), "{interruption}");
+    }
+}
+
+#[test]
+fn a_tap_on_the_paused_view_resumes() {
+    use TouchPhase::{Canceled, Ended, Started};
+    let root = tempfile::tempdir().unwrap();
+    let mut p = touch_preview(root.path(), true);
+    let at = p.image().center();
+    p.step([p.touch(7, Started, at)]);
+    p.step([p.touch(7, Canceled, at)]);
+    assert_eq!(p.playback_state(), Some((1, true)));
+    p.step([]);
+    p.step([p.touch(8, Started, at)]);
+    p.step([p.touch(8, Ended, at)]);
+    assert_eq!(p.playback_state(), Some((1, false)));
+}
+
+#[test]
+fn the_paused_view_says_it_can_be_clicked() {
+    let (_root, mut p) = paused_preview();
+    let image = p.image();
+    p.pointer([egui::Event::PointerMoved(image.center())]);
+    for _ in 0..5 {
+        p.step([]);
+    }
+    let hint = p.position("Click to resume.");
+    assert!(hint.x < image.left(), "beside the picture: {hint:?}");
 }
 
 #[test]
@@ -988,7 +1617,8 @@ fn dragging_the_live_image_looks_either_way_without_turning_or_stepping() {
     p.step([]);
     let image = p.image();
     let press = image.center() - vec2(image.width() * 0.15, 0.);
-    let front = p.walk().pose;
+    let pose = p.walk().pose;
+    let front = p.unturned();
     let player = p.walk().player;
 
     p.pointer([PointerMoved(press)]);
@@ -1016,7 +1646,7 @@ fn dragging_the_live_image_looks_either_way_without_turning_or_stepping() {
         assert!((p.rendered().yaw.to_degrees() - degrees).abs() < 0.01);
         assert_eq!(p.pitch(), 0.);
         assert_eq!(p.rendered().eye, front.eye);
-        assert_eq!(p.walk().pose, front);
+        assert_eq!(p.walk().pose, pose);
         assert_eq!(p.walk().player, player);
         assert_eq!(p.image(), image);
     }
@@ -1042,7 +1672,7 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
     let side = at + vec2(55., -25.);
     let outside = image.center_bottom() + vec2(0., 7.);
     p.pointer([primary(outside, true), PointerMoved(side)]);
-    assert_eq!(p.rendered(), p.walk().pose);
+    assert_eq!(p.rendered(), p.unturned());
     p.pointer([primary(side, false)]);
     let extra = |pressed| egui::Event::PointerButton {
         pos: at,
@@ -1051,16 +1681,16 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
         modifiers: egui::Modifiers::NONE,
     };
     p.pointer([primary(outside, true), extra(true), PointerMoved(side)]);
-    assert_eq!(p.rendered(), p.walk().pose);
+    assert_eq!(p.rendered(), p.unturned());
     p.pointer([extra(false), primary(side, false)]);
 
     p.step([p.shift(Pressed), p.up(Pressed)]);
-    assert!(p.walk().run_held);
+    assert!(p.walk().held == Some(Control::Run));
     for interruption in ["leave", "pointer gone", "escape", "pause", "focus"] {
         p.pointer([primary(at, true), PointerMoved(side)]);
         assert!(p.rendered().yaw > 0., "{interruption}");
         assert!(p.pitch() > 0., "{interruption}");
-        assert!(!p.walk().run_held);
+        assert!(p.walk().held.is_none());
         match interruption {
             "leave" => p.step([WindowEvent::CursorLeft(CursorLeft { window: p.window })]),
             "pointer gone" => p.pointer([egui::Event::PointerGone, PointerMoved(at)]),
@@ -1076,19 +1706,19 @@ fn looking_needs_a_fresh_press_inside_preview_after_each_interruption() {
                 })
             })),
         }
-        assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        assert_eq!(p.rendered(), p.unturned(), "{interruption}");
         assert_eq!(p.pitch(), 0., "{interruption}");
         p.pointer([PointerMoved(side)]);
-        assert_eq!(p.rendered(), p.walk().pose, "{interruption}");
+        assert_eq!(p.rendered(), p.unturned(), "{interruption}");
         assert_eq!(p.pitch(), 0., "{interruption}");
         p.pointer([primary(side, false)]);
-        if matches!(interruption, "pause" | "focus") {
-            assert!(p.walk().paused);
+        assert_eq!(p.walk().paused, interruption == "pause", "{interruption}");
+        if p.walk().paused {
             p.click("Resume");
         }
     }
     p.step([p.repeat(KeyCode::ArrowUp, Key::ArrowUp)]);
-    assert_eq!(p.rendered(), p.walk().pose);
+    assert_eq!(p.rendered(), p.unturned());
     assert_eq!(p.node(), 2);
 }
 
@@ -1184,7 +1814,8 @@ fn vertical_look_limits_each_direction_and_releases_outside_without_stepping() {
     let (_root, mut p) = launched();
     let image = p.image();
     let at = image.center();
-    let camera = p.rendered();
+    let camera = p.unturned();
+    let pose = p.walk().pose;
     let player = p.walk().player;
     let revision = p.editor().session.revision();
     p.pointer([primary(at, true)]);
@@ -1194,7 +1825,7 @@ fn vertical_look_limits_each_direction_and_releases_outside_without_stepping() {
         p.pointer([PointerMoved(pos)]);
         assert!((p.pitch() - degrees).abs() < 0.01);
         assert_eq!(p.rendered(), camera);
-        assert_eq!(p.walk().pose, camera);
+        assert_eq!(p.walk().pose, pose);
         assert_eq!(p.walk().player, player);
         assert!(p.walk().motion.is_none());
     }
@@ -1213,67 +1844,171 @@ fn vertical_look_limits_each_direction_and_releases_outside_without_stepping() {
 }
 
 #[test]
-fn vertical_look_follows_the_same_eye_path_on_stairs_and_smooth_rises() {
-    use bdrpg::dungeon::{Dungeon, Edit, NodeId, Transition, TransitionId, TransitionKind};
-    use bdrpg::spatial::{Cell, Elevation, Side};
+fn vertical_look_follows_the_same_eye_path_on_smooth_rises() {
+    use bdrpg::dungeon::NodeId;
+    use bdrpg::spatial::{Elevation, Side};
     use egui::{vec2, Event::PointerMoved};
 
-    for stairs in [false, true] {
-        let root = tempfile::tempdir().unwrap();
-        let start = NodeId(1);
-        let mut e = if stairs {
-            let flight = TransitionId(7);
-            let dungeon = Dungeon::default()
-                .edited(&[
-                    Edit::Paint(start, Cell::new(0, 0, 0)),
-                    Edit::Paint(NodeId(2), Cell::new(0, -2, 4)),
-                    Edit::AddTransition(Transition {
-                        id: flight,
-                        from: start,
-                        to: NodeId(2),
-                        kind: TransitionKind::Stair,
-                    }),
-                    Edit::SetStairRun(flight, true),
-                    Edit::SetStart(Some(start)),
-                ])
-                .unwrap();
-            super::editor(root.path(), dungeon)
-        } else {
-            let mut e = crate::shortcuts::tests::editor(root.path());
-            for (z, ticks) in [(0.5, 0), (-0.5, 6), (-1.5, 12)] {
-                e.session.elevation = Elevation::from_tenths(ticks).unwrap();
-                e.session.begin_stroke((0.5, z));
-                assert!(e.session.finish_stroke().unwrap());
-            }
-            e.session.set_smooth_uphill(start, true).unwrap();
-            e.session.set_smooth_uphill(NodeId(2), true).unwrap();
-            e.session.set_start(start).unwrap();
-            e
-        };
-        e.play = playing(
-            &e.session,
-            Player::launch(e.session.compiled(), None).unwrap(),
-        );
-        let mut p = Preview::new(e);
-        let before = p.walk().pose.eye;
-        let at = p.image().center();
-        p.step([p.up(Pressed)]);
-        let down = at + vec2(0., 35.);
-        p.pointer([primary(at, true), PointerMoved(down)]);
-        assert!(p.pitch() < 0.);
-        assert_eq!(p.rendered(), p.walk().pose);
-        assert_eq!(p.node(), 2);
-        assert_eq!(p.walk().player.facing, Side::North);
-        let midway = p.rendered().eye;
-        assert!(midway[1] > before[1] && midway[2] < before[2]);
-        assert!(p.walk().motion.is_some());
-        p.pointer([primary(down, false)]);
-        p.step([]);
-        let end = p.rendered().eye;
-        assert!(end[1] > midway[1] && end[2] < midway[2]);
-        assert_eq!(p.pitch(), 0.);
-        assert_eq!(p.rendered(), p.walk().pose);
-        assert_eq!(p.node(), 2);
-        assert!(p.walk().motion.is_none());
+    let root = tempfile::tempdir().unwrap();
+    let start = NodeId(1);
+    let mut e = crate::shortcuts::tests::editor(root.path());
+    for (z, ticks) in [(0.5, 0), (-0.5, 6), (-1.5, 12)] {
+        e.session.elevation = Elevation::from_tenths(ticks).unwrap();
+        e.session.begin_stroke((0.5, z));
+        assert!(e.session.finish_stroke().unwrap());
     }
+    e.session.set_smooth_uphill(start, true).unwrap();
+    e.session.set_smooth_uphill(NodeId(2), true).unwrap();
+    e.session.set_start(start).unwrap();
+    e.play = playing(
+        &e.session,
+        Player::launch(e.session.compiled(), None).unwrap(),
+    );
+    let mut p = Preview::new(e);
+    let before = p.rendered().eye;
+    let at = p.image().center();
+    p.step([p.up(Pressed)]);
+    let down = at + vec2(0., 35.);
+    p.pointer([primary(at, true), PointerMoved(down)]);
+    assert!(p.pitch() < 0.);
+    assert_eq!(p.rendered(), p.unturned());
+    assert_eq!(p.node(), 2);
+    assert_eq!(p.walk().player.facing, Side::North);
+    let midway = p.rendered().eye;
+    assert!(midway[1] > before[1] && midway[2] < before[2]);
+    assert!(p.walk().motion.is_some());
+    p.pointer([primary(down, false)]);
+    p.step([]);
+    let end = p.rendered().eye;
+    assert!(end[1] > midway[1] && end[2] < midway[2]);
+    assert_eq!(p.pitch(), 0.);
+    assert_eq!(p.rendered(), p.unturned());
+    assert_eq!(p.node(), 2);
+    assert!(p.walk().motion.is_none());
+}
+
+#[test]
+fn setting_the_camera_height_leaves_the_walk_alone() {
+    let (_root, mut p) = launched();
+    let (node, pose) = (p.node(), p.walk().pose);
+    p.click("Preview");
+    p.step([]);
+    // The digits arrive with the click that opens the field, as on a slow frame.
+    let field = p.position("0.50");
+    p.pointer([
+        egui::Event::PointerMoved(field),
+        primary(field, true),
+        primary(field, false),
+        egui::Event::Text("0.4".into()),
+    ]);
+    p.step([]);
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.));
+    // Up adjusts the number instead of stepping.
+    let events = [p.up(Pressed), p.up(Released)];
+    p.step(events);
+    p.step([]);
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.025));
+    assert_eq!((p.node(), p.walk().pose), (node, pose));
+    assert!((p.rendered().eye[1] - pose.eye[1] - (1.025 - 1.65)).abs() < 1e-9);
+
+    // A click outside closes the menu, and Up walks again with the height kept.
+    let outside = p.position("Pause") + egui::vec2(0., 60.);
+    p.pointer([
+        egui::Event::PointerMoved(outside),
+        primary(outside, true),
+        primary(outside, false),
+    ]);
+    p.step([]);
+    assert!(!egui::Popup::is_any_open(&preview_context(&mut p)));
+    let events = [p.up(Pressed), p.up(Released)];
+    p.step(events);
+    p.step([]);
+    assert_ne!(p.node(), node);
+    assert_eq!(p.editor().play.camera_height, CameraHeight::Custom(1.025));
+}
+
+#[test]
+fn setting_the_camera_height_while_paused_does_not_resume() {
+    let (_root, mut p) = paused_preview();
+    let (node, pose) = (p.node(), p.walk().pose);
+    // The closing click in one update, and with the release in a later one.
+    for (split, typed, meters) in [(false, "0.6", 1.5), (true, "0.4", 1.)] {
+        p.click("Preview");
+        p.step([]);
+        let field = p.position("High · 0.50 (1.25 m)") + egui::vec2(0., 21.);
+        p.pointer([
+            egui::Event::PointerMoved(field),
+            primary(field, true),
+            primary(field, false),
+            egui::Event::Text(typed.into()),
+        ]);
+        p.step([]);
+        p.step([p.key(KeyCode::Enter, Key::Enter, Pressed)]);
+        p.step([p.key(KeyCode::Enter, Key::Enter, Released)]);
+        let height = CameraHeight::Custom(meters);
+        assert_eq!(p.editor().play.camera_height, height);
+        assert_eq!(p.playback_state(), Some((1, true)), "typing {typed}");
+
+        let at = p.image().center();
+        let click = [
+            egui::Event::PointerMoved(at),
+            primary(at, true),
+            primary(at, false),
+        ];
+        if split {
+            p.pointer(click[..2].to_vec());
+            p.pointer(click[2..].to_vec());
+        } else {
+            p.pointer(click.clone());
+        }
+        p.step([]);
+        assert!(!egui::Popup::is_any_open(&preview_context(&mut p)));
+        assert_eq!(p.playback_state(), Some((1, true)), "split {split}");
+        assert_eq!((p.node(), p.walk().pose), (node, pose));
+        assert_eq!(p.editor().play.camera_height, height);
+    }
+    let at = p.image().center();
+    p.pointer([egui::Event::PointerMoved(at), primary(at, true)]);
+    p.pointer([primary(at, false)]);
+    assert_eq!(p.playback_state(), Some((1, false)), "the next click");
+}
+
+#[test]
+fn the_click_that_closes_the_camera_menu_leaves_the_map_alone() {
+    let (_root, mut p) = launched();
+    p.app.world_mut().resource_mut::<Editor>().session.tool = editor_model::Tool::Floor;
+    let (frame, _) = p.editor().canvas.drawn.unwrap();
+    let empty = frame.left_bottom() + egui::vec2(60., -60.);
+    let click = [
+        egui::Event::PointerMoved(empty),
+        primary(empty, true),
+        primary(empty, false),
+    ];
+    // In one update, and with the release in a later one.
+    for split in [false, true] {
+        let revision = p.editor().session.revision();
+        p.click("Preview");
+        p.step([]);
+        assert!(egui::Popup::is_any_open(&preview_context(&mut p)));
+        if split {
+            p.pointer(click[..2].to_vec());
+            p.step([]);
+            p.pointer(click[2..].to_vec());
+        } else {
+            p.pointer(click.clone());
+        }
+        p.step([]);
+        p.step([]);
+        assert!(!egui::Popup::is_any_open(&preview_context(&mut p)));
+        assert_eq!(p.editor().session.revision(), revision);
+        assert!(p.editor().session.stroke().is_none());
+    }
+    let revision = p.editor().session.revision();
+    p.pointer(click);
+    p.step([]);
+    assert_ne!(
+        p.editor().session.revision(),
+        revision,
+        "the next click paints"
+    );
 }

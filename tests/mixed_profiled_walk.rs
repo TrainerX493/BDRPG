@@ -76,7 +76,6 @@ fn check_directional_walk(
             .unwrap();
     }
     assert!(authored.transitions().is_empty());
-    assert!(authored.stair_runs().is_empty());
 
     let map = authored.compile();
     let case = (smooth, has_wall, body_height_mm);
@@ -154,7 +153,7 @@ fn check_directional_walk(
     match expected {
         [Traversal::Walk, Traversal::Walk] => {
             // One actual player follows both directions and stands at each
-            // authored Tile Space; the route is not an autonomous Stair.
+            // authored Tile Space.
             let mut player = map.try_preview().unwrap();
             assert_eq!(player.current(), A);
             assert_eq!(player.try_follow(OUT, |_| true), Ok(()));

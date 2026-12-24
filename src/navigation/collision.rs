@@ -10,9 +10,9 @@
 //! segment, the earliest entry fraction wins.
 //!
 //! Insertion order is part of this interface. `compile` inserts authored
-//! boundaries, then generated walls, then surfaces, then stair treads, and that
-//! order breaks ties among equally early contacts. Ties are the norm for `at` and
-//! for segments that start inside or against a solid, where contacts are at 0.
+//! boundaries, then generated walls, then surfaces, and that order breaks ties
+//! among equally early contacts. Ties are the norm for `at` and for segments that
+//! start inside or against a solid, where contacts are at 0.
 //!
 //! The index (audit A13) buckets each solid, expanded by the body, into the
 //! boxes it overlaps: squares of side `cell_mm` across, bands of wall height
@@ -43,7 +43,6 @@ struct Expanded {
 
 pub(super) struct Solids {
     solids: Vec<(Obstruction, Expanded)>,
-    stair_legacy: Vec<(usize, Block)>,
     dimensions: Dimensions,
 }
 
@@ -51,7 +50,6 @@ impl Solids {
     pub(super) fn new(dimensions: Dimensions) -> Self {
         Self {
             solids: Vec::new(),
-            stair_legacy: Vec::new(),
             dimensions,
         }
     }
@@ -66,37 +64,17 @@ impl Solids {
     pub(super) fn insert_flat(&mut self, source: Obstruction, block: Block) {
         #[cfg(test)]
         super::flat_support_trace::slab(source, block);
-        self.insert_height(source, block, 10.0);
-    }
-
-    pub(super) fn insert_flat_with_stair_legacy(
-        &mut self,
-        source: Obstruction,
-        block: Block,
-        legacy: Block,
-    ) {
-        let slot = self.solids.len();
-        self.insert_flat(source, block);
-        // Different raw corners can still yield identical expanded boxes.
-        if self.solids[slot].1.bits() != self.expand_height(legacy, 10.0).bits() {
-            self.stair_legacy.push((slot, legacy));
-        }
-    }
-
-    pub(super) fn insert_tread(&mut self, source: Obstruction, block: Block, risers: usize) {
-        self.insert_height(source, block, (10 * risers) as f64);
-    }
-
-    fn insert_height(&mut self, source: Obstruction, block: Block, denominator: f64) {
-        let expanded = self.expand_height(block, denominator);
+        let expanded = self.expand_height(block);
         self.solids.push((source, expanded));
     }
 
-    fn expand_height(&self, block: Block, denominator: f64) -> Expanded {
+    /// Block heights are whole tenths of a millimeter.
+    fn expand_height(&self, block: Block) -> Expanded {
         // Recover the exact height numerator and subtract before dividing, so grazing stays equal.
-        // |y| < 2^32 mm and denominator ≤ 10,240. The numerator fits below 2^46.
+        // |y| < 2^32 mm, so the numerator fits below 2^36.
+        const DENOMINATOR: f64 = 10.0;
         let height = f64::from(self.dimensions.body_height_mm);
-        let low_y = ((block.min[1] * denominator).round() - height * denominator) / denominator;
+        let low_y = ((block.min[1] * DENOMINATOR).round() - height * DENOMINATOR) / DENOMINATOR;
         self.expand_with_low_y(block, low_y)
     }
 
@@ -107,40 +85,22 @@ impl Solids {
         Expanded { low, high }
     }
 
-    pub(super) fn index_with_stair_legacy(
-        self,
-        has_flight: bool,
-    ) -> (Collision, Option<Collision>) {
-        let legacy = (has_flight && !self.stair_legacy.is_empty()).then(|| {
-            // Restore the raw legacy inputs in their original slots before deduplication.
-            let mut inputs = self.solids.clone();
-            for &(slot, raw) in &self.stair_legacy {
-                inputs[slot].1 = self.expand_height(raw, 10.0);
-            }
-            Self::index_inputs(inputs, self.dimensions)
-        });
-        (self.index(), legacy)
-    }
-
     /// Every insertion precedes every query.
     pub(super) fn index(self) -> Collision {
-        Self::index_inputs(self.solids, self.dimensions)
-    }
-
-    fn index_inputs(inputs: Vec<(Obstruction, Expanded)>, dimensions: Dimensions) -> Collision {
         let Dimensions {
             cell_mm,
             wall_height_mm,
             body_height_mm,
             ..
-        } = dimensions;
+        } = self.dimensions;
         let cell = f64::from(cell_mm);
         let band = f64::from(wall_height_mm) + f64::from(body_height_mm);
         let grid = Grid([cell, band, cell]);
         // `contact` gives a solid identical to an earlier one the same fraction, and the
         // earlier one wins the tie, so coincident solids after the first never report.
         let mut seen = HashSet::new();
-        let solids: Vec<_> = inputs
+        let solids: Vec<_> = self
+            .solids
             .into_iter()
             .filter(|(_, solid)| seen.insert(solid.bits()))
             .collect();
@@ -322,7 +282,7 @@ mod tests {
     use super::*;
     use crate::dungeon::{BoundaryId, BoundaryKind};
     use crate::layout::{SurfaceId, SurfaceRef};
-    use crate::navigation::{boundary_blocks, stair_flight};
+    use crate::navigation::boundary_blocks;
     use crate::spatial::{Cell, Side};
 
     fn slab(min: Point, max: Point) -> Block {
@@ -551,7 +511,6 @@ mod tests {
             eye_mm: r.range(1, body_height_mm),
             body_height_mm,
             body_width_mm: r.range(1, cell_mm - 1),
-            tread_min_mm: r.range(1, 300),
         };
         dimensions.validate().unwrap();
         dimensions
@@ -574,9 +533,34 @@ mod tests {
         first.map(|(_, source)| source)
     }
 
+    /// `count` level slabs climbing in equal steps, and a route that rises at each front edge.
+    fn terraces(from: Cell, to: Cell, count: usize, dims: Dimensions) -> (Vec<Block>, Vec<Point>) {
+        let (low, high) = (dims.center_mm(from), dims.center_mm(to));
+        let half = f64::from(dims.cell_mm) / 2.0;
+        let at = |k: usize, y: usize| {
+            let part = |axis: usize, k: usize| {
+                low[axis] + (high[axis] - low[axis]) * k as f64 / count as f64
+            };
+            [part(0, k), part(1, y), part(2, k)]
+        };
+        let mut slabs = Vec::new();
+        let mut route = vec![low];
+        for k in 0..count {
+            let (near, far) = (at(k, k + 1), at(k + 1, k + 1));
+            let across = if from.x == to.x { 0 } else { 2 };
+            let mut min = std::array::from_fn(|i| near[i].min(far[i]));
+            let mut max = std::array::from_fn(|i| near[i].max(far[i]));
+            min[across] -= half;
+            max[across] += half;
+            slabs.push(slab(min, max));
+            route.extend([near, far]);
+        }
+        (slabs, route)
+    }
+
     /// Seeded maps in the AR1 probes' style: stacked and uneven levels, walls,
     /// doors, cardinal and custom surfaces (some wide enough to skip the
-    /// buckets), posts many bands tall, long flights with coincident and stacked
+    /// buckets), posts many bands tall, long terraces with coincident and stacked
     /// copies, repeated solids, and lattice routes that tie exactly. Every solid
     /// has its own label, so a wrong tie-break shows.
     #[test]
@@ -659,27 +643,25 @@ mod tests {
                 } else {
                     to.z = r.range(0, size as u32 * 3) as i32 - size;
                 }
-                let (from, to) = if r.below(2) == 0 {
-                    (from, to)
-                } else {
-                    (to, from)
-                };
-                // The flight, sometimes again in either direction, sometimes stacked higher.
+                // The slabs, sometimes again, sometimes stacked higher.
                 let up = |c: Cell, k: i16| Cell::new(c.x, c.z, c.level.whole_level().unwrap() + k);
                 let k = 1 + r.below(24) as i16;
-                let copies = [(from, to), (from, to), (to, from), (up(from, k), up(to, k))];
-                for (i, &(from, to)) in copies.iter().enumerate() {
+                let count = 1 + r.below(12) as usize;
+                for (i, (from, to)) in [(from, to), (from, to), (up(from, k), up(to, k))]
+                    .into_iter()
+                    .enumerate()
+                {
                     if i > 0 && r.below(3) != 0 {
                         continue;
                     }
-                    if let Ok(flight) = stair_flight(from, to, dimensions) {
-                        let risers = flight.treads.len();
-                        for &tread in &flight.treads {
-                            let source = wall(world.solids.len() as u64 + 1);
-                            world.insert_tread(source, tread, risers);
-                        }
-                        routes.push(flight.route);
+                    let (slabs, mut route) = terraces(from, to, count, dimensions);
+                    for slab in slabs {
+                        insert(&mut world, slab);
                     }
+                    if r.below(2) == 0 {
+                        route.reverse();
+                    }
+                    routes.push(route);
                 }
             }
             for _ in 0..r.below(6) {

@@ -1,0 +1,22 @@
+unchanged: passes
+unchanged: passes
+a wall drops the step's front: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+an opening drops it: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+a door drops it: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+nearer floors don't count for steps: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+a balcony drops the front: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+a floor level with the higher one counts: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+only the lower floor's column counts: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+only the higher floor's column counts: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+nearer floors don't count beside ramps: caught by preview::scene::ramp_fronts::tests::only_one_floor_within_a_step_closes_a_ramps_side
+a ramp gets a step's front: caught by stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+a flank next to a second ramp is drawn twice: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it
+crossing floors aren't split: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it, preview::scene::ramp_fronts::tests::only_one_floor_within_a_step_closes_a_ramps_side
+the second half slopes the wrong way: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it, preview::scene::ramp_fronts::tests::a_ramps_side_is_teal_up_to_its_slope_and_no_further, preview::scene::ramp_fronts::tests::no_background_shows_beside_a_ramp_or_on_a_step, preview::scene::ramp_fronts::tests::only_one_floor_within_a_step_closes_a_ramps_side
+the front lands on the opposite edge: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it, preview::scene::ramp_fronts::tests::a_ramps_side_is_teal_up_to_its_slope_and_no_further, preview::scene::ramp_fronts::tests::only_one_floor_within_a_step_closes_a_ramps_side
+only lower floors are closed: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it, preview::scene::ramp_fronts::tests::no_background_shows_beside_a_ramp_or_on_a_step, preview::scene::ramp_fronts::tests::only_one_floor_within_a_step_closes_a_ramps_side
+a crossing ramp counts as parallel: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it
+the slope assumes 2 m cells: caught by preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it
+faces are boxes: caught by preview::scene::ramp_fronts::tests::a_ramps_side_is_teal_up_to_its_slope_and_no_further
+faces are wall gray: caught by preview::scene::ramp_fronts::tests::a_ramps_side_is_teal_up_to_its_slope_and_no_further
+nothing is drawn: caught by preview::scene::ramp_fronts::tests::a_ramps_side_is_teal_up_to_its_slope_and_no_further, preview::scene::ramp_fronts::tests::no_background_shows_beside_a_ramp_or_on_a_step

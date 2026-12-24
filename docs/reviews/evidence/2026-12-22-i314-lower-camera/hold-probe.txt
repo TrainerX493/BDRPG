@@ -1,0 +1,13 @@
+before (master 1568756; its first hold is the higher view)
+lower samples 99 distinct pictures 47 | last 2.5 s: 39 samples, rest<->nudge changes 14
+lower still after release: True
+higher samples 100 distinct pictures 47 | last 2.5 s: 36 samples, rest<->nudge changes 13
+higher still after release: True
+saved unchanged: True
+
+after (bad87ef; its first hold is the lower view)
+lower samples 102 distinct pictures 47 | last 2.5 s: 40 samples, rest<->nudge changes 13
+lower still after release: True
+higher samples 99 distinct pictures 47 | last 2.5 s: 39 samples, rest<->nudge changes 14
+higher still after release: True
+saved unchanged: True

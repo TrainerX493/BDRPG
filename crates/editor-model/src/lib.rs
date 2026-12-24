@@ -23,9 +23,9 @@ pub use stroke::{nearest_edge, BrushShape, BrushSize, Point, Stroke, Tool};
 
 use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, EditOutcome, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
-use bdrpg::project::{CopySaveError, MapEditError, MapId, Project, ProjectMap, SavedCopy};
+use bdrpg::project::{Binding, MapEditError, MapId, Project, ProjectMap};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
-use bdrpg::storage::{CreateError, SaveError};
+use bdrpg::storage::{SaveError, SaveReport};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
@@ -41,8 +41,6 @@ pub fn editable_elevation(level: Elevation) -> bool {
         ..=Elevation::from_level(*EDITABLE_ELEVATIONS.end()))
         .contains(&level)
 }
-
-const MIGRATION_BACKUP: &str = "project.pre-v2.json";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Rejection {
@@ -109,8 +107,6 @@ pub enum Diagnostic {
         cause: Obstruction,
         via: Option<(Edge, BoundaryId)>,
     },
-    InvalidStairRun(LinkId),
-    AbstractStair(LinkId),
     ObstructedFloor(NodeId, Obstruction),
 }
 
@@ -118,8 +114,7 @@ pub enum Diagnostic {
 pub struct Session {
     project: Project,
     directory: PathBuf,
-    source_has_v3: bool,
-    saved_copy: Option<SavedCopy>,
+    binding: Binding,
     map: MapId,
     pub tool: Tool,
     pub brush_shape: BrushShape,
@@ -151,9 +146,9 @@ struct Revisions {
 
 impl Session {
     pub fn open(directory: &Path, map: Option<MapId>) -> io::Result<Self> {
-        let (project, source_has_v3, saved_copy) = Project::open_with_copy(directory)
+        let (project, binding) = Project::open_bound(directory)
             .map_err(|err| io::Error::new(err.kind(), format!("{}: {err}", directory.display())))?;
-        Self::new(project, directory.into(), map, source_has_v3, saved_copy)
+        Self::new(project, binding, directory.into(), map)
     }
 
     /// Make a project with one empty map in `directory`, which must not hold a project yet.
@@ -161,12 +156,6 @@ impl Session {
     pub fn create(directory: &Path) -> io::Result<Self> {
         let named =
             |err: io::Error| io::Error::new(err.kind(), format!("{}: {err}", directory.display()));
-        match fs::create_dir(directory) {
-            Err(err) if !(err.kind() == io::ErrorKind::AlreadyExists && directory.is_dir()) => {
-                return Err(named(err))
-            }
-            _ => {}
-        }
         if fs::symlink_metadata(directory.join("project.json")).is_ok() {
             return Err(named(io::Error::new(
                 io::ErrorKind::AlreadyExists,
@@ -175,19 +164,24 @@ impl Session {
         }
         let mut project = Project::default();
         project.add_map("Map 1".into(), empty_editor_map())?;
-        project
-            .save(directory)
-            .map_err(|err| named(io::Error::other(err)))?;
-        Self::new(project, directory.into(), None, false, None)
+        let (binding, report) = project.save_as(directory, false).map_err(|err| match err {
+            SaveError::BeforeReplace(err) => named(err),
+            err => named(io::Error::other(err)),
+        })?;
+        if let Some(err) = report.unsynced {
+            return Err(named(io::Error::other(format!(
+                "the project is there, but the system could not confirm it reached the disk: {err}"
+            ))));
+        }
+        Self::new(project, binding, directory.into(), None)
     }
 
     /// Start on `map`, or on the first map. The elevation starts at the map's start floor.
     fn new(
         project: Project,
+        binding: Binding,
         directory: PathBuf,
         map: Option<MapId>,
-        source_has_v3: bool,
-        saved_copy: Option<SavedCopy>,
     ) -> io::Result<Self> {
         let map = match map {
             Some(id) if project.maps().contains_key(&id) => id,
@@ -212,8 +206,7 @@ impl Session {
         let mut session = Self {
             project,
             directory,
-            source_has_v3,
-            saved_copy,
+            binding,
             map,
             tool: Tool::Floor,
             brush_shape: BrushShape::default(),
@@ -280,9 +273,7 @@ impl Session {
             .traversals()
             .iter()
             .filter_map(move |(&id, &verdict)| match verdict {
-                Traversal::Walk | Traversal::Stair | Traversal::Portal => None,
-                Traversal::AbstractStair => Some(AbstractStair(id)),
-                Traversal::Blocked(Obstruction::InvalidStairRun) => Some(InvalidStairRun(id)),
+                Traversal::Walk | Traversal::Portal => None,
                 Traversal::Blocked(cause) => Some(BlockedLink {
                     id,
                     cause,
@@ -676,7 +667,6 @@ impl Session {
             return Err(RemoveError::Stale);
         }
         // Copy before the floors go, but keep the old clipboard unless the removal commits.
-        // Cut still carries only the existing architecture-only clipboard.
         let copy = Clipboard::copy_for_cut(self.map().dungeon(), selection, self.elevation);
         let removed = self.remove(removal)?;
         if let Some(copy) = copy {
@@ -757,118 +747,50 @@ impl Session {
         true
     }
 
-    /// Save As and the legacy writer need a new folder for graded projects. Normal
-    /// Save has a separate guarded path, even if the open copy now has whole data.
-    pub fn needs_copy(&self) -> bool {
-        self.source_has_v3 || self.project.requires_v3()
-    }
-
-    /// Only this binding can authorize an in-place Save. The disk may still have changed.
-    pub fn has_bound_copy(&self) -> bool {
-        self.saved_copy.is_some()
-    }
-
-    /// Publish under a new folder name. A sync warning still means the copy exists.
-    pub fn create_copy(&mut self, directory: &Path) -> Result<(), CreateError> {
-        let (copy, warning) = if self.project.requires_v3() {
-            let (copy, warning) = self
-                .project
-                .create_graded_copy(directory)
-                .map_err(CreateError::NotCreated)?;
-            (Some(copy), warning)
-        } else {
-            let warning = match self.project.create_new(directory) {
-                Ok(()) => None,
-                Err(CreateError::CreatedButUnsynced(err)) => Some(err),
-                Err(err @ CreateError::NotCreated(_)) => return Err(err),
-            };
-            (None, warning)
-        };
-        self.source_has_v3 = copy.is_some();
-        self.saved_copy = copy;
-        self.mark_saved(directory);
-        warning.map_or(Ok(()), |err| Err(CreateError::CreatedButUnsynced(err)))
-    }
-
-    /// Save only into the bound copy. A visible replacement is saved even if its
-    /// final directory sync failed. A refusal keeps the edits and original baseline.
-    pub fn save_inside_copy(&mut self) -> Result<Option<io::Error>, CopySaveError> {
-        let copy = self.saved_copy.as_mut().ok_or_else(|| {
-            CopySaveError::NotSaved(io::Error::new(
-                io::ErrorKind::PermissionDenied,
-                "this is not a recognized project copy",
-            ))
-        })?;
-        let warning = self.project.save_inside_copy(copy)?;
-        self.mark_saved(&self.directory.clone());
-        Ok(warning)
-    }
-
-    /// Whether Save As to `directory` would replace a different project that opens. An unreadable
-    /// manifest is not one: the save refuses it and offers recovery instead.
-    pub fn holds_other_project(&self, directory: &Path) -> bool {
-        let same = match (
+    fn is_open_directory(&self, directory: &Path) -> bool {
+        match (
             fs::canonicalize(directory),
             fs::canonicalize(&self.directory),
         ) {
             (Ok(a), Ok(b)) => a == b,
             _ => false,
-        };
-        !same && Project::open(directory).is_ok()
+        }
     }
 
-    /// Save the project to its folder. Returns the backup a save keeps of a v1 manifest.
-    /// After [`SaveError::AfterReplace`] the new file is visible, so it counts as saved.
-    pub fn save(&mut self) -> Result<Option<PathBuf>, SaveError> {
-        self.save_to(&self.directory.clone(), false)
+    /// Whether Save As to `directory` would replace a different project that opens. An unreadable
+    /// manifest is not one: the save refuses it and offers recovery instead.
+    pub fn holds_other_project(&self, directory: &Path) -> bool {
+        !self.is_open_directory(directory) && Project::open(directory).is_ok()
+    }
+
+    /// Save the project over the file it was opened from or last saved as. If anything else
+    /// changed that file or its folder, nothing is written and the edits stay open.
+    pub fn save(&mut self) -> Result<SaveReport, SaveError> {
+        let report = self.project.save_bound(&mut self.binding)?;
+        self.mark_saved();
+        Ok(report)
     }
 
     /// Save the project to `directory`, creating the folder if its parent exists, and keep
-    /// editing it there. A failed save leaves the project where it was.
-    pub fn save_as(&mut self, directory: &Path) -> Result<Option<PathBuf>, SaveError> {
-        self.save_to(directory, false)
-    }
-
-    /// Save as [`Self::save_as`] does, but first keep an unreadable manifest's bytes in the
-    /// returned `project.unreadable-N.json`.
-    pub fn save_preserving_unreadable(
+    /// editing it there. A failed save leaves the project where it was. Saving to the open
+    /// project's own folder is a normal [`Self::save`]. `keep_unreadable` is for a manifest
+    /// that [`SaveError::Unreadable`] refused: its bytes go to a `project.unreadable-N.json`.
+    pub fn save_as(
         &mut self,
         directory: &Path,
-    ) -> Result<Option<PathBuf>, SaveError> {
-        self.save_to(directory, true)
-    }
-
-    fn save_to(&mut self, directory: &Path, preserve: bool) -> Result<Option<PathBuf>, SaveError> {
-        if self.needs_copy() {
-            return Err(SaveError::BeforeReplace(io::Error::other(
-                "Create a new project copy in an unused folder.",
-            )));
+        keep_unreadable: bool,
+    ) -> Result<SaveReport, SaveError> {
+        if self.is_open_directory(directory) {
+            return self.save();
         }
-        if let Err(err) = fs::create_dir(directory) {
-            if err.kind() != io::ErrorKind::AlreadyExists {
-                let message = format!("{}: {err}", directory.display());
-                return Err(SaveError::BeforeReplace(io::Error::new(
-                    err.kind(),
-                    message,
-                )));
-            }
-        }
-        let backup = directory.join(MIGRATION_BACKUP);
-        let had_backup = fs::symlink_metadata(&backup).is_ok();
-        let result = if preserve {
-            self.project.save_preserving_unreadable(directory)
-        } else {
-            self.project.save(directory).map(|()| None)
-        };
-        if matches!(result, Ok(_) | Err(SaveError::AfterReplace(_))) {
-            self.mark_saved(directory);
-        }
-        let made_backup = !had_backup && fs::symlink_metadata(&backup).is_ok();
-        result.map(|kept| kept.or(made_backup.then_some(backup)))
-    }
-
-    fn mark_saved(&mut self, directory: &Path) {
+        let (binding, report) = self.project.save_as(directory, keep_unreadable)?;
+        self.binding = binding;
         self.directory = directory.into();
+        self.mark_saved();
+        Ok(report)
+    }
+
+    fn mark_saved(&mut self) {
         self.saved = self
             .project
             .maps()
@@ -889,6 +811,20 @@ impl Session {
         }
         self.compiled = dungeon.compile();
         self.playable = playability(&self.compiled);
+    }
+}
+
+#[cfg(test)]
+#[path = "../../../tests/common/mod.rs"]
+mod common;
+
+#[cfg(test)]
+impl Session {
+    /// Edit `project` without a folder of its own. Saving it fails.
+    fn in_memory(project: Project, map: MapId) -> Self {
+        let folder = common::TestDir::new();
+        let (binding, _) = project.save_as(&folder.0, false).unwrap();
+        Self::new(project, binding, PathBuf::new(), Some(map)).unwrap()
     }
 }
 
@@ -917,7 +853,7 @@ mod tests {
     fn validated_no_op_keeps_revision_observations_and_redo() {
         let mut project = Project::default();
         let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
-        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+        let mut session = Session::in_memory(project, map);
         let original = session.map().dungeon().clone();
         let original_revision = session.revision();
         let edited_exterior = !original.exterior_walls();
@@ -988,12 +924,12 @@ mod tests {
             ])
             .unwrap();
         let mut future = seed.records();
-        future.spatial.as_mut().unwrap().dimensions.wall_height_mm = retained_height;
+        future.dimensions.wall_height_mm = retained_height;
         let mut project = Project::default();
         let map = project
             .add_map("Mixed atomic edit".into(), seed.clone())
             .unwrap();
-        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+        let mut session = Session::in_memory(project, map);
 
         // Return to the Saved baseline by separate commits, leaving real Undo entries.
         assert_eq!(
@@ -1019,7 +955,6 @@ mod tests {
             assert!(!session.unsaved());
         };
         assert_saved_frame(&session);
-        assert!(session.map().start_facing_editable());
 
         assert_eq!(
             session.commit(&[
@@ -1067,7 +1002,7 @@ mod tests {
 
         let mut project = Project::default();
         let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
-        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+        let mut session = Session::in_memory(project, map);
         let first_floor = Some((NodeId(1), Cell::new(0, 0, 0)));
         let branch_floor = Some((NodeId(2), Cell::new(2, 0, 0)));
 
@@ -1147,7 +1082,7 @@ mod tests {
 
         // Predict the exact authored delta without using the setter or history.
         let at_height = |mut records: MapRecords, mm| {
-            records.spatial.as_mut().unwrap().dimensions.wall_height_mm = mm;
+            records.dimensions.wall_height_mm = mm;
             records
         };
         let a_past = at_height(a_before.clone(), A_OLD);
@@ -1157,7 +1092,7 @@ mod tests {
         let mut project = Project::default();
         let a = project.add_map("A".into(), a_seed).unwrap();
         let b = project.add_map("B".into(), b_seed).unwrap();
-        let mut session = Session::new(project, PathBuf::new(), Some(a), false, None).unwrap();
+        let mut session = Session::in_memory(project, a);
         #[track_caller]
         fn check_map(
             session: &Session,
@@ -1238,7 +1173,7 @@ mod tests {
     fn undo_cap_keeps_the_oldest_retained_revision_across_a_branch() {
         let mut project = Project::default();
         let map = project.add_map("Empty".into(), Dungeon::default()).unwrap();
-        let mut session = Session::new(project, PathBuf::new(), Some(map), false, None).unwrap();
+        let mut session = Session::in_memory(project, map);
 
         // Enter at the authored transaction boundary: one independent flat floor, no gesture.
         let paint = |session: &mut Session, x| {

@@ -1,0 +1,13 @@
+{"ms": 2198456, "event": "capture", "name": "0-start", "sha256": "086912411b8384074f0f9499cdbc90d8ea41ce4264c4bfaf1c7a2fea2f9ed44c"}
+{"ms": 2198464, "event": "click", "at": [21, 263], "button": "left"}
+{"ms": 2199006, "event": "click", "at": [384, 34], "button": "left"}
+{"ms": 2199552, "event": "key", "key": "Ctrl+A"}
+{"ms": 2199811, "event": "key", "key": "0"}
+{"ms": 2200101, "event": "key", "key": "."}
+{"ms": 2200425, "event": "key", "key": "0"}
+{"ms": 2200706, "event": "key", "key": "7"}
+{"ms": 2200972, "event": "key", "key": "Enter"}
+{"ms": 2201354, "event": "click", "at": [300, 200], "button": "left"}
+{"ms": 2201997, "event": "key", "key": "Ctrl+S"}
+{"ms": 2202552, "event": "capture", "name": "1-after-save", "sha256": "0dd32fc46ed984ad746a361a33ca01c480796d96c7f0c5ffe1e0e9d13b529153"}
+{"ms": 2202552, "event": "save", "wrote": false, "sha256": "78446004ebda1c408e8fa9cdd99e134af75ebc0b8754dc64dd9af857c71de481"}

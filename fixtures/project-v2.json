@@ -1,0 +1,148 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 10,
+  "maps": [
+    {
+      "id": 9,
+      "name": "Two landings",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 9007199254740993,
+          "boundaries": 33,
+          "transitions": 42
+        },
+        "floors": [
+          [
+            21,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 2,
+              "z": -1,
+              "level_tenths": -6
+            }
+          ]
+        ],
+        "smooth_uphill": [
+          22,
+          23
+        ],
+        "boundaries": [
+          {
+            "floor": 21,
+            "side": "north",
+            "boundary": {
+              "id": 32,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 21,
+            "side": "east",
+            "boundary": {
+              "id": 31,
+              "kind": "door"
+            }
+          },
+          {
+            "floor": 21,
+            "side": "south",
+            "boundary": {
+              "id": 33,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "id": 42,
+            "from": 23,
+            "to": 21,
+            "kind": "portal"
+          }
+        ],
+        "start": {
+          "floor": 21,
+          "facing": "east"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 9,
+          "last_anchor_id": 4,
+          "surfaces": [
+            [
+              3,
+              {
+                "min": [
+                  20,
+                  0
+                ],
+                "max": [
+                  24,
+                  4
+                ],
+                "level_tenths": 15
+              }
+            ]
+          ],
+          "anchors": [
+            [
+              2,
+              {
+                "owner": {
+                  "floor": 22
+                },
+                "offset": [
+                  2,
+                  2
+                ]
+              }
+            ],
+            [
+              4,
+              {
+                "owner": {
+                  "custom": 3
+                },
+                "offset": [
+                  0,
+                  4
+                ]
+              }
+            ]
+          ]
+        }
+      },
+      "metadata": {"future": 184467440737095516160000}
+    }
+  ],
+  "metadata": {"rating": 1.234567890123456789012345678901e+9000}
+}

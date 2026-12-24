@@ -369,21 +369,23 @@ fn a_selection_takes_sides_on_its_edge_but_not_beyond_it() {
 }
 
 #[test]
-fn a_copy_leaves_out_stairs_portals_surfaces_anchors_and_the_start() {
-    let transition = |id, to, kind| {
-        Edit::AddTransition(Transition {
-            id: TransitionId(id),
-            from: NodeId(1),
-            to: NodeId(to),
-            kind,
-        })
-    };
+fn a_copy_leaves_out_portals_surfaces_anchors_and_the_start() {
     let source = dungeon(
         &[cell(0, 0, 0), cell(0, 1, 10), cell(9, 9, 0)],
         &[
             Edit::SetStart(Some(NodeId(1))),
-            transition(1, 2, TransitionKind::Stair),
-            transition(2, 3, TransitionKind::Portal),
+            Edit::AddTransition(Transition {
+                id: TransitionId(1),
+                from: NodeId(1),
+                to: NodeId(3),
+                kind: TransitionKind::Portal,
+            }),
+            Edit::AddTransition(Transition {
+                id: TransitionId(2),
+                from: NodeId(3),
+                to: NodeId(1),
+                kind: TransitionKind::Portal,
+            }),
             Edit::Layout(LayoutEdit::AddSurface(
                 SurfaceId(1),
                 Surface {
@@ -414,8 +416,7 @@ fn a_copy_leaves_out_stairs_portals_surfaces_anchors_and_the_start() {
     assert_eq!(
         copy.left_out(),
         LeftOut {
-            stairs: 1,
-            portals: 1,
+            portals: 2,
             surfaces: 1,
             anchors: 1,
             start: true,
@@ -423,7 +424,7 @@ fn a_copy_leaves_out_stairs_portals_surfaces_anchors_and_the_start() {
     );
     assert_eq!(
         copy.left_out().describe().as_deref(),
-        Some("1 stair, 1 portal, 1 custom surface, 1 anchor and the Start")
+        Some("2 portals, 1 custom surface, 1 anchor and the Start")
     );
     let pasted = source
         .edited(copy.place(&source, (4, 4), tenths(0)).edits())
@@ -437,27 +438,20 @@ fn a_copy_leaves_out_stairs_portals_surfaces_anchors_and_the_start() {
 fn copy_directed_internal_portals_with_fresh_ids_and_atomic_history() {
     let dir = TestDir::new();
     let path = dir.0.join("project");
-    let transition = |id, from, to, kind| {
+    let portal = |id, from, to| {
         Edit::AddTransition(Transition {
             id: TransitionId(id),
             from: NodeId(from),
             to: NodeId(to),
-            kind,
+            kind: TransitionKind::Portal,
         })
     };
     let source = dungeon(
         &[cell(0, 0, 0), cell(2, 1, 10), cell(9, 9, 0)],
-        &[
-            transition(7, 2, 1, TransitionKind::Portal),
-            transition(8, 1, 3, TransitionKind::Portal),
-            transition(9, 1, 2, TransitionKind::Stair),
-        ],
+        &[portal(7, 2, 1), portal(8, 1, 3)],
     );
     // The destination deliberately reuses the source's numeric floor and portal IDs.
-    let destination = dungeon(
-        &[cell(20, 20, 0), cell(21, 20, 0)],
-        &[transition(7, 1, 2, TransitionKind::Portal)],
-    );
+    let destination = dungeon(&[cell(20, 20, 0), cell(21, 20, 0)], &[portal(7, 1, 2)]);
     let mut project = Project::default();
     let source_id = project.add_map("Source".into(), source.clone()).unwrap();
     let destination_id = project
@@ -471,7 +465,6 @@ fn copy_directed_internal_portals_with_fresh_ids_and_atomic_history() {
     assert_eq!(
         editor.clipboard().unwrap().left_out(),
         LeftOut {
-            stairs: 1,
             portals: 1,
             ..LeftOut::default()
         }
@@ -681,8 +674,7 @@ fn a_copy_moves_between_maps_and_survives_save_reopen_and_more_editing() {
         project
             .add_map("Second".into(), Dungeon::default())
             .unwrap();
-        // Fractional heights save only in an editable v3 copy.
-        project.create_graded_copy(&dir).unwrap();
+        project.create_new(&dir).unwrap();
         Session::open(&dir, None).unwrap()
     };
     let maps: Vec<_> = editor.project().maps().keys().copied().collect();
@@ -695,8 +687,7 @@ fn a_copy_moves_between_maps_and_survives_save_reopen_and_more_editing() {
     let expected = editor.map().dungeon().clone();
     assert_eq!(expected.floors().len(), 5);
     assert_eq!(expected.boundaries().len(), 4);
-    assert!(editor.has_bound_copy());
-    editor.save_inside_copy().unwrap();
+    editor.save().unwrap();
     assert!(!editor.unsaved());
     let mut reopened = Session::open(&dir, Some(maps[1])).unwrap();
     assert_eq!(shape(reopened.map().dungeon()), shape(&expected));
@@ -740,7 +731,7 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
                 id: TransitionId(1),
                 from: NodeId(1),
                 to: NodeId(3),
-                kind: TransitionKind::Stair,
+                kind: TransitionKind::Portal,
             }),
         ],
     );
@@ -758,7 +749,7 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
     assert_eq!(
         removal.dependents,
         Dependents {
-            stairs: 1,
+            portals: 1,
             anchors: 1,
             start: true,
             ..Dependents::default()
@@ -766,7 +757,7 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
     );
     assert_eq!(
         removal.dependents.describe().as_deref(),
-        Some("1 stair, 1 anchor and the Start")
+        Some("1 portal, 1 anchor and the Start")
     );
     // Selecting the floor and its sides takes the door, which the floor east of it shares: ask.
     let room = editor.removal(&active((0, 0), (0, 0))).unwrap();
@@ -775,7 +766,7 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
         room.dependents,
         Dependents {
             kept_floor_sides: 1,
-            stairs: 1,
+            portals: 1,
             anchors: 1,
             start: true,
             ..Dependents::default()
@@ -783,7 +774,7 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
     );
     assert_eq!(
         room.dependents.describe().as_deref(),
-        Some("1 wall, door or opening of a floor you keep, 1 stair, 1 anchor and the Start")
+        Some("1 wall, door or opening of a floor you keep, 1 portal, 1 anchor and the Start")
     );
     // With both floors, the door between them goes too, and nothing else needs it.
     let both = editor.removal(&active((0, 0), (1, 0))).unwrap();
@@ -866,6 +857,36 @@ fn cutting_copies_then_removes_and_a_refused_cut_keeps_the_old_clipboard() {
     assert!(editor.undo());
     assert!(editor.undo());
     assert_eq!(editor.revision(), revision);
+}
+
+#[test]
+fn cutting_carries_no_portal_and_undo_gives_it_back() {
+    let dir = TestDir::new();
+    let portal = Transition {
+        id: TransitionId(1),
+        from: NodeId(2),
+        to: NodeId(1),
+        kind: TransitionKind::Portal,
+    };
+    let mut editor = session(
+        &dir,
+        &[cell(0, 0, 0), cell(1, 0, 0)],
+        &[Edit::AddTransition(portal)],
+    );
+    let room = active((0, 0), (1, 0));
+    assert!(editor.copy(&room));
+    assert_eq!(editor.clipboard().unwrap().portal_count(), 1);
+    let plan = editor.removal(&room).unwrap();
+    assert_eq!(editor.cut(&room, &plan), Ok(true));
+    assert!(editor.map().dungeon().transitions().is_empty());
+    let cut = editor.clipboard().unwrap();
+    assert_eq!((cut.floors().len(), cut.portal_count()), (2, 0));
+    assert_eq!(cut.left_out().portals, 1);
+    assert_eq!(editor.paste((3, 0)), Ok(true));
+    assert!(editor.map().dungeon().transitions().is_empty());
+    assert!(editor.undo());
+    assert!(editor.undo());
+    assert_eq!(editor.map().dungeon().transitions()[&portal.id], portal);
 }
 
 #[test]

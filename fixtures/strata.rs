@@ -1,12 +1,9 @@
 // Strata: two floors of one building authored as separate maps, for comparison overlays.
-// B2F Cistern starts at level -8 and its stair climbs to a landing at level 4. B1F Gallery
+// B2F Cistern starts at level -8 and its ramp climbs to a landing at level 4. B1F Gallery
 // starts at level 0, so a height offset of +4 levels puts its floor on that landing. The
 // landings line up at the shared origin; B1F's east room was drawn one cell east of the hall
 // it should sit over. Survey Annex has 3 m cells and can't be drawn over either.
-use bdrpg::dungeon::{
-    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
-    TransitionKind,
-};
+use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::metrics::Dimensions;
 use bdrpg::spatial::{Cell, Side};
 
@@ -48,8 +45,10 @@ pub const B2F_BASE: i16 = -8;
 /// With 250 mm steps, 12 levels up: one 3000 mm wall height above B2F's floor.
 pub const B2F_LANDING: i16 = 4;
 
-pub const STAIR_FOOT: (i32, i32) = (13, 8);
-pub const STAIR_HEAD: (i32, i32) = (13, 10);
+pub const RAMP_FOOT: (i32, i32) = (13, 8);
+/// Halfway up: two 1.5 m rises, each within the ordinary neighbor allowance.
+pub const RAMP_MIDDLE: (i32, i32) = (13, 9);
+pub const RAMP_HEAD: (i32, i32) = (13, 10);
 
 /// Floors numbered by map, row and column: map 1 from 1, map 2 from 1001.
 fn node(base: u64, x: i32, z: i32) -> NodeId {
@@ -86,20 +85,15 @@ pub fn b2f() -> Dungeon {
         boundary(0, 3, (3, 6), Side::South, Opening),
         boundary(0, 4, (13, 2), Side::West, Wall),
         boundary(0, 5, (13, 3), Side::West, Wall),
-        // The flight runs south over the empty cell between foot and head.
-        boundary(0, 6, STAIR_FOOT, Side::South, Opening),
-        boundary(0, 7, STAIR_HEAD, Side::North, Opening),
+        boundary(0, 6, RAMP_FOOT, Side::South, Opening),
+        boundary(0, 7, RAMP_HEAD, Side::North, Opening),
     ]);
-    let (foot, head) = (
-        node(0, STAIR_FOOT.0, STAIR_FOOT.1),
-        node(0, STAIR_HEAD.0, STAIR_HEAD.1),
-    );
-    for (id, from, to) in [(1, foot, head), (2, head, foot)] {
-        let id = TransitionId(id);
-        let kind = TransitionKind::Stair;
-        edits.push(Edit::AddTransition(Transition { id, from, to, kind }));
-        edits.push(Edit::SetStairRun(id, true));
-    }
+    let middle = NodeId(236);
+    edits.extend([
+        Edit::Paint(middle, Cell::new(RAMP_MIDDLE.0, RAMP_MIDDLE.1, -2)),
+        Edit::SetSmoothUphill(node(0, RAMP_FOOT.0, RAMP_FOOT.1), true),
+        Edit::SetSmoothUphill(middle, true),
+    ]);
     edits.push(Edit::SetStart(Some(node(0, 3, 4))));
     Dungeon::default().edited(&edits).expect("valid B2F")
 }

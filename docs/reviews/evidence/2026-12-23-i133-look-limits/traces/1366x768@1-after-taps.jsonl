@@ -1,0 +1,28 @@
+{"ms": 9708888, "event": "capture", "name": "0-start", "sha256": "0215466ef8e3de0b0df0839e4fb43de90e030cbe04d10adb4a0fa1e89ba74f1e"}
+{"ms": 9708900, "event": "click", "at": [1030, 61], "button": "left"}
+{"ms": 9709574, "event": "move", "at": [1186, 764]}
+{"ms": 9710069, "event": "click", "at": [91, 12], "button": "left"}
+{"ms": 9710810, "event": "move", "at": [150, 282]}
+{"ms": 9711309, "event": "click", "at": [325, 324], "button": "left"}
+{"ms": 9711979, "event": "click", "at": [91, 12], "button": "left"}
+{"ms": 9712656, "event": "move", "at": [150, 282]}
+{"ms": 9713172, "event": "click", "at": [325, 444], "button": "left"}
+{"ms": 9713844, "event": "move", "at": [1186, 764]}
+{"ms": 9714340, "event": "look", "by": [0.25, 0]}
+{"ms": 9715469, "event": "move", "at": [1186, 764]}
+{"ms": 9716008, "event": "capture", "name": "00-looking-east", "sha256": "766777644b275c90e9183345a74dadb1ca182b75b5f3c1bbd9ec436c90b27aea"}
+{"ms": 9716008, "event": "tap", "key": "Up"}
+{"ms": 9716051, "event": "capture", "name": "01-tap-0", "sha256": "766777644b275c90e9183345a74dadb1ca182b75b5f3c1bbd9ec436c90b27aea"}
+{"ms": 9716052, "event": "tap", "key": "Up"}
+{"ms": 9716096, "event": "capture", "name": "02-tap-1", "sha256": "766777644b275c90e9183345a74dadb1ca182b75b5f3c1bbd9ec436c90b27aea"}
+{"ms": 9716140, "event": "capture", "name": "03-after-taps-0", "sha256": "7f6e6e9a3945d34fb58d807ce0d21401215f181fc3c34b623fa5e1fddb1021be"}
+{"ms": 9716180, "event": "capture", "name": "04-after-taps-1", "sha256": "e75d2255cbd21e72909de53ae43d02ce177c51fb6d0e1c3650700521b8cd7a14"}
+{"ms": 9716223, "event": "capture", "name": "05-after-taps-2", "sha256": "5ff1b46c4672658be5fe8e18037e9c8ede7d8efca6670f11f8837d78d4b9bd4a"}
+{"ms": 9716264, "event": "capture", "name": "06-after-taps-3", "sha256": "715e09640a476a480078ec7ed8d4cf70f5227092fe674f5db809f4d6ed8df888"}
+{"ms": 9716309, "event": "capture", "name": "07-after-taps-4", "sha256": "91f3a0fe2d302f1cc37961c013f2f0fc37d475809e3f0f2bbef93bab80d179e0"}
+{"ms": 9716349, "event": "capture", "name": "08-after-taps-5", "sha256": "e87169eb37394fecec528e1696fd604b5504e24ef611e1282e5f70d545f3d01c"}
+{"ms": 9716391, "event": "capture", "name": "09-after-taps-6", "sha256": "e87169eb37394fecec528e1696fd604b5504e24ef611e1282e5f70d545f3d01c"}
+{"ms": 9716434, "event": "capture", "name": "10-after-taps-7", "sha256": "9dd49d7baf9da6d06d7bae5d00bddce16a916b28620399676841945c622466f2"}
+{"ms": 9716483, "event": "capture", "name": "11-after-taps-8", "sha256": "e9dfadc031849c2536a0b2df3ab6ebb31a1a17b4e23bce765a730de647716884"}
+{"ms": 9716540, "event": "capture", "name": "12-after-taps-9", "sha256": "0553f2f6d0ab57bc5d5713320ac5edde261fc2011376b87b09bb02739a454afc"}
+{"ms": 9717084, "event": "capture", "name": "13-two-steps-east", "sha256": "0553f2f6d0ab57bc5d5713320ac5edde261fc2011376b87b09bb02739a454afc"}

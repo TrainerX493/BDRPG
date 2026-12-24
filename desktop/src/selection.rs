@@ -510,25 +510,25 @@ fn copied_text(
         text += &format!(", plus {}", plural(portals, "portal", "portals"));
     }
     if let Some(left) = omitted {
-        text += &format!(". Omitted {left}");
+        text += &format!(". Left out {left}");
     }
     text
 }
 
 #[cfg(test)]
 #[test]
-fn copied_text_reports_carried_portals_and_neutral_omissions() {
+fn copied_text_reports_carried_and_left_out_portals() {
     assert_eq!(
         copied_text("Copied", 2, 1, 0, None),
         "Copied 2 floors and 1 side"
     );
     assert_eq!(
         copied_text("Copied", 2, 0, 1, Some("1 portal")),
-        "Copied 2 floors and 0 sides, plus 1 portal. Omitted 1 portal"
+        "Copied 2 floors and 0 sides, plus 1 portal. Left out 1 portal"
     );
     assert_eq!(
         copied_text("Copied", 3, 0, 2, Some("2 portals")),
-        "Copied 3 floors and 0 sides, plus 2 portals. Omitted 2 portals"
+        "Copied 3 floors and 0 sides, plus 2 portals. Left out 2 portals"
     );
 }
 

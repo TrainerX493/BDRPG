@@ -116,7 +116,7 @@ fn rows(map: &Dungeon, filter: Filter) -> Vec<Row> {
         .collect();
     if !links.is_empty() {
         let count = count(links.len(), map.transitions().len());
-        rows.push(Row::Heading(format!("Stairs and portals ({count})")));
+        rows.push(Row::Heading(format!("Portals ({count})")));
         rows.extend(links);
     }
     if let Some(id) = map.start().filter(|id| keep(id.0)) {
@@ -139,19 +139,21 @@ fn note(inventory: &Inventory, map: &Dungeon, current: Option<Target>) -> Option
         Filter::TooLong => format!("Enter an ID in {QUERY_LIMIT} characters or fewer."),
         Filter::Unmatched => {
             let digits = inventory.query.trim().trim_start_matches('#').trim();
-            format!("No object on this map has ID {digits}.")
+            format!("No Outliner row has ID {digits}.")
         }
-        Filter::Id(id) if found == 0 => format!("No object on this map has ID {id}."),
+        Filter::Id(id) if found == 0 => format!("No Outliner row has ID {id}."),
         Filter::Id(id) if found == 1 => format!("1 row has ID {id}."),
         Filter::Id(id) => format!("{found} rows have ID {id}."),
     };
     if let Some(target) = current {
         let shown = (inventory.rows.iter()).any(|row| matches!(row, Row::Item(t) if *t == target));
         if !shown {
-            note.push_str(&format!(
-                " {} stays selected but is hidden.",
-                target.name(map)
-            ));
+            let status = if matches!(target, Target::CustomSurface(_)) {
+                "remains selected in the Inspector."
+            } else {
+                "stays selected but is hidden."
+            };
+            note.push_str(&format!(" {} {status}", target.name(map)));
         }
     }
     Some(note)
@@ -161,6 +163,7 @@ impl Target {
     fn widget(self, ui: &Ui, map: MapId) -> UiBuilder {
         let key = match self {
             Self::Tile(id) => ("tile", id.0),
+            Self::CustomSurface(id) => ("custom_surface", id.0),
             Self::Boundary(_, id) => ("boundary", id.0),
             Self::Link(id) => ("link", id.0),
             Self::Start(id) => ("start", id.0),
@@ -171,6 +174,7 @@ impl Target {
     pub(super) fn name(self, map: &Dungeon) -> String {
         match self {
             Self::Tile(id) => format!("Tile Space #{}", id.0),
+            Self::CustomSurface(id) => format!("Custom surface #{}", id.0),
             Self::Boundary(edge, id) => format!("{:?} #{}", map.boundaries()[&edge].kind, id.0),
             Self::Link(id) => format!("{:?} #{}", map.transitions()[&id].kind, id.0),
             Self::Start(id) => format!("Start · Tile Space #{}", id.0),
@@ -184,6 +188,10 @@ impl Target {
                 let cell = map.floors()[&id];
                 format!("{name}   ({}, {})", cell.x, cell.z)
             }
+            Self::CustomSurface(id) => match map.layout().custom_surfaces().get(&id) {
+                Some(surface) => format!("{name} · Elev. {}", display_elevation(surface.level)),
+                None => name,
+            },
             Self::Boundary(edge, _) => {
                 format!("{name} · Elev. {}", display_elevation(edge.level()))
             }
@@ -208,6 +216,18 @@ impl Target {
                 let cell = map.floors()[&id];
                 format!("Cell ({}, {})\n{}", cell.x, cell.z, elevation(cell.level))
             }
+            Self::CustomSurface(id) => map.layout().custom_surfaces().get(&id).map_or_else(
+                || "Surface no longer exists".into(),
+                |surface| {
+                    let [x, z] = surface.min;
+                    let [u, v] = surface.max;
+                    format!(
+                        "Subgrid ({x}, {z}) to ({u}, {v}) · {} per cell\n{}",
+                        map.layout().subdivisions(),
+                        elevation(surface.level)
+                    )
+                },
+            ),
             Self::Boundary(edge, _) => {
                 let [[x, z], [end_x, end_z]] = edge.endpoints();
                 let face = representative(map, edge).map_or_else(String::new, |(cell, side)| {
@@ -236,6 +256,85 @@ impl Target {
     }
 }
 
+#[cfg(test)]
+#[test]
+fn custom_surface_inspection_does_not_imply_an_outliner_row() {
+    use bdrpg::dungeon::Edit;
+    use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
+    let id = SurfaceId(9);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(NodeId(7), bdrpg::spatial::Cell::new(0, 0, 0)),
+            Edit::Layout(LayoutEdit::AddSurface(
+                id,
+                Surface {
+                    min: [1, 1],
+                    max: [3, 3],
+                    level: bdrpg::spatial::Elevation::from_level(7),
+                },
+            )),
+        ])
+        .unwrap();
+    let custom = Target::CustomSurface(id);
+    let filter = Filter::Id(id.0);
+    let inventory = Inventory {
+        query: id.0.to_string(),
+        filter,
+        rows: rows(&map, filter),
+        ..Default::default()
+    };
+    assert_eq!(
+        note(&inventory, &map, Some(custom)).as_deref(),
+        Some("No Outliner row has ID 9. Custom surface #9 remains selected in the Inspector.")
+    );
+    let filter = Filter::Id(7);
+    let inventory = Inventory {
+        query: "7".into(),
+        filter,
+        rows: rows(&map, filter),
+        ..Default::default()
+    };
+    assert_eq!(
+        note(&inventory, &map, Some(custom)).as_deref(),
+        Some("1 row has ID 7. Custom surface #9 remains selected in the Inspector.")
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn custom_surface_inspector_uses_authored_bounds_and_its_own_id() {
+    use bdrpg::dungeon::Edit;
+    use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
+    let id = SurfaceId(7);
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Layout(LayoutEdit::SetSubdivisions(8)),
+            Edit::Paint(NodeId(7), bdrpg::spatial::Cell::new(-1, 0, 0)),
+            Edit::Layout(LayoutEdit::AddSurface(
+                id,
+                Surface {
+                    min: [-7, -3],
+                    max: [-1, 5],
+                    level: bdrpg::spatial::Elevation::from_level(7),
+                },
+            )),
+        ])
+        .unwrap();
+    let target = Target::CustomSurface(id);
+    assert_eq!(target.name(&map), "Custom surface #7");
+    assert_eq!(Target::Tile(NodeId(7)).name(&map), "Tile Space #7");
+    assert_eq!(target.title(&map), "Custom surface #7 · Elev. 0.7");
+    let details = target.details(&map);
+    assert!(details.contains("Subgrid (-7, -3) to (-1, 5) · 8 per cell"));
+    assert!(details.contains("Elevation 0.7 · "));
+    assert!(details.ends_with(" m"));
+    let removed = map
+        .edited(&[Edit::Layout(LayoutEdit::RemoveSurface(id))])
+        .unwrap();
+    assert_eq!(target.details(&removed), "Surface no longer exists");
+    assert_eq!(Target::Tile(NodeId(7)).name(&removed), "Tile Space #7");
+}
+
 enum Action {
     Inspect,
     Frame,
@@ -260,13 +359,6 @@ fn start_blocker(session: &Session, target: Target) -> Option<&'static str> {
     tile_blocker(session, target).or_else(|| {
         (session.map().dungeon().start().map(Target::Tile) == Some(target))
             .then_some("This is already the start")
-    })
-}
-
-fn start_facing_blocker(session: &Session, id: NodeId) -> Option<&'static str> {
-    tile_blocker(session, Target::Tile(id)).or_else(|| {
-        (!session.map().start_facing_editable())
-            .then_some("This map's existing metadata cannot store Start facing.")
     })
 }
 
@@ -600,7 +692,7 @@ fn show_find_field(ui: &mut Ui, inventory: &mut Inventory, width: f32) {
     let response = field
         .response
         .response
-        .on_hover_text("Show the objects with this ID. The selection stays as it is.");
+        .on_hover_text("Show the Outliner rows with this ID. The selection stays as it is.");
     let edited = inventory.edited_while_held && !ui.input(|i| i.pointer.primary_pressed());
     inventory.edited_while_held =
         matches!(inventory.find_hold, FindHold::Caret) && (edited || response.changed());
@@ -658,7 +750,7 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
         let Target::Start(id) = target else {
             return;
         };
-        if start_facing_blocker(&editor.session, id).is_some()
+        if tile_blocker(&editor.session, Target::Tile(id)).is_some()
             || editor.canvas.inspection.current(&editor.session) != Some(target)
         {
             return;
@@ -898,7 +990,6 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
         NoRise => "No ramp: no uphill link.".into(),
         MultipleRises => "No ramp: several rises.".into(),
         Ambiguous => "No ramp: stacked routes.".into(),
-        LegacyFlight => "No ramp: conflicts with stairs.".into(),
         Junction => "No ramp: intersecting slopes.".into(),
         TooSteep => "No ramp: too steep.".into(),
         Inferred => {
@@ -918,7 +1009,7 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
 
 fn start_facing_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
     let facing = session.map().dungeon().start_facing();
-    let reason = start_facing_blocker(session, id);
+    let reason = tile_blocker(session, Target::Tile(id));
     let mut action = None;
     ui.add_enabled_ui(reason.is_none(), |ui| {
         ui.horizontal_wrapped(|ui| {
@@ -1014,16 +1105,10 @@ fn start_facing_group_is_accessible_without_painting_a_heading() {
             Edit::SetStart(Some(start)),
         ])
         .unwrap();
-    let project = serde_json::json!({
-        "format": "bendy-dungeon-project", "project_version": 1, "last_map_id": 1,
-        "maps": [{"id": 1, "name": "Start", "cardinal_version": 2, "records": map.records()}]
-    });
+    let mut project = bdrpg::project::Project::default();
+    project.add_map("Start".into(), map).unwrap();
     let directory = tempfile::tempdir().unwrap();
-    std::fs::write(
-        directory.path().join("project.json"),
-        serde_json::to_vec(&project).unwrap(),
-    )
-    .unwrap();
+    project.save(directory.path()).unwrap();
     let mut session = Session::open(directory.path(), None).unwrap();
 
     for read_only in [false, true] {
@@ -1055,23 +1140,30 @@ fn start_facing_group_is_accessible_without_painting_a_heading() {
 }
 
 #[test]
-fn start_facing_controls_keep_read_only_elevations_and_metadata_intact() {
+fn start_facing_controls_follow_the_editable_elevations() {
     use bdrpg::dungeon::Edit;
-    use bdrpg::project::MapEditError;
     use bdrpg::spatial::{Cell, Elevation};
     use egui_kittest::kittest::{NodeT, Queryable};
     use egui_kittest::Harness;
 
     const START: NodeId = NodeId(1);
-    const ELEVATION_RULE: &str = "The active and selected elevations must both be editable";
-    const METADATA_RULE: &str = "This map's existing metadata cannot store Start facing.";
-    const OPAQUE: &str = r#"{ "bdrpg:start_facing" : [1, "east"], "extension" : 1e10000 }"#;
-
-    fn assert_controls(session: &Session, reason: Option<&str>) {
-        assert_eq!(start_facing_blocker(session, START), reason);
+    const RULE: &str = "The active and selected elevations must both be editable";
+    for (start_level, active, reason) in [(0, 0, None), (0, -13, Some(RULE)), (13, 0, Some(RULE))] {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(START, Cell::new(0, 0, start_level)),
+                Edit::SetStart(Some(START)),
+            ])
+            .unwrap();
+        let mut project = bdrpg::project::Project::default();
+        project.add_map("Start facing".into(), map).unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        project.save(directory.path()).unwrap();
+        let mut session = Session::open(directory.path(), None).unwrap();
+        session.elevation = Elevation::from_level(active);
         // Render only the Start-facing widget, without sending input or routing an action.
         let harness = Harness::builder().build_ui(|ui| {
-            assert!(start_facing_actions(ui, session, START).is_none());
+            assert!(start_facing_actions(ui, &session, START).is_none());
         });
         for side in Side::ALL {
             assert_eq!(
@@ -1086,64 +1178,6 @@ fn start_facing_controls_keep_read_only_elevations_and_metadata_intact() {
             harness.get_by_label(reason);
         }
     }
-
-    let directory = tempfile::tempdir().unwrap();
-    let manifest = directory.path().join("project.json");
-    let maps = [
-        (1, 0, r#"{"bdrpg:start_facing":null}"#),
-        (2, 13, "null"),
-        (3, 0, OPAQUE),
-        (4, 0, r#"{"bdrpg:start_facing":{"tile":1,"facing":"east"}}"#),
-    ]
-    .into_iter()
-    .map(|(id, level, metadata)| {
-        let map = Dungeon::default()
-            .edited(&[
-                Edit::Paint(START, Cell::new(0, 0, level)),
-                Edit::SetStart(Some(START)),
-            ])
-            .unwrap();
-        let records = serde_json::to_string(&map.records()).unwrap();
-        format!(
-            r#"{{"id":{id},"name":"Start facing {id}","cardinal_version":2,"records":{records},"metadata":{metadata}}}"#
-        )
-    })
-    .collect::<Vec<_>>()
-    .join(",");
-    std::fs::write(
-        &manifest,
-        format!(
-            r#"{{"format":"bendy-dungeon-project","project_version":1,"last_map_id":4,"maps":[{maps}]}}"#
-        ),
-    )
-    .unwrap();
-    let open = |id| Session::open(directory.path(), Some(MapId(id))).unwrap();
-
-    let mut normal = open(1);
-    assert_controls(&normal, None);
-    assert_eq!(normal.map().dungeon().start_facing(), Some(Side::North));
-    normal.elevation = Elevation::from_level(-13);
-    assert_controls(&normal, Some(ELEVATION_RULE));
-
-    let mut high_start = open(2);
-    high_start.elevation = Elevation::from_level(0);
-    assert!(high_start.editable());
-    assert_controls(&high_start, Some(ELEVATION_RULE));
-
-    let mut opaque = open(3);
-    assert_controls(&opaque, Some(METADATA_RULE));
-    assert_eq!(opaque.map().dungeon().start_facing(), Some(Side::North));
-    assert_eq!(
-        opaque.set_start_facing(START, Side::West),
-        Err(MapEditError::StartFacingUnavailable)
-    );
-    assert!(!opaque.can_undo());
-    opaque.save().unwrap();
-    assert!(std::fs::read_to_string(&manifest).unwrap().contains(OPAQUE));
-
-    let named = open(4);
-    assert_controls(&named, None);
-    assert_eq!(named.map().dungeon().start_facing(), Some(Side::East));
 }
 
 #[cfg(test)]
@@ -1191,7 +1225,7 @@ mod tests {
                     id: TransitionId(3),
                     from: NodeId(2),
                     to: NodeId(8),
-                    kind: TransitionKind::Stair,
+                    kind: TransitionKind::Portal,
                 }),
                 Edit::SetStart(Some(NodeId(91))),
             ])
@@ -1251,8 +1285,8 @@ mod tests {
                 "Boundaries (2)",
                 "Opening #8 · Elev. -0.2",
                 "Door #7 · Elev. -0.2",
-                "Stairs and portals (2)",
-                "Stair #3   #2 to #8",
+                "Portals (2)",
+                "Portal #3   #2 to #8",
                 "Portal #5   #8 to #2",
                 "Start · Tile Space #91",
             ]
@@ -1317,7 +1351,7 @@ mod tests {
         // A link matches its own ID, not the Tile Spaces it joins or a cell coordinate.
         assert_eq!(
             titles(Filter::Id(5)),
-            ["Stairs and portals (1 of 2)", "Portal #5   #8 to #2"]
+            ["Portals (1 of 2)", "Portal #5   #8 to #2"]
         );
         assert_eq!(
             titles(Filter::Id(2)),
@@ -1848,7 +1882,7 @@ mod tests {
                 assert!(shown(&h, label) || listed(&h, label), "{label} at {scale}×");
             }
             assert!(!listed(&h, "Tile Space #2   (6, -4)"));
-            assert!(!shown(&h, "Stair #3   #2 to #8"));
+            assert!(!shown(&h, "Portal #3   #2 to #8"));
             unchanged(&h);
 
             // F, W and P are shortcuts on the canvas. In the field they are text.
@@ -1866,10 +1900,7 @@ mod tests {
                 h.run();
             }
             type_keys(&mut h, "4");
-            assert!(shown(
-                &h,
-                &format!("No object on this map has ID 84. {hidden}")
-            ));
+            assert!(shown(&h, &format!("No Outliner row has ID 84. {hidden}")));
             unchanged(&h);
 
             h.get_by_role_and_label(Role::Button, "×").click();
@@ -2306,59 +2337,6 @@ mod tests {
         h.run();
         assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(91)));
         assert_eq!(current(&h), None);
-    }
-
-    #[cfg(target_os = "linux")]
-    #[test]
-    fn plane_camera_shows_the_full_reason_for_a_crossing_flight() {
-        let (lower, higher, from, to) = (NodeId(1), NodeId(2), NodeId(3), NodeId(4));
-        let flight = TransitionId(1);
-        let dungeon = Dungeon::default()
-            .edited(&[
-                Edit::Paint(lower, Cell::new(0, 0, 0)),
-                Edit::Paint(higher, Cell::new(1, 0, 1)),
-                Edit::Paint(from, Cell::new(-1, 0, -1)),
-                Edit::Paint(to, Cell::new(2, 0, 2)),
-                Edit::AddTransition(Transition {
-                    id: flight,
-                    from,
-                    to,
-                    kind: TransitionKind::Stair,
-                }),
-                Edit::SetStairRun(flight, true),
-                Edit::SetSmoothUphill(lower, true),
-            ])
-            .unwrap();
-        let temp = tempfile::tempdir().unwrap();
-        let path = temp.path().join("crossing");
-        let mut project = Project::default();
-        project.add_map("Crossing".into(), dungeon).unwrap();
-        project.create_new(&path).unwrap();
-        for scale in [1., 1.5] {
-            let session = Session::open(&path, None).unwrap();
-            assert_eq!(
-                session.compiled().smooth_uphill_status(lower),
-                Some(SmoothUphillStatus::LegacyFlight)
-            );
-            let mut h = workspace(session, scale);
-            h.get_by_label("Tile Space #1   (0, 0)").click();
-            h.run();
-            let snap = egui::vec2(1. / scale, 0.);
-            let panel = inspector_rect(&h);
-            assert!(panel.contains_rect(h.get_by_label("Smooth uphill").rect()));
-            assert!(
-                h.output().shapes.iter().any(|shape| {
-                    matches!(&shape.shape, egui::Shape::Text(text)
-                    if text.galley.text() == "No ramp: conflicts with stairs."
-                        && !text.galley.elided
-                        && shape.clip_rect.expand2(snap).contains_rect(text.visual_bounding_rect())
-                        && panel.expand2(snap).contains_rect(text.visual_bounding_rect()))
-                }),
-                "the stairs-conflict reason must fit at {scale}×"
-            );
-            assert_eq!(current(&h), Some(Target::Tile(lower)));
-            assert!(!h.state().session.unsaved());
-        }
     }
 
     #[test]

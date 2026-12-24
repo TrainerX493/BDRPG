@@ -54,7 +54,6 @@ pub struct Boundary {
     serde(rename_all = "snake_case")
 )]
 pub enum TransitionKind {
-    Stair,
     Portal,
 }
 
@@ -81,7 +80,6 @@ pub enum Edit {
     ClearBoundary(NodeId, Side),
     SetExteriorWalls(bool),
     SetDimensions(Dimensions),
-    SetStairRun(TransitionId, bool),
     SetSmoothUphill(NodeId, bool),
     Layout(LayoutEdit),
     AddTransition(Transition),
@@ -101,7 +99,6 @@ pub enum EditError {
     DuplicateTransition(TransitionId),
     DuplicateSmoothUphill(NodeId),
     MissingTransition(TransitionId),
-    InvalidStair(TransitionId),
     RetiredNode(NodeId),
     RetiredBoundary(BoundaryId),
     RetiredTransition(TransitionId),
@@ -109,7 +106,6 @@ pub enum EditError {
     InvalidAllocation,
     InvalidDimensions(&'static str),
     InvalidLayout(LayoutError),
-    InvalidMapVersion,
 }
 
 /// Whether a validated edit batch changed the document and added an undo step.
@@ -120,7 +116,7 @@ pub enum EditOutcome {
 }
 
 /// IDs up to each committed maximum are unavailable to subsequent create commands.
-/// None also permits importing legacy zero IDs.
+/// None means that no ID was used yet. New IDs start at 1; a record may still hold 0.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 #[cfg_attr(
     not(target_family = "wasm"),
@@ -159,7 +155,7 @@ fn next_id(last: Option<u64>) -> Option<u64> {
     last.map_or(Some(1), |id| id.checked_add(1))
 }
 
-// A transaction may create fresh IDs in any order, even during a legacy import.
+// A transaction may create fresh IDs in any order.
 // Remember its claims through erasures; only commit the maxima on success.
 struct Claims {
     nodes: BTreeSet<NodeId>,
@@ -174,7 +170,6 @@ pub struct Dungeon {
     pub(crate) layout: Layout,
     pub(crate) dimensions: Dimensions,
     pub(crate) exterior_walls: bool,
-    pub(crate) stair_runs: BTreeSet<TransitionId>,
     floors: Chunked<NodeId, Cell>,
     smooth_uphill: Chunked<NodeId, ()>,
     occupants: Chunked<Cell, NodeId>,
@@ -190,9 +185,6 @@ impl Dungeon {
     }
     pub fn dimensions(&self) -> Dimensions {
         self.dimensions
-    }
-    pub fn stair_runs(&self) -> &BTreeSet<TransitionId> {
-        &self.stair_runs
     }
     pub fn smooth_uphill(&self, id: NodeId) -> bool {
         self.smooth_uphill.contains_key(&id)
@@ -272,6 +264,22 @@ impl Dungeon {
             .map(|(&cell, &id)| (cell, id))
     }
 
+    /// Whether an upright face can close the gap between two neighboring floors:
+    /// neither has another floor in its own column that is close enough to step
+    /// to from the other one and lower than the higher of the two. Such a floor
+    /// would be the nearer one, or leave open space below the higher one.
+    pub(crate) fn closes_gap(&self, a: Cell, b: Cell, ordinary_step_mm: u32) -> bool {
+        let top = a.level.max(b.level);
+        [(a, b), (b, a)].into_iter().all(|(own, other)| {
+            let around = Cell {
+                level: other.level,
+                ..own
+            };
+            self.within_step(around, ordinary_step_mm)
+                .all(|(cell, _)| cell == own || cell.level >= top)
+        })
+    }
+
     fn cell(&self, id: NodeId) -> Result<Cell, EditError> {
         self.floors
             .get(&id)
@@ -321,13 +329,7 @@ impl Dungeon {
                 self.smooth_uphill.remove(&id);
                 self.vacate(cell);
                 self.layout.remove_floor_anchors(id);
-                self.transitions.retain(|key, t| {
-                    let keep = t.from != id && t.to != id;
-                    if !keep {
-                        self.stair_runs.remove(key);
-                    }
-                    keep
-                });
+                self.transitions.retain(|_, t| t.from != id && t.to != id);
                 if self.start() == Some(id) {
                     self.start = None;
                 }
@@ -397,20 +399,6 @@ impl Dungeon {
                     self.smooth_uphill.remove(&id);
                 }
             }
-            Edit::SetStairRun(id, enabled) => {
-                let t = self
-                    .transitions
-                    .get(&id)
-                    .ok_or(EditError::MissingTransition(id))?;
-                if t.kind != TransitionKind::Stair {
-                    return Err(EditError::InvalidStair(id));
-                }
-                if enabled {
-                    self.stair_runs.insert(id);
-                } else {
-                    self.stair_runs.remove(&id);
-                }
-            }
             Edit::Layout(command) => self
                 .layout
                 .apply_claimed(command, &self.floors, &mut claims.layout)
@@ -435,7 +423,6 @@ impl Dungeon {
                 self.transitions
                     .remove(&id)
                     .ok_or(EditError::MissingTransition(id))?;
-                self.stair_runs.remove(&id);
             }
             Edit::SetStart(start) => {
                 if start != self.start() {
@@ -457,7 +444,7 @@ impl Dungeon {
         Ok(())
     }
 
-    /// Commands are ordered. Check cross-record elevation rules against the final candidate.
+    /// Commands are ordered, and one that fails leaves this map unchanged.
     pub fn edited(&self, edits: &[Edit]) -> Result<Self, EditError> {
         let mut candidate = self.clone();
         let mut claims = Claims {
@@ -468,13 +455,6 @@ impl Dungeon {
         };
         for edit in edits {
             candidate.apply(edit, self.allocations, &mut claims)?;
-        }
-        for t in candidate.transitions.values() {
-            if t.kind == TransitionKind::Stair
-                && candidate.cell(t.from)?.level == candidate.cell(t.to)?.level
-            {
-                return Err(EditError::InvalidStair(t.id));
-            }
         }
         Ok(candidate)
     }

@@ -4,7 +4,6 @@ use crate::Session;
 use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::project::Project;
 use bdrpg::spatial::Cell;
-use std::path::PathBuf;
 
 const A: usize = 0;
 const B: usize = 1;
@@ -59,7 +58,7 @@ fn floor_ids_stay_reserved_per_map_across_a_branch() {
 
     let mut project = Project::default();
     let ids = ["A", "B"].map(|name| project.add_map(name.into(), Dungeon::default()).unwrap());
-    let mut session = Session::new(project, PathBuf::new(), Some(ids[A]), false, None).unwrap();
+    let mut session = Session::in_memory(project, ids[A]);
     let mut revisions = [[None; 4]; 2];
     revisions[A][0] = Some(session.revision());
 

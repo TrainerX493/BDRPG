@@ -1,9 +1,11 @@
 //! Rectangle selection and the structural clipboard (S6, #46).
 //!
-//! A [`Clipboard`] holds floors and authored boundaries. Copy can also carry directed portals
-//! whose two endpoint floors are included; Cut retains its existing architecture-only clipboard.
-//! Generated walls, stairs, external-endpoint portals, custom surfaces, anchors and Start
-//! are excluded. Coordinates are relative to the frame and heights to the lowest copied item.
+//! A [`Clipboard`] holds floors and authored boundaries. Copy also carries the directed portals
+//! whose two endpoint floors are both copied; Cut doesn't carry portals. Generated walls, portals
+//! with an endpoint outside the copy, custom layout surfaces, anchors and the map's Start are left
+//! out. Its coordinates are relative to the copied frame's north-west corner, and heights are
+//! relative to the lowest copied floor or side, so the same value can be placed on any map at any
+//! height.
 
 use crate::editable_elevation;
 use bdrpg::dungeon::{
@@ -133,10 +135,9 @@ impl Selection {
     }
 }
 
-/// Records a copy cannot carry in P2. The editor names them (P4 copies them).
+/// Records a copy did not take with it. The editor names them.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct LeftOut {
-    pub stairs: usize,
     pub portals: usize,
     pub surfaces: usize,
     pub anchors: usize,
@@ -148,7 +149,7 @@ impl LeftOut {
         *self != Self::default()
     }
 
-    /// "1 stair, 2 portals and the Start", or None when nothing was left out.
+    /// "2 portals and the Start", or None when nothing was left out.
     pub fn describe(&self) -> Option<String> {
         let mut parts = Vec::new();
         let mut count = |n: usize, one: &str, many: &str| {
@@ -156,7 +157,6 @@ impl LeftOut {
                 parts.push(format!("{n} {}", if n == 1 { one } else { many }));
             }
         };
-        count(self.stairs, "stair", "stairs");
         count(self.portals, "portal", "portals");
         count(self.surfaces, "custom surface", "custom surfaces");
         count(self.anchors, "anchor", "anchors");
@@ -246,7 +246,7 @@ impl Clipboard {
         Self::copy_architecture(map, selection, active, true)
     }
 
-    /// Cut retains its existing clipboard behavior, including reporting portals it leaves out.
+    /// What [`Session::cut`](crate::Session::cut) copies: no portals, all reported as left out.
     pub(crate) fn copy_for_cut(
         map: &Dungeon,
         selection: &Selection,
@@ -314,12 +314,7 @@ impl Clipboard {
                 }
             })
             .collect();
-        let portals: Vec<_> = if include_portals
-            && map
-                .transitions()
-                .values()
-                .any(|t| t.kind == TransitionKind::Portal)
-        {
+        let portals: Vec<_> = if include_portals && !map.transitions().is_empty() {
             let endpoints: BTreeMap<_, _> = contents
                 .floors
                 .iter()
@@ -714,7 +709,6 @@ fn left_out(map: &Dungeon, selection: &Selection, active: Elevation, floors: &[N
     for t in map.transitions().values() {
         if floors.contains(&t.from) || floors.contains(&t.to) {
             match t.kind {
-                TransitionKind::Stair => out.stairs += 1,
                 TransitionKind::Portal => out.portals += 1,
             }
         }
@@ -761,7 +755,6 @@ pub struct Dependents {
     /// Selected walls, doors and openings beside a floor that stays, when floors were selected
     /// too: they belong to a floor the person didn't pick.
     pub kept_floor_sides: usize,
-    pub stairs: usize,
     pub portals: usize,
     pub anchors: usize,
     pub start: bool,
@@ -789,7 +782,6 @@ impl Dependents {
             "wall, door or opening of a floor you keep",
             "walls, doors or openings of floors you keep",
         );
-        count(self.stairs, "stair", "stairs");
         count(self.portals, "portal", "portals");
         count(self.anchors, "anchor", "anchors");
         if self.start {
@@ -883,7 +875,6 @@ impl Removal {
         for (id, t) in map.transitions() {
             if !after.transitions().contains_key(id) {
                 match t.kind {
-                    TransitionKind::Stair => dependents.stairs += 1,
                     TransitionKind::Portal => dependents.portals += 1,
                 }
             }
@@ -934,46 +925,5 @@ impl Orientation {
 
     pub fn degrees(self) -> u16 {
         u16::from(self.turns) * 90
-    }
-}
-
-#[cfg(test)]
-mod portal_clipboard_tests {
-    use super::*;
-
-    #[test]
-    fn cut_constructor_retains_architecture_only_clipboard() {
-        let source = Dungeon::default()
-            .edited(&[
-                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
-                Edit::Paint(NodeId(2), Cell::new(1, 0, 0)),
-                Edit::AddTransition(Transition {
-                    id: TransitionId(1),
-                    from: NodeId(2),
-                    to: NodeId(1),
-                    kind: TransitionKind::Portal,
-                }),
-            ])
-            .unwrap();
-        let selection = Selection {
-            area: CellRect::spanning((0, 0), (1, 0)),
-            levels: Levels::Active,
-            filter: Filter::default(),
-        };
-        let level = Elevation::from_level(0);
-        let copy = Clipboard::copy(&source, &selection, level).unwrap();
-        let cut = Clipboard::copy_for_cut(&source, &selection, level).unwrap();
-        assert_eq!(copy.floors(), cut.floors());
-        assert_eq!(copy.boundaries(), cut.boundaries());
-        assert_eq!(copy.left_out().portals, 0);
-        assert_eq!(cut.left_out().portals, 1);
-        assert_eq!(copy.portal_count(), 1);
-        assert_eq!(cut.portal_count(), 0);
-        let landing = cut.place(&Dungeon::default(), (3, 0), level);
-        assert!(landing.valid());
-        assert!(!landing
-            .edits()
-            .iter()
-            .any(|edit| matches!(edit, Edit::AddTransition(_))));
     }
 }

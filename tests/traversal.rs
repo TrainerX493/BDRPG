@@ -277,76 +277,18 @@ fn newly_eligible_lower_face_removes_its_generated_wall_not_the_roof() {
     );
 }
 
-fn transition(id: u64, from: NodeId, to: NodeId, kind: TransitionKind) -> Edit {
-    Edit::AddTransition(Transition {
-        id: TransitionId(id),
-        from,
-        to,
-        kind,
-    })
-}
-
 #[test]
-fn stair_requires_explicit_flight_and_traverses_in_both_authored_directions() {
-    let up = LinkId::Transition(TransitionId(1));
-    let down = LinkId::Transition(TransitionId(2));
+fn a_portal_bypasses_the_walls_between_its_floors_but_not_a_blocked_arrival() {
+    let portal = LinkId::Transition(TransitionId(1));
     let base = pair(Cell::new(0, 0, 0), Cell::new(1, 0, 4))
-        .edited(&[
-            transition(1, A, B, TransitionKind::Stair),
-            transition(2, B, A, TransitionKind::Stair),
-        ])
+        .edited(&[Edit::AddTransition(Transition {
+            id: TransitionId(1),
+            from: A,
+            to: B,
+            kind: TransitionKind::Portal,
+        })])
         .unwrap();
-    let abstract_map = base.compile();
-    assert_eq!(abstract_map.traversal(up), Some(&Traversal::AbstractStair));
-    assert_eq!(
-        abstract_map.try_preview().unwrap().try_follow(up, |_| true),
-        Err(FollowError::AbstractStair)
-    );
-    let map = base
-        .edited(&[
-            Edit::SetStairRun(TransitionId(1), true),
-            Edit::SetStairRun(TransitionId(2), true),
-        ])
-        .unwrap()
-        .compile();
-    assert_eq!(map.traversal(up), Some(&Traversal::Stair));
-    assert_eq!(map.traversal(down), Some(&Traversal::Stair));
-    let ascent = map.stair_flight(TransitionId(1)).unwrap();
-    let descent = map.stair_flight(TransitionId(2)).unwrap();
-    assert_eq!(ascent.route[0], [1.0, 0.0, 1.0]);
-    assert_eq!(ascent.route.last(), Some(&[3.0, 1.0, 1.0]));
-    assert_eq!(ascent.treads.len(), 4);
-    assert_eq!(
-        ascent.route.iter().rev().collect::<Vec<_>>(),
-        descent.route.iter().collect::<Vec<_>>()
-    );
-    let mut player = map.try_preview().unwrap();
-    assert!(player.follow(up));
-    assert!(player.follow(down));
-    assert_eq!(player.current(), A);
-}
-
-#[test]
-fn physical_stair_rejects_invalid_run_and_obstruction_while_portal_can_bypass_route() {
-    let stair = LinkId::Transition(TransitionId(1));
-    let portal = LinkId::Transition(TransitionId(2));
-    let with_links = |base: Dungeon| {
-        base.edited(&[
-            transition(1, A, B, TransitionKind::Stair),
-            transition(2, A, B, TransitionKind::Portal),
-            Edit::SetStairRun(TransitionId(1), true),
-        ])
-        .unwrap()
-    };
-    for to in [Cell::new(0, 0, 4), Cell::new(1, 1, 4), Cell::new(1, 0, 5)] {
-        let map = with_links(pair(Cell::new(0, 0, 0), to)).compile();
-        assert_eq!(
-            map.traversal(stair),
-            Some(&Traversal::Blocked(Obstruction::InvalidStairRun))
-        );
-    }
-    let lower = Cell::new(0, 0, 0);
-    let map = with_links(pair(lower, Cell::new(1, 0, 4)))
+    let walled = base
         .edited(&[Edit::SetBoundary(
             A,
             Side::East,
@@ -354,16 +296,9 @@ fn physical_stair_rejects_invalid_run_and_obstruction_while_portal_can_bypass_ro
         )])
         .unwrap()
         .compile();
-    assert_eq!(
-        map.traversal(stair),
-        Some(&Traversal::Blocked(Obstruction::AuthoredBoundary(
-            lower.edge(Side::East),
-            BoundaryId(1)
-        )))
-    );
-    assert!(map.try_preview().unwrap().follow(portal));
+    assert!(walled.try_preview().unwrap().follow(portal));
 
-    let blocked_arrival = with_links(pair(lower, Cell::new(1, 0, 4)))
+    let blocked_arrival = base
         .edited(&[Edit::Paint(NodeId(3), Cell::new(1, 0, 6))])
         .unwrap()
         .compile();
@@ -395,17 +330,12 @@ fn dimensions_reject_unbounded_or_zero_lengths() {
         },
         Dimensions { step_mm: 0, ..base },
         Dimensions {
-            tread_min_mm: too_long,
-            ..base
-        },
-        Dimensions {
             body_height_mm: too_long,
             ..base
         },
         Dimensions {
             elevation_mm: u32::MAX,
             step_mm: 1,
-            tread_min_mm: 1,
             ..base
         },
     ] {
@@ -424,200 +354,6 @@ fn dimensions_reject_unbounded_or_zero_lengths() {
 }
 
 #[test]
-fn stair_flights_are_capped_at_the_maximum_riser_count() {
-    use bdrpg::navigation::MAX_STAIR_RISERS;
-    let stair = LinkId::Transition(TransitionId(1));
-    // One elevation level rises `risers` mm with a 1 mm step allowance.
-    let flight = |risers: u32| {
-        let dims = Dimensions {
-            elevation_mm: risers,
-            step_mm: 1,
-            tread_min_mm: 1,
-            ..Dimensions::default()
-        };
-        let map = Dungeon::default()
-            .edited(&[
-                Edit::SetDimensions(dims),
-                Edit::Paint(A, Cell::new(0, 0, 0)),
-                Edit::Paint(B, Cell::new(2, 0, 1)),
-                Edit::SetStart(Some(A)),
-                transition(1, A, B, TransitionKind::Stair),
-                Edit::SetStairRun(TransitionId(1), true),
-            ])
-            .unwrap()
-            .compile();
-        let treads = map.stair_flight(TransitionId(1)).map(|f| f.treads.len());
-        (map.traversal(stair).copied(), treads)
-    };
-    let cap = MAX_STAIR_RISERS as u32;
-    assert_eq!(
-        flight(cap),
-        (Some(Traversal::Stair), Some(MAX_STAIR_RISERS))
-    );
-    assert_eq!(
-        flight(cap + 1),
-        (Some(Traversal::Blocked(Obstruction::InvalidStairRun)), None)
-    );
-    let started = std::time::Instant::now();
-    assert_eq!(flight(100_000).1, None);
-    assert!(started.elapsed() < std::time::Duration::from_secs(5));
-}
-
-/// Current, documented behavior (R1 M4, deferred): automatic exterior walls are
-/// generated per level, so a stair between neighbors more than the step allowance
-/// apart needs an explicit opening on both the lower and the upper edge.
-#[test]
-fn generated_exterior_walls_block_a_stair_until_both_edges_are_opened() {
-    let lower = Cell::new(0, 0, 0);
-    let upper = Cell::new(1, 0, 4);
-    let up = LinkId::Transition(TransitionId(1));
-    let base = pair(lower, upper)
-        .edited(&[
-            Edit::SetExteriorWalls(true),
-            transition(1, A, B, TransitionKind::Stair),
-            Edit::SetStairRun(TransitionId(1), true),
-        ])
-        .unwrap();
-    assert_eq!(
-        base.compile().traversal(up),
-        Some(&Traversal::Blocked(Obstruction::GeneratedWall(
-            lower.edge(Side::East)
-        )))
-    );
-    let one = base.edited(&[Edit::Open(A, Side::East)]).unwrap();
-    assert_eq!(
-        one.compile().traversal(up),
-        Some(&Traversal::Blocked(Obstruction::GeneratedWall(
-            upper.edge(Side::West)
-        )))
-    );
-    let both = one.edited(&[Edit::Open(B, Side::West)]).unwrap();
-    let compiled = both.compile();
-    assert_eq!(compiled.traversal(up), Some(&Traversal::Stair));
-    assert_eq!(
-        compiled.stair_flight(TransitionId(1)).unwrap().treads.len(),
-        4
-    );
-    assert!(!compiled.links().contains_key(&EDGE));
-    assert!(!compiled.links().contains_key(&LinkId::Neighbor(B, A)));
-}
-
-/// 400 one-storey flights derive 4,800 risers, beyond the 4,096-riser per-map
-/// budget that refused flights before #9.
-#[test]
-fn every_valid_flight_derives_regardless_of_map_total() {
-    let mut edits = vec![
-        Edit::Paint(A, Cell::new(0, 0, 0)),
-        Edit::Paint(B, Cell::new(2, 0, 12)),
-        Edit::SetStart(Some(A)),
-    ];
-    for id in 1..=400 {
-        edits.push(transition(id, A, B, TransitionKind::Stair));
-        edits.push(Edit::SetStairRun(TransitionId(id), true));
-    }
-    let map = Dungeon::default().edited(&edits).unwrap().compile();
-    for id in 1..=400 {
-        assert_eq!(map.stair_flight(TransitionId(id)).unwrap().treads.len(), 12);
-        assert_eq!(
-            map.traversal(LinkId::Transition(TransitionId(id))),
-            Some(&Traversal::Stair),
-            "flight {id}"
-        );
-    }
-}
-
-const STAIR: LinkId = LinkId::Transition(TransitionId(1));
-
-fn stair_run(from: Cell, to: Cell) -> Dungeon {
-    pair(from, to)
-        .edited(&[
-            transition(1, A, B, TransitionKind::Stair),
-            Edit::SetStairRun(TransitionId(1), true),
-        ])
-        .unwrap()
-}
-
-/// R1's flight checks (risers within the step allowance, treads at least the
-/// minimum depth) plus a straight route from `from` to `to` that never turns back.
-fn assert_valid_flight(dims: Dimensions, from: Cell, to: Cell) {
-    let map = stair_run(from, to)
-        .edited(&[Edit::SetDimensions(dims)])
-        .unwrap()
-        .compile();
-    let case = format!("{from:?} -> {to:?}");
-    assert_eq!(map.traversal(STAIR), Some(&Traversal::Stair), "{case}");
-    let (start, end) = (dims.center(from), dims.center(to));
-    let flight = map.stair_flight(TransitionId(1)).unwrap();
-    assert_eq!(flight.route.first(), Some(&start), "{case}");
-    assert_eq!(flight.route.last(), Some(&end), "{case}");
-    let axis = if from.x == to.x { 2 } else { 0 };
-    let step = f64::from(dims.step_mm) / 1000.0;
-    for w in flight.route.windows(2) {
-        let [a, b] = [w[0], w[1]];
-        assert_eq!(b[2 - axis], start[2 - axis], "{case}");
-        assert!(
-            (b[axis] - a[axis]) * (end[axis] - start[axis]) >= 0.0,
-            "{case}"
-        );
-        assert!((b[1] - a[1]) * (end[1] - start[1]) >= 0.0, "{case}");
-        assert!((b[1] - a[1]).abs() <= step + 1e-9, "{case}");
-    }
-    let tread = f64::from(dims.tread_min_mm) / 1000.0;
-    for block in &flight.treads {
-        assert!(block.max[axis] - block.min[axis] >= tread - 1e-6, "{case}");
-    }
-}
-
-#[test]
-fn descending_and_negative_direction_flights_are_valid_in_every_cardinal_direction() {
-    let foot = Cell::new(0, 0, 0);
-    for side in Side::ALL {
-        let mut head = foot.neighbor(side).unwrap();
-        head.level = Elevation::from_level(4);
-        assert_valid_flight(Dimensions::default(), foot, head);
-        assert_valid_flight(Dimensions::default(), head, foot);
-    }
-}
-
-#[test]
-fn a_rise_that_is_not_a_multiple_of_the_step_splits_into_risers_within_it() {
-    let dims = Dimensions {
-        cell_mm: 3000,
-        step_mm: 170,
-        ..Dimensions::default()
-    };
-    let (foot, head) = (Cell::new(0, 0, 0), Cell::new(4, 0, 1));
-    assert_valid_flight(dims, foot, head);
-    assert_valid_flight(dims, head, foot);
-}
-
-#[test]
-fn flights_are_valid_at_extreme_cells_and_levels() {
-    let (min, max) = (i32::MIN, i32::MAX);
-    let (low, high) = (i16::MIN, i16::MAX);
-    assert_valid_flight(
-        Dimensions::default(),
-        Cell::new(min + 1, min, low),
-        Cell::new(min, min, low + 4),
-    );
-    assert_valid_flight(
-        Dimensions::default(),
-        Cell::new(min, min, low + 4),
-        Cell::new(min, min + 1, low),
-    );
-    assert_valid_flight(
-        Dimensions::default(),
-        Cell::new(max - 1, max, high - 4),
-        Cell::new(max, max, high),
-    );
-    assert_valid_flight(
-        Dimensions::default(),
-        Cell::new(max, max, high),
-        Cell::new(max, max - 1, high - 4),
-    );
-}
-
-#[test]
 fn lower_wall_blocks_an_upper_walk_at_extreme_cells() {
     for (x, z) in [(i32::MIN, i32::MIN), (i32::MAX - 1, i32::MAX)] {
         let lower = Cell::new(x, z, 0);
@@ -632,47 +368,6 @@ fn lower_wall_blocks_an_upper_walk_at_extreme_cells() {
                 .compile();
             assert_eq!(map.traversal(EDGE), Some(&expected), "{lower:?} at {level}");
         }
-    }
-}
-
-#[test]
-fn a_door_on_the_lower_edge_of_a_flight_blocks_and_one_on_the_upper_edge_is_clear() {
-    let lower = Cell::new(0, 0, 0);
-    let base = stair_run(lower, Cell::new(1, 0, 4));
-    let door = |node, side| {
-        base.edited(&[Edit::SetBoundary(node, side, boundary(BoundaryKind::Door))])
-            .unwrap()
-            .compile()
-    };
-    assert_eq!(
-        door(A, Side::East).traversal(STAIR),
-        Some(&Traversal::Blocked(Obstruction::AuthoredBoundary(
-            lower.edge(Side::East),
-            BoundaryId(1)
-        )))
-    );
-    assert_eq!(
-        door(B, Side::West).traversal(STAIR),
-        Some(&Traversal::Stair)
-    );
-}
-
-#[test]
-fn a_perpendicular_exit_from_the_foot_of_a_flight_is_clear() {
-    // The first riser face is exactly half a body width from the foot, so this exit clears by grazing contact.
-    let foot = Cell::new(0, 0, 0);
-    let c = NodeId(3);
-    for side in [Side::North, Side::South] {
-        let map = stair_run(foot, Cell::new(1, 0, 4))
-            .edited(&[Edit::Paint(c, foot.neighbor(side).unwrap())])
-            .unwrap()
-            .compile();
-        assert!(map.stair_flight(TransitionId(1)).is_some());
-        assert_eq!(
-            map.traversal(LinkId::Neighbor(A, c)),
-            Some(&Traversal::Walk),
-            "{side:?}"
-        );
     }
 }
 
@@ -939,11 +634,8 @@ fn an_aligned_custom_surface_keeps_the_earlier_overhead_floor_first() {
 }
 
 #[test]
-fn ordinary_fractional_tangency_keeps_the_old_flight_first_hit() {
-    let west = NodeId(3);
-    let flight = TransitionId(1);
-    let stair = LinkId::Transition(flight);
-    let base = stair_run(Cell::new(0, 0, 0), Cell::new(3, 0, 4))
+fn a_custom_surface_that_only_touches_the_body_leaves_a_fractional_walk_clear() {
+    let map = pair(Cell::new(-1, 0, 0), Cell::new(0, 0, 0))
         .edited(&[
             Edit::SetDimensions(Dimensions {
                 cell_mm: 2_880,
@@ -952,47 +644,22 @@ fn ordinary_fractional_tangency_keeps_the_old_flight_first_hit() {
             }),
             Edit::SetExteriorWalls(false),
             Edit::Layout(LayoutEdit::SetSubdivisions(66)),
-            Edit::Paint(west, Cell::new(-1, 0, 0)),
-            Edit::SetStart(Some(west)),
+            Edit::Layout(LayoutEdit::AddSurface(
+                SurfaceId(1),
+                Surface {
+                    min: [-66, 44],
+                    max: [264, 66],
+                    level: Elevation::from_level(7),
+                },
+            )),
         ])
-        .unwrap();
-    let clear = base.compile();
-    assert_eq!(clear.traversal(stair), Some(&Traversal::Stair));
-    assert!(clear.stair_flight(flight).is_some());
-
-    // The same custom face grazes both the flat Walk and the legacy flight.
-    // Keep the flight's old first obstruction without passing its rounding to the Walk.
-    let surface = SurfaceId(1);
-    let map = base
-        .edited(&[Edit::Layout(LayoutEdit::AddSurface(
-            surface,
-            Surface {
-                min: [-66, 44],
-                max: [264, 66],
-                level: Elevation::from_level(7),
-            },
-        ))])
         .unwrap()
         .compile();
-    assert_eq!(map.stair_flight(flight), clear.stair_flight(flight));
-    let walk = LinkId::Neighbor(west, A);
-    assert_eq!(map.traversal(walk), Some(&Traversal::Walk));
-    assert!(map.try_preview_at(A).is_ok());
-    let cause = Obstruction::Surface(SurfaceRef::Custom(surface));
-    assert_eq!(map.traversal(stair), Some(&Traversal::Blocked(cause)));
-
+    assert_eq!(map.traversal(EDGE), Some(&Traversal::Walk));
+    assert!(map.try_preview_at(B).is_ok());
     let mut preview = map.try_preview().unwrap();
-    let mut calls = 0;
-    let mut permit = |_: &Link| {
-        calls += 1;
-        true
-    };
-    assert_eq!(preview.try_follow(walk, &mut permit), Ok(()));
-    let outcome = preview.try_follow(stair, &mut permit);
-    assert_eq!(
-        (outcome, calls, preview.current()),
-        (Err(FollowError::Blocked(cause)), 1, A)
-    );
+    assert_eq!(preview.try_follow(EDGE, |_| true), Ok(()));
+    assert_eq!(preview.current(), B);
 }
 
 #[test]
@@ -1354,130 +1021,6 @@ fn a_step_down_reports_the_obstruction_it_meets_first() {
     };
     assert_eq!(map.traversal(EDGE).copied(), blocked(1));
     assert_eq!(map.traversal(LinkId::Neighbor(B, A)).copied(), blocked(2));
-}
-
-/// The one-riser flight's tread stands in the step's level walk, so the stair
-/// carries the body and the step beside it does not.
-#[test]
-fn a_step_beside_an_enabled_stair_is_blocked_by_its_treads() {
-    let map = stair_run(Cell::new(0, 0, 0), Cell::new(1, 0, 1)).compile();
-    assert_eq!(map.traversal(STAIR), Some(&Traversal::Stair));
-    let tread = Traversal::Blocked(Obstruction::StairTread(TransitionId(1)));
-    for link in [EDGE, LinkId::Neighbor(B, A)] {
-        assert_eq!(map.traversal(link), Some(&tread), "{link:?}");
-    }
-}
-
-#[test]
-fn crossing_stairs_clear_exactly_the_gap_between_their_first_treads() {
-    let (c, d) = (NodeId(3), NodeId(4));
-    let overhead = TransitionId(2);
-    let down = TransitionId(3);
-    let blocked = Traversal::Blocked(Obstruction::StairTread(overhead));
-    // The body passes under only the first upper tread, 1800 mm above the lower one.
-    // Both flights rise 700/3 or 1700/7 mm per step.
-    for (base, rise) in [(0, 7), (1, 7), (1, 17)] {
-        for (from, to) in [(c, d), (d, c)] {
-            let stairs = stair_run(Cell::new(0, 0, base), Cell::new(11, 0, base + rise))
-                .edited(&[
-                    Edit::Paint(c, Cell::new(1, -1, base + 18)),
-                    Edit::Paint(d, Cell::new(1, 6, base + 18 + rise)),
-                    transition(overhead.0, from, to, TransitionKind::Stair),
-                    transition(down.0, B, A, TransitionKind::Stair),
-                    Edit::SetStairRun(overhead, true),
-                    Edit::SetStairRun(down, true),
-                ])
-                .unwrap();
-            for (body_height_mm, expected) in [
-                (1799, Traversal::Stair),
-                (1800, Traversal::Stair),
-                (1801, blocked),
-            ] {
-                let map = stairs
-                    .edited(&[Edit::SetDimensions(Dimensions {
-                        elevation_mm: 100,
-                        body_height_mm,
-                        ..Dimensions::default()
-                    })])
-                    .unwrap()
-                    .compile();
-                assert_eq!(
-                    map.traversal(LinkId::Transition(overhead)),
-                    Some(&Traversal::Stair)
-                );
-                for link in [STAIR, LinkId::Transition(down)] {
-                    assert_eq!(
-                        map.traversal(link),
-                        Some(&expected),
-                        "base {base}, rise {rise}, overhead {from:?} -> {to:?}, body {body_height_mm} mm, {link:?}"
-                    );
-                }
-            }
-        }
-    }
-}
-
-#[test]
-fn fractional_stair_crossing_binds_compiled_first_treads_to_clearance() {
-    let (c, d) = (NodeId(3), NodeId(4));
-    let overhead = TransitionId(2);
-    let stairs = stair_run(Cell::new(0, 0, 0), Cell::new(11, 0, 7))
-        .edited(&[
-            Edit::Paint(c, Cell::new(1, -1, 18)),
-            Edit::Paint(d, Cell::new(1, 6, 25)),
-            transition(overhead.0, c, d, TransitionKind::Stair),
-            Edit::SetStairRun(overhead, true),
-        ])
-        .unwrap();
-    let compile = |body_height_mm| {
-        stairs
-            .edited(&[Edit::SetDimensions(Dimensions {
-                elevation_mm: 100,
-                body_height_mm,
-                ..Dimensions::default()
-            })])
-            .unwrap()
-            .compile()
-    };
-    let clear = compile(1800);
-    let blocked = compile(1801);
-
-    // The authored 700 mm rise needs three equal risers at a 250 mm
-    // allowance. The upper flight starts at 1800 mm. Read the compiled
-    // lifts and horizontal surfaces, rather than rebuilding the flights.
-    let near_mm = |observed: f64, expected: f64| {
-        // Only allow f64 roundoff in the metres-to-millimetres conversion.
-        assert!(
-            (observed - expected).abs() <= 1e-9,
-            "{observed} mm != {expected} mm"
-        );
-    };
-    for (id, expected) in [(TransitionId(1), 700.0 / 3.0), (overhead, 6100.0 / 3.0)] {
-        let flight = clear.stair_flight(id).unwrap();
-        assert_eq!(blocked.stair_flight(id), Some(flight));
-        near_mm(flight.route[1][1] * 1000.0, expected);
-        near_mm(flight.treads[0].min[1] * 1000.0, expected);
-        near_mm(flight.treads[0].max[1] * 1000.0, expected);
-    }
-    let lower_y = clear.stair_flight(TransitionId(1)).unwrap().treads[0].min[1];
-    let upper_y = clear.stair_flight(overhead).unwrap().treads[0].min[1];
-    near_mm((upper_y - lower_y) * 1000.0, 1800.0);
-
-    assert_eq!(clear.traversal(STAIR), Some(&Traversal::Stair));
-    let obstruction = Obstruction::StairTread(overhead);
-    assert_eq!(
-        blocked.traversal(STAIR),
-        Some(&Traversal::Blocked(obstruction))
-    );
-    let mut player = clear.try_preview().unwrap();
-    assert_eq!(player.try_follow(STAIR, |_| true), Ok(()));
-    assert_eq!(player.current(), B);
-    let mut player = blocked.try_preview().unwrap();
-    assert_eq!(
-        player.try_follow(STAIR, |_| true),
-        Err(FollowError::Blocked(obstruction))
-    );
-    assert_eq!(player.current(), A);
 }
 
 #[test]
