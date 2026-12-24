@@ -13,7 +13,7 @@ use self::look_preferences::{LookMode, LookPreferences, LookSettings, Return};
 use super::live::{Control, Player};
 use super::{Pose, View};
 use crate::inspect::Target;
-use crate::shortcuts::{Action, Keymap};
+use crate::shortcuts::Keymap;
 use bdrpg::dungeon::{Dungeon, NodeId};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{CompiledMap, LinkId};
@@ -67,8 +67,6 @@ struct Walk {
     seen: u64,
     player: Player,
     paused: bool,
-    // The control that repeats while its key stays down: Forward and Run after a step or a
-    // nudge, Back only after a nudge.
     held: Option<Control>,
     paused_press: Option<PausedPress>,
     blocked: Option<String>,
@@ -725,26 +723,19 @@ impl Walk {
     }
 
     fn controls_hint(&self, ui: &mut Ui, keys: &Keymap, turned: bool) {
-        let hint = |c| keys.hint(Action::Preview(c));
-        let controls = format!(
-            "{}/{} move · {}/{} turn",
-            hint(Control::Forward),
-            hint(Control::Back),
-            hint(Control::Left),
-            hint(Control::Right)
-        );
+        let controls = keys.movement_hint();
         let controls = match keys.control_hint(Command::FaceForward) {
             Some(key) if turned => format!("{key} faces forward · {controls}"),
             _ => controls,
         };
-        if let Some(reason) = &self.blocked {
-            let warning = egui::RichText::new(reason).color(ui.visuals().warn_fg_color);
-            ui.add(Label::new(warning).truncate())
-                .on_hover_text(controls);
-        } else {
-            ui.add(Label::new(&controls).truncate())
-                .on_hover_text(controls);
-        }
+        let label = match &self.blocked {
+            Some(reason) => egui::RichText::new(reason).color(ui.visuals().warn_fg_color),
+            None => egui::RichText::new(&controls),
+        };
+        ui.add(Label::new(label).truncate()).on_hover_ui(|ui| {
+            ui.label(controls);
+            ui.label(keys.movement_help());
+        });
     }
 }
 
@@ -881,12 +872,11 @@ impl Playback {
     }
 
     // Only a fresh press arms a repeat. Draw each arrival, or finish each nudge, before the next
-    // try, so a hold never queues one and changes pace between steps. Shift may swap Forward and
-    // Run, but Back never takes over from either.
+    // try. A modifier can change the pace between steps, never the direction.
     pub(crate) fn hold(&mut self, session: &Session, held: Option<Control>) {
         if let Some(walk) = &mut self.walk {
-            let back = |control| control == Control::Back;
-            walk.held = held.filter(|&to| walk.held.is_some_and(|from| back(from) == back(to)));
+            walk.held =
+                held.filter(|to| walk.held.is_some_and(|from| from.walking() == to.walking()));
             let ready = walk.motion.is_none() && walk.bump.is_none();
             if let Some(control) = walk.held.filter(|_| ready) {
                 self.command(session, control);
@@ -902,10 +892,19 @@ impl Playback {
         else {
             return;
         };
+        if walk
+            .motion
+            .as_ref()
+            .is_some_and(|motion| motion.link.is_some())
+        {
+            walk.held = None;
+            return;
+        }
         let from = walk.player;
-        let speed = match control {
-            Control::Run => 2. * self.speed,
-            _ => self.speed,
+        let speed = if control == control.walking() {
+            self.speed
+        } else {
+            2. * self.speed
         };
         // With this setting any movement key faces the view forward, and Forward and Run first
         // turn to the side it shows (Master §10). A wall there still gets the turn, then the
@@ -936,7 +935,7 @@ impl Playback {
                     look.0 += (motion.look.0 - f64::from(motion.turn) * FRAC_PI_2) * left;
                     look.1 += motion.look.1 * left;
                 }
-                walk.held = matches!(control, Control::Forward | Control::Run).then_some(control);
+                walk.held = link.map(|_| control);
                 walk.blocked = None;
                 walk.bump = None;
                 walk.motion = Some(Motion {
@@ -953,7 +952,7 @@ impl Playback {
                 });
             }
             Err(refusal) => {
-                // A step under way finishes first, as it does without a look.
+                // Finish any turn before nudging.
                 match walk.motion.as_mut().filter(|motion| motion.left() > 0.) {
                     Some(motion) => motion.also(turn, look),
                     None if look != (0., 0.) => {
@@ -1035,9 +1034,8 @@ impl Playback {
                 let hints = Hints::new(ui, keys, &row);
                 let pause = press(&hints.button(ui, "Pause", Command::Pause, true));
                 let stop = press(&hints.button(ui, "Stop", Command::Stop, true));
-                let key = keys.hint(Action::Preview(Control::Run));
-                let hint = format!("Hold {key} to run");
-                ui.add(Label::new(&hint).truncate()).on_hover_text(hint);
+                let (hint, details) = keys.run_hint();
+                ui.add(Label::new(hint).truncate()).on_hover_text(details);
                 let reloaded = reload.as_ref().is_some_and(|r| {
                     let clicked = r.clicked();
                     if clicked {
