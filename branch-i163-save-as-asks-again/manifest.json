@@ -1,0 +1,46 @@
+{
+  "title": "Save As asks again when the project there changed",
+  "base": "master 533f1ee",
+  "after": "7243374bd64371f72b10d0a2e4520317672a651e",
+  "createdAt": "2026-12-24T06:46:24.444432+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "damaged-file",
+      "name": "Damaged file",
+      "note": "The first question, the same in both builds. While it was open, the damaged file became a whole project again.",
+      "before": "before/damaged-file.png",
+      "after": "after/damaged-file.png",
+      "beforeSHA256": "567bd930203758f6fbe7fe640fc80c541758f9212e2f5103fddbec458c9177c4",
+      "afterSHA256": "567bd930203758f6fbe7fe640fc80c541758f9212e2f5103fddbec458c9177c4",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/damaged-file.png"
+    },
+    {
+      "id": "after-keep-a-copy-and-save",
+      "name": "After Keep a copy and save",
+      "note": "Before: the repaired project is replaced and no copy is kept. After: nothing is written and it asks about the project that is there now.",
+      "before": "before/after-keep-a-copy-and-save.png",
+      "after": "after/after-keep-a-copy-and-save.png",
+      "beforeSHA256": "c5baeb2c3cd6de2256dd53cb8d4bac44231faa436a152542b6b488ebe89bcd2c",
+      "afterSHA256": "5c86cc7099dfc0805eb05263da2fc6193cbef944fa6f5245cdaf16051ba7899b",
+      "identical": false,
+      "changedPercent": 2.17,
+      "diff": "diff/after-keep-a-copy-and-save.png"
+    },
+    {
+      "id": "after-replace-at-scale-1-5",
+      "name": "After Replace at scale 1.5",
+      "note": "The project there was saved again while Replace project? was open. Before: the newer version is replaced. After: it asks again.",
+      "before": "before/after-replace-at-scale-1-5.png",
+      "after": "after/after-replace-at-scale-1-5.png",
+      "beforeSHA256": "96d9067caa60db06af7fd3ade5f2cc12a81ffba335fa4c4501ee75fc14223de0",
+      "afterSHA256": "7daf5d141ba6ab75f893d8fe4f67f043979c3fafce9b3ce3b56412a930aac0b0",
+      "identical": false,
+      "changedPercent": 4.05,
+      "diff": "diff/after-replace-at-scale-1-5.png"
+    }
+  ]
+}
