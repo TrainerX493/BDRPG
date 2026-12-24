@@ -161,7 +161,7 @@ mod platform {
             let (manifest, bytes) = read()?;
             if !same_file(&manifest, &open_manifest(&directory)?)? {
                 return Err(io::Error::other(
-                    "the project file was replaced while it was being opened; open it again",
+                    "the project file was replaced while it was being read; try again",
                 ));
             }
             Ok(Self {

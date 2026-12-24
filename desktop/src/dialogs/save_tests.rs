@@ -711,9 +711,9 @@ fn a_question_whose_folder_can_no_longer_be_saved_in_says_why() {
     }
 }
 
-/// A double click on Replace answers one question, not also the one that takes its place.
+/// Clicks in quick succession answer one dialog, not also the question that takes its place.
 #[test]
-fn a_double_click_does_not_answer_the_question_asked_again() {
+fn a_double_click_answers_only_one_question() {
     let root = tempfile::tempdir().unwrap();
     let mut h = Harness::builder()
         .with_size(egui::vec2(1366., 768.))
@@ -722,17 +722,12 @@ fn a_double_click_does_not_answer_the_question_asked_again() {
             |ui, editor| show(ui.ctx(), editor, None),
             editor(root.path()),
         );
-    h.run();
     let target = root.path().join("theirs");
     let first = other_project(&target);
-    choose_save_as(&mut h, &target);
-    assert_asks(&h, REPLACE, false, &target, &[("project.json", &first)]);
-    let newer = change_outside(&target);
-    let button = |h: &Harness<'_, Editor>| h.get_by_role_and_label(Role::Button, "Replace").rect();
-    // The question asked again has one more line, which moves its button down by half of that.
-    let pos = button(&h).center_bottom() - egui::vec2(0., 3.);
-    for _ in 0..3 {
-        assert!(button(&h).contains(pos));
+    let button =
+        |h: &Harness<'_, Editor>, label| h.get_by_role_and_label(Role::Button, label).rect();
+    let press = |h: &mut Harness<'_, Editor>, label, pos| {
+        assert!(button(h, label).contains(pos), "{label}");
         for pressed in [true, false] {
             h.input_mut().events.extend([
                 egui::Event::PointerMoved(pos),
@@ -747,10 +742,30 @@ fn a_double_click_does_not_answer_the_question_asked_again() {
         }
         // The next question is laid out before it shows.
         h.run_steps(2);
+    };
+    h.state_mut().ask(Dialog::Path {
+        purpose: Purpose::SaveAs,
+        text: target.display().to_string(),
+        error: None,
+        focus: true,
+    });
+    h.run();
+    let pos = button(&h, "Save").center();
+    for label in ["Save", "Replace"] {
+        press(&mut h, label, pos);
+        assert_asks(&h, REPLACE, false, &target, &[("project.json", &first)]);
+    }
+
+    h.run_steps(60);
+    let newer = change_outside(&target);
+    // The question asked again has one more line, which moves its button down by half of that.
+    let pos = button(&h, "Replace").center_bottom() - egui::vec2(0., 3.);
+    for _ in 0..3 {
+        press(&mut h, "Replace", pos);
         assert_asks(&h, REPLACE, true, &target, &[("project.json", &newer)]);
     }
     h.run_steps(60);
-    click(&mut h, "Replace");
+    press(&mut h, "Replace", pos);
     assert!(h.state().dialog.is_none());
     assert_saved(&h, &target);
 }

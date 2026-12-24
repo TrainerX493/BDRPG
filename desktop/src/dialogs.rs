@@ -663,13 +663,12 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 }
                 choice = buttons(ui, guard, accept, None);
             });
-            // The second click of a double click on the last question doesn't answer this one.
-            let repeated = changed
-                && ctx.input(|i| {
-                    let pointer = &i.pointer;
-                    pointer.button_double_clicked(egui::PointerButton::Primary)
-                        || pointer.button_triple_clicked(egui::PointerButton::Primary)
-                });
+            // The second click of a double click on the last dialog doesn't answer this one.
+            let repeated = ctx.input(|i| {
+                let pointer = &i.pointer;
+                pointer.button_double_clicked(egui::PointerButton::Primary)
+                    || pointer.button_triple_clicked(egui::PointerButton::Primary)
+            });
             match choice {
                 Some(Choice::Accept) if !repeated => save_as(editor, directory, found),
                 Some(Choice::Accept) | None if !response.should_close() => {
