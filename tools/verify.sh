@@ -255,7 +255,7 @@ check_unseen_work() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 9e227c7e485c26594e7631ad3f9aba3d60c4a9421170d0cb481fd38e1488f586  statements.bend
 7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751  subject.bend
-7471b84fe7bd01198f679c06014b72bbe6d751668d0ea99e62b4abceb59878de  SOURCES.sha256
+e1b3a87406b57b53cc0b069e59746e59885f4cf9a3599ec32f4c0a7862eb10eb  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

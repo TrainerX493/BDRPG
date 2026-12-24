@@ -97,7 +97,7 @@ Leaving out only the first look isn't here. The second look finds all that it wo
 
 ### Weakened definitions
 
-A law can also be hollowed out by weakening a definition it uses. `controls.py BEND definitions` makes 23 such changes to `statements.bend` and 5 to `subject.bend`, one at a time, such as "any copy will do", "one outside change excuses every later save" and "crashes keep the lock". The unchanged proof refuses each. It prints what each would say and where it is refused. This can't catch every such change, so the files are pinned too.
+A law can also be hollowed out by weakening a definition it uses. `controls.py BEND definitions` makes 23 such changes to `statements.bend` and 5 to `subject.bend`, one at a time, such as "any copy will do", "one outside change excuses every later save" and "crashes keep the lock". The unchanged proof refuses most of them, and the supporting results or the examples the rest. It prints what each would say and where it is refused. This can't catch every such change, so the files are pinned too.
 
 ### Pinned files
 
@@ -107,13 +107,13 @@ A law can also be hollowed out by weakening a definition it uses. `controls.py B
 
 [`every_history_ends_as_the_bend_model_says`](../../crates/editor-model/tests/unseen_work.rs) runs in the normal suite on Linux. It plays 13,297 histories with real `Session`s on real folders, and compares what every button did and what every folder holds at the end, to the last byte, with what this model says. The top of [answers.bend](answers.bend) explains how they are written.
 
-- **9,882 short ones:** every history of up to two moves out of 39, and every one of three moves out of 22 that ends with a button. The moves are the buttons of two editors, and what other programs do. Each starts from three arrangements. Left out are histories that begin with editor b, which only swap names, and answers to questions that can't be there.
-- **2,415 with moves inside a save:** eight kinds of save, stopped before each look, the copy, the rename and the message. There another editor saves, another program changes the file or the folder, or the process is killed. 480 of them do something at two of those points, such as taking a file away and putting it back.
+- **9,882 short ones:** every history of up to two moves out of 39, and every one of three moves out of 22 that ends with a button. The moves are the buttons of two editors, and what other programs do. Each starts from three arrangements. Left out are histories in which editor b goes first, as both editors start alike in two of the three, and answers to questions that can't be there.
+- **2,415 with moves inside a save:** eight kinds of save, stopped before each look, the copy, the rename and the message. There another editor saves, another program changes the file or the folder, or the process is killed. 480 of them do something at two of those points, such as changing a file and changing it back.
 - **1,000 longer ones:** 8 to 14 moves of three editors, picked at random from a fixed seed. 879 have moves inside saves.
 
 One in 20 runs in the system's temporary folder, and the rest in memory (`/dev/shm`) where there is one, because thousands of saves sync slowly on some disks.
 
-- **The code changes:** the test fails if one of those outcomes does. 30 faults in the real code, each made alone, all fail it. They are the ones in the table above, as far as the code can have them, and among others: no first look, a lock that is never let go, a path that leads elsewhere by now, a saved version that isn't remembered, a new file left behind, an older project taken for an unreadable one, and a busy folder taken for a changed one.
+- **The code changes:** the test fails if one of those outcomes does. 30 faults in the real code, each made alone, all fail it. Twelve are the first six in the table above, Yes for whatever is there by then, New over a project, a plain rename, both faults of the copy, and nothing written. Others are: no first look, a refusal every time, a lock that is never let go, a path that leads elsewhere by now, a saved version that isn't remembered, a new file left behind, an older project taken for an unreadable one, and a busy folder taken for a changed one.
 - **The model changes:** the pinned hashes fail, and `histories.txt` has to be made again.
 
 This is agreement on those histories, not a proof about the Rust code. The dialogs aren't part of it: the test has its own few lines for `offer_save_as` and `save_as` in `desktop/src/dialogs.rs`, which can't be built without the desktop. It steps into a save through hooks that exist only in test builds (`save-step-test-hooks`). In the test one move ends before the next begins, except at those five points. While the code still holds the lock after its rename, other saves into that folder aren't tried, because there the model is one step ahead.

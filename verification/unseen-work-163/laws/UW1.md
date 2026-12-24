@@ -13,7 +13,7 @@ Any number of editors open, change and save projects, in any order and all at on
    - If this build can't read the file it replaced, a copy of exactly those bytes is beside it.
 2. **A healthy save goes through.** When no editor is in the middle of a save, and the place still holds exactly what the button is to replace, pressing it ends in "Saved", with the user's work in the file. Crashed editors and everything before that don't matter. A missing folder is made.
 
-**The one exception** is the last instant. A save looks at the file one last time and then replaces it. If a program that ignores BDRPG's lock rewrites the file between those two, the save replaces that without noticing. The first law allows only this: the last look still found the right version, and another program rewrote the file after it. It never applies to a save that may replace nothing.
+**The one exception** is the last instant. A save looks at the file one last time and then replaces it. If a program that ignores BDRPG's lock rewrites the file between those two, the save replaces that without noticing. The first law allows only this: the last look still found the right version, and another program rewrote the file after it. It never applies to a save that may replace nothing. If another program moves the folder in that instant, the save goes into the moved folder, by the same rules.
 
 The second law is there because a program that never saves would fit the first one.
 
