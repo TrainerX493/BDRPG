@@ -45,3 +45,4 @@ Swapping the position and the width inside the first law's proof, in a copy of t
 | Round | Reviewed | Verdict |
 | --- | --- | --- |
 | R1 | `ff3ec5a0` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/349#issuecomment-8014271571): one Medium, a README sentence that claimed the proof is about BDRPG and not a model of it. Six Low on wording and evidence. No change to the statements, the model or the proof. |
+| R1b | `61144969` | [PASS](https://github.com/TrainerX493/BDRPG/pull/349#issuecomment-8014361825): R1 corrected. Three wording suggestions, all taken. |

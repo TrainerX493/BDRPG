@@ -9,7 +9,7 @@ Look at one straight walk from the side. The floor is a list of straight pieces,
 1. **Highest floor.** For every list of pieces, every position and every body width, the height the model computes is the height of some place under the body, and no place under the body is higher. When there is no floor under the body, it says so instead of giving a height.
 2. **Only one answer.** For any one position and width, that description fits exactly one answer, a height or "no floor".
 
-On the run in [ARCHITECTURE](../../../docs/ARCHITECTURE.md), with the default 500 mm body:
+On the run in [ARCHITECTURE](../../../docs/ARCHITECTURE.md), walking up, with the default 500 mm body:
 
 | At the center of | Floor there | Highest floor under the body, and so the body's height |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ A signature covers exactly these files:
 
 ## What the words mean
 
-- **Whole units.** Positions and heights are natural numbers in one shared length unit and one shared height unit. The laws speak about whole-unit places. Any one layout fits, with negative positions, negative heights or fractions, by measuring from a low enough corner and choosing small enough units. Between two whole-unit places a piece is straight, so it can't be higher there than at both. These are arguments, not part of the proof.
+- **Whole units.** Positions and heights are natural numbers in one shared length unit and one shared height unit. The laws speak about whole-unit places. Any one layout fits, with negative positions, negative heights or fractions, by measuring from a low enough corner and choosing small enough units. Every end of a piece and both edges of the body are then whole-unit places, and a piece is straight between its ends. So nothing in between is higher than the highest whole-unit place, and if no whole-unit place is under the body, no place is. These are arguments, not part of the proof.
 - **Edges count.** A body that only touches the edge of a floor is still held up by it. So at the exact spot where it meets a step, the answer is already the upper floor. Going up, the game's vertical lift there runs between the heights just before and at that spot. Going down, it runs between the heights at and just after it.
 - **`body_base`** follows how the game builds a walk that touches a ramp (`support_piece` and `upper_envelope` in `src/navigation/profile.rs`): the front edge sets the height on a rising piece, the back edge on a falling one, a piece's high end counts until the body has left it, and the highest candidate wins. `Highest` is written separately and mentions none of that. Where no ramp is involved, the game uses a simpler route (`walk_route` in `src/navigation/grade.rs`).
 
