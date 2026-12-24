@@ -7,8 +7,25 @@ pub(crate) enum Control {
     Forward,
     Run,
     Back,
+    RunBack,
+    StrafeLeft,
+    RunLeft,
+    StrafeRight,
+    RunRight,
     Left,
     Right,
+}
+
+impl Control {
+    pub(crate) fn walking(self) -> Self {
+        match self {
+            Self::Run => Self::Forward,
+            Self::RunBack => Self::Back,
+            Self::RunLeft => Self::StrafeLeft,
+            Self::RunRight => Self::StrafeRight,
+            other => other,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -80,9 +97,12 @@ fn explain_missing_route(map: &CompiledMap, node: NodeId, side: Side) -> Option<
 impl Player {
     /// Turn in place by quarters, right positive.
     pub(super) fn turn(&mut self, quarters: i32) {
-        const SIDES: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
+        self.facing = self.relative(quarters);
+    }
+
+    fn relative(self, quarters: i32) -> Side {
         let at = i32::from(self.facing.heading().index()) / 8 + quarters;
-        self.facing = SIDES[at.rem_euclid(4) as usize];
+        Side::ALL[at.rem_euclid(4) as usize]
     }
 
     pub(crate) fn launch(map: &CompiledMap, at: Option<NodeId>) -> Result<Self, &'static str> {
@@ -113,7 +133,9 @@ impl Player {
         })?;
         let direction = match control {
             Control::Forward | Control::Run => self.facing,
-            Control::Back => self.facing.opposite(),
+            Control::Back | Control::RunBack => self.facing.opposite(),
+            Control::StrafeLeft | Control::RunLeft => self.relative(-1),
+            Control::StrafeRight | Control::RunRight => self.relative(1),
             Control::Left | Control::Right => {
                 self.turn(if control == Control::Right { 1 } else { -1 });
                 return Ok(None);
@@ -423,7 +445,17 @@ mod tests {
             assert_eq!(player, start);
             player.act(&map, Right, unexpected_permission).unwrap();
             let east = player;
-            for control in [Forward, Control::Run] {
+            for (control, facing) in [
+                (Forward, East),
+                (Control::Run, East),
+                (Back, West),
+                (Control::RunBack, West),
+                (Control::StrafeLeft, South),
+                (Control::RunLeft, South),
+                (Control::StrafeRight, North),
+                (Control::RunRight, North),
+            ] {
+                let mut player = Player { facing, ..east };
                 let mut asked = None;
                 let result = player.act(&map, control, |link| {
                     asked = Some(link.travel);
@@ -431,7 +463,7 @@ mod tests {
                 });
                 assert_eq!(asked, expected);
                 assert_eq!(result, refused(East, reason));
-                assert_eq!(player, east);
+                assert_eq!(player, Player { facing, ..east });
             }
             if expected.is_some() {
                 assert_eq!(

@@ -1383,7 +1383,7 @@ fn a_long_wall_id_and_the_controls_are_readable_on_hover() {
     let mut h = harness(editor(root.path(), dungeon));
     h.get_by_label("Play").click();
     h.run();
-    assert!(visible(&h, "Hold Shift+Up to run"));
+    assert!(visible(&h, "Hold Shift to run"));
     h.key_press(Key::ArrowUp);
     h.run();
     let short = "North: blocked by Wall #12345";
@@ -1397,7 +1397,7 @@ fn a_long_wall_id_and_the_controls_are_readable_on_hover() {
     h.get_by_label(long).hover();
     h.run_steps(20);
     assert!(visible(&h, long));
-    assert!(visible(&h, "Up/Down move · Left/Right turn"));
+    assert!(visible(&h, "W/S move · Q/E strafe · A/D turn"));
 }
 
 #[test]
@@ -1451,6 +1451,9 @@ fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
     assert_eq!(walk.camera(0.12), walk.pose);
     walk.advance(0.24);
     let landed = walk.pose;
+    assert!(walk.bump.is_none() && walk.held.is_none());
+    play.command(&s, Control::Forward);
+    let walk = play.walk.as_mut().unwrap();
     assert_eq!(walk.camera(0.24), landed);
     assert!(walk.camera(0.30).eye[2] < landed.eye[2]);
     play.pause();

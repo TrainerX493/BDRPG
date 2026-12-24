@@ -973,7 +973,7 @@ fn a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace() {
 }
 
 #[test]
-fn a_native_back_hold_nudges_at_walking_pace_until_released_or_shifted() {
+fn a_native_back_hold_changes_nudge_pace_with_shift() {
     for end in ["release", "shift"] {
         let (_root, mut p) = launched();
         let down = |p: &Preview, state| p.key(KeyCode::ArrowDown, Key::ArrowDown, state);
@@ -989,12 +989,17 @@ fn a_native_back_hold_nudges_at_walking_pace_until_released_or_shifted() {
         assert_eq!(p.walk().held, Some(Control::Back));
         assert_eq!(p.walk().blocked.as_deref(), Some("South: exterior wall"));
 
-        // Shift swaps Forward and Run only.
         p.step([if end == "release" {
             down(&p, Released)
         } else {
             p.shift(Pressed)
         }]);
+        if end == "shift" {
+            assert_eq!(p.walk().held, Some(Control::RunBack));
+            let fast = paces(&mut p, KeyCode::ArrowDown, &Key::ArrowDown, 60);
+            assert!(fast.len() >= 5 && fast.iter().all(|&(_, step)| !step));
+            p.step([down(&p, Released)]);
+        }
         assert!(p.walk().held.is_none(), "{end}");
         assert!(paces(&mut p, KeyCode::ArrowDown, &Key::ArrowDown, 60).is_empty());
         assert!(p.walk().bump.is_none(), "{end}");
@@ -1169,33 +1174,39 @@ fn releasing_forward_finishes_the_step_without_queueing_another() {
 }
 
 #[test]
-fn holding_a_clear_back_step_or_a_turn_still_acts_once() {
+fn holding_back_retraces_each_step_but_holding_a_turn_acts_once() {
     let (_root, mut p) = launched();
     p.step([p.up(Pressed)]);
     hold_until(&mut p, |p| p.node() == 4);
     p.step([p.up(Released)]);
+    p.step([]);
+    assert!(p.walk().motion.is_none());
     let down = |p: &Preview, s| p.key(KeyCode::ArrowDown, Key::ArrowDown, s);
     p.step([down(&p, Pressed)]);
-    for _ in 0..6 {
+    let mut visited = vec![p.node()];
+    for _ in 0..10 {
         p.step([p.repeat(KeyCode::ArrowDown, Key::ArrowDown)]);
+        visited.push(p.node());
     }
-    assert_eq!(p.node(), 3);
+    visited.dedup();
+    assert_eq!(visited, [3, 2, 1]);
     p.step([down(&p, Released)]);
     p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
     for _ in 0..6 {
         p.step([p.repeat(KeyCode::ArrowRight, Key::ArrowRight)]);
     }
     assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
-    assert_eq!(p.node(), 3);
+    assert_eq!(p.node(), 1);
 }
 
 #[test]
 fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
-    // Forward and Run step into the hall. Back nudges the wall behind Start.
+    // Only forward steps enter the hall. Other directions nudge a wall.
     for (control, name, steps) in [
         (Control::Forward, "Preview forward", 1),
         (Control::Run, "Preview run", 1),
         (Control::Back, "Preview back", 0),
+        (Control::RunLeft, "Preview run left", 0),
     ] {
         for interruption in [
             "release", "pause", "stop", "menu", "dialog", "turn", "focus", "dock",
@@ -1229,8 +1240,12 @@ fn a_remapped_hold_needs_a_fresh_press_after_an_interruption() {
                 }
                 "turn" => {
                     p.step([p.key(KeyCode::ArrowRight, Key::ArrowRight, Pressed)]);
-                    assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
-                    p.step([p.key(KeyCode::ArrowLeft, Key::ArrowLeft, Pressed)]);
+                    if steps == 0 {
+                        assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
+                        p.step([p.key(KeyCode::ArrowLeft, Key::ArrowLeft, Pressed)]);
+                    } else {
+                        assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::North);
+                    }
                 }
                 "dialog" => {
                     // A window-close request can open one with no key or click.
@@ -1333,7 +1348,9 @@ fn a_key_down_since_before_focus_returned_waits_for_a_fresh_press() {
     p.step([p.up(Released), right(&p, Released)]);
     p.step([p.up(Pressed)]);
     assert_eq!(p.node(), 3);
-    p.step([p.up(Released), right(&p, Pressed)]);
+    p.step([p.up(Released)]);
+    p.step([]);
+    p.step([right(&p, Pressed)]);
     assert_eq!(p.walk().player.facing, bdrpg::spatial::Side::East);
 }
 
