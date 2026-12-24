@@ -8,7 +8,7 @@ Any number of editors open, change and save projects, in any order and all at on
 
 1. **No unseen work is replaced.** Whatever an editor does, every project file stays as it is, unless that editor says "Saved". Then exactly one file changes, and:
    - It holds exactly the work that was on that editor's screen when its user pressed the button, or an empty project after New.
-   - It is in the folder that the button was for. That is the open project's folder for Save, and the chosen one for New, Save As and Yes.
+   - It is in the folder that the button was for. That is the open project's folder for Save, the chosen one for New and Save As, and the one that the question named for Yes.
    - It took the place of nothing, or of the one version that this save may replace. For Save, that is the version this editor last opened or saved. For Yes, it is the version the question was about. New, and a Save As without a question, may replace nothing at all.
    - If this build can't open the version that it may replace, a copy of exactly those bytes is beside the new file. That holds even if another program deleted that version in the last instant.
 
@@ -59,10 +59,10 @@ The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](
 ## What the words mean
 
 - **History.** A list of steps, of any length. A step is a button in some editor, the next thing that an editor's save does, a failure or a crash of an editor, or another program changing one file or one path. The laws hold after every such list, so also in the middle of a save, and of several at once.
-- **Seen.** A version is seen once this editor opened it, saved it, or asked about it. "Screen" in the laws is what the editor says: "Opened", "Replace this?", "Saved", and which version that was about. The real question names the folder and says that it holds a project. It doesn't show what is in it.
+- **Seen.** A version is seen once this editor opened it, saved it, or asked about it. "Screen" in the laws is what the editor says: "Opened", "Replace this?", "Saved", and which version that was about. The real question names the folder and says that it holds a project. It doesn't show what is in it. For the model, a [supporting result](../supporting.bend) says that the screen tells the truth about the disk.
 - **Agreed.** Yes counts for the version that the question was about, and for nothing that comes later.
 - **Version.** The folder, the file and its bytes. If someone saves the same bytes again, that is a new file and so a new version. A save by an editor that still has the older one stops, though nothing would be lost.
-- **The place.** Save As or Yes for the open project's own folder is a Save. It counts as its own if the chosen path led there at some moment since the button was pressed. Otherwise the open project stays as it is.
+- **The place.** Save As or Yes for the open project's own folder is a Save. It counts as its own if the path that was chosen, or that the question named, led there at some moment since the button was pressed. Otherwise the open project stays as it is.
 - **The copy.** Every copy that an editor ever put in the folder counts. Another program can still delete one, and the laws don't notice.
 - **The work on the screen.** After opening or saving it is that version. Each change to the project replaces it.
 
@@ -79,7 +79,8 @@ The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](
 - **The Rust code.** This is about the Bend model. The normal test suite compares the real save code with the model on [13,942 histories](../README.md#the-model-and-the-real-code), which is not a proof.
 - **Disk faults and power loss.** A file that was written is there. Whether it survives a power cut isn't covered.
 - **macOS, Windows and some network file systems.** There BDRPG takes no lock, or can't rely on it. On some, the system can't refuse when a file has appeared where nothing was, and then the last instant can cost that file too.
-- **A save that something got in the way of.** The laws don't promise that it ends, that it asks, or that it keeps your changes on the screen. They don't say whether it had to stop, or which message appears. An open question takes only Yes and No, so then they promise nothing for other buttons. For the model, [supporting results](../supporting.bend) are proven beside the laws: every save ends once its editor carries on alone, Save As over another project asks, No closes the question, and a save that stops leaves your changes as they were.
+- **A save that something got in the way of.** The laws don't promise that it ends, that it asks, or that it keeps your changes on the screen. Nor do they say whether it had to stop, or which message appears. An open question takes only Yes and No, so then they promise nothing for other buttons. For the model, [supporting results](../supporting.bend) are proven beside the laws: every save ends once its editor carries on alone, Save As over another project asks, No closes the question, and a save that stops leaves your changes as they were.
+- **Opening a project.** The laws don't promise that Open works.
 - **Other files in the folder.** The laws follow project files and the copies of those that this build can't open, and nothing else.
 - **A project that was deleted.** If the open project's file is gone, nothing can be lost, so the laws don't say whether Save may make it again. In the model and in BDRPG it stops.
 - **Unsaved changes on the screen.** Closing, New and Open can drop those, after a question of their own.
