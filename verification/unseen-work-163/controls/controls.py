@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Show that the laws are false for broken models, and that they can't be weakened unnoticed.
 
-    python3 -I controls.py BEND models|verdict|definitions
+    python3 -IB controls.py BEND models|verdict|definitions
 
 BEND is the pinned bend.
 

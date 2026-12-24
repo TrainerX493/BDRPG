@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the package with the pinned kernel directly, and show that the kernel says no.
 
-    python3 -I replay.py BEND KERNEL
+    python3 -IB replay.py BEND KERNEL
 
 BEND and KERNEL are the pinned bend and the bendtt that `bend proof.bend --verdict` built.
 See ../toolchains/bend-2.0.41/README.md. Prints one line for each check.

@@ -81,7 +81,7 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 
 `subject.bend`, `facts.bend` and `answers.bend` also pass on their own. The other files hold parts of the proof and import the statements without their proof, so alone each says `2 TODOs found`: the two laws.
 
-There is no `@unsafe` definition, foreign code or `?` placeholder. In a copy of the emitted `proof.bend` book, a proof of the first law taken for the next folder, and one of the second with two numbers swapped, are refused by the kernel at that law. `python3 -I replay.py BEND KERNEL` runs all of this but the first column.
+There is no `@unsafe` definition, foreign code or `?` placeholder. In a copy of the emitted `proof.bend` book, a proof of the first law taken for the next folder, and one of the second with two numbers swapped, are refused by the kernel at that law. `python3 -IB replay.py BEND KERNEL` runs all of this but the first column.
 
 ### Supporting results
 
@@ -99,7 +99,7 @@ Results 4 to 7 are about what the laws don't promise. [UW1](laws/UW1.md#what-it-
 
 ### Wrong ways of saving
 
-For each of these, `controls/` changes the model and proves the law, or the supporting result (R), false from one written-out history. The proof checks against the changed model, with the kernel too, and not against the real one. So these laws are false for a wrong protocol, and not only unproved. `python3 -I controls/controls.py BEND verdict` runs them.
+For each of these, `controls/` changes the model and proves the law, or the supporting result (R), false from one written-out history. The proof checks against the changed model, with the kernel too, and not against the real one. So these laws are false for a wrong protocol, and not only unproved. `python3 -IB controls/controls.py BEND verdict` runs them.
 
 | Changed | False | The history |
 | --- | --- | --- |
@@ -140,7 +140,11 @@ A law can also be hollowed out by weakening a definition it uses. `controls.py B
 
 ### Pinned files
 
-`tools/verify.sh`, and so every GitHub run, checks the exact hashes of `statements.bend` and `subject.bend`, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It doesn't replay Bend.
+`tools/verify.sh`, and so every GitHub run, checks the exact hashes of `statements.bend` and `subject.bend`, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It doesn't replay Bend. To make `SOURCES.sha256` again after a change, from this folder, and then put its hash in `tools/verify.sh`:
+
+```sh
+git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha256sum > SOURCES.sha256
+```
 
 ## The model and the real code
 
@@ -174,7 +178,7 @@ bend verification/unseen-work-163/answers.bend target/tmp/histories/* > target/t
 mv target/tmp/answers.txt verification/unseen-work-163/histories.txt
 ```
 
-Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/verify.sh`.
+Then [pin it](#pinned-files).
 
 ## Reviews
 

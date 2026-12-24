@@ -255,11 +255,13 @@ check_unseen_work() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 4df8815af042b90a89173a52377e8837f77151e63f816ee7c7b6e037074fefd0  statements.bend
 7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751  subject.bend
-09af35601ec6199e6d5dd534f194884a1e117f855ba0957e494eb0a14da81195  SOURCES.sha256
+3a6992966495bc3ec7e0773a4802c39d4757d6cfb24cebdc69471478bdc89418  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
         <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    # All in git, so that a clean checkout has them too.
+    cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
     sha256sum --strict --check SOURCES.sha256
 )
 
