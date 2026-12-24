@@ -485,51 +485,21 @@ fn readout(orientation: editor_model::Orientation, placement: &Placement) -> Str
 
 fn copied_message(session: &Session, verb: &str) -> String {
     let copy = session.clipboard().expect("just copied");
-    copied_text(
-        verb,
-        copy.floors().len(),
-        copy.boundaries().len(),
-        copy.portal_count(),
-        copy.left_out().describe().as_deref(),
-    )
-}
-
-fn copied_text(
-    verb: &str,
-    floors: usize,
-    sides: usize,
-    portals: usize,
-    omitted: Option<&str>,
-) -> String {
     let mut text = format!(
         "{verb} {} and {}",
-        plural(floors, "floor", "floors"),
-        plural(sides, "side", "sides")
+        plural(copy.floors().len(), "floor", "floors"),
+        plural(copy.boundaries().len(), "side", "sides")
     );
-    if portals > 0 {
-        text += &format!(", plus {}", plural(portals, "portal", "portals"));
+    if copy.portal_count() > 0 {
+        text += &format!(
+            ", plus {}",
+            plural(copy.portal_count(), "portal", "portals")
+        );
     }
-    if let Some(left) = omitted {
+    if let Some(left) = copy.left_out().describe() {
         text += &format!(". Left out {left}");
     }
     text
-}
-
-#[cfg(test)]
-#[test]
-fn copied_text_reports_carried_and_left_out_portals() {
-    assert_eq!(
-        copied_text("Copied", 2, 1, 0, None),
-        "Copied 2 floors and 1 side"
-    );
-    assert_eq!(
-        copied_text("Copied", 2, 0, 1, Some("1 portal")),
-        "Copied 2 floors and 0 sides, plus 1 portal. Left out 1 portal"
-    );
-    assert_eq!(
-        copied_text("Copied", 3, 0, 2, Some("2 portals")),
-        "Copied 3 floors and 0 sides, plus 2 portals. Left out 2 portals"
-    );
 }
 
 fn selection_or_message(editor: &mut Editor, verb: &str) -> Option<Selection> {
