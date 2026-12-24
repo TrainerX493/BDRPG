@@ -249,6 +249,20 @@ ROOTS
     sha256sum --strict --check SOURCES.sha256
 )
 
+# The unsigned laws on saving. Same rules: a changed model needs new answers in histories.txt.
+check_unseen_work() (
+    cd verification/unseen-work-163 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+9e227c7e485c26594e7631ad3f9aba3d60c4a9421170d0cb481fd38e1488f586  statements.bend
+7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751  subject.bend
+7471b84fe7bd01198f679c06014b72bbe6d751668d0ea99e62b4abceb59878de  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    sha256sum --strict --check SOURCES.sha256
+)
+
 step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
 step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
@@ -280,6 +294,7 @@ step "Bend ordinary reciprocity proof sources" python3 -IB tools/check-ordinary-
 step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/check-first-contact-visit-order-162-sources.py \
     56941676a9205d2bdb8a2b270b6da242a37c708e26fd2a71cb58a46f0009f064
 step "Bend highest support proof sources" check_highest_support
+step "Bend saving proof sources" check_unseen_work
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
