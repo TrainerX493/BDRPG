@@ -1,0 +1,1000 @@
+//! Runs histories of several editors and outside programs on real folders, and compares every
+//! outcome and what is left on disk with the Bend model behind the laws on saving (#163).
+//!
+//! verification/unseen-work-163/README.md says how the moves are written, what this does and
+//! doesn't show, and how to make histories.txt again. Checked histories, not a proof.
+#![cfg(target_os = "linux")]
+
+#[path = "../../../tests/common/mod.rs"]
+mod common;
+
+use bdrpg::project::Found;
+use bdrpg::storage::save_hooks::{before_steps, clear_steps, SaveStep};
+use bdrpg::storage::SaveError;
+use common::TestDir;
+use editor_model::Session;
+use std::cell::RefCell;
+use std::collections::BTreeSet;
+use std::fmt::{self, Write as _};
+use std::fs;
+use std::io;
+use std::panic::AssertUnwindSafe;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
+
+/// Histories, and what happens in them according to the model.
+const MODEL: &str = include_str!("../../../verification/unseen-work-163/histories.txt");
+
+/// What an outside program writes: a project, a damaged one, or one from an earlier version.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Kind {
+    Project,
+    Damaged,
+    Earlier,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Button {
+    Open(usize),
+    Save(u32),
+    SaveAs(usize, u32),
+    New(usize),
+    Yes,
+    No,
+    Crash,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Move {
+    /// An editor, and what its user does there. A save first changes the project.
+    Press(usize, Button),
+    /// A new file in place of the one there, or the same file with other bytes.
+    Put {
+        place: usize,
+        kind: Kind,
+        number: u32,
+        same_file: bool,
+    },
+    Delete(usize),
+    /// Moves the folder away.
+    Take(usize),
+    /// Swaps the folders at places 1 and 2.
+    Swap,
+}
+
+#[derive(Clone, Debug)]
+struct Turn {
+    it: Move,
+    /// Moves in the middle of that one's save, before these steps of it.
+    inside: Vec<Cut>,
+}
+
+type Cut = (SaveStep, Vec<Move>);
+
+struct History {
+    setup: usize,
+    turns: Vec<Turn>,
+}
+
+impl fmt::Display for Move {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match *self {
+            Self::Press(editor, button) => {
+                let name = ["a", "b", "c"][editor];
+                match button {
+                    Button::Open(place) => write!(f, "{name}.O.{place}"),
+                    Button::Save(work) => write!(f, "{name}.S.{work}"),
+                    Button::SaveAs(place, work) => write!(f, "{name}.A.{place}.{work}"),
+                    Button::New(place) => write!(f, "{name}.W.{place}"),
+                    Button::Yes => write!(f, "{name}.Y"),
+                    Button::No => write!(f, "{name}.N"),
+                    Button::Crash => write!(f, "{name}.X"),
+                }
+            }
+            Self::Put {
+                place,
+                kind,
+                number,
+                same_file,
+            } => {
+                let letter = if same_file { "I" } else { "R" };
+                write!(f, "{letter}.{place}.{}.{number}", kind.letter())
+            }
+            Self::Delete(place) => write!(f, "D.{place}"),
+            Self::Take(place) => write!(f, "U.{place}"),
+            Self::Swap => f.write_str("T"),
+        }
+    }
+}
+
+impl fmt::Display for History {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.setup)?;
+        for Turn { it, inside } in &self.turns {
+            write!(f, " {it}")?;
+            for (step, moves) in inside {
+                let letter = match step {
+                    SaveStep::Compare => "l",
+                    SaveStep::Stage => "c",
+                    SaveStep::CompareAgain => "s",
+                    SaveStep::Rename => "r",
+                    SaveStep::Finish => "w",
+                };
+                let moves: Vec<_> = moves.iter().map(Move::to_string).collect();
+                write!(f, "/{letter}/{}", moves.join("+"))?;
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Kind {
+    fn letter(self) -> char {
+        match self {
+            Self::Project => 'p',
+            Self::Damaged => 'd',
+            Self::Earlier => 'o',
+        }
+    }
+}
+
+/// The exact bytes of each file that a history can hold. A project's work is the name of its
+/// only map, and work 0 is a new project.
+struct Files {
+    new: String,
+}
+
+impl Files {
+    fn new() -> Self {
+        let dir = TestDir::new();
+        Session::create(&dir.0).unwrap();
+        let new = fs::read_to_string(dir.0.join("project.json")).unwrap();
+        assert_eq!(new.matches("\"Map 1\"").count(), 1);
+        assert_eq!(new.matches("\"project_version\": 2").count(), 1);
+        Self { new }
+    }
+
+    fn bytes(&self, kind: Kind, number: u32) -> String {
+        let project = match number {
+            0 => self.new.clone(),
+            _ => self.new.replace("\"Map 1\"", &format!("\"{number}\"")),
+        };
+        match kind {
+            Kind::Project => project,
+            Kind::Damaged => format!("{{\"cut short\": {number}"),
+            Kind::Earlier => project.replace("\"project_version\": 2", "\"project_version\": 1"),
+        }
+    }
+
+    /// What a file holds, if it is one of these to the last byte.
+    fn name(&self, bytes: &str) -> String {
+        let number = |text: &str| {
+            let digits: String = text.chars().take_while(char::is_ascii_digit).collect();
+            digits.parse().ok()
+        };
+        let guess = if let Some((_, rest)) = bytes.split_once("\"cut short\": ") {
+            number(rest).map(|n| (Kind::Damaged, n))
+        } else {
+            let kind = if bytes.contains("\"project_version\": 1,") {
+                Kind::Earlier
+            } else {
+                Kind::Project
+            };
+            let name = bytes
+                .split_once("\"name\": \"")
+                .map_or("", |(_, rest)| rest);
+            match name.starts_with("Map 1\"") {
+                true => Some((kind, 0)),
+                false => number(name).map(|n| (kind, n)),
+            }
+        };
+        match guess {
+            Some((kind, n)) if self.bytes(kind, n) == bytes => format!("{}{n}", kind.letter()),
+            _ => format!("not a file of this history: {bytes}"),
+        }
+    }
+
+    /// The project file in `folder`, or 0 where there is none.
+    fn at(&self, folder: &Path) -> String {
+        match fs::read_to_string(folder.join("project.json")) {
+            Ok(bytes) => self.name(&bytes),
+            Err(err) if err.kind() == io::ErrorKind::NotFound => "0".into(),
+            Err(err) => err.to_string(),
+        }
+    }
+}
+
+/// An open project and its open Save As question, as desktop/src/dialogs.rs keeps them.
+struct Editor {
+    session: Session,
+    question: Option<(usize, Found)>,
+}
+
+struct World {
+    root: PathBuf,
+    files: Rc<Files>,
+    editors: [Option<Editor>; 3],
+    /// Folders and files that outside programs moved so far.
+    moved: u32,
+    /// A crash inside a save leaves its new file behind, under a name of its own.
+    crashed_inside: bool,
+}
+
+type Shared = Rc<RefCell<World>>;
+
+fn place(root: &Path, number: usize) -> PathBuf {
+    root.join(number.to_string())
+}
+
+impl Editor {
+    fn work(&self) -> String {
+        match self.session.map().name.as_str() {
+            "Map 1" => "0".into(),
+            name => name.into(),
+        }
+    }
+
+    fn change(&mut self, work: u32) {
+        let map = self.session.map_id();
+        assert!(self.session.rename_map(map, &work.to_string()));
+    }
+
+    fn save(&mut self) -> String {
+        self.session.save().map_or("x", |_| "s").into()
+    }
+
+    /// `offer_save_as` in desktop/src/dialogs.rs.
+    fn offer_save_as(&mut self, files: &Files, root: &Path, to: usize, changed: bool) -> String {
+        let directory = place(root, to);
+        if self.session.is_open_directory(&directory) {
+            return self.save();
+        }
+        match Found::look(&directory) {
+            Ok(Found::Nothing) if !changed => self.save_as(files, root, to, Found::Nothing),
+            Ok(found) => {
+                // Nothing runs between the look and this.
+                let shown = files.at(&directory);
+                let kind = match &found {
+                    Found::Nothing => '0',
+                    Found::Project(_) => 'p',
+                    Found::Unreadable(..) => 'd',
+                };
+                assert!(shown.starts_with(kind), "{found:?}: {shown}");
+                self.question = Some((to, found));
+                format!("?{shown}")
+            }
+            Err(_) => "x".into(),
+        }
+    }
+
+    /// `save_as` in desktop/src/dialogs.rs.
+    fn save_as(&mut self, files: &Files, root: &Path, to: usize, found: Found) -> String {
+        match self.session.save_as(&place(root, to), found) {
+            Ok(_) => "s".into(),
+            Err(SaveError::Changed) => self.offer_save_as(files, root, to, true),
+            Err(_) => "x".into(),
+        }
+    }
+}
+
+/// What an editor shows after a button, and its open project. None after a crash.
+fn press(
+    files: &Files,
+    root: &Path,
+    editor: Option<Editor>,
+    button: Button,
+) -> (String, Option<Editor>) {
+    let started = |shown: &str, session| {
+        let editor = Editor {
+            session,
+            question: None,
+        };
+        let shown = shown.replace('#', &editor.work());
+        (shown, Some(editor))
+    };
+    match (button, editor) {
+        (Button::Crash, _) => ("g".into(), None),
+        // A question takes only its own buttons.
+        (Button::Yes | Button::No, Some(mut editor)) if editor.question.is_some() => {
+            let (to, found) = editor.question.take().unwrap();
+            let shown = match button {
+                Button::Yes => editor.save_as(files, root, to, found),
+                _ => "x".into(),
+            };
+            (shown, Some(editor))
+        }
+        (_, Some(editor)) if editor.question.is_some() => ("-".into(), Some(editor)),
+        // `perform` in desktop/src/dialogs.rs: these two replace the session if they work.
+        (Button::Open(at), editor) => match Session::open(&place(root, at), None) {
+            Ok(session) => started("o#", session),
+            Err(_) => ("x".into(), editor),
+        },
+        (Button::New(at), editor) => match Session::create(&place(root, at)) {
+            Ok(session) => started("s", session),
+            Err(_) => ("x".into(), editor),
+        },
+        (Button::Save(work), Some(mut editor)) => {
+            editor.change(work);
+            (editor.save(), Some(editor))
+        }
+        (Button::SaveAs(to, work), Some(mut editor)) => {
+            editor.change(work);
+            let shown = editor.offer_save_as(files, root, to, false);
+            (shown, Some(editor))
+        }
+        (_, editor) => ("-".into(), editor),
+    }
+}
+
+impl World {
+    /// The folders and open projects that a history starts from, as in answers.bend.
+    fn new(root: &Path, files: &Rc<Files>, setup: usize) -> Self {
+        let mut world = Self {
+            root: root.into(),
+            files: files.clone(),
+            editors: [None, None, None],
+            moved: 0,
+            crashed_inside: false,
+        };
+        for number in [1, 2] {
+            fs::create_dir(place(root, number)).unwrap();
+        }
+        let put = |place, kind, number| Move::Put {
+            place,
+            kind,
+            number,
+            same_file: false,
+        };
+        world.outside(put(1, Kind::Project, 10));
+        let second = match setup {
+            1 => 1,
+            2 => {
+                world.outside(put(2, Kind::Project, 20));
+                2
+            }
+            3 => {
+                world.outside(put(2, Kind::Damaged, 20));
+                1
+            }
+            _ => unreachable!(),
+        };
+        world.editors =
+            [Some(1), Some(second), None].map(|at| press(files, root, None, Button::Open(at?)).1);
+        world
+    }
+
+    /// What a program that knows nothing of the lock does.
+    fn outside(&mut self, it: Move) {
+        let folder = |number| place(&self.root, number);
+        let gone = self.root.join(format!("moved-{}", self.moved));
+        self.moved += 1;
+        match it {
+            Move::Put {
+                place,
+                kind,
+                number,
+                same_file,
+            } => {
+                let folder = folder(place);
+                let file = folder.join("project.json");
+                let bytes = self.files.bytes(kind, number);
+                if !folder.exists() {
+                    // Nowhere to put it.
+                } else if same_file {
+                    fs::write(file, bytes).unwrap();
+                } else {
+                    fs::write(&gone, bytes).unwrap();
+                    fs::rename(gone, file).unwrap();
+                }
+            }
+            Move::Delete(place) => {
+                let _ = fs::remove_file(folder(place).join("project.json"));
+            }
+            Move::Take(place) => {
+                let _ = fs::rename(folder(place), gone);
+            }
+            Move::Swap => {
+                let _ = fs::rename(folder(1), &gone);
+                let _ = fs::rename(folder(2), folder(1));
+                let _ = fs::rename(gone, folder(2));
+            }
+            Move::Press(..) => unreachable!(),
+        }
+    }
+
+    /// Places 1 to 3: `_` for no folder, or its file, every copy of an unreadable one, and any
+    /// file that shouldn't be there.
+    fn disk(&self) -> String {
+        let show = |number| {
+            let folder = place(&self.root, number);
+            if !folder.exists() {
+                return "_".into();
+            }
+            let mut shown = self.files.at(&folder);
+            for n in 1.. {
+                let copy = folder.join(format!("project.unreadable-{n}.json"));
+                match fs::read_to_string(copy) {
+                    Ok(bytes) => write!(shown, "+{}", self.files.name(&bytes)).unwrap(),
+                    Err(_) => break,
+                }
+            }
+            for entry in fs::read_dir(&folder).unwrap() {
+                let name = entry.unwrap().file_name().into_string().unwrap();
+                let left = name.starts_with(".bdrpg-save-") && self.crashed_inside;
+                if name != "project.json" && !name.starts_with("project.unreadable-") && !left {
+                    write!(shown, " and {name}").unwrap();
+                }
+            }
+            shown
+        };
+        [1, 2, 3].map(show).join(" ")
+    }
+}
+
+/// One move with nothing inside, and what its editor shows.
+fn run(world: &Shared, it: Move) -> String {
+    let Move::Press(number, button) = it else {
+        world.borrow_mut().outside(it);
+        return "-".into();
+    };
+    // Other editors may move during this, so the world isn't borrowed then.
+    let (root, files, editor) = {
+        let mut world = world.borrow_mut();
+        let editor = world.editors[number].take();
+        (world.root.clone(), world.files.clone(), editor)
+    };
+    let (shown, editor) = press(&files, &root, editor, button);
+    world.borrow_mut().editors[number] = editor;
+    shown
+}
+
+/// `it`, with other moves in the middle of its save. Shows `[INSIDE]OUTSIDE`.
+fn run_around(world: &Shared, it: Move, cuts: &[Cut]) -> String {
+    let Move::Press(editor, _) = it else {
+        unreachable!()
+    };
+    let crash = Move::Press(editor, Button::Crash);
+    if let [(step, moves)] = cuts {
+        if moves[0] == crash {
+            if crash_in(world, it, *step) {
+                world.borrow_mut().crashed_inside = true;
+                let shown: Vec<_> = moves.iter().map(|&it| run(world, it)).collect();
+                return format!("[{}]g", shown.join(","));
+            }
+            // It ended before that step, having changed nothing, so this does the same again.
+            return format!("[]{}", run(world, it));
+        }
+    }
+    let shown = Rc::new(RefCell::new(vec![String::new(); cuts.len()]));
+    before_steps({
+        let (world, shown, cuts) = (world.clone(), shown.clone(), cuts.to_vec());
+        move |now| {
+            if let Some(cut) = cuts.iter().position(|(step, _)| *step == now) {
+                let inside: Vec<_> = cuts[cut].1.iter().map(|&it| run(&world, it)).collect();
+                shown.borrow_mut()[cut] = inside.join(",");
+            }
+        }
+    });
+    let last = run(world, it);
+    clear_steps();
+    let inside: String = shown.borrow().iter().map(|s| format!("[{s}]")).collect();
+    inside + &last
+}
+
+/// Starts the save of `it` in a process that dies right before `step`, as a crash would end it.
+/// False if the save ended before that.
+fn crash_in(world: &Shared, it: Move, step: SaveStep) -> bool {
+    // SAFETY: the child runs only this thread's save, and ends without running anything else
+    // of this process. glibc keeps its allocator usable in a forked child.
+    let child = unsafe { libc::fork() };
+    assert!(child >= 0, "{}", io::Error::last_os_error());
+    if child == 0 {
+        before_steps(move |now| {
+            if now == step {
+                // SAFETY: ends the process at once.
+                unsafe { libc::_exit(1) };
+            }
+        });
+        let ended = std::panic::catch_unwind(AssertUnwindSafe(|| run(world, it)));
+        // SAFETY: as above.
+        unsafe { libc::_exit(if ended.is_ok() { 2 } else { 3 }) };
+    }
+    let mut status = 0;
+    // SAFETY: waits for the child made above.
+    assert_eq!(unsafe { libc::waitpid(child, &mut status, 0) }, child);
+    assert!(libc::WIFEXITED(status), "{status}");
+    match libc::WEXITSTATUS(status) {
+        1 => true,
+        2 => false,
+        status => panic!("the save to crash ended with {status}"),
+    }
+}
+
+/// What each move shows, and what is on disk at the end.
+fn answer(root: &Path, files: &Rc<Files>, history: &History) -> String {
+    let world = Rc::new(RefCell::new(World::new(root, files, history.setup)));
+    let shown: Vec<_> = history
+        .turns
+        .iter()
+        .map(|Turn { it, inside }| match &inside[..] {
+            [] => run(&world, *it),
+            cuts => run_around(&world, *it, cuts),
+        })
+        .collect();
+    let disk = world.borrow().disk();
+    format!("{} {disk}", shown.join(","))
+}
+
+/// SplitMix64.
+struct Random(u64);
+
+impl Random {
+    fn below(&mut self, n: u64) -> u64 {
+        self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        (z ^ (z >> 31)) % n
+    }
+
+    fn pick<T: Copy>(&mut self, from: &[T]) -> T {
+        from[self.below(from.len() as u64) as usize]
+    }
+}
+
+const NEW: u32 = u32::MAX;
+
+/// Numbers everything written in a history from 21 on, so that nothing is written twice.
+fn numbered(setup: usize, mut turns: Vec<Turn>) -> History {
+    let mut next = 21;
+    let mut number = |it: &mut Move| {
+        if let Move::Press(_, Button::Save(n) | Button::SaveAs(_, n))
+        | Move::Put { number: n, .. } = it
+        {
+            if *n == NEW {
+                *n = next;
+                next += 1;
+            }
+        }
+    };
+    for Turn { it, inside } in &mut turns {
+        number(it);
+        inside
+            .iter_mut()
+            .flat_map(|i| &mut i.1)
+            .for_each(&mut number);
+    }
+    History { setup, turns }
+}
+
+fn put(place: usize, kind: Kind) -> Move {
+    Move::Put {
+        place,
+        kind,
+        number: NEW,
+        same_file: false,
+    }
+}
+
+fn rewrite(place: usize, kind: Kind) -> Move {
+    Move::Put {
+        place,
+        kind,
+        number: NEW,
+        same_file: true,
+    }
+}
+
+/// A different file that holds exactly what place 1 started with.
+const SAME_BYTES: Move = Move::Put {
+    place: 1,
+    kind: Kind::Project,
+    number: 10,
+    same_file: false,
+};
+
+/// Every history of up to `length` moves from these that begins with editor a, and answers only
+/// questions that can be there.
+fn every(length: usize, buttons: &[Button], outside: &[Move]) -> Vec<Vec<Move>> {
+    let moves: Vec<_> = [0, 1]
+        .into_iter()
+        .flat_map(|editor| {
+            buttons
+                .iter()
+                .map(move |&button| Move::Press(editor, button))
+        })
+        .chain(outside.iter().copied())
+        .collect();
+    let mut all = vec![];
+    let mut last = vec![vec![]];
+    for _ in 0..length {
+        let longer = |history: &Vec<Move>| {
+            let history = history.clone();
+            moves.iter().filter_map(move |&it| {
+                let mine = |editor| {
+                    let is_mine = move |it: &&Move| matches!(it, Move::Press(e, _) if *e == editor);
+                    history.iter().rev().find(is_mine)
+                };
+                let fits = match it {
+                    Move::Press(1, _) if mine(0).is_none() => false,
+                    Move::Press(editor, Button::Yes | Button::No) => matches!(
+                        mine(editor),
+                        Some(Move::Press(_, Button::SaveAs(..) | Button::Yes))
+                    ),
+                    _ => true,
+                };
+                fits.then(|| [&history[..], &[it]].concat())
+            })
+        };
+        last = last.iter().flat_map(longer).collect();
+        all.extend(last.iter().cloned());
+    }
+    all
+}
+
+/// Every history of up to two moves from a long list, and of three from a shorter one.
+fn short_histories() -> Vec<History> {
+    use Button::*;
+    use Kind::*;
+    let buttons = [
+        Save(NEW),
+        SaveAs(1, NEW),
+        SaveAs(2, NEW),
+        SaveAs(3, NEW),
+        Yes,
+        Open(1),
+        New(2),
+        Crash,
+        No,
+        Open(2),
+        New(1),
+        New(3),
+    ];
+    let outside = [
+        put(1, Project),
+        put(2, Damaged),
+        rewrite(1, Project),
+        Move::Delete(1),
+        Move::Take(1),
+        Move::Swap,
+        SAME_BYTES,
+        put(1, Earlier),
+        put(2, Project),
+        put(2, Earlier),
+        rewrite(2, Damaged),
+        Move::Delete(2),
+        Move::Take(2),
+    ];
+    let mut histories = every(2, &buttons, &outside);
+    let three = every(3, &buttons[..8], &outside[..6]);
+    histories.extend(three.into_iter().filter(|moves| {
+        // What comes after the last save shows nothing new.
+        moves.len() == 3 && matches!(moves[2], Move::Press(_, button) if !matches!(button, Crash))
+    }));
+    let turn = |it| Turn { it, inside: vec![] };
+    (1..=3)
+        .flat_map(|setup| {
+            histories
+                .iter()
+                .map(move |moves| numbered(setup, moves.iter().copied().map(turn).collect()))
+        })
+        .collect()
+}
+
+const STEPS: [SaveStep; 5] = [
+    SaveStep::Compare,
+    SaveStep::Stage,
+    SaveStep::CompareAgain,
+    SaveStep::Rename,
+    SaveStep::Finish,
+];
+
+/// A save by editor a that goes through if nobody comes between.
+struct Healthy {
+    setup: usize,
+    before: Option<Button>,
+    save: Button,
+    /// Where it saves to, and where editor b's own project is.
+    at: usize,
+    home: usize,
+    /// What it replaces, exactly as it is.
+    old: Option<(Kind, u32)>,
+}
+
+const fn healthy(
+    setup: usize,
+    before: Option<Button>,
+    save: Button,
+    [at, home]: [usize; 2],
+    old: Option<(Kind, u32)>,
+) -> Healthy {
+    Healthy {
+        setup,
+        before,
+        save,
+        at,
+        home,
+        old,
+    }
+}
+
+/// One of each kind of save.
+const HEALTHY: [Healthy; 8] = {
+    use Button::*;
+    use Kind::*;
+    let first = Some(SaveAs(2, NEW));
+    let ten = Some((Project, 10));
+    [
+        healthy(1, None, Save(NEW), [1, 1], ten),
+        healthy(1, None, SaveAs(2, NEW), [2, 1], None),
+        healthy(1, None, SaveAs(3, NEW), [3, 1], None),
+        healthy(1, None, New(2), [2, 1], None),
+        healthy(1, None, New(3), [3, 1], None),
+        healthy(2, first, Yes, [2, 2], Some((Project, 20))),
+        healthy(3, first, Yes, [2, 1], Some((Damaged, 20))),
+        healthy(3, Some(SaveAs(1, NEW)), Save(NEW), [1, 1], None),
+    ]
+};
+
+impl Healthy {
+    fn around(&self, inside: Vec<Cut>, after: Option<Move>) -> History {
+        let turn = |it, inside| Turn { it, inside };
+        let mut turns = vec![];
+        turns.extend(self.before.map(|b| turn(Move::Press(0, b), vec![])));
+        turns.push(turn(Move::Press(0, self.save), inside));
+        turns.extend(after.map(|it| turn(it, vec![])));
+        numbered(self.setup, turns)
+    }
+}
+
+/// Other moves at every step of every kind of save, with and without a later save, and moves
+/// at two steps of one save, some of which take back what they did.
+fn interrupted_histories() -> Vec<History> {
+    use Button::*;
+    use Kind::*;
+    let mut histories = vec![];
+    let b = |button| Move::Press(1, button);
+    for save in &HEALTHY {
+        let at = save.at;
+        let inner = [
+            vec![b(Save(NEW))],
+            vec![b(SaveAs(at, NEW))],
+            vec![b(New(at))],
+            vec![b(Open(at))],
+            vec![put(at, Project)],
+            vec![put(at, Damaged)],
+            vec![rewrite(at, Project)],
+            vec![rewrite(at, Damaged)],
+            vec![Move::Delete(at)],
+            vec![Move::Delete(at), b(SaveAs(at, NEW))],
+            vec![Move::Take(at)],
+            vec![Move::Take(at), b(SaveAs(at, NEW))],
+            vec![Move::Swap],
+            vec![Move::Swap, b(Save(NEW))],
+            vec![Move::Press(0, Crash)],
+            vec![Move::Press(0, Crash), b(SaveAs(at, NEW)), b(Yes)],
+        ];
+        for step in STEPS {
+            for moves in &inner {
+                // The model lets go of the folder in the step that renames the file, and the
+                // code right after it, so another save into it is told "busy" until then.
+                let locked_out = match moves[..] {
+                    [Move::Press(1, Save(_))] => save.home == at,
+                    [Move::Press(1, SaveAs(..) | New(_))] => true,
+                    [Move::Delete(_), _] | [Move::Swap, _] => true,
+                    _ => false,
+                };
+                if step == SaveStep::Finish && locked_out {
+                    continue;
+                }
+                for after in [None, Some(b(Save(NEW))), Some(Move::Press(0, Yes))] {
+                    histories.push(save.around(vec![(step, moves.clone())], after));
+                }
+            }
+        }
+        let back = match save.old {
+            None => Move::Delete(at),
+            Some((kind, number)) => Move::Put {
+                place: at,
+                kind,
+                number,
+                same_file: true,
+            },
+        };
+        let twice = [
+            [Move::Swap, Move::Swap],
+            [rewrite(at, Project), back],
+            [rewrite(at, Damaged), back],
+            [Move::Delete(at), put(at, Project)],
+            [Move::Swap, put(at, Project)],
+            [put(at, Damaged), Move::Swap],
+        ];
+        for (i, first) in STEPS.into_iter().enumerate() {
+            for second in STEPS.into_iter().skip(i + 1) {
+                for [one, two] in twice {
+                    let cuts = vec![(first, vec![one]), (second, vec![two])];
+                    histories.push(save.around(cuts, None));
+                }
+            }
+        }
+    }
+    histories
+}
+
+/// Longer histories of three editors, picked at random from a fixed seed.
+fn long_histories(count: usize) -> Vec<History> {
+    use Button::*;
+    use Kind::*;
+    let mut random = Random(163);
+    let outside = |random: &mut Random| {
+        let at = random.pick(&[1, 1, 2, 2, 3]);
+        match random.below(10) {
+            0..=2 => put(
+                at,
+                random.pick(&[Project, Project, Damaged, Damaged, Earlier]),
+            ),
+            3..=4 => rewrite(at, random.pick(&[Project, Damaged])),
+            5..=6 => Move::Delete(at),
+            7 => Move::Take(at),
+            _ => Move::Swap,
+        }
+    };
+    // `asked` has the editors that may have a question open.
+    let press = |random: &mut Random, editor: usize, asked: &BTreeSet<usize>| {
+        if asked.contains(&editor) && random.below(4) > 0 {
+            return random.pick(&[Yes, Yes, Yes, No]);
+        }
+        let at = random.pick(&[1, 1, 2, 2, 3]);
+        match random.below(12) {
+            0..=3 => Save(NEW),
+            4..=7 => SaveAs(at, NEW),
+            8..=9 => Open(at),
+            10 => New(at),
+            _ => Crash,
+        }
+    };
+    let saves = |it: Move| matches!(it, Move::Press(_, Save(_) | SaveAs(..) | New(_) | Yes));
+    let note = |asked: &mut BTreeSet<usize>, it: Move| match it {
+        Move::Press(editor, SaveAs(..) | Yes) => {
+            asked.insert(editor);
+        }
+        Move::Press(editor, _) => {
+            asked.remove(&editor);
+        }
+        _ => {}
+    };
+    (0..count)
+        .map(|_| {
+            let mut asked = BTreeSet::new();
+            let mut turns = vec![];
+            for _ in 0..8 + random.below(7) {
+                let editor = random.below(3) as usize;
+                let it = match random.below(4) {
+                    0 => outside(&mut random),
+                    _ => Move::Press(editor, press(&mut random, editor, &asked)),
+                };
+                note(&mut asked, it);
+                let mut inside = vec![];
+                if saves(it) && random.below(3) == 0 {
+                    let step = random.pick(&STEPS);
+                    let mut moves = vec![];
+                    if random.below(6) == 0 {
+                        moves.push(Move::Press(editor, Crash));
+                    }
+                    for _ in 0..1 + random.below(3) {
+                        let other = (editor + 1 + random.below(2) as usize) % 3;
+                        let it = match random.below(2) {
+                            0 => outside(&mut random),
+                            _ => Move::Press(other, press(&mut random, other, &asked)),
+                        };
+                        // See `locked_out` and `copy_goes_astray`.
+                        let left_out = match step {
+                            SaveStep::Finish => saves(it),
+                            SaveStep::Stage => matches!(it, Move::Take(_) | Move::Swap),
+                            _ => false,
+                        };
+                        if !left_out {
+                            note(&mut asked, it);
+                            moves.push(it);
+                        }
+                    }
+                    if !moves.is_empty() {
+                        inside.push((step, moves));
+                    }
+                }
+                turns.push(Turn { it, inside });
+            }
+            numbered(1 + random.below(3) as usize, turns)
+        })
+        .collect()
+}
+
+fn histories() -> Vec<History> {
+    let mut all = short_histories();
+    all.extend(interrupted_histories());
+    all.extend(long_histories(1_000));
+    all
+}
+
+/// The one place where the code doesn't do what the model does. The code finds the folder for
+/// the copy of an unreadable file by its path, not through the folder that it locked. So when an
+/// outside program moves the folder right before that, the copy goes to whatever is there
+/// instead, or the save stops. See the package's README.
+fn copy_goes_astray(history: &History) -> bool {
+    let moves_folder = |it: &Move| matches!(it, Move::Take(_) | Move::Swap);
+    history.setup == 3
+        && history.turns.iter().any(|Turn { it, inside }| {
+            *it == Move::Press(0, Button::Yes)
+                && matches!(&inside[..], [(SaveStep::Stage, moves), ..] if moves.iter().any(moves_folder))
+        })
+}
+
+/// A new folder in memory where there is one, as thousands of saves sync slowly on some disks.
+fn folder(in_memory: bool) -> TestDir {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    if in_memory {
+        let id = NEXT.fetch_add(1, Ordering::Relaxed);
+        let path = format!("/dev/shm/bdrpg-unseen-work-{}-{id}", std::process::id());
+        if fs::create_dir(&path).is_ok() {
+            return TestDir(path.into());
+        }
+    }
+    TestDir::new()
+}
+
+#[test]
+fn every_history_ends_as_the_bend_model_says() {
+    let histories = histories();
+    let model: Vec<_> = MODEL.lines().collect();
+    assert_eq!(histories.len(), model.len(), "histories.txt is out of date");
+    let threads = thread::available_parallelism()
+        .map_or(1, usize::from)
+        .min(4);
+    let next = AtomicUsize::new(0);
+    let astray = AtomicUsize::new(0);
+    thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| {
+                let files = Rc::new(Files::new());
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(history) = histories.get(i) else {
+                        break;
+                    };
+                    let (question, expected) = model[i].split_once(" = ").unwrap();
+                    assert_eq!(
+                        history.to_string(),
+                        question,
+                        "histories.txt is out of date"
+                    );
+                    let on_disk = i.is_multiple_of(20);
+                    let real = answer(&folder(!on_disk).0, &files, history);
+                    if copy_goes_astray(history) {
+                        astray.fetch_add(usize::from(real != expected), Ordering::Relaxed);
+                    } else {
+                        assert_eq!(real, expected, "{history}");
+                    }
+                }
+            });
+        }
+    });
+    // Once the code is as the model says, `copy_goes_astray` has to go.
+    let expected = histories.iter().filter(|h| copy_goes_astray(h)).count();
+    println!(
+        "{} histories, {expected} known differences",
+        histories.len()
+    );
+    assert_eq!(astray.into_inner(), expected);
+}
+
+/// Writes the questions for the Bend model; its answers are histories.txt.
+#[test]
+#[ignore = "only for making histories.txt again"]
+fn write_histories_for_the_bend_model() {
+    let path = concat!(env!("CARGO_TARGET_TMPDIR"), "/unseen-work-histories.txt");
+    let histories: String = histories().iter().map(|h| format!("{h}\n")).collect();
+    fs::write(path, histories).unwrap();
+    println!("{path}");
+}

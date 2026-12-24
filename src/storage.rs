@@ -9,6 +9,10 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+#[cfg(all(feature = "save-step-test-hooks", target_os = "linux"))]
+#[doc(hidden)]
+pub use binding::hooks as save_hooks;
+
 static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
 
 type Link = fn(&Path, &Path) -> io::Result<()>;

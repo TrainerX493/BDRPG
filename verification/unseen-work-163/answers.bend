@@ -17,7 +17,7 @@ import ./proof.bend as P
 #
 # `a.S.21/r/b.S.22+D.1` runs the later moves inside the save, before the step that the letter
 # names: l the first look, c the copy and the new file, s the second look, r the rename, and
-# w the message after it.
+# w the message after it. More of them can follow in that order: `a.S.21/c/T/s/T`.
 #
 # Outcomes: - nothing, o21 opened with work 21, s saved, x stopped, g gone, ?p30 or ?d30 asks
 # about that file, ?0 asks about an empty place. Those of the later moves come in brackets.
@@ -202,6 +202,10 @@ def start(w: M.World, it: Move) -> Maybe<&2, Start>:
     case _:
       None{}
 
+# Moves inside a save, and the step that they come before.
+type Cut is Data:
+  Cut{at: Nat, inside: List<&2, Move>}
+
 # The save goes on until it is about to take the step that the other moves come before.
 type Reached is Data:
   Reached{w: M.World, screen: M.Screen, there: Bool}
@@ -222,38 +226,59 @@ def survives(ed: M.Editor, screen: M.Screen) -> M.Screen:
     case _:
       screen
 
-def bracket(inside: String, now: Now) -> Now:
+def add(said: String, now: Now) -> Now:
   match now:
-    case Now{w, said}:
-      Now{w, "[" ++ inside ++ "]" ++ said}
+    case Now{w, more}:
+      Now{w, said ++ more}
 
-def resume(now: Now, +e: Nat, id: Nat, screen: M.Screen) -> Now:
+# A save under way: the world, what the moves inside it said, and its editor's screen.
+type Halfway is Data:
+  Halfway{w: M.World, said: String, screen: M.Screen}
+
+def cuts.inside(now: Now, said: String, screen: M.Screen, +e: Nat) -> Halfway:
   match now:
-    case Now{+w, said}:
-      bracket(said, finish(20n, w, e, id, survives(M.editor(w, e), screen)))
+    case Now{+w, more}:
+      Halfway{w, said ++ "[" ++ more ++ "]", survives(M.editor(w, e), screen)}
 
-def carry_on(reached: Reached, last: Bool, +e: Nat, +id: Nat, inside: List<&2, Move>) -> Now:
+def there(reached: Reached, last: Bool) -> Bool:
   match reached last:
-    case Reached{w, screen, True{}} _:
-      resume(moves(inside, 1n+id, Now{w, ""}), e, id, screen)
-    case Reached{w, M.Saved{path, version}, False{}} True{}:
-      resume(moves(inside, 1n+id, Now{w, ""}), e, id, M.Saved{path, version})
-    case Reached{w, screen, _} _:
-      bracket("", Now{w, show_screen(screen)})
+    case Reached{_, _, True{}} _:
+      True{}
+    case Reached{_, M.Saved{_, _}, _} True{}:
+      True{}
+    case _ _:
+      False{}
 
-def turn(start: Maybe<&2, Start>, +id: Nat, +at: Nat, inside: List<&2, Move>) -> Maybe<&2, Now>:
+def cuts.at(there: Bool, reached: Reached, said: String, +e: Nat, +id: Nat, inside: List<&2, Move>) -> Halfway:
+  match there reached:
+    case True{} Reached{w, screen, _}:
+      cuts.inside(moves(inside, id, Now{w, ""}), said, screen, e)
+    case False{} Reached{w, screen, _}:
+      Halfway{w, said ++ "[]", screen}
+
+def cuts.next(+reached: Reached, +at: Nat, said: String, +e: Nat, +id: Nat, inside: List<&2, Move>) -> Halfway:
+  cuts.at(there(reached, Nat.is_eq(at, 5n)), reached, said, e, id, inside)
+
+# Runs the save up to each cut, the moves there, and then the rest of it.
+def cuts(its: List<&2, Cut>, now: Halfway, +e: Nat, +id: Nat, +next: Nat) -> Now:
+  match its now:
+    case Nil{} Halfway{w, said, screen}:
+      add(said, finish(20n, w, e, id, screen))
+    case Con{Cut{+at, inside}, rest} Halfway{w, said, screen}:
+      cuts(rest, cuts.next(reach(20n, False{}, w, e, id, screen, at), at, said, e, next, inside),
+        e, id, Nat.add(6n, next))
+
+def turn(start: Maybe<&2, Start>, +id: Nat, its: List<&2, Cut>) -> Maybe<&2, Now>:
   match start:
     case None{}:
       None{}
     case Some{Start{+w, +e, +button}}:
-      Some{carry_on(reach(20n, False{}, M.after(w, M.Choose{e, button}), e, id, M.shown(w, M.Choose{e, button}), at),
-        Nat.is_eq(at, 5n), e, id, inside)}
+      Some{cuts(its, Halfway{M.after(w, M.Choose{e, button}), "", M.shown(w, M.Choose{e, button})}, e, id, 1n+id)}
 
 # Reading.
 
-# A move, and the moves inside it with the point where they come (0 for none).
 type Turn is Data:
-  Turn{it: Move, at: Nat, inside: List<&2, Move>}
+  Turn{it: Move, cuts: List<&2, Cut>}
 
 def read_editor(name: String) -> Maybe<&2, Nat>:
   match name:
@@ -372,18 +397,26 @@ def read_at(letter: String) -> Maybe<&2, Nat>:
     case _:
       None{}
 
-def read_turn(parts: List<&2, String>) -> Maybe<&2, Turn>:
+def read_cuts(parts: List<&2, String>) -> Maybe<&2, List<&2, Cut>>:
   match parts:
-    case [it]:
-      do Maybe<&2, Turn>:
-        move : Move <- read_move(String.split(it, '.'))
-        return Turn{move, 0n, Nil{}}
-    case [it, letter, inside]:
-      do Maybe<&2, Turn>:
-        move : Move <- read_move(String.split(it, '.'))
+    case Nil{}:
+      Some{Nil{}}
+    case Con{letter, Con{inside, rest}}:
+      do Maybe<&2, List<&2, Cut>>:
         at : Nat <- read_at(letter)
         its : List<&2, Move> <- read_moves(String.split(inside, '+'))
-        return Turn{move, at, its}
+        more : List<&2, Cut> <- read_cuts(rest)
+        return Cut{at, its} <> more
+    case _:
+      None{}
+
+def read_turn(parts: List<&2, String>) -> Maybe<&2, Turn>:
+  match parts:
+    case Con{it, rest}:
+      do Maybe<&2, Turn>:
+        move : Move <- read_move(String.split(it, '.'))
+        cuts : List<&2, Cut> <- read_cuts(rest)
+        return Turn{move, cuts}
     case _:
       None{}
 
@@ -418,10 +451,10 @@ def arrangement(name: String) -> Maybe<&2, M.World>:
 
 def one(+w: M.World, +id: Nat, it: Turn) -> Maybe<&2, Now>:
   match it:
-    case Turn{it, 0n, _}:
+    case Turn{it, Nil{}}:
       Some{move(w, id, it)}
-    case Turn{it, +at, inside}:
-      turn(start(w, it), id, at, inside)
+    case Turn{it, cuts}:
+      turn(start(w, it), id, cuts)
 
 def then(said: String, now: Maybe<&2, Now>) -> Maybe<&2, Now>:
   match now:

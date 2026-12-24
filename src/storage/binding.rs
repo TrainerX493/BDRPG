@@ -56,33 +56,71 @@ impl Binding {
 }
 
 /// Where tests step into a save on their own thread.
-#[cfg(all(test, target_os = "linux"))]
-pub(crate) mod hooks {
+#[cfg(all(
+    any(test, feature = "save-step-test-hooks"),
+    target_os = "linux"
+))]
+pub mod hooks {
     use std::cell::{Cell, RefCell};
     use std::fs::File;
     use std::io;
 
     type Watch = Box<dyn FnMut(&File)>;
 
+    /// A save is about to take this step.
+    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+    pub enum SaveStep {
+        /// The lock is held, and nothing was compared yet.
+        Compare,
+        /// Keep a copy of an unreadable file, and write the new one beside it.
+        Stage,
+        /// The new file is written.
+        CompareAgain,
+        Rename,
+        /// The new file is in place, and the folder is still locked.
+        Finish,
+    }
+
+    type Visit = Box<dyn FnMut(SaveStep)>;
+
     thread_local! {
+        static BEFORE_STEP: RefCell<Option<Visit>> = const { RefCell::new(None) };
         static BEFORE_RENAME: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
         static CREATE_ERROR: Cell<Option<i32>> = const { Cell::new(None) };
         static ON_SYNC: RefCell<Option<Watch>> = const { RefCell::new(None) };
     }
 
+    /// Run `visit` before each step of the saves on this thread until [`clear_steps`]. Saves
+    /// that `visit` makes itself run without it.
+    pub fn before_steps(visit: impl FnMut(SaveStep) + 'static) {
+        BEFORE_STEP.set(Some(Box::new(visit)));
+    }
+
+    pub fn clear_steps() {
+        BEFORE_STEP.set(None);
+    }
+
+    pub(super) fn step(step: SaveStep) {
+        if let Some(mut visit) = BEFORE_STEP.take() {
+            visit(step);
+            BEFORE_STEP.set(Some(visit));
+        }
+    }
+
     /// Run `act` once in the next save, after its last check and before its rename.
-    pub(crate) fn before_rename(act: impl FnOnce() + 'static) {
+    pub fn before_rename(act: impl FnOnce() + 'static) {
         BEFORE_RENAME.set(Some(Box::new(act)));
     }
 
     pub(super) fn run_before_rename() {
+        step(SaveStep::Rename);
         if let Some(act) = BEFORE_RENAME.take() {
             act();
         }
     }
 
     /// Fail the next rename that refuses an existing file, as file systems that can't do it do.
-    pub(crate) fn fail_create(errno: i32) {
+    pub fn fail_create(errno: i32) {
         CREATE_ERROR.set(Some(errno));
     }
 
@@ -93,7 +131,7 @@ pub(crate) mod hooks {
     }
 
     /// Run `watch` right before every file or folder sync of a save.
-    pub(crate) fn on_sync(watch: impl FnMut(&File) + 'static) {
+    pub fn on_sync(watch: impl FnMut(&File) + 'static) {
         ON_SYNC.set(Some(Box::new(watch)));
     }
 
@@ -278,7 +316,11 @@ mod platform {
         expected: Option<&Baseline>,
         prepare: impl FnOnce() -> io::Result<Vec<u8>>,
     ) -> Result<(File, Vec<u8>, Option<io::Error>), SaveError> {
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::hooks::step(super::hooks::SaveStep::Compare);
         check(path, directory, expected)?;
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::hooks::step(super::hooks::SaveStep::Stage);
         let bytes = prepare().map_err(SaveError::BeforeReplace)?;
         let (staging, mut file) = Pending::create(directory).map_err(SaveError::BeforeReplace)?;
         file.write_all(&bytes).map_err(SaveError::BeforeReplace)?;
@@ -289,8 +331,10 @@ mod platform {
                 .map_err(SaveError::BeforeReplace)?;
         }
         sync(&file).map_err(SaveError::BeforeReplace)?;
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::hooks::step(super::hooks::SaveStep::CompareAgain);
         check(path, directory, expected)?;
-        #[cfg(test)]
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
         super::hooks::run_before_rename();
         staging
             .publish(expected.is_none())
@@ -298,11 +342,13 @@ mod platform {
                 io::ErrorKind::AlreadyExists => SaveError::Changed,
                 _ => SaveError::BeforeReplace(err),
             })?;
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::hooks::step(super::hooks::SaveStep::Finish);
         Ok((file, bytes, sync(directory).err()))
     }
 
     fn sync(file: &File) -> io::Result<()> {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
         super::hooks::syncing(file);
         file.sync_all()
     }
@@ -420,7 +466,7 @@ mod platform {
 
         fn rename(&self, create: bool) -> io::Result<()> {
             let flags = if create {
-                #[cfg(test)]
+                #[cfg(any(test, feature = "save-step-test-hooks"))]
                 super::hooks::create_error()?;
                 libc::RENAME_NOREPLACE
             } else {
