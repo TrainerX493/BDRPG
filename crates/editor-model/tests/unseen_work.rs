@@ -14,7 +14,7 @@ use bdrpg::storage::SaveError;
 use common::TestDir;
 use editor_model::Session;
 use std::cell::RefCell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{self, Write as _};
 use std::fs;
 use std::io;
@@ -22,6 +22,7 @@ use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
 use std::thread;
 
 /// Histories, and what happens in them according to the model.
@@ -953,7 +954,7 @@ fn every_history_ends_as_the_bend_model_says() {
         .map_or(1, usize::from)
         .min(4);
     let next = AtomicUsize::new(0);
-    let astray = AtomicUsize::new(0);
+    let different = Mutex::new(BTreeMap::new());
     thread::scope(|scope| {
         for _ in 0..threads {
             scope.spawn(|| {
@@ -971,22 +972,27 @@ fn every_history_ends_as_the_bend_model_says() {
                     );
                     let on_disk = i.is_multiple_of(20);
                     let real = answer(&folder(!on_disk).0, &files, history);
-                    if copy_goes_astray(history) {
-                        astray.fetch_add(usize::from(real != expected), Ordering::Relaxed);
-                    } else {
-                        assert_eq!(real, expected, "{history}");
+                    if real != expected {
+                        let note = format!("{question}\n  model: {expected}\n  code:  {real}");
+                        different.lock().unwrap().insert(i, note);
                     }
                 }
             });
         }
     });
+    let mut different = different.into_inner().unwrap();
     // Once the code is as the model says, `copy_goes_astray` has to go.
-    let expected = histories.iter().filter(|h| copy_goes_astray(h)).count();
-    println!(
-        "{} histories, {expected} known differences",
-        histories.len()
+    let known = (0..histories.len()).filter(|&i| copy_goes_astray(&histories[i]));
+    let fixed: Vec<_> = known.filter(|i| different.remove(i).is_none()).collect();
+    assert!(fixed.is_empty(), "no longer different: {fixed:?}");
+    let first: Vec<_> = different.into_values().collect();
+    assert!(
+        first.is_empty(),
+        "{} of {} histories end differently, such as\n{}",
+        first.len(),
+        histories.len(),
+        first[..first.len().min(3)].join("\n")
     );
-    assert_eq!(astray.into_inner(), expected);
 }
 
 /// Writes the questions for the Bend model; its answers are histories.txt.

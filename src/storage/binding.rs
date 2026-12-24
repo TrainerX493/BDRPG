@@ -56,10 +56,7 @@ impl Binding {
 }
 
 /// Where tests step into a save on their own thread.
-#[cfg(all(
-    any(test, feature = "save-step-test-hooks"),
-    target_os = "linux"
-))]
+#[cfg(all(any(test, feature = "save-step-test-hooks"), target_os = "linux"))]
 pub mod hooks {
     use std::cell::{Cell, RefCell};
     use std::fs::File;
