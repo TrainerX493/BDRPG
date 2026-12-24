@@ -20,9 +20,9 @@ BEND = "35aed5ddaea34dafe308a1d8a4e8afef00707719d8a5faff3a0fcc293507e028"
 BASE = "bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a"
 # entry: (SHA-256 of its emitted book, number of definitions in it)
 BOOKS = {
-    "proof": ("f6edf2d419465302eed42c286d36fa31db1cd3cca7fbb9722b9ca2b2ce9aa7b0", 609),
-    "supporting": ("cad1b0f3a426612c2c4e80d6bfaad4092b13049ddeadaabc221ae02bbcf7fff0", 745),
-    "examples": ("2bae32263c456eed343c3680d350796392ef95ab3914056068505f73eb34c57c", 664),
+    "proof": ("3e44173c519759644331f47860931862fce3f0d3e8b9e56388e878a310fa68b2", 616),
+    "supporting": ("158154c1da43c5248ec1b5edd7dd99f859396f3dafa01a6608ecfa969c6fa2d0", 752),
+    "examples": ("a1857ec73d6e74b02454ad4a27fe5d2f87d8ba3ec3f88909786c5cc88ee60442", 671),
 }
 # Wrong proofs with the right kinds of arguments. law: (its own proof, what replaces it)
 WRONG = {

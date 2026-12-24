@@ -859,7 +859,8 @@ def save_as_asks(history, e, path, held, version, calm, has, elsewhere, there, n
 # the project that an editor has on its screen. So a save that stops or asks leaves it as it was.
 # This follows from the first law, however the editor works.
 
-def not_edited(step: M.Step, -work: Nat, kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(M.Editing{work}, step)) -> Empty:
+def not_edited(step: M.Step, -work: Nat, -press: Maybe<&2, L.Press>, -e: Nat,
+    kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(M.Editing{work}, step, press, e)) -> Empty:
   match step:
     case M.Choose{_, M.Edit{_}}:
       F.clash(True{}, kept, {==})
@@ -886,7 +887,8 @@ def not_edited(step: M.Step, -work: Nat, kept: {P.may_change(step) == False{} : 
     case M.Repoint{_, _}:
       obeys
 
-def not_opened(step: M.Step, -path: Nat, -version: M.Version, kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(M.Opened{path, version}, step)) -> Empty:
+def not_opened(step: M.Step, -path: Nat, -version: M.Version, -press: Maybe<&2, L.Press>, -e: Nat,
+    kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(M.Opened{path, version}, step, press, e)) -> Empty:
   match step:
     case M.Choose{_, M.Edit{_}}:
       F.clash(True{}, kept, {==})
@@ -913,7 +915,8 @@ def not_opened(step: M.Step, -path: Nat, -version: M.Version, kept: {P.may_chang
     case M.Repoint{_, _}:
       obeys
 
-def not_gone(step: M.Step, kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(M.Gone{}, step)) -> Empty:
+def not_gone(step: M.Step, -press: Maybe<&2, L.Press>, -e: Nat,
+    kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(M.Gone{}, step, press, e)) -> Empty:
   match step:
     case M.Choose{_, M.Edit{_}}:
       F.clash(True{}, kept, {==})
@@ -959,8 +962,8 @@ def same_project(screen: M.Screen, -before: Maybe<&2, M.Held>) -> P.UnlessSaved(
     case M.Gone{}:
       {==}
 
-def project_kept(mine: Bool, screen: M.Screen, step: M.Step, -before: Maybe<&2, M.Held>,
-    kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(screen, step)) ->
+def project_kept(mine: Bool, screen: M.Screen, step: M.Step, -before: Maybe<&2, M.Held>, -press: Maybe<&2, L.Press>, -e: Nat,
+    kept: {P.may_change(step) == False{} : Bool}, obeys: L.Obeys(screen, step, press, e)) ->
     P.UnlessSaved(screen, before, L.project.newer(Bool.and(mine, L.is_new(screen)), screen, before)):
   match mine screen:
     case False{} +screen:
@@ -976,12 +979,12 @@ def project_kept(mine: Bool, screen: M.Screen, step: M.Step, -before: Maybe<&2, 
     case True{} M.Stopped{}:
       {==}
     case True{} M.Editing{+work}:
-      Empty.absurd(P.UnlessSaved(M.Editing{work}, before, L.edited(before, work)), not_edited(step, work, kept, obeys))
+      Empty.absurd(P.UnlessSaved(M.Editing{work}, before, L.edited(before, work)), not_edited(step, work, press, e, kept, obeys))
     case True{} M.Opened{+path, +version}:
       Empty.absurd(P.UnlessSaved(M.Opened{path, version}, before, L.held(path, version)),
-        not_opened(step, path, version, kept, obeys))
+        not_opened(step, path, version, press, e, kept, obeys))
     case True{} M.Gone{}:
-      Empty.absurd(P.UnlessSaved(M.Gone{}, before, None{}), not_gone(step, kept, obeys))
+      Empty.absurd(P.UnlessSaved(M.Gone{}, before, None{}), not_gone(step, press, e, kept, obeys))
 
 def project_kept_by(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, +e: Nat,
     kept: {P.may_change(step) == False{} : Bool}, respects: L.Respects.by(who, history, step, 0n, 0n)) ->
@@ -992,7 +995,7 @@ def project_kept_by(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.St
       same_project(L.showed(step, history), L.project(history, e))
     case Some{+x}:
       (_, (_, (_, obeys))) = respects
-      project_kept(Nat.is_eq(x, e), L.showed(step, history), step, L.project(history, e), kept, obeys)
+      project_kept(Nat.is_eq(x, e), L.showed(step, history), step, L.project(history, e), L.press(history, x), x, kept, obeys)
 
 law a_save_keeps_the_edits:
   for history: List<&2, M.Step>

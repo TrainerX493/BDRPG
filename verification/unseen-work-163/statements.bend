@@ -331,9 +331,32 @@ def Keeps(-before: List<&2, M.Content>, -now: List<&2, M.Content>) -> Type:
   Exists(List<&2, M.Content>, more =>
     {now == List.append(&2, M.Content, more, before) : List<&2, M.Content>})
 
-# An editor opens or changes a project only when its user does, and is gone only after a crash.
-def Obeys(shown: M.Screen, step: M.Step) -> Type:
+# The place that the user picked with Save As for this save. After a Yes, it is the one that the
+# question was about.
+def asked(screen: M.Screen) -> Maybe<&2, Nat>:
+  match screen:
+    case M.Asks{path, _}:
+      Some{path}
+    case _:
+      None{}
+
+def picked(press: Maybe<&2, Press>, +e: Nat) -> Maybe<&2, Nat>:
+  match press:
+    case Some{Pressed{M.SaveAs{path}, _}}:
+      Some{path}
+    case Some{Pressed{M.Yes{}, before}}:
+      asked(screen(before, e))
+    case _:
+      None{}
+
+# An editor asks only about the place that its user picked for the save that it is in. It opens or
+# changes a project only when its user does, and is gone only after a crash.
+def Obeys(shown: M.Screen, step: M.Step, press: Maybe<&2, Press>, +e: Nat) -> Type:
   match shown step:
+    case M.Asks{path, _} M.Choose{_, M.SaveAs{place}}:
+      {path == place : Nat}
+    case M.Asks{path, _} _:
+      {picked(press, e) == Some{path} : Maybe<&2, Nat>}
     case M.Opened{path, _} M.Choose{_, M.Open{wanted}}:
       {path == wanted : Nat}
     case M.Opened{_, _} _:
@@ -356,11 +379,11 @@ def Respects.by(who: Maybe<&2, Nat>, +history: List<&2, M.Step>, +step: M.Step, 
   match who:
     case None{}:
       Unit
-    case Some{e}:
+    case Some{+e}:
       Pair(Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder)),
         Pair(Stays(M.at(M.run(history), path), M.at(M.run(step <> history), path), M.run(history)),
           Pair(Keeps(M.kept_of(M.folder(M.run(history), folder)), M.kept_of(M.folder(M.run(step <> history), folder))),
-            Obeys(showed(step, history), step))))
+            Obeys(showed(step, history), step, press(history, e), e))))
 
 def Respects(+history: List<&2, M.Step>, +step: M.Step, +folder: Nat, +path: Nat) -> Type:
   Respects.by(who(step), history, step, folder, path)

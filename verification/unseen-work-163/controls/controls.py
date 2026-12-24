@@ -218,6 +218,8 @@ def look_again(+w: World,"""),
 
 def enter(+w: World, place: Maybe<&2, Nat>, +job: Job, +project: Maybe<&2, Held>) -> Effect:"""),
          ("Named{path, unused(w)}", "Named{path, spare(w, project)}")]),
+    "swaps_the_question": ("law 1", "a question about one folder turns into one about another",
+        [(LOOKING, "        case Asking{+path, _}:\n          ask(look(w, 1n+path), project, 1n+path)\n" + LOOKING)]),
     "always_refuse": ("law 2", "Save always stops",
         [("    case Save{} Some{+held}:\n      save(None{}, held)\n",
           "    case Save{} Some{+held}:\n      stop(Some{held}, Untouched{})\n")]),
@@ -258,10 +260,10 @@ WEAKER = {
     "who, Break": ("of no step that fails", [("    case M.Break{e}:\n      Some{e}", "    case M.Break{e}:\n      None{}")]),
     "who, Crash": ("of no crash", [("    case M.Crash{e}:\n      Some{e}", "    case M.Crash{e}:\n      None{}")]),
     "Respects.by": ("of no editor",
-        [("    case Some{e}:\n      Pair(Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder)),\n"
+        [("    case Some{+e}:\n      Pair(Rule(showed(step, history), history, e, folder, M.folder(M.run(step <> history), folder)),\n"
           "        Pair(Stays(M.at(M.run(history), path), M.at(M.run(step <> history), path), M.run(history)),\n"
           "          Pair(Keeps(M.kept_of(M.folder(M.run(history), folder)), M.kept_of(M.folder(M.run(step <> history), folder))),\n"
-          "            Obeys(showed(step, history), step))))", "    case Some{_}:\n      Unit")]),
+          "            Obeys(showed(step, history), step, press(history, e), e))))", "    case Some{_}:\n      Unit")]),
     "Stays": ("as if an editor may take a path away from its folder",
         [("    case Some{f} now:\n      {now == Some{f} : Maybe<&2, Nat>}", "    case Some{_} _:\n      Unit")]),
     "Stays, somewhere": ("as if the path may lead to any other folder",
@@ -272,6 +274,10 @@ WEAKER = {
     "Stays, empty": ("as if it may get an old folder that is empty now",
         [("    case None{} Some{f}:\n      {f == M.unused(w) : Nat}",
           "    case None{} Some{+f}:\n      {M.folder(w, f) == M.Folder{None{}, None{}, Nil{}} : M.Folder}")]),
+    "Obeys, asks": ("as if an editor may ask by itself, about any place",
+        [("      {picked(press, e) == Some{path} : Maybe<&2, Nat>}", "      Unit")]),
+    "Obeys, asks about another": ("as if a Save As may ask about another place than its user picked",
+        [("      {path == place : Nat}", "      Unit")]),
     "Obeys, opens": ("as if an editor may open a project by itself",
         [("    case M.Opened{_, _} _:\n      Empty", "    case M.Opened{_, _} _:\n      Unit")]),
     "Obeys, opens another": ("as if it may open another one than its user chose",
