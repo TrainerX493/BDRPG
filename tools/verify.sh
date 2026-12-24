@@ -255,7 +255,7 @@ check_unseen_work() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 45581966652544b4a06439f2ede8d6311f23e3f86236440c4daa8b23b00f7dcd  statements.bend
 7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751  subject.bend
-b21207479afa14074e2dc48454978f358e1c2016d99bf0a25d22735635f2133c  SOURCES.sha256
+9d215704b458d7ca559d4ed3ddd5c2e3381b341d2e43c51a4158db62c74f7f45  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
@@ -263,8 +263,8 @@ ROOTS
     # All in git, so that a clean checkout has them too.
     cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
     sha256sum --strict --check SOURCES.sha256 || exit 1
-    # The page that explains the laws names these two files, and histories.txt begins with the
-    # hashes of the two that gave its answers.
+    # The page that explains the laws gives these two hashes, and histories.txt begins with those
+    # of the two files that gave its answers.
     diff <(sha256sum statements.bend subject.bend) \
         <(sed -n 's/^| `\(.*\)` | `\(.*\)` |$/\2  \1/p' laws/UW1.md) || exit 1
     diff <(sha256sum answers.bend subject.bend) <(head -n 2 histories.txt)

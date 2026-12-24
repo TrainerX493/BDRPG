@@ -11,7 +11,7 @@ That is what the owner picked. The first law adds four things:
 | Added | Without it, BDRPG could |
 | --- | --- |
 | "Saved" is true: the work on the screen is there, in the place you chose | say "Saved" on a full disk |
-| Save As leaves the original alone, and replaces another project only after your Yes | save over the original |
+| Save As into another folder leaves the original alone, and replaces anything there only after your Yes | save over the original |
 | A damaged file that you let it replace is kept as a copy, and copies and folders stay | throw away the copy of a damaged file |
 | It opens, changes and saves a project only for you, and never closes by itself | load someone's newer version by itself and then save over it, or drop your changes |
 
@@ -32,7 +32,7 @@ Any number of editors open, change and save projects, all at once. Any of them c
    An editor opens or changes a project only when its user does, and it doesn't close by itself. It asks only about the place that its user chose, which for Save is the open project's. One button allows one save: once the editor says that it saved or stopped, or asks something, it needs another button.
 2. **A healthy save goes through.** When no editor is in the middle of a save, and the place still holds exactly what the button is to replace, pressing Save, Save As, New or Yes ends in "Saved", with the user's work in the file, or an empty project after New, as long as nothing else happens until then. It doesn't matter what happened before, or which editors crashed. A missing folder is made.
 
-**The one exception** is the last instant, between a save's last look at the file and its next step, which replaces it. If a program that ignores BDRPG's lock rewrites the file there, the save replaces that without noticing, and keeps no copy of it. The first law allows only this: the last look still found the right version, and what the save replaced is exactly what another program put there after it. New, and a Save As into an empty place, have no such exception.
+**The one exception** is the last instant, between a save's last look at the file and its next step, which replaces it. If a program that ignores BDRPG's lock rewrites the file in between, the save replaces that without noticing, and keeps no copy. The first law allows only this: the last look still found the right version, and what the save replaced is exactly what another program put there after it. New, and a Save As into an empty place, have no such exception.
 
 Without the second law, a program that never saves would do.
 
@@ -100,4 +100,4 @@ The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](
 - **Unsaved changes.** A crash loses them. Closing, New and Open can drop them, after a question of their own.
 - **What an earlier version of BDRPG does.** One that doesn't look before it saves counts as another program.
 
-**Later features.** Like autosave, opening the project again after a crash, or saving in the background, would need a new law and a new signature.
+**Later features.** Like autosave, opening the project again after a crash, or saving in the background, would need a new law and signature.
