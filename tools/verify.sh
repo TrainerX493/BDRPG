@@ -253,9 +253,9 @@ ROOTS
 check_unseen_work() (
     cd verification/unseen-work-163 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
-b7a3dea7fbbede8d0574b95a3aec14aac92ff837638cca2b719116f1411f2bff  statements.bend
+45581966652544b4a06439f2ede8d6311f23e3f86236440c4daa8b23b00f7dcd  statements.bend
 7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751  subject.bend
-0d28a0eaf328fc1ef330574940d28c249e8c3792447ba5e67ec0f2467436ec5a  SOURCES.sha256
+99997ec7c0b3234d1fb48e3e31d313a794a14ebafea20044e24715ef5ee7e802  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

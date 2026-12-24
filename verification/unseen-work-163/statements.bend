@@ -194,8 +194,8 @@ def agreed(screen: M.Screen, moments: List<&2, M.World>, project: Maybe<&2, M.He
     case _:
       Nil{}
 
-# What the button allows, at first in the place that it is for. `moments` are those since it was
-# pressed.
+# What the button allows. The first goal is in the place that the button is for. `moments` are
+# those since it was pressed.
 def goals(press: Maybe<&2, Press>, moments: List<&2, M.World>, +e: Nat) -> List<&2, Goal>:
   match press:
     case Some{Pressed{M.Save{}, before}}:

@@ -52,7 +52,7 @@ A signature would cover exactly these files:
 
 | File | SHA-256 |
 | --- | --- |
-| `statements.bend` | `b7a3dea7fbbede8d0574b95a3aec14aac92ff837638cca2b719116f1411f2bff` |
+| `statements.bend` | `45581966652544b4a06439f2ede8d6311f23e3f86236440c4daa8b23b00f7dcd` |
 | `subject.bend` | `7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751` |
 | Bend 2.0.41 `base.bend` | `bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a` |
 
