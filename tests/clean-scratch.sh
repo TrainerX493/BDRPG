@@ -394,5 +394,22 @@ expect_row "^keep +-  $busy  \(commits not on master" "missed a commit made whil
 expect_row "^keep +-  $host  \(holds another" "missed a worktree added while measuring"
 expect_kept "$busy" "$host/inner/draft.md"
 
+# An aged scratch directory may contain a newline (#235). The size and total must remain numeric.
+multiline=$cache/$'review-newline\nordinary suffix'
+fill "$multiline" && touch -d '2 days ago' "$multiline" "$multiline/out.txt" ||
+    fail "could not create aged newline-name scratch"
+# Measuring "." in that directory avoids passing the multiline path to du.
+expected=$(cd "$multiline" && du -sk . | cut -f1 | numfmt --to=iec --from-unit=1024) ||
+    fail "could not measure newline-name scratch"
+listing=$(clean) || fail "newline-name dry run failed"
+grep -Fxq "$(printf '%-8s %6s  %s' remove "$expected" "$cache/review-newline")" <<<"$listing" ||
+    fail "newline-name scratch size does not match its usage"
+expect_row "^ordinary suffix\$" "newline-name scratch path is not preserved"
+expect_row "^would remove [1-9][0-9.]*[KMG] of scratch;" "newline-name dry run did not finish with a numeric total"
+expect_kept "$multiline"
+listing=$(clean --apply) || fail "newline-name apply failed"
+expect_row "^removed [1-9][0-9.]*[KMG]\$" "newline-name apply did not finish with a numeric total"
+expect_gone "$multiline"
+
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"
