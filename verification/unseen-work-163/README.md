@@ -48,6 +48,8 @@ How a save ends early in the code, and what the model has for that:
 | Any other `SaveError::BeforeReplace`: the folder can't be made, opened or locked, there is no `/proc` for the copy, the copy or the new file can't be written or synced, or the rename fails | `Break` before that step. A copy that was already made stays, which is `Break` right after `Staging` |
 | Open, or the look right after a press, fails | Like not pressing it. For a project from an earlier version, a link or a special file, the model stops too |
 
+[Tests](#steps-that-fail) make the lock, the write, the sync and the rename fail.
+
 A file is its identity (device and inode) and its bytes. A version is a folder and the file in it. Editors, folders, paths, identities and contents are plain numbers, without limit.
 
 What the model leaves out:
@@ -164,7 +166,11 @@ The other way round, the laws rule out some that would be safe, and a change to 
 
 ### Pinned files
 
-`tools/verify.sh`, and so every GitHub run, checks the exact hashes of `statements.bend` and `subject.bend`, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It doesn't replay Bend. To make `SOURCES.sha256` again after a change, from this folder, and then put its hash in `tools/verify.sh`:
+`tools/verify.sh`, and so every GitHub run, checks the exact hashes of `statements.bend` and `subject.bend`, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes of the two files on UW1's page, and those of `answers.bend` and `subject.bend` at the top of `histories.txt`, which gave its answers.
+
+None of this runs Bend. So it doesn't catch someone who changes a definition and every pin with it: only checking the proofs again shows whether they still hold, and only reading the change shows whether the laws still say the same.
+
+To make `SOURCES.sha256` again after a change, from this folder, and then put its hash in `tools/verify.sh`:
 
 ```sh
 git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha256sum > SOURCES.sha256
@@ -181,7 +187,7 @@ git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha25
 One in 20 runs in the system's temporary folder, and the rest in memory (`/dev/shm`) where there is one, because thousands of saves sync slowly on some disks.
 
 - **The code changes:** the test fails if one of those outcomes does. [34 faults in the real code](../../docs/reviews/evidence/2026-12-24-i163-unseen-work-law/README.md), each made alone, all fail it. Thirteen are the first six in the table above, Yes for whatever is there by then, New over a project, a plain rename, both faults of the copy, nothing written, and a Save that always stops. Others are: no first look, a copy that goes to the folder's path, a lock that is never let go, a path that leads elsewhere by now, a saved version that isn't remembered, a new file left behind, an older project taken for an unreadable one, a busy folder taken for a changed one, a save that stops and loses the changes, and a refused save that takes the changed file for its own, so that the next one replaces it.
-- **The model changes:** the pinned hashes fail, and `histories.txt` has to be made again.
+- **The model changes:** the pinned hashes fail, and this test too, until `histories.txt` is made again.
 
 **What it found.** At first, 21 histories ended differently. The copy of an unreadable file went to whatever folder was at the project's path by then, and not into the folder that the save had locked. That is fixed in [#352](https://github.com/TrainerX493/BDRPG/pull/352) (`d4f3d18`), and now every history agrees.
 
@@ -189,7 +195,9 @@ This is agreement on those histories, not a proof about the Rust code. The dialo
 
 What the test can't see:
 
-- **Anything between those five points.** Other moves happen before a step of a save, never in the middle of one. A save that deleted the old file right before its rename would pass, although a crash there loses the project. So would a new look that isn't at one of the points.
+- **Anything between those five points.** Other moves happen before a step of a save, never in the middle of one. A save that deleted the old file right before its rename would pass, although a crash there loses the project. So would a last look that comes too early, or a new one that isn't at one of the points. [Other tests](#steps-that-fail) catch the first two.
+- **A step that fails.** The same tests do that.
+- **What is in a project.** Each has one empty map, whose name stands for the work.
 - **Another save while the code still holds the lock after its rename.** There the model is one step ahead, so the test doesn't try it.
 - **What the messages say,** and in what order the disk is synced. Other tests cover both.
 
@@ -199,10 +207,24 @@ To make `histories.txt` again, with the pinned Bend, from the repository root (`
 cargo test --locked -p editor-model --test unseen_work -- --ignored
 rm -rf target/tmp/histories && mkdir target/tmp/histories && split -C 10000 -a 3 target/tmp/unseen-work-histories.txt target/tmp/histories/
 bend verification/unseen-work-163/answers.bend target/tmp/histories/* > target/tmp/answers.txt
-mv target/tmp/answers.txt verification/unseen-work-163/histories.txt
+cd verification/unseen-work-163
+{ sha256sum answers.bend subject.bend; cat ../../target/tmp/answers.txt; } > histories.txt
 ```
 
 Then [pin it](#pinned-files).
+
+### Steps that fail
+
+[failed_saves.rs](../../crates/editor-model/tests/failed_saves.rs) has a step fail in a Save, a Save As over a project, over a damaged file and into a new folder, and a New. The system itself refuses the step, so the code needs no hook for it, and the tests no special rights:
+
+- **The write:** a limit on the size of files. The first 64 bytes of the new file fit and the rest doesn't, as on a full disk.
+- **The sync, the rename and the lock:** a filter for system calls (seccomp) on the thread that saves.
+
+Each time the save has to say so, and every file and folder is as before, but for the copy of the damaged file where that was made first. The editor still has its unsaved work and its own folder, and the same save then works.
+
+The last look comes after the new file is written and synced. In [storage/tests.rs](../../src/storage/tests.rs), `a_change_while_the_new_file_is_synced_is_noticed` changes the project between the two, and the save must stop.
+
+[Mutations K32 to K39](../../docs/reviews/evidence/2026-12-24-i163-save-as-asks-again/README.md#mutations) break each of these, and only these tests notice.
 
 ## Reviews
 

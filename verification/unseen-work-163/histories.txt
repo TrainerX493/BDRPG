@@ -1,3 +1,5 @@
+f339e71d417bda8036addcf0769505a0e88120d41d89ede6dff16bc9c9c525da  answers.bend
+7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751  subject.bend
 1 a.S.21 = s p21 0 _ | 21 10 -
 1 a.A.1.21 = s p21 0 _ | 21 10 -
 1 a.A.2.21 = s p10 p21 _ | 21 10 -

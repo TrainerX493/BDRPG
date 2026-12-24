@@ -20,6 +20,7 @@ use std::fs;
 use std::io;
 use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -27,6 +28,20 @@ use std::thread;
 
 /// Histories, and what happens in them according to the model.
 const MODEL: &str = include_str!("../../../verification/unseen-work-163/histories.txt");
+
+/// The lines of [`MODEL`], after the hashes that it begins with. Those are of the two files that
+/// gave its answers, and these must still be the same.
+fn model() -> Vec<&'static str> {
+    let hashes = Command::new("sha256sum")
+        .args(["answers.bend", "subject.bend"])
+        .current_dir("../../verification/unseen-work-163")
+        .output()
+        .unwrap();
+    assert!(hashes.status.success(), "{hashes:?}");
+    let answers = MODEL.strip_prefix(std::str::from_utf8(&hashes.stdout).unwrap());
+    let answers = answers.expect("histories.txt was made with another model");
+    answers.lines().collect()
+}
 
 /// What an outside program writes: a project, a damaged one, or one from an earlier version.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -989,7 +1004,7 @@ fn folder(in_memory: bool) -> TestDir {
 #[test]
 fn every_history_ends_as_the_bend_model_says() {
     let histories = histories();
-    let model: Vec<_> = MODEL.lines().collect();
+    let model = model();
     assert_eq!(histories.len(), model.len(), "histories.txt is out of date");
     let threads = thread::available_parallelism()
         .map_or(1, usize::from)
