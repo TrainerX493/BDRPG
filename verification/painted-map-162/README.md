@@ -11,7 +11,7 @@ It carries [HS1](../highest-support-162/README.md) over from one row of given fl
 | [subject.bend](subject.bend) | The model: links, ramps, floor pieces, heights and verdicts, step by step like the Rust code |
 | [proof.bend](proof.bend) and `parts/` | The proofs of both laws |
 | [examples.bend](examples.bend) | Hand-worked cases: a ramp run up and down, a 750 mm step, a ramp across the way, corners, walls, blocked ways. Also wrong answers that the meaning refuses, and why the body has to be narrower than a tile |
-| [answers.bend](answers.bend), [maps.txt](maps.txt) | A program that runs the model on 303 generated maps, and its answers |
+| [answers.bend](answers.bend), [maps.txt](maps.txt) | A program that runs the model on 303 generated maps, and its answers. It works out a map's ramps once, so it calls `player.on` and `blocked.on`, which `player` and `blocked` in the laws only pass on to |
 
 ## Checks
 
@@ -24,7 +24,7 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 
 There is no `@unsafe` definition, foreign code or `?` placeholder. In two copies of the emitted book, one law's proof was damaged: half a tile and the body swapped in the first, the body given as the step limit in the second. The kernel refuses both at that law.
 
-The meaning was also worked out directly, by trying every whole place, and compared with the model: 393,472 questions on 600 random 3 by 3 maps, with no difference. That program isn't kept here, because the proof covers what it did.
+The meaning was also worked out directly, by trying every whole place, and compared with the model: 393,472 questions on 600 random 3 by 3 maps, with no difference. That program isn't kept here, because the proof covers what it did. The counts "of 33,952" below come from it too, so they can't be repeated from this folder. The other columns can.
 
 `tools/verify.sh`, and so every GitHub run, checks the exact hashes of the four files a signature would cover, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes on PM1's page with those files and the toolchain lock, and refuses a `maps.txt` that wasn't made with this model. The rest of HS1, which the proof uses, has its own check. It doesn't replay Bend.
 
@@ -60,6 +60,9 @@ Each makes a law false, and not only unproved: it gives a wrong answer to some o
 | Plain steps count for the limit | `verdict` (blocked) | 245 | 376 | refused at `plain_steps` |
 | Only a ramp on the first tile counts | `verdict` (blocked) | 243 | 76 | refused at `side_steps` |
 | The step limit a little too big | `verdict` (blocked) | 6 | 6 | refused at `side_steps` |
+| A way is never blocked | `verdict` (blocked) | 243 | 154 | refused at `side_steps` |
+| A way is always blocked | `verdict` (blocked) | 303 | 12,646 | refused at `side_steps` |
+| The player can never be anywhere | `right` | 303 | 4,472 | refused at `run_centers` |
 
 The examples mostly check the meaning of a ramp, not the model's list of ramps, so they let most wrong ramp rules in the model pass. The proof and the 303 maps don't.
 
@@ -113,7 +116,7 @@ The proof can't see a mistake that is in the meaning and the model alike. These 
 
 | Change | Refused at | The laws still hold | Examples | Maps changed, of 303 |
 | --- | --- | --- | --- | --- |
-| `map.bend`: no walls at all | `walled_back` (sides) | seems so | refused at `one_way_up` | 151 |
+| `map.bend`: no walls at all | nowhere | **yes, still proved** | refused at `one_way_up` | 151 |
 | `map.bend`: the wall to the west is looked up on the wrong tile | `walled_back` (sides) | false | refused at `walls_behind` | 131 |
 | `map.bend`: Smooth uphill is always on | nowhere | **yes, still proved** | refused at `step_heights` | 277 |
 | `map.bend`: the last of two tiles on one spot counts, not the first | `infer_complete` (listed) | seems so | pass | 0 |
@@ -142,9 +145,9 @@ So against a mistake like these, the proof is no protection. The examples, the c
 | Whether each way is open, blocked by a step or not there | 23,668 open, 4,382 blocked |
 | of those, ways beside a ramp, and plain steps with no ramp | 12,220 and 12,266 |
 | No way there: more than 0.7 apart, or a wall | 1,232 and 1,672 |
-| The height at places along 1,515 ways: where a step can be, just before and after, the ends and between | 9,392 |
+| The height at places along 1,356 ways, and no height on 159 that aren't there: where a step can be, just before and after, the ends and between | 9,392 |
 
-The test never works out where a ramp goes. That comes from the Bend side alone. In 22 pairs of maps, one tile that is next to neither end of a ramp decides whether the ramp is there, and in 21 pairs one wall does. 2,400 ways beside ramps have a body wider than nine tenths of a tile, up to 1 mm narrower than the tile. Heights and map corners are also moved far up, down and out, because the model only counts from 0. The test fails if it stops reaching about this many of any kind.
+The test never works out where a ramp goes. That comes from the Bend side alone. In 22 pairs of maps, one tile that is next to neither end of a ramp decides whether the ramp is there, and in 21 pairs one wall does. 2,400 ways beside ramps have a body wider than nine tenths of a tile, up to 1 mm narrower than the tile. Those maps have walls only 1 mm thick, because the game blocks a body that doesn't fit between its walls, and PM1 leaves that out. Heights and map corners are also moved far up, down and out, because the model only counts from 0. The test fails if it stops reaching about this many of any kind.
 
 No difference was found.
 
@@ -184,4 +187,6 @@ Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/ve
 
 ## Reviews
 
-None yet.
+| Round | Reviewed | Verdict |
+| --- | --- | --- |
+| R1 | `72986c58` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8051742061): no change to a file a signature would cover. One Medium: PM1's page didn't say that walls beside the way are left out. Six Low and one suggestion, on wording and evidence. All taken. The reviewer's own search on 5,100 maps found no difference from the model or the game. |
