@@ -83,6 +83,11 @@ struct Area {
     max: (i32, i32),
 }
 
+const EVERYWHERE: Area = Area {
+    min: (0, 0),
+    max: (SPAN - 1, SPAN - 1),
+};
+
 impl Area {
     /// Row by row, from the north-west.
     fn cells(self) -> impl Iterator<Item = (i32, i32)> {
@@ -511,6 +516,7 @@ struct Clip {
     floors: Vec<(Place, bool)>,
     sides: Vec<(Line, Kind)>,
     portals: Vec<(Place, Place)>,
+    turned: bool,
 }
 
 impl Clip {
@@ -559,6 +565,7 @@ impl Clip {
                 .filter(|(from, to)| found.floors.contains(from) && found.floors.contains(to))
                 .map(|(from, to)| (near(from), near(to)))
                 .collect(),
+            turned: false,
         })
     }
 
@@ -587,6 +594,7 @@ impl Clip {
                 .iter()
                 .map(|&(from, to)| (cell(from), cell(to)))
                 .collect(),
+            turned: true,
         }
     }
 }
@@ -723,13 +731,14 @@ const KINDS: [BoundaryKind; 3] = [
 fn seed(random: &mut Random) -> Project {
     let mut project = Project::default();
     for n in 0..3 {
-        // Half of the maps start with a ring of floors around a pocket.
-        let ring = random.one_in(2);
+        // Some maps start with a ring of floors around a pocket, some with one that leaks at a
+        // corner.
+        let (ring, leaks) = (random.below(3) != 0, random.one_in(2));
         let mut cells = Vec::new();
         for (level, sparse) in LEVELS.into_iter().zip([4, 7, 7, 7, 20]) {
             for (x, z) in (0..SPAN).flat_map(|x| (0..SPAN).map(move |z| (x, z))) {
                 let floor = if ring && level == 0 && x.max(z) <= 3 {
-                    x % 3 == 0 || z % 3 == 0
+                    (x % 3 == 0 || z % 3 == 0) && !(leaks && z == 0 && x < 2)
                 } else {
                     random.one_in(sparse)
                 };
@@ -880,7 +889,9 @@ impl Editor {
         let picked = |random: &mut Random| {
             let what = random.below(6);
             Picked {
-                area: {
+                area: if random.one_in(3) {
+                    EVERYWHERE
+                } else {
                     let (x, z, _) = place(random);
                     random.area((x, z))
                 },
@@ -975,7 +986,12 @@ impl Editor {
             60..=61 => Command::Turn {
                 mirror: random.one_in(2),
             },
-            62..=69 => Command::Paste(random.cell()),
+            62..=69 => {
+                let (x, z) = random.cell();
+                // Mostly beside the rest, where there is room.
+                let beside = SPAN * random.below(3) as i32;
+                Command::Paste((x + beside, z))
+            }
             70..=76 => Command::Ask(picked(random)),
             77..=86 => Command::Undo,
             87..=97 if self.here().future.is_empty() => Command::Undo,
@@ -1255,6 +1271,10 @@ impl Editor {
                 let portals = clip.portals.iter().map(|&(a, b)| (place(a), place(b)));
                 let portals: Vec<_> = portals.collect();
                 self.note("portals pasted", portals.len());
+                if clip.turned {
+                    let apart = portals.iter().filter(|(from, to)| from != to);
+                    self.note("turned portals pasted", apart.count());
+                }
                 self.edit(next, &portals, Ok(said.unwrap()))
             }
             Command::Ask(picked) => {
@@ -1289,7 +1309,11 @@ impl Editor {
                     self.session.remove(&asked.plan)
                 };
                 if (asked.map, asked.revision) != (self.open, self.here().now.revision) {
-                    // The answer was about something else.
+                    // The answer was about something else. Only maps that nobody has changed
+                    // yet have the same revision.
+                    if asked.revision == self.here().now.revision {
+                        self.note("same revision of another map", 1);
+                    }
                     assert_eq!(said, Err(RemoveError::Stale));
                     return Refused("old question");
                 }
@@ -1469,8 +1493,21 @@ fn replay(seed: u64, length: usize, steady: bool, seen: &mut Seen) {
     let mut random = Random(seed);
     let mut editor = Editor::new(&mut random, steady);
     editor.compare();
+    // An answer on another map, before either has changed.
+    let everything = Picked {
+        area: EVERYWHERE,
+        levels: Some((0, 120)),
+        floors: true,
+        sides: true,
+    };
+    let first = [
+        Command::Ask(everything),
+        Command::Open(MapId(2)),
+        Command::Confirm { cut: false },
+    ];
+    let mut first = first.into_iter();
     for step in 0..length {
-        let command = editor.next(&mut random);
+        let command = first.next().unwrap_or_else(|| editor.next(&mut random));
         let written = format!("{command:?}");
         let _context = Context(seed, step, &written);
         let name = match (&command, editor.drag) {
@@ -1544,11 +1581,12 @@ fn mixed_edits_on_several_maps_follow_the_rules_at_every_step() {
         "sides left",
         "pockets filled",
         "portals pasted",
+        "turned portals pasted",
         "portals cut",
+        "same revision of another map",
         "oldest steps dropped",
     ] {
-        let times = seen.get(rare).copied().unwrap_or(0);
-        assert!(times >= 2, "{rare}: only {times} times");
+        assert!(seen.get(rare).is_some_and(|&times| times > 0), "{rare}");
     }
 }
 

@@ -355,8 +355,13 @@ impl<'a> Replay<'a> {
         let mut project = Project::default();
         for map in &history.maps {
             // Maps that were deleted leave gaps in the numbers.
-            while project.add_map(map.name.clone(), map.seed.clone()).unwrap() < map.id {
-                project.remove_map(*project.maps().keys().next_back().unwrap());
+            for _ in 0..map.id.0 {
+                let id = project.add_map(map.name.clone(), map.seed.clone());
+                let id = id.unwrap();
+                if id == map.id {
+                    break;
+                }
+                project.remove_map(id);
             }
             assert!(project.maps().contains_key(&map.id));
         }

@@ -285,6 +285,16 @@ ROOTS
     sha256sum --strict --check SOURCES.sha256
 )
 
+# The same for histories (#161). Their models are checked above, with the proofs.
+check_history_answers() (
+    cd verification/production-161 || exit 1
+    echo '1a42e5565a1f71ba8dbe00f7bf205611aa7e0debf067ec9e968c17ed61685882  SOURCES.sha256' | sha256sum --strict --check - || exit 1
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    sha256sum --strict --check SOURCES.sha256
+)
+
 step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
 step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
@@ -318,6 +328,7 @@ step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/c
 step "Bend highest support proof sources" check_highest_support
 step "Bend saving proof sources" check_unseen_work
 step "Bend answers for the game" check_production_answers
+step "Bend answers for the editor's histories" check_history_answers
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
