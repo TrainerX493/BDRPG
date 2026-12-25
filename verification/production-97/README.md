@@ -14,9 +14,14 @@ The questions aren't kept, only a hash of each scene, map or plan in front of it
 
 ## What is compared
 
-**One contact at a time.** [`both_searches_match_the_first_contact_model`](../../src/navigation/collision/bend_model.rs) gives the same scenes to the two collision searches in the kernel: the one with doubles, for ordinary floors, and the exact one, for ramps and what is near them. Scenes have up to 11 boxes on a small lattice, so faces often meet exactly. Some are repeated, some share a source, and some are too wide for the index. Three scenes in four are at an end of the largest map or of the Elevation range, and some are where positions in the exact search outgrow 64 bits. Two scenes are made by hand, for what the others have too rarely: later solids that are larger than the first on one side only, and contacts in the first or last billionth of a very long leg. The test compares the source, the original rank, the leg and the distance along it. For the exact search, the leg is checked by asking for the route before it, and the distance by looking just before it and just after it. 201 of the 8,128 contacts are ties that the body meets after moving, and 1,679 ties at the start.
+**One contact at a time.** [`both_searches_match_the_first_contact_model`](../../src/navigation/collision/bend_model.rs) gives the same scenes to the two collision searches in the kernel: the one with doubles, for ordinary floors, and the exact one, for ramps and what is near them. Scenes have up to 11 boxes on a small lattice, so faces often meet exactly. Some are repeated, some share a source, and some are too wide for the index. Three scenes in four are at an end of the largest map or of the Elevation range, and some are where positions in the exact search outgrow 64 bits. Two scenes are made by hand, for what the others have too rarely: later solids that are larger than the first on one side only, and contacts in the first or last billionth of a very long leg. The test compares the first contact only: its source, its original rank, the leg and the distance along it. It doesn't list the other solids that the body would meet, so a solid that an index leaves out shows only when that changes the first contact. The signed law [FC-SET1](../first-contact-visit-order-162/laws/FC-SET1.md) needs more: that the index finds the same hits as a look at every solid. This test doesn't show that. 201 of the 8,128 contacts are ties that the body meets after moving, and 1,679 ties at the start.
 
-**Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step per link. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. On one, surfaces half a millimeter deep touch a body on all four sides. 443 of the maps are [from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that.
+The leg is checked by asking for the route before it, where nothing may be in the way. The distance is checked like this:
+
+- **The search with doubles.** Along x and z it is exactly the model's distance divided by the length of the leg, as a double. On a vertical leg it is within a millionth of the leg.
+- **The exact search.** Nothing is in the way up to the model's distance, and the right solid is in the way no later than a thousandth of a unit after it. A unit is half a millimeter along x and z and a tenth of a millimeter upward.
+
+**Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step for each link between neighbors. Of a contact it compares only which solid is in the way, because the public API doesn't say on which leg or how far along. No Portal is followed here: [other](../../tests/portal_then_walk.rs) [tests](../../tests/portal_link_identity.rs) do that for single maps. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. On one, surfaces half a millimeter deep touch a body on all four sides. 443 of the maps are [from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that.
 
 **Links.** [`compiled_links_match_the_plan_model`](../../tests/bend_models.rs) compares the editor's own `Dungeon::compile()` with the model at a reach of 70: the default limit of 0.7 Elevation, with heights in ticks. The older comparison has whole levels and sets the limit itself. The list has to match in order, with each door's ID and each repeated Portal. The size of a level, the physical step limit, exterior walls and Smooth uphill vary, and must not matter. Some plans are at the ends of the grid and of the Elevation range, and 157 are invalid. The first 70 are the two floors and five walls of the signed [reciprocity law](../ordinary-reciprocity-162/laws/SPEC.md), at 14 rises.
 
@@ -28,7 +33,7 @@ It leaves out ramps and what is on them, which the model doesn't have. [HS1](../
 
 ## Known differences
 
-The game differs from the first contact model in two cases. Both come from positions that a double can't hold, in the search for ordinary floors. The exact search has neither. The normal suite stays out of both, and two ignored tests show them. They fail today:
+The game differs from the first contact model in two known cases. Both come from positions that a double can't hold, in the search for ordinary floors. The exact search has neither. The normal suite stays out of both, and two ignored tests show them. They fail today:
 
 ```sh
 cargo test --locked --test bend_models known_difference -- --ignored
@@ -77,11 +82,13 @@ Each of these changes to the Rust code, made alone, fails the new check named. "
 | The Workshop allows turns of 3 ticks, or counts its headings backwards | headings, and the Node tests |
 | The nearest heading rule leaves out its limit, takes the last of two exits, or doesn't wrap past north | headings |
 
-Three changes noticed by no test change no answer. The exact index can round its buckets down instead of up. The Workshop can allow 5 ticks, because its headings are always an even number of ticks apart. A Wall Height edit to the same height can leave out its first check, because the commit finds that nothing changed.
+No test notices three of the changes. By reading the code, they change no answer. The exact index can round its buckets down instead of up. The Workshop can allow 5 ticks, because its headings are always an even number of ticks apart. A Wall Height edit to the same height can leave out its first check, because the commit finds that nothing changed.
 
 ### Wrong models
 
-Each of these changes to a signed model, made alone in a copy, changes that many lines of answers, and the game then disagrees with them.
+Each of these changes to a signed model, made alone in a copy, changes that many lines of the model's answers. The numbers don't say how often the game was seen to disagree. For each of the 17, the changed answers took the place of the pinned ones once, and every test that reads them failed at the first line that it noticed.
+
+The scenes test notices a change to any part of a contact. The maps test notices only another solid, or none. With the distance always 0, 590 of the 1,281 changed maps name another solid, and that test can't see the change in the others.
 
 | Change | Lines that change |
 | --- | --- |
@@ -101,7 +108,7 @@ Each of these changes to a signed model, made alone in a copy, changes that many
 | The turn limit is left out, the first of two near exits wins, or a wanted exit isn't preferred | all 16 headings |
 | Turns don't wrap past north | 4 headings |
 
-The same programs built as native code with `bend -o` gave the same four files, byte for byte.
+The same programs built as native code with `bend -o` and clang 18 gave the same four files, byte for byte. That was at `177dec5`, with the files as they are here.
 
 ### Pinned files
 

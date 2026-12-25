@@ -1,11 +1,17 @@
 # #97: breaks, trials and timings
 
-What [the record of laws and code](../../I97-PRODUCTION-CORRESPONDENCE.md) and [the comparison with the models](../../../../verification/production-97/README.md) rely on. From 2026-12-25, on `9588278` with the tests of #97, a 4-core x86_64 Linux machine, Rust 1.100.1, Bend 2.0.41 and Node 22.24. Every patch is a trial for a disposable copy. None is part of the game.
+What [the record of laws and code](../../I97-PRODUCTION-CORRESPONDENCE.md) and [the comparison with the models](../../../../verification/production-97/README.md) rely on. From 2026-12-25, with the game's code of `9588278` and the tests of #97, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41 and Node 22.24. Every patch is a trial for a disposable copy. None is part of the game.
+
+Which revision each result is from:
+
+- **`177dec5`, which has the last scenes and maps:** the trials, the small check, the wrong models and the native build under [Results](#results). They gave the same as before.
+- **`445003e`:** 112 of the breaks. The other two were added in `1fd138f`. Both of those and the three that fail no test ran again at `177dec5`, with the same result.
+- **Before the reviews:** the timings of both searches and of the model.
 
 | File | Shows |
 | --- | --- |
 | [breaks.json](breaks.json), [breaks.py](breaks.py), [breaks.txt](breaks.txt) | 114 small changes to the game's code, each run alone against all Rust tests of the root workspace: the law it is about, how many tests fail and which. Three fail none: `workshop-reach-5`, `exact-bucket-floor` and `equal-height-not-caught`. By reading, none of the three changes an answer |
-| [wrong_models.py](wrong_models.py) | 17 changes to the signed models in a scratch copy, and how many pinned answers each changes. It gives the numbers in the comparison's page |
+| [wrong_models.py](wrong_models.py) | 17 changes to the signed models in a scratch copy, and how many of the models' answers each changes. It gives the numbers in the comparison's page. It doesn't run the game |
 | [wider-maps.patch](wider-maps.patch) | 12,443 maps, most with subdivisions that aren't a power of two |
 | [edges.patch](edges.patch) | The likely fix for a rounded edge of a Tile Space |
 | [one-search.patch](one-search.patch) | On top of that: every map uses the exact search |
@@ -14,13 +20,19 @@ What [the record of laws and code](../../I97-PRODUCTION-CORRESPONDENCE.md) and [
 
 ## Results
 
+At `177dec5`:
+
 | Trial | Whole suite | Known differences | Wider maps: 53,994 walks |
 | --- | --- | --- | --- |
 | The game today | 360 pass | Both show | 26 differ: 24 name another solid, 2 refuse a clear step |
 | With `edges.patch` | 360 pass | The faraway roof shows | None differ |
 | With both patches | 351 pass, 9 fail | Neither shows | None differ |
 
-All 54,451 answers about standing agree in each. The nine tests are seven in `flat_support_trace.rs`, which record what the search with doubles does inside, and two in `graded_seams.rs`, which expect its rounding far out. `compile_cost 128` took 0.049 to 0.052 s today and 0.103 to 0.114 s with both patches (median of 11, three times), with 28 and 45 MB for the whole program. The trial still builds both indexes.
+All 54,451 answers about standing agree in each. The nine tests are seven in `flat_support_trace.rs`, which record what the search with doubles does inside, and two in `graded_seams.rs`, which expect its rounding far out. The suite has the 2,001 maps, and the known differences are the last two, so with both patches all 2,003 agree. In the first runs `compile_cost 128` took 0.049 to 0.052 s today and 0.103 to 0.114 s with both patches (median of 11, three times), with 28 and 45 MB for the whole program. The runs at `177dec5` took 0.044 to 0.061 s and 0.094 to 0.126 s. The trial still builds both indexes.
+
+**Wrong models.** The answers of each of the 17 also took the place of the pinned ones, one change at a time, and the tests that read them ran. All failed: scenes and maps for the eight changes to the contact model, plans for five of the others, headings for the last four. The 590 maps that name another solid with the distance always 0 differ in the fourth number of an answer.
+
+**Native build.** [contact.bend](../../../../verification/production-97/contact.bend), [connection_parity.bend](../../../../verification/connection_parity.bend) and [headings.bend](../../../../verification/production-97/headings.bend), built with `-o` and clang 18, gave the four pinned files byte for byte: 3,002 scenes, 2,003 maps, 2,000 plans and 16 heading rows. So did Bend's evaluator.
 
 [Reviews R1 and R1b](../../I97-PRODUCTION-CORRESPONDENCE.md#8-reviews) tried 45 and 22 more changes to the game. Six that alter an answer failed no test. Two scenes and a map made by hand now catch all six. Four are in the list: `repeat-ignores-top`, `last-millionth-ignored`, `first-millionth-is-start` and `thin-surface-1mm`. The other two ignore an even smaller last part of a leg, in one search each. One more of R1b's fails no test: the exact search ignores a solid that differs from an earlier one only in its denominator. By reading, that changes no answer that can occur.
 

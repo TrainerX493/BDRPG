@@ -110,15 +110,17 @@ or a Rust/Bend correspondence.
 
 [#97](I97-PRODUCTION-CORRESPONDENCE.md) maps every signed law to today's code. The signed models for contact, links and
 headings now answer generated questions, and the normal suite [compares the game with those answers](../../verification/production-97/README.md).
-Three kinds of statement above are out of date:
+Two kinds of statement above are out of date, and a third is still true:
 
 - **The historical tie discrepancy "has not been remeasured".** It has, and it is gone. On the same 420 maps the game named
   the roof in 8 of 56 ties, and now names the wall in all 56. #273 fixed it.
-- **First contact: agreement with an independent complete scan, and tie order, are open.** Both are now sampled. The model
-  has no index and takes the solids in order. 3,002 scenes and 2,001 authored maps agree with it, ties included, for
-  ordinary floors, steps, walls, doors and Custom Surfaces.
-- **First-contact selector: whether the index visits every candidate, and slot order, are open.** Sampled by the same scenes.
-  The comparison also found two cases where [rounding gives another answer](I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law).
+- **First contact: agreement with an independent complete scan, and tie order, are open.** Both are now sampled for the first
+  contact. The model has no index and takes the solids in order. 3,002 scenes and 2,001 authored maps name the same first
+  solid, ties included, for ordinary floors, steps, walls, doors and Custom Surfaces. The comparison also found two cases
+  where [rounding gives another answer](I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law).
+- **First-contact selector: whether the index finds every hit, and slot provenance, are open.** They still are. FC-SET1
+  applies only if the index finds the same hits as a look at every solid, each with the same distance and slot. The scenes
+  compare only the first hit, so a hit that the index leaves out shows only when that changes the first contact.
 
 This is agreement on those inputs. It isn't a proof about Rust, and ramps stay with their own checks above.
 
