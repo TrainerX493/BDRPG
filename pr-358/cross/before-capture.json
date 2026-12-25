@@ -1,6 +1,6 @@
 {
   "frame18": {
-    "commit": "a6ce8ceb6842be664c3a8a586410e3d45b99558b",
+    "commit": "92a3fdbf4a8a371221bd22bd15abf3b6667bda7c",
     "dirty": false,
     "project_label": "project",
     "map": 1,
@@ -101,7 +101,7 @@
     "status": "passed",
     "step": "record the saved walk",
     "reason": null,
-    "editor_sha256": "c8372bbd147e11b9e95994deb739886091a2e5ba5961982488cdc3eb8c6e1b1a",
+    "editor_sha256": "b37a56dcb262ef3d3b63c6545d98d3193ab806a0e9f8449bad68b43223c7f80a",
     "project_sha256": "3e14c9c707d769c1f3fce2627b8b0c76b324f8b7a631ecb34091b0f8635e8ffa",
     "size": "1366x768",
     "scale": 1,
@@ -123,13 +123,13 @@
   },
   "events": [
     {
-      "ms": 170995320,
+      "ms": 226290219,
       "event": "capture",
       "name": "0-start",
       "sha256": "25322e563a0c5fd9ac587b35297d014d039728d7b5f078a7faa60c73509ed190"
     },
     {
-      "ms": 170995321,
+      "ms": 226290220,
       "event": "click",
       "at": [
         608,
@@ -138,7 +138,7 @@
       "button": "left"
     },
     {
-      "ms": 170995751,
+      "ms": 226290588,
       "event": "click",
       "at": [
         583,
@@ -147,7 +147,7 @@
       "button": "left"
     },
     {
-      "ms": 170996169,
+      "ms": 226290955,
       "event": "move",
       "at": [
         200,
@@ -155,48 +155,48 @@
       ]
     },
     {
-      "ms": 170996344,
+      "ms": 226291095,
       "event": "key",
       "key": "Ctrl+S"
     },
     {
-      "ms": 170996639,
+      "ms": 226291307,
       "event": "capture",
       "name": "paint",
-      "sha256": "29070f7f00eeed48c2cae68761c5e56b1e9f9c5d9b062f2d464cb4add2d983bd"
+      "sha256": "90e73faeed60195fd78ac63a8fe4d6d07f8982f94ab374a5fa35d9657a372a8a"
     },
     {
-      "ms": 170996639,
+      "ms": 226291307,
       "event": "key",
       "key": "Space"
     },
     {
-      "ms": 170997002,
+      "ms": 226291527,
       "event": "capture",
       "name": "start-walk",
-      "sha256": "f4e0a2ca0d451ac90b1aa85f6f13f8451f3a5a4922299df0616629543df9d881"
+      "sha256": "7f6be3df19f34b38e74d952dd403643a55c4d2ab83010308eed02771b151cef1"
     },
     {
-      "ms": 170997002,
+      "ms": 226291527,
       "event": "key",
       "key": "Up"
     },
     {
-      "ms": 170997615,
+      "ms": 226291989,
       "event": "capture",
       "name": "center",
-      "sha256": "2ccf1bc6fbfd3be6bf2ddcb8c2005fc294150cbc1f79b685f4bdedc5bf985b0e"
+      "sha256": "b193c9eddcc92a70492198711a0dc9f6b035eb3d0ae5f5ef93b436115d9e572a"
     },
     {
-      "ms": 170997615,
+      "ms": 226291989,
       "event": "key",
       "key": "Up"
     },
     {
-      "ms": 170998237,
+      "ms": 226292451,
       "event": "capture",
       "name": "east",
-      "sha256": "02ef540722593b8799b2ea125df2e4e7d2a4bcf704674dc2997dc3d1bffde3ce"
+      "sha256": "63c18fc3fcea335b442ed9b6d9cef4011f2c5b617a04d6f37aee4a84c0443e67"
     }
   ],
   "video_sha256": "d19d0b6d2a636acdc3e1d70619cd14becb57d7d8fb3ce7c21a39ac320df85c39",
@@ -204,7 +204,7 @@
     "status": "passed",
     "step": "inspect the middle floor after reopening",
     "reason": null,
-    "editor_sha256": "c8372bbd147e11b9e95994deb739886091a2e5ba5961982488cdc3eb8c6e1b1a",
+    "editor_sha256": "b37a56dcb262ef3d3b63c6545d98d3193ab806a0e9f8449bad68b43223c7f80a",
     "project_sha256": "ca91f817f3c8388991835f03c2a2012803f56e38f95b154504c8796e16c02dad",
     "size": "1366x768",
     "scale": 1,
@@ -226,13 +226,13 @@
   },
   "inspector_actions": [
     {
-      "ms": 189217828,
+      "ms": 226571663,
       "event": "capture",
       "name": "0-start",
       "sha256": "25322e563a0c5fd9ac587b35297d014d039728d7b5f078a7faa60c73509ed190"
     },
     {
-      "ms": 189217829,
+      "ms": 226571664,
       "event": "click",
       "at": [
         113,
@@ -241,7 +241,7 @@
       "button": "left"
     },
     {
-      "ms": 189218278,
+      "ms": 226572285,
       "event": "move",
       "at": [
         200,
@@ -249,13 +249,13 @@
       ]
     },
     {
-      "ms": 189218671,
+      "ms": 226572984,
       "event": "capture",
       "name": "outliner",
       "sha256": "379be4fe7e212d83c359afca37eef569f6c3409268c95f6e7768c57f790e2451"
     },
     {
-      "ms": 189218671,
+      "ms": 226572984,
       "event": "click",
       "at": [
         581,
@@ -264,7 +264,7 @@
       "button": "left"
     },
     {
-      "ms": 189219097,
+      "ms": 226573510,
       "event": "move",
       "at": [
         200,
@@ -272,7 +272,7 @@
       ]
     },
     {
-      "ms": 189219532,
+      "ms": 226574073,
       "event": "capture",
       "name": "middle",
       "sha256": "2f2fc81b55728e745018f6aded1ddc7c156380891c9178345c0c1278e48aff2a"

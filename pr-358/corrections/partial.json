@@ -146,13 +146,13 @@
     }
   },
   "after": {
-    "commit": "deb0148b942a8633484ec23fd6b3f12679507afd",
+    "commit": "9d83b351ecfef483e0f59506223ae31b7a477d46",
     "dirty": false,
     "native": {
       "status": "passed",
       "step": "reopen an existing v2 row with one newly painted Ramp",
       "reason": null,
-      "editor_sha256": "1e50cfc785c000f7c084ac37ea29858b31803562d184b47b761a8f819b872261",
+      "editor_sha256": "c941114bc1cb63b11bd221e9c7830599d0e3d8a3482261aa7de8f25b3f5da835",
       "project_sha256": "881109ef0b2cd5dc04e3d877fbbc910cf0b80c25ab4c8fa3a49debfacf16bf12",
       "size": "1366x768",
       "scale": 1,
@@ -174,13 +174,13 @@
     },
     "events": [
       {
-        "ms": 189076921,
+        "ms": 226589669,
         "event": "capture",
         "name": "0-start",
         "sha256": "1eb930841d80f531d6df30bd0b67e06f74764fb73da9cbbbae5cd38ae7717e5e"
       },
       {
-        "ms": 189076923,
+        "ms": 226589670,
         "event": "click",
         "at": [
           113,
@@ -189,7 +189,7 @@
         "button": "left"
       },
       {
-        "ms": 189077370,
+        "ms": 226590055,
         "event": "click",
         "at": [
           581,
@@ -198,7 +198,7 @@
         "button": "left"
       },
       {
-        "ms": 189077786,
+        "ms": 226590444,
         "event": "move",
         "at": [
           200,
@@ -206,13 +206,13 @@
         ]
       },
       {
-        "ms": 189078226,
+        "ms": 226590827,
         "event": "capture",
         "name": "initial",
         "sha256": "4a44de700c207cc2114837ec3984dcdc831d21a5eda7bf88d61ea66890c3ef6f"
       },
       {
-        "ms": 189078226,
+        "ms": 226590827,
         "event": "click",
         "at": [
           1097,
@@ -221,7 +221,7 @@
         "button": "left"
       },
       {
-        "ms": 189078655,
+        "ms": 226591211,
         "event": "move",
         "at": [
           200,
@@ -229,43 +229,43 @@
         ]
       },
       {
-        "ms": 189079054,
+        "ms": 226591594,
         "event": "capture",
         "name": "clicked",
         "sha256": "b0f17bb73644fe4c9c434f6ce131f87c58f22e9a3fa348b01b59f2f2b3981d42"
       },
       {
-        "ms": 189079054,
+        "ms": 226591594,
         "event": "key",
         "key": "Ctrl+S"
       },
       {
-        "ms": 189079346,
+        "ms": 226591821,
         "event": "capture",
         "name": "saved",
-        "sha256": "c726589b77a13d26bd5538de731fde33355ff5d2658d0f41d2477137c6a39320"
+        "sha256": "e2400de5018d0d53328fa3eab9b0cdaa4a9817fe64b6f56b9ddbbd83df42fee4"
       },
       {
-        "ms": 189079346,
+        "ms": 226591821,
         "event": "key",
         "key": "Ctrl+Z"
       },
       {
-        "ms": 189079638,
+        "ms": 226592040,
         "event": "capture",
         "name": "undo",
-        "sha256": "becd74bb6ce05538b6c079de79a3533f108001287eec1822a60d721e62e94d86"
+        "sha256": "4bf378237962546926c11ef3ede8afc6b7dcf834b39d5949e7e5a0175c5f7576"
       },
       {
-        "ms": 189079639,
+        "ms": 226592040,
         "event": "key",
         "key": "Ctrl+Shift+Z"
       },
       {
-        "ms": 189079933,
+        "ms": 226592256,
         "event": "capture",
         "name": "redo",
-        "sha256": "c726589b77a13d26bd5538de731fde33355ff5d2658d0f41d2477137c6a39320"
+        "sha256": "e2400de5018d0d53328fa3eab9b0cdaa4a9817fe64b6f56b9ddbbd83df42fee4"
       }
     ],
     "capture": "initial",

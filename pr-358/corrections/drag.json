@@ -108,13 +108,13 @@
     }
   },
   "after": {
-    "commit": "deb0148b942a8633484ec23fd6b3f12679507afd",
+    "commit": "9d83b351ecfef483e0f59506223ae31b7a477d46",
     "dirty": false,
     "native": {
       "status": "passed",
       "step": "repaint three exact Floor targets as one drag",
       "reason": null,
-      "editor_sha256": "1e50cfc785c000f7c084ac37ea29858b31803562d184b47b761a8f819b872261",
+      "editor_sha256": "c941114bc1cb63b11bd221e9c7830599d0e3d8a3482261aa7de8f25b3f5da835",
       "project_sha256": "5291e6b271bd3611b6acd0bf7fab32023a65a6b6e94c5d9bc9d2053ec192d04f",
       "size": "1366x768",
       "scale": 1,
@@ -136,13 +136,13 @@
     },
     "events": [
       {
-        "ms": 189083939,
+        "ms": 226595901,
         "event": "capture",
         "name": "0-start",
         "sha256": "ee0e3b07d0b51f88db879d6b5622848605df408f9f39714ff0df71178f16a248"
       },
       {
-        "ms": 189083941,
+        "ms": 226595903,
         "event": "click",
         "at": [
           608,
@@ -151,7 +151,7 @@
         "button": "left"
       },
       {
-        "ms": 189084444,
+        "ms": 226596353,
         "event": "move",
         "at": [
           511,
@@ -159,27 +159,27 @@
         ]
       },
       {
-        "ms": 189084812,
+        "ms": 226596742,
         "event": "capture",
         "name": "before",
         "sha256": "110f5f36c205a4d8752a4e922ed7644602b31526cb02caebf34506cf21a7ef19"
       },
       {
-        "ms": 189085922,
+        "ms": 226597838,
         "event": "capture",
         "name": "during",
         "sha256": "4240c8f1d7caa3afe4286819e2fbc9a0d9ed3ff895d124b5f63ce47a937859f8"
       },
       {
-        "ms": 189086169,
+        "ms": 226598070,
         "event": "key",
         "key": "Ctrl+S"
       },
       {
-        "ms": 189086472,
+        "ms": 226598327,
         "event": "capture",
         "name": "after",
-        "sha256": "6fca325e67d1d992d44522ea3ed2d18867017398e673f7453c7849d734699afd"
+        "sha256": "52a56d759549c296ec0a6e7f7d71a55cae360cef5f2ce967980a22faa9c4abc9"
       }
     ],
     "capture": "during",

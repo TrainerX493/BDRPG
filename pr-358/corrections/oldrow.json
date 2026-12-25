@@ -1,0 +1,389 @@
+{
+  "theme": "dark",
+  "seed": null,
+  "simulation": "Editor paused",
+  "grid": true,
+  "shortcuts": "defaults",
+  "crop": "374x158+990+119",
+  "before": {
+    "commit": "009f36837cf26e8a19888dbf7e988102557bb37c",
+    "dirty": false,
+    "native": {
+      "status": "passed",
+      "step": "Legacy flag with two uphill candidates, click on and back off",
+      "reason": null,
+      "editor_sha256": "1f194e7092120351abca13dde31b27083e1129d3dd8c61dec7f15430aa6d51db",
+      "project_sha256": "b225c6c0bd88a03b0236a4a23c904ef3753625bc9e624cd72c1f81d946fcd530",
+      "size": "1366x768",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [
+        "--size",
+        "1366x768",
+        "--map",
+        "1",
+        "--view",
+        "0.5,0.5,72",
+        "--elevation",
+        "0",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "f0dc6b0c81d5eff61ee2be0156b5fb220eedcaf0856fc999bc8ecd6b8a079d9d",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "events": [
+      {
+        "ms": 190562416,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "1eb930841d80f531d6df30bd0b67e06f74764fb73da9cbbbae5cd38ae7717e5e"
+      },
+      {
+        "ms": 190562420,
+        "event": "click",
+        "at": [
+          113,
+          63
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 190562881,
+        "event": "click",
+        "at": [
+          581,
+          404
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 190563336,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 190563759,
+        "event": "capture",
+        "name": "initial",
+        "sha256": "871ddca0c954348d90b815b49567c6e9c38d81f97f9aeeda9b8c801f5259b3b7"
+      },
+      {
+        "ms": 190563759,
+        "event": "click",
+        "at": [
+          1097,
+          211
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 190564188,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 190564540,
+        "event": "key",
+        "key": "Ctrl+S"
+      },
+      {
+        "ms": 190564835,
+        "event": "capture",
+        "name": "on",
+        "sha256": "e3348f9778f71f6c5735e0788cf09f9a9df90d79beb74f7422e8e885726a2e7c"
+      },
+      {
+        "ms": 190564835,
+        "event": "click",
+        "at": [
+          1097,
+          211
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 190565253,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 190565660,
+        "event": "key",
+        "key": "Ctrl+S"
+      },
+      {
+        "ms": 190566071,
+        "event": "capture",
+        "name": "off",
+        "sha256": "61aa6c1df80fc5dccae35a6c6217180e9b7e14933faee585184fdcc35bc28a49"
+      }
+    ],
+    "capture": "off",
+    "crop_sha256": "ed8675b3ccea83085ca20b426dfb8fb5567c8ae04d08e590763f7d91fb80c6d6",
+    "finishes": [
+      [
+        1,
+        2,
+        "step"
+      ],
+      [
+        1,
+        3,
+        "step"
+      ]
+    ],
+    "smooth_uphill": [
+      1
+    ]
+  },
+  "after": {
+    "commit": "9d83b351ecfef483e0f59506223ae31b7a477d46",
+    "dirty": false,
+    "native": {
+      "status": "passed",
+      "step": "Legacy flag with two uphill candidates, click on and back off",
+      "reason": null,
+      "editor_sha256": "c941114bc1cb63b11bd221e9c7830599d0e3d8a3482261aa7de8f25b3f5da835",
+      "project_sha256": "b225c6c0bd88a03b0236a4a23c904ef3753625bc9e624cd72c1f81d946fcd530",
+      "size": "1366x768",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [
+        "--size",
+        "1366x768",
+        "--map",
+        "1",
+        "--view",
+        "0.5,0.5,72",
+        "--elevation",
+        "0",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "f0dc6b0c81d5eff61ee2be0156b5fb220eedcaf0856fc999bc8ecd6b8a079d9d",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "events": [
+      {
+        "ms": 226464773,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "1eb930841d80f531d6df30bd0b67e06f74764fb73da9cbbbae5cd38ae7717e5e"
+      },
+      {
+        "ms": 226464775,
+        "event": "click",
+        "at": [
+          113,
+          63
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 226465220,
+        "event": "click",
+        "at": [
+          581,
+          404
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 226465631,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 226466005,
+        "event": "capture",
+        "name": "initial",
+        "sha256": "871ddca0c954348d90b815b49567c6e9c38d81f97f9aeeda9b8c801f5259b3b7"
+      },
+      {
+        "ms": 226466005,
+        "event": "click",
+        "at": [
+          1097,
+          211
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 226466385,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 226466750,
+        "event": "key",
+        "key": "Ctrl+S"
+      },
+      {
+        "ms": 226467047,
+        "event": "capture",
+        "name": "on",
+        "sha256": "68c444ab443905d0724ebbf11ec1673d236841c75248d04d1256c6de1568d201"
+      },
+      {
+        "ms": 226467047,
+        "event": "click",
+        "at": [
+          1097,
+          211
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 226467462,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 226467810,
+        "event": "key",
+        "key": "Ctrl+S"
+      },
+      {
+        "ms": 226468103,
+        "event": "capture",
+        "name": "off",
+        "sha256": "aacfd7431e8790776b022c23e8a00409066375d30db9ea969fe20e3e19924b86"
+      }
+    ],
+    "capture": "off",
+    "crop_sha256": "bcd8d2d498f438f763b2d1291044263d25645e20ff53e85ccfc3a364cefef7c5",
+    "finishes": [
+      [
+        1,
+        2,
+        "step"
+      ],
+      [
+        1,
+        3,
+        "step"
+      ]
+    ],
+    "smooth_uphill": [
+      1
+    ]
+  },
+  "reopened": {
+    "commit": "9d83b351ecfef483e0f59506223ae31b7a477d46",
+    "dirty": false,
+    "native": {
+      "status": "passed",
+      "step": "inspect the middle floor after reopening",
+      "reason": null,
+      "editor_sha256": "c941114bc1cb63b11bd221e9c7830599d0e3d8a3482261aa7de8f25b3f5da835",
+      "project_sha256": "b78104cba8751058465a1e07aa703a0ea8e687ea0a12109899bc98a4e11e3360",
+      "size": "1366x768",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [
+        "--size",
+        "1366x768",
+        "--map",
+        "1",
+        "--view",
+        "0.5,0.5,72",
+        "--elevation",
+        "0",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "4441fa7e3608c899388283313e28226067b9a17696dd767ae726ea7916af7f71",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "events": [
+      {
+        "ms": 226471843,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "1eb930841d80f531d6df30bd0b67e06f74764fb73da9cbbbae5cd38ae7717e5e"
+      },
+      {
+        "ms": 226471845,
+        "event": "click",
+        "at": [
+          113,
+          63
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 226472258,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 226472636,
+        "event": "capture",
+        "name": "outliner",
+        "sha256": "7f4dfbc59f60a69dd94267df40059df20c5ec6c4b95d9ade2571eadf00923fb6"
+      },
+      {
+        "ms": 226472636,
+        "event": "click",
+        "at": [
+          581,
+          404
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 226473016,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 226473392,
+        "event": "capture",
+        "name": "middle",
+        "sha256": "fdc664034222ac9ff0be72fcccb5fd192313cd5617614c00327a06e424bc67f8"
+      }
+    ],
+    "capture": "middle",
+    "crop_sha256": "bcd8d2d498f438f763b2d1291044263d25645e20ff53e85ccfc3a364cefef7c5",
+    "finishes": [
+      [
+        1,
+        2,
+        "step"
+      ],
+      [
+        1,
+        3,
+        "step"
+      ]
+    ],
+    "smooth_uphill": [
+      1
+    ]
+  }
+}

@@ -6,13 +6,13 @@
   "simulation": "Editor paused",
   "script": "stack/native_stack.py",
   "after": {
-    "commit": "deb0148b942a8633484ec23fd6b3f12679507afd",
+    "commit": "9d83b351ecfef483e0f59506223ae31b7a477d46",
     "dirty": false,
     "native": {
       "status": "passed",
       "step": "inspect a stack where a wall suppresses one of two matches",
       "reason": null,
-      "editor_sha256": "1e50cfc785c000f7c084ac37ea29858b31803562d184b47b761a8f819b872261",
+      "editor_sha256": "c941114bc1cb63b11bd221e9c7830599d0e3d8a3482261aa7de8f25b3f5da835",
       "project_sha256": "1b829a12f66696bb47039a843f09814002330aabb2db2c260212c69994685d7e",
       "size": "1366x768",
       "scale": 1,
@@ -34,13 +34,13 @@
     },
     "events": [
       {
-        "ms": 189091049,
+        "ms": 226602243,
         "event": "capture",
         "name": "0-start",
         "sha256": "78977f7bc47be388b28485724c930dc50c207dc752c7a63e701d705d128c1a07"
       },
       {
-        "ms": 189091052,
+        "ms": 226602267,
         "event": "click",
         "at": [
           113,
@@ -49,7 +49,7 @@
         "button": "left"
       },
       {
-        "ms": 189091502,
+        "ms": 226602735,
         "event": "click",
         "at": [
           581,
@@ -58,7 +58,7 @@
         "button": "left"
       },
       {
-        "ms": 189091937,
+        "ms": 226603209,
         "event": "move",
         "at": [
           200,
@@ -66,13 +66,13 @@
         ]
       },
       {
-        "ms": 189092373,
+        "ms": 226603638,
         "event": "capture",
         "name": "initial",
         "sha256": "f92bb87181086df14da3bcc2e18ef1ac92457d434daa457c4883fd7393ed8d81"
       },
       {
-        "ms": 189092373,
+        "ms": 226603638,
         "event": "click",
         "at": [
           1097,
@@ -81,7 +81,7 @@
         "button": "left"
       },
       {
-        "ms": 189092724,
+        "ms": 226603992,
         "event": "move",
         "at": [
           200,
@@ -89,43 +89,43 @@
         ]
       },
       {
-        "ms": 189093161,
+        "ms": 226604447,
         "event": "capture",
         "name": "clicked",
         "sha256": "f92bb87181086df14da3bcc2e18ef1ac92457d434daa457c4883fd7393ed8d81"
       },
       {
-        "ms": 189093161,
+        "ms": 226604447,
         "event": "key",
         "key": "Ctrl+S"
       },
       {
-        "ms": 189093465,
+        "ms": 226604747,
         "event": "capture",
         "name": "saved",
-        "sha256": "1cdc7fe99f8fcb04fdc72e470f923869feff1511d19a633e38a4f2e08b59dfde"
+        "sha256": "e2bc681f6c06b02b73582d37ed57046e939750205c63e9787bc6fde701be5425"
       },
       {
-        "ms": 189093465,
+        "ms": 226604747,
         "event": "key",
         "key": "Ctrl+Z"
       },
       {
-        "ms": 189093769,
+        "ms": 226605042,
         "event": "capture",
         "name": "undo",
-        "sha256": "1cdc7fe99f8fcb04fdc72e470f923869feff1511d19a633e38a4f2e08b59dfde"
+        "sha256": "e2bc681f6c06b02b73582d37ed57046e939750205c63e9787bc6fde701be5425"
       },
       {
-        "ms": 189093769,
+        "ms": 226605042,
         "event": "key",
         "key": "Ctrl+Shift+Z"
       },
       {
-        "ms": 189094071,
+        "ms": 226605333,
         "event": "capture",
         "name": "redo",
-        "sha256": "1cdc7fe99f8fcb04fdc72e470f923869feff1511d19a633e38a4f2e08b59dfde"
+        "sha256": "e2bc681f6c06b02b73582d37ed57046e939750205c63e9787bc6fde701be5425"
       }
     ],
     "capture": "initial",

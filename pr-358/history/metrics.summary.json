@@ -1,0 +1,69 @@
+{
+  "title": "Retained undo history across eight maps",
+  "machine": "Intel Core i7-1185G7, Linux, Rust 1.100.1 release, e6a65a16 and 9d83b351",
+  "metrics": [
+    {
+      "name": "Erase alternate rows",
+      "unit": "MiB",
+      "better": "lower",
+      "command": "PAINTED=1 target/release/budget",
+      "before": [
+        316.57098388671875,
+        316.57098388671875,
+        316.57098388671875
+      ],
+      "after": [
+        233.88134765625,
+        233.88134765625,
+        233.88134765625
+      ],
+      "beforeMedian": 316.57098388671875,
+      "afterMedian": 233.88134765625,
+      "changePercent": -26.1,
+      "verdict": "better",
+      "chart": "charts/erase-alternate-rows.svg"
+    },
+    {
+      "name": "Erase after reopening",
+      "unit": "MiB",
+      "better": "lower",
+      "command": "PAINTED=1 target/release/reopened",
+      "before": [
+        316.57098388671875,
+        316.57098388671875,
+        316.57098388671875
+      ],
+      "after": [
+        234.677490234375,
+        234.677490234375,
+        234.677490234375
+      ],
+      "beforeMedian": 316.57098388671875,
+      "afterMedian": 234.677490234375,
+      "changePercent": -25.9,
+      "verdict": "better",
+      "chart": "charts/erase-after-reopening.svg"
+    },
+    {
+      "name": "Repaint column 63",
+      "unit": "MiB",
+      "better": "lower",
+      "command": "target/release/history",
+      "before": [
+        292.696044921875,
+        292.696044921875,
+        292.696044921875
+      ],
+      "after": [
+        133.29052734375,
+        133.29052734375,
+        133.29052734375
+      ],
+      "beforeMedian": 292.696044921875,
+      "afterMedian": 133.29052734375,
+      "changePercent": -54.5,
+      "verdict": "better",
+      "chart": "charts/repaint-column-63.svg"
+    }
+  ]
+}

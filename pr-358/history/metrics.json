@@ -1,0 +1,54 @@
+{
+  "title": "Retained undo history across eight maps",
+  "machine": "Intel Core i7-1185G7, Linux, Rust 1.100.1 release, e6a65a16 and 9d83b351",
+  "metrics": [
+    {
+      "name": "Erase alternate rows",
+      "command": "PAINTED=1 target/release/budget",
+      "unit": "MiB",
+      "better": "lower",
+      "before": [
+        316.57098388671875,
+        316.57098388671875,
+        316.57098388671875
+      ],
+      "after": [
+        233.88134765625,
+        233.88134765625,
+        233.88134765625
+      ]
+    },
+    {
+      "name": "Erase after reopening",
+      "command": "PAINTED=1 target/release/reopened",
+      "unit": "MiB",
+      "better": "lower",
+      "before": [
+        316.57098388671875,
+        316.57098388671875,
+        316.57098388671875
+      ],
+      "after": [
+        234.677490234375,
+        234.677490234375,
+        234.677490234375
+      ]
+    },
+    {
+      "name": "Repaint column 63",
+      "command": "target/release/history",
+      "unit": "MiB",
+      "better": "lower",
+      "before": [
+        292.696044921875,
+        292.696044921875,
+        292.696044921875
+      ],
+      "after": [
+        133.29052734375,
+        133.29052734375,
+        133.29052734375
+      ]
+    }
+  ]
+}
