@@ -20,7 +20,7 @@ After every step, on every map and not only the open one:
 - how many steps Undo and Redo have
 - each map's revision: a change makes a new one, and Undo and Redo bring the old one back
 
-At the end, every revision that Undo and Redo keep on every map, with what was on the map. In #183 and R2, 24 histories have 200 steps and go past the 50 that Undo keeps. #196 allows 24 steps.
+At the end, every revision that Undo and Redo keep on every map, with what was on the map. In #183 and R2, 24 histories have 200 steps. The test requires that each of them goes past the 50 that Undo keeps, and that some then undo back to the oldest step left. #196 allows 24 steps, so none of its histories gets there.
 
 This is agreement on these histories, not a proof about the Rust code. It leaves out every other kind of edit, saving, and the way from a key or a button to the `Session`. [Two other tests](../../docs/reviews/I161-PRODUCTION-COVERAGE.md#generated-histories) cover the first and the last without a signed model.
 
@@ -39,4 +39,4 @@ done
 (cd $answers && sha256sum *.bend *.txt > SOURCES.sha256)
 ```
 
-Then put the hash of `SOURCES.sha256` in `tools/verify.sh`, which checks these files, that none is missing or added, and nothing else: no check runs Bend. This takes a few seconds.
+Then put the hash of `SOURCES.sha256` in `tools/verify.sh`, which checks these files, that none is missing or added, and nothing else: no check runs Bend. This takes about half a minute.

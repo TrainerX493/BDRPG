@@ -66,6 +66,10 @@ enum Input {
     Redo,
 }
 
+/// Steps in a long history. The first [`FILLING`] get one map past the 50 that Undo keeps.
+const LONG: usize = 200;
+const FILLING: usize = 120;
+
 struct Map {
     id: MapId,
     /// The model's name for it.
@@ -172,7 +176,9 @@ fn wall_heights(r: &mut Random, law: Law, length: usize) -> History {
     for _ in 0..count {
         // Skip some, as maps that were deleted leave gaps.
         let id = ids.nth(1 + r.below(3)).unwrap();
-        let door = r.pick(&[1, 2_200, 2_200, 2_999, MAX_DIMENSION_MM - 3]);
+        let doors = [1, 2_200, 2_200, 2_999, MAX_DIMENSION_MM - 3];
+        // The last two leave few heights to change between.
+        let door = r.pick(&doors[..if length == LONG { 3 } else { 5 }]);
         let near = [door + 1, door + 2, MAX_DIMENSION_MM];
         let usual = [3_000, 3_375, 3_550, 3_860].map(|mm| mm.max(door + 1));
         let mut own: Vec<_> = near.into_iter().chain(usual).collect();
@@ -207,15 +213,22 @@ fn wall_heights(r: &mut Random, law: Law, length: usize) -> History {
 
     // Runs of mostly heights, of Undo and of Redo take turns with a mix of everything.
     let (mut on, mut run, mut last, mut inputs) = (open, 0, 0, Vec::new());
-    for _ in 0..length {
-        let lasts = [6, 3, 2, 5][run] * if length > 50 { 12 } else { 1 };
-        if r.below(lasts) == 0 {
+    for step in 0..length {
+        let filling = length == LONG && step < FILLING;
+        let lasts = if length == LONG {
+            [72, 96, 24, 60][run]
+        } else {
+            [6, 3, 2, 5][run]
+        };
+        let ends = r.below(lasts) == 0 && !filling;
+        if ends || length == LONG && step == FILLING {
             run = (run + 1) % 4;
         }
         let kind = if run < 3 && r.below(10) != 0 {
             run
         } else {
-            r.pick(&[0, 0, 0, 1, 2, 3])
+            // Another map only once this one is full.
+            r.pick(&[0, 0, 0, 1, 2, 3][..if filling { 5 } else { 6 }])
         };
         inputs.push(match kind {
             0 if law == Law::Heights && r.below(8) == 0 => {
@@ -320,7 +333,7 @@ fn histories(law: Law) -> Vec<History> {
     } else {
         (1_000, 16)
     };
-    let lengths = (0..short).map(|n| n % 25).chain(vec![200; long]);
+    let lengths = (0..short).map(|n| n % 25).chain(vec![LONG; long]);
     lengths
         .map(|length| wall_heights(&mut r, law, length))
         .collect()
@@ -606,9 +619,12 @@ impl Drop for Context<'_> {
 
 #[derive(Debug, Default)]
 struct Seen {
-    letters: BTreeMap<char, usize>,
-    deepest: usize,
+    /// Each input with the model's letter for what it did.
+    did: BTreeMap<String, usize>,
+    /// Steps that Undo no longer keeps.
     dropped: usize,
+    /// How often nothing was left to undo on a map that had dropped some.
+    bottom: usize,
 }
 
 /// The answers of one law against the game, one step at a time.
@@ -641,6 +657,7 @@ fn check(law: Law) -> Seen {
         let steps: Vec<_> = steps.split(',').filter(|&step| step != "-").collect();
         assert_eq!(steps.len(), history.inputs.len());
         let mut replay = Replay::new(history, binding.take().unwrap());
+        let mut dropped = BTreeMap::<usize, usize>::new();
         replay.compare();
         for (&input, step) in history.inputs.iter().zip(steps) {
             context.step += 1;
@@ -655,39 +672,53 @@ fn check(law: Law) -> Seen {
                 replay.change(part, what == "C");
             }
             replay.compare();
-            *seen
-                .letters
-                .entry(what.chars().next().unwrap())
-                .or_default() += 1;
-            let undo = replay.now[open].undo;
-            seen.deepest = seen.deepest.max(undo);
-            seen.dropped += usize::from(full && what == "C" && undo == 50);
+            let name = format!("{input:?}");
+            let name = name.split('(').next().unwrap();
+            *seen.did.entry(format!("{name} {what}")).or_default() += 1;
+            if full && what == "C" {
+                assert_eq!(replay.now[open].undo, 50);
+                *dropped.entry(open).or_default() += 1;
+            }
+            let empty = matches!(input, Input::Undo) && what == "E";
+            seen.bottom += usize::from(empty && dropped.contains_key(&open));
         }
         replay.compare_all(ends);
+        assert_eq!(!dropped.is_empty(), history.inputs.len() == LONG);
+        seen.dropped += dropped.values().sum::<usize>();
         binding = Some(replay.session.binding);
     }
     println!("{law:?}: {} histories, {seen:?}", histories.len());
     seen
 }
 
+/// Every input came up often with every one of these letters, and with no others.
+fn all_came_up(seen: &Seen, all: &str) {
+    assert!(seen.did.keys().eq(all.split(", ")), "{seen:?}");
+    assert!(seen.did.values().all(|&times| times >= 100), "{seen:?}");
+}
+
 #[test]
 fn wall_height_histories_match_the_signed_model() {
     let seen = check(Law::Heights);
-    assert!("OC=XUZE".chars().all(|c| seen.letters[&c] >= 200));
-    assert!(seen.deepest == 50 && seen.dropped >= 100);
+    let all = "Height =, Height C, Height X, Open O, Redo E, Redo Z, Undo E, Undo U";
+    all_came_up(&seen, all);
+    assert!(seen.dropped >= 100 && seen.bottom > 0);
 }
 
 #[test]
 fn wall_height_histories_with_fixed_heights_match_the_signed_model() {
     let seen = check(Law::Sets);
-    assert!("OC=UZE".chars().all(|c| seen.letters[&c] >= 200));
-    assert!(seen.deepest == 50 && seen.dropped >= 100);
+    let all = "Height =, Height C, Open O, Redo E, Redo Z, Undo E, Undo U";
+    all_came_up(&seen, all);
+    assert!(seen.dropped >= 100 && seen.bottom > 0);
 }
 
 #[test]
 fn start_and_facing_histories_match_the_signed_model() {
     let seen = check(Law::Starts);
-    assert!("OC=XNME".chars().all(|c| seen.letters[&c] >= 200));
+    let all = "Facing =, Facing C, Facing N, Height =, Height C, Height X, Open O, \
+               Redo E, Redo M, Start =, Start C, Undo E, Undo M";
+    all_came_up(&seen, all);
 }
 
 /// Writes the questions, in files that Bend can read: see the package's README.

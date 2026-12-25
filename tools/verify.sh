@@ -288,7 +288,7 @@ ROOTS
 # The same for histories (#161). Their models are checked above, with the proofs.
 check_history_answers() (
     cd verification/production-161 || exit 1
-    echo '1a42e5565a1f71ba8dbe00f7bf205611aa7e0debf067ec9e968c17ed61685882  SOURCES.sha256' | sha256sum --strict --check - || exit 1
+    echo '6fcca9554dfc6ad14eea7319fab2a112e5087b19f6677ef7fd459d80ba194099  SOURCES.sha256' | sha256sum --strict --check - || exit 1
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
         <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
