@@ -1,0 +1,29 @@
+{"ms": 1878872, "event": "capture", "name": "0-start", "sha256": "67b1408701e6bdd5b87f6625fae1573ed1efa532c0e98cf57ced1a449ef0ac04"}
+{"ms": 1878896, "event": "click", "at": [1237, 287], "button": "left"}
+{"ms": 1879725, "event": "click", "at": [1145, 311], "button": "left"}
+{"ms": 1880505, "event": "key", "key": "Escape"}
+{"ms": 1880736, "event": "key", "key": "Ctrl+M"}
+{"ms": 1880933, "event": "drag", "at": [367, 316], "by": [88, 44], "button": "left"}
+{"ms": 1882006, "event": "key", "key": "Ctrl+C"}
+{"ms": 1882444, "event": "key", "key": "Ctrl+V"}
+{"ms": 1882963, "event": "click", "at": [631, 360], "button": "left"}
+{"ms": 1883664, "event": "key", "key": "Escape"}
+{"ms": 1884132, "event": "key", "key": "Ctrl+S"}
+{"ms": 1885513, "event": "key", "key": "Ctrl+M"}
+{"ms": 1886020, "event": "drag", "at": [543, 316], "by": [176, 88], "button": "left"}
+{"ms": 1887507, "event": "key", "key": "Delete"}
+{"ms": 1888146, "event": "move", "at": [640, 10]}
+{"ms": 1889384, "event": "capture", "name": "delete asked", "sha256": "dea9b2b44fd3ff2475414da5cfe2d75186471b530a85456210a304354dcad72e"}
+{"ms": 1889384, "event": "key", "key": "Escape"}
+{"ms": 1889575, "event": "key", "key": "Ctrl+X"}
+{"ms": 1890194, "event": "move", "at": [640, 10]}
+{"ms": 1891417, "event": "capture", "name": "cut pressed", "sha256": "0ded42b68b01f9fd0cc0ed5df03670f127df4b71b676da287736eaa4222f1e63"}
+{"ms": 1891417, "event": "click", "at": [423, 392], "button": "left"}
+{"ms": 1891749, "event": "move", "at": [640, 10]}
+{"ms": 1893070, "event": "capture", "name": "cut", "sha256": "edef071f004ecef3c485ca00781c1b5595995e4224ffe637d3a06d7421639ec2"}
+{"ms": 1893070, "event": "key", "key": "Ctrl+V"}
+{"ms": 1893573, "event": "click", "at": [631, 492], "button": "left"}
+{"ms": 1894210, "event": "key", "key": "Escape"}
+{"ms": 1894542, "event": "move", "at": [640, 10]}
+{"ms": 1895758, "event": "capture", "name": "moved", "sha256": "5b7016cf77173bbecbb2e3539833dcd02c667e950f3f431bd32f86f2497e82ca"}
+{"ms": 1895758, "event": "key", "key": "Ctrl+S"}

@@ -1,0 +1,41 @@
+M1 nothing carries portals
+    ->
+    a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+    a_portal_copy_refuses_placement_without_a_fresh_transition_id
+    copy_directed_internal_portals_with_fresh_ids_and_atomic_history
+    every_copied_portal_keeps_its_own_ends_and_gets_its_own_id
+    one_turn_or_one_mirror_moves_a_portal_without_reversing_it
+M2 a cut copies what is left after the removal
+    ->
+    a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+    cutting_copies_then_removes_and_a_refused_cut_keeps_the_old_clipboard
+M3 a cut counts every portal as lost
+    ->
+    a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+M4 a delete counts only the portals leading out
+    ->
+    a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+M5 a portal out of the cut counts as carried
+    ->
+    a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+M6 only the from end decides
+    ->
+    a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+M7 only the to end decides
+    ->
+    a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+M8 a cut asks as a delete does
+    ->
+    workspace::tests::selection::cutting_a_room_with_its_own_portal_needs_no_question_but_deleting_it_does
+M9 a delete asks as a cut does
+    ->
+    workspace::tests::selection::cutting_a_room_with_its_own_portal_needs_no_question_but_deleting_it_does
+M10 the question names portals that come along
+    ->
+    workspace::tests::selection::copying_and_cutting_say_which_portals_came_along
+M11 a cut's message never mentions what was left out
+    ->
+    workspace::tests::selection::copying_and_cutting_say_which_portals_came_along
+M12 a cut never asks
+    ->
+    workspace::tests::selection::copying_and_cutting_say_which_portals_came_along

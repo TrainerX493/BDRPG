@@ -954,6 +954,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     let room = everything((0, 0), (1, 0));
     assert!(editor.copy(&room));
     let copied = editor.clipboard().unwrap().clone();
+    assert!(editor.copy(&everything((5, 0), (5, 0))));
     let plan = editor.removal(&room).unwrap();
     // A delete loses all four portals, a cut only the two that its copy leaves out.
     assert_eq!(plan.losses(false), plan.dependents);
