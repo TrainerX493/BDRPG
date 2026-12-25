@@ -1,0 +1,46 @@
+{
+  "title": "Paint Steps and Ramps from either floor",
+  "base": "a6ce8ceb6842be664c3a8a586410e3d45b99558b",
+  "after": "75fd8afb99430ea6a0aff5a0fb6148ccf620ea6d",
+  "createdAt": "2026-12-25T08:29:53.962590+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "mixed-row",
+      "name": "Mixed row",
+      "note": "Reopen and inspect the middle floor after painting Steps on the higher west floor and Ramps on the higher east floor.",
+      "before": "before/mixed-row.png",
+      "after": "after/mixed-row.png",
+      "beforeSHA256": "63c2f4ae35bf282a6208a708bdc54cbe230706e8dba7219fef9945fb2711871d",
+      "afterSHA256": "4a44de700c207cc2114837ec3984dcdc831d21a5eda7bf88d61ea66890c3ef6f",
+      "identical": false,
+      "changedPercent": 0.06,
+      "diff": "diff/mixed-row.png"
+    },
+    {
+      "id": "four-approaches",
+      "name": "Four approaches",
+      "note": "Reopen and inspect the middle floor after painting Ramps on it once.",
+      "before": "before/four-approaches.png",
+      "after": "after/four-approaches.png",
+      "beforeSHA256": "2f2fc81b55728e745018f6aded1ddc7c156380891c9178345c0c1278e48aff2a",
+      "afterSHA256": "94b86084946966e36bfac374bb4aca6fb0ccd7a4909b568a9e4998269c969650",
+      "identical": false,
+      "changedPercent": 0.13,
+      "diff": "diff/four-approaches.png"
+    },
+    {
+      "id": "walking-through-the-junction",
+      "name": "Walking through the junction",
+      "note": "Same northward view at frame 45 after walking east and back. The slope replaces the teal step face.",
+      "before": "before/walking-through-the-junction.png",
+      "after": "after/walking-through-the-junction.png",
+      "beforeSHA256": "92b0cdfda2ca01b0b9e97b63f92faf0673168181ae78c1dbc87323f1c0583109",
+      "afterSHA256": "7870427a9d3e58ea8d37b132c292b0e2cb01887e06ca8b29d11bd7a96035fcaf",
+      "identical": false,
+      "changedPercent": 0.97,
+      "diff": "diff/walking-through-the-junction.png"
+    }
+  ]
+}
