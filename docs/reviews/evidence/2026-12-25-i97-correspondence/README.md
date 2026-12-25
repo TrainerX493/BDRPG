@@ -4,7 +4,7 @@ What [the record of laws and code](../../I97-PRODUCTION-CORRESPONDENCE.md) and [
 
 | File | Shows |
 | --- | --- |
-| [breaks.json](breaks.json), [breaks.py](breaks.py), [breaks.txt](breaks.txt) | 109 one-line changes to the game's code, each run alone against all Rust tests of the root workspace: the law it is about, how many tests fail and which. Three fail none: `workshop-reach-5`, `exact-bucket-floor` and `equal-height-not-caught`. By reading, none of the three changes an answer |
+| [breaks.json](breaks.json), [breaks.py](breaks.py), [breaks.txt](breaks.txt) | 112 one-line changes to the game's code, each run alone against all Rust tests of the root workspace: the law it is about, how many tests fail and which. Three fail none: `workshop-reach-5`, `exact-bucket-floor` and `equal-height-not-caught`. By reading, none of the three changes an answer |
 | [wrong_models.py](wrong_models.py) | 17 changes to the signed models in a scratch copy, and how many pinned answers each changes. It gives the numbers in the comparison's page |
 | [wider-maps.patch](wider-maps.patch) | 12,443 maps, most with subdivisions that aren't a power of two |
 | [edges.patch](edges.patch) | The likely fix for a rounded edge of a Tile Space |
@@ -22,16 +22,16 @@ What [the record of laws and code](../../I97-PRODUCTION-CORRESPONDENCE.md) and [
 
 All 54,451 answers about standing agree in each. The nine tests are seven in `flat_support_trace.rs`, which record what the search with doubles does inside, and two in `graded_seams.rs`, which expect its rounding far out. `compile_cost 128` took 0.049 to 0.052 s today and 0.103 to 0.114 s with both patches (median of 11, three times), with 28 and 45 MB for the whole program. The trial still builds both indexes.
 
-The first run of wider maps, with other random maps, had 53 of 53,998 walks differ.
+[Review R1](../../I97-PRODUCTION-CORRESPONDENCE.md#8-reviews) tried 45 more changes to the game. Three that alter an answer failed no test. Two are now in the list as `repeat-ignores-top` and `last-millionth-ignored`, and the two scenes made by hand catch them. The third is not in the list and still fails none: in `compile`, a Custom Surface less than 1 mm deep from north to south becomes 1 mm deep.
 
-`small-check.patch` asks about 435,000 legs and points. It accepts the game's function. With the changes of `breaks.json` it rejects `exact-touch-hits`, `exact-distance-zero`, `exact-entry-never-moves`, `exact-entry-from-wrong-end`, `exact-z-skipped`, `exact-denominator-lost` and `exact-never`. It accepts `exact-way-out-ignored` and `exact-graze-hits`, which change nothing for a leg along one axis, and the three axes in another order. It also accepts `exact-rounded` and `exact-64-bit`, which need larger numbers.
+`small-check.patch` asks 435,456 questions about legs and points. The low side is always below the high side, and the leg is always looked at whole. It accepts the game's function and reaches every case that the experiment lists. With the changes of `breaks.json` it rejects `exact-touch-hits`, `exact-distance-zero`, `exact-entry-never-moves`, `exact-entry-from-wrong-end`, `exact-z-skipped`, `exact-denominator-lost` and `exact-never`. It accepts `exact-way-out-ignored`, `exact-graze-hits` and `exact-part-ignored`, which change nothing for a whole leg along one axis, and the three axes in another order. It also accepts `exact-rounded` and `exact-64-bit`, which need larger numbers. If the low side may also equal the high side along the leg (`(l..=4)` in place of `(l + 1..=4)`), it still accepts the game's function, but rejects `exact-way-out-ignored` and `exact-graze-hits`. That is why the plan states the assumption.
 
 ## Again
 
 From the root of a disposable copy, with this folder in `$here` and Bend's program in `$BEND`:
 
 ```sh
-python3 -I $here/breaks.py $here/breaks.json results.txt        # 25 minutes
+python3 -I $here/breaks.py $here/breaks.json results.txt        # 30 minutes
 git apply $here/small-check.patch && cargo test --locked --lib dry_run
 git apply $here/timing.patch && cargo test --locked --release --lib -- --ignored --nocapture time_both
 
