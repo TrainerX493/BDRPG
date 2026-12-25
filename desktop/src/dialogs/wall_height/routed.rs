@@ -78,9 +78,17 @@ impl Expected {
         self.maps[map].heights[self.maps[map].at]
     }
 
-    /// What the step does, and whether that changes anything.
+    /// The height that Apply would take, if its button is on.
+    fn ready(&self) -> Option<u32> {
+        let text = self.dialog.as_deref()?;
+        let height = HEIGHTS.iter().find(|h| h.0 == text).unwrap().1;
+        height.filter(|&mm| mm != self.height(self.open))
+    }
+
+    /// What the step does, and whether that changes anything. For Cancel, whether it threw away
+    /// a height that Apply would have taken.
     fn step(&mut self, number: usize, step: Step) -> bool {
-        let current = self.height(self.open);
+        let (current, ready) = (self.height(self.open), self.ready());
         let line = &mut self.maps[self.open];
         match step {
             Step::Open(map) | Step::Tab(map) => {
@@ -112,9 +120,7 @@ impl Expected {
                 false
             }
             Step::Apply => {
-                let text = self.dialog.as_deref().unwrap();
-                let height = HEIGHTS.iter().find(|h| h.0 == text).unwrap().1;
-                let Some(height) = height.filter(|&mm| mm != current) else {
+                let Some(height) = ready else {
                     // The button is off.
                     return false;
                 };
@@ -128,7 +134,7 @@ impl Expected {
             }
             Step::Cancel | Step::Escape | Step::ClickOutside => {
                 self.dialog = None;
-                false
+                ready.is_some()
             }
             // The dialog has the keys while it is up.
             Step::Undo | Step::Redo if self.dialog.is_some() => false,
@@ -304,8 +310,8 @@ impl Desk {
         self.harness.run();
     }
 
-    /// Does one step in the editor and in the expectation. Says whether it should change
-    /// anything. `astray` lets the editor send it to the other map.
+    /// Does one step in the editor and in the expectation, and says what [`Expected::step`]
+    /// does. `astray` lets the editor send it to the other map.
     fn step(&mut self, number: usize, step: Step, astray: bool) -> bool {
         self.astray.set(astray);
         self.act(step);
@@ -415,13 +421,16 @@ impl Random {
 /// Anything that a person could do next.
 fn next(r: &mut Random, expected: &Expected) -> Step {
     if expected.dialog.is_some() {
-        return match r.below(20) {
-            0..=7 => Step::Type(r.below(HEIGHTS.len())),
-            8..=14 => Step::Apply,
-            15 => Step::Cancel,
-            16 => Step::Escape,
-            17 => Step::ClickOutside,
-            18 => Step::Undo,
+        // Mostly type a height first, and then mostly apply it.
+        let ready = expected.ready().is_some();
+        return match r.below(12) {
+            0..=4 if ready => Step::Apply,
+            0..=5 => Step::Type(r.below(HEIGHTS.len())),
+            6 => Step::Apply,
+            7 => Step::Cancel,
+            8 => Step::Escape,
+            9 => Step::ClickOutside,
+            10 => Step::Undo,
             _ => Step::Redo,
         };
     }
@@ -439,7 +448,7 @@ fn next(r: &mut Random, expected: &Expected) -> Step {
     }
 }
 
-/// How often each step was done, and how often it changed something.
+/// How often each step was done, and what [`Expected::step`] said.
 type Seen = BTreeMap<(String, bool), usize>;
 
 fn replay(seed: u64, length: usize) -> Seen {
@@ -448,10 +457,12 @@ fn replay(seed: u64, length: usize) -> Seen {
     let mut steps = Vec::new();
     for number in 1..=length {
         let mut step = next(&mut random, &desk.expected);
-        // Most steps that change nothing get two more tries.
+        // Without the dialog, most steps that change nothing get two more tries.
         for _ in 0..2 {
-            if step != Step::Ask && !desk.expected.clone().step(number, step) {
-                step = next(&mut random, &desk.expected);
+            let expected = &desk.expected;
+            let nothing = !expected.clone().step(number, step);
+            if expected.dialog.is_none() && step != Step::Ask && nothing {
+                step = next(&mut random, expected);
             }
         }
         steps.push(step);
@@ -487,9 +498,9 @@ fn mixed_steps_on_two_maps_reach_the_right_one() {
         ("Type", false),
         ("Apply", true),
         ("Apply", false),
-        ("Cancel", false),
-        ("Escape", false),
-        ("ClickOutside", false),
+        ("Cancel", true),
+        ("Escape", true),
+        ("ClickOutside", true),
         ("Undo", true),
         ("Undo", false),
         ("Redo", true),
