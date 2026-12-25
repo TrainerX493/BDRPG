@@ -2175,6 +2175,10 @@ mod tests {
                 let session = &mut h.state_mut().session;
                 session.begin_stroke((0.5, 0.5));
                 assert!(session.finish_stroke().unwrap());
+                session.elevation = Elevation::from_level(1);
+                session.begin_stroke((1.5, 0.5));
+                assert!(session.finish_stroke().unwrap());
+                session.elevation = Elevation::from_level(0);
                 let revision = session.revision();
                 h.run();
                 h.get_by_label("Outliner").click();

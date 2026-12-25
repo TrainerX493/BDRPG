@@ -1,5 +1,7 @@
-use crate::{editable_elevation, RejectionTarget};
-use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
+use crate::{editable_elevation, RejectionTarget, Session};
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, Finish, NodeId,
+};
 use bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS;
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeSet, HashSet};
@@ -161,24 +163,19 @@ pub struct Stroke {
     next_node: Option<u64>,
     next_boundary: Option<u64>,
     pub(crate) exhausted_at: Option<RejectionTarget>,
-    pub(crate) smooth_finish: bool,
+    pub(crate) finish: Finish,
 }
 
 impl Stroke {
-    pub(crate) fn new(
-        tool: Tool,
-        level: Elevation,
-        shape: BrushShape,
-        size: BrushSize,
-        lock_axis: bool,
-        map: &Dungeon,
-        at: Point,
-    ) -> Self {
+    pub(crate) fn new(session: &Session, level: Elevation, lock_axis: bool, at: Point) -> Self {
+        let map = session.map().dungeon();
+        let tool = session.tool;
+        let shape = session.brush_shape;
         let mut stroke = Self {
             tool,
             level,
             shape,
-            size,
+            size: session.brush_size,
             origin: at,
             axis: if lock_axis {
                 AxisLock::Pending
@@ -202,9 +199,10 @@ impl Stroke {
             next_node: map.next_node_id().map(|id| id.0),
             next_boundary: map.next_boundary_id().map(|id| id.0),
             exhausted_at: None,
-            smooth_finish: false,
+            finish: session.paint_finish(),
         };
         stroke.press(map);
+        stroke.preview_repaints(map);
         stroke
     }
 
@@ -268,6 +266,40 @@ impl Stroke {
         })
     }
 
+    pub(crate) fn preview_repaints(&mut self, map: &Dungeon) {
+        if self.repainted.is_empty() {
+            return;
+        }
+        // Exact hits depend on the neighbors left by the entire stroke.
+        let candidate;
+        let map = if self.edits.is_empty() && self.floor_moves.is_empty() {
+            map
+        } else {
+            let mut edits = std::borrow::Cow::Borrowed(self.edits.as_slice());
+            if !self.floor_moves.is_empty() {
+                edits.to_mut().push(Edit::MoveFloorElevations(
+                    self.floor_moves.clone(),
+                    self.level,
+                ));
+            }
+            let Ok(after) = map.edited(&edits) else {
+                return;
+            };
+            candidate = after;
+            &candidate
+        };
+        for &id in &self.repainted {
+            if Side::ALL
+                .into_iter()
+                .filter_map(|side| map.finish_neighbor(id, side))
+                .any(|to| map.finish(id, to) != Some(self.finish))
+            {
+                let cell = map.floors()[&id];
+                self.cells.push((cell.x, cell.z));
+            }
+        }
+    }
+
     pub(crate) fn prepare_commit(&mut self, map: &Dungeon) {
         if let Some([(left, top), (right, bottom)]) = self.cell_rectangle() {
             for z in top..=bottom {
@@ -320,6 +352,14 @@ impl Stroke {
         } else {
             grid_cell(to)
         };
+        if self.tool == Tool::Floor {
+            if end == self.last {
+                return;
+            }
+            // Only additions and moves stay in the preview as the drag changes.
+            self.cells
+                .truncate(self.edits.len() + self.floor_moves.len());
+        }
         match self.shape {
             BrushShape::Freehand if boundaries => self.walk_corners(map, to),
             BrushShape::Freehand => {
@@ -349,6 +389,7 @@ impl Stroke {
                 self.last = end;
             }
         }
+        self.preview_repaints(map);
     }
 
     fn line(&mut self, map: &Dungeon, start: GridPoint, end: GridPoint) {

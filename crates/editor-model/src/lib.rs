@@ -416,8 +416,10 @@ impl Session {
 
     /// Test the stroke at a proposed height without changing the active brush.
     pub fn would_change_at(&self, at: Point, level: Elevation) -> bool {
-        self.preview_stroke_at(at, level)
-            .is_some_and(|stroke| !stroke.edits().is_empty() && self.refusal(&stroke).is_none())
+        self.preview_stroke_at(at, level).is_some_and(|stroke| {
+            (!stroke.edits().is_empty() || !stroke.cells().is_empty())
+                && self.refusal(&stroke).is_none()
+        })
     }
 
     /// Why a click at `at` would be refused as a whole. None if it would paint or do nothing.
@@ -457,7 +459,11 @@ impl Session {
     /// Preview a typed height without moving the brush or starting a stroke.
     pub fn preview_stroke_at(&self, at: Point, level: Elevation) -> Option<Stroke> {
         let mut stroke = self.make_stroke(at, level, false)?;
-        stroke.prepare_commit(self.map().dungeon());
+        let map = self.map().dungeon();
+        stroke.prepare_commit(map);
+        if stroke.cell_rectangle().is_some() {
+            stroke.preview_repaints(map);
+        }
         Some(stroke)
     }
 
@@ -474,24 +480,20 @@ impl Session {
     }
 
     fn make_stroke(&self, at: Point, level: Elevation, lock_axis: bool) -> Option<Stroke> {
-        (editable_elevation(level) && !matches!(self.tool, Tool::Fill | Tool::Select)).then(|| {
-            let mut stroke = Stroke::new(
-                self.tool,
-                level,
-                self.brush_shape,
-                self.brush_size,
-                lock_axis,
-                self.map().dungeon(),
-                at,
-            );
-            stroke.smooth_finish = self.smooth_paint_default && self.tool == Tool::Floor;
-            stroke
-        })
+        (editable_elevation(level) && !matches!(self.tool, Tool::Fill | Tool::Select))
+            .then(|| Stroke::new(self, level, lock_axis, at))
+    }
+
+    fn paint_finish(&self) -> Finish {
+        if self.smooth_paint_default {
+            Finish::Ramp
+        } else {
+            Finish::Step
+        }
     }
 
     pub fn fill(&mut self, at: Point) -> Result<bool, FillError> {
         self.cancel_stroke();
-        let smooth_finish = self.smooth_paint_default;
         if !self.editable() {
             return Err(FillError::Elevation);
         }
@@ -509,7 +511,7 @@ impl Session {
                 });
             }
         })?;
-        self.commit_brush_batch(edits, Vec::new(), smooth_finish)
+        self.commit_brush_batch(edits, Vec::new(), self.paint_finish())
             .map_err(FillError::Edit)
     }
 
@@ -542,16 +544,16 @@ impl Session {
             self.rejection = Some(Rejection { error, target });
             return Err(error);
         }
-        let smooth_finish = stroke.smooth_finish;
+        let finish = stroke.finish;
         let (edits, repainted) = stroke.into_edits();
-        self.commit_brush_batch(edits, repainted, smooth_finish)
+        self.commit_brush_batch(edits, repainted, finish)
     }
 
     fn commit_brush_batch(
         &mut self,
         mut edits: Vec<Edit>,
         mut painted: Vec<NodeId>,
-        smooth: bool,
+        finish: Finish,
     ) -> Result<bool, MapEditError> {
         // Resolve both endpoints after all allocations and the grouped move.
         for edit in &edits {
@@ -561,7 +563,6 @@ impl Session {
                 _ => {}
             }
         }
-        let finish = if smooth { Finish::Ramp } else { Finish::Step };
         edits.extend(painted.into_iter().map(|id| Edit::PaintFinish(id, finish)));
         self.commit(&edits)
     }
@@ -600,7 +601,7 @@ impl Session {
             return Ok(false);
         }
         let finish = if enabled { Finish::Ramp } else { Finish::Step };
-        let mut edits = vec![Edit::SetSmoothUphill(id, enabled)];
+        let mut edits = Vec::new();
         for side in Side::ALL {
             if let Some(to) = map.finish_neighbor(id, side) {
                 if map.floors()[&id].level < map.floors()[&to].level {

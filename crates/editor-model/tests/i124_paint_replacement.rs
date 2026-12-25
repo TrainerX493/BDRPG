@@ -153,6 +153,12 @@ fn fixture(target_wall: bool) -> Dungeon {
     Dungeon::default().edited(&edits).unwrap()
 }
 
+fn legacy_fixture(id: NodeId) -> Dungeon {
+    fixture(false)
+        .edited(&[Edit::SetSmoothUphill(id, true)])
+        .unwrap()
+}
+
 fn expected_transferred_sides(shared_moves: bool) -> BTreeMap<Edge, Boundary> {
     let old = cell(0, 0, 20);
     let new = cell(0, 0, 30);
@@ -200,8 +206,7 @@ fn assert_stable_references(old: &Dungeon, new: &Dungeon) {
 #[test]
 fn single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side() {
     let dir = TestDir::new();
-    let mut editor = dir.open(fixture(false));
-    assert!(editor.set_smooth_uphill(A, true).unwrap());
+    let mut editor = dir.open(legacy_fixture(A));
     let before = editor.map().dungeon().clone();
     // Hover and Paint share the exact read-only single-cell classification.
     for (ticks, expected) in [
@@ -251,8 +256,7 @@ fn paint_gestures_carry_shared_side_once_and_finish_the_moved_floors() {
         // Both drag directions must transfer the same original shared boundary.
         for (start, end) in [(0, 2), (2, 0)] {
             let dir = TestDir::new();
-            let mut editor = dir.open(fixture(false));
-            assert!(editor.set_smooth_uphill(B, true).unwrap());
+            let mut editor = dir.open(legacy_fixture(B));
             let before = editor.map().dungeon().clone();
             let revision = editor.revision();
             editor.brush_shape = shape;
@@ -534,8 +538,7 @@ fn grouped_kernel_move_checks_its_own_destinations() {
 #[test]
 fn moved_ids_and_clear_gap_survive_save_and_reopen() {
     let dir = TestDir::new();
-    let mut editor = dir.open(fixture(false));
-    assert!(editor.set_smooth_uphill(A, true).unwrap());
+    let mut editor = dir.open(legacy_fixture(A));
     assert!(paint(&mut editor, 0, 0, 30).unwrap());
     let moved = editor.map().dungeon().clone();
     editor.save().unwrap();

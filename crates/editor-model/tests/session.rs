@@ -123,6 +123,105 @@ fn smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state() {
 }
 
 #[test]
+fn inspector_skips_stacked_faces_even_if_a_wall_hides_one_route() {
+    let dir = TestDir::new();
+    let mut cells = vec![Cell::new(0, 0, 0), Cell::new(1, 0, 1), Cell::new(1, 0, -7)];
+    let wall = [
+        Edit::SetDimensions(bdrpg::metrics::Dimensions {
+            wall_height_mm: 1600,
+            door_height_mm: 1300,
+            ..Default::default()
+        }),
+        Edit::SetBoundary(
+            NodeId(3),
+            Side::West,
+            Boundary {
+                id: BoundaryId(1),
+                kind: BoundaryKind::Wall,
+            },
+        ),
+    ];
+    let mut editor = session_with(&dir, &cells, &wall);
+    editor.set_smooth_paint_default(true);
+    assert!(!editor.would_change(at(0, 0)));
+    assert!(!click(&mut editor, Tool::Floor, at(0, 0)));
+    assert!(!editor.set_smooth_uphill(NodeId(1), true).unwrap());
+    assert!(editor.compiled().ramps().is_empty());
+
+    cells.push(Cell::new(-1, 0, 1));
+    let dir = TestDir::new();
+    let mut editor = session_with(&dir, &cells, &wall);
+    assert!(editor.set_smooth_uphill(NodeId(1), true).unwrap());
+    assert!(editor.undo());
+    assert!(editor.map().dungeon().finishes().next().is_none());
+    assert!(editor.redo());
+    editor.save().unwrap();
+    let reopened = Session::open(&dir.0, None).unwrap();
+    let map = reopened.map().dungeon();
+    assert!(!map.smooth_uphill(NodeId(1)));
+    assert_eq!(
+        map.finishes().collect::<Vec<_>>(),
+        [(NodeId(1), NodeId(4), Finish::Ramp)]
+    );
+    assert_eq!(reopened.compiled().ramps().len(), 1);
+}
+
+#[test]
+fn exact_repaint_preview_tracks_changes_and_skips_repeats() {
+    let dir = TestDir::new();
+    let mut editor = session(
+        &dir,
+        &[Cell::new(0, 0, 0), Cell::new(1, 0, 3), Cell::new(2, 0, 3)],
+    );
+    editor.set_smooth_paint_default(true);
+    editor.elevation = Elevation::from_level(3);
+    for shape in [
+        BrushShape::Freehand,
+        BrushShape::Line,
+        BrushShape::Rectangle,
+    ] {
+        editor.brush_shape = shape;
+        let point = at(1, 0);
+        assert!(editor.would_change(point), "{shape:?}");
+        assert_eq!(editor.preview_stroke(point).unwrap().cells(), [(1, 0)]);
+        editor.begin_stroke(point);
+        editor.extend_stroke(at(2, 0));
+        if shape != BrushShape::Rectangle {
+            assert_eq!(editor.stroke().unwrap().cells(), [(1, 0), (2, 0)]);
+        }
+        assert!(editor.finish_stroke().unwrap());
+        assert_eq!(
+            editor.map().dungeon().finish(NodeId(1), NodeId(2)),
+            Some(Finish::Ramp)
+        );
+        assert!(!editor.would_change(point));
+        assert!(editor.preview_stroke(point).unwrap().cells().is_empty());
+        assert!(!click(&mut editor, Tool::Floor, point));
+        assert!(editor.undo());
+    }
+}
+
+#[test]
+fn repaint_preview_uses_the_neighbor_after_a_grouped_move() {
+    let dir = TestDir::new();
+    let mut editor = session(
+        &dir,
+        &[Cell::new(0, 0, 0), Cell::new(0, 0, 8), Cell::new(1, 0, 3)],
+    );
+    editor.set_smooth_paint_default(true);
+    editor.begin_stroke(at(0, 0));
+    assert!(editor.stroke().unwrap().cells().is_empty());
+    editor.extend_stroke(at(1, 0));
+    let preview = editor.stroke().unwrap().cells();
+    assert_eq!(preview.len(), 2);
+    assert!(preview.contains(&(0, 0)) && preview.contains(&(1, 0)));
+    assert!(editor.finish_stroke().unwrap());
+    let map = editor.map().dungeon();
+    assert_eq!(map.at(Cell::new(1, 0, 0)), Some(NodeId(3)));
+    assert_eq!(map.finish(NodeId(1), NodeId(3)), Some(Finish::Ramp));
+}
+
+#[test]
 fn smooth_finish_latches_for_wide_strokes_and_reaches_existing_ids() {
     for shape in [
         BrushShape::Freehand,
@@ -130,11 +229,11 @@ fn smooth_finish_latches_for_wide_strokes_and_reaches_existing_ids() {
         BrushShape::Rectangle,
     ] {
         let dir = TestDir::new();
-        let mut editor = session(
+        let mut editor = session_with(
             &dir,
             &[Cell::new(0, 0, 0), Cell::new(1, 0, 0), Cell::new(1, 0, 8)],
+            &[Edit::SetSmoothUphill(NodeId(2), true)],
         );
-        assert!(editor.set_smooth_uphill(NodeId(2), true).unwrap());
         let original = editor.map().dungeon().floors().clone();
         let revision = editor.revision();
         editor.brush_shape = shape;
@@ -200,10 +299,9 @@ fn fill_finishes_the_new_connections_in_one_revision() {
     ] {
         let dir = TestDir::new();
         let border: Vec<_> = ring(-2, -1, 2, 2, -1).collect();
-        let mut editor = session(&dir, &border);
+        let mut editor = session_with(&dir, &border, &[Edit::SetSmoothUphill(NodeId(2), true)]);
         editor.elevation = Elevation::from_level(-1);
         editor.fill_mode = mode;
-        assert!(editor.set_smooth_uphill(NodeId(2), true).unwrap());
         let revision = editor.revision();
         let map = editor.map().dungeon();
         let before = map.floors().clone();
@@ -327,14 +425,16 @@ fn a_drag_across_new_cells_commits_one_transaction_and_undoes_in_one_step() {
 }
 
 #[test]
-fn an_overlapping_stroke_skips_occupied_and_revisited_cells() {
+fn an_overlapping_stroke_previews_new_floors_and_repaints_once() {
     let dir = TestDir::new();
     let mut session = session(&dir, &[Cell::new(0, 0, 0), Cell::new(1, 0, 0)]);
     session.begin_stroke(at(-1, 0));
     session.extend_stroke(at(2, 0));
     session.extend_stroke(at(0, 0));
     session.extend_stroke(at(3, 0));
-    assert_eq!(session.stroke().unwrap().cells(), [(-1, 0), (2, 0), (3, 0)]);
+    let mut cells = session.stroke().unwrap().cells().to_vec();
+    cells.sort();
+    assert_eq!(cells, [(-1, 0), (0, 0), (1, 0), (2, 0), (3, 0)]);
     assert!(session.finish_stroke().unwrap());
     assert_eq!(row(&session, 0), [-1, 0, 1, 2, 3]);
 }
