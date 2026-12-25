@@ -226,13 +226,13 @@
   },
   "inspector_actions": [
     {
-      "ms": 171140232,
+      "ms": 189217828,
       "event": "capture",
       "name": "0-start",
       "sha256": "25322e563a0c5fd9ac587b35297d014d039728d7b5f078a7faa60c73509ed190"
     },
     {
-      "ms": 171140233,
+      "ms": 189217829,
       "event": "click",
       "at": [
         113,
@@ -241,7 +241,7 @@
       "button": "left"
     },
     {
-      "ms": 171140644,
+      "ms": 189218278,
       "event": "move",
       "at": [
         200,
@@ -249,13 +249,13 @@
       ]
     },
     {
-      "ms": 171141065,
+      "ms": 189218671,
       "event": "capture",
       "name": "outliner",
       "sha256": "379be4fe7e212d83c359afca37eef569f6c3409268c95f6e7768c57f790e2451"
     },
     {
-      "ms": 171141065,
+      "ms": 189218671,
       "event": "click",
       "at": [
         581,
@@ -264,7 +264,7 @@
       "button": "left"
     },
     {
-      "ms": 171141476,
+      "ms": 189219097,
       "event": "move",
       "at": [
         200,
@@ -272,7 +272,7 @@
       ]
     },
     {
-      "ms": 171141900,
+      "ms": 189219532,
       "event": "capture",
       "name": "middle",
       "sha256": "2f2fc81b55728e745018f6aded1ddc7c156380891c9178345c0c1278e48aff2a"

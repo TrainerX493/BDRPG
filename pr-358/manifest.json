@@ -1,8 +1,8 @@
 {
   "title": "Paint Steps and Ramps from either floor",
   "base": "a6ce8ceb6842be664c3a8a586410e3d45b99558b",
-  "after": "75fd8afb99430ea6a0aff5a0fb6148ccf620ea6d",
-  "createdAt": "2026-12-25T08:29:53.962590+00:00",
+  "after": "deb0148b942a8633484ec23fd6b3f12679507afd",
+  "createdAt": "2026-12-25T13:31:00.351630+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [

@@ -1,0 +1,212 @@
+{
+  "theme": "dark",
+  "shortcuts": "defaults",
+  "seed": null,
+  "grid": true,
+  "simulation": "Editor paused",
+  "script": "drag/drag.py",
+  "before": {
+    "commit": "ab859d9fc7066b05e66624b7fafbf1505bb473be",
+    "dirty": false,
+    "native": {
+      "status": "passed",
+      "step": "repaint three exact Floor targets as one drag",
+      "reason": null,
+      "editor_sha256": "126fcb41fb62d339cf8c769d93efc371d34f10c37aaac8f0fbb5b5a855dc5cd4",
+      "project_sha256": "5291e6b271bd3611b6acd0bf7fab32023a65a6b6e94c5d9bc9d2053ec192d04f",
+      "size": "1366x768",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [
+        "--size",
+        "1366x768",
+        "--map",
+        "1",
+        "--view",
+        "0.5,0.5,72",
+        "--elevation",
+        "3",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "4e2ca54541c0c70f4060e13c9042de0d689f686182882d511f5db7021db53b2a",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "events": [
+      {
+        "ms": 172248245,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "ee0e3b07d0b51f88db879d6b5622848605df408f9f39714ff0df71178f16a248"
+      },
+      {
+        "ms": 172248246,
+        "event": "click",
+        "at": [
+          608,
+          34
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 172248630,
+        "event": "move",
+        "at": [
+          511,
+          406
+        ]
+      },
+      {
+        "ms": 172248812,
+        "event": "capture",
+        "name": "before",
+        "sha256": "110f5f36c205a4d8752a4e922ed7644602b31526cb02caebf34506cf21a7ef19"
+      },
+      {
+        "ms": 172249857,
+        "event": "capture",
+        "name": "during",
+        "sha256": "1706d755fea2af22dca72ab8773167e4e31aa1c108533644ab0e3dbcc00fa2f4"
+      },
+      {
+        "ms": 172250053,
+        "event": "key",
+        "key": "Ctrl+S"
+      },
+      {
+        "ms": 172250277,
+        "event": "capture",
+        "name": "after",
+        "sha256": "80798200da35d0934a6004023e2d9a73ca24497b275d01035c029d3bdef08a71"
+      }
+    ],
+    "capture": "during",
+    "saved": {
+      "smooth_uphill": [],
+      "finishes": [
+        [
+          1,
+          2,
+          "ramp"
+        ],
+        [
+          1,
+          3,
+          "ramp"
+        ],
+        [
+          1,
+          4,
+          "ramp"
+        ],
+        [
+          1,
+          5,
+          "ramp"
+        ]
+      ]
+    }
+  },
+  "after": {
+    "commit": "deb0148b942a8633484ec23fd6b3f12679507afd",
+    "dirty": false,
+    "native": {
+      "status": "passed",
+      "step": "repaint three exact Floor targets as one drag",
+      "reason": null,
+      "editor_sha256": "1e50cfc785c000f7c084ac37ea29858b31803562d184b47b761a8f819b872261",
+      "project_sha256": "5291e6b271bd3611b6acd0bf7fab32023a65a6b6e94c5d9bc9d2053ec192d04f",
+      "size": "1366x768",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [
+        "--size",
+        "1366x768",
+        "--map",
+        "1",
+        "--view",
+        "0.5,0.5,72",
+        "--elevation",
+        "3",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "4e2ca54541c0c70f4060e13c9042de0d689f686182882d511f5db7021db53b2a",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "events": [
+      {
+        "ms": 189083939,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "ee0e3b07d0b51f88db879d6b5622848605df408f9f39714ff0df71178f16a248"
+      },
+      {
+        "ms": 189083941,
+        "event": "click",
+        "at": [
+          608,
+          34
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 189084444,
+        "event": "move",
+        "at": [
+          511,
+          406
+        ]
+      },
+      {
+        "ms": 189084812,
+        "event": "capture",
+        "name": "before",
+        "sha256": "110f5f36c205a4d8752a4e922ed7644602b31526cb02caebf34506cf21a7ef19"
+      },
+      {
+        "ms": 189085922,
+        "event": "capture",
+        "name": "during",
+        "sha256": "4240c8f1d7caa3afe4286819e2fbc9a0d9ed3ff895d124b5f63ce47a937859f8"
+      },
+      {
+        "ms": 189086169,
+        "event": "key",
+        "key": "Ctrl+S"
+      },
+      {
+        "ms": 189086472,
+        "event": "capture",
+        "name": "after",
+        "sha256": "6fca325e67d1d992d44522ea3ed2d18867017398e673f7453c7849d734699afd"
+      }
+    ],
+    "capture": "during",
+    "saved": {
+      "smooth_uphill": [],
+      "finishes": [
+        [
+          1,
+          2,
+          "ramp"
+        ],
+        [
+          1,
+          3,
+          "ramp"
+        ],
+        [
+          1,
+          4,
+          "ramp"
+        ],
+        [
+          1,
+          5,
+          "ramp"
+        ]
+      ]
+    }
+  }
+}

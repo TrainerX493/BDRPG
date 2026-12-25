@@ -1,0 +1,288 @@
+{
+  "theme": "dark",
+  "shortcuts": "defaults",
+  "seed": null,
+  "grid": true,
+  "simulation": "Editor paused",
+  "script": "partial/interactive.py",
+  "before": {
+    "commit": "ab859d9fc7066b05e66624b7fafbf1505bb473be",
+    "dirty": false,
+    "native": {
+      "status": "passed",
+      "step": "reopen an existing v2 row with one newly painted Ramp",
+      "reason": null,
+      "editor_sha256": "126fcb41fb62d339cf8c769d93efc371d34f10c37aaac8f0fbb5b5a855dc5cd4",
+      "project_sha256": "881109ef0b2cd5dc04e3d877fbbc910cf0b80c25ab4c8fa3a49debfacf16bf12",
+      "size": "1366x768",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [
+        "--size",
+        "1366x768",
+        "--map",
+        "1",
+        "--view",
+        "0.5,0.5,72",
+        "--elevation",
+        "0",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "98dc71edbf121340c960a3acb60da8a6b4995a16ea0ac24dbb8e89965612ef3d",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "events": [
+      {
+        "ms": 172134953,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "1eb930841d80f531d6df30bd0b67e06f74764fb73da9cbbbae5cd38ae7717e5e"
+      },
+      {
+        "ms": 172134955,
+        "event": "click",
+        "at": [
+          113,
+          63
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 172135584,
+        "event": "click",
+        "at": [
+          581,
+          404
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 172136060,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 172136550,
+        "event": "capture",
+        "name": "initial",
+        "sha256": "2f3aabd18e617c557fa5bfb5a3a60424cf5d07d8252f92335eb3e80f1a201996"
+      },
+      {
+        "ms": 172136550,
+        "event": "click",
+        "at": [
+          1097,
+          211
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 172137005,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 172137484,
+        "event": "capture",
+        "name": "clicked",
+        "sha256": "23dd70f84eb16f418b581941f9c69d4a1619275aed690da5cfcdee968fe82b99"
+      },
+      {
+        "ms": 172137484,
+        "event": "key",
+        "key": "Ctrl+S"
+      },
+      {
+        "ms": 172137777,
+        "event": "capture",
+        "name": "saved",
+        "sha256": "cd3f666d22710cc94e0e950a10d3e41b9812e1d12baeca6d1e9573b38daca281"
+      },
+      {
+        "ms": 172137777,
+        "event": "key",
+        "key": "Ctrl+Z"
+      },
+      {
+        "ms": 172138062,
+        "event": "capture",
+        "name": "undo",
+        "sha256": "9114aa9e41cb20b7ba77940fc72e0e39cf5e541d9b98701306f590be6bf11350"
+      },
+      {
+        "ms": 172138062,
+        "event": "key",
+        "key": "Ctrl+Shift+Z"
+      },
+      {
+        "ms": 172138497,
+        "event": "capture",
+        "name": "redo",
+        "sha256": "cd3f666d22710cc94e0e950a10d3e41b9812e1d12baeca6d1e9573b38daca281"
+      }
+    ],
+    "capture": "initial",
+    "saved": {
+      "smooth_uphill": [],
+      "finishes": [
+        [
+          1,
+          2,
+          "step"
+        ],
+        [
+          1,
+          3,
+          "step"
+        ]
+      ]
+    }
+  },
+  "after": {
+    "commit": "deb0148b942a8633484ec23fd6b3f12679507afd",
+    "dirty": false,
+    "native": {
+      "status": "passed",
+      "step": "reopen an existing v2 row with one newly painted Ramp",
+      "reason": null,
+      "editor_sha256": "1e50cfc785c000f7c084ac37ea29858b31803562d184b47b761a8f819b872261",
+      "project_sha256": "881109ef0b2cd5dc04e3d877fbbc910cf0b80c25ab4c8fa3a49debfacf16bf12",
+      "size": "1366x768",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [
+        "--size",
+        "1366x768",
+        "--map",
+        "1",
+        "--view",
+        "0.5,0.5,72",
+        "--elevation",
+        "0",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "98dc71edbf121340c960a3acb60da8a6b4995a16ea0ac24dbb8e89965612ef3d",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "events": [
+      {
+        "ms": 189076921,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "1eb930841d80f531d6df30bd0b67e06f74764fb73da9cbbbae5cd38ae7717e5e"
+      },
+      {
+        "ms": 189076923,
+        "event": "click",
+        "at": [
+          113,
+          63
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 189077370,
+        "event": "click",
+        "at": [
+          581,
+          404
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 189077786,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 189078226,
+        "event": "capture",
+        "name": "initial",
+        "sha256": "4a44de700c207cc2114837ec3984dcdc831d21a5eda7bf88d61ea66890c3ef6f"
+      },
+      {
+        "ms": 189078226,
+        "event": "click",
+        "at": [
+          1097,
+          211
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 189078655,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 189079054,
+        "event": "capture",
+        "name": "clicked",
+        "sha256": "b0f17bb73644fe4c9c434f6ce131f87c58f22e9a3fa348b01b59f2f2b3981d42"
+      },
+      {
+        "ms": 189079054,
+        "event": "key",
+        "key": "Ctrl+S"
+      },
+      {
+        "ms": 189079346,
+        "event": "capture",
+        "name": "saved",
+        "sha256": "c726589b77a13d26bd5538de731fde33355ff5d2658d0f41d2477137c6a39320"
+      },
+      {
+        "ms": 189079346,
+        "event": "key",
+        "key": "Ctrl+Z"
+      },
+      {
+        "ms": 189079638,
+        "event": "capture",
+        "name": "undo",
+        "sha256": "becd74bb6ce05538b6c079de79a3533f108001287eec1822a60d721e62e94d86"
+      },
+      {
+        "ms": 189079639,
+        "event": "key",
+        "key": "Ctrl+Shift+Z"
+      },
+      {
+        "ms": 189079933,
+        "event": "capture",
+        "name": "redo",
+        "sha256": "c726589b77a13d26bd5538de731fde33355ff5d2658d0f41d2477137c6a39320"
+      }
+    ],
+    "capture": "initial",
+    "saved": {
+      "smooth_uphill": [],
+      "finishes": [
+        [
+          1,
+          2,
+          "ramp"
+        ],
+        [
+          1,
+          3,
+          "ramp"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Stack",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 1600,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 1300,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 3,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 10
+            }
+          ],
+          [
+            3,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": -70
+            }
+          ]
+        ],
+        "smooth_uphill": [
+          1
+        ],
+        "boundaries": [
+          {
+            "floor": 3,
+            "side": "west",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": null,
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}
