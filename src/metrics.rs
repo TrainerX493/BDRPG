@@ -63,7 +63,7 @@ impl Dimensions {
             return Err("every dimension must be at most 100000 mm");
         }
         if self.step_mm == 0 {
-            return Err("step allowance must be positive");
+            return Err("stored step size must be positive");
         }
         if self.wall_height_mm == 0
             || self.wall_thickness_mm == 0
