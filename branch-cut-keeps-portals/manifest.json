@@ -1,0 +1,58 @@
+{
+  "title": "Cut keeps portals",
+  "base": "master 984f99c",
+  "after": "5b845b938b9065c9b8137539a7821c0702a2e2de",
+  "createdAt": "2026-12-25T01:00:12.719233+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "moved-room",
+      "name": "Moved room",
+      "note": "The lower room was cut and pasted three rows down. Links is on: the violet arrow is a portal. After: the moved room still has its own.",
+      "before": "before/moved-room.png",
+      "after": "after/moved-room.png",
+      "beforeSHA256": "5b7016cf77173bbecbb2e3539833dcd02c667e950f3f431bd32f86f2497e82ca",
+      "afterSHA256": "6f6d73456b586623e7079e93f1c2a1be963634106c36a813ef9eaafa89614f28",
+      "identical": false,
+      "changedPercent": 0.03,
+      "diff": "diff/moved-room.png"
+    },
+    {
+      "id": "pressing-ctrl-x",
+      "name": "Pressing Ctrl+X",
+      "note": "Right after Ctrl+X on that room. Before, it asked about the portal it would lose. After, the portal comes along, so the cut goes ahead and the status line says so.",
+      "before": "before/pressing-ctrl-x.png",
+      "after": "after/pressing-ctrl-x.png",
+      "beforeSHA256": "0ded42b68b01f9fd0cc0ed5df03670f127df4b71b676da287736eaa4222f1e63",
+      "afterSHA256": "a13827feaa354a7e1ca0879434996e8f9683b5670f3677d570d913d7ae0060e7",
+      "identical": false,
+      "changedPercent": 2.61,
+      "diff": "diff/pressing-ctrl-x.png"
+    },
+    {
+      "id": "cut-with-the-start",
+      "name": "Cut with the Start",
+      "note": "Cutting the first room, which holds the Start. The question now names only the Start.",
+      "before": "before/cut-with-the-start.png",
+      "after": "after/cut-with-the-start.png",
+      "beforeSHA256": "74ec279453ec054c702cda5e6f53de8166a47cb864b91ea7edef080be6306264",
+      "afterSHA256": "169481b674bb05a5043cca8c30f6e73c5809963389c72024d042600cc7ef4f47",
+      "identical": false,
+      "changedPercent": 0.84,
+      "diff": "diff/cut-with-the-start.png"
+    },
+    {
+      "id": "pasted-twice-at-scale-1-5",
+      "name": "Pasted twice at scale 1.5",
+      "note": "One cut, pasted twice, in a 1366x768 window at display scale 1.5. Each paste has its own portal.",
+      "before": "before/pasted-twice-at-scale-1-5.png",
+      "after": "after/pasted-twice-at-scale-1-5.png",
+      "beforeSHA256": "9d7536f361c17986821416f15efda604f4eafd5acc24e1ce9175e2c6bed420bb",
+      "afterSHA256": "9bf247a302c44e6089c2efe3180d29b95bb5ff255f6c1eb3659128ed4bf79fb3",
+      "identical": false,
+      "changedPercent": 0.06,
+      "diff": "diff/pasted-twice-at-scale-1-5.png"
+    }
+  ]
+}
