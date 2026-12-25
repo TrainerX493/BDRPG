@@ -18,6 +18,12 @@ impl Bucketed for NodeId {
     }
 }
 
+impl Bucketed for (NodeId, NodeId) {
+    fn bucket(&self) -> i64 {
+        self.0.bucket()
+    }
+}
+
 impl Bucketed for BoundaryId {
     fn bucket(&self) -> i64 {
         (self.0 >> 5) as i64

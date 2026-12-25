@@ -9,8 +9,7 @@ use std::collections::{BTreeMap, HashMap};
 type Columns = HashMap<(i32, i32), Option<NodeId>>;
 pub(super) type Slopes = BTreeMap<Edge, Slope>;
 
-/// Each floor's ramp axis and rises, for floors with a ramp on either side.
-pub(super) type SlopedFloors = BTreeMap<NodeId, (usize, Rises)>;
+pub(super) type SlopedFloors = std::collections::BTreeSet<NodeId>;
 
 /// Meters gained from the middle of a wall to its low-coordinate and
 /// high-coordinate ends. Zero keeps that half level.
@@ -113,12 +112,7 @@ pub(super) fn sloped_floors(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slo
         {
             continue;
         }
-        let ends = [ramp.from, ramp.to].map(|id| dims.center(map.floors()[&id]));
-        let (axis, positive) = ascent_axis(ramp.ascent);
-        let half = (ends[1][1] - ends[0][1]) * 0.5;
-        // A tile has ramps on one axis at most; crossing ones aren't inferred.
-        floors.entry(ramp.from).or_insert((axis, [0.; 2])).1[usize::from(positive)] = half;
-        floors.entry(ramp.to).or_insert((axis, [0.; 2])).1[usize::from(!positive)] = -half;
+        floors.extend([ramp.from, ramp.to]);
     }
     floors
 }
@@ -135,9 +129,12 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
     // Look up only the columns beside these walls, in one pass over the floors.
     let mut walls = Vec::new();
     let mut columns = HashMap::<_, Vec<(NodeId, Cell)>>::new();
-    for (&id, &(axis, _)) in &floors {
+    for &id in &floors {
         let cell = map.floors()[&id];
-        for (flank, side) in flanks(axis).into_iter().enumerate() {
+        for side in Side::ALL {
+            let Some(own) = map.side_rises(id, side) else {
+                continue;
+            };
             let edge = cell.edge(side);
             let door = match boundary(map, edge) {
                 Some(BoundaryKind::Opening) => continue,
@@ -149,7 +146,7 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
             for key in [Some((cell.x, cell.z)), beside].into_iter().flatten() {
                 columns.entry(key).or_default();
             }
-            walls.push((id, edge, beside, flank, door));
+            walls.push((id, edge, beside, side, own, door));
         }
     }
     for (&id, &cell) in map.floors().iter() {
@@ -162,20 +159,14 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
     // Along a crossing ramp, the wall takes up this last share of the rise.
     let thickness_share = f64::from(dims.wall_thickness_mm) / f64::from(dims.cell_mm);
     let door_share = f64::from(dims.door_width_mm) / f64::from(dims.cell_mm);
-    for (id, edge, beside, flank, door) in walls {
+    for (id, edge, beside, side, own, door) in walls {
         let cell = map.floors()[&id];
-        let (axis, own) = floors[&id];
-        let rises = |other: NodeId| match floors.get(&other) {
-            Some(&(other_axis, rises)) if other_axis == axis => rises,
-            // A wall at the end of a ramp stands on that ramp's level landing.
-            _ => [0.; 2],
-        };
         let own_column = columns[&(cell.x, cell.z)].as_slice();
         let far_column = beside.map_or(&[][..], |key| columns[&key].as_slice());
         let far = far_column
             .iter()
             .find(|(_, other)| other.level == cell.level)
-            .map(|&(other, _)| rises(other));
+            .map(|&(other, _)| map.side_rises(other, side.opposite()).unwrap_or_default());
         let mut slope = Slope {
             foot: own,
             crest: own,
@@ -197,28 +188,23 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
             // Never push the top through a floor above that it doesn't reach now.
             let pierces = *rise > 0.
                 && [
-                    (own_column, true, flank),
-                    (far_column, far.is_some(), 1 - flank),
+                    (own_column, true, side),
+                    (far_column, far.is_some(), side.opposite()),
                 ]
                 .into_iter()
                 .any(|(column, room, face)| {
                     column.iter().any(|&(other, above)| {
                         let height = dims.height(above.level) - base;
-                        let roof = match floors.get(&other) {
-                            Some(&(other_axis, rises)) if other_axis == axis => {
-                                let end = height + rises[half];
-                                Roof {
-                                    middle: height,
-                                    end,
-                                    highest: height.max(end),
-                                }
+                        let roof = if let Some(rises) = map.side_rises(other, face) {
+                            let end = height + rises[half];
+                            Roof {
+                                middle: height,
+                                end,
+                                highest: height.max(end),
                             }
-                            // A crossing ramp is as high all along this wall.
-                            Some(&(_, rises)) => {
-                                let rise = rises[face];
-                                Roof::level(height + rise - rise.max(0.) * thickness_share)
-                            }
-                            None => Roof::level(height),
+                        } else {
+                            let rise = map.side_midpoint_rise(other, face);
+                            Roof::level(height + rise - rise.max(0.) * thickness_share)
                         };
                         height > 0. && roof.is_pierced(wall_height, *rise, room)
                     })
@@ -304,11 +290,9 @@ fn stepped_crests(map: &CompiledMap, slopes: &mut Slopes) {
                 end = next;
             }
             if !nodes.iter().any(|node| fractional(&map.floors()[node]))
-                && !nodes.windows(2).any(|pair| {
-                    map.ramps()
-                        .get(&pair[0])
-                        .is_some_and(|ramp| ramp.to == pair[1])
-                })
+                && !nodes
+                    .windows(2)
+                    .any(|pair| map.ramps().contains_key(&(pair[0], pair[1])))
             {
                 continue;
             }

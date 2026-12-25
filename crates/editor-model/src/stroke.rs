@@ -156,11 +156,12 @@ pub struct Stroke {
     edges: Vec<Edge>,
     edits: Vec<Edit>,
     floor_moves: Vec<NodeId>,
+    repainted: Vec<NodeId>,
     pub(crate) ambiguous_replacement: Option<Cell>,
     next_node: Option<u64>,
     next_boundary: Option<u64>,
     pub(crate) exhausted_at: Option<RejectionTarget>,
-    pub(crate) smooth_new_floors: bool,
+    pub(crate) smooth_finish: bool,
 }
 
 impl Stroke {
@@ -196,11 +197,12 @@ impl Stroke {
             edges: Vec::new(),
             edits: Vec::new(),
             floor_moves: Vec::new(),
+            repainted: Vec::new(),
             ambiguous_replacement: None,
             next_node: map.next_node_id().map(|id| id.0),
             next_boundary: map.next_boundary_id().map(|id| id.0),
             exhausted_at: None,
-            smooth_new_floors: false,
+            smooth_finish: false,
         };
         stroke.press(map);
         stroke
@@ -290,8 +292,8 @@ impl Stroke {
         &self.edits
     }
 
-    pub(crate) fn into_edits(self) -> Vec<Edit> {
-        self.edits
+    pub(crate) fn into_edits(self) -> (Vec<Edit>, Vec<NodeId>) {
+        (self.edits, self.repainted)
     }
 
     pub(crate) fn extend(&mut self, map: &Dungeon, mut to: Point) {
@@ -435,6 +437,7 @@ impl Stroke {
         self.edges.clear();
         self.edits.clear();
         self.floor_moves.clear();
+        self.repainted.clear();
         self.ambiguous_replacement = None;
         self.next_node = map.next_node_id().map(|id| id.0);
         self.next_boundary = map.next_boundary_id().map(|id| id.0);
@@ -502,7 +505,11 @@ impl Stroke {
                         return;
                     }
                 },
-                Some(FloorPaintTarget::Exact) | None => return,
+                Some(FloorPaintTarget::Exact) => {
+                    self.repainted.push(map.at(cell).unwrap());
+                    return;
+                }
+                None => return,
             },
             Tool::Erase => match map.at(cell) {
                 Some(id) => Edit::Erase(id),

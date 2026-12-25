@@ -242,7 +242,7 @@ fn single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side() {
 }
 
 #[test]
-fn paint_gestures_carry_shared_side_once_and_only_new_ids_get_ramp_default() {
+fn paint_gestures_carry_shared_side_once_and_finish_the_moved_floors() {
     for shape in [
         BrushShape::Freehand,
         BrushShape::Line,
@@ -275,7 +275,8 @@ fn paint_gestures_carry_shared_side_once_and_only_new_ids_get_ramp_default() {
             assert_stable_references(&before, map);
             assert!(!map.smooth_uphill(A));
             assert!(map.smooth_uphill(B));
-            assert!(map.smooth_uphill(fresh));
+            assert_eq!(map.finish(A, B), Some(bdrpg::dungeon::Finish::Ramp));
+            assert_eq!(map.finish(B, fresh), Some(bdrpg::dungeon::Finish::Ramp));
             let after = map.clone();
             assert!(editor.undo());
             assert_eq!(editor.revision(), revision);
@@ -550,4 +551,60 @@ fn moved_ids_and_clear_gap_survive_save_and_reopen() {
     assert_eq!(saved.at(cell(0, 0, 35)), Some(A));
     reopened.save().unwrap();
     assert_eq!(Session::open(&dir.0, None).unwrap().map().dungeon(), &saved);
+}
+
+#[test]
+fn paint_either_end_of_the_mixed_row_and_walk_both_ways() {
+    use bdrpg::navigation::LinkId::Neighbor;
+    let dir = TestDir::new();
+    let mut editor = dir.open(Dungeon::default());
+    for (x, ticks, ramp) in [(0, 0, false), (-1, 30, false), (1, 30, true)] {
+        editor.set_smooth_paint_default(ramp);
+        assert!(paint(&mut editor, x, 0, ticks).unwrap());
+    }
+    let middle = NodeId(1);
+    let west = NodeId(2);
+    let east = NodeId(3);
+    let mixed = editor.compiled().clone();
+    assert_eq!(mixed.ramps().len(), 1);
+    assert_eq!(mixed.ramps().values().next().unwrap().to, east);
+    let mut player = mixed.try_preview_at(west).unwrap();
+    for to in [middle, east, middle, west] {
+        let edge = Neighbor(player.current(), to);
+        assert!(player.follow(edge));
+    }
+    assert_eq!(mixed.standing_center(middle), Some([1., 0.09375, 1.]));
+    assert_eq!(
+        mixed.walk_route(Neighbor(west, middle)).unwrap().points(),
+        &[
+            [-1., 0.75, 1.],
+            [0.25, 0.75, 1.],
+            [0.25, 0., 1.],
+            [0.75, 0., 1.],
+            [1., 0.09375, 1.]
+        ]
+    );
+    assert_eq!(
+        mixed.walk_route(Neighbor(middle, east)).unwrap().points(),
+        &[[1., 0.09375, 1.], [2.75, 0.75, 1.], [3., 0.75, 1.]]
+    );
+    editor.save().unwrap();
+    let reopened = Session::open(&dir.0, None).unwrap();
+    assert_eq!(reopened.compiled(), &mixed);
+    assert!(paint(&mut editor, -1, 0, 30).unwrap());
+    assert_eq!(editor.compiled().ramps().len(), 2);
+    assert!(!paint(&mut editor, -1, 0, 30).unwrap());
+    assert!(editor.undo());
+    assert_eq!(editor.compiled(), &mixed);
+    assert!(editor.redo());
+    assert_eq!(editor.compiled().ramps().len(), 2);
+    editor.set_smooth_paint_default(false);
+    assert!(paint(&mut editor, -1, 0, -10).unwrap());
+    let map = editor.map().dungeon();
+    assert_eq!(map.at(cell(-1, 0, -10)), Some(west));
+    assert_eq!(map.finishes().count(), 2);
+    assert_eq!(map.finish(west, middle), Some(bdrpg::dungeon::Finish::Step));
+    assert_eq!(map.finish(east, middle), Some(bdrpg::dungeon::Finish::Ramp));
+    assert!(paint(&mut editor, 0, 0, 0).unwrap());
+    assert!(editor.compiled().ramps().is_empty());
 }

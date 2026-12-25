@@ -1,6 +1,8 @@
 #![cfg(not(target_family = "wasm"))]
 
-use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId};
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, Finish, NodeId,
+};
 use bdrpg::navigation::FollowError;
 use bdrpg::project::{Found, ManifestProblem, MapEditError, MapId, Project};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
@@ -100,7 +102,7 @@ fn smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state() {
             level: editor.elevation,
         };
         let id = editor.map().dungeon().at(cell).unwrap();
-        assert!(editor.map().dungeon().smooth_uphill(id));
+        assert_eq!(editor.map().dungeon().finishes().count(), 0);
         authored.push((map, id, cell));
     }
 
@@ -115,13 +117,13 @@ fn smooth_paint_default_is_shared_without_persisting_or_changing_dirty_state() {
     for (map, id, cell) in authored {
         let dungeon = opened.project().maps()[&map].dungeon();
         assert_eq!(dungeon.at(cell), Some(id));
-        assert!(dungeon.smooth_uphill(id));
+        assert_eq!(dungeon.finishes().count(), 0);
     }
     assert_eq!(fs::read(source.join("project.json")).unwrap(), bytes);
 }
 
 #[test]
-fn smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids() {
+fn smooth_finish_latches_for_wide_strokes_and_reaches_existing_ids() {
     for shape in [
         BrushShape::Freehand,
         BrushShape::Line,
@@ -130,7 +132,7 @@ fn smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids() {
         let dir = TestDir::new();
         let mut editor = session(
             &dir,
-            &[Cell::new(0, 0, 0), Cell::new(1, 0, 0), Cell::new(1, 0, 1)],
+            &[Cell::new(0, 0, 0), Cell::new(1, 0, 0), Cell::new(1, 0, 8)],
         );
         assert!(editor.set_smooth_uphill(NodeId(2), true).unwrap());
         let original = editor.map().dungeon().floors().clone();
@@ -152,7 +154,12 @@ fn smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids() {
             .filter(|id| !original.contains_key(id))
             .collect();
         assert!(!added.is_empty(), "{shape:?}");
-        assert!(added.iter().all(|&id| map.smooth_uphill(id)), "{shape:?}");
+        let finishes = map.finishes().collect::<Vec<_>>();
+        assert!(finishes.iter().all(|&(_, _, f)| f == Finish::Ramp));
+        assert_eq!(map.finish(NodeId(1), NodeId(2)), Some(Finish::Ramp));
+        assert!(added
+            .iter()
+            .all(|id| finishes.iter().any(|(a, b, _)| id == a || id == b)));
         assert!(!map.smooth_uphill(NodeId(1)));
         assert!(map.smooth_uphill(NodeId(2)));
         assert!(!map.smooth_uphill(NodeId(3)), "other exact elevation");
@@ -161,9 +168,10 @@ fn smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids() {
         assert_eq!(editor.map().dungeon().floors(), &original);
         assert!(editor.redo());
         assert_eq!(editor.map().dungeon().floors(), &all);
-        assert!(added
-            .iter()
-            .all(|&id| editor.map().dungeon().smooth_uphill(id)));
+        assert_eq!(
+            editor.map().dungeon().finishes().collect::<Vec<_>>(),
+            finishes
+        );
 
         editor.brush_shape = BrushShape::Freehand;
         editor.brush_size = BrushSize::One;
@@ -184,7 +192,7 @@ fn smooth_paint_default_latches_for_wide_strokes_and_only_changes_new_ids() {
 }
 
 #[test]
-fn smooth_paint_default_adds_fill_preferences_in_one_revision() {
+fn fill_finishes_the_new_connections_in_one_revision() {
     for mode in [
         FillMode::Contiguous,
         FillMode::BoundaryAware,
@@ -209,23 +217,20 @@ fn smooth_paint_default_adds_fill_preferences_in_one_revision() {
             .filter(|id| !before.contains_key(id))
             .collect();
         assert_eq!(new.len(), 4);
-        let preferences = |editor: &Session| {
-            editor
-                .map()
-                .dungeon()
-                .smooth_uphill_tiles()
-                .collect::<BTreeSet<_>>()
-        };
-        let expected: BTreeSet<_> = new.into_iter().chain([NodeId(2)]).collect();
-        assert_eq!(preferences(&editor), expected, "{mode:?}");
+        let finishes = |s: &Session| s.map().dungeon().finishes().collect::<Vec<_>>();
+        let expected = finishes(&editor);
+        assert_eq!(expected.len(), 12, "{mode:?}");
+        assert!(expected
+            .iter()
+            .all(|(a, b, f)| *f == Finish::Ramp && (new.contains(a) || new.contains(b))));
         editor.set_smooth_paint_default(false);
         assert!(editor.undo());
         assert_eq!(editor.revision(), revision);
         assert_eq!(editor.map().dungeon().floors(), &before);
-        assert_eq!(preferences(&editor), BTreeSet::from([NodeId(2)]));
+        assert!(finishes(&editor).is_empty());
         assert!(editor.redo());
         assert_eq!(editor.map().dungeon().floors(), &after);
-        assert_eq!(preferences(&editor), expected);
+        assert_eq!(finishes(&editor), expected);
     }
 }
 

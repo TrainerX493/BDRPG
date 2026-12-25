@@ -119,6 +119,19 @@ pub(super) fn render_look(
     ramp_fronts::draw(map, eye, reach, |block, profile| {
         frame.project(block, Material::Other(RISER), Some(profile));
     });
+    for facet in map.floor_facets() {
+        let [a, b, c] = facet.points;
+        let bounds = Block {
+            min: std::array::from_fn(|i| a[i].min(b[i]).min(c[i])),
+            max: std::array::from_fn(|i| a[i].max(b[i]).max(c[i])),
+        };
+        let cell = map.floors()[&facet.floor];
+        frame.project(
+            bounds,
+            Material::Other(floor_color(cell.x.into(), cell.z.into())),
+            Some(Profile::Facet(Triangle::new(a, b, c))),
+        );
+    }
     for run in map.smooth_runs() {
         let plane = Plane::ramp(run);
         let cell = map.floors()[&run.from];
@@ -196,11 +209,52 @@ impl Plane {
 }
 
 #[derive(Clone, Copy)]
+struct Triangle {
+    origin: [f64; 3],
+    axis: usize,
+    along: f64,
+    across: f64,
+    rise: f64,
+    bend: f64,
+}
+
+impl Triangle {
+    fn new(a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> Self {
+        let axis = if a[0] != b[0] { 0 } else { 2 };
+        Self {
+            origin: a,
+            axis,
+            along: b[axis] - a[axis],
+            across: c[2 - axis] - a[2 - axis],
+            rise: b[1] - a[1],
+            bend: c[1] - b[1],
+        }
+    }
+
+    fn hit(self, eye: [f64; 3], ray: [f64; 3]) -> Option<(f64, Face)> {
+        let u = (eye[self.axis] - self.origin[self.axis]) / self.along;
+        let v = (eye[2 - self.axis] - self.origin[2 - self.axis]) / self.across;
+        let du = ray[self.axis] / self.along;
+        let dv = ray[2 - self.axis] / self.across;
+        let slope = ray[1] - du * self.rise - dv * self.bend;
+        let d = (self.origin[1] - eye[1] + u * self.rise + v * self.bend) / slope;
+        let (along, across) = (u + du * d, v + dv * d);
+        // Include the common diagonal in both ray tests despite roundoff.
+        (d > 0. && along <= 1. + 1e-10 && across >= -1e-10 && across <= along + 1e-10)
+            .then_some((d, if slope < 0. { Face::Top } else { Face::Bottom }))
+    }
+}
+
+#[derive(Clone, Copy)]
 enum Profile {
+    Facet(Triangle),
     /// A real, two-sided floor with no vertical faces.
     Surface(Plane, FloorColors),
     /// A wall or door part between a sloped foot and a sloped top.
-    Wall { foot: Plane, crest: Plane },
+    Wall {
+        foot: Plane,
+        crest: Plane,
+    },
 }
 
 /// The planes of a sloped wall part relative to one eye.
@@ -365,7 +419,12 @@ impl Frame {
                 }
                 let slope = (height as f64 * 0.5 - row as f64 - 0.5) / self.focal;
                 let hit = slope * enter;
-                let (distance, surface) = if let Some(cut) = cut {
+                let (distance, surface) = if let Some(Profile::Facet(facet)) = profile {
+                    let Some(hit) = facet.hit(self.eye, [dx, slope, dz]) else {
+                        continue;
+                    };
+                    hit
+                } else if let Some(cut) = cut {
                     let along = if cut.axis == 0 { dx } else { dz };
                     match cut.hit(enter, exit, slope, along) {
                         Some(hit) => hit,

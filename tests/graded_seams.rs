@@ -71,7 +71,7 @@ fn check_flat_landing(cell: i64, width: i64, density: i64, xz: i32, j: i64) {
                 ])
                 .unwrap()
                 .compile();
-            assert!(map.ramps().contains_key(&A));
+            assert!(map.ramps().contains_key(&(A, B)));
             let tag = (cell, width, density, xz, j, transpose, side_entry);
             let cause = roof_cause(3);
             assert_eq!(
@@ -323,7 +323,7 @@ fn a_portal_cannot_reach_a_promoted_landing_without_clearance() {
             .edited(&[Edit::SetSmoothUphill(A, true)])
             .unwrap()
             .compile();
-        assert!(after.ramps().contains_key(&A));
+        assert!(after.ramps().contains_key(&(A, B)));
         assert_eq!(after.links(), before.links());
         let mut p = after.try_preview_at(portal_start).unwrap();
         let mut calls = 0;

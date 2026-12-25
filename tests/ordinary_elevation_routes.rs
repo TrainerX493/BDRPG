@@ -89,8 +89,8 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
 
             let poses = if smooth {
                 assert_eq!(map.ramps().len(), 2);
-                assert_eq!((map.ramps()[&A].from, map.ramps()[&A].to), (A, B));
-                assert_eq!((map.ramps()[&B].from, map.ramps()[&B].to), (B, C));
+                assert_eq!((map.ramps()[&(A, B)].from, map.ramps()[&(A, B)].to), (A, B));
+                assert_eq!((map.ramps()[&(B, C)].from, map.ramps()[&(B, C)].to), (B, C));
                 assert!(map.step_risers().is_empty());
                 [[1., ramp_a_y, 1.], [3., ramp_b_y, 1.], [5., 2.5, 1.]]
             } else {

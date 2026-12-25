@@ -24,7 +24,7 @@ pub use stroke::{
     FloorPaintTarget, Point, Stroke, Tool,
 };
 
-use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, EditOutcome, NodeId};
+use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, EditOutcome, Finish, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
 use bdrpg::project::{Binding, Found, MapEditError, MapId, Project, ProjectMap};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
@@ -72,7 +72,8 @@ impl RejectionTarget {
             {
                 Self::Floor(*id)
             }
-            [Edit::MoveFloorElevations(ids, _)]
+            [Edit::MoveFloorElevations(ids, _), Edit::PaintFinish(_, _)]
+            | [Edit::MoveFloorElevations(ids, _)]
                 if ids.len() == 1 && map.floors().contains_key(&ids[0]) =>
             {
                 Self::Floor(ids[0])
@@ -393,7 +394,7 @@ impl Session {
         true
     }
 
-    /// The session's shared preference for new floors, across every map and level.
+    /// The session's shared finish for Floor and Fill, across every map and level.
     pub fn smooth_paint_default(&self) -> bool {
         self.smooth_paint_default
     }
@@ -483,14 +484,14 @@ impl Session {
                 self.map().dungeon(),
                 at,
             );
-            stroke.smooth_new_floors = self.smooth_paint_default && self.tool == Tool::Floor;
+            stroke.smooth_finish = self.smooth_paint_default && self.tool == Tool::Floor;
             stroke
         })
     }
 
     pub fn fill(&mut self, at: Point) -> Result<bool, FillError> {
         self.cancel_stroke();
-        let smooth_new_floors = self.smooth_paint_default;
+        let smooth_finish = self.smooth_paint_default;
         if !self.editable() {
             return Err(FillError::Elevation);
         }
@@ -508,7 +509,7 @@ impl Session {
                 });
             }
         })?;
-        self.commit_brush_batch(edits, smooth_new_floors)
+        self.commit_brush_batch(edits, Vec::new(), smooth_finish)
             .map_err(FillError::Edit)
     }
 
@@ -541,24 +542,27 @@ impl Session {
             self.rejection = Some(Rejection { error, target });
             return Err(error);
         }
-        let smooth_new_floors = stroke.smooth_new_floors;
-        self.commit_brush_batch(stroke.into_edits(), smooth_new_floors)
+        let smooth_finish = stroke.smooth_finish;
+        let (edits, repainted) = stroke.into_edits();
+        self.commit_brush_batch(edits, repainted, smooth_finish)
     }
 
     fn commit_brush_batch(
         &mut self,
         mut edits: Vec<Edit>,
-        smooth_new_floors: bool,
+        mut painted: Vec<NodeId>,
+        smooth: bool,
     ) -> Result<bool, MapEditError> {
-        if smooth_new_floors {
-            // A Paint allocates a fresh Tile Space. Commit its preference with the
-            // same batch, never for an occupied cell or a different brush edit.
-            for index in 0..edits.len() {
-                if let Edit::Paint(id, _) = edits[index] {
-                    edits.push(Edit::SetSmoothUphill(id, true));
-                }
+        // Resolve both endpoints after all allocations and the grouped move.
+        for edit in &edits {
+            match edit {
+                Edit::Paint(id, _) => painted.push(*id),
+                Edit::MoveFloorElevations(ids, _) => painted.extend(ids),
+                _ => {}
             }
         }
+        let finish = if smooth { Finish::Ramp } else { Finish::Step };
+        edits.extend(painted.into_iter().map(|id| Edit::PaintFinish(id, finish)));
         self.commit(&edits)
     }
 
@@ -588,13 +592,23 @@ impl Session {
     pub fn set_smooth_uphill(&mut self, id: NodeId, enabled: bool) -> Result<bool, MapEditError> {
         let map = self.map().dungeon();
         if !self.editable()
-            || map.floors().get(&id).is_some_and(|cell| {
-                !editable_elevation(cell.level) || map.smooth_uphill(id) == enabled
-            })
+            || map
+                .floors()
+                .get(&id)
+                .is_some_and(|cell| !editable_elevation(cell.level))
         {
             return Ok(false);
         }
-        self.commit(&[Edit::SetSmoothUphill(id, enabled)])
+        let finish = if enabled { Finish::Ramp } else { Finish::Step };
+        let mut edits = vec![Edit::SetSmoothUphill(id, enabled)];
+        for side in Side::ALL {
+            if let Some(to) = map.finish_neighbor(id, side) {
+                if map.floors()[&id].level < map.floors()[&to].level {
+                    edits.push(Edit::SetFinish(id, to, finish));
+                }
+            }
+        }
+        self.commit(&edits)
     }
 
     /// Set the active map's start floor. Returns whether it made a new revision.

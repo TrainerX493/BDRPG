@@ -6,7 +6,7 @@
 //! between them never moves the Map View (#228).
 
 use super::{
-    brush_options, elevation_label, fill_options, inspect_options, new_floor_finish, paste_options,
+    brush_options, elevation_label, fill_options, inspect_options, paint_finish, paste_options,
     select_options,
 };
 use bdrpg::spatial::Elevation;
@@ -51,18 +51,18 @@ impl BrushControls {
         }
     }
 
-    /// Draws Auto Wall, the new-floor finish for Floor and Fill, and the brush's own options.
+    /// Draws Auto Wall, the shared finish for Floor and Fill, and the brush's own options.
     pub fn show(&mut self, ui: &mut Ui, number_fields: &mut Vec<egui::Id>) {
         ui.checkbox(&mut self.exterior, "Auto Wall").on_hover_text(
             "Automatically wall exposed floor edges. Joined floors leave their shared side open; painted sides take precedence.",
         );
         if matches!(self.tool, Tool::Floor | Tool::Fill) {
-            let finish = new_floor_finish(self.smooth);
+            let finish = paint_finish(self.smooth);
             ui.add_enabled(
                 self.smooth_enabled,
                 egui::Checkbox::new(&mut self.smooth, finish),
             )
-            .on_hover_text("Steps: new floors are stepped. Ramps: new floors request Smooth uphill on any map. Existing floors keep their settings.")
+            .on_hover_text("Floor paint sets all four connections to Steps or Ramps. Repaint either end to change a connection. Stacked choices stay unchanged.")
             .on_disabled_hover_text("Choose an editable elevation first.");
             // Steps and Ramps differ in width; keep the wider so a toggle leaves the toolbar still.
             let font = egui::TextStyle::Button.resolve(ui.style());

@@ -96,6 +96,7 @@ fn authored_seed(start: NodeId, x: i32, wall: BoundaryId) -> MapRecords {
             surfaces: vec![],
             anchors: vec![],
         },
+        finishes: vec![],
         smooth_uphill: vec![],
     }
 }

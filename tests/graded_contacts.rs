@@ -268,7 +268,7 @@ fn toggling_a_distant_ramp_keeps_the_existing_ordinary_clearance_result() {
         .edited(&[Edit::SetSmoothUphill(C, true)])
         .unwrap()
         .compile();
-    assert!(revised.ramps().contains_key(&C));
+    assert!(revised.ramps().contains_key(&(C, D)));
     for (a, b) in [(A, B), (B, A)] {
         let link = LinkId::Neighbor(a, b);
         assert_eq!(revised.traversal(link), before.traversal(link));

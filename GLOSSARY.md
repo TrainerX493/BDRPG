@@ -249,7 +249,7 @@ _Avoid_: Exit.
 A generated step between compatible **Surfaces** whose authored elevation difference falls within the ordinary graph admission limit (native default 0.7 toolbar elevation). A link still needs a supported, unobstructed route; actual profiled discontinuities have a separate physical allowance.
 
 **Inferred Ramp**:
-A slope from an ordinary lower **Tile Space** toward a unique higher neighbor. It changes the support and clearance profile, not the number of destinations or the direction of a **Navigation Link**.
+A slope between two neighboring **Tile Spaces**. Both directions share one finish, Step or Ramp. The slope changes support and clearance. The **Navigation Graph** still determines the destinations.
 
 ### Movement
 
