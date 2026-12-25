@@ -186,9 +186,12 @@ fn copying_and_cutting_say_which_portals_came_along() {
     assert_eq!(h.state().session.map().dungeon().transitions().len(), 3);
     key(&mut h, Modifiers::NONE, egui::Key::Escape);
 
-    // Cutting asks about the portals first, then says that both stayed behind.
+    // Cutting asks first about the portal it would lose, not the one that comes along.
     select_hall(&mut h);
     key(&mut h, Modifiers::COMMAND, egui::Key::X);
+    assert!(h
+        .query_by_label("Cutting the selection also removes 1 portal. Undo brings it all back.")
+        .is_some());
     // The Inspector has its own Cut button, so press the one under the dialog's heading.
     let heading = h
         .get_by_label("Cut more than the selection?")
@@ -203,9 +206,43 @@ fn copying_and_cutting_say_which_portals_came_along() {
     click(&mut h, accept, PointerButton::Primary);
     assert_eq!(
         h.state().message.as_deref(),
-        Some("Cut 6 floors and 1 side. The copy left out 2 portals")
+        Some("Cut 6 floors and 1 side, plus 1 portal. The copy left out 1 portal")
     );
     assert_eq!(h.state().session.map().dungeon().transitions().len(), 1);
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    let spot = tile_center(&h, 2, 1);
+    click(&mut h, spot, PointerButton::Primary);
+    assert_eq!(floors(&h), 13);
+    assert_eq!(h.state().session.map().dungeon().transitions().len(), 2);
+}
+
+#[test]
+fn cutting_a_room_with_its_own_portal_needs_no_question_but_deleting_it_does() {
+    let root = tempfile::tempdir().unwrap();
+    let inside = Edit::AddTransition(Transition {
+        id: TransitionId(1),
+        from: NodeId(6),
+        to: NodeId(1),
+        kind: TransitionKind::Portal,
+    });
+    let (mut h, _, _) = workspace_with(root.path(), &[inside]);
+    select_hall(&mut h);
+    key(&mut h, Modifiers::NONE, egui::Key::Delete);
+    assert!(h
+        .query_by_label("Deleting the selection also removes 1 portal. Undo brings it all back.")
+        .is_some());
+    h.get_by_role_and_label(Role::Button, "Cancel").click();
+    h.run();
+    assert_eq!(floors(&h), 6);
+
+    key(&mut h, Modifiers::COMMAND, egui::Key::X);
+    assert!(h.state().dialog.is_none());
+    assert_eq!(
+        h.state().message.as_deref(),
+        Some("Cut 6 floors and 1 side, plus 1 portal")
+    );
+    assert_eq!(floors(&h), 0);
+    assert!(h.state().session.map().dungeon().transitions().is_empty());
 }
 
 #[test]

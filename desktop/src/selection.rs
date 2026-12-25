@@ -483,7 +483,7 @@ fn readout(orientation: editor_model::Orientation, placement: &Placement) -> Str
     text
 }
 
-fn copied_message(session: &Session, verb: &str) -> String {
+fn copied_message(session: &Session, verb: &str, left_out: &str) -> String {
     let copy = session.clipboard().expect("just copied");
     let mut text = format!(
         "{verb} {} and {}",
@@ -497,7 +497,7 @@ fn copied_message(session: &Session, verb: &str) -> String {
         );
     }
     if let Some(left) = copy.left_out().describe() {
-        text += &format!(". Left out {left}");
+        text += &format!(". {left_out} {left}");
     }
     text
 }
@@ -516,7 +516,7 @@ pub fn copy(editor: &mut Editor) {
     };
     if editor.session.copy(&selection) {
         editor.canvas.selecting.copied();
-        editor.message = Some(copied_message(&editor.session, "Copied"));
+        editor.message = Some(copied_message(&editor.session, "Copied", "Left out"));
     } else {
         editor.message = Some("The selection has nothing to copy now".into());
     }
@@ -539,7 +539,7 @@ pub fn remove(editor: &mut Editor, cut: bool) {
         ));
         return;
     }
-    if removal.dependents.any() {
+    if removal.losses(cut).any() {
         editor.ask(Dialog::RemoveSelection {
             selection,
             removal,
@@ -559,24 +559,15 @@ pub fn finish_removal(editor: &mut Editor, selection: Selection, removal: &Remov
     editor.message = Some(match result {
         Ok(_) => {
             editor.canvas.selecting.clear(editor.session.map_id());
-            let removed = format!(
-                "{} and {}",
-                plural(removal.floors, "floor", "floors"),
-                plural(removal.boundaries, "side", "sides")
-            );
             if cut {
                 editor.canvas.selecting.copied();
-                let mut text = format!("Cut {removed}");
-                if let Some(left) = editor
-                    .session
-                    .clipboard()
-                    .and_then(|copy| copy.left_out().describe())
-                {
-                    text += &format!(". The copy left out {left}");
-                }
-                text
+                copied_message(&editor.session, "Cut", "The copy left out")
             } else {
-                format!("Deleted {removed}")
+                format!(
+                    "Deleted {} and {}",
+                    plural(removal.floors, "floor", "floors"),
+                    plural(removal.boundaries, "side", "sides")
+                )
             }
         }
         Err(RemoveError::Stale) => "The map changed, so nothing was removed. Try again".into(),
@@ -677,7 +668,8 @@ pub fn removal_question(removal: &Removal, cut: bool) -> (String, String) {
     } else {
         ("Delete", "Deleting")
     };
-    let kept = removal.dependents.kept_floor_sides;
+    let losses = removal.losses(cut);
+    let kept = losses.kept_floor_sides;
     let kept = (kept > 0).then(|| {
         plural(
             kept,
@@ -687,7 +679,7 @@ pub fn removal_question(removal: &Removal, cut: bool) -> (String, String) {
     });
     let extra = editor_model::Dependents {
         kept_floor_sides: 0,
-        ..removal.dependents
+        ..losses
     }
     .describe();
     let heading = if extra.is_some() {

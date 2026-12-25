@@ -1,0 +1,40 @@
+1280x720@1-move-after: passed 
+    before the move: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "2": [[7, 1], [5, 2]]}}
+    after the move: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "3": [[7, 4], [5, 5]]}}
+1280x720@1-move-before: passed 
+    before the move: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "2": [[7, 1], [5, 2]]}}
+    after the move: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]]}}
+1280x720@1-part-after: passed 
+    after the paste: {"floors": 5, "portals": {}}
+1280x720@1-part-before: passed 
+    after the paste: {"floors": 5, "portals": {}}
+1280x720@1-whole-after: passed 
+    after the cut: {"floors": 0, "portals": {}}
+    after two pastes: {"floors": 10, "portals": {"2": [[2, 1], [0, 2]], "3": [[7, 3], [5, 4]]}}
+    after three Undos: {"floors": 5, "portals": {"1": [[2, 0], [0, 1]]}}
+    after three Redos: {"floors": 10, "portals": {"2": [[2, 1], [0, 2]], "3": [[7, 3], [5, 4]]}}
+1280x720@1-whole-before: passed 
+    after the cut: {"floors": 0, "portals": {}}
+    after two pastes: {"floors": 10, "portals": {}}
+    after three Undos: {"floors": 5, "portals": {"1": [[2, 0], [0, 1]]}}
+    after three Redos: {"floors": 10, "portals": {}}
+1366x768@1.5-move-after: passed 
+    before the move: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "2": [[7, 1], [5, 2]]}}
+    after the move: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "3": [[7, 4], [5, 5]]}}
+1366x768@1.5-move-before: passed 
+    before the move: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]], "2": [[7, 1], [5, 2]]}}
+    after the move: {"floors": 10, "portals": {"1": [[2, 0], [0, 1]]}}
+1366x768@1.5-part-after: passed 
+    after the paste: {"floors": 5, "portals": {}}
+1366x768@1.5-part-before: passed 
+    after the paste: {"floors": 5, "portals": {}}
+1366x768@1.5-whole-after: passed 
+    after the cut: {"floors": 0, "portals": {}}
+    after two pastes: {"floors": 10, "portals": {"2": [[2, 1], [0, 2]], "3": [[7, 3], [5, 4]]}}
+    after three Undos: {"floors": 5, "portals": {"1": [[2, 0], [0, 1]]}}
+    after three Redos: {"floors": 10, "portals": {"2": [[2, 1], [0, 2]], "3": [[7, 3], [5, 4]]}}
+1366x768@1.5-whole-before: passed 
+    after the cut: {"floors": 0, "portals": {}}
+    after two pastes: {"floors": 10, "portals": {}}
+    after three Undos: {"floors": 5, "portals": {"1": [[2, 0], [0, 1]]}}
+    after three Redos: {"floors": 10, "portals": {}}
