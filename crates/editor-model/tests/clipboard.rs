@@ -948,6 +948,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     let source = dungeon(
         &[cell(0, 0, 0), cell(1, 0, 10), cell(5, 0, 0)],
         &[
+            Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
             portal(1, 1, 2),
             portal(2, 2, 1),
             portal(3, 1, 3),
@@ -983,6 +984,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     let joined = |editor: &Session, x: i32| {
         let map = editor.map().dungeon();
         let ends = (map.at(cell(x, 0, 0))?, map.at(cell(x + 1, 0, 10))?);
+        assert_eq!(map.finish(ends.0, ends.1), Some(Finish::Ramp));
         let there = |from, to| {
             let mut found = map.transitions().values();
             found.any(|t| (t.from, t.to) == (from, to))
@@ -1003,6 +1005,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
         let now = editor.map().dungeon();
         assert_eq!(now.floors(), map.floors());
         assert_eq!(now.transitions(), map.transitions());
+        assert!(now.finishes().eq(map.finishes()));
     };
     for map in [&once, &after_cut, &source] {
         assert!(editor.undo());
