@@ -10,6 +10,7 @@ import ./sides.bend as D
 import ./way.bend as V
 import ./stand.bend as C
 import ./walk.bend as K
+import ./blocked.bend as A
 
 # ---------------- The model's answer is right ----------------
 
@@ -163,3 +164,8 @@ def height_law(+plan: P.Plan, +s: P.Spot, +place: P.Place, +half: Nat, +body: Na
 
 def L.player_stands_on_the_highest_floor(plan, s, place, half, body, fits, answer):
   height_law(plan, s, place, half, body, answer, four_fits(half, body, fits))
+
+# ---------------- The second law ----------------
+
+def L.way_is_blocked_by_a_high_step(plan, s, ahead, half, body, fits, step):
+  A.verdict(plan, s, ahead, half, body, step, N.two(Bool, Nat.is_le(1n+body, half), True{}, fits))

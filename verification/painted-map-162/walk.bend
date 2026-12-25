@@ -74,13 +74,6 @@ def backward(+aw: Nat, +half: Nat, +gone: Nat, +r: Nat, gap: {Nat.add(gone, r) =
   Equal.sym(Nat, Nat.sub(Nat.add(gone, Nat.add(aw, Nat.add(half, r))), gone), Nat.add(aw, Nat.add(half, r)), O.add_sub(gone, Nat.add(aw, Nat.add(half, r))))
 
 # The way ahead of tile `s` runs along x or z, from tile number `count(s, ahead)` of row `line_of(s, ahead)`.
-def less_one(n: Nat) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+p:
-      p
-
 def count(s: P.Spot, ahead: P.Side) -> Nat:
   match s ahead:
     case P.Spot{x, _} P.East{}:
@@ -88,9 +81,9 @@ def count(s: P.Spot, ahead: P.Side) -> Nat:
     case P.Spot{_, z} P.South{}:
       z
     case P.Spot{x, _} P.West{}:
-      less_one(x)
+      N.less_one(x)
     case P.Spot{_, z} P.North{}:
-      less_one(z)
+      N.less_one(z)
 
 def line_of(s: P.Spot, ahead: P.Side) -> Nat:
   P.Spot{x, z} = s

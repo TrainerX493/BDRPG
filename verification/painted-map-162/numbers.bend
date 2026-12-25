@@ -166,3 +166,13 @@ def rest_or_none(+a: Nat, +k: Nat) -> Or({Nat.sub(a, k) == 0n : Nat}, {Nat.add(k
 def two(-A: Type, -a: A, -b: A, e: {a == b : A}) -> Pair({a == b : A}, {a == b : A}):
   %e : Pair({a == _ : A}, {a == _ : A})
   ({==}, {==})
+
+def less_one(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+p:
+      p
+
+def down_one(-a: Nat, -b: Nat, e: {1n+a == 1n+b : Nat}) -> {a == b : Nat}:
+  Equal.cong(Nat, Nat, n => less_one(n), 1n+a, 1n+b, e)
