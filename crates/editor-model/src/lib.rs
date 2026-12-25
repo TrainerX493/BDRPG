@@ -26,7 +26,7 @@ pub use stroke::{
 
 use bdrpg::dungeon::{BoundaryId, Dungeon, Edit, EditError, EditOutcome, NodeId};
 use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, Traversal};
-use bdrpg::project::{Binding, MapEditError, MapId, Project, ProjectMap};
+use bdrpg::project::{Binding, Found, MapEditError, MapId, Project, ProjectMap};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bdrpg::storage::{SaveError, SaveReport};
 use std::collections::{BTreeMap, BTreeSet};
@@ -164,16 +164,15 @@ impl Session {
     pub fn create(directory: &Path) -> io::Result<Self> {
         let named =
             |err: io::Error| io::Error::new(err.kind(), format!("{}: {err}", directory.display()));
-        if fs::symlink_metadata(directory.join("project.json")).is_ok() {
-            return Err(named(io::Error::new(
-                io::ErrorKind::AlreadyExists,
-                "the folder already holds a project",
-            )));
-        }
         let mut project = Project::default();
         project.add_map("Map 1".into(), empty_editor_map())?;
-        let (binding, report) = project.save_as(directory, false).map_err(|err| match err {
+        let saved = project.save_as(directory, Found::Nothing);
+        let (binding, report) = saved.map_err(|err| match err {
             SaveError::BeforeReplace(err) => named(err),
+            SaveError::Changed => named(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                "the folder already holds a project",
+            )),
             err => named(io::Error::other(err)),
         })?;
         if let Some(err) = report.unsynced {
@@ -793,7 +792,8 @@ impl Session {
         true
     }
 
-    fn is_open_directory(&self, directory: &Path) -> bool {
+    /// Whether `directory` is the open project's own folder, where Save As is a normal save.
+    pub fn is_open_directory(&self, directory: &Path) -> bool {
         match (
             fs::canonicalize(directory),
             fs::canonicalize(&self.directory),
@@ -801,12 +801,6 @@ impl Session {
             (Ok(a), Ok(b)) => a == b,
             _ => false,
         }
-    }
-
-    /// Whether Save As to `directory` would replace a different project that opens. An unreadable
-    /// manifest is not one: the save refuses it and offers recovery instead.
-    pub fn holds_other_project(&self, directory: &Path) -> bool {
-        !self.is_open_directory(directory) && Project::open(directory).is_ok()
     }
 
     /// Save the project over the file it was opened from or last saved as. If anything else
@@ -817,19 +811,14 @@ impl Session {
         Ok(report)
     }
 
-    /// Save the project to `directory`, creating the folder if its parent exists, and keep
-    /// editing it there. A failed save leaves the project where it was. Saving to the open
-    /// project's own folder is a normal [`Self::save`]. `keep_unreadable` is for a manifest
-    /// that [`SaveError::Unreadable`] refused: its bytes go to a `project.unreadable-N.json`.
-    pub fn save_as(
-        &mut self,
-        directory: &Path,
-        keep_unreadable: bool,
-    ) -> Result<SaveReport, SaveError> {
+    /// Save the project to `directory` in place of exactly what was `found` there, as
+    /// [`Project::save_as`] does, and keep editing it there. A failed save leaves the project
+    /// where it was. Saving to the open project's own folder is a normal [`Self::save`].
+    pub fn save_as(&mut self, directory: &Path, found: Found) -> Result<SaveReport, SaveError> {
         if self.is_open_directory(directory) {
             return self.save();
         }
-        let (binding, report) = self.project.save_as(directory, keep_unreadable)?;
+        let (binding, report) = self.project.save_as(directory, found)?;
         self.binding = binding;
         self.directory = directory.into();
         self.mark_saved();
@@ -869,7 +858,7 @@ impl Session {
     /// Edit `project` without a folder of its own. Saving it fails.
     fn in_memory(project: Project, map: MapId) -> Self {
         let folder = common::TestDir::new();
-        let (binding, _) = project.save_as(&folder.0, false).unwrap();
+        let (binding, _) = project.save_as(&folder.0, Found::Nothing).unwrap();
         Self::new(project, binding, PathBuf::new(), Some(map)).unwrap()
     }
 }

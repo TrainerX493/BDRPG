@@ -89,6 +89,8 @@ fn assert_warning(h: &Harness<'_, Editor>, buttons: &[&str]) {
 }
 
 fn click(h: &mut Harness<'_, Editor>, label: &str) {
+    // Read the prompt first: a Save As question ignores its button for half a second.
+    h.run_steps(3);
     h.get_by_role_and_label(Role::Button, label).click();
     h.run();
 }
@@ -476,4 +478,502 @@ fn a_project_from_an_earlier_version_is_neither_opened_nor_replaced() {
     assert!(h.state().session.unsaved());
     assert_eq!(fs::read(old.join("project.json")).unwrap(), earlier);
     assert_eq!(fs::read_dir(&old).unwrap().count(), 1);
+}
+
+/// Another project, made in `folder`, and the bytes of its file.
+fn other_project(folder: &Path) -> Vec<u8> {
+    Session::create(folder).unwrap();
+    fs::read(folder.join("project.json")).unwrap()
+}
+
+fn choose_save_as(h: &mut Harness<'_, Editor>, folder: &Path) {
+    submit_folder(h.state_mut(), Purpose::SaveAs, folder.into());
+    h.run();
+}
+
+const REPLACE: [&str; 2] = ["Replace project?", "Replace"];
+const RECOVER: [&str; 2] = ["The project file can't be read", "Keep a copy and save"];
+const NOTHING: [&str; 2] = ["Save here?", "Save"];
+
+/// Save As is asking `question`, `again` after what it asked about changed. Nothing is saved yet:
+/// the folder holds `files` and the project stays where it was, with its edits.
+fn assert_asks(
+    h: &Harness<'_, Editor>,
+    question: [&str; 2],
+    again: bool,
+    folder: &Path,
+    files: &[(&str, &[u8])],
+) {
+    let [heading, accept] = question;
+    for asked in [REPLACE, RECOVER, NOTHING] {
+        let showing = h.query_by_label(asked[0]).is_some();
+        assert_eq!(showing, asked == question, "{:?} for {heading:?}", asked[0]);
+    }
+    assert!(has_button(h, accept) && has_button(h, "Cancel"));
+    let note = "Nothing was saved: this folder changed in the meantime.";
+    assert_eq!(h.query_by_label(note).is_some(), again, "{heading}");
+    assert_untouched(h, folder, files);
+}
+
+fn assert_untouched(h: &Harness<'_, Editor>, folder: &Path, files: &[(&str, &[u8])]) {
+    let mut there: Vec<_> = fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .map(|entry| entry.unwrap())
+        .map(|entry| {
+            let name = entry.file_name().into_string().unwrap();
+            (name, fs::read(entry.path()).unwrap())
+        })
+        .collect();
+    there.sort();
+    let files: Vec<_> = files
+        .iter()
+        .map(|&(name, bytes)| (name.to_string(), bytes.to_vec()))
+        .collect();
+    assert_eq!(there, files);
+    let session = &h.state().session;
+    assert_ne!(session.directory(), folder);
+    assert!(session.unsaved() && session.can_undo());
+}
+
+#[test]
+fn replace_asks_again_when_the_project_there_was_saved_meanwhile() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let target = root.path().join("theirs");
+    let first = other_project(&target);
+    choose_save_as(&mut h, &target);
+    assert_asks(&h, REPLACE, false, &target, &[("project.json", &first)]);
+
+    let newer = change_outside(&target);
+    click(&mut h, "Replace");
+    assert_asks(&h, REPLACE, true, &target, &[("project.json", &newer)]);
+    let newest = {
+        let mut other = Session::open(&target, None).unwrap();
+        assert!(other.rename_map(other.map_id(), "Changed twice"));
+        other.save().unwrap();
+        fs::read(target.join("project.json")).unwrap()
+    };
+    click(&mut h, "Replace");
+    assert_asks(&h, REPLACE, true, &target, &[("project.json", &newest)]);
+    click(&mut h, "Cancel");
+    assert!(h.state().dialog.is_none());
+    assert_untouched(&h, &target, &[("project.json", &newest)]);
+
+    // Asked about what is there now, and nothing changes it.
+    choose_save_as(&mut h, &target);
+    assert_asks(&h, REPLACE, false, &target, &[("project.json", &newest)]);
+    click(&mut h, "Replace");
+    assert!(h.state().dialog.is_none());
+    assert_saved(&h, &target);
+    assert_eq!(fs::read_dir(&target).unwrap().count(), 1);
+}
+
+/// The first gap of #163: the damaged file became a project before the press, which then replaced
+/// it without a copy and without asking.
+#[test]
+fn keep_a_copy_asks_again_when_the_damaged_file_became_a_project() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let target = root.path().join("theirs");
+    let whole = other_project(&target);
+    let file = target.join("project.json");
+    fs::write(&file, &whole[..50]).unwrap();
+    choose_save_as(&mut h, &target);
+    assert_asks(
+        &h,
+        RECOVER,
+        false,
+        &target,
+        &[("project.json", &whole[..50])],
+    );
+    assert!(h
+        .query_by_label_contains("project.json: the file is truncated")
+        .is_some());
+
+    fs::write(&file, &whole).unwrap();
+    click(&mut h, "Keep a copy and save");
+    assert_asks(&h, REPLACE, true, &target, &[("project.json", &whole)]);
+    click(&mut h, "Replace");
+    assert!(h.state().dialog.is_none());
+    assert_saved(&h, &target);
+    assert_eq!(fs::read_dir(&target).unwrap().count(), 1, "no copy of it");
+}
+
+#[test]
+fn a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let target = root.path().join("theirs");
+    let whole = other_project(&target);
+    let file = target.join("project.json");
+    choose_save_as(&mut h, &target);
+    assert_asks(&h, REPLACE, false, &target, &[("project.json", &whole)]);
+    for damaged in [&whole[..80], &whole[..50]] {
+        fs::write(&file, damaged).unwrap();
+        let accept = if h.query_by_label(REPLACE[0]).is_some() {
+            REPLACE[1]
+        } else {
+            RECOVER[1]
+        };
+        click(&mut h, accept);
+        assert_asks(&h, RECOVER, true, &target, &[("project.json", damaged)]);
+    }
+    click(&mut h, RECOVER[1]);
+    assert!(h.state().dialog.is_none());
+    assert_eq!(
+        fs::read(target.join("project.unreadable-1.json")).unwrap(),
+        &whole[..50]
+    );
+    assert_saved(&h, &target);
+}
+
+#[test]
+fn a_question_about_a_file_that_is_gone_asks_before_saving_there() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let target = root.path().join("theirs");
+    for (damaged, whole_folder) in [(false, false), (true, false), (false, true)] {
+        fs::create_dir_all(&target).unwrap();
+        let _ = fs::remove_file(target.join("project.json"));
+        let whole = other_project(&target);
+        let (question, bytes) = match damaged {
+            true => (RECOVER, &whole[..50]),
+            false => (REPLACE, &whole[..]),
+        };
+        fs::write(target.join("project.json"), bytes).unwrap();
+        choose_save_as(&mut h, &target);
+        assert_asks(&h, question, false, &target, &[("project.json", bytes)]);
+        if whole_folder {
+            fs::remove_dir_all(&target).unwrap();
+        } else {
+            fs::remove_file(target.join("project.json")).unwrap();
+        }
+        click(&mut h, question[1]);
+        assert_asks(&h, NOTHING, true, &target, &[]);
+        assert_eq!(target.exists(), !whole_folder, "asking makes no folder");
+    }
+    click(&mut h, "Save");
+    assert!(h.state().dialog.is_none());
+    assert_saved(&h, &target);
+}
+
+/// Save As found nothing in the folder and asked nothing, and then something was there.
+#[test]
+fn save_as_asks_about_a_project_that_appeared_before_it_saved() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let target = root.path().join("theirs");
+    let whole = other_project(&target);
+    save_as(h.state_mut(), target.clone(), Found::Nothing);
+    h.run();
+    assert_asks(&h, REPLACE, true, &target, &[("project.json", &whole)]);
+    h.key_press(egui::Key::Escape);
+    h.run();
+    assert!(h.state().dialog.is_none());
+    assert_untouched(&h, &target, &[("project.json", &whole)]);
+
+    fs::write(target.join("project.json"), &whole[..50]).unwrap();
+    save_as(h.state_mut(), target.clone(), Found::Nothing);
+    h.run();
+    assert_asks(
+        &h,
+        RECOVER,
+        true,
+        &target,
+        &[("project.json", &whole[..50])],
+    );
+}
+
+#[test]
+fn a_question_whose_folder_can_no_longer_be_saved_in_says_why() {
+    let earlier = include_bytes!("../../../fixtures/earlier-project.json");
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    for (case, reason) in [
+        ("earlier", "choose another folder"),
+        ("busy", "Another program is saving in that folder"),
+    ] {
+        let target = root.path().join(case);
+        let mut bytes = other_project(&target);
+        choose_save_as(&mut h, &target);
+        assert_asks(&h, REPLACE, false, &target, &[("project.json", &bytes)]);
+        let folder = fs::File::open(&target).unwrap();
+        if case == "busy" {
+            folder.try_lock().unwrap();
+        } else {
+            bytes = earlier.to_vec();
+            fs::write(target.join("project.json"), &bytes).unwrap();
+        }
+        click(&mut h, "Replace");
+        assert!(h.query_by_label("Save project as").is_some(), "{case}");
+        assert!(h.query_by_label_contains(reason).is_some(), "{case}");
+        assert_untouched(&h, &target, &[("project.json", &bytes)]);
+        click(&mut h, "Cancel");
+    }
+}
+
+/// The open project's own folder and an empty one, where Save As asks nothing first.
+#[test]
+fn save_as_to_a_busy_folder_says_so_and_can_be_tried_again() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let own = h.state().session.directory().to_path_buf();
+    let before = fs::read(own.join("project.json")).unwrap();
+    let empty = root.path().join("empty");
+    fs::create_dir(&empty).unwrap();
+    for folder in [own.clone(), empty] {
+        paint(&mut h.state_mut().session, 1 + u8::from(folder != own));
+        let held = fs::File::open(&folder).unwrap();
+        held.try_lock().unwrap();
+        choose_save_as(&mut h, &folder);
+        assert!(h.query_by_label("Save project as").is_some());
+        assert!(h
+            .query_by_label_contains("Another program is saving in that folder.")
+            .is_some());
+        assert!(h.state().session.unsaved());
+        assert_eq!(h.state().session.directory(), own);
+        if folder == own {
+            assert_eq!(fs::read(own.join("project.json")).unwrap(), before);
+        } else {
+            assert_eq!(fs::read_dir(&folder).unwrap().count(), 0);
+        }
+        drop(held);
+        click(&mut h, "Save");
+        assert!(h.state().dialog.is_none());
+        assert_saved(&h, &folder);
+    }
+}
+
+/// A copy of an unreadable file can stay behind, so such a refusal doesn't say that nothing changed.
+#[test]
+fn a_refused_save_as_says_that_a_copy_may_be_left() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let own = h.state().session.directory().to_path_buf();
+    choose_save_as(&mut h, &root.path().join("missing/new"));
+    assert!(h.query_by_label("Save project as").is_some());
+    h.get_by_label(
+        "Could not save: No such file or directory (os error 2). No project was replaced, and your \
+         edits are still open",
+    );
+    click(&mut h, "Cancel");
+
+    let target = root.path().join("damaged");
+    // A folder has the copy's name, so there can be no copy.
+    fs::create_dir_all(target.join("project.unreadable-1.json")).unwrap();
+    fs::write(target.join("project.json"), b"not a project").unwrap();
+    choose_save_as(&mut h, &target);
+    click(&mut h, "Keep a copy and save");
+    assert!(h.query_by_label("Save project as").is_some());
+    h.get_by_label(
+        "Could not save: select a regular project file as the save destination. No project was \
+         replaced, and your edits are still open. A copy of the old file may be left in the folder",
+    );
+    assert_eq!(
+        fs::read(target.join("project.json")).unwrap(),
+        b"not a project"
+    );
+    assert_eq!(h.state().session.directory(), own);
+    assert!(h.state().session.unsaved());
+}
+
+/// The typed folder question, at 60 frames a second.
+fn folder_question(root: &Path, target: &Path) -> Harness<'static, Editor> {
+    let mut h = Harness::builder()
+        .with_size(egui::vec2(1366., 768.))
+        .with_step_dt(1. / 60.)
+        .build_ui_state(|ui, editor| show(ui.ctx(), editor, None), editor(root));
+    ask_folder_path(&mut h, target);
+    h
+}
+
+fn ask_folder_path(h: &mut Harness<'_, Editor>, target: &Path) {
+    h.state_mut().ask(Dialog::Path {
+        purpose: Purpose::SaveAs,
+        text: target.display().to_string(),
+        error: None,
+        focus: true,
+    });
+    h.run();
+}
+
+fn button_rect(h: &Harness<'_, Editor>, label: &str) -> egui::Rect {
+    h.get_by_role_and_label(Role::Button, label).rect()
+}
+
+/// Press at `pos`, and release `hold` frames later.
+fn click_at(h: &mut Harness<'_, Editor>, pos: egui::Pos2, hold: usize) {
+    for (pressed, frames) in [(true, hold), (false, 1)] {
+        h.input_mut().events.extend([
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ]);
+        h.run_steps(frames);
+    }
+}
+
+/// Clicks in quick succession answer one dialog, not also the question that takes its place.
+/// 0.4 s is how slow a double click may be on many desktops.
+#[test]
+fn a_double_click_answers_only_one_question() {
+    let root = tempfile::tempdir().unwrap();
+    let target = root.path().join("theirs");
+    let first = other_project(&target);
+    let mut h = folder_question(root.path(), &target);
+    // Press after `wait` frames, and release `hold` frames later.
+    let press = |h: &mut Harness<'_, Editor>, label, pos, wait, hold| {
+        h.run_steps(wait);
+        assert!(button_rect(h, label).contains(pos), "{label}");
+        click_at(h, pos, hold);
+    };
+    // The next question is laid out before it shows, which takes two frames.
+    for (wait, hold) in [(2, 1), (12, 1), (24, 1), (24, 12)] {
+        let pos = button_rect(&h, "Save").center();
+        press(&mut h, "Save", pos, 0, 1);
+        press(&mut h, "Replace", pos, wait, hold);
+        h.run_steps(2);
+        assert_asks(&h, REPLACE, false, &target, &[("project.json", &first)]);
+        ask_folder_path(&mut h, &target);
+    }
+
+    let pos = button_rect(&h, "Save").center();
+    press(&mut h, "Save", pos, 0, 1);
+    h.run_steps(60);
+    let newer = change_outside(&target);
+    // The question asked again has one more line, which moves its button down by half of that.
+    let pos = button_rect(&h, "Replace").center_bottom() - egui::vec2(0., 3.);
+    for wait in [0, 2, 20] {
+        press(&mut h, "Replace", pos, wait, 1);
+        h.run_steps(2);
+        assert_asks(&h, REPLACE, true, &target, &[("project.json", &newer)]);
+    }
+    // The last press came 28 frames after the question appeared. At 32 the button works.
+    press(&mut h, "Replace", pos, 0, 1);
+    assert!(h.state().dialog.is_none());
+    assert_saved(&h, &target);
+}
+
+/// An error makes the folder dialog taller than the question that takes its place. The second click
+/// of a double click on its button then lands outside the question.
+#[test]
+fn a_double_click_does_not_close_the_question_that_it_brings_up() {
+    let root = tempfile::tempdir().unwrap();
+    let target = root.path().join("theirs");
+    let bytes = other_project(&target);
+    let files: [(&str, &[u8]); 1] = [("project.json", &bytes)];
+    let mut h = folder_question(root.path(), &target);
+    // Click Save, and return where that was.
+    let save = |h: &mut Harness<'_, Editor>| {
+        let busy = SaveError::BeforeReplace(std::io::ErrorKind::WouldBlock.into());
+        refuse_save_as(h.state_mut(), target.clone(), busy, false);
+        h.run();
+        let pos = button_rect(h, "Save").center();
+        click_at(h, pos, 1);
+        pos
+    };
+    for (wait, hold) in [(2, 1), (24, 1), (24, 12)] {
+        let pos = save(&mut h);
+        h.run_steps(wait);
+        assert!(button_rect(&h, "Replace").bottom() < pos.y);
+        click_at(&mut h, pos, hold);
+        h.run_steps(2);
+        assert_asks(&h, REPLACE, false, &target, &files);
+    }
+    // Once there was time to read it, the same click closes it.
+    let pos = save(&mut h);
+    h.run_steps(32);
+    click_at(&mut h, pos, 1);
+    assert!(h.state().dialog.is_none());
+    assert_untouched(&h, &target, &files);
+
+    // Escape and Cancel need no wait.
+    save(&mut h);
+    h.run_steps(2);
+    assert_asks(&h, REPLACE, false, &target, &files);
+    h.key_press(Key::Escape);
+    h.run_steps(1);
+    assert!(h.state().dialog.is_none());
+    // Not even in the frame of a click outside that is still too early.
+    let pos = save(&mut h);
+    h.run_steps(2);
+    assert_asks(&h, REPLACE, false, &target, &files);
+    h.key_down(Key::Escape);
+    click_at(&mut h, pos, 0);
+    assert!(h.state().dialog.is_none());
+    save(&mut h);
+    h.run_steps(2);
+    let cancel = button_rect(&h, "Cancel").center();
+    click_at(&mut h, cancel, 1);
+    assert!(h.state().dialog.is_none());
+    assert_untouched(&h, &target, &files);
+}
+
+#[test]
+fn a_held_or_early_key_does_not_answer_a_save_as_question() {
+    let root = tempfile::tempdir().unwrap();
+    let target = root.path().join("theirs");
+    let bytes = other_project(&target);
+    let mut h = folder_question(root.path(), &target);
+    // The keyboard repeats Enter for as long as it is held, even once Tab has chosen the button and
+    // the question would take a new press.
+    for press in 0..60 {
+        if press == 20 {
+            h.key_press(Key::Tab);
+        }
+        h.input_mut().events.push(egui::Event::Key {
+            key: Key::Enter,
+            physical_key: None,
+            pressed: true,
+            repeat: true,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.run_steps(2);
+    }
+    assert_asks(&h, REPLACE, false, &target, &[("project.json", &bytes)]);
+    let button = h.get_by_role_and_label(Role::Button, "Replace");
+    assert!(button.is_focused());
+
+    ask_folder_path(&mut h, &target);
+    for key in [Key::Enter, Key::Tab, Key::Enter] {
+        h.key_press(key);
+        h.run_steps(2);
+    }
+    assert_asks(&h, REPLACE, false, &target, &[("project.json", &bytes)]);
+    h.run_steps(24);
+    h.key_press(Key::Enter);
+    h.run_steps(2);
+    assert!(h.state().dialog.is_none());
+    assert_saved(&h, &target);
+}
+
+#[test]
+fn new_project_is_refused_in_a_busy_or_taken_folder() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(root.path()));
+    let folder = h.state().session.directory().to_path_buf();
+    let taken = root.path().join("taken");
+    let bytes = other_project(&taken);
+    let empty = root.path().join("empty");
+    fs::create_dir(&empty).unwrap();
+    let held = fs::File::open(&empty).unwrap();
+    held.try_lock().unwrap();
+    for (target, reason) in [
+        (&taken, "taken: the folder already holds a project"),
+        (&empty, "empty: another program is saving in this folder"),
+    ] {
+        perform(h.state_mut(), After::New(target.clone()));
+        h.run();
+        assert!(h.query_by_label("New project").is_some());
+        assert!(h.query_by_label_contains(reason).is_some(), "{reason}");
+        assert_eq!(h.state().session.directory(), folder);
+        click(&mut h, "Cancel");
+    }
+    assert_untouched(&h, &taken, &[("project.json", &bytes)]);
+    assert_untouched(&h, &empty, &[]);
 }

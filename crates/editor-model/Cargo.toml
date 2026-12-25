@@ -9,4 +9,7 @@ publish = false
 bdrpg = { path = "../.." }
 
 [target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
-bdrpg = { path = "../..", features = ["retained-history-test-observer"] }
+bdrpg = { path = "../..", features = ["retained-history-test-observer", "save-step-test-hooks"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+libc = "0.2.191"

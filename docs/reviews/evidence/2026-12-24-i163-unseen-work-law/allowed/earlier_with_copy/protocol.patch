@@ -1,0 +1,101 @@
+diff -ru a/left.bend b/left.bend
+--- a/left.bend	2026-12-24 17:09:54.757487874 +0000
++++ b/left.bend	2026-12-24 17:09:54.753849152 +0000
+@@ -188,8 +188,8 @@
+       same_copies(M.kept_of(M.folder(w, f)))
+     case M.Job{_, _, Some{M.Version{_, M.Manifest{_, M.Project{_}}}}, _}:
+       same_copies(M.kept_of(M.folder(w, f)))
+-    case M.Job{_, _, Some{M.Version{_, M.Manifest{_, M.Barred{_}}}}, _}:
+-      same_copies(M.kept_of(M.folder(w, f)))
++    case M.Job{_, _, Some{M.Version{_, M.Manifest{_, M.Barred{+bytes}}}}, _}:
++      ([M.Barred{bytes}], {==})
+     case M.Job{_, _, Some{M.Version{_, M.Manifest{_, M.Damaged{+bytes}}}}, _}:
+       ([M.Damaged{bytes}], {==})
+ 
+diff -ru a/obeys.bend b/obeys.bend
+--- a/obeys.bend	2026-12-24 17:09:54.757520083 +0000
++++ b/obeys.bend	2026-12-24 17:09:54.753764339 +0000
+@@ -65,7 +65,7 @@
+     case Some{M.Version{_, M.Manifest{_, M.Damaged{_}}}}:
+       there
+     case Some{M.Version{_, M.Manifest{_, M.Barred{_}}}}:
+-      Unit{}
++      there
+ 
+ def save_as_obeys(own: Bool, found: Maybe<&2, M.Version>, +held: M.Held, -path: Nat, -e: Nat) ->
+     Obeys(M.save_as(own, found, held, path), M.Choose{e, M.SaveAs{path}}, Some{path}):
+diff -ru a/opens.bend b/opens.bend
+--- a/opens.bend	2026-12-24 17:09:54.757536676 +0000
++++ b/opens.bend	2026-12-24 17:09:54.753735994 +0000
+@@ -17,7 +17,7 @@
+ def NotBarred(content: M.Content) -> Data:
+   match content:
+     case M.Barred{_}:
+-      Empty
++      Unit
+     case _:
+       Unit
+ 
+@@ -88,7 +88,7 @@
+     case M.Damaged{_}:
+       Unit{}
+     case M.Barred{_}:
+-      ok
++      Unit{}
+ 
+ def save_opens(again: Maybe<&2, Nat>, held: M.Held, ok: OpenHeld(Some{held})) -> After(M.save(again, held)):
+   match held:
+@@ -390,5 +390,5 @@
+       Unit{}
+     case Some{M.Version{_, M.Manifest{_, M.Damaged{_}}}}:
+       kept
+-    case Some{M.Version{_, M.Manifest{_, M.Barred{+bytes}}}}:
+-      Empty.absurd(L.Holds(M.Barred{bytes}, copies), may)
++    case Some{M.Version{_, M.Manifest{_, M.Barred{_}}}}:
++      kept
+diff -ru a/phases.bend b/phases.bend
+--- a/phases.bend	2026-12-24 17:09:54.757553910 +0000
++++ b/phases.bend	2026-12-24 17:09:54.753861732 +0000
+@@ -84,6 +84,8 @@
+       Unit
+     case Some{M.Version{_, M.Manifest{_, M.Damaged{bytes}}}}:
+       L.Holds(M.Damaged{bytes}, copies)
++    case Some{M.Version{_, M.Manifest{_, M.Barred{bytes}}}}:
++      L.Holds(M.Barred{bytes}, copies)
+     case _:
+       Unit
+ 
+Only in b: phases.bend.orig
+diff -ru a/steps.bend b/steps.bend
+--- a/steps.bend	2026-12-24 17:09:54.757620160 +0000
++++ b/steps.bend	2026-12-24 17:09:54.753979856 +0000
+@@ -137,7 +137,7 @@
+     case Some{M.Version{_, M.Manifest{_, M.Damaged{_}}}}:
+       Inl{{==}}
+     case Some{M.Version{_, M.Manifest{_, M.Barred{_}}}}:
+-      Unit{}
++      Inl{{==}}
+ 
+ def stage_fits(-t: P.Now, job: M.Job, -now: M.Folder, +f: Nat, -open: Maybe<&2, M.Held>,
+     allowed: Job(t, open, job, M.stage(job, now, f, open)), hold: {M.lock_of(now) == Some{P.me(t)} : Maybe<&2, Nat>}) ->
+diff -ru a/subject.bend b/subject.bend
+--- a/subject.bend	2026-12-24 17:09:54.757640342 +0000
++++ b/subject.bend	2026-12-24 17:09:54.753936376 +0000
+@@ -276,8 +276,6 @@
+ # The question about what a look found. No save replaces a barred file.
+ def ask(+found: Maybe<&2, Version>, project: Maybe<&2, Held>, +path: Nat) -> Effect:
+   match found:
+-    case Some{Version{_, Manifest{_, Barred{_}}}}:
+-      stop(project, Untouched{})
+     case _:
+       Effect{Editor{project, Asking{path, found}}, Untouched{}, Asks{path, found}}
+ 
+@@ -404,6 +402,8 @@
+   match expect:
+     case Some{Version{_, Manifest{_, Damaged{bytes}}}}:
+       Damaged{bytes} <> kept
++    case Some{Version{_, Manifest{_, Barred{bytes}}}}:
++      Barred{bytes} <> kept
+     case _:
+       kept
+ 

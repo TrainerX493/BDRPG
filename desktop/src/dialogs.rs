@@ -2,7 +2,7 @@ pub(crate) mod wall_height;
 
 use crate::shortcuts::ShortcutDialog;
 use crate::Editor;
-use bdrpg::project::MapId;
+use bdrpg::project::{Found, MapId};
 use bdrpg::storage::{SaveError, SaveReport};
 use bevy::tasks::{IoTaskPool, Task};
 use bevy::window::RawHandleWrapper;
@@ -37,10 +37,14 @@ pub enum Dialog {
         focus: bool,
     },
     Unsaved(After),
-    Replace(PathBuf),
-    Recover {
+    /// Save As would replace what was `found` in `directory`, and replaces nothing else.
+    SaveOver {
         directory: PathBuf,
-        problem: String,
+        found: Found,
+        /// The folder changed since the last look, so that save wrote nothing.
+        changed: bool,
+        /// When the question was first drawn.
+        shown: Option<f64>,
     },
     Delete(MapId),
     WallHeight(wall_height::Draft),
@@ -218,35 +222,67 @@ pub fn save_current(editor: &mut Editor, then: Option<After>) {
     match editor.session.save() {
         Ok(report) => saved(editor, report, then),
         Err(SaveError::Changed) => warn_changed(editor),
-        Err(err) => editor.message = Some(refusal(err)),
+        Err(err) => editor.message = Some(refusal(err, "this project", false)),
     }
 }
 
-fn save_as(editor: &mut Editor, directory: PathBuf, keep_unreadable: bool) {
-    match editor.session.save_as(&directory, keep_unreadable) {
-        Ok(report) => saved(editor, report, None),
-        // The open project's own folder.
-        Err(SaveError::Changed) => warn_changed(editor),
-        Err(SaveError::Unreadable(unreadable)) => editor.ask(Dialog::Recover {
+/// Save As to `directory`: ask before replacing anything there, and ask again if that `changed`
+/// before it was replaced.
+fn offer_save_as(editor: &mut Editor, directory: PathBuf, changed: bool) {
+    if editor.session.is_open_directory(&directory) {
+        return match editor.session.save() {
+            Ok(report) => saved(editor, report, None),
+            Err(SaveError::Changed) => warn_changed(editor),
+            Err(err) => refuse_save_as(editor, directory, err, false),
+        };
+    }
+    match Found::look(&directory) {
+        Ok(Found::Nothing) if !changed => save_as(editor, directory, Found::Nothing),
+        Ok(found) => editor.ask(Dialog::SaveOver {
             directory,
-            problem: unreadable.to_string(),
+            found,
+            changed,
+            shown: None,
         }),
-        Err(err) => editor.ask(Dialog::Path {
-            purpose: Purpose::SaveAs,
-            text: directory.display().to_string(),
-            error: Some(refusal(err)),
-            focus: true,
-        }),
+        Err(err) => refuse_save_as(editor, directory, err, false),
     }
 }
 
-fn refusal(err: SaveError) -> String {
+/// Replace exactly what was `found` in `directory`, as the user agreed.
+fn save_as(editor: &mut Editor, directory: PathBuf, found: Found) {
+    let copies = matches!(found, Found::Unreadable(..));
+    match editor.session.save_as(&directory, found) {
+        Ok(report) => saved(editor, report, None),
+        Err(SaveError::Changed) => offer_save_as(editor, directory, true),
+        Err(err) => refuse_save_as(editor, directory, err, copies),
+    }
+}
+
+fn refuse_save_as(editor: &mut Editor, directory: PathBuf, err: SaveError, copies: bool) {
+    editor.ask(Dialog::Path {
+        purpose: Purpose::SaveAs,
+        text: directory.display().to_string(),
+        error: Some(refusal(err, "in that folder", copies)),
+        focus: true,
+    });
+}
+
+/// Why a save replaced nothing. One that `copies` an unreadable file first may have left the copy.
+fn refusal(err: SaveError, busy: &str, copies: bool) -> String {
     match err {
-        SaveError::BeforeReplace(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
-            "Another program is saving this project. Nothing changed, and your edits are still open"
-                .into()
+        err if err.busy() => format!(
+            "Another program is saving {busy}. Nothing changed, and your edits are still open"
+        ),
+        SaveError::BeforeReplace(err) => {
+            let copy = if copies {
+                ". A copy of the old file may be left in the folder"
+            } else {
+                ""
+            };
+            format!(
+                "Could not save: {err}. No project was replaced, and your edits are still open{copy}"
+            )
         }
-        SaveError::BeforeReplace(err) => format!("Could not save, so nothing changed: {err}"),
         err => err.to_string(),
     }
 }
@@ -326,10 +362,7 @@ fn submit_folder(editor: &mut Editor, purpose: Purpose, path: PathBuf) {
     match purpose {
         Purpose::New => request(editor, After::New(path)),
         Purpose::Open => request(editor, After::Open(path)),
-        Purpose::SaveAs if editor.session.holds_other_project(&path) => {
-            editor.ask(Dialog::Replace(path))
-        }
-        Purpose::SaveAs => save_as(editor, path, false),
+        Purpose::SaveAs => offer_save_as(editor, path, false),
     }
 }
 
@@ -358,13 +391,26 @@ enum Choice {
     Cancel,
 }
 
+/// How many seconds a Save As question ignores its button and clicks outside it, so that the second
+/// click of a double click on the last dialog can't answer it before anyone has read it.
+const UNREAD: f64 = 0.5;
+
+/// Where and when the primary button went down.
+#[derive(Clone, Copy)]
+pub(crate) struct Press {
+    /// The prompt on screen then.
+    prompt: Option<u64>,
+    pos: egui::Pos2,
+    time: f64,
+}
+
 /// Tells a dialog button's own click from one that began elsewhere or on another prompt.
 #[derive(Clone, Copy)]
 pub(crate) struct Guard {
     /// The prompt being drawn.
     prompt: u64,
-    /// A press held from an earlier frame, and the prompt drawn when it began.
-    held: Option<(Option<u64>, egui::Pos2)>,
+    /// A press held from an earlier frame.
+    held: Option<Press>,
 }
 
 impl Guard {
@@ -386,8 +432,8 @@ impl Guard {
             // needs that press to have begun here. A full click on the button later in
             // the same frame is dropped too; losing a click is the safe failure.
             first != Some(false)
-                || self.held.is_some_and(|(prompt, pos)| {
-                    prompt == Some(self.prompt) && response.interact_rect.contains(pos)
+                || self.held.is_some_and(|press| {
+                    press.prompt == Some(self.prompt) && response.interact_rect.contains(press.pos)
                 })
         })
     }
@@ -397,7 +443,7 @@ impl Guard {
     }
 }
 
-/// Remember where the primary press began, for its release in a later frame.
+/// Remember where and when the primary press began, for its release in a later frame.
 fn track_press(ctx: &egui::Context, editor: &mut Editor, drawn: Option<u64>) {
     ctx.input(|input| {
         for event in &input.events {
@@ -407,7 +453,13 @@ fn track_press(ctx: &egui::Context, editor: &mut Editor, drawn: Option<u64>) {
                     button: egui::PointerButton::Primary,
                     pressed,
                     ..
-                } => editor.prompt_press = pressed.then_some((drawn, pos)),
+                } => {
+                    editor.prompt_press = pressed.then_some(Press {
+                        prompt: drawn,
+                        pos,
+                        time: input.time,
+                    })
+                }
                 egui::Event::WindowFocused(false) => editor.prompt_press = None,
                 _ => {}
             }
@@ -602,42 +654,78 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 _ => {}
             }
         }
-        Dialog::Replace(directory) => {
+        Dialog::SaveOver {
+            directory,
+            found,
+            changed,
+            shown,
+        } => {
+            let folder = directory.display();
+            let (heading, text, accept) = match &found {
+                Found::Nothing => (
+                    "Save here?",
+                    format!("{folder} holds no project now."),
+                    "Save",
+                ),
+                Found::Project(_) => (
+                    "Replace project?",
+                    format!(
+                        "{folder} already holds a project. Saving here replaces its maps with \
+                         this project's."
+                    ),
+                    "Replace",
+                ),
+                Found::Unreadable(_, manifest) => (
+                    "The project file can't be read",
+                    format!(
+                        "{manifest}\nSaving would replace it. Keep a copy and save first copies \
+                         it to project.unreadable-N.json beside it."
+                    ),
+                    "Keep a copy and save",
+                ),
+            };
             let mut choice = None;
-            let response = modal.show(ctx, |ui| {
+            let mut response = modal.show(ctx, |ui| {
                 ui.set_width(width);
-                ui.heading("Replace project?");
-                ui.label(format!(
-                    "{} already holds a project. Saving here replaces its maps with this \
-                     project's.",
-                    directory.display()
-                ));
-                choice = buttons(ui, guard, "Replace", None);
-            });
-            match choice {
-                Some(Choice::Accept) => save_as(editor, directory, false),
-                None if !response.should_close() => {
-                    editor.dialog = Some(Dialog::Replace(directory))
+                ui.heading(heading);
+                if changed {
+                    ui.label("Nothing was saved: this folder changed in the meantime.");
                 }
-                _ => {}
+                for line in text.lines() {
+                    ui.label(line);
+                }
+                choice = buttons(ui, guard, accept, None);
+            });
+            let now = ctx.input(|i| i.time);
+            let shown = shown.unwrap_or(now);
+            let unread = held.map_or(now, |press| press.time) < shown + UNREAD;
+            if unread {
+                // Forget a click outside, but let `should_close` still see an Escape beside it.
+                let backdrop = &mut response.backdrop_response;
+                backdrop.flags.remove(egui::response::Flags::CLICKED);
             }
-        }
-        Dialog::Recover { directory, problem } => {
-            let mut choice = None;
-            let response = modal.show(ctx, |ui| {
-                ui.set_width(width);
-                ui.heading("The project file can't be read");
-                ui.label(&problem);
-                ui.label(
-                    "Saving would replace it. Keep a copy and save first copies it to \
-                     project.unreadable-N.json beside it.",
-                );
-                choice = buttons(ui, guard, "Keep a copy and save", None);
+            // A key that is held down can't answer either, whenever its press began.
+            let held_key = ctx.input(|i| {
+                i.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        egui::Event::Key {
+                            key: Key::Enter | Key::Space,
+                            repeat: true,
+                            ..
+                        }
+                    )
+                })
             });
             match choice {
-                Some(Choice::Accept) => save_as(editor, directory, true),
-                None if !response.should_close() => {
-                    editor.dialog = Some(Dialog::Recover { directory, problem })
+                Some(Choice::Accept) if !unread && !held_key => save_as(editor, directory, found),
+                Some(Choice::Accept) | None if !response.should_close() => {
+                    editor.dialog = Some(Dialog::SaveOver {
+                        directory,
+                        found,
+                        changed,
+                        shown: Some(shown),
+                    })
                 }
                 _ => {}
             }

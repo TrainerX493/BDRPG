@@ -1,8 +1,9 @@
 //! Directory projects publish their cardinal maps together in project.json.
 use crate::dungeon::{Dungeon, Edit, EditError, EditOutcome, UndoLog};
 use crate::records::MapRecords;
-pub use crate::storage::binding::Binding;
-use crate::storage::{create_snapshot, in_folder, save_atomic, sync_folder, SaveError, SaveReport};
+use crate::storage::binding::replace;
+pub use crate::storage::binding::{Baseline, Binding};
+use crate::storage::{create_snapshot, in_folder, sync_folder, SaveError, SaveReport};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use std::collections::{btree_map::Entry, BTreeMap};
@@ -217,8 +218,8 @@ impl From<ManifestProblem> for io::Error {
     }
 }
 
-/// A manifest that a save refused to replace. [`Project::save_as`] can keep its bytes in a
-/// sidecar and then save.
+/// A manifest that this build can't read. [`Project::save_as`] can keep its bytes in a sidecar
+/// and then save.
 #[derive(Debug)]
 pub struct UnreadableManifest {
     pub path: PathBuf,
@@ -237,31 +238,51 @@ impl std::error::Error for UnreadableManifest {
     }
 }
 
-/// Look before replacing, so Save As also protects an existing project. Returns the bytes of a
-/// manifest this build cannot read. One from an earlier version is never replaced.
-fn unreadable_destination(path: &Path) -> io::Result<Option<(Vec<u8>, ManifestProblem)>> {
-    let bytes = match read_manifest(path) {
-        Ok((_, bytes)) => bytes,
-        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(err) => return Err(err),
-    };
-    match Project::decode(&bytes) {
-        Ok(_) => Ok(None),
-        Err(ManifestProblem::UnsupportedProjectVersion(version)) if version < PROJECT_VERSION => {
-            Err(io::Error::other(
-                "this folder holds a project saved by an earlier version of BDRPG; choose another folder",
-            ))
+/// What a folder holds where [`Project::save_as`] would write. Giving it to the save agrees to
+/// replace exactly this and nothing else, so ask the user first about anything but `Nothing`.
+#[derive(Debug)]
+pub enum Found {
+    /// No `project.json`, and maybe no folder either.
+    Nothing,
+    /// A project that opens.
+    Project(Baseline),
+    /// A file this build can't read. The save keeps a copy of it.
+    Unreadable(Baseline, UnreadableManifest),
+}
+
+impl Found {
+    /// Fails on what no save may replace: a project from an earlier version, and a
+    /// `project.json` that is not a regular file or can't be opened.
+    pub fn look(directory: &Path) -> Result<Self, SaveError> {
+        let path = directory.join(MANIFEST);
+        let baseline = match Baseline::read(directory, || read_manifest(&path)) {
+            Ok(baseline) => baseline,
+            Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(Self::Nothing),
+            Err(err) => return Err(SaveError::BeforeReplace(err)),
+        };
+        match Project::decode(baseline.bytes()) {
+            Ok(_) => Ok(Self::Project(baseline)),
+            Err(ManifestProblem::UnsupportedProjectVersion(version))
+                if version < PROJECT_VERSION =>
+            {
+                Err(SaveError::BeforeReplace(io::Error::other(
+                    "this folder holds a project saved by an earlier version of BDRPG; choose another folder",
+                )))
+            }
+            Err(problem) => Ok(Self::Unreadable(
+                baseline,
+                UnreadableManifest { path, problem },
+            )),
         }
-        Err(problem) => Ok(Some((bytes, problem))),
     }
 }
 
-/// Claim the first free `project.unreadable-N.json`. The create-only publish
+/// Claim the first free `project.unreadable-N.json`, and return that name. The create-only publish
 /// fails on an existing name, so concurrent recoveries never share a sidecar.
-fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<PathBuf> {
+fn preserve_unreadable(directory: &Path, original: &[u8]) -> io::Result<String> {
     for n in 1u64.. {
-        let sidecar = directory.join(format!("project.unreadable-{n}.json"));
-        match create_snapshot(&sidecar, |out| out.write_all(original)) {
+        let sidecar = format!("project.unreadable-{n}.json");
+        match create_snapshot(&directory.join(&sidecar), |out| out.write_all(original)) {
             Ok(()) => return Ok(sidecar),
             Err(err) if err.kind() == io::ErrorKind::AlreadyExists => {}
             Err(err) => return Err(err),
@@ -274,7 +295,7 @@ impl Project {
     /// Save to a new folder. Its parent must exist, and nothing may use its name.
     pub fn create_new(&self, directory: &Path) -> Result<SaveReport, SaveError> {
         in_folder(directory, true, sync_folder, || {
-            self.publish(directory, false)
+            self.publish(directory, &Found::Nothing)
         })
         .map(|(_, report)| report)
     }
@@ -370,12 +391,9 @@ impl Project {
 
     /// Open a project to edit, with what [`Project::save_bound`] needs to save over it.
     pub fn open_bound(directory: &Path) -> io::Result<(Self, Binding)> {
-        let owner = Arc::new(());
-        let binding = Binding::open(directory, &owner, || {
-            read_manifest(&directory.join(MANIFEST))
-        })?;
-        let mut project = Self::decode(binding.bytes())?;
-        project.owner = owner;
+        let baseline = Baseline::read(directory, || read_manifest(&directory.join(MANIFEST)))?;
+        let project = Self::decode(baseline.bytes())?;
+        let binding = Binding::new(directory, &project.owner, baseline);
         Ok((project, binding))
     }
 
@@ -436,52 +454,51 @@ impl Project {
         Ok(project)
     }
 
-    /// Atomically replace the manifest inside an existing project directory.
+    /// Save in an existing folder over whatever project it holds, without asking. The editor
+    /// never does this: use [`Project::save_as`] with what the user agreed to replace.
     /// A manifest this build cannot read is left in place and reported as
     /// [`SaveError::Unreadable`].
     pub fn save(&self, directory: &Path) -> Result<SaveReport, SaveError> {
-        self.publish(directory, false).map(|(_, report)| report)
+        match Found::look(directory)? {
+            Found::Unreadable(_, manifest) => Err(SaveError::Unreadable(manifest)),
+            found => self.publish(directory, &found).map(|(_, report)| report),
+        }
     }
 
-    /// Save as [`Project::save`] does, and bind to the new file. The folder is made if its
-    /// parent exists. `keep_unreadable` first
-    /// publishes an unreadable manifest's bytes unchanged to the first free
+    /// Save to `directory` in place of exactly what was `found` there, and bind to the new file.
+    /// If the folder holds anything else by now, nothing is written ([`SaveError::Changed`]).
+    /// With [`Found::Nothing`] the folder is made if its parent exists.
+    ///
+    /// An unreadable manifest's bytes are first published unchanged to the first free
     /// `project.unreadable-N.json`. If the sidecar cannot be published and synced, nothing is
     /// replaced. The sidecar stays if the save that follows fails, so a retry adds another.
     pub fn save_as(
         &self,
         directory: &Path,
-        keep_unreadable: bool,
+        found: Found,
     ) -> Result<(Binding, SaveReport), SaveError> {
-        in_folder(directory, false, sync_folder, || {
-            self.publish(directory, keep_unreadable)
-        })
+        match found {
+            Found::Nothing => in_folder(directory, false, sync_folder, || {
+                self.publish(directory, &found)
+            }),
+            _ => self.publish(directory, &found),
+        }
     }
 
-    fn publish(
-        &self,
-        directory: &Path,
-        keep_unreadable: bool,
-    ) -> Result<(Binding, SaveReport), SaveError> {
-        let path = directory.join(MANIFEST);
-        let kept = match unreadable_destination(&path).map_err(SaveError::BeforeReplace)? {
-            None => None,
-            Some((original, _)) if keep_unreadable => {
-                Some(preserve_unreadable(directory, &original).map_err(SaveError::BeforeReplace)?)
-            }
-            Some((_, problem)) => {
-                return Err(SaveError::Unreadable(UnreadableManifest { path, problem }))
-            }
+    fn publish(&self, directory: &Path, found: &Found) -> Result<(Binding, SaveReport), SaveError> {
+        let expected = match found {
+            Found::Nothing => None,
+            Found::Project(baseline) | Found::Unreadable(baseline, _) => Some(baseline),
         };
-        let bytes = self.encode().map_err(SaveError::BeforeReplace)?;
-        let mut published =
-            save_atomic(&path, |out| out.write_all(&bytes)).map_err(SaveError::BeforeReplace)?;
-        let report = SaveReport {
-            kept,
-            unsynced: published.unsynced.take(),
-        };
-        let binding = Binding::published(directory, &self.owner, published, bytes);
-        Ok((binding, report))
+        let mut kept = None;
+        let (baseline, unsynced) = replace(directory, expected, |folder| {
+            if let Found::Unreadable(old, _) = found {
+                kept = Some(directory.join(preserve_unreadable(folder, old.bytes())?));
+            }
+            self.encode()
+        })?;
+        let binding = Binding::new(directory, &self.owner, baseline);
+        Ok((binding, SaveReport { kept, unsynced }))
     }
 
     /// Save over the file this project was opened from or last saved as. If anything else

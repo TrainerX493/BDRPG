@@ -249,6 +249,28 @@ ROOTS
     sha256sum --strict --check SOURCES.sha256
 )
 
+# UW1 (#163), signed too. The same rules, with the answers in histories.txt.
+check_unseen_work() (
+    cd verification/unseen-work-163 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+45581966652544b4a06439f2ede8d6311f23e3f86236440c4daa8b23b00f7dcd  statements.bend
+7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751  subject.bend
+da5907bf3c351619ce2258e934781044c54ef50f46cb93e9dca3fb79d58daeb9  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    # All in git, so that a clean checkout has them too.
+    cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
+    sha256sum --strict --check SOURCES.sha256 || exit 1
+    # The page that explains the laws gives these two hashes and the toolchain's of base.bend.
+    # histories.txt begins with those of the two files that gave its answers.
+    diff <(sha256sum statements.bend subject.bend &&
+        sed -n 's/^  "base_sha256": "\(.*\)",$/\1  base.bend/p' ../toolchains/bend-2.0.41/evidence.json) \
+        <(sed -n 's/^| .*`\(.*\)` | `\(.*\)` |$/\2  \1/p' laws/UW1.md) || exit 1
+    diff <(sha256sum answers.bend subject.bend) <(head -n 2 histories.txt)
+)
+
 step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
 step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
@@ -280,6 +302,7 @@ step "Bend ordinary reciprocity proof sources" python3 -IB tools/check-ordinary-
 step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/check-first-contact-visit-order-162-sources.py \
     56941676a9205d2bdb8a2b270b6da242a37c708e26fd2a71cb58a46f0009f064
 step "Bend highest support proof sources" check_highest_support
+step "Bend saving proof sources" check_unseen_work
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings

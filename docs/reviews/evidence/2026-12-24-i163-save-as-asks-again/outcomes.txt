@@ -1,0 +1,26 @@
+replaced, before, scale 1, before the press: their second version; folder: project.json
+replaced, before, scale 1, after the press: my project; folder: project.json
+replaced, after, scale 1, before the press: their second version; folder: project.json
+replaced, after, scale 1, after the press: their second version; folder: project.json
+replaced, after, scale 1, after the second press: my project; folder: project.json
+repaired, before, scale 1, before the press: their first version; folder: project.json
+repaired, before, scale 1, after the press: my project; folder: project.json
+repaired, after, scale 1, before the press: their first version; folder: project.json
+repaired, after, scale 1, after the press: their first version; folder: project.json
+repaired, after, scale 1, after the second press: my project; folder: project.json
+doubled, before, scale 1, after two clicks, 0.4 s apart: my project; folder: project.json
+doubled, after, scale 1, after two clicks, 0.4 s apart: their first version; folder: project.json
+doubled, after, scale 1, after a press on Replace: my project; folder: project.json
+replaced, before, scale 1.5, before the press: their second version; folder: project.json
+replaced, before, scale 1.5, after the press: my project; folder: project.json
+replaced, after, scale 1.5, before the press: their second version; folder: project.json
+replaced, after, scale 1.5, after the press: their second version; folder: project.json
+replaced, after, scale 1.5, after the second press: my project; folder: project.json
+repaired, before, scale 1.5, before the press: their first version; folder: project.json
+repaired, before, scale 1.5, after the press: my project; folder: project.json
+repaired, after, scale 1.5, before the press: their first version; folder: project.json
+repaired, after, scale 1.5, after the press: their first version; folder: project.json
+repaired, after, scale 1.5, after the second press: my project; folder: project.json
+doubled, before, scale 1.5, after two clicks, 0.4 s apart: my project; folder: project.json
+doubled, after, scale 1.5, after two clicks, 0.4 s apart: their first version; folder: project.json
+doubled, after, scale 1.5, after a press on Replace: my project; folder: project.json

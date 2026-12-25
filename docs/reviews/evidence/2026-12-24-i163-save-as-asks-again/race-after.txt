@@ -1,0 +1,23 @@
+== renameat,renameat2 held back
+Save As during a Save:
+  first saved, second refused (could not save project: another program is saving in this folder)
+  the file holds First's work
+  nothing lost: the other one knows
+== rename,renameat,renameat2 held back
+Save As during a Save:
+  first saved, second refused (could not save project: another program is saving in this folder)
+  the file holds First's work
+  nothing lost: the other one knows
+Save during a Save As:
+  first saved, second refused (could not save project: another program is saving in this folder)
+  the file holds First's work
+  nothing lost: the other one knows
+two Save As runs:
+  first saved, second refused (could not save project: another program is saving in this folder)
+  the file holds First's work
+  nothing lost: the other one knows
+== nothing held back, 20,000 tries
+another program creates the file during a Save As into an empty folder, 20000 times:
+  13993 saves refused, the file is untouched
+  6007 saves came first, and the other program was told that the file exists
+  0 times LOST: both were told that it worked, and the other program's file is gone
