@@ -2,10 +2,13 @@
 //! of ties and grazes (#97). `scenes.txt` holds the model's own answers. How to make them
 //! again: verification/production-97/README.md.
 //!
-//! The model knows nothing about buckets, wide solids, repeated solids or rounding.
+//! The model knows nothing about buckets, wide solids, repeated solids or rounding. It
+//! answers with the first contact only, so every other hit is worked out here in whole
+//! numbers, without the game's code (#162).
 use super::{contact as entry_fraction, Collision, Grid, Solids};
 use crate::dungeon::BoundaryId;
 use crate::metrics::Dimensions;
+use crate::navigation::flat_support_trace::{exact_hits, hits};
 use crate::navigation::{exact, Block, Obstruction, Point};
 use crate::spatial::{Cell, Side};
 use scene::{contacts, label, Contact, Place, Query, Random, Scene, Solid};
@@ -345,22 +348,14 @@ fn check_entry(
     seen.later_legs += usize::from(leg > 0);
 
     let [from, to] = [route[leg], route[leg + 1]];
-    let axis = (0..3).find(|&axis| from[axis] != to[axis]);
-    let length = axis.map_or(1, |axis| (to[axis] - from[axis]).abs());
-    // Along x and z the fraction is one correctly rounded quotient of whole numbers.
-    let fraction = contact.distance as f64 / length as f64;
     let [start, end] = [places[leg], places[leg + 1]];
     let entry = |i: usize| entry_fraction(collision.solids[i].1, start, end);
     let winner = collision.solids.iter().position(|s| Some(s.0) == first);
     let entered = entry(winner.expect(what)).expect(what);
-    if axis == Some(1) {
-        assert!(
-            (entered - fraction).abs() < 1e-6,
-            "{entered} {fraction} {what}"
-        );
-    } else {
-        assert_eq!(entered, fraction, "{what}");
-    }
+    assert!(
+        is_part(entered, contact.distance, [from, to]),
+        "{entered} {what}"
+    );
     let equal = (0..collision.solids.len()).filter(|&i| entry(i) == Some(entered));
     let tied = equal.count() > 1;
     seen.ties += usize::from(tied && entered > 0.0);
@@ -378,13 +373,193 @@ fn check_entry(
     let [start, end] = [from, to].map(|p| case.exact_place(p, 1));
     let part = |n: i128, d: i128| exact::Fraction(n as u128, d as u128);
     let until = |t| exact.clipped_segment(start, end, 1, [exact::Fraction::ZERO, t]);
-    let [d, l] = [contact.distance, length];
+    let [d, l] = [contact.distance, length([from, to])];
     assert_eq!(until(part(d, l)), None, "exact, {what}");
     assert_eq!(
         until(part(1_000 * d + 1, 1_000 * l)),
         first,
         "exact, {what}"
     );
+}
+
+/// The length of a leg, or 1 for a body that stands still.
+fn length([from, to]: [Place; 2]) -> i128 {
+    let moved = (0..3).map(|axis| (to[axis] - from[axis]).abs());
+    moved.sum::<i128>().max(1)
+}
+
+/// Whether a fraction in the search with doubles is this distance along the leg. Along x
+/// and z it is one correctly rounded quotient of whole numbers.
+fn is_part(entered: f64, distance: i128, leg: [Place; 2]) -> bool {
+    let part = distance as f64 / length(leg) as f64;
+    if leg[0][1] == leg[1][1] {
+        entered == part
+    } else {
+        (entered - part).abs() < 1e-6
+    }
+}
+
+/// How far along a leg the body meets a solid, in whole numbers, or None. No game code.
+fn met([from, to]: [Place; 2], scene: &Scene, solid: Solid) -> Option<i128> {
+    let half = scene.half_width;
+    let mut met = 0;
+    for axis in 0..3 {
+        // The body overlaps the solid while its foot is strictly between these.
+        let low = solid.low[axis] - [half, scene.height, half][axis];
+        let high = solid.high[axis] + [half, 0, half][axis];
+        // From the start to the nearer one, and to the farther one.
+        let (near, far) = if to[axis] < from[axis] {
+            (from[axis] - high, from[axis] - low)
+        } else {
+            (low - from[axis], high - from[axis])
+        };
+        if near >= (to[axis] - from[axis]).abs() || far <= 0 {
+            return None;
+        }
+        met = met.max(near);
+    }
+    Some(met)
+}
+
+/// The ranks of the solids that are left when later copies of a box are dropped.
+fn without_repeats(solids: &[Solid]) -> Vec<usize> {
+    let corners = |rank: usize| (solids[rank].low, solids[rank].high);
+    (0..solids.len())
+        .filter(|&rank| (0..rank).all(|earlier| corners(earlier) != corners(rank)))
+        .collect()
+}
+
+/// A distance along the leg, a slot (a place among the solids that are left) and a source.
+type Hit = (i128, usize, Obstruction);
+
+/// By distance and then slot, each hit once.
+fn in_order(hits: impl Iterator<Item = Hit>) -> Vec<Hit> {
+    let mut hits: Vec<_> = hits.collect();
+    hits.sort_by_key(|&(distance, slot, _)| (distance, slot));
+    hits.dedup();
+    hits
+}
+
+#[derive(Debug, Default)]
+struct Counts {
+    repeated_solids: usize,
+    hits: usize,
+    legs: usize,
+    /// Legs with a hit, and with more than one.
+    blocked: usize,
+    several: usize,
+    /// Legs where the search looks in the buckets instead of at every solid. The search
+    /// with doubles comes first, then the exact one.
+    indexed: [usize; 2],
+    several_indexed: [usize; 2],
+    /// One of the hits is a solid that is too wide for the buckets.
+    wide_indexed: [usize; 2],
+}
+
+impl Counts {
+    fn indexed(&mut self, search: usize, hits: &[Hit], wide: &[usize]) {
+        self.indexed[search] += 1;
+        self.several_indexed[search] += usize::from(hits.len() > 1);
+        self.wide_indexed[search] += usize::from(hits.iter().any(|hit| wide.contains(&hit.1)));
+    }
+}
+
+#[test]
+fn both_searches_find_every_hit() {
+    let mut answers = ANSWERS.lines();
+    let mut seen = Counts::default();
+    for case in cases() {
+        let scene = &case.scene;
+        let firsts = contacts(scene, answers.next().unwrap());
+        let (collision, exact) = (case.collision(true), case.exact(true));
+        // The scene's own list without the later copies, in the same order.
+        let left = without_repeats(&scene.solids);
+        let sources: Vec<_> = left.iter().map(|&rank| source(rank)).collect();
+        let kept: Vec<_> = collision.solids.iter().map(|solid| solid.0).collect();
+        assert_eq!(kept, sources, "{scene:?}");
+        assert_eq!(exact.sources(), sources, "exact, {scene:?}");
+        seen.repeated_solids += scene.solids.len() - left.len();
+
+        for (query, first) in scene.queries.iter().zip(firsts) {
+            let legs: Vec<[Place; 2]> = match query {
+                Query::Stand(at) => vec![[*at; 2]],
+                Query::Route(route) => route.windows(2).map(|p| [p[0], p[1]]).collect(),
+            };
+            let every_hit = |&leg: &[Place; 2]| {
+                let ranks = left.iter().enumerate();
+                in_order(ranks.filter_map(|(slot, &rank)| {
+                    Some((met(leg, scene, scene.solids[rank])?, slot, source(rank)))
+                }))
+            };
+            let expected: Vec<_> = legs.iter().map(every_hit).collect();
+            // The first of these is the signed model's answer.
+            let mut by_leg = expected.iter().enumerate();
+            let least = by_leg.find_map(|(leg, hits)| Some((leg, hits.first()?)));
+            assert_eq!(
+                least.map(|(leg, &(distance, slot, _))| (leg, distance, left[slot])),
+                first.map(|first| (first.leg, first.distance, first.rank)),
+                "{query:?} in {scene:?}"
+            );
+            for (leg, expected) in legs.into_iter().zip(expected) {
+                check_hits(&case, leg, &expected, &collision, &exact, &mut seen);
+            }
+        }
+    }
+    assert_eq!(answers.next(), None);
+    println!("{seen:?}");
+    // With only a few of these the test would say little.
+    assert!(
+        seen.legs > 40_000 && seen.repeated_solids > 1_000,
+        "{seen:?}"
+    );
+    for search in 0..2 {
+        assert!(seen.several_indexed[search] > 4_000, "{seen:?}");
+        assert!(seen.wide_indexed[search] > 4_000, "{seen:?}");
+    }
+}
+
+/// What both searches find on one leg.
+fn check_hits(
+    case: &Case,
+    leg: [Place; 2],
+    expected: &[Hit],
+    collision: &Collision,
+    exact: &exact::Scene,
+    seen: &mut Counts,
+) {
+    let what = || format!("{leg:?} in {:?} at {:?}", case.scene, case.away);
+    seen.legs += 1;
+    seen.hits += expected.len();
+    seen.blocked += usize::from(!expected.is_empty());
+    seen.several += usize::from(expected.len() > 1);
+    let length = length(leg);
+
+    let [from, to] = leg.map(|place| case.millimeters(place));
+    let (indexed, found) = hits(|| collision.segment(from, to));
+    let found = in_order(found.into_iter().map(|(entered, slot, source)| {
+        let distance = (entered * length as f64).round() as i128;
+        assert!(is_part(entered, distance, leg), "{entered} {}", what());
+        (distance, slot, source)
+    }));
+    assert_eq!(found, expected, "{}", what());
+    if indexed {
+        seen.indexed(0, expected, &collision.wide);
+    }
+
+    // Heights in the exact search are fractions with one denominator.
+    for den in [1, 2, 2 * i128::from(case.dimensions.cell_mm)] {
+        let [from, to] = leg.map(|place| case.exact_place(place, den));
+        let found = exact_hits(|| exact.segment(from, to, den));
+        let found = in_order(found.into_iter().map(|(entered, slot, source)| {
+            let part = entered.0 * length as u128;
+            assert_eq!(part % entered.1, 0, "exact, {}", what());
+            ((part / entered.1) as i128, slot, source)
+        }));
+        assert_eq!(found, expected, "exact, {}", what());
+        if let (1, Some(wide)) = (den, exact.wide_if_indexed(from, to, den)) {
+            seen.indexed(1, expected, wide);
+        }
+    }
 }
 
 #[test]
