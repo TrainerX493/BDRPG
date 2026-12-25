@@ -14,7 +14,7 @@ use bdrpg::dungeon::{
     Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId, Transition, TransitionId,
     TransitionKind,
 };
-use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, Surface, SurfaceId, SurfaceRef};
+use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, LayoutRecords, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
 use bdrpg::project::{MapEditError, MapId, Project};
 use bdrpg::spatial::{Cell, Elevation, Side};
@@ -61,7 +61,7 @@ impl Random {
     }
 
     fn level(&mut self) -> i32 {
-        if self.one_in(30) {
+        if self.one_in(20) {
             READ_ONLY
         } else {
             self.pick(&LEVELS[..4])
@@ -171,9 +171,8 @@ struct Authored {
     /// From one floor to another, by their IDs.
     portals: BTreeMap<u64, (u64, u64)>,
     start: Option<(u64, Side)>,
-    /// The floor that each anchor is on, or none for the custom surface.
-    anchors: BTreeMap<u64, Option<u64>>,
-    surfaces: Vec<(SurfaceId, Surface)>,
+    /// Custom surfaces and anchors.
+    layout: LayoutRecords,
     outer_walls: bool,
     dimensions: Dimensions,
 }
@@ -195,7 +194,6 @@ enum Refusal {
 
 impl Authored {
     fn read(map: &Dungeon) -> Self {
-        let layout = map.layout().records();
         Self {
             floors: map
                 .floors()
@@ -225,15 +223,7 @@ impl Authored {
                 .map(|(id, t)| (id.0, (t.from.0, t.to.0)))
                 .collect(),
             start: map.start().map(|id| (id.0, map.start_facing().unwrap())),
-            anchors: layout
-                .anchors
-                .iter()
-                .map(|(id, anchor)| match anchor.owner {
-                    SurfaceRef::Floor(floor) => (id.0, Some(floor.0)),
-                    SurfaceRef::Custom(_) => (id.0, None),
-                })
-                .collect(),
-            surfaces: layout.surfaces,
+            layout: map.layout().records(),
             outer_walls: map.exterior_walls(),
             dimensions: map.dimensions(),
         }
@@ -253,8 +243,12 @@ impl Authored {
         self.portals
             .retain(|_, (from, to)| there.contains(from) && there.contains(to));
         self.start = self.start.filter(|(floor, _)| there.contains(floor));
-        self.anchors
-            .retain(|_, floor| floor.is_none_or(|floor| there.contains(&floor)));
+        self.layout
+            .anchors
+            .retain(|(_, anchor)| match anchor.owner {
+                SurfaceRef::Floor(floor) => there.contains(&floor.0),
+                SurfaceRef::Custom(_) => true,
+            });
     }
 
     fn erase(&mut self, gone: impl Fn(Place) -> bool) {
@@ -416,7 +410,7 @@ impl Authored {
                 .filter(|(id, _)| !after.portals.contains_key(id))
                 .filter(|(_, &(from, to))| !(cut && gone(from) && gone(to)))
                 .count(),
-            anchors: self.anchors.len() - after.anchors.len(),
+            anchors: self.layout.anchors.len() - after.layout.anchors.len(),
             start: self.start != after.start,
         }
     }
@@ -515,6 +509,8 @@ impl Found {
 /// Copied records, from the north-west corner and the lowest elevation of what was copied.
 #[derive(Clone, Debug)]
 struct Clip {
+    /// Where it was copied.
+    from: (i32, i32),
     width: i32,
     depth: i32,
     floors: Vec<(Place, bool)>,
@@ -539,6 +535,7 @@ impl Clip {
         let near = |at: Place| (at.0 - x, at.1 - z, at.2 - low);
         let ends = |(from, to)| Some((map.place(from)?, map.place(to)?));
         Some(Self {
+            from: (x, z),
             width: xs.max()? - x,
             depth: zs.max()? - z,
             floors: found
@@ -589,6 +586,7 @@ impl Clip {
         };
         let line = |line: Line| Line::between(line.ends().map(point), line.level);
         Self {
+            from: self.from,
             width: if mirror { width } else { depth },
             depth: if mirror { depth } else { width },
             floors: self.floors.iter().map(|&(at, s)| (cell(at), s)).collect(),
@@ -652,7 +650,7 @@ struct Drag {
     smooth: bool,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 enum Command {
     Open(MapId),
     AddMap,
@@ -692,6 +690,8 @@ enum Command {
 enum Outcome {
     Changed,
     Unchanged,
+    /// Only a drag is gone.
+    Dropped,
     /// And why.
     Refused(&'static str),
 }
@@ -933,6 +933,19 @@ impl Editor {
             11 => Command::RenameMap(random.pick(&ids), random.pick(&["Crypt", " Hall ", " "])),
             12..=37 => {
                 let (x, z, level) = place(random);
+                // Where a floor that comes up or down with a side can meet another one.
+                let beside = map.sides.keys().flat_map(|line| line.places());
+                let beside = beside.filter(|&at| EVERYWHERE.holds(at) && editable(at.2));
+                let beside: Vec<_> = beside.filter(|at| !map.floors.contains_key(at)).collect();
+                if !beside.is_empty() && random.one_in(10) {
+                    let (x, z, level) = random.pick(&beside);
+                    return Command::Press(Drag {
+                        brush: Tool::Floor,
+                        area: random.area((x, z)),
+                        level,
+                        smooth: random.one_in(3),
+                    });
+                }
                 let brush = random.pick(&[
                     Tool::Floor,
                     Tool::Floor,
@@ -957,10 +970,14 @@ impl Editor {
                 })
             }
             38..=41 => {
-                let pocket = random.one_in(2);
+                let (x, z) = random.cell();
                 Command::Fill {
-                    // Where a pocket starts.
-                    seed: if pocket { (1, 1, 0) } else { place(random) },
+                    seed: match random.below(10) {
+                        // Where a pocket starts.
+                        0..=4 => (1, 1, 0),
+                        5 => (x, z, READ_ONLY),
+                        _ => place(random),
+                    },
                     mode: random.pick(&[
                         FillMode::Contiguous,
                         FillMode::BoundaryAware,
@@ -994,12 +1011,18 @@ impl Editor {
                 let (x, z) = random.cell();
                 // Mostly beside the rest, where there is room.
                 let beside = SPAN * random.below(3) as i32;
-                Command::Paste((x + beside, z))
+                // Now and then back where it came from. Sides alone fit there.
+                let back = self.clip.as_ref();
+                let back =
+                    back.filter(|clip| random.one_in(if clip.floors.is_empty() { 2 } else { 6 }));
+                Command::Paste(back.map_or((x + beside, z), |clip| clip.from))
             }
             70..=76 => Command::Ask(picked(random)),
             77..=86 => Command::Undo,
-            87..=97 if self.here().future.is_empty() => Command::Undo,
-            87..=97 => Command::Redo,
+            87..=94 if self.here().future.is_empty() => Command::Undo,
+            87..=96 => Command::Redo,
+            // Also without a drag.
+            97 => random.pick(&[Command::Cancel, Command::Release]),
             _ => Command::Save,
         }
     }
@@ -1107,7 +1130,7 @@ impl Editor {
                 let deleted = self.session.delete_map(id);
                 assert_eq!(deleted, self.maps.len() > 1);
                 if !deleted {
-                    return Unchanged;
+                    return Refused("the last map");
                 }
                 self.maps.remove(&id);
                 self.maps_changed = true;
@@ -1121,6 +1144,9 @@ impl Editor {
                 let renamed = self.session.rename_map(id, name);
                 let map = self.maps.get_mut(&id).unwrap();
                 assert_eq!(renamed, !name.trim().is_empty() && name.trim() != map.name);
+                if name.trim().is_empty() {
+                    return Refused("no name");
+                }
                 if !renamed {
                     return Unchanged;
                 }
@@ -1165,8 +1191,7 @@ impl Editor {
             }
             Command::Cancel => {
                 self.session.cancel_stroke();
-                self.drag = None;
-                Unchanged
+                self.drag.take().map_or(Unchanged, |_| Dropped)
             }
             Command::Fill { seed, mode, smooth } => {
                 self.go_to(seed.2);
@@ -1190,7 +1215,7 @@ impl Editor {
                 let said = self.session.set_wall_height(id, mm);
                 if id != self.open {
                     assert_eq!(said, Ok(false), "a height for a map that isn't open");
-                    return Unchanged;
+                    return Refused("not the open map");
                 }
                 // Doors are 2.2 m and need a lintel.
                 if mm == 2_000 {
@@ -1234,7 +1259,7 @@ impl Editor {
                 let at = next.place(id);
                 if !editable(self.level) || at.is_some_and(|at| !editable(at.2)) {
                     assert_eq!(said, Ok(false), "read-only");
-                    return Unchanged;
+                    return Refused("read-only elevation");
                 }
                 let Some(at) = at else {
                     assert_eq!(said, refused(EditError::MissingNode(NodeId(id))));
@@ -1247,7 +1272,10 @@ impl Editor {
                 let copied = self.session.copy(&picked.selection());
                 let clip = Clip::of(&next, &next.found(picked, self.level));
                 assert_eq!(copied, clip.is_some());
-                self.clip = clip.or(self.clip.take());
+                if clip.is_none() {
+                    return Refused("nothing there");
+                }
+                self.clip = clip;
                 Unchanged
             }
             Command::Turn { mirror } => {
@@ -1257,7 +1285,10 @@ impl Editor {
                     self.session.rotate_clipboard()
                 };
                 assert_eq!(turned, self.clip.is_some());
-                self.clip = self.clip.take().map(|clip| clip.turned(mirror));
+                let Some(clip) = &self.clip else {
+                    return Refused("nothing copied");
+                };
+                self.clip = Some(clip.turned(mirror));
                 Unchanged
             }
             Command::Paste((x, z)) => {
@@ -1301,12 +1332,13 @@ impl Editor {
                         revision: self.here().now.revision,
                     }
                 });
+                if self.asked.is_none() {
+                    return Refused("nothing there");
+                }
                 Unchanged
             }
             Command::Confirm { cut } => {
-                let Some(asked) = self.asked.take() else {
-                    return Unchanged;
-                };
+                let asked = self.asked.take().expect("a question");
                 let said = if cut {
                     self.session.cut(&asked.picked.selection(), &asked.plan)
                 } else {
@@ -1413,12 +1445,11 @@ impl Editor {
         } else {
             (&mut here.future, &mut here.past)
         };
-        // During a drag it only drops the drag.
-        let frame = if self.drag.take().is_some() {
-            None
-        } else {
-            from.pop()
-        };
+        if self.drag.take().is_some() {
+            assert!(!moved);
+            return Outcome::Dropped;
+        }
+        let frame = from.pop();
         assert_eq!(moved, frame.is_some());
         let Some(frame) = frame else {
             return Outcome::Unchanged;
@@ -1490,8 +1521,15 @@ impl Drop for Context<'_> {
     }
 }
 
-/// How often each command had each outcome, and what else happened.
-type Seen = BTreeMap<String, usize>;
+/// How often things happened.
+#[derive(Debug, Default)]
+struct Seen {
+    /// By command, or by brush for the end of a drag: see [`EVERY`].
+    outcomes: BTreeMap<String, usize>,
+    notes: BTreeMap<&'static str, usize>,
+    /// Steps with this many maps.
+    maps: BTreeMap<usize, usize>,
+}
 
 fn replay(seed: u64, length: usize, steady: bool, seen: &mut Seen) {
     let mut random = Random(seed);
@@ -1516,6 +1554,10 @@ fn replay(seed: u64, length: usize, steady: bool, seen: &mut Seen) {
         let _context = Context(seed, step, &written);
         let name = match (&command, editor.drag) {
             (Command::Release, Some(drag)) => format!("{:?}", drag.brush),
+            (Command::Fill { mode, .. }, _) => format!("Fill {mode:?}"),
+            (Command::Turn { mirror: true }, _) => "Mirror".into(),
+            (Command::Confirm { cut: true }, _) => "Cut".into(),
+            (Command::Confirm { cut: false }, _) => "Remove".into(),
             _ => written.split(['(', ' ']).next().unwrap().into(),
         };
         let outcome = editor.run(&command);
@@ -1524,62 +1566,73 @@ fn replay(seed: u64, length: usize, steady: bool, seen: &mut Seen) {
             let map = editor.session.map().dungeon();
             assert_eq!(editor.session.compiled(), &map.compile(), "shown map");
         }
-        *seen.entry(format!("{name} {outcome:?}")).or_default() += 1;
+        let what = match outcome {
+            Outcome::Changed => "changed",
+            Outcome::Unchanged => "unchanged",
+            Outcome::Dropped => "only a drag is gone",
+            Outcome::Refused(why) => why,
+        };
+        *seen.outcomes.entry(format!("{name}: {what}")).or_default() += 1;
+        *seen.maps.entry(editor.maps.len()).or_default() += 1;
     }
     let _context = Context(seed, length, "walking the histories");
     editor.walk_histories();
     for (what, times) in editor.notes {
-        *seen.entry(what.into()).or_default() += times;
+        *seen.notes.entry(what).or_default() += times;
     }
 }
 
-#[test]
-fn mixed_edits_on_several_maps_follow_the_rules_at_every_step() {
-    let mut seen = Seen::new();
-    for seed in 161..176 {
-        replay(seed, 300, seed == 161, &mut seen);
-    }
-    println!("{seen:#?}");
+/// Everything that the reference tells apart. The test fails when one never comes up, and when
+/// something else does.
+const EVERY: &str = "
+Floor: changed | unchanged | several floors near | side taken
+Erase: changed | unchanged
+Wall: changed | unchanged
+Door: changed | unchanged
+Opening: changed | unchanged
+Clear: changed | unchanged
+Press: unchanged
+Release: unchanged
+Cancel: only a drag is gone | unchanged
+Fill Contiguous: changed | no pocket | read-only elevation
+Fill BoundaryAware: changed | no pocket | read-only elevation
+Fill AllMatching: changed | no pocket | read-only elevation
+Copy: unchanged | nothing there
+Turn: unchanged | nothing copied
+Mirror: unchanged | nothing copied
+Paste: changed | unchanged | no room | nothing copied
+Ask: unchanged | nothing there
+Remove: changed | old question | read-only elevation
+Cut: changed | old question | other elevation | read-only elevation
+WallHeight: changed | unchanged | not the open map | too low
+OuterWalls: changed | unchanged
+Smooth: changed | unchanged | no such floor | read-only elevation
+Start: changed | unchanged | no such floor
+Facing: changed | unchanged | not the Start
+Undo: changed | unchanged | only a drag is gone
+Redo: changed | unchanged | only a drag is gone
+Save: unchanged
+Open: changed | unchanged
+AddMap: changed
+RenameMap: changed | unchanged | no name
+DeleteMap: changed | the last map
+Level: unchanged
+";
+
+fn everything_came_up(seen: &Seen) {
+    println!("{seen:?}");
+    let every = EVERY.trim().lines().flat_map(|line| {
+        let (name, outcomes) = line.split_once(": ").unwrap();
+        outcomes
+            .split(" | ")
+            .map(move |what| format!("{name}: {what}"))
+    });
+    let every: BTreeSet<_> = every.collect();
+    let came_up = seen.outcomes.keys().cloned().collect();
+    let differ: Vec<_> = every.symmetric_difference(&came_up).collect();
+    assert!(differ.is_empty(), "never, or not in the list: {differ:?}");
+    assert!(seen.maps.keys().copied().eq(1..=5), "{:?}", seen.maps);
     for rare in [
-        "AddMap Changed",
-        "Clear Changed",
-        "Clear Unchanged",
-        "Confirm Changed",
-        "Confirm Refused(\"old question\")",
-        "Confirm Refused(\"other elevation\")",
-        "Confirm Refused(\"read-only elevation\")",
-        "DeleteMap Changed",
-        "Door Changed",
-        "Erase Changed",
-        "Facing Changed",
-        "Facing Refused(\"not the Start\")",
-        "Fill Changed",
-        "Fill Refused(\"no pocket\")",
-        "Fill Refused(\"read-only elevation\")",
-        "Floor Changed",
-        "Floor Unchanged",
-        "Floor Refused(\"several floors near\")",
-        "Floor Refused(\"side taken\")",
-        "Open Changed",
-        "Opening Changed",
-        "OuterWalls Changed",
-        "OuterWalls Unchanged",
-        "Paste Changed",
-        "Paste Refused(\"no room\")",
-        "Redo Changed",
-        "RenameMap Changed",
-        "Smooth Changed",
-        "Smooth Unchanged",
-        "Smooth Refused(\"no such floor\")",
-        "Start Changed",
-        "Start Unchanged",
-        "Start Refused(\"no such floor\")",
-        "Undo Changed",
-        "Wall Changed",
-        "Wall Unchanged",
-        "WallHeight Changed",
-        "WallHeight Unchanged",
-        "WallHeight Refused(\"too low\")",
         "floors moved",
         "sides moved",
         "sides left",
@@ -1590,16 +1643,25 @@ fn mixed_edits_on_several_maps_follow_the_rules_at_every_step() {
         "same revision of another map",
         "oldest steps dropped",
     ] {
-        assert!(seen.get(rare).is_some_and(|&times| times > 0), "{rare}");
+        assert!(seen.notes[rare] > 0, "{rare}");
     }
+}
+
+#[test]
+fn mixed_edits_on_several_maps_follow_the_rules_at_every_step() {
+    let mut seen = Seen::default();
+    for seed in 161..176 {
+        replay(seed, 300, seed == 161, &mut seen);
+    }
+    everything_came_up(&seen);
 }
 
 #[test]
 #[ignore = "takes three minutes in release: the same with many more histories"]
 fn many_more_mixed_histories() {
-    let mut seen = Seen::new();
+    let mut seen = Seen::default();
     for seed in 1_000..4_000 {
         replay(seed, 400, seed % 16 == 0, &mut seen);
     }
-    println!("{seen:#?}");
+    everything_came_up(&seen);
 }
