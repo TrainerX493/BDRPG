@@ -7,7 +7,9 @@
 - **The game rounds differently from the signed contact law in two known cases.** Neither can happen on a map with the editor's own settings.
 - **For the owner to decide:** what to do next. [The options](#6-options-for-the-owner) are at the end. The pick is the same check for histories of Wall Height, Undo and Redo, which four signed laws cover, with one small rounding fix beside it. Nothing here changes how the game works, installs anything or asks for a signature.
 
-**Update, later on 2026-12-25:** with the owner's yes, [option 3](#6-options-for-the-owner) is done. The game now has the edges of Tile Spaces where the walls have them, and the [first of the two differences](#2-two-differences-from-the-contact-law) is gone ([evidence](evidence/2026-12-25-i97-tile-edges/README.md)). The faraway roof stays. The rest of this page is as it was before that, but for the last two [reviews](#8-reviews).
+**Update, later on 2026-12-25:** with the owner's yes, [option 3](#6-options-for-the-owner) is done. The game now has the edges of Tile Spaces where the walls have them, and the [first of the two differences](#2-two-differences-from-the-contact-law) is gone ([evidence](evidence/2026-12-25-i97-tile-edges/README.md)). The faraway roof stays. The rest of this page is as it was before that, but for the last two [reviews](#8-reviews) and the next paragraph.
+
+**Every hit, also later on 2026-12-25:** this page says that the scenes compare only the first contact, and that whether the index finds every hit is open. The suite now [compares every hit](../../verification/production-97/README.md#what-is-compared) of both searches on the 3,002 scenes ([evidence](evidence/2026-12-25-i162-every-hit/README.md)). For authored maps, ramps and the game in general it is still open.
 
 The issue asks for four things: the map (sections 1 and 3), a plan for an experiment (5), a recommendation from evidence (4 and 6) and a proposal for the owner (6).
 
