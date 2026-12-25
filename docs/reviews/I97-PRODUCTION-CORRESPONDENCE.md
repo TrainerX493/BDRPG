@@ -3,7 +3,7 @@
 [Issue #97](https://github.com/TrainerX493/BDRPG/issues/97) · 2026-12-25 · game code read and linked at [`9588278`](https://github.com/TrainerX493/BDRPG/commit/9588278402e7468304c0bb69958fd0fbc0964b46) · [reviews](#8-reviews)
 
 - **No proof covers the game's Rust code.** Every signed law is about a Bend model. What ties the game to the models is tests.
-- **Those tests now ask the models themselves.** For contact, links and headings, the normal suite compares the game with thousands of [answers from the signed models](../../verification/production-97/README.md). Of [112 deliberate breaks](evidence/2026-12-25-i97-correspondence/README.md) in the game, the suite misses three, and those three change no answer.
+- **Those tests now ask the models themselves.** For contact, links and headings, the normal suite compares the game with thousands of [answers from the signed models](../../verification/production-97/README.md). Of [114 deliberate breaks](evidence/2026-12-25-i97-correspondence/README.md) in the game, the suite misses three, and those three change no answer. A rarer mistake can still slip through.
 - **The game rounds differently from the signed contact law in two cases.** Neither can happen on a map with the editor's own settings.
 - **For the owner to decide:** what to do next. [The options](#6-options-for-the-owner) are at the end. The pick is the same check for histories of Wall Height, Undo and Redo, which four signed laws cover, with one small rounding fix beside it. Nothing here changes how the game works, installs anything or asks for a signature.
 
@@ -30,7 +30,7 @@ Verified equivalence, a proof about the Rust code itself, exists nowhere in this
 | [Plan compilation][s-plan] | The links in [`compile`][r-links], [`within_step`][r-within], the refusals in [`apply`][r-apply] | New, sample: [the model's answers for 2,000 plans](../../tests/bend_models.rs) at the editor's own limit of 0.7 Elevation. Before: [cases and samples](../../tests/connection_cases.rs) with whole levels, against a Rust reference | More than 7 floors, floor IDs of 2^43 and above |
 | [Heading request][s-plan] | [`continuation`][r-continuation], used only by [`painted_continuation`][r-painted] | New, every input: [all 1,048,576 questions](../../src/workshop_abi.rs) that the Browser Workshop can ask. **The editor and Preview don't use this code** | Turns and wider limits, beyond the [older cases](../../tests/connection_cases.rs) |
 | [Diagnostic identity][s-diagnostic] | [`Diagnostics`][r-diagnostics] and the [map tabs][r-tabs] in the desktop editor | [Single cases](../../desktop/src/workspace/diagnostics/tests.rs) in the desktop tests. Read | Long histories. After a filter change the editor keeps a selected row that is still visible, where the model searches again |
-| [First contact][s-contact] | The [search with doubles][r-segment] for ordinary floors, the [exact search][r-exact] for ramps and what is near them, and the [solids, order][r-blocks] and [routes][r-route] that go in | New, sample: [3,002 scenes](../../src/navigation/collision/bend_model.rs) through both searches, comparing all four parts of the answer. [2,002 authored maps](../../tests/bend_models.rs) through the public API | Ramps, which the model doesn't have. Maps that [need both searches][r-seam]. [Two differences](#2-two-differences-from-the-contact-law) |
+| [First contact][s-contact] | The [search with doubles][r-segment] for ordinary floors, the [exact search][r-exact] for ramps and what is near them, and the [solids, order][r-blocks] and [routes][r-route] that go in | New, sample: [3,002 scenes](../../src/navigation/collision/bend_model.rs) through both searches, comparing all four parts of the answer. [2,001 authored maps](../../tests/bend_models.rs) through the public API | Ramps, which the model doesn't have. Maps that [need both searches][r-seam]. [Two differences](#2-two-differences-from-the-contact-law) |
 | [Coplanar support and route, R7][s-r7] | [`walk_route`][r-route] | New, sample: the points of every route on those maps. [Single cases](../../tests/flat_walk_support.rs) | 162.S has no code of its own: a body is narrower than a Tile Space and walks from center to center |
 | [Four-way links and steps, R3][s-r3] | The same links, and [`try_follow`][r-follow] in Preview | Up to a bound: [all 511 layouts of a 3 × 3 board](../../tests/flat_reachability.rs), 2,304 starts. New, sample: one Preview step per link on the maps | Layouts of more than 9 floors, but for single maps |
 | [Portal then Walk, missing Portal, PW1][s-pw1] | [`try_follow`][r-follow], the [Portal verdict][r-portal] | Single cases: [the handoff](../../tests/portal_then_walk.rs), [IDs that share their low half](../../tests/portal_link_identity.rs). New, sample: Portal verdicts on the maps | The handoff on generated maps |
@@ -52,7 +52,7 @@ Verified equivalence, a proof about the Rust code itself, exists nowhere in this
 | B3 | One confirmed Wall Height Apply. No Undo or Redo | One map, whatever its history |
 | #196 | As #183, and the Start floor and its facing | Two fixed projects of two maps with two floors each. At most 24 calls and five heights, one of them out of range |
 
-None of them covers painting, erasing, walls, doors, Portals, Custom Surfaces, Smooth uphill or any other edit. Every edit of a map goes through the same code for Undo and Redo, so a test with Wall Height runs that code too. But no history law says what another edit changes, or that it takes one step to undo. That needs an expected answer written in Rust, as in the older tests, or a new law.
+None of them covers painting, erasing, walls, doors, Portals, Custom Surfaces, Smooth uphill or any other edit. Every edit of a map goes through the same code for Undo and Redo, so a test with Wall Height runs that code too. But no history law says what another edit changes, that it takes one step to undo, or that the IDs it used stay reserved. That needs an expected answer written in Rust, as in the older tests, or a new law.
 
 In a quick trial, #183's model answered 300 calls, past the limit of 50 steps, in under a second.
 
@@ -89,7 +89,7 @@ Both are in the search with doubles. The exact search has neither. Two ignored t
 
 **The domain.** Every body, wall and floor size that [`Dimensions`][r-dimensions] allows, the whole 32-bit grid, the whole Elevation range and up to 65,534 subdivisions. Positions are whole numbers of half millimeters times the subdivisions. Ramps are outside.
 
-[Measured](evidence/2026-12-25-i97-correspondence/README.md) on 2026-12-25 on a 4-core cloud machine, with the 21,748 questions about the 3,000 random scenes and, for the model, the 16,034 about maps:
+[Measured](evidence/2026-12-25-i97-correspondence/README.md) on 2026-12-25 on a 4-core cloud machine, with the questions from before the reviews: 21,748 about scenes and, for the model, 16,034 about maps:
 
 | | A. Compare with the model's pinned answers (done) | B. Run the model itself in the game | C. Prove the Rust code |
 | --- | --- | --- | --- |
@@ -103,13 +103,13 @@ Both are in the search with doubles. The exact search has neither. Two ignored t
 | When it fails | A test prints the map and both answers | Two languages and runtimes to follow | A concrete input that breaks the property |
 | Upkeep | Remake the answers when the questions change | Every Bend upgrade changes shipped code. Windows, macOS and the browser need their own checks | Follows changes to the function and to Kani |
 
-**A is enough for now and stays.** It checks the code that ships, costs about two seconds per run and found the two differences. It proves nothing between its samples. [Review R1](#8-reviews) found three changes that got through. Two scenes made by hand now catch two of them. The third still gets through: it treats a Custom Surface less than 1 mm deep as 1 mm deep.
+**A is enough for now and stays.** It checks the code that ships, costs about two seconds per run and found the two differences. It proves nothing between its samples. The [reviews](#8-reviews) found six changes that alter an answer and got through. Two scenes and a map made by hand now catch all six.
 
 **B isn't worth it.** It swaps a fast tested function for a slow one that covers fewer numbers, and the step from map to question, where a mistake is just as harmful, stays unproved.
 
 **C is the only way to a proof about the Rust code.** It fits the exact search and not the search with doubles. Its contact function is 40 lines of whole-number arithmetic over three axes. The other needs a proof about rounding first.
 
-A [rough trial](evidence/2026-12-25-i97-correspondence/README.md) shows how the two connect. In a scratch copy every map used the exact search. Both known differences went away, and all 2,002 maps and the 53,994 walks agreed with the model. A full 128 × 128 map took about 0.105 s to compile instead of 0.05 s, and 45 MB instead of 28 MB, while still building both indexes. Nine tests failed: seven read the inside of the search with doubles and two expect its rounding. That was a trial, not a change ready for review.
+A [rough trial](evidence/2026-12-25-i97-correspondence/README.md) shows how the two connect. In a scratch copy every map used the exact search. Both known differences went away, and all 2,003 maps and the 53,994 walks agreed with the model. A full 128 × 128 map took about 0.105 s to compile instead of 0.05 s, and 45 MB instead of 28 MB, while still building both indexes. Nine tests failed: seven read the inside of the search with doubles and two expect its rounding. That was a trial, not a change ready for review.
 
 ## 5. The experiment for a proof about Rust
 
@@ -123,7 +123,7 @@ Not run. It needs an install, so it needs the owner's yes. Someone who hasn't se
 
 1. Nothing is missed: if the middle of any piece is strictly inside the grown solid, the function reports a contact no later than the start of that piece.
 2. Nothing is made up: a reported contact is at the start of a piece, the middle of that piece is strictly inside, and the fraction has a denominator above 0.
-3. Standing still: a contact at distance 0 exactly when the point is strictly inside.
+3. Standing still: a contact at distance 0 when the point is strictly inside, and no contact otherwise.
 
 The tool picks the piece, so this covers all of them without a loop. The function's fraction is 0 or has the leg's length below the line. Requiring that first lets the property compare whole numbers, without the slow multiplication and division. Beyond that it may only add, compare and put heights over one denominator, and it may not call anything from `exact.rs`. This is a description. An exact statement comes with the experiment and gets its own review.
 
@@ -134,7 +134,7 @@ The function's last argument says which part of the leg to look at. The property
 | Assumption | Guaranteed by |
 | --- | --- |
 | The solid's low side is strictly below its high side on every axis | [`Grid::expand`][r-expand] moves them apart by the body, and [`Dimensions::validate`][r-dimensions] keeps its width and height above 0. No solid is inside out before that: [walls][r-walls], [floors and Custom Surfaces][r-surface], [halves of a ramp's floors][r-half-floor] |
-| The leg changes at most one coordinate | [`Grid::walk`][r-grid-walk]. Legs on a slope change two, so they are left out |
+| The leg changes at most one coordinate | On ordinary routes [`Grid::walk`][r-grid-walk]. On or beside a ramp [`Profiles::walk`][r-profile-walk] and [`Profiles::standing`][r-profile-standing], but only for level and upright legs. Legs on a slope change two, so they are left out |
 | The route's denominator is 1 or twice the width of a Tile Space. The solid's is 1 or 2 | [`Grid::walk`][r-grid-walk] and [`Profiles::den`][r-den]. [Walls, floors and Custom Surfaces][r-shapes] have 1, [halves of a ramp's floors][r-half-floor] 2 |
 | Positions and legs stay within the full size below | The 32-bit grid, [the Elevation range][r-elevation], the limit of 100,000 mm in [`Dimensions::validate`][r-dimensions] and 16 bits for [subdivisions][r-subdivisions] |
 
@@ -146,23 +146,23 @@ The function's last argument says which part of the leg to look at. The property
 | Middle | 32 bits | 16 bits | 2,000 mm | 4 |
 | Full | ±2^64 across, ±2^54 up with both denominators | 2^33 across, 2^55 up | 2, 2,000 and 100,000 mm | 8 |
 
-The first two pairs at full size cover every ordinary route on every map that the game accepts: 2^31 Tile Spaces of 100,000 mm in 65,534 parts are below 2^64. The other two cover only these three widths. At these sizes the products in the comparison of fractions fit 128 bits, so its loop never runs. Kani's unwinding checks have to confirm that. If they pass at full size, the result holds for every input in the table, not only up to a bound.
+The first two pairs at full size cover every ordinary route on every map that the game accepts: 2^31 Tile Spaces of 100,000 mm in 65,534 parts are below 2^64. The other two cover only these three widths. At these sizes the products in the comparison of fractions fit 128 bits, so its loop never runs. That follows from the sizes. Kani's unwinding checks confirm only that no loop goes past its bound, which has to be 4 for the loop over the three axes. If every check passes at full size, the result holds for every input in the table.
 
 **A dry run was done.** As a plain Rust test over a small lattice, the [property](evidence/2026-12-25-i97-correspondence/small-check.patch) accepts the function, reaches every case listed below, and rejects the changes that can show at that size.
 
-**It must reject** each of these changes to the function, made alone. Today's suite notices every one, the last only since #97.
+**It must reject** each of these changes to the function, made alone. The exact edits are in [breaks.json](evidence/2026-12-25-i97-correspondence/breaks.json), by name. A change is rejected when at least one of the four pairs rejects it, and accepted when all four accept it. The last two run only at full size, with 1, 1. Today's suite notices every one, the last only since #97.
 
-| Change | What it stands for |
-| --- | --- |
-| Touching counts as inside | A body that just fits is refused: under a stair ([#83](https://github.com/TrainerX493/BDRPG/issues/83)) or beside a slab ([#99](https://github.com/TrainerX493/BDRPG/issues/99)) |
-| Distance always 0, or measured from the wrong end | A blocked walk names the wrong solid, as before [`47b61b7`](https://github.com/TrainerX493/BDRPG/commit/47b61b7ac1fb0ef09e8bfdc0253fb528fa030158) |
-| The z axis is skipped | Solids anywhere to the north or south block |
-| Heights compared without their denominators | Needs a denominator other than 1 to show |
-| Never a contact | A function that does nothing |
-| Positions rounded to a double first | The cause of #83, #99 and both differences above. Only the full size shows it |
-| Positions cut to 64 bits | Only the full size shows it |
+| Change | Name | What it stands for |
+| --- | --- | --- |
+| Touching counts as inside | `exact-touch-hits` | A body that just fits is refused: under a stair ([#83](https://github.com/TrainerX493/BDRPG/issues/83)) or beside a slab ([#99](https://github.com/TrainerX493/BDRPG/issues/99)) |
+| Distance always 0, in two ways, or measured from the wrong end | `exact-distance-zero`, `exact-entry-never-moves`, `exact-entry-from-wrong-end` | A blocked walk names the wrong solid, as before [`47b61b7`](https://github.com/TrainerX493/BDRPG/commit/47b61b7ac1fb0ef09e8bfdc0253fb528fa030158) |
+| The z axis is skipped | `exact-z-skipped` | Solids anywhere to the north or south block |
+| Heights compared without their denominators | `exact-denominator-lost` | Needs a denominator other than 1 to show |
+| Never a contact | `exact-never` | A function that does nothing |
+| Positions rounded to a double first | `exact-rounded` | The cause of #83, #99 and both differences above. Only the full size shows it |
+| Positions cut to 64 bits | `exact-64-bit` | Only the full size shows it |
 
-**It must accept** the function as it is, and four changes that mean the same here: its axes in another order, the way out ignored, an empty overlap counted, and the last argument ignored. The second and third matter only on slopes, where a leg changes two coordinates. They are harmless here only because the low side is below the high side. The last one matters only for a part of a leg. Today's suite notices the last three.
+**It must accept** the function as it is, and four changes that mean the same here: its axes in another order (`for i in [2, 1, 0]` in place of `for i in 0..3`), the way out ignored (`exact-way-out-ignored`), an empty overlap counted (`exact-graze-hits`), and the last argument ignored (`exact-part-ignored`). The second and third matter only on slopes, where a leg changes two coordinates. They are harmless here only because the low side is below the high side. The last one matters only for a part of a leg. Today's suite notices the last three.
 
 It must also accept four fixed inputs: [W500](../../verification/wall-grazing-162/laws/SPEC.md) touches and is clear, W600 meets the wall after 250 mm, a start inside is a contact at 0, and a leg that ends at a face is clear.
 
@@ -172,7 +172,7 @@ It must also accept four fixed inputs: [W500](../../verification/wall-grazing-16
 - For standing still, on each axis, it has to find four: outside, strictly inside, touching the low side and touching the high side.
 - A case that it can't reach fails the experiment.
 - The same check with a false claim at its end has to fail.
-- The property, as a plain Rust test, has to agree with the signed model's answers on the 3,002 pinned scenes. That ties it to the law.
+- The property, as a plain Rust test, has to agree with the signed model's answers on the 3,002 pinned scenes. That ties it to the law. A scene has several solids and legs, so ask about each solid and each leg alone. The model's answer has to be the contact on the earliest leg, then at the shortest distance, then of the first solid in the order.
 - A fresh reviewer reads the property without its name before the first run, and tries to find a wrong function that it accepts.
 
 **Steps.**
@@ -180,18 +180,19 @@ It must also accept four fixed inputs: [W500](../../verification/wall-grazing-16
 1. Copy `master` to a scratch folder. Record the commit, the Kani version, its Rust version and the hashes of what it downloads (`cargo install --locked kani-verifier`, then `cargo kani setup`).
 2. Add the checks in a module that only Kani compiles, at the end of `exact.rs`. Change nothing above it.
 3. Run the small size, then each change at that size, except the two that only the full size shows. Go on only when each is rejected or accepted as listed. An input that shows a change here is also an input at full size, so these runs aren't repeated.
-4. Run the middle size, then the full size, then the last two changes at full size with 1, 1. Run one check at a time on 4 cores, each for at most 30 minutes and with at most 6 GB.
+4. Run the middle size, then the full size, then the last two changes at full size with 1, 1.
 5. For every rejected change, replay Kani's input as a plain Rust test and see it fail.
 
-**Results.**
+**Limits.** Run one check at a time on 4 cores. A check counts when Kani finishes it within 30 minutes and 6 GB. If it doesn't, try once more with [another solver](https://model-checking.github.io/kani/debugging-slow-proofs.html). Kani rejects a function when the property is false or a number overflows. A failed unwinding check is no bug in the game: raise the bound and run the check again. Stop after 8 hours of machine time in all. Don't change the game's code to help the tool.
+
+**Results.** The first row that fits is the result.
 
 | Result | When |
 | --- | --- |
-| Pass | At full size all eight checks accept the function, every unwinding and overflow check passes, every listed case is reached and every change is rejected or accepted as listed. No check goes over 30 minutes or 6 GB, and the full size takes at most 2 hours in all |
-| Partly | The same, but only for some of the eight, or only up to the middle size. Recorded with the pairs, widths and sizes that passed, and not adopted |
-| Fail | A change goes the wrong way, a listed case isn't reached, an assumption has no line of code behind it, or the property needs code from the target |
-| Finding | The unchanged function is rejected. Stop, replay the input as a Rust test and report it as a bug |
-| Stop | After 8 hours of machine time in all, or when the same check goes over 30 minutes or 6 GB with [two different solvers](https://model-checking.github.io/kani/debugging-slow-proofs.html). What passed until then counts as Partly. Don't change the game's code to help the tool |
+| Finding | The unchanged function is rejected, and the input also fails as a plain Rust test. Stop and report it as a bug |
+| Fail | A change goes the wrong way, a rejected input passes as a plain Rust test, a point under "Against an empty success" doesn't hold, an assumption has no line of code behind it, or the property needs code from the target |
+| Pass | All eight checks at full size count and accept the function, and every other check in this plan counts too |
+| Partly | Anything else. Record the sizes, pairs and widths that passed, if any, and don't adopt it |
 
 **What a pass would show:** for one solid and one whole leg, the exact search's arithmetic is right for every input in the table, in the code as Kani compiles it. **What it wouldn't:** the choice between solids, the index, the growing of a solid by the body, the step from a map to solids, legs on a slope, parts of a leg, other widths near a ramp, or the compiler that builds the game. It also wouldn't cover maps without ramps, because those use the search with doubles.
 
@@ -200,14 +201,14 @@ It must also accept four fixed inputs: [W500](../../verification/wall-grazing-16
 | | What it buys | What it costs | Needs your yes |
 | --- | --- | --- | --- |
 | **1. Keep this comparison** | Most changes to the contact, link or heading rules in the game fail a test. A rare case can still slip through, because it is a sample | 2 seconds per run | No, it comes with this PR |
-| **2. The same for Wall Height histories** ([#161](https://github.com/TrainerX493/BDRPG/issues/161)) | Opening maps, Wall Height, Undo and Redo, checked on thousands of generated histories: several maps, long runs, past the limit of 50 steps. The Start floor and its facing only on two small fixed projects. [No other edit](#what-the-history-laws-cover) | One PR of tests like this one. No new law, nothing to install, no change to the game. It may find nothing: today's tests already notice all 18 breaks tried there that change an answer | Yes, as the next Bend job |
+| **2. The same for Wall Height histories** ([#161](https://github.com/TrainerX493/BDRPG/issues/161)) | Opening maps, Wall Height, Undo and Redo, checked on thousands of generated histories: several maps, long runs, past the limit of 50 steps. The Start floor and its facing only on two small fixed projects. [No other edit](#what-the-history-laws-cover) | One PR of tests like this one. No new law, nothing to install, no change to the game. It may find nothing: today's tests already notice all 17 breaks tried there that change an answer | Yes, as the next Bend job |
 | **3. Fix the rounding at Tile Space edges** | The game and the signed law agree on maps with unusual subdivisions. The faraway roof stays | A few lines in two places, as its own PR | Yes, it changes answers on such maps |
 | **4. One exact collision search for every map** | Both differences gone, one search instead of two, and option 5 would then reach maps without ramps too | A larger change to the core of movement. A full 128 × 128 map took twice as long to compile in the rough trial, 0.105 s | Yes |
 | **5. Try the proof about the Rust code** ([plan](#5-the-experiment-for-a-proof-about-rust)) | The first proof about the game's own code, for one function | Kani and its own Rust version on the cloud machine, nothing in the game. At most 8 hours of machine time, and it can fail | Yes, for the install |
 | **6. Reach the two desktop-only laws** | The problem list and the Apply button checked on every run, with the models' answers | Moving their decisions out of the desktop app into the editor model | Yes |
 | **7. Run Bend code in the game** | Little: see [B](#4-three-ways-tried-on-first-contact) | Slower, fewer numbers, a second language in every build | Not recommended |
 
-**The pick is 2, with 3 as a small PR beside it.** It is a small step: four signed laws whose models no test has asked yet, at no cost to the game. Every edit of a map is undone by the same code, so long mixed runs with Wall Height test what the others rely on too. It doesn't check what the other edits do. Painting, walls and the rest would need a reference written in Rust, or a new law that you sign. If you want a proof about the code itself, do 4 first and then 5, because 5 alone covers only maps with ramps.
+**The pick is 2, with 3 as a small PR beside it.** It is a small step: four signed laws whose models no test has asked yet, at no cost to the game. Every edit of a map is undone by the same code, so long mixed runs with Wall Height also test three things that the others rely on: the order of the steps, the limit of 50, and that maps stay apart. They don't test that used IDs stay reserved after Undo, because Wall Height and the Start floor never make an ID. No history law covers that, but today's tests notice the one break tried there. The runs don't test what painting, walls and the rest do either. That would need a reference written in Rust, or a new law that you sign. If you want a proof about the code itself, do 4 first and then 5, because 5 alone covers only maps with ramps.
 
 No option adds a required proof check or changes a signed law. A new exact law would come to you first. One idea, for later: that the index never leaves out a solid that the body meets, which FC-SET1 assumes.
 
@@ -222,7 +223,8 @@ No option adds a required proof check or changes a signed law. A new exact law w
 
 | Round | Reviewed | Verdict |
 | --- | --- | --- |
-| R1 | `3e294b28` | [CHANGES REQUIRED](https://github.com/TrainerX493/BDRPG/pull/359#issuecomment-8054897253): two Medium. Option 2 promised more than the history laws cover, and the plan for the experiment couldn't be followed as written. Five Low and two suggestions. All are taken, and the fixes wait for a second look |
+| R1 | `3e294b28` | [CHANGES REQUIRED](https://github.com/TrainerX493/BDRPG/pull/359#issuecomment-8054897253): two Medium. Option 2 promised more than the history laws cover, and the plan for the experiment couldn't be followed as written. Five Low and two suggestions. All are taken, and R1b checked the fixes |
+| R1b | `869bd638` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/359#issuecomment-8056133505): both Medium are fixed, and the experiment's plan is sound. Six Low about wording and one suggestion for a test. All are taken |
 
 [s-delete]: https://github.com/TrainerX493/BDRPG/pull/33#issuecomment-7534993816
 [s-plan]: https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491
@@ -271,6 +273,8 @@ No option adds a required proof check or changes a signed law. A new exact law w
 [r-height]: https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/crates/editor-model/src/lib.rs#L574-L586
 [r-dialog]: https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/desktop/src/dialogs/wall_height.rs#L598-L612
 [r-expand]: https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/src/navigation/exact.rs#L178-L197
+[r-profile-walk]: https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/src/navigation/profile.rs#L169-L282
+[r-profile-standing]: https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/src/navigation/profile.rs#L155-L167
 [r-grid-walk]: https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/src/navigation/exact.rs#L96-L123
 [r-den]: https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/src/navigation/profile.rs#L151-L153
 [r-part]: https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/src/navigation/profile.rs#L372-L399
