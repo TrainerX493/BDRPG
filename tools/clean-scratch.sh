@@ -23,7 +23,7 @@ apply=0 age=24 all=0 worktrees=0
 while (($#)); do
     case $1 in
         --apply) apply=1 ;;
-        --age) [[ ${2-} =~ ^[0-9]{1,5}$ ]] || { usage >&2; exit 2; }; age=$2; shift ;;
+        --age) [[ ${2-} =~ ^[0-9]{1,5}$ ]] || { usage >&2; exit 2; }; age=$((10#$2)); shift ;; # 010 is ten
         --all) all=1 ;;
         --worktrees) worktrees=1 ;;
         -h | --help) usage; exit 0 ;;
@@ -102,7 +102,15 @@ is_bdrpg_project() {
 }
 
 newest() { find "$@" -printf '%T@\n' 2>/dev/null | sort -n | tail -1 | cut -d. -f1; }
-kib() { du -sk "$1" 2>/dev/null | cut -f1; }
+# du writes SIZE, a tab, then the path, which may contain newlines. Keep only the first field
+# and never let path text or a nonnumeric size reach Bash arithmetic.
+kib() {
+    local size
+    size=$(du -sk -- "$1" 2>/dev/null)
+    size=${size%%$'\t'*}
+    [[ $size =~ ^(0|[1-9][0-9]*)$ ]] || size=0
+    printf '%s\n' "$size"
+}
 human() { numfmt --to=iec --from-unit=1024 "${1:-0}"; }
 
 total=0 freed=0

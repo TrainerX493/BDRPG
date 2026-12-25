@@ -249,6 +249,28 @@ ROOTS
     sha256sum --strict --check SOURCES.sha256
 )
 
+# UW1 (#163), signed too. The same rules, with the answers in histories.txt.
+check_unseen_work() (
+    cd verification/unseen-work-163 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+45581966652544b4a06439f2ede8d6311f23e3f86236440c4daa8b23b00f7dcd  statements.bend
+7ae93c7da94f1e31fb6ad16375c74e76a499cf3b95d3a55e6a798b680078a751  subject.bend
+da5907bf3c351619ce2258e934781044c54ef50f46cb93e9dca3fb79d58daeb9  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    # All in git, so that a clean checkout has them too.
+    cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
+    sha256sum --strict --check SOURCES.sha256 || exit 1
+    # The page that explains the laws gives these two hashes and the toolchain's of base.bend.
+    # histories.txt begins with those of the two files that gave its answers.
+    diff <(sha256sum statements.bend subject.bend &&
+        sed -n 's/^  "base_sha256": "\(.*\)",$/\1  base.bend/p' ../toolchains/bend-2.0.41/evidence.json) \
+        <(sed -n 's/^| .*`\(.*\)` | `\(.*\)` |$/\2  \1/p' laws/UW1.md) || exit 1
+    diff <(sha256sum answers.bend subject.bend) <(head -n 2 histories.txt)
+)
+
 # PM1 (#162), proposed and not signed. The first four are the files a signature would cover;
 # the last of them is HS1's signed model. A changed model needs new answers in maps.txt (see
 # the package README). The proof also uses the rest of HS1, which has its own check above.
@@ -259,12 +281,20 @@ check_painted_map() (
 2ca937539cb13d59e1162cf764d5906b1cbac28a7312652cfd356fd618a88333  map.bend
 7e5ed6ca0ffe87bdf857423854136e264f6e0ea88abd02a6c41d710594892bfd  subject.bend
 ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
-28214367959b8a67cb91629b4b9da16370394f247b9f2348de02d4ca033b7e49  SOURCES.sha256
+cc159a54c9ec2dc064fc05ec83266d8f4c2477c6011cefcf377590059d59302b  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
         <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
-    sha256sum --strict --check SOURCES.sha256
+    # All in git, so that a clean checkout has them too.
+    cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
+    sha256sum --strict --check SOURCES.sha256 || exit 1
+    # The page that explains the laws gives the hashes a signature would cover, and maps.txt
+    # begins with those of the files that gave its answers.
+    diff <(sha256sum statements.bend map.bend subject.bend ../highest-support-162/subject.bend | cut -c -64 &&
+        sed -n 's/^  "base_sha256": "\(.*\)",$/\1/p' ../toolchains/bend-2.0.41/evidence.json) \
+        <(sed -n 's/^| .* | `\([0-9a-f]\{64\}\)` | .*/\1/p' laws/PM1.md) || exit 1
+    diff <(sha256sum answers.bend map.bend subject.bend ../highest-support-162/subject.bend) <(head -n 4 maps.txt)
 )
 
 step "Bend connection definitions" check_connection_definitions
@@ -298,6 +328,7 @@ step "Bend ordinary reciprocity proof sources" python3 -IB tools/check-ordinary-
 step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/check-first-contact-visit-order-162-sources.py \
     56941676a9205d2bdb8a2b270b6da242a37c708e26fd2a71cb58a46f0009f064
 step "Bend highest support proof sources" check_highest_support
+step "Bend saving proof sources" check_unseen_work
 step "Bend painted map proof sources" check_painted_map
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings

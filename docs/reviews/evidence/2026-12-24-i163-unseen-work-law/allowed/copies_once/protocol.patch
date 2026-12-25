@@ -1,0 +1,111 @@
+diff -ru a/left.bend b/left.bend
+--- a/left.bend	2026-12-24 17:09:52.157062199 +0000
++++ b/left.bend	2026-12-24 17:09:52.154346269 +0000
+@@ -181,7 +181,14 @@
+     case False{} M.Job{again, _, _, _}:
+       refuse_leaves(again, open, M.Changed{f, M.unlocked(M.folder(w, f))}, w, same_copies(M.kept_of(M.folder(w, f))))
+ 
+-def stage_leaves(job: M.Job, -f: Nat, -open: Maybe<&2, M.Held>, -w: M.World) ->
++def once_leaves(had: Bool, +content: M.Content, -kept: List<&2, M.Content>) -> L.Keeps(kept, M.once(had, content, kept)):
++  match had:
++    case True{}:
++      same_copies(kept)
++    case False{}:
++      ([content], {==})
++
++def stage_leaves(job: M.Job, +f: Nat, -open: Maybe<&2, M.Held>, +w: M.World) ->
+     Leaves_all(M.stage(job, M.folder(w, f), f, open), w):
+   match job:
+     case M.Job{_, _, None{}, _}:
+@@ -191,7 +198,7 @@
+     case M.Job{_, _, Some{M.Version{_, M.Manifest{_, M.Barred{_}}}}, _}:
+       same_copies(M.kept_of(M.folder(w, f)))
+     case M.Job{_, _, Some{M.Version{_, M.Manifest{_, M.Damaged{+bytes}}}}, _}:
+-      ([M.Damaged{bytes}], {==})
++      once_leaves(M.has(M.Damaged{bytes}, M.kept_of(M.folder(w, f))), M.Damaged{bytes}, M.kept_of(M.folder(w, f)))
+ 
+ def rename_leaves(job: M.Job, there: Maybe<&2, M.Manifest>, +f: Nat, -id: Nat, -open: Maybe<&2, M.Held>, +w: M.World) ->
+     Leaves_all(M.rename(job, there, M.folder(w, f), f, id, open), w):
+diff -ru a/steps.bend b/steps.bend
+--- a/steps.bend	2026-12-24 17:09:52.157178124 +0000
++++ b/steps.bend	2026-12-24 17:09:52.154358235 +0000
+@@ -126,20 +126,44 @@
+       refuse_fits(t, again, open, M.Changed{f, M.unlocked(now)},
+         job_again(t, M.Job{again, path, version, work}, open, M.refuse(again, open, M.Changed{f, M.unlocked(now)}), allowed))
+ 
++def or_holds(same: Bool, +first: M.Content, +content: M.Content, -rest: List<&2, M.Content>,
++    is_same: {M.same_content(first, content) == same : Bool}, had: F.True_(Bool.or(same, M.has(content, rest))),
++    more: F.True_(M.has(content, rest)) -> L.Holds(content, rest)) -> L.Holds(content, first <> rest):
++  match same:
++    case True{}:
++      Inl{F.content_true(first, content, is_same)}
++    case False{}:
++      Inr{more(had)}
++
++def has_holds(+content: M.Content, kept: List<&2, M.Content>, had: F.True_(M.has(content, kept))) -> L.Holds(content, kept):
++  match kept:
++    case Nil{}:
++      F.never(had)
++    case Con{+first, +rest}:
++      or_holds(M.same_content(first, content), first, content, rest, {==}, had, h => has_holds(content, rest, h))
++
++def once_kept(had: Bool, +content: M.Content, +kept: List<&2, M.Content>, is_had: {M.has(content, kept) == had : Bool}) ->
++    L.Holds(content, M.once(had, content, kept)):
++  match had:
++    case True{}:
++      has_holds(content, kept, is_had)
++    case False{}:
++      Inl{{==}}
++
+ # The copy is the one that this save needs.
+-def copy_kept(version: Maybe<&2, M.Version>, -kept: List<&2, M.Content>) ->
++def copy_kept(version: Maybe<&2, M.Version>, +kept: List<&2, M.Content>) ->
+     P.Kept(version, M.copied(version, kept)):
+   match version:
+     case None{}:
+       Unit{}
+     case Some{M.Version{_, M.Manifest{_, M.Project{_}}}}:
+       Unit{}
+-    case Some{M.Version{_, M.Manifest{_, M.Damaged{_}}}}:
+-      Inl{{==}}
++    case Some{M.Version{_, M.Manifest{_, M.Damaged{+bytes}}}}:
++      once_kept(M.has(M.Damaged{bytes}, kept), M.Damaged{bytes}, kept, {==})
+     case Some{M.Version{_, M.Manifest{_, M.Barred{_}}}}:
+       Unit{}
+ 
+-def stage_fits(-t: P.Now, job: M.Job, -now: M.Folder, +f: Nat, -open: Maybe<&2, M.Held>,
++def stage_fits(-t: P.Now, job: M.Job, +now: M.Folder, +f: Nat, -open: Maybe<&2, M.Held>,
+     allowed: Job(t, open, job, M.stage(job, now, f, open)), hold: {M.lock_of(now) == Some{P.me(t)} : Maybe<&2, Nat>}) ->
+     P.After(t, open, M.stage(job, now, f, open)):
+   match job:
+diff -ru a/subject.bend b/subject.bend
+--- a/subject.bend	2026-12-24 17:09:52.157196090 +0000
++++ b/subject.bend	2026-12-24 17:09:52.154394389 +0000
+@@ -400,10 +400,24 @@
+ 
+ # If this save is to replace a file that this build can't read, it first keeps exactly the
+ # bytes that its user was asked about.
+-def copied(expect: Maybe<&2, Version>, kept: List<&2, Content>) -> List<&2, Content>:
++def has(+content: Content, kept: List<&2, Content>) -> Bool:
++  match kept:
++    case Nil{}:
++      False{}
++    case Con{first, rest}:
++      Bool.or(same_content(first, content), has(content, rest))
++
++def once(had: Bool, content: Content, kept: List<&2, Content>) -> List<&2, Content>:
++  match had:
++    case True{}:
++      kept
++    case False{}:
++      content <> kept
++
++def copied(expect: Maybe<&2, Version>, +kept: List<&2, Content>) -> List<&2, Content>:
+   match expect:
+-    case Some{Version{_, Manifest{_, Damaged{bytes}}}}:
+-      Damaged{bytes} <> kept
++    case Some{Version{_, Manifest{_, Damaged{+bytes}}}}:
++      once(has(Damaged{bytes}, kept), Damaged{bytes}, kept)
+     case _:
+       kept
+ 

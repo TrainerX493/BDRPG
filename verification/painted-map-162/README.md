@@ -26,7 +26,7 @@ There is no `@unsafe` definition, foreign code or `?` placeholder. In two copies
 
 The meaning was also worked out directly, by trying every whole place, and compared with the model: 393,472 questions on 600 random 3 by 3 maps, with no difference. That program isn't kept here, because the proof covers what it did.
 
-`tools/verify.sh`, and so every GitHub run, checks the exact hashes of the four files a signature would cover, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. The rest of HS1, which the proof uses, has its own check. It doesn't replay Bend.
+`tools/verify.sh`, and so every GitHub run, checks the exact hashes of the four files a signature would cover, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes on PM1's page with those files and the toolchain lock, and refuses a `maps.txt` that wasn't made with this model. The rest of HS1, which the proof uses, has its own check. It doesn't replay Bend.
 
 ## Wrong versions
 
@@ -170,13 +170,14 @@ This is agreement on those maps, not a proof about the Rust code. Doors, stacked
 
 ### Making the answers again
 
-With the pinned Bend, from the repository root (`split` because Bend runs out of stack on one large file, and `mkdir` stops if the directory is there already):
+With the pinned Bend, from the repository root (`split` because Bend runs out of stack on one large file):
 
 ```sh
 cargo test --locked --test ordinary_painted_maps -- --ignored
-mkdir target/tmp/painted && split -C 10000 -a 3 target/tmp/painted-maps.txt target/tmp/painted/
+rm -rf target/tmp/painted && mkdir target/tmp/painted && split -C 10000 -a 3 target/tmp/painted-maps.txt target/tmp/painted/
 bend verification/painted-map-162/answers.bend target/tmp/painted/* > target/tmp/painted-answers.txt
-mv target/tmp/painted-answers.txt verification/painted-map-162/maps.txt
+cd verification/painted-map-162
+{ sha256sum answers.bend map.bend subject.bend ../highest-support-162/subject.bend; cat ../../target/tmp/painted-answers.txt; } > maps.txt
 ```
 
 Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/verify.sh`.

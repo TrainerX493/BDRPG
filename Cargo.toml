@@ -8,6 +8,7 @@ members = [".", "crates/editor-model"]
 
 [features]
 retained-history-test-observer = []
+save-step-test-hooks = []
 
 [lib]
 crate-type = ["cdylib", "rlib"]

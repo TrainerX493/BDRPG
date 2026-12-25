@@ -560,7 +560,8 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
 fn generated_painted_maps_match_the_bend_model() {
     let (maps, twins) = generate_maps();
     let mut seen = Seen::default();
-    let mut lines = MODEL.lines();
+    // First the hashes of the files that gave the answers, for tools/verify.sh.
+    let mut lines = MODEL.lines().skip(4);
     let mut ramps = Vec::new();
     for map in &maps {
         let (query, answer) = lines.next().unwrap().split_once(" = ").unwrap();
