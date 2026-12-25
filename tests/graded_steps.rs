@@ -128,34 +128,31 @@ fn the_stored_step_size_changes_nothing_beside_a_ramp() {
 
 #[test]
 fn a_high_lift_beside_a_ramp_is_still_blocked_by_what_it_passes_through() {
-    // The owner's example for a 900 mm tall body, with a thin slab over the last 500 mm
-    // of B. The body walks under it, its head at 1150 mm, and would stand on C above it,
-    // at 1250 mm. Only the lift in between meets the slab at 1200 mm.
-    let slab = SurfaceId(1);
+    // The owner's example for a 300 mm tall body, with two thin slabs over the last 500 mm
+    // of B. The body walks under them, its head at 550 mm, and stands on C above them, at
+    // 1250 mm. Only the lift in between meets them: going up its head reaches the slab at
+    // 1200 mm first, and going down its feet reach the one at 1225 mm.
+    let slabs = [(SurfaceId(1), 48), (SurfaceId(2), 49)];
     let floors = [(A, cell(0, 0, 0)), (B, cell(1, 0, 10)), (C, cell(2, 0, 50))];
     for smooth in [&[][..], &[A]] {
-        let map = painted(&floors, smooth)
-            .edited(&[
-                Edit::SetDimensions(Dimensions {
-                    body_height_mm: 900,
-                    eye_mm: 800,
-                    ..Dimensions::default()
-                }),
-                Edit::Layout(LayoutEdit::AddSurface(
-                    slab,
-                    Surface {
-                        min: [7, 0],
-                        max: [8, 4],
-                        level: Elevation::from_tenths(48).unwrap(),
-                    },
-                )),
-            ])
-            .unwrap()
-            .compile();
+        let mut edits = vec![Edit::SetDimensions(Dimensions {
+            body_height_mm: 300,
+            eye_mm: 250,
+            ..Dimensions::default()
+        })];
+        edits.extend(slabs.map(|(id, ticks)| {
+            let surface = Surface {
+                min: [7, 0],
+                max: [8, 4],
+                level: Elevation::from_tenths(ticks).unwrap(),
+            };
+            Edit::Layout(LayoutEdit::AddSurface(id, surface))
+        }));
+        let map = painted(&floors, smooth).edited(&edits).unwrap().compile();
         assert_eq!(map.ramps().len(), smooth.len());
         assert!(map.obstructed_floors().is_empty());
-        let cause = Obstruction::Surface(SurfaceRef::Custom(slab));
-        for (from, to) in [(B, C), (C, B)] {
+        for (from, to, (slab, _)) in [(B, C, slabs[0]), (C, B, slabs[1])] {
+            let cause = Obstruction::Surface(SurfaceRef::Custom(slab));
             let mut player = map.try_preview_at(from).unwrap();
             assert_eq!(
                 player.try_follow(LinkId::Neighbor(from, to), |_| true),

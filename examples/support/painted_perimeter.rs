@@ -3,7 +3,8 @@ use bdrpg::spatial::Side;
 use std::collections::BTreeSet;
 
 pub fn with_authored_perimeter(map: &Dungeon) -> Dungeon {
-    // Each level is outlined separately, so a wall would also close a small step.
+    // Each level is outlined separately, so a wall would also close a step between
+    // two. A larger step needs an authored opening, as Lantern Abbey has.
     let levels: BTreeSet<_> = map.floors().values().map(|c| c.level.tenths()).collect();
     assert!(
         levels
