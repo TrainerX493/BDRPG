@@ -123,7 +123,7 @@ Three kinds of statement above are out of date:
   sampled on the 3,002 scenes. FC-SET1 applies only if the index finds the same hits, each with the same distance and
   slot, as a look at every solid that is left after repeated ones are dropped. [A test](../../verification/production-97/README.md#what-is-compared)
   compares every hit of both searches with whole-number arithmetic, and the solids that are left with the scene's own
-  list without later copies. None differs. For authored maps, ramps and the game in general both stay open.
+  list without later copies. None differs, up to the rounding of doubles. For authored maps, ramps and the game in general both stay open.
 
 This is agreement on those inputs. It isn't a proof about Rust, and ramps stay with their own checks above.
 
