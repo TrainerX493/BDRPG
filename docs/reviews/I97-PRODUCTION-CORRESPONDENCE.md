@@ -7,6 +7,8 @@
 - **The game rounds differently from the signed contact law in two known cases.** Neither can happen on a map with the editor's own settings.
 - **For the owner to decide:** what to do next. [The options](#6-options-for-the-owner) are at the end. The pick is the same check for histories of Wall Height, Undo and Redo, which four signed laws cover, with one small rounding fix beside it. Nothing here changes how the game works, installs anything or asks for a signature.
 
+**Update, later on 2026-12-25:** with the owner's yes, [option 3](#6-options-for-the-owner) is done. The game now has the edges of Tile Spaces where the walls have them, and the [first of the two differences](#2-two-differences-from-the-contact-law) is gone ([evidence](evidence/2026-12-25-i97-tile-edges/README.md)). The faraway roof stays. The rest of this page is as it was before that.
+
 The issue asks for four things: the map (sections 1 and 3), a plan for an experiment (5), a recommendation from evidence (4 and 6) and a proposal for the owner (6).
 
 ## 1. The laws and today's code
@@ -64,7 +66,7 @@ The [breaks](evidence/2026-12-25-i97-correspondence/README.md) touch every law a
 
 ## 2. Two differences from the contact law
 
-Both are in the search with doubles. The exact search has neither. Two ignored tests [show them](../../verification/production-97/README.md#known-differences).
+Both are in the search with doubles. The exact search has neither. Two ignored tests showed them. **The first, on a step beside a wall, is fixed**, and its test is a normal case now. [An ignored test](../../verification/production-97/README.md#known-difference) still shows the second.
 
 | | On a step beside a wall | Under a faraway roof |
 | --- | --- | --- |
@@ -204,7 +206,7 @@ It must also accept four fixed inputs: [W500](../../verification/wall-grazing-16
 | --- | --- | --- | --- |
 | **1. Keep this comparison** | Most changes to the contact, link or heading rules in the game fail a test. A rare case can still slip through, because it is a sample | 2 seconds per run | No, it comes with this PR |
 | **2. The same for Wall Height histories** ([#161](https://github.com/TrainerX493/BDRPG/issues/161)) | Opening maps, Wall Height, Undo and Redo, checked on thousands of generated histories [within the rules of these laws](#what-the-history-laws-cover): several maps, long runs, past the limit of 50 steps. The Start floor and its facing only on two small fixed projects. No other edit | One PR of tests like this one. No new law, nothing to install, no change to the game. It may find nothing: today's tests already notice all 17 breaks tried there that change an answer | Yes, as the next Bend job |
-| **3. Fix the rounding at Tile Space edges** | The known difference on a step goes away. In the trial, all 53,994 walks of the wider run then agreed with the signed law, where 26 had not. That is a sample, not every map with unusual subdivisions. The faraway roof stays | A few lines in two places, as its own PR | Yes, it changes answers on such maps |
+| **3. Fix the rounding at Tile Space edges** (done, 2026-12-25) | The known difference on a step goes away. In the trial, all 53,994 walks of the wider run then agreed with the signed law, where 26 had not. That is a sample, not every map with unusual subdivisions. The faraway roof stays | A few lines in two places, as its own PR | Yes, it changes answers on such maps |
 | **4. One exact collision search for every map** | Both known differences go away, and the same 53,994 walks agreed in the trial. One search instead of two, and option 5 would then reach maps without ramps too | A larger change to the core of movement. A full 128 × 128 map took twice as long to compile in the rough trial, 0.105 s | Yes |
 | **5. Try the proof about the Rust code** ([plan](#5-the-experiment-for-a-proof-about-rust)) | The first proof about the game's own code, for one function | Kani and its own Rust version on the cloud machine, nothing in the game. At most 8 hours of machine time, and it can fail | Yes, for the install |
 | **6. Reach the two desktop-only laws** | The problem list and the Apply button checked on every run, with the models' answers | Moving their decisions out of the desktop app into the editor model | Yes |
