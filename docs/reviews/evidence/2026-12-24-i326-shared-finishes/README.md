@@ -12,7 +12,7 @@ The kernel case uses N, E, S and W heights of +0.75, −0.25, +1.5 and +0.5 m re
 
 ## Replaying the native evidence
 
-The [pinned evidence](https://github.com/TrainerX493/BDRPG/tree/a1dab7b19cebed1f16fdb2c132097a23a1c35fa3/branch-feat-i326-shared-finishes) includes two synthetic inputs, the finishes saved by paint, compositor actions, capture settings, videos and traces. The native cross uses four rises so every approach is visible from the center. Its heights in Elevation units are +0.50 north, +0.30 east, +0.20 south and +0.30 west.
+The [pinned evidence](https://github.com/TrainerX493/BDRPG/tree/b77a1adecd5abf58c1fdc0b24e86f717119ecd20/pr-358) includes two synthetic inputs, the finishes saved by paint, compositor actions, capture settings, videos and traces. The native cross uses four rises so every approach is visible from the center. Its heights in Elevation units are +0.50 north, +0.30 east, +0.20 south and +0.30 west.
 
 From the worktree root build with `(cd desktop && cargo build --release --locked --offline --features remote)`. Leave remote control off. Copy the published `row/input.json` and `cross/input.json` to `row/project.json` and `cross/project.json` under a disposable folder. In that folder, put the two published `walk.json` scripts next to [paint.py](paint.py) as `row.json` and `cross.json`. Run the following from the worktree root with `inputs` set to the folder and `output` set to a fresh output prefix.
 
@@ -32,14 +32,14 @@ To reproduce the Inspector pairs, use the same executable and compositor argumen
 
 ## Controls
 
-On `17353c5d` the kernel, editor and clipboard tests pass. Each row below changes one behavior in its own archive of that commit with a fresh Cargo target. Each targeted run compiled and failed its assertion (exit 101).
+On `75fd8afb` the kernel, editor and clipboard tests pass. Each row below changes one behavior in its own archive of that commit with a fresh Cargo target. Each targeted run compiled and failed its assertion (exit 101).
 
 | Mutation | Check that failed |
 |---|---|
 | Skip the pair write in `Edit::PaintFinish` | All five `shared_finishes` cases, the mixed row, the grouped move, wide strokes and Fill |
 | Use the highest joined floor at a corner | Four-way facet heights and support |
-| Disable the flat Step lift in `Profiles::walk` | The clear 2.55 m roof case |
+| Block vertical lifts above 250 mm in `Walk::obstruction` | The clear 2.55 m roof case |
 | Ignore all triangle contacts | The 2476 mm body under the junction |
 | Omit `SetFinish` on paste | The turn and mirror case and the Cut test with directed portals |
 
-Release builds from clean `95882784` and `17353c5d` ran under private Sway on Intel Iris Xe, Vulkan, Mesa 26.3.1. Both versions admitted every requested walk. At the middle of the row the supported base changed from 0 to 0.09375 m. At the native cross it changed from 0 to 0.15625 m. All four arms returned to that same height. Both synthetic projects preserved every floor ID and elevation. The separate light theme captures at scale 1.5 matched on repeated runs of each build. The input and video hashes, settings and exact revisions are in the pinned capture records.
+Release builds from clean `a6ce8ceb` and `75fd8afb` ran under private Sway on Intel Iris Xe, Vulkan, Mesa 26.3.1. Both versions admitted every requested walk. At the middle of the row the supported base changed from 0 to 0.09375 m. At the native cross it changed from 0 to 0.15625 m. All four arms returned to that same height. Both synthetic projects preserved every floor ID and elevation. The separate light theme captures at scale 1.5 matched on repeated runs of each build. The input and video hashes, settings and exact revisions are in the pinned capture records.
