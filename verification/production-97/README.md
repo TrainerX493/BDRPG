@@ -18,7 +18,7 @@ The questions aren't kept, only a hash of each scene, map or plan in front of it
 
 The leg is checked by asking for the route before it, where nothing may be in the way. The distance is checked like this:
 
-- **The search with doubles.** Along x and z it is exactly the model's distance divided by the length of the leg, as a double. On a vertical leg it is within a millionth of the leg.
+- **The search with doubles.** Along x and z it is exactly the model's distance divided by the length of the leg, as a double. On a vertical leg it is within a trillionth (1e-12) of the leg.
 - **The exact search.** Nothing is in the way up to the model's distance, and the right solid is in the way no later than a thousandth of a unit after it. A unit is half a millimeter along x and z and a tenth of a millimeter upward.
 
 **Every hit.** [`both_searches_find_every_hit`](../../src/navigation/collision/bend_model.rs) takes the same scenes one leg at a time, standing bodies included, and compares every solid that each search meets on that leg. A hit is a distance along the leg, a slot (the solid's place among those that are left after repeated ones are dropped) and a source.
@@ -27,7 +27,7 @@ The leg is checked by asking for the route before it, where nothing may be in th
 - **The solids that are left** in each search have to be the scene's own, in the same order, without the later copies of a box. So each dropped solid has the same hits as an earlier one that is kept.
 - **Distances** are compared as above in the search with doubles. In the exact search they have to be equal.
 
-There are 25,217 hits on 48,091 legs. 14,492 legs have a hit, and 5,690 of them more than one. On 36,507 legs both searches look in their index, on the others at every solid. 1,745 solids are repeats. Of the legs with a hit, 6,364 come after a blocked one, where the game itself would have stopped.
+There are 25,217 hits on 48,091 legs. 14,492 legs have a hit, and 5,690 of them more than one. On 36,507 legs both searches look in their index, on the others at every solid. For the exact search that number comes from a copy of its condition. On 4,172 of those legs the order in which it meets its hits also shows it, and the test asks for more than 1,000 of these. 1,745 solids are repeats. Of the legs with a hit, 6,364 come after a blocked one, where the game itself would have stopped.
 
 The signed law [FC-SET1](../first-contact-visit-order-162/laws/FC-SET1.md) says that two lists with the same hits lead to the same choice. This test shows that the index has the same hits on these scenes. It doesn't show it for the game in general: it is a sample, without authored maps or ramps, and heights in a scene differ by whole millimeters. [The evidence](../../docs/reviews/evidence/2026-12-25-i162-every-hit/README.md) has the breaks that it notices.
 
@@ -61,7 +61,7 @@ cargo test --locked --test bend_models known_difference -- --ignored
 
 ### Breaks in the game
 
-Each of these changes to the Rust code, made alone, fails the new check named. "Only" means that no other Rust test in the suite noticed. [All 114 changes](../../docs/reviews/evidence/2026-12-25-i97-correspondence/README.md) are kept with the tests that each one fails, and so is the script for the wrong models below. The table is from before the test of every hit, which is in the same file as the scenes. That test now fails too for some of the changes marked "only", and [notices eight others](../../docs/reviews/evidence/2026-12-25-i162-every-hit/README.md#breaks) that no other test does.
+Each of these changes to the Rust code, made alone, fails the new check named. "Only" means that no other Rust test in the suite noticed. [All 114 changes](../../docs/reviews/evidence/2026-12-25-i97-correspondence/README.md) are kept with the tests that each one fails, and so is the script for the wrong models below. The table is from before the test of every hit, which is in the same file as the scenes. That test now fails too for some of the changes marked "only", and [notices nine others](../../docs/reviews/evidence/2026-12-25-i162-every-hit/README.md#breaks) that no other test does.
 
 | Change | Fails |
 | --- | --- |

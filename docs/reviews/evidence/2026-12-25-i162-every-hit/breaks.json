@@ -50,6 +50,9 @@
  {"name": "repeat-when-inside", "law": "every hit", "file": "src/navigation/collision.rs",
   "old": "        let mut seen = HashSet::new();\n        let solids: Vec<_> = self\n            .solids\n            .into_iter()\n            .filter(|(_, solid)| seen.insert(solid.bits()))\n            .collect();",
   "new": "        let mut solids: Vec<(Obstruction, Expanded)> = Vec::new();\n        for (source, s) in self.solids {\n            let inside = |b: &Expanded| (0..3).all(|k| b.low[k] <= s.low[k] && s.high[k] <= b.high[k]);\n            if !solids.iter().any(|(_, b)| inside(b)) {\n                solids.push((source, s));\n            }\n        }\n        let _ = (HashSet::<u8>::new(), Expanded::bits);"},
+ {"name": "vertical-off-1e-7", "law": "every hit", "file": "src/navigation/collision.rs",
+  "old": "    Some(enter)\n}",
+  "new": "    Some(if from[1] != to[1] { enter * (1.0 + 1e-7) } else { enter })\n}"},
 
  {"name": "exact-start-ends-search", "law": "every hit, exact", "file": "src/navigation/exact.rs",
   "old": "        let mut first = None;\n        self.for_each_near(a, b, den, |i| {",
@@ -77,6 +80,8 @@
  {"name": "exact-full-scan-skips-last", "law": "every hit, exact", "file": "src/navigation/exact.rs",
   "old": "(0..self.solids.len()).for_each(&mut visit);",
   "new": "(0..self.solids.len().saturating_sub(1)).for_each(&mut visit);"},
+ {"name": "exact-always-full-scan", "law": "every hit, exact", "file": "src/navigation/exact.rs",
+  "old": "if count(span) > self.buckets.len() as u128 {", "new": "if count(span) > 0 {"},
  {"name": "exact-bucket-holds-10", "law": "every hit, exact", "file": "src/navigation/exact.rs",
   "old": "scene.buckets.entry((x, y, z)).or_default().push(i);",
   "new": "let bucket = scene.buckets.entry((x, y, z)).or_default(); if bucket.len() < 10 { bucket.push(i); }"},
