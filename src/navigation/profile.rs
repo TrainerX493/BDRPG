@@ -199,7 +199,6 @@ impl Profiles {
                     let slope = rise * side;
                     support_piece(
                         &mut support,
-                        id,
                         [center.min(face), center.max(face)],
                         width,
                         floor - slope * center,
@@ -210,7 +209,6 @@ impl Profiles {
                 let raised = tile.map_or(0, |t| t.rise[0].max(t.rise[1]).max(0)) * width;
                 support_piece(
                     &mut support,
-                    id,
                     [center - half, center + half],
                     width,
                     floor + raised,
@@ -228,7 +226,7 @@ impl Profiles {
         knots.sort_unstable();
         knots.dedup();
         let mut legs = Vec::new();
-        let mut previous = None::<(Point, NodeId)>;
+        let mut previous = None::<Point>;
         let point = |at, y| {
             let mut p = origin;
             p[axis] += grid.half_mm_units(at);
@@ -240,34 +238,25 @@ impl Profiles {
             let active: Vec<_> = support
                 .iter()
                 .filter(|l| l.domain[0] <= a && b <= l.domain[1])
-                .map(|line| (line.id, [line.at(a), line.at(b)]))
+                .map(|line| [line.at(a), line.at(b)])
                 .collect();
             let mut tops = upper_envelope(&active);
-            tops.sort_unstable_by_key(|p| p.2[0]);
-            for (id, y, range) in tops {
+            tops.sort_unstable_by_key(|p| p.1[0]);
+            for (y, range) in tops {
                 let (p, q) = (point(a, y[0]), point(b, y[1]));
                 if range[0] == Fraction::ZERO {
-                    if let Some((old, old_id)) = previous.filter(|(old, _)| old[1] != p[1]) {
+                    if let Some(old) = previous.filter(|old| old[1] != p[1]) {
                         debug_assert_eq!(old[axis], p[axis]);
-                        let higher = if old[1] > p[1] { old_id } else { id };
-                        let too_high = (old[1] - p[1]).abs() > i128::from(dims.step_mm10()) * den;
                         legs.push(Leg {
                             a: old,
                             b: p,
                             range: [Fraction::ZERO, Fraction::ONE],
-                            too_high: too_high
-                                .then_some(Obstruction::Surface(SurfaceRef::Floor(higher))),
                         });
                     }
                 }
-                legs.push(Leg {
-                    a: p,
-                    b: q,
-                    range,
-                    too_high: None,
-                });
+                legs.push(Leg { a: p, b: q, range });
                 if range[1] == Fraction::ONE {
-                    previous = Some((q, id));
+                    previous = Some(q);
                 }
             }
         }
@@ -284,7 +273,6 @@ impl Profiles {
 
 #[derive(Clone, Copy)]
 struct Line {
-    id: NodeId,
     domain: [i128; 2],
     intercept: i128,
     slope: i128,
@@ -298,7 +286,6 @@ impl Line {
 
 fn support_piece(
     lines: &mut Vec<Line>,
-    id: NodeId,
     [lo, hi]: [i128; 2],
     width: i128,
     intercept: i128,
@@ -306,7 +293,6 @@ fn support_piece(
 ) {
     let domain = [lo - width, hi + width];
     let line = |domain, intercept, slope| Line {
-        id,
         domain,
         intercept,
         slope,
@@ -330,14 +316,14 @@ fn support_piece(
     }
 }
 
-type EnvelopeLeg = (NodeId, [i128; 2], [Fraction; 2]);
+type EnvelopeLeg = ([i128; 2], [Fraction; 2]);
 
 // Keep fractional switches as bounds on full affine legs, not rounded positions.
-fn upper_envelope(lines: &[(NodeId, [i128; 2])]) -> Vec<EnvelopeLeg> {
+fn upper_envelope(lines: &[[i128; 2]]) -> Vec<EnvelopeLeg> {
     let mut result = Vec::with_capacity(lines.len());
-    'line: for (i, &(id, y)) in lines.iter().enumerate() {
+    'line: for (i, &y) in lines.iter().enumerate() {
         let [mut lo, mut hi] = [Fraction::ZERO, Fraction::ONE];
-        for (j, &(_, z)) in lines.iter().enumerate() {
+        for (j, &z) in lines.iter().enumerate() {
             let (a, b) = (y[0] - z[0], y[1] - z[1]);
             match (a < 0, b < 0) {
                 (true, true) => continue 'line,
@@ -348,7 +334,7 @@ fn upper_envelope(lines: &[(NodeId, [i128; 2])]) -> Vec<EnvelopeLeg> {
             }
         }
         if lo < hi {
-            result.push((id, y, [lo, hi]));
+            result.push((y, [lo, hi]));
         }
     }
     result
@@ -358,7 +344,6 @@ struct Leg {
     a: Point,
     b: Point,
     range: [Fraction; 2],
-    too_high: Option<Obstruction>,
 }
 
 pub(super) struct Walk {
@@ -371,30 +356,23 @@ pub(super) struct Walk {
 
 impl Walk {
     pub(super) fn obstruction(&self, scene: &Scene) -> Option<Obstruction> {
-        let clipped = |a, b, range| scene.clipped_segment(a, b, self.den, range);
+        let sweep = |a, b, range| scene.clipped_segment(a, b, self.den, range);
         #[cfg(test)]
-        let clipped = |a, b, range| {
-            let obstruction = clipped(a, b, range);
+        let sweep = |a, b, range| {
+            let obstruction = sweep(a, b, range);
             super::profile_sweep_trace::clipped_segment(a, b, self.den, range, obstruction);
             obstruction
-        };
-        let sweep = |leg: &Leg, a, b, range| {
-            if let Some(refusal) = leg.too_high {
-                scene.segment(a, a, self.den).or(Some(refusal))
-            } else {
-                clipped(a, b, range)
-            }
         };
         if self.reverse {
             let inv = |f: Fraction| Fraction(f.1 - f.0, f.1);
             self.legs
                 .iter()
                 .rev()
-                .find_map(|leg| sweep(leg, leg.b, leg.a, [inv(leg.range[1]), inv(leg.range[0])]))
+                .find_map(|leg| sweep(leg.b, leg.a, [inv(leg.range[1]), inv(leg.range[0])]))
         } else {
             self.legs
                 .iter()
-                .find_map(|leg| sweep(leg, leg.a, leg.b, leg.range))
+                .find_map(|leg| sweep(leg.a, leg.b, leg.range))
         }
     }
 

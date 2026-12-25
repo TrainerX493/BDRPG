@@ -176,25 +176,30 @@ fn a_thin_profile_preserves_an_underpass_and_still_checks_actual_headroom() {
 }
 
 #[test]
-fn a_side_step_checks_its_actual_rise_without_creating_or_redirecting_a_link() {
+fn a_side_step_walks_its_actual_rise_without_creating_or_redirecting_a_link() {
     let map = slope(0, Dimensions::default())
         .edited(&[Edit::Erase(SIDE), Edit::Paint(NodeId(6), cell(1, 1, -4))])
         .unwrap()
         .compile();
     let side = NodeId(6);
     assert_eq!(map.smooth_runs().len(), 1);
+    // Onto the ramp's 168.75 mm support, not B's authored 150 mm.
+    let route = map.walk_route(LinkId::Neighbor(side, B)).unwrap();
+    assert_eq!(
+        route.points(),
+        &[
+            [3.0, -0.1, 3.0],
+            [3.0, -0.1, 2.25],
+            [3.0, 0.16875, 2.25],
+            [3.0, 0.16875, 1.0]
+        ]
+    );
     for (from, to) in [(B, side), (side, B)] {
         let id = LinkId::Neighbor(from, to);
         assert!(map.links().contains_key(&id));
         let mut player = map.try_preview_at(from).unwrap();
-        let cause = Obstruction::Surface(SurfaceRef::Floor(B));
-        assert_eq!(
-            player.try_follow(id, |_| panic!(
-                "physical side step must refuse before permission"
-            )),
-            Err(FollowError::Blocked(cause)),
-        );
-        assert_eq!(player.current(), from);
+        assert_eq!(player.try_follow(id, |_| true), Ok(()));
+        assert_eq!(player.current(), to);
     }
 }
 

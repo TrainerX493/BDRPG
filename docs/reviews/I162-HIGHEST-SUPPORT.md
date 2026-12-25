@@ -15,6 +15,8 @@ The test also requires enough walks of each kind: ramps, plain steps, allowed an
 
 No disagreement was found, so production code is unchanged.
 
+Since 2026-12-25 ([#360](https://github.com/TrainerX493/BDRPG/pull/360)) there is no limit at `step_mm`. The test now expects every one of these walks to be open.
+
 ## Each part catches its fault
 
 Each change below was made alone, and the test failed:

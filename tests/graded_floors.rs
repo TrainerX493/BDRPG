@@ -102,7 +102,7 @@ fn odd_increment_uses_exact_reach_and_clearance_before_permission() {
             Edit::SetStart(Some(A)),
         ])
         .unwrap();
-    // The physical 250 mm limit cuts between 9 and 10 ticks at this increment.
+    // A link limit of 250 mm cuts between 9 and 10 ticks at this increment.
     let compiled = map.compile_with_ordinary_step_mm(250);
     assert_eq!(
         compiled.traversal(LinkId::Neighbor(A, B)),
@@ -582,8 +582,7 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
     let extra = NodeId(14);
     let stack = base.edited(&[Edit::Paint(extra, cell(0, 1, 8))]).unwrap();
     assert_eq!(stack.compile().step_risers(), &[first]);
-    // So does a step before or after a ramp that is too high for the body to
-    // climb. The ramp itself has none.
+    // So does a step before or after a ramp. The ramp itself has none.
     for (heights, ramp, front) in [
         ([0, 20, 50], B, front(4., 0., 0.5)),
         ([0, 30, 50], A, front(2., 0.75, 1.25)),
@@ -599,10 +598,10 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
             .compile();
         let step = if ramp == B { (A, B) } else { (B, C) };
         assert_eq!(map.ramps().len(), 1);
-        assert!(matches!(
+        assert_eq!(
             map.traversal(LinkId::Neighbor(step.0, step.1)),
-            Some(Traversal::Blocked(_))
-        ));
+            Some(&ordinary)
+        );
         assert_eq!(map.step_risers(), &[front], "{heights:?}");
     }
     let obstructed = base

@@ -913,7 +913,7 @@ fn facing_plans(r: &mut Random) -> Vec<Plan> {
     plans
 }
 
-/// Neither the size of a level nor the physical step limit moves the limit of 70 ticks.
+/// Neither the size of a level nor the stored step size moves the limit of 70 ticks.
 fn any_heights(r: &mut Random) -> Dimensions {
     let [elevation, step_mm] = [0; 2].map(|_| 1 + r.below(100_000) as u32);
     Dimensions {
