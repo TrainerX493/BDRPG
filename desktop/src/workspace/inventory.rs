@@ -971,19 +971,31 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
     let map = session.map().dungeon();
     let mut steps = false;
     let mut ramps = false;
-    for to in Side::ALL
-        .into_iter()
-        .filter_map(|side| map.finish_neighbor(id, side))
-    {
+    let mut connections = Vec::new();
+    for side in Side::ALL {
+        let Some(to) = map.finish_neighbor(id, side) else {
+            continue;
+        };
+        let active =
+            compiled.ramps().contains_key(&(id, to)) || compiled.ramps().contains_key(&(to, id));
+        let (label, ramp) = match (active, map.finish(id, to)) {
+            (true, _) => ("Ramp", true),
+            (false, Some(bdrpg::dungeon::Finish::Ramp)) => ("Ramp inactive", true),
+            (false, Some(bdrpg::dungeon::Finish::Step)) => ("Step", false),
+            (false, None) => continue,
+        };
         if map.floors()[&id].level < map.floors()[&to].level {
-            if map.finish(id, to) == Some(bdrpg::dungeon::Finish::Ramp)
-                || compiled.ramps().contains_key(&(id, to))
-            {
-                ramps = true;
-            } else {
-                steps |= map.finish(id, to).is_some();
-            }
+            ramps |= ramp;
+            steps |= !ramp;
         }
+        let mut text = format!("{label} {side:?} to #{}", to.0);
+        if let Some(Traversal::Blocked(cause)) = compiled.traversal(LinkId::Neighbor(id, to)) {
+            text.push_str(&format!(
+                " · Blocked by {}",
+                crate::diagnoses::obstacle(map, *cause)
+            ));
+        }
+        connections.push(text);
     }
     let target = Target::Tile(id);
     let mut action = None;
@@ -994,37 +1006,23 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
         }
         let mut checked = !steps && (ramps || status != Off);
         let reason = tile_blocker(session, target);
-        let field = ui.add_enabled(reason.is_none(), egui::Checkbox::new(&mut checked, "Smooth uphill").indeterminate(steps && ramps))
-            .on_hover_text("Set all unambiguous uphill connections to Ramps or Steps. Clearance still applies.");
+        let checkbox =
+            egui::Checkbox::new(&mut checked, "Smooth uphill").indeterminate(steps && ramps);
+        let field = ui.add_enabled(reason.is_none(), checkbox).on_hover_text(
+            "Set all unambiguous uphill connections to Ramps or Steps. Clearance still applies.",
+        );
         if let Some(reason) = reason {
             field.on_disabled_hover_text(reason);
         } else if clicked(&field) {
             action = Some(Action::SmoothUphill(checked));
         }
     });
-    for side in Side::ALL {
-        let Some(to) = map.finish_neighbor(id, side) else {
-            continue;
-        };
-        let edge = LinkId::Neighbor(id, to);
-        let ramp =
-            compiled.ramps().contains_key(&(id, to)) || compiled.ramps().contains_key(&(to, id));
-        let finish = if ramp {
-            "Ramp"
-        } else if map.finish(id, to) == Some(bdrpg::dungeon::Finish::Ramp) {
-            "Ramp inactive"
-        } else if map.finish(id, to).is_some() {
-            "Step"
-        } else {
-            continue;
-        };
-        ui.label(format!("{finish} {side:?} to #{}", to.0));
-        if let Some(Traversal::Blocked(cause)) = compiled.traversal(edge) {
-            ui.label(format!(
-                "Blocked by {}",
-                crate::diagnoses::obstacle(map, *cause)
-            ));
-        }
+    if !connections.is_empty() {
+        ui.horizontal_wrapped(|ui| {
+            for connection in connections {
+                ui.label(connection);
+            }
+        });
     }
     match status {
         Off | Inferred => return action,
