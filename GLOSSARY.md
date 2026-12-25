@@ -246,7 +246,7 @@ A **Portal** the player triggers by stepping onto its floor location; a teleport
 _Avoid_: Exit.
 
 **Automatic Step**:
-A generated step between compatible **Surfaces** whose authored elevation difference falls within the ordinary graph admission limit (native default 0.7 toolbar elevation). A link still needs a supported, unobstructed route; actual profiled discontinuities have a separate physical allowance.
+A generated step between compatible **Surfaces** whose authored elevation difference falls within the ordinary graph admission limit (native default 0.7 toolbar elevation). A link still needs a supported, unobstructed route, but the height of the step never blocks it, beside an **Inferred Ramp** or not.
 
 **Inferred Ramp**:
 A slope from an ordinary lower **Tile Space** toward a unique higher neighbor. It changes the support and clearance profile, not the number of destinations or the direction of a **Navigation Link**.
