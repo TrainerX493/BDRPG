@@ -46,6 +46,17 @@ def run_ways() ->
           {stands(run(), 1n, P.Walking{P.West{}, 0n}) == Some{9n} : Maybe<&2, Nat>}))):
   (({==}, ({==}, {==})), ({==}, ({==}, {==})))
 
+# The same run turned around, walked down. Now the back edge is the one that is held up, so
+# the body starts to come down one step after its center leaves the top.
+def down() -> P.Plan:
+  map([on(0n, 0n, 2n), on(1n, 0n, 1n), on(2n, 0n, 0n)], Nil{})
+
+def down_ways() ->
+    Pair({stands(down(), 0n, P.Walking{P.East{}, 1n}) == Some{16n} : Maybe<&2, Nat>},
+      Pair({stands(down(), 0n, P.Walking{P.East{}, 5n}) == Some{12n} : Maybe<&2, Nat>},
+        {stands(down(), 0n, P.Walking{P.East{}, 8n}) == Some{9n} : Maybe<&2, Nat>})):
+  ({==}, ({==}, {==}))
+
 # There is no answer past the next center, on the way to nothing, and on an empty spot.
 def nowhere() ->
     Pair({stands(run(), 0n, P.Walking{P.East{}, 9n}) == None{} : Maybe<&2, Nat>},
@@ -61,6 +72,22 @@ def step_heights() ->
     Pair({stands(step(), 0n, P.Walking{P.East{}, 2n}) == Some{0n} : Maybe<&2, Nat>},
       {stands(step(), 0n, P.Walking{P.East{}, 3n}) == Some{40n} : Maybe<&2, Nat>}):
   ({==}, {==})
+
+# Why, in the words of the meaning. A place on the second tile's near edge is under the body
+# after 3 steps and not after 2, and one on the first tile's far edge still is after 5.
+def Reaches(gone: Nat, x: Nat, p: Nat) -> Type:
+  L.Under(step(), 4n, 1n, L.center(P.Spot{0n, 0n}, 4n, P.Walking{P.East{}, gone}), P.Spot{x, 0n}, p, 4n)
+
+def edges_count() -> Pair(Reaches(3n, 1n, 0n), Reaches(5n, 0n, 8n)):
+  (({==}, (({==}, {==}), (({==}, {==}), ({==}, {==})))), ({==}, (({==}, {==}), (({==}, {==}), ({==}, {==})))))
+
+def not_yet(under: Reaches(2n, 1n, 0n)) -> Empty:
+  (_, (_, ((early, _), _))) = under
+  O.false_not_true(early)
+
+def no_longer(under: Reaches(6n, 0n, 8n)) -> Empty:
+  (_, (_, ((_, late), _))) = under
+  O.false_not_true(late)
 
 # A ramp from the second tile to the south, across the way from the first one. It rises by
 # `rise` over the 8 steps between two centers. The body reaches 1 step up the ramp, so it
@@ -88,6 +115,31 @@ def one_way_up() ->
           Pair({ramp_east(P.Plan{[on(0n, 0n, 0n), off(1n, 0n, 14n)], Nil{}, 20n, 13n}) == False{} : Bool},
             {ramp_east(map([on(0n, 0n, 0n), off(1n, 0n, 10n)], Nil{})) == False{} : Bool})))):
   ({==}, ({==}, ({==}, ({==}, {==}))))
+
+# Without Smooth uphill there is no ramp. A level neighbor is no way up, so it changes nothing.
+def smooth_and_level() ->
+    Pair({ramp_east(map([off(0n, 0n, 0n), off(1n, 0n, 3n)], Nil{})) == False{} : Bool},
+      {ramp_east(map([on(0n, 0n, 0n), off(1n, 0n, 3n), off(0n, 1n, 0n)], Nil{})) == True{} : Bool}):
+  ({==}, {==})
+
+# The floor itself: halfway up a ramp to the east, at the edge between its two tiles, seen
+# from both. Then the same on a ramp to the south, all along that edge.
+def halfway() ->
+    Pair(Pair({L.floor(run(), P.Spot{0n, 0n}, 4n, 8n, 4n) == 4n : Nat}, {L.floor(run(), P.Spot{1n, 0n}, 4n, 0n, 4n) == 4n : Nat}),
+      Pair({L.floor(beside(6n), P.Spot{1n, 0n}, 4n, 0n, 8n) == 24n : Nat}, {L.floor(beside(6n), P.Spot{1n, 1n}, 4n, 8n, 0n) == 24n : Nat})):
+  (({==}, {==}), ({==}, {==}))
+
+# The same with a wall to the west, and with one to the north: the other way up is a ramp.
+def west(walls: List<&2, P.Wall>) -> Bool:
+  L.ramp(map([off(0n, 0n, 1n), on(1n, 0n, 0n), off(1n, 1n, 3n)], walls), P.Spot{1n, 0n}, P.South{})
+
+def north(walls: List<&2, P.Wall>) -> Bool:
+  L.ramp(map([off(0n, 0n, 1n), on(0n, 1n, 0n), off(1n, 1n, 3n)], walls), P.Spot{0n, 1n}, P.East{})
+
+def walls_behind() ->
+    Pair(Pair({west(Nil{}) == False{} : Bool}, {west([P.Wall{P.Spot{0n, 0n}, True{}}]) == True{} : Bool}),
+      Pair({north(Nil{}) == False{} : Bool}, {north([P.Wall{P.Spot{0n, 0n}, False{}}]) == True{} : Bool})):
+  (({==}, {==}), ({==}, {==}))
 
 # Two ramps would meet at a corner on tile (1, 0), so neither is there. When the tile at the
 # far end of the other one, (1, 1), gets a second way up, that one goes and this one is back.

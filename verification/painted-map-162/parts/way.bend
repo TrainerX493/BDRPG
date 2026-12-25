@@ -15,6 +15,9 @@ import ./face.bend as F
 import ./world.bend as W
 import ./under.bend as U
 
+# This is where HS1's signed theorem `H.body_rests_on_highest_floor` is used. Nothing below
+# names Q, but the law has no proof without that import.
+
 # ---------------- The highest floor of each tile ----------------
 
 def tile_spot(x_axis: Bool, second: Bool, +a: Nat, b: Nat) -> P.Spot:
