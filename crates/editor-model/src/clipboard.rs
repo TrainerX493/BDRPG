@@ -1,11 +1,10 @@
 //! Rectangle selection and the structural clipboard (S6, #46).
 //!
-//! A [`Clipboard`] holds floors and authored boundaries. Copy also carries the directed portals
-//! whose two endpoint floors are both copied; Cut doesn't carry portals. Generated walls, portals
-//! with an endpoint outside the copy, custom layout surfaces, anchors and the map's Start are left
-//! out. Its coordinates are relative to the copied frame's north-west corner, and heights are
-//! relative to the lowest copied floor or side, so the same value can be placed on any map at any
-//! height.
+//! A [`Clipboard`] holds floors and authored boundaries, and the directed portals whose two
+//! endpoint floors are both copied. Generated walls, portals with an endpoint outside the copy,
+//! custom layout surfaces, anchors and the map's Start are left out. Its coordinates are relative
+//! to the copied frame's north-west corner, and heights are relative to the lowest copied floor
+//! or side, so the same value can be placed on any map at any height.
 
 use crate::editable_elevation;
 use bdrpg::dungeon::{
@@ -243,24 +242,6 @@ impl Clipboard {
     /// side, which is the height a paste places at. None when it covers no floor or painted
     /// side.
     pub fn copy(map: &Dungeon, selection: &Selection, active: Elevation) -> Option<Self> {
-        Self::copy_architecture(map, selection, active, true)
-    }
-
-    /// What [`Session::cut`](crate::Session::cut) copies: no portals, all reported as left out.
-    pub(crate) fn copy_for_cut(
-        map: &Dungeon,
-        selection: &Selection,
-        active: Elevation,
-    ) -> Option<Self> {
-        Self::copy_architecture(map, selection, active, false)
-    }
-
-    fn copy_architecture(
-        map: &Dungeon,
-        selection: &Selection,
-        active: Elevation,
-        include_portals: bool,
-    ) -> Option<Self> {
         let contents = selection.contents(map, active);
         if contents.is_empty() {
             return None;
@@ -314,7 +295,7 @@ impl Clipboard {
                 }
             })
             .collect();
-        let portals: Vec<_> = if include_portals && !map.transitions().is_empty() {
+        let portals: Vec<_> = if !map.transitions().is_empty() {
             let endpoints: BTreeMap<_, _> = contents
                 .floors
                 .iter()
@@ -788,6 +769,8 @@ pub struct Removal {
     pub floors: usize,
     pub boundaries: usize,
     pub dependents: Dependents,
+    /// The `dependents` portals that join two removed floors. A cut's copy carries them.
+    inner_portals: usize,
     pub(crate) edits: Vec<Edit>,
     /// The map and revision it was planned on.
     pub(crate) at: Option<(bdrpg::project::MapId, u64)>,
@@ -863,10 +846,16 @@ impl Removal {
                 .count(),
             ..Dependents::default()
         };
+        let mut inner_portals = 0;
         for (id, t) in map.transitions() {
             if !after.transitions().contains_key(id) {
                 match t.kind {
-                    TransitionKind::Portal => dependents.portals += 1,
+                    TransitionKind::Portal => {
+                        dependents.portals += 1;
+                        if erased.contains(&t.from) && erased.contains(&t.to) {
+                            inner_portals += 1;
+                        }
+                    }
                 }
             }
         }
@@ -874,6 +863,7 @@ impl Removal {
             floors: contents.floors.len(),
             boundaries: contents.boundaries.len(),
             dependents,
+            inner_portals,
             edits,
             at: None,
             editable: true,
@@ -882,6 +872,16 @@ impl Removal {
 
     pub fn edits(&self) -> &[Edit] {
         &self.edits
+    }
+
+    /// What a cut or a delete loses beyond the selection. A cut keeps the portals its copy
+    /// carries.
+    pub fn losses(&self, cut: bool) -> Dependents {
+        let kept = if cut { self.inner_portals } else { 0 };
+        Dependents {
+            portals: self.dependents.portals - kept,
+            ..self.dependents
+        }
     }
 
     /// Whether every selected record is at an editable elevation.
