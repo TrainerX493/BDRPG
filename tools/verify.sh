@@ -281,7 +281,7 @@ check_painted_map() (
 2ca937539cb13d59e1162cf764d5906b1cbac28a7312652cfd356fd618a88333  map.bend
 7e5ed6ca0ffe87bdf857423854136e264f6e0ea88abd02a6c41d710594892bfd  subject.bend
 ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
-c7afbbf2d3f1c9aa3c869ea55cd2c6cea79da968316bd0294b8e591e1bbbb5c9  SOURCES.sha256
+4a8c2d2ea9d3483a51ad7d1bc9609b12799592c274eadc01c708759e42bcf8ee  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

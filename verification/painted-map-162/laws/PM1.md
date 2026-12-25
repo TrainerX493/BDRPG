@@ -11,22 +11,26 @@ A painted map is a set of tiles with a height each, the walls between them, and 
 
 Both hold for every painted map, tile size, step limit and body width, with one condition: the body is narrower than a tile. The game refuses any other size, and [the examples](../examples.bend) show both laws false for a body as wide as a tile.
 
-**The step limit isn't the 0.7.** Two tiles are joined when they are at most 0.7 apart. The step limit is a second, smaller number: the map's 250 mm, which is 0.1 of elevation at the default sizes. It counts only beside a ramp, which means on every way to or from a tile that a ramp touches, straight on as well as sideways. So a ramp can close a way that was open:
+**The step limit isn't the 0.7.** Two neighboring tiles with no wall between them are joined when they are at most 0.7 apart. The step limit is a second, smaller number: the map's 250 mm, which is 0.1 of elevation at the default sizes. It counts only beside a ramp, which means on every way to or from a tile that a ramp touches, straight on as well as sideways. So a ramp can close a way that was open:
 
 | Three tiles in a row, at default sizes | From the second tile to the third |
 | --- | --- |
 | 0, 0.1, 0.5, with no ramp | open: a step of 0.4 |
-| 0, 0.1, 0.5, with Smooth uphill on the first | blocked, in both directions: the ramp touches the second tile, and 0.4 is over 0.1 |
-| 0, 0.1, 0.2, with Smooth uphill on the first | open: the step is exactly 0.1 |
+| 0, 0.1, 0.5, with Smooth uphill on the first only | blocked, in both directions: the ramp touches the second tile, and 0.4 is over 0.1 |
+| 0, 0.1, 0.2, with Smooth uphill on the first only | open: the step is exactly 0.1 |
 
-The game does the same on these three maps.
+The ramp itself has no step.
+
+**The step is measured at the body, not from the painted heights.** A ramp going up across the way lifts the body. So from a tile at 0 sideways onto a tile at 0.1, where a ramp starts up to 0.2, the step is 281.25 mm. That way is blocked in both directions, though the tiles are only 0.1 apart.
+
+The game does the same on these four maps.
 
 ## The ramp rule you would be agreeing to
 
-The laws take this rule as given. The proof shows what follows from it, not that it's a good rule.
+The laws take this rule as given. The proof shows what follows from it, not that it's a good rule. The laws hold for any values of the numbers, so signing doesn't settle that 0.7, 250 mm or one tile's width is right.
 
-- **When a tile gets a ramp.** Its own Smooth uphill is on, and exactly one of its four neighbors is a way up: higher, by at most 0.7, with no wall between. Neighbors that are level, lower, more than 0.7 higher or behind a wall don't count.
-- **Two ways up mean no ramp**, even when one of them would be too steep for one.
+- **When a tile asks for a ramp.** Its own Smooth uphill is on, and exactly one of its four neighbors is a way up: higher, by at most 0.7, with no wall between. Neighbors that are level, lower, more than 0.7 higher or behind a wall don't count.
+- **Two ways up mean that it doesn't ask**, even when one of them would be too steep for a ramp.
 - **How steep.** The rise is at most one tile's width. At the default sizes 0.7 is 1,750 mm and a tile is 2,000 mm, so that never stops a ramp.
 - **Crossing ramps.** If ramps are asked for both east to west and north to south at one tile, every ramp that touches that tile is left out. A ramp that is left out still counts at its other end, so it can take out more ramps there.
 - **Where a ramp is left out**, the floor stays flat and the player takes a plain step, up to 0.7. If another ramp touches either tile, the step limit counts there.
@@ -122,7 +126,7 @@ Both follow one rule for where ramps go. So the proof shows that the model carri
 - **The Rust code.** This is about the Bend model. The normal test suite compares the game with the model's answers on [303 generated maps](../README.md#the-model-and-the-game), which is not a proof.
 - **Stacked floors.** One floor in each column.
 - **Doors, custom surfaces and portals.**
-- **Any map with one of those.** The laws are about whole maps, so a single door or stacked floor anywhere means that the map isn't one of these. Of the five sample maps drawn by hand so far, only Survey Annex qualifies.
+- **Any map with one of those.** The laws are about whole maps, so a single door or stacked floor anywhere means that the map isn't one of these. No sample map with a ramp qualifies: Lantern Abbey and B2F Cistern have doors, and Culvert Crossing has one floor above another. Survey Annex and the small Cardinal map do qualify, but both are flat.
 - **Headroom and roofs.** A way can also be blocked for those. The second law is only about steps.
 - **The thickness of walls beside the way.** In the game, a body that reaches into a wall beside it is blocked, and can't stand there. A wall on one side is enough. With 2,000 mm tiles and the default 200 mm walls, that is a body over 1,800 mm wide. The laws only ask whether a wall is between two tiles.
 - **The route.** It gives the height at each place. It doesn't say what the route between them looks like, such as where the vertical lifts go. A corner between tiles, or any place off the line between two centers, isn't covered.
