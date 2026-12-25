@@ -606,9 +606,9 @@ fn an_aligned_custom_surface_keeps_the_earlier_overhead_floor_first() {
         .edited(&[Edit::Layout(LayoutEdit::AddSurface(
             surface,
             Surface {
-                // Both X edges are aligned with the overhead floor. Rounding
-                // -330 * (2880 / 66) goes toward zero; changing only the
-                // duplicate to -14400 mm would make it hit before the floor.
+                // Both X edges are aligned with the overhead floor, so both must be
+                // at -14400 mm. -330 * (2880 / 66) rounds toward zero: with only the
+                // floor there, the duplicate would be hit first.
                 min: [-330, 0],
                 max: [-264, 66],
                 level: Elevation::from_level(4),
@@ -630,6 +630,66 @@ fn an_aligned_custom_surface_keeps_the_earlier_overhead_floor_first() {
             (outcome, calls, preview.current()),
             (Err(FollowError::Blocked(cause)), 0, A)
         );
+    }
+}
+
+/// The next Tile Space has a low roof and, on one side, a wall thick enough to be in the way.
+/// Both begin at its near edge, so the body meets them at once, and walls come first. Tried
+/// with 4 subdivisions and with three numbers whose size is rounded, close to the middle and
+/// near both ends of the largest map.
+#[test]
+fn a_wall_and_a_roof_on_one_tile_edge_tie_with_rounded_subdivisions() {
+    let dimensions = Dimensions {
+        wall_thickness_mm: 1600,
+        ..Dimensions::default()
+    };
+    // At 7, the edges are at 14 and 16 m, where an error in the last digit survives adding half
+    // the body's width. At 2 m that rounds it away. Near the ends, the distance in millimeters
+    // times 480 is past 2^50, where doubles are too coarse for some corners inside a Tile
+    // Space, but not for its edges.
+    for at in [7, 2_147_483_640, -2_147_483_640] {
+        let from = Cell::new(at, at, 0);
+        // An edge worked out from the rounded size of a subdivision is too far from the middle
+        // with 30 and 480 and, but for the one at 14 m, too close to it with 38. So on every
+        // side, one of them puts the roof before the wall.
+        for subdivisions in [4, 30, 38, 480] {
+            for side in Side::ALL {
+                let to = from.neighbor(side).unwrap();
+                let flank = match side {
+                    Side::North | Side::South => Side::West,
+                    Side::East | Side::West => Side::North,
+                };
+                // Under the head, and out of reach for a step.
+                let level = Elevation::from_tenths(71).unwrap();
+                let s = i64::from(subdivisions);
+                let min = [i64::from(to.x) * s, i64::from(to.z) * s];
+                let surface = Surface {
+                    min,
+                    max: min.map(|v| v + s),
+                    level,
+                };
+                for roof in [
+                    Edit::Paint(NodeId(3), Cell { level, ..to }),
+                    Edit::Layout(LayoutEdit::AddSurface(SurfaceId(1), surface)),
+                ] {
+                    let map = pair(from, to)
+                        .edited(&[
+                            Edit::SetDimensions(dimensions),
+                            Edit::Layout(LayoutEdit::SetSubdivisions(subdivisions)),
+                            Edit::SetBoundary(B, flank, boundary(BoundaryKind::Wall)),
+                            roof.clone(),
+                        ])
+                        .unwrap()
+                        .compile();
+                    let wall = Obstruction::AuthoredBoundary(to.edge(flank), BoundaryId(1));
+                    assert_eq!(
+                        map.traversal(EDGE),
+                        Some(&Traversal::Blocked(wall)),
+                        "{at} {subdivisions} {side:?} {roof:?}"
+                    );
+                }
+            }
+        }
     }
 }
 

@@ -1,0 +1,61 @@
+diff --git a/src/navigation.rs b/src/navigation.rs
+index c4eb83b..f67b0fc 100644
+--- a/src/navigation.rs
++++ b/src/navigation.rs
+@@ -372,7 +372,7 @@ impl Dungeon {
+                         let ordinary = || {
+                             #[cfg(test)]
+                             let _walk = flat_support_trace::walk(id, *link);
+-                            collision.sweep(grade::walk_route(from, to, dimensions).points())
++                            collision.sweep(grade::walk_route(from, to, dimensions, layout.subdivisions()).points())
+                         };
+                         let obstruction = if let Some((grid, scene, _)) = &precise {
+                             if let Some(route) =
+@@ -525,7 +525,7 @@ impl CompiledMap {
+             self.profiles
+                 .walk(grid, self.dimensions, [(link.from, from), (link.to, to)])
+                 .map_or_else(
+-                    || grade::walk_route(from, to, self.dimensions).meters(),
++                    || grade::walk_route(from, to, self.dimensions, self.subdivisions).meters(),
+                     |route| route.route(),
+                 ),
+         )
+diff --git a/src/navigation/grade.rs b/src/navigation/grade.rs
+index e41ac88..b8345eb 100644
+--- a/src/navigation/grade.rs
++++ b/src/navigation/grade.rs
+@@ -98,13 +98,14 @@ struct Rise {
+ }
+ 
+ impl Rise {
+-    fn new(lower: Cell, upper: Cell, dimensions: Dimensions) -> Self {
++    fn new(lower: Cell, upper: Cell, dimensions: Dimensions, s: u16) -> Self {
+         let side = direction(lower, upper).expect("a grade joins cardinal neighbors");
+         let (axis, sign) = axis_and_sign(side);
+         let low = dimensions.center_mm(lower);
+         let high = dimensions.center_mm(upper);
+         let faces = floor_extent(upper, axis, dimensions);
+-        let face = faces[usize::from(sign < 0.0)];
++        let cell = f64::from(dimensions.cell_mm);
++        let face = faces[usize::from(sign < 0.0)] / cell * f64::from(s) * (cell / f64::from(s));
+         let mut crest = low;
+         crest[axis] = face - sign * f64::from(dimensions.body_width_mm) / 2.0;
+         crest[1] = high[1];
+@@ -112,7 +113,7 @@ impl Rise {
+     }
+ }
+ 
+-pub(super) fn walk_route(from: Cell, to: Cell, dimensions: Dimensions) -> WalkRoute {
++pub(super) fn walk_route(from: Cell, to: Cell, dimensions: Dimensions, s: u16) -> WalkRoute {
+     if from.level == to.level {
+         return WalkRoute::flat(dimensions.center_mm(from), dimensions.center_mm(to));
+     }
+@@ -120,7 +121,7 @@ pub(super) fn walk_route(from: Cell, to: Cell, dimensions: Dimensions) -> WalkRo
+     let (lower, upper) = if descending { (to, from) } else { (from, to) };
+     let Rise {
+         low, high, crest, ..
+-    } = Rise::new(lower, upper, dimensions);
++    } = Rise::new(lower, upper, dimensions, s);
+     let mut lift = crest;
+     lift[1] = low[1];
+     let mut route = WalkRoute {
