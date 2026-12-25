@@ -1,4 +1,5 @@
 //! Opt-in receipts for ordinary two-floor unit tests, in the kernel's raw units.
+use super::exact::Fraction;
 use super::{Block, CompiledMap, FollowError, Link, LinkId, Obstruction, Point, Travel, Traversal};
 use crate::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use crate::layout::{Layout, SurfaceRef};
@@ -74,6 +75,7 @@ struct Trace {
     slabs: Vec<(Obstruction, Block)>,
     segments: Vec<Segment>,
     index: Option<IndexTrace>,
+    exact_hits: Vec<(Fraction, usize, Obstruction)>,
 }
 
 thread_local! {
@@ -179,6 +181,10 @@ pub(super) fn winner(enter: f64, slot: usize, source: Obstruction) {
     });
 }
 
+pub(super) fn exact_hit(enter: Fraction, slot: usize, source: Obstruction) {
+    let _ = with_active(|trace| trace.exact_hits.push((enter, slot, source)));
+}
+
 fn observe<T>(index: Option<IndexTrace>, f: impl FnOnce() -> T) -> (T, Trace) {
     struct Reset;
     impl Drop for Reset {
@@ -201,6 +207,26 @@ fn observe<T>(index: Option<IndexTrace>, f: impl FnOnce() -> T) -> (T, Trace) {
     let observed = f();
     let trace = ACTIVE.with(|active| active.take().expect("active flat support observer"));
     (observed, trace)
+}
+
+/// Whether the search with doubles used its index on one segment, and each hit's fraction,
+/// slot and source. A solid in several buckets comes several times.
+pub(super) fn hits<T>(search: impl FnOnce() -> T) -> (bool, Vec<(f64, usize, Obstruction)>) {
+    let (_, trace) = observe(Some(IndexTrace::default()), search);
+    let mut segments = trace.index.expect("index receipt").segments;
+    let segment = segments.pop().expect("one segment");
+    assert!(segments.is_empty(), "more than one segment");
+    let hits = segment.hits.iter();
+    (
+        segment.used_index.expect("index choice"),
+        hits.map(|(_, hit)| (hit.enter, hit.slot, hit.source))
+            .collect(),
+    )
+}
+
+/// The hits of the exact search.
+pub(super) fn exact_hits<T>(search: impl FnOnce() -> T) -> Vec<(Fraction, usize, Obstruction)> {
+    observe(None, search).1.exact_hits
 }
 
 const CELL_MM: u32 = 2_401;

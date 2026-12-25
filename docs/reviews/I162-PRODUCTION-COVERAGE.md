@@ -110,7 +110,7 @@ or a Rust/Bend correspondence.
 
 [#97](I97-PRODUCTION-CORRESPONDENCE.md) maps every signed law to today's code. The signed models for contact, links and
 headings now answer generated questions, and the normal suite [compares the game with those answers](../../verification/production-97/README.md).
-Two kinds of statement above are out of date, and a third is still true:
+Three kinds of statement above are out of date:
 
 - **The historical tie discrepancy "has not been remeasured".** It has, and it is gone. On the same 420 maps the game named
   the roof in 8 of 56 ties, and now names the wall in all 56. #273 fixed it.
@@ -119,10 +119,11 @@ Two kinds of statement above are out of date, and a third is still true:
   solid, ties included, for ordinary floors, steps, walls, doors and Custom Surfaces. The comparison also found two cases
   where [rounding gave another answer](I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law). One is
   fixed. The other, a roof very far from the middle of a map, remains.
-- **First-contact selector: whether the index finds every hit, and slot provenance, are open.** They still are. FC-SET1
-  applies only if the index finds the same hits, each with the same distance and slot, as a look at every solid that is
-  left [after repeated ones are dropped](evidence/2026-12-25-i97-correspondence/README.md#every-hit). The scenes compare
-  only the first hit, so a hit that the index leaves out shows only when that changes the first contact.
+- **First-contact selector: whether the index finds every hit, and slot provenance, are open.** Both are now
+  sampled on the 3,002 scenes. FC-SET1 applies only if the index finds the same hits, each with the same distance and
+  slot, as a look at every solid that is left after repeated ones are dropped. [A test](../../verification/production-97/README.md#what-is-compared)
+  compares every hit of both searches with whole-number arithmetic, and the solids that are left with the scene's own
+  list without later copies. None differs, up to the rounding of doubles. For authored maps, ramps and the game in general both stay open.
 
 This is agreement on those inputs. It isn't a proof about Rust, and ramps stay with their own checks above.
 
