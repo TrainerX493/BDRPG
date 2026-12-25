@@ -249,6 +249,24 @@ ROOTS
     sha256sum --strict --check SOURCES.sha256
 )
 
+# PM1 (#162), proposed and not signed. The first four are the files a signature would cover;
+# the last of them is HS1's signed model. A changed model needs new answers in maps.txt (see
+# the package README). The proof also uses the rest of HS1, which has its own check above.
+check_painted_map() (
+    cd verification/painted-map-162 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+0481f0eee9505da61203ae40016afb59f810dc75db723f5b5632e5b7917930a8  statements.bend
+2ca937539cb13d59e1162cf764d5906b1cbac28a7312652cfd356fd618a88333  map.bend
+7e5ed6ca0ffe87bdf857423854136e264f6e0ea88abd02a6c41d710594892bfd  subject.bend
+ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
+28214367959b8a67cb91629b4b9da16370394f247b9f2348de02d4ca033b7e49  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    sha256sum --strict --check SOURCES.sha256
+)
+
 step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
 step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
@@ -280,6 +298,7 @@ step "Bend ordinary reciprocity proof sources" python3 -IB tools/check-ordinary-
 step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/check-first-contact-visit-order-162-sources.py \
     56941676a9205d2bdb8a2b270b6da242a37c708e26fd2a71cb58a46f0009f064
 step "Bend highest support proof sources" check_highest_support
+step "Bend painted map proof sources" check_painted_map
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
