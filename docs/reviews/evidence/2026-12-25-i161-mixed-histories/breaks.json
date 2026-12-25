@@ -1,0 +1,494 @@
+[
+ {
+  "name": "undo-cap-51",
+  "file": "src/dungeon.rs",
+  "old": "self.past.len() == 50",
+  "new": "self.past.len() == 51"
+ },
+ {
+  "name": "undo-cap-49",
+  "file": "src/dungeon.rs",
+  "old": "self.past.len() == 50",
+  "new": "self.past.len() == 49"
+ },
+ {
+  "name": "undo-drops-newest",
+  "file": "src/dungeon.rs",
+  "old": "self.past.pop_front();",
+  "new": "self.past.pop_back();"
+ },
+ {
+  "name": "redo-kept-on-edit",
+  "file": "src/dungeon.rs",
+  "old": "        self.future.clear();\n        Ok(EditOutcome::Changed)",
+  "new": "        Ok(EditOutcome::Changed)"
+ },
+ {
+  "name": "equal-edit-commits",
+  "file": "src/dungeon.rs",
+  "old": "if candidate == *current {",
+  "new": "if false && candidate == *current {"
+ },
+ {
+  "name": "undo-forgets-ids",
+  "file": "src/dungeon.rs",
+  "old": "snapshot.allocations = snapshot.allocations.union(self.allocations);",
+  "new": ""
+ },
+ {
+  "name": "equal-edit-clears-redo",
+  "file": "src/dungeon.rs",
+  "old": "return Ok(EditOutcome::Unchanged);",
+  "new": "self.future.clear();\n            return Ok(EditOutcome::Unchanged);"
+ },
+ {
+  "name": "redo-order",
+  "file": "src/dungeon.rs",
+  "old": "if let Some(next) = self.future.pop() {",
+  "new": "if let Some(next) = (!self.future.is_empty()).then(|| self.future.remove(0)) {"
+ },
+ {
+  "name": "undo-order",
+  "file": "src/dungeon.rs",
+  "old": "if let Some(previous) = self.past.pop_back() {",
+  "new": "if let Some(previous) = self.past.pop_front() {"
+ },
+ {
+  "name": "labels-kept-past-cap",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        if surplus != 0 {\n            drop(revisions.undone.drain(..surplus));\n        }\n",
+  "new": "        let _ = surplus;\n"
+ },
+ {
+  "name": "labels-drop-newest",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "drop(revisions.undone.drain(..surplus));",
+  "new": "revisions.undone.truncate(retained_depth);"
+ },
+ {
+  "name": "undo-new-revision",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        revisions.current = revisions.undone.pop().expect(\"undo follows a commit\");",
+  "new": "        let _ = revisions.undone.pop().expect(\"undo follows a commit\");\n        self.last_revision += 1;\n        revisions.current = self.last_revision;"
+ },
+ {
+  "name": "redo-labels-kept",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        revisions.redone.clear();\n",
+  "new": ""
+ },
+ {
+  "name": "height-to-open-map",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        if map != self.map_id() {\n            return Ok(false);\n        }\n        let mut dims",
+  "new": "        let _ = map;\n        let mut dims"
+ },
+ {
+  "name": "height-unchecked",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        dims.validate()\n            .map_err(|why| MapEditError::Edit(EditError::InvalidDimensions(why)))?;\n",
+  "new": ""
+ },
+ {
+  "name": "refused-edit-new-revision",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "            Err(error) => {\n                self.rejection",
+  "new": "            Err(error) => {\n                self.last_revision += 1;\n                self.rejection"
+ },
+ {
+  "name": "open-clears-redo",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        self.map = id;\n        self.refresh();",
+  "new": "        self.map = id;\n        self.revisions.entry(id).or_default().redone.clear();\n        self.refresh();"
+ },
+ {
+  "name": "peer-edited",
+  "file": "src/project.rs",
+  "old": ".is_some_and(|map| map.history.undo(&mut map.dungeon))",
+  "new": ".is_some_and(|map| map.history.undo(&mut map.dungeon)) | self.maps.values_mut().next_back().is_some_and(|map| map.history.undo(&mut map.dungeon))"
+ },
+ {
+  "name": "saved-ignores-restore",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "if self.saved.get(&self.map) == Some(dungeon) {",
+  "new": "if false && self.saved.get(&self.map) == Some(dungeon) {"
+ },
+ {
+  "name": "batch-keeps-good-part",
+  "file": "src/dungeon.rs",
+  "old": "candidate.apply(edit, self.allocations, &mut claims)?;",
+  "new": "if candidate.apply(edit, self.allocations, &mut claims).is_err() { break; }"
+ },
+ {
+  "name": "ids-must-rise-in-a-batch",
+  "file": "src/dungeon.rs",
+  "old": "if Some(id.0) <= prior.nodes ||",
+  "new": "if Some(id.0) <= self.allocations.nodes ||"
+ },
+ {
+  "name": "used-floor-ids-again",
+  "file": "src/dungeon.rs",
+  "old": "if Some(id.0) <= prior.nodes || !claims.nodes.insert(id) {",
+  "new": "if !claims.nodes.insert(id) {"
+ },
+ {
+  "name": "erased-id-again-in-a-batch",
+  "file": "src/dungeon.rs",
+  "old": "if Some(id.0) <= prior.nodes || !claims.nodes.insert(id) {",
+  "new": "claims.nodes.insert(id);\n                if Some(id.0) <= prior.nodes {"
+ },
+ {
+  "name": "used-side-ids-again",
+  "file": "src/dungeon.rs",
+  "old": "                    if Some(boundary.id.0) <= prior.boundaries\n                        || !claims.boundaries.insert(boundary.id)\n                    {",
+  "new": "                    if !claims.boundaries.insert(boundary.id) {"
+ },
+ {
+  "name": "restore-forgets-side-ids",
+  "file": "src/dungeon.rs",
+  "old": "boundaries: self.boundaries.max(other.boundaries),",
+  "new": "boundaries: self.boundaries,"
+ },
+ {
+  "name": "restore-forgets-portal-ids",
+  "file": "src/dungeon.rs",
+  "old": "transitions: self.transitions.max(other.transitions),",
+  "new": "transitions: self.transitions,"
+ },
+ {
+  "name": "restore-forgets-surface-ids",
+  "file": "src/dungeon.rs",
+  "old": "        snapshot.layout.preserve_allocations(&self.layout);\n",
+  "new": ""
+ },
+ {
+  "name": "equal-but-for-ids-is-unchanged",
+  "file": "src/dungeon.rs",
+  "old": "if candidate == *current {",
+  "new": "let mut same = candidate.clone();\n        same.allocations = current.allocations;\n        if same == *current {"
+ },
+ {
+  "name": "erase-keeps-smooth",
+  "file": "src/dungeon.rs",
+  "old": "                self.smooth_uphill.remove(&id);\n                self.vacate(cell);",
+  "new": "                self.vacate(cell);"
+ },
+ {
+  "name": "erase-keeps-start",
+  "file": "src/dungeon.rs",
+  "old": "                if self.start() == Some(id) {\n                    self.start = None;\n                }",
+  "new": ""
+ },
+ {
+  "name": "erase-keeps-arriving-portals",
+  "file": "src/dungeon.rs",
+  "old": "self.transitions.retain(|_, t| t.from != id && t.to != id);",
+  "new": "self.transitions.retain(|_, t| t.from != id);"
+ },
+ {
+  "name": "erase-keeps-its-sides",
+  "file": "src/dungeon.rs",
+  "old": "            if cell.neighbor(side).and_then(|n| self.at(n)).is_none() {",
+  "new": "            if false && cell.neighbor(side).and_then(|n| self.at(n)).is_none() {"
+ },
+ {
+  "name": "erase-takes-shared-sides",
+  "file": "src/dungeon.rs",
+  "old": "            if cell.neighbor(side).and_then(|n| self.at(n)).is_none() {",
+  "new": "            if true {"
+ },
+ {
+  "name": "same-start-turns-north",
+  "file": "src/dungeon.rs",
+  "old": "                if start != self.start() {",
+  "new": "                if true {"
+ },
+ {
+  "name": "move-takes-shared-sides",
+  "file": "src/dungeon.rs",
+  "old": ".is_some_and(|neighbor| !moves.contains_key(&neighbor))",
+  "new": ".is_some_and(|_| false)"
+ },
+ {
+  "name": "move-replaces-a-side",
+  "file": "src/dungeon.rs",
+  "old": "if self.boundaries.contains_key(&target) || !new_edges.insert(target) {",
+  "new": "if !new_edges.insert(target) {"
+ },
+ {
+  "name": "move-leaves-all-sides",
+  "file": "src/dungeon.rs",
+  "old": "transfers.push((from, target, boundary));",
+  "new": "let _ = (target, boundary);"
+ },
+ {
+  "name": "paint-moves-floors-further-off",
+  "file": "crates/editor-model/src/stroke.rs",
+  "old": "map.floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS)",
+  "new": "map.floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS + 5)"
+ },
+ {
+  "name": "paint-moves-floors-less-far",
+  "file": "crates/editor-model/src/stroke.rs",
+  "old": "map.floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS)",
+  "new": "map.floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS - 1)"
+ },
+ {
+  "name": "paint-moves-the-lowest-of-several",
+  "file": "crates/editor-model/src/stroke.rs",
+  "old": "(Some(_), Some(_)) => FloorPaintTarget::Ambiguous,",
+  "new": "(Some((_, id)), Some(_)) => FloorPaintTarget::Replace(id),"
+ },
+ {
+  "name": "paint-moves-read-only-floors",
+  "file": "crates/editor-model/src/stroke.rs",
+  "old": "\n        .filter(|(other, _)| editable_elevation(other.level))\n}",
+  "new": "\n}"
+ },
+ {
+  "name": "painted-floors-lose-smooth",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        if smooth_new_floors {\n            // A Paint",
+  "new": "        if false && smooth_new_floors {\n            // A Paint"
+ },
+ {
+  "name": "side-change-takes-a-new-id",
+  "file": "crates/editor-model/src/stroke.rs",
+  "old": "Some(boundary) => Edit::SetBoundary(node, side, Boundary { kind, ..*boundary }),",
+  "new": "Some(_) => {\n                self.edits.push(Edit::ClearBoundary(node, side));\n                let id = self.next_boundary.unwrap();\n                self.next_boundary = id.checked_add(1);\n                Edit::SetBoundary(node, side, Boundary { id: BoundaryId(id), kind })\n            }"
+ },
+ {
+  "name": "fill-crosses-walls",
+  "file": "crates/editor-model/src/fill.rs",
+  "old": "(mode == FillMode::BoundaryAware",
+  "new": "(false && mode == FillMode::BoundaryAware"
+ },
+ {
+  "name": "fill-spills-out",
+  "file": "crates/editor-model/src/fill.rs",
+  "old": "leaks |= gap.left < row.left_floor || gap.right > row.right_floor;",
+  "new": "let _ = (row.left_floor, row.right_floor);"
+ },
+ {
+  "name": "paste-loses-smooth",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": "            if floor.smooth_uphill {",
+  "new": "            if false && floor.smooth_uphill {"
+ },
+ {
+  "name": "paste-loses-portals",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": "                    kind: TransitionKind::Portal,\n                }));",
+  "new": "                    kind: TransitionKind::Portal,\n                }));\n                edits.pop();"
+ },
+ {
+  "name": "paste-skips-taken-cells",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": "                problems.push(Problem::Occupied(cell));\n",
+  "new": ""
+ },
+ {
+  "name": "mirror-keeps-portals",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": "                from: endpoint(portal.from),\n                to: endpoint(portal.to),",
+  "new": "                from: endpoint(portal.to),\n                to: endpoint(portal.from),"
+ },
+ {
+  "name": "removal-any-map",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "if removal.at != Some((self.map, self.revision())) {",
+  "new": "if removal.at.map(|at| at.1) != Some(self.revision()) {"
+ },
+ {
+  "name": "removal-any-revision",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "if removal.at != Some((self.map, self.revision())) {",
+  "new": "if removal.at.map(|at| at.0) != Some(self.map) {"
+ },
+ {
+  "name": "cut-keeps-old-clipboard",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        let removed = self.remove(removal)?;\n        if let Some(copy) = copy {",
+  "new": "        let removed = self.remove(removal)?;\n        if let Some(copy) = copy.filter(|_| self.clipboard.is_none()) {"
+ },
+ {
+  "name": "cut-replans-nothing",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": ".is_none_or(|plan| plan.edits != removal.edits)",
+  "new": ".is_none()"
+ },
+ {
+  "name": "edit-goes-to-the-first-map",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "match self.project.edit_map_with_outcome(self.map, edits) {",
+  "new": "let first = *self.project.maps().keys().next().unwrap();\n        match self.project.edit_map_with_outcome(first, edits) {"
+ },
+ {
+  "name": "redo-goes-to-the-last-map",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "if self.stroke.take().is_some() || !self.project.redo_map(self.map) {",
+  "new": "let last = *self.project.maps().keys().next_back().unwrap();\n        if self.stroke.take().is_some() || !self.project.redo_map(last) {"
+ },
+ {
+  "name": "undo-ignores-a-drag",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "if self.stroke.take().is_some() || !self.project.undo_map(self.map) {",
+  "new": "if !self.project.undo_map(self.map) {"
+ },
+ {
+  "name": "open-keeps-the-drag",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        self.stroke = None;\n        self.elevation = start_elevation(map.dungeon());",
+  "new": "        self.elevation = start_elevation(map.dungeon());"
+ },
+ {
+  "name": "open-keeps-the-height",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        self.elevation = start_elevation(map.dungeon());\n",
+  "new": ""
+ },
+ {
+  "name": "map-ids-again",
+  "file": "src/project.rs",
+  "old": "            self.last_map_id\n                .checked_add(1)",
+  "new": "            self.maps\n                .keys()\n                .next_back()\n                .map_or(0, |id| id.0)\n                .checked_add(1)"
+ },
+ {
+  "name": "deleted-map-stays-unsaved",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        self.unsaved.remove(&id);\n        self.revisions.remove(&id);",
+  "new": "        self.revisions.remove(&id);"
+ },
+ {
+  "name": "height-refused-late",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        dims.validate()\n            .map_err(|why| MapEditError::Edit(EditError::InvalidDimensions(why)))?;\n",
+  "new": "        self.stroke = None;\n        dims.validate()\n            .map_err(|why| MapEditError::Edit(EditError::InvalidDimensions(why)))?;\n"
+ },
+ {
+  "name": "cut-copies-too-late",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        let copy = Clipboard::copy(self.map().dungeon(), selection, self.elevation);\n        let removed = self.remove(removal)?;",
+  "new": "        let removed = self.remove(removal)?;\n        let copy = Clipboard::copy(self.map().dungeon(), selection, self.elevation);"
+ },
+ {
+  "name": "erase-keeps-anchors",
+  "file": "src/dungeon.rs",
+  "old": "                self.layout.remove_floor_anchors(id);\n",
+  "new": ""
+ },
+ {
+  "name": "erase-keeps-leaving-portals",
+  "file": "src/dungeon.rs",
+  "old": "self.transitions.retain(|_, t| t.from != id && t.to != id);",
+  "new": "self.transitions.retain(|_, t| t.to != id);"
+ },
+ {
+  "name": "delete-opens-the-last-map",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "self.project.maps().keys().next().expect(\"one map remains\")",
+  "new": "self.project.maps().keys().next_back().expect(\"one map remains\")"
+ },
+ {
+  "name": "rename-goes-to-the-open-map",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "self.project.rename_map(id, name.into());",
+  "new": "self.project.rename_map(self.map, name.into());"
+ },
+ {
+  "name": "new-map-without-outer-walls",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": ".add_map(name.trim().into(), empty_editor_map())?;\n        self.maps_changed",
+  "new": ".add_map(name.trim().into(), Dungeon::default())?;\n        self.maps_changed"
+ },
+ {
+  "name": "paste-from-the-highest",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": ".min()\n            .expect(\"the copy is not empty\")",
+  "new": ".max()\n            .expect(\"the copy is not empty\")"
+ },
+ {
+  "name": "turn-shifts-floors",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": "|x, z| (depth - 1 - z, x),",
+  "new": "|x, z| (depth - z, x),"
+ },
+ {
+  "name": "save-forgets-the-other-maps",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        self.unsaved.clear();\n        self.maps_changed = false;",
+  "new": "        self.unsaved.remove(&self.map);\n        self.maps_changed = false;"
+ },
+ {
+  "name": "refusal-stays-on-screen",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        self.rejection = None;\n        let dungeon = self.project",
+  "new": "        let dungeon = self.project"
+ },
+ {
+  "name": "select-misses-the-far-sides",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": "let x = i64::from(self.min.0)..=i64::from(self.max.0) + 1;",
+  "new": "let x = i64::from(self.min.0)..=i64::from(self.max.0);"
+ },
+ {
+  "name": "select-range-one-way",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": "(a.min(b)..=a.max(b)).contains(&level)",
+  "new": "(a..=b).contains(&level)"
+ },
+ {
+  "name": "select-takes-every-elevation",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": "Self::Active => level == active,",
+  "new": "Self::Active => level == active || level != active,"
+ },
+ {
+  "name": "any-floor-may-be-turned",
+  "file": "src/dungeon.rs",
+  "old": "if self.start() != Some(id) {\n                    return Err(EditError::NotStart(id));",
+  "new": "if self.start().is_none() {\n                    return Err(EditError::NotStart(id));"
+ },
+ {
+  "name": "revisions-come-again",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        self.last_revision += 1;\n        let retained_depth",
+  "new": "        self.last_revision = self.revision() + 1;\n        let retained_depth"
+ },
+ {
+  "name": "height-resets-the-door",
+  "file": "src/dungeon.rs",
+  "old": "                self.dimensions = dims;",
+  "new": "                self.dimensions = Dimensions {\n                    wall_height_mm: dims.wall_height_mm,\n                    ..Dimensions::default()\n                };"
+ },
+ {
+  "name": "height-may-equal-the-door",
+  "file": "src/metrics.rs",
+  "old": "|| self.door_height_mm >= self.wall_height_mm",
+  "new": "|| self.door_height_mm > self.wall_height_mm"
+ },
+ {
+  "name": "one-more-than-the-largest-height",
+  "file": "src/metrics.rs",
+  "old": "lengths.iter().any(|&mm| mm > MAX_DIMENSION_MM)",
+  "new": "lengths.iter().any(|&mm| mm > MAX_DIMENSION_MM + 1)"
+ },
+ {
+  "name": "redo-forgets-ids",
+  "file": "src/dungeon.rs",
+  "old": "            self.past.push_back(current.restore(next));",
+  "new": "            self.past.push_back(std::mem::replace(current, next));"
+ },
+ {
+  "name": "moved-floor-still-holds-its-place",
+  "file": "src/dungeon.rs",
+  "old": "            self.occupants.remove(&old);\n            self.occupants.insert(to, id);\n            self.floors.insert(id, to);\n        }",
+  "new": "            self.occupants.insert(to, id);\n            self.floors.insert(id, to);\n            let _ = old;\n        }"
+ },
+ {
+  "name": "open-ends-no-refusal",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        self.map = id;\n        self.refresh();\n        true",
+  "new": "        self.map = id;\n        let shown = self.rejection.take();\n        self.refresh();\n        self.rejection = shown;\n        true"
+ }
+]

@@ -348,11 +348,15 @@ impl Authored {
             });
             return Some(());
         }
-        // Every floor is well inside this, even one from a copy laid down at the far corner.
+        // Every floor is well inside this, even one from a copy laid down at the far corner of the
+        // widest place for a paste.
         let all = Area {
             min: (-1, -1),
-            max: (2 * SPAN, 2 * SPAN),
+            max: (4 * SPAN, 2 * SPAN),
         };
+        assert!(floors
+            .iter()
+            .all(|&&at| at.0 < all.max.0 && at.1 < all.max.1));
         let empty = |at| all.holds(at) && !floors.contains(&at);
         let outside = flood((-1, -1, level), |at, side| empty(step(at, side)));
         if outside.contains(&seed) {
@@ -1591,7 +1595,7 @@ fn mixed_edits_on_several_maps_follow_the_rules_at_every_step() {
 }
 
 #[test]
-#[ignore = "takes a minute in release: the same with many more histories"]
+#[ignore = "takes three minutes in release: the same with many more histories"]
 fn many_more_mixed_histories() {
     let mut seen = Seen::new();
     for seed in 1_000..4_000 {
