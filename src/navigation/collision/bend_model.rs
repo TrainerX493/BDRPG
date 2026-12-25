@@ -22,6 +22,8 @@ struct Case {
     dimensions: Dimensions,
     /// Where the scene is. The model isn't told.
     away: Place,
+    /// How finely the exact search divides a Tile Space.
+    subdivisions: u16,
 }
 
 /// Positions are whole steps of a coarse lattice, so faces often meet exactly.
@@ -112,9 +114,12 @@ fn case(r: &mut Random) -> Case {
     // The ends of the largest map with the widest Tile Spaces, in half millimeters, and
     // the highest and lowest Elevation in tenths of a millimeter.
     const END: i128 = (1 << 31) * 200_000;
-    let side = |r: &mut Random| r.pick(&[0, 0, 7, -3_000, END, -END]);
+    // Where positions in the exact search outgrow 64 bits, at the finest subdivisions.
+    const LONG: i128 = (1 << 63) / 32_767;
+    let side = |r: &mut Random| r.pick(&[0, LONG, 7, -3_000, END, -END]);
     let height = r.pick(&[0, 0, -4, 32_767 * 1_000_000, -32_768 * 1_000_000]);
     Case {
+        subdivisions: [2, 65_534][solids.len() % 2],
         scene: Scene {
             half_width: body_width_mm.into(),
             height: i128::from(body_height_mm) * 10,
@@ -165,7 +170,7 @@ impl Case {
     }
 
     fn exact(&self, own: bool) -> exact::Scene {
-        let grid = exact::Grid::new(self.dimensions, 6);
+        let grid = exact::Grid::new(self.dimensions, self.subdivisions);
         let solids = self.named(own).map(|(source, solid)| {
             let [low, high] = [solid.low, solid.high].map(|p| self.far(p)[1] as i64);
             (source, grid.block(self.block(solid), low, high))
@@ -173,10 +178,11 @@ impl Case {
         exact::Scene::new(grid, solids.collect())
     }
 
-    /// The exact solver's units: millimeters times 6, and tenths over `den`.
+    /// The exact solver's units: millimeters times the subdivisions, and tenths over `den`.
     fn exact_place(&self, place: Place, den: i128) -> exact::Point {
+        let half = i128::from(self.subdivisions / 2);
         let [x, y, z] = self.far(place);
-        [3 * x, y * den, 3 * z]
+        [half * x, y * den, half * z]
     }
 }
 

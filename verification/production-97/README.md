@@ -14,13 +14,13 @@ The questions aren't kept, only a hash of each scene, map or plan in front of it
 
 ## What is compared
 
-**One contact at a time.** [`both_searches_match_the_first_contact_model`](../../src/navigation/collision/bend_model.rs) gives the same scenes to the two collision searches in the kernel: the one with doubles, for ordinary floors, and the exact one, for ramps and what is near them. Scenes have up to 11 boxes on a small lattice, so faces often meet exactly. Some are repeated, some share a source, and some are too wide for the index. Three scenes in four are at an end of the largest map or of the Elevation range. It compares the source, the original rank, the leg and the distance along it. For the exact search, the distance is checked by looking just before it and just after it. 201 of the 8,113 contacts are ties that the body meets after moving, and 1,679 ties at the start.
+**One contact at a time.** [`both_searches_match_the_first_contact_model`](../../src/navigation/collision/bend_model.rs) gives the same scenes to the two collision searches in the kernel: the one with doubles, for ordinary floors, and the exact one, for ramps and what is near them. Scenes have up to 11 boxes on a small lattice, so faces often meet exactly. Some are repeated, some share a source, and some are too wide for the index. Three scenes in four are at an end of the largest map or of the Elevation range, and some are where positions in the exact search outgrow 64 bits. It compares the source, the original rank, the leg and the distance along it. For the exact search, the distance is checked by looking just before it and just after it. 201 of the 8,113 contacts are ties that the body meets after moving, and 1,679 ties at the start.
 
 **Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step per link. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. 443 of them are the [maps from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that.
 
 **Links.** [`compiled_links_match_the_plan_model`](../../tests/bend_models.rs) compares the editor's own `Dungeon::compile()` with the model at a reach of 70: the default limit of 0.7 Elevation, with heights in ticks. The older comparison has whole levels and sets the limit itself. The list has to match in order, with each door's ID and each repeated Portal. The size of a level, the physical step limit, exterior walls and Smooth uphill vary, and must not matter. Some plans are at the ends of the grid and of the Elevation range, and 157 are invalid. The first 70 are the two floors and five walls of the signed [reciprocity law](../ordinary-reciprocity-162/laws/SPEC.md), at 14 rises.
 
-**Headings.** [`every_painted_continuation_matches_the_heading_model`](../../src/workshop_abi.rs) asks all 1,048,576 questions: 16 headings and 65,536 sets of exits. This check is complete, not a sample. The Node tests already compare most of these with the Workshop's old rule. The model says that only the five exits up to two places away matter, and `headings.bend` checked that on every set too. Only the Browser Workshop uses this rule. The editor and its Preview don't.
+**Headings.** [`every_painted_continuation_matches_the_heading_model`](../../src/workshop_abi.rs) asks all 1,048,576 questions: 16 headings and 65,536 sets of exits. This check is complete, not a sample. The Node tests already compare the half without an exit straight ahead with the Workshop's old rule, in the browser build. The model says that only the five exits up to two places away matter, and `headings.bend` checked that on every set too. Only the Browser Workshop uses this rule. The editor and its Preview don't.
 
 This is agreement on those inputs, not a proof about the Rust code. Only the heading check covers all of its inputs. The answers come from Bend's JavaScript evaluator, which no proof covers. They rest on it, on the readers in the Bend programs, and on the way that the tests turn a map into a question.
 
@@ -35,13 +35,15 @@ cargo test --locked --test bend_models known_difference -- --ignored
 ```
 
 - **On a step beside a wall.** A map's subdivisions say how finely surfaces can be placed inside a Tile Space. New maps have 4, and the editor has no control for it. If a project file has a number that isn't a power of two, the game can put the edge of a Tile Space at 2000.0000000000002 mm, while a wall beside it starts at 2000 mm. In the test a body steps up along the end of a low, thick wall, which it only touches. The model allows the step, and so does the game with 4 subdivisions. With 30 the game says that the wall blocks it. In one wider run of 12,443 maps, many of them with such a number, 53 of 53,998 walks got another answer than the model's, mostly another solid at the same place.
-- **Under a faraway roof.** A roof reaches 46 nanometers into a standing body, 402,653 km from the middle of the map, and the game says that nothing is there. This can't happen while the distance in millimeters times the subdivisions is below 2^50. The maps in the suite stay below that.
+- **Under a faraway roof.** A roof reaches 46 nanometers into a standing body, 402,653 km from the middle of the map, and the game says that nothing is there. The same rounding can also find an overlap that isn't there, as [`graded_seams.rs`](../../tests/graded_seams.rs) shows. Neither can happen while the distance in millimeters times the subdivisions is below 2^50. The maps in the suite stay below that.
+
+[Where the laws and the code meet](../../docs/reviews/I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law) has the causes and a likely fix for the first.
 
 ## Checks
 
 ### Breaks in the game
 
-Each of these changes to the Rust code, made alone, fails the new check named. "Only" means that no other Rust test in the suite noticed.
+Each of these changes to the Rust code, made alone, fails the new check named. "Only" means that no other Rust test in the suite noticed. [All 109 changes](../../docs/reviews/evidence/2026-12-25-i97-correspondence/README.md) are kept with the tests that each one fails, and so is the script for the wrong models below.
 
 | Change | Fails |
 | --- | --- |
@@ -51,6 +53,7 @@ Each of these changes to the Rust code, made alone, fails the new check named. "
 | Touching counts, in the exact search | scenes |
 | The farthest contact wins, or the last leg is checked first | scenes, maps |
 | The exact search checks the last leg first, or skips wide solids | scenes, only |
+| The exact search cuts its positions to 64 bits | scenes, only |
 | The search with doubles skips wide solids, or the first solid in a full scan | scenes |
 | The index misses solids near the edge of a bucket | scenes, maps, only |
 | Of two identical solids, the later one is kept | scenes |
