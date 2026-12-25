@@ -1,0 +1,301 @@
+{
+  "frame18": {
+    "commit": "17353c5dbc6a80b1fe382615a4905523042f3076",
+    "dirty": false,
+    "project_label": "project",
+    "map": 1,
+    "map_label": "East passage",
+    "elevation": 3,
+    "display_elevation": 0.3,
+    "visible_input_blake3": "d95a5f75cbef32993c04a6cab10c1f21f2160ac03dd7c37445cc9718ed5a26a8",
+    "size": [
+      1366,
+      768
+    ],
+    "scale": 1.0,
+    "theme": "dark",
+    "preset": "opening",
+    "settle_frames": 12,
+    "shortcuts": "defaults",
+    "preview_3d": {
+      "sample": {
+        "frame": 18,
+        "step": 2,
+        "sample": 9,
+        "seed": 326,
+        "input": 1,
+        "edge": {
+          "kind": "walk",
+          "from": 2,
+          "to": 1
+        },
+        "collision": "walk",
+        "cause": null,
+        "permission": true,
+        "verdict": "moved",
+        "actor": {
+          "node": 1,
+          "center_m": [
+            1.0,
+            0.09375,
+            1.0
+          ]
+        },
+        "camera": {
+          "eye_m": [
+            1.0,
+            1.74375,
+            1.0
+          ],
+          "yaw_rad": 1.5707963267948966
+        }
+      },
+      "script_blake3": "b63a13728553b618808e66d1220f8b5fcc4d3dcdc26ade5f00047f38278aa9be",
+      "frames": 46,
+      "fps": 12,
+      "viewport_points": [
+        965.0,
+        52.0,
+        393.0,
+        221.0625
+      ]
+    },
+    "simulation_steps": 2,
+    "seed": 326,
+    "selection": null,
+    "paste": null,
+    "camera": {
+      "center": [
+        0.5,
+        0.5
+      ],
+      "zoom": 27.629629135131836,
+      "viewport_points": [
+        210.0,
+        67.0,
+        746.0,
+        678.0
+      ]
+    },
+    "overlays": {
+      "grid": true,
+      "grid_visible": true,
+      "generated_walls": true,
+      "color_elevations": true,
+      "navigation": false,
+      "diagnostic_markers": true,
+      "collision": null,
+      "clearance": null
+    },
+    "renderer": {
+      "backend": "Vulkan",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+      "driver": "Intel open-source Mesa driver",
+      "driver_info": "Mesa 26.3.1-arch1.3"
+    },
+    "png_blake3": "51ebd96d40c593574a203483737b493a8ba18ca8eb92e26272df44402c877f4c",
+    "png_crc32": 4267698460
+  },
+  "finishes": [
+    [
+      1,
+      2,
+      "step"
+    ],
+    [
+      1,
+      3,
+      "ramp"
+    ]
+  ],
+  "native": {
+    "status": "passed",
+    "step": "record the saved walk",
+    "reason": null,
+    "editor_sha256": "512a26fe73cac6134812ff5d888728e19dd9f63254bfe1974fe814c9200c5e8b",
+    "project_sha256": "e1491c712d3cba831459793ffa5ff03043fa44720913cb4689eb9ea7bff3ffa1",
+    "size": "1366x768",
+    "scale": 1,
+    "renderer": "gles2",
+    "editor_args": [
+      "--size",
+      "1366x768",
+      "--map",
+      "1",
+      "--view",
+      "0.5,0.5,72",
+      "--elevation",
+      "3",
+      "--color-elevations",
+      "on"
+    ],
+    "steps_sha256": "bc8fb02a8c00e738e435a52eb1e660fcb4173ed4ae9da13d25734b90c76fa327",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "events": [
+    {
+      "ms": 146757864,
+      "event": "capture",
+      "name": "0-start",
+      "sha256": "4db191d45cfbf9350195c95dc2ad7103196a34a73390581adc7b41d87f9d8976"
+    },
+    {
+      "ms": 146757866,
+      "event": "click",
+      "at": [
+        511,
+        406
+      ],
+      "button": "left"
+    },
+    {
+      "ms": 146758317,
+      "event": "click",
+      "at": [
+        608,
+        34
+      ],
+      "button": "left"
+    },
+    {
+      "ms": 146758727,
+      "event": "click",
+      "at": [
+        655,
+        406
+      ],
+      "button": "left"
+    },
+    {
+      "ms": 146759129,
+      "event": "move",
+      "at": [
+        200,
+        210
+      ]
+    },
+    {
+      "ms": 146759292,
+      "event": "key",
+      "key": "Ctrl+S"
+    },
+    {
+      "ms": 146759578,
+      "event": "capture",
+      "name": "paint",
+      "sha256": "e3ced5074b9c28c35b1b109103424b367f87333bd94f1eb707b48b256decf552"
+    },
+    {
+      "ms": 146759578,
+      "event": "key",
+      "key": "Space"
+    },
+    {
+      "ms": 146759854,
+      "event": "capture",
+      "name": "start-walk",
+      "sha256": "642a85a6a06df8a091500a01a777dd63970e6796d79c7ebd3a438bbb772cd09f"
+    },
+    {
+      "ms": 146759854,
+      "event": "key",
+      "key": "Up"
+    },
+    {
+      "ms": 146760339,
+      "event": "capture",
+      "name": "center",
+      "sha256": "8331d4bc2da719be00dee26d753c64c38f3996f92e2962bda39900f3f7839245"
+    },
+    {
+      "ms": 146760340,
+      "event": "key",
+      "key": "Up"
+    },
+    {
+      "ms": 146760851,
+      "event": "capture",
+      "name": "east",
+      "sha256": "2bddf58a3cc12b625d6381940b84db37c1bbbe5910c19433cb05132c962295ac"
+    }
+  ],
+  "video_sha256": "095ae598e4f4d93d6bbe9ecbb5fbe7ae8170464c9c5e882986e803dae899a147",
+  "inspector": {
+    "status": "passed",
+    "step": "inspect the middle floor after reopening",
+    "reason": null,
+    "editor_sha256": "512a26fe73cac6134812ff5d888728e19dd9f63254bfe1974fe814c9200c5e8b",
+    "project_sha256": "cd06f1bdd59172ba94ff2dd326d2933fbe5a9a3c18376796be6844a526c7d7cf",
+    "size": "1366x768",
+    "scale": 1,
+    "renderer": "gles2",
+    "editor_args": [
+      "--size",
+      "1366x768",
+      "--map",
+      "1",
+      "--view",
+      "0.5,0.5,72",
+      "--elevation",
+      "0",
+      "--color-elevations",
+      "on"
+    ],
+    "steps_sha256": "4441fa7e3608c899388283313e28226067b9a17696dd767ae726ea7916af7f71",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "inspector_actions": [
+    {
+      "ms": 146825914,
+      "event": "capture",
+      "name": "0-start",
+      "sha256": "1eb930841d80f531d6df30bd0b67e06f74764fb73da9cbbbae5cd38ae7717e5e"
+    },
+    {
+      "ms": 146825916,
+      "event": "click",
+      "at": [
+        113,
+        63
+      ],
+      "button": "left"
+    },
+    {
+      "ms": 146826520,
+      "event": "move",
+      "at": [
+        200,
+        210
+      ]
+    },
+    {
+      "ms": 146827205,
+      "event": "capture",
+      "name": "outliner",
+      "sha256": "7f4dfbc59f60a69dd94267df40059df20c5ec6c4b95d9ade2571eadf00923fb6"
+    },
+    {
+      "ms": 146827205,
+      "event": "click",
+      "at": [
+        581,
+        404
+      ],
+      "button": "left"
+    },
+    {
+      "ms": 146827819,
+      "event": "move",
+      "at": [
+        200,
+        210
+      ]
+    },
+    {
+      "ms": 146828375,
+      "event": "capture",
+      "name": "middle",
+      "sha256": "4a44de700c207cc2114837ec3984dcdc831d21a5eda7bf88d61ea66890c3ef6f"
+    }
+  ]
+}

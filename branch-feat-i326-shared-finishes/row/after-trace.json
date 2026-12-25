@@ -1,0 +1,1434 @@
+[
+  {
+    "frame": 0,
+    "step": 0,
+    "sample": 0,
+    "seed": 326,
+    "input": null,
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "start",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 0.0
+    }
+  },
+  {
+    "frame": 1,
+    "step": 1,
+    "sample": 1,
+    "seed": 326,
+    "input": "right",
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "turned",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 0.05386818678994843
+    }
+  },
+  {
+    "frame": 2,
+    "step": 1,
+    "sample": 2,
+    "seed": 326,
+    "input": "right",
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "turned",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 0.19823492738701026
+    }
+  },
+  {
+    "frame": 3,
+    "step": 1,
+    "sample": 3,
+    "seed": 326,
+    "input": "right",
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "turned",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 0.4072434921320102
+    }
+  },
+  {
+    "frame": 4,
+    "step": 1,
+    "sample": 4,
+    "seed": 326,
+    "input": "right",
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "turned",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 0.655037151365773
+    }
+  },
+  {
+    "frame": 5,
+    "step": 1,
+    "sample": 5,
+    "seed": 326,
+    "input": "right",
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "turned",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 0.9157591754291236
+    }
+  },
+  {
+    "frame": 6,
+    "step": 1,
+    "sample": 6,
+    "seed": 326,
+    "input": "right",
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "turned",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.1635528346628863
+    }
+  },
+  {
+    "frame": 7,
+    "step": 1,
+    "sample": 7,
+    "seed": 326,
+    "input": "right",
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "turned",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.3725613994078862
+    }
+  },
+  {
+    "frame": 8,
+    "step": 1,
+    "sample": 8,
+    "seed": 326,
+    "input": "right",
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "turned",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5169281400049481
+    }
+  },
+  {
+    "frame": 9,
+    "step": 1,
+    "sample": 9,
+    "seed": 326,
+    "input": "right",
+    "edge": null,
+    "collision": null,
+    "cause": null,
+    "permission": null,
+    "verdict": "turned",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 10,
+    "step": 2,
+    "sample": 1,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 2,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -0.905109735355241,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 11,
+    "step": 2,
+    "sample": 2,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 2,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -0.6508038261072869,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 12,
+    "step": 2,
+    "sample": 3,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 2,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -0.28262959928562204,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 13,
+    "step": 2,
+    "sample": 4,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 2,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.15386561808026955,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 14,
+    "step": 2,
+    "sample": 5,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 2,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.25,
+        2.0368655010390966,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 15,
+    "step": 2,
+    "sample": 6,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 2,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.29962971632679425,
+        1.65,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 16,
+    "step": 2,
+    "sample": 7,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 2,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.6678039431484595,
+        1.65,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 17,
+    "step": 2,
+    "sample": 8,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 2,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.9111514765458637,
+        1.7104318037046988,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 18,
+    "step": 2,
+    "sample": 9,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 2,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.0,
+        1.74375,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 19,
+    "step": 3,
+    "sample": 1,
+    "seed": 326,
+    "input": 3,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 3
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 3,
+      "center_m": [
+        3.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.0680412309462366,
+        1.7692654616048387,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 20,
+    "step": 3,
+    "sample": 2,
+    "seed": 326,
+    "input": 3,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 3
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 3,
+      "center_m": [
+        3.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.250391729882151,
+        1.8376468987058066,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 21,
+    "step": 3,
+    "sample": 3,
+    "seed": 326,
+    "input": 3,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 3
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 3,
+      "center_m": [
+        3.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.5143917059535492,
+        1.9366468897325808,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 22,
+    "step": 3,
+    "sample": 4,
+    "seed": 326,
+    "input": 3,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 3
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 3,
+      "center_m": [
+        3.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.8273813683062379,
+        2.054018013114839,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 23,
+    "step": 3,
+    "sample": 5,
+    "seed": 326,
+    "input": 3,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 3
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 3,
+      "center_m": [
+        3.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        2.1567009260860237,
+        2.1775128472822587,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 24,
+    "step": 3,
+    "sample": 6,
+    "seed": 326,
+    "input": 3,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 3
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 3,
+      "center_m": [
+        3.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        2.469690588438712,
+        2.2948839706645168,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 25,
+    "step": 3,
+    "sample": 7,
+    "seed": 326,
+    "input": 3,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 3
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 3,
+      "center_m": [
+        3.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        2.73369056451011,
+        2.3938839616912913,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 26,
+    "step": 3,
+    "sample": 8,
+    "seed": 326,
+    "input": 3,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 3
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 3,
+      "center_m": [
+        3.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        2.9273319334949175,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 27,
+    "step": 3,
+    "sample": 9,
+    "seed": 326,
+    "input": 3,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 3
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 3,
+      "center_m": [
+        3.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        3.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 28,
+    "step": 4,
+    "sample": 1,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 3,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        2.9273319334949175,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 29,
+    "step": 4,
+    "sample": 2,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 3,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        2.7336905645101104,
+        2.3938839616912913,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 30,
+    "step": 4,
+    "sample": 3,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 3,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        2.469690588438712,
+        2.2948839706645168,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 31,
+    "step": 4,
+    "sample": 4,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 3,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        2.1567009260860233,
+        2.1775128472822587,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 32,
+    "step": 4,
+    "sample": 5,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 3,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.8273813683062377,
+        2.054018013114839,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 33,
+    "step": 4,
+    "sample": 6,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 3,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.5143917059535492,
+        1.936646889732581,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 34,
+    "step": 4,
+    "sample": 7,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 3,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.250391729882151,
+        1.8376468987058066,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 35,
+    "step": 4,
+    "sample": 8,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 3,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.0680412309462366,
+        1.7692654616048387,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 36,
+    "step": 4,
+    "sample": 9,
+    "seed": 326,
+    "input": 1,
+    "edge": {
+      "kind": "walk",
+      "from": 3,
+      "to": 1
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 1,
+      "center_m": [
+        1.0,
+        0.09375,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        1.0,
+        1.74375,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 37,
+    "step": 5,
+    "sample": 1,
+    "seed": 326,
+    "input": 2,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 2
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.9111514765458638,
+        1.7104318037046988,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 38,
+    "step": 5,
+    "sample": 2,
+    "seed": 326,
+    "input": 2,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 2
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.6678039431484597,
+        1.65,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 39,
+    "step": 5,
+    "sample": 3,
+    "seed": 326,
+    "input": 2,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 2
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.29962971632679475,
+        1.65,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 40,
+    "step": 5,
+    "sample": 4,
+    "seed": 326,
+    "input": 2,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 2
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.25,
+        2.0368655010390966,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 41,
+    "step": 5,
+    "sample": 5,
+    "seed": 326,
+    "input": 2,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 2
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        0.15386561808026955,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 42,
+    "step": 5,
+    "sample": 6,
+    "seed": 326,
+    "input": 2,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 2
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -0.28262959928562137,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 43,
+    "step": 5,
+    "sample": 7,
+    "seed": 326,
+    "input": 2,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 2
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -0.6508038261072868,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 44,
+    "step": 5,
+    "sample": 8,
+    "seed": 326,
+    "input": 2,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 2
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -0.9051097353552411,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  },
+  {
+    "frame": 45,
+    "step": 5,
+    "sample": 9,
+    "seed": 326,
+    "input": 2,
+    "edge": {
+      "kind": "walk",
+      "from": 1,
+      "to": 2
+    },
+    "collision": "walk",
+    "cause": null,
+    "permission": true,
+    "verdict": "moved",
+    "actor": {
+      "node": 2,
+      "center_m": [
+        -1.0,
+        0.75,
+        1.0
+      ]
+    },
+    "camera": {
+      "eye_m": [
+        -1.0,
+        2.4,
+        1.0
+      ],
+      "yaw_rad": 1.5707963267948966
+    }
+  }
+]
