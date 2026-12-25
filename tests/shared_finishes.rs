@@ -290,3 +290,25 @@ fn legacy_smooth_yields_to_paint_and_boundaries_still_gate_both_directions() {
         }
     }
 }
+
+#[test]
+fn explicit_steps_replace_the_legacy_multiple_rises_diagnostic() {
+    use bdrpg::navigation::SmoothUphillStatus::{Inferred, MultipleRises, Off};
+
+    let legacy = cross([71, 30, 71, 30])
+        .edited(&[Edit::SetSmoothUphill(CENTER, true)])
+        .unwrap();
+    let status = |map: &Dungeon| map.compile().smooth_uphill_status(CENTER);
+    assert_eq!(status(&legacy), Some(MultipleRises));
+    let paint = |finish| [ARMS[1], ARMS[3]].map(|to| Edit::SetFinish(CENTER, to, finish));
+    let ramps = legacy.edited(&paint(Ramp)).unwrap();
+    assert_eq!(status(&ramps), Some(Inferred));
+    let steps = ramps.edited(&paint(Step)).unwrap();
+    let reopened = Dungeon::from_records(&steps.records()).unwrap();
+    assert!(reopened.smooth_uphill(CENTER));
+    assert_eq!(status(&reopened), Some(Off));
+    assert_eq!(
+        status(&legacy.edited(&paint(Step)[..1]).unwrap()),
+        Some(MultipleRises)
+    );
+}

@@ -198,15 +198,19 @@ pub(super) fn infer(dungeon: &Dungeon, links: &BTreeMap<LinkId, Link>) -> FloorG
     }
     // Preserve the old inference (including inactive junctions) on unpainted edges.
     super::profile::remove_junctions(&mut result);
+    result.statuses.retain(|&from, status| {
+        *status == NoRise
+            || outgoing(links, from).any(|to| {
+                floors[&to].level > floors[&from].level && dungeon.finish(from, to).is_none()
+            })
+    });
     for (a, b, finish) in dungeon.finishes() {
         let (from, to) = if floors[&a].level < floors[&b].level {
             (a, b)
         } else {
             (b, a)
         };
-        if result.ramps.remove(&(from, to)).is_some() {
-            result.statuses.remove(&from);
-        }
+        result.ramps.remove(&(from, to));
         if finish == Finish::Step || !links.contains_key(&LinkId::Neighbor(from, to)) {
             continue;
         }
