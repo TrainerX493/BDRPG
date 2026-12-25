@@ -6,7 +6,7 @@ The owner signed Bend laws about [plans and headings](../../docs/FORMAL-VERIFICA
 | --- | --- |
 | [contact.bend](contact.bend) | Runs the first contact model. It imports the [byte-identical copy](../wall-grazing-162/model/approved_contact/contact.bend) of the [signed file](../../docs/reviews/evidence/2026-12-14-i95-contact/unsigned/contact.bend), because Bend can't import a path with a date in it |
 | [scenes.txt](scenes.txt) | Its answers to 21,764 questions about 3,002 made-up scenes |
-| [maps.txt](maps.txt) | Its answers about standing and walking on 2,003 authored maps. The last two are the [known differences](#known-differences) |
+| [maps.txt](maps.txt) | Its answers about standing and walking on 2,003 authored maps. The last one is the [known difference](#known-difference) |
 | [plans.txt](plans.txt) | The plan model's links for 2,000 plans, from [connection_parity.bend](../connection_parity.bend) |
 | [headings.bend](headings.bend), [headings.txt](headings.txt) | The heading model's answer to every question that the Browser Workshop can ask |
 
@@ -23,6 +23,8 @@ The leg is checked by asking for the route before it, where nothing may be in th
 
 **Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step for each link between neighbors. Of a contact it compares only which solid is in the way, because the public API doesn't say on which leg or how far along. No Portal is followed here: [other](../../tests/portal_then_walk.rs) [tests](../../tests/portal_link_identity.rs) do that for single maps. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. On one, surfaces half a millimeter deep touch a body on all four sides. 443 of the maps are [from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that.
 
+**The same maps with finer subdivisions.** A map's subdivisions say how finely surfaces can be placed inside a Tile Space. [`finer_subdivisions_change_no_answer`](../../tests/bend_models.rs) compiles these maps again with 15 and 19 times as many, 2,531 maps in all, without those that are too far out for it or would need more subdivisions than a map can have. Nothing moves, only the unit of the question changes. So the model's answers stay the same, but for the distances, which this test doesn't read. The generated maps themselves leave out some numbers of subdivisions, such as 30 with 2,000 mm. The game [used to round](#known-difference) with those. The maps still leave them out, so that no pinned answer changes.
+
 **Links.** [`compiled_links_match_the_plan_model`](../../tests/bend_models.rs) compares the editor's own `Dungeon::compile()` with the model at a reach of 70: the default limit of 0.7 Elevation, with heights in ticks. The older comparison has whole levels and sets the limit itself. The list has to match in order, with each door's ID and each repeated Portal. The size of a level, the stored step size, exterior walls and Smooth uphill vary, and must not matter. Some plans are at the ends of the grid and of the Elevation range, and 157 are invalid. The first 70 are the two floors and five walls of the signed [reciprocity law](../ordinary-reciprocity-162/laws/SPEC.md), at 14 rises.
 
 **Headings.** [`every_painted_continuation_matches_the_heading_model`](../../src/workshop_abi.rs) asks all 1,048,576 questions: 16 headings and 65,536 sets of exits. This check is complete, not a sample. The Node tests already compare the half without an exit straight ahead with the Workshop's old rule, in the browser build. The model says that only the five exits up to two places away matter, and `headings.bend` checked that on every set too. Only the Browser Workshop uses this rule. The editor and its Preview don't.
@@ -31,18 +33,19 @@ This is agreement on those inputs, not a proof about the Rust code. Only the hea
 
 It leaves out ramps and what is on them, which the model doesn't have. [HS1](../highest-support-162/README.md) and its test cover heights there.
 
-## Known differences
+## Known difference
 
-The game differs from the first contact model in two known cases. Both come from positions that a double can't hold, in the search for ordinary floors. The exact search has neither. The normal suite stays out of both, and two ignored tests show them. They fail today:
+The game differs from the first contact model in one known case. It comes from positions that a double can't hold, in the search for ordinary floors. The exact search doesn't have it. The normal suite stays out of it, and an ignored test shows it. It fails today:
 
 ```sh
 cargo test --locked --test bend_models known_difference -- --ignored
 ```
 
-- **On a step beside a wall.** A map's subdivisions say how finely surfaces can be placed inside a Tile Space. New maps have 4, and the editor has no control for it. If a project file has a number that isn't a power of two, the game can put the edge of a Tile Space at 2000.0000000000002 mm, while a wall beside it starts at 2000 mm. In the test a body steps up along the end of a low, thick wall, which it only touches. The model allows the step, and so does the game with 4 subdivisions. With 30 the game says that the wall blocks it. In a [wider run](../../docs/reviews/evidence/2026-12-25-i97-correspondence/README.md#results) of 12,443 maps, most of them with such a number, 26 of 53,994 walks got another answer than the model's: 24 name another solid at the same place, and 2 refuse a clear step.
-- **Under a faraway roof.** A roof reaches 46 nanometers into a standing body, 402,653 km from the middle of the map, and the game says that nothing is there. The same rounding can also find an overlap that isn't there, as [`graded_seams.rs`](../../tests/graded_seams.rs) shows. Neither can happen while the distance in millimeters times the subdivisions is below 2^50. The maps in the suite stay below that.
+**Under a faraway roof.** A roof reaches 46 nanometers into a standing body, 402,653 km from the middle of the map, and the game says that nothing is there. The same rounding can also find an overlap that isn't there, as [`graded_seams.rs`](../../tests/graded_seams.rs) shows. Neither can happen while the distance in millimeters times the subdivisions is below 2^50. The maps compared here stay below that.
 
-[Where the laws and the code meet](../../docs/reviews/I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law) has the causes and a likely fix for the first.
+[Where the laws and the code meet](../../docs/reviews/I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law) has the cause.
+
+**A second one is fixed.** With some subdivisions that aren't a power of two, the game put the edge of a Tile Space at 2000.0000000000002 mm, where a wall starts at 2000 mm. A step along the end of a low, thick wall could then be refused, although the body only touches the wall. Now both are at 2000 mm, and that step is a normal case of the suite, with the answer that the model had already given. Before the fix, 26 of 53,994 walks in a [wider run](../../docs/reviews/evidence/2026-12-25-i97-tile-edges/README.md) differed from the model. Now none does.
 
 ## Checks
 
@@ -70,6 +73,7 @@ Each of these changes to the Rust code, made alone, fails the new check named. "
 | No lintel over a door, one that starts at the floor, a wall off its line or too low, or some walls missing | maps |
 | Exterior walls where there is a wall or door already | maps |
 | Corners on half millimeters rounded, as before #273 | maps |
+| The edges of Tile Spaces rounded, [as before the fix](../../docs/reviews/evidence/2026-12-25-i97-tile-edges/README.md): of floors and surfaces, or where a step rises | maps |
 | A Custom Surface less than 1 mm deep becomes 1 mm deep | maps, only |
 | A step rises too early or too late, or goes down the wrong way | maps |
 | A level walk runs backwards, or past the center | maps |

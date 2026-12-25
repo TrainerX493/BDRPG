@@ -85,11 +85,10 @@ pub(super) fn axis_and_sign(side: Side) -> (usize, f64) {
     }
 }
 
-fn floor_extent(cell: Cell, axis: usize, dimensions: Dimensions, subdivisions: u16) -> [f64; 2] {
-    let coord = if axis == 0 { cell.x } else { cell.z };
-    let step = i64::from(subdivisions);
-    let scale = f64::from(dimensions.cell_mm) / f64::from(subdivisions);
-    [i64::from(coord) * step, (i64::from(coord) + 1) * step].map(|n| n as f64 * scale)
+/// The sides of a Tile Space in millimeters, exact like the walls on them.
+fn floor_extent(cell: Cell, axis: usize, dimensions: Dimensions) -> [f64; 2] {
+    let coord = i64::from(if axis == 0 { cell.x } else { cell.z });
+    [coord, coord + 1].map(|n| n as f64 * f64::from(dimensions.cell_mm))
 }
 
 struct Rise {
@@ -99,12 +98,12 @@ struct Rise {
 }
 
 impl Rise {
-    fn new(lower: Cell, upper: Cell, dimensions: Dimensions, subdivisions: u16) -> Self {
+    fn new(lower: Cell, upper: Cell, dimensions: Dimensions) -> Self {
         let side = direction(lower, upper).expect("a grade joins cardinal neighbors");
         let (axis, sign) = axis_and_sign(side);
         let low = dimensions.center_mm(lower);
         let high = dimensions.center_mm(upper);
-        let faces = floor_extent(upper, axis, dimensions, subdivisions);
+        let faces = floor_extent(upper, axis, dimensions);
         let face = faces[usize::from(sign < 0.0)];
         let mut crest = low;
         crest[axis] = face - sign * f64::from(dimensions.body_width_mm) / 2.0;
@@ -113,12 +112,7 @@ impl Rise {
     }
 }
 
-pub(super) fn walk_route(
-    from: Cell,
-    to: Cell,
-    dimensions: Dimensions,
-    subdivisions: u16,
-) -> WalkRoute {
+pub(super) fn walk_route(from: Cell, to: Cell, dimensions: Dimensions) -> WalkRoute {
     if from.level == to.level {
         return WalkRoute::flat(dimensions.center_mm(from), dimensions.center_mm(to));
     }
@@ -126,7 +120,7 @@ pub(super) fn walk_route(
     let (lower, upper) = if descending { (to, from) } else { (from, to) };
     let Rise {
         low, high, crest, ..
-    } = Rise::new(lower, upper, dimensions, subdivisions);
+    } = Rise::new(lower, upper, dimensions);
     let mut lift = crest;
     lift[1] = low[1];
     let mut route = WalkRoute {
@@ -264,7 +258,6 @@ pub(super) fn step_risers(
     steps: Vec<(NodeId, NodeId, Side)>,
 ) -> Vec<Block> {
     let dimensions = dungeon.dimensions();
-    let subdivisions = dungeon.layout().subdivisions();
     let floors = dungeon.floors();
     steps
         .into_iter()
@@ -279,10 +272,9 @@ pub(super) fn step_risers(
             let lower = floors[&from];
             let upper = floors[&to];
             let cross = 2 - axis;
-            let faces = floor_extent(upper, axis, dimensions, subdivisions);
+            let faces = floor_extent(upper, axis, dimensions);
             let face = faces[usize::from(sign < 0.0)] / 1000.0;
-            let [low, high] =
-                floor_extent(lower, cross, dimensions, subdivisions).map(|n| n / 1000.0);
+            let [low, high] = floor_extent(lower, cross, dimensions).map(|n| n / 1000.0);
             let mut min = [0.0, dimensions.height(lower.level), 0.0];
             let mut max = [0.0, dimensions.height(upper.level), 0.0];
             min[axis] = face;

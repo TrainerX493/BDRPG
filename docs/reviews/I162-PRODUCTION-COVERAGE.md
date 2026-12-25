@@ -117,7 +117,8 @@ Two kinds of statement above are out of date, and a third is still true:
 - **First contact: agreement with an independent complete scan, and tie order, are open.** Both are now sampled for the first
   contact. The model has no index and takes the solids in order. 3,002 scenes and 2,001 authored maps name the same first
   solid, ties included, for ordinary floors, steps, walls, doors and Custom Surfaces. The comparison also found two cases
-  where [rounding gives another answer](I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law).
+  where [rounding gave another answer](I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law). One is
+  fixed. The other, a roof very far from the middle of a map, remains.
 - **First-contact selector: whether the index finds every hit, and slot provenance, are open.** They still are. FC-SET1
   applies only if the index finds the same hits, each with the same distance and slot, as a look at every solid that is
   left [after repeated ones are dropped](evidence/2026-12-25-i97-correspondence/README.md#every-hit). The scenes compare
