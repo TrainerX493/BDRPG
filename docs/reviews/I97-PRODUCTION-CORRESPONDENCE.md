@@ -222,7 +222,7 @@ No option adds a required proof check or changes a signed law. A new exact law w
 
 | Round | Reviewed | Verdict |
 | --- | --- | --- |
-| R1 | `3e294b28` | [CHANGES REQUIRED](R1_URL): two Medium. Option 2 promised more than the history laws cover, and the plan for the experiment couldn't be followed as written. Five Low and two suggestions. All are taken, and the fixes wait for a second look |
+| R1 | `3e294b28` | [CHANGES REQUIRED](https://github.com/TrainerX493/BDRPG/pull/359#issuecomment-8054897253): two Medium. Option 2 promised more than the history laws cover, and the plan for the experiment couldn't be followed as written. Five Low and two suggestions. All are taken, and the fixes wait for a second look |
 
 [s-delete]: https://github.com/TrainerX493/BDRPG/pull/33#issuecomment-7534993816
 [s-plan]: https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491
