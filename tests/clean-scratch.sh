@@ -298,6 +298,13 @@ done
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
 
 clean --age 100000 >/dev/null 2>&1 && fail "accepted --age 100000"
+# A leading zero must not make the hours octal, which would shorten the window or switch it off.
+fill "$cache/review-nine" && touch -d '9 hours ago' "$cache/review-nine" "$cache/review-nine/out.txt"
+listing=$(clean --age 08 2>&1)
+expect_row "^skip .*  $cache/review-recent  \(modified in the last 8h\)" "--age 08 does not skip recent scratch"
+expect_row "^remove .*  $cache/review-nine\$" "--age 08 does not list nine-hour-old scratch"
+listing=$(clean --age 010 2>&1)
+expect_row "^skip .*  $cache/review-nine  \(modified in the last 10h\)" "--age 010 does not mean ten hours"
 
 # The script must judge its own checkout's worktrees, whatever its path or how it is called. Each
 # case runs a copy with --apply, so these come after every check on the main fixture. Every run must
@@ -393,6 +400,34 @@ listing=$(PATH=$tmp/dubin:$PATH "$dotfiles/tools/clean-scratch.sh" --all --workt
 expect_row "^keep +-  $busy  \(commits not on master" "missed a commit made while measuring"
 expect_row "^keep +-  $host  \(holds another" "missed a worktree added while measuring"
 expect_kept "$busy" "$host/inner/draft.md"
+
+# Aged scratch names may contain a newline (#235). The sizes and totals must remain numeric, nothing in a
+# name may run as code, and a du that prints no number must not stop the run.
+multiline=$cache/$'review-newline\nordinary suffix' coded=$cache/$'review-code\n+worktree_paths[$(touch ran-as-code)]\tend'
+unsized=$cache/review-unsized
+fill "$multiline" && fill "$coded" && fill "$unsized" &&
+    find "$multiline" "$coded" "$unsized" -exec touch -d '2 days ago' {} + || fail "could not create aged scratch"
+cat >"$tmp/dubin/du" <<EOF
+#!/bin/sh
+case "\$*" in *"$unsized") printf '1junk1\t%s\n' "$unsized"; exit 1 ;; esac
+exec "$(command -v du)" "\$@"
+EOF
+# Measuring "." in that directory avoids passing the multiline path to du.
+expected=$(cd "$multiline" && du -sk . | cut -f1 | numfmt --to=iec --from-unit=1024) ||
+    fail "could not measure newline-name scratch"
+measured() { (cd "$tmp" && PATH=$tmp/dubin:$PATH clean "$@"); }
+listing=$(measured) || fail "newline-name dry run failed"
+for name in review-newline review-code; do
+    grep -Fxq "$(printf '%-8s %6s  %s' remove "$expected" "$cache/$name")" <<<"$listing" ||
+        fail "$name scratch size does not match its usage"
+done
+expect_row "^remove +0  $unsized\$" "scratch without a numeric size is not listed with size 0"
+expect_row "^ordinary suffix\$" "newline-name scratch path is not preserved"
+expect_row "^would remove [1-9][0-9.]*[KMG] of scratch;" "newline-name dry run did not finish with a numeric total"
+expect_kept "$multiline" "$coded" "$unsized"
+listing=$(measured --apply) || fail "newline-name apply failed"
+expect_row "^removed [1-9][0-9.]*[KMG]\$" "newline-name apply did not finish with a numeric total"
+expect_gone "$multiline" "$coded" "$unsized" "$tmp/ran-as-code"
 
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"
