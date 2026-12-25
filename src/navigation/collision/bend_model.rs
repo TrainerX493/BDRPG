@@ -389,13 +389,14 @@ fn length([from, to]: [Place; 2]) -> i128 {
 }
 
 /// Whether a fraction in the search with doubles is this distance along the leg. Along x
-/// and z it is one correctly rounded quotient of whole numbers.
+/// and z it is one correctly rounded quotient of whole numbers. Heights can be tenths of a
+/// millimeter, which a double rounds first.
 fn is_part(entered: f64, distance: i128, leg: [Place; 2]) -> bool {
     let part = distance as f64 / length(leg) as f64;
     if leg[0][1] == leg[1][1] {
         entered == part
     } else {
-        (entered - part).abs() < 1e-6
+        (entered - part).abs() < 1e-12
     }
 }
 
@@ -454,6 +455,9 @@ struct Counts {
     several_indexed: [usize; 2],
     /// One of the hits is a solid that is too wide for the buckets.
     wide_indexed: [usize; 2],
+    /// Legs where the order in which the exact search met its hits shows by itself that it
+    /// looked in the buckets.
+    exact_index_shown: usize,
 }
 
 impl Counts {
@@ -516,6 +520,8 @@ fn both_searches_find_every_hit() {
         assert!(seen.several_indexed[search] > 4_000, "{seen:?}");
         assert!(seen.wide_indexed[search] > 4_000, "{seen:?}");
     }
+    // None if the exact search always looked at every solid.
+    assert!(seen.exact_index_shown > 1_000, "{seen:?}");
 }
 
 /// What both searches find on one leg.
@@ -550,14 +556,20 @@ fn check_hits(
     for den in [1, 2, 2 * i128::from(case.dimensions.cell_mm)] {
         let [from, to] = leg.map(|place| case.exact_place(place, den));
         let found = exact_hits(|| exact.segment(from, to, den));
+        // A look at every solid meets them in the order of their slots, each once. So any
+        // other order comes from the buckets, whatever `wide_if_indexed` says.
+        let index_shown = found.windows(2).any(|pair| pair[0].1 >= pair[1].1);
+        let wide = exact.wide_if_indexed(from, to, den);
+        assert!(wide.is_some() || !index_shown, "exact, {}", what());
         let found = in_order(found.into_iter().map(|(entered, slot, source)| {
             let part = entered.0 * length as u128;
             assert_eq!(part % entered.1, 0, "exact, {}", what());
             ((part / entered.1) as i128, slot, source)
         }));
         assert_eq!(found, expected, "exact, {}", what());
-        if let (1, Some(wide)) = (den, exact.wide_if_indexed(from, to, den)) {
+        if let (1, Some(wide)) = (den, wide) {
             seen.indexed(1, expected, wide);
+            seen.exact_index_shown += usize::from(index_shown);
         }
     }
 }

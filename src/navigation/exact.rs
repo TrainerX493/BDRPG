@@ -450,7 +450,9 @@ impl Scene {
         self.solids.iter().map(|(source, _)| *source).collect()
     }
 
-    /// The solids in no bucket, if a search from `a` to `b` uses the buckets at all.
+    /// The solids in no bucket, if a search from `a` to `b` uses the buckets at all. The
+    /// condition is a copy of the one in `for_each_near`, only good for counting. That the
+    /// buckets are really used, `both_searches_find_every_hit` sees in the order of the hits.
     pub(super) fn wide_if_indexed(&self, a: Point, b: Point, den: i128) -> Option<&[usize]> {
         let indexed = count(self.grid.span(a, b, den)) <= self.buckets.len() as u128;
         indexed.then_some(&self.wide)
