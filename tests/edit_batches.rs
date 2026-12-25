@@ -229,6 +229,8 @@ fn a_batch_equals_its_edits_in_order_or_changes_nothing() {
                 "all"
             }
             (Ok(_), Some(_)) if any_order => "numbers in any order",
+            // The number was one of two faults. The batch names the other.
+            (Err(error), Some(_)) if any_order && !is_about_a_used_number(*error) => "refused",
             (Err(error), Some(expected)) if !any_order => {
                 assert_eq!(*error, expected, "{}", what());
                 "refused"
