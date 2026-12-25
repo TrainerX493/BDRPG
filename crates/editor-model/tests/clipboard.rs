@@ -849,6 +849,9 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
         room.dependents.describe().as_deref(),
         Some("1 wall, door or opening of a floor you keep, 1 portal, 1 anchor and the Start")
     );
+    // A cut loses all of this too: its copy carries none of it.
+    assert_eq!(removal.losses(true), removal.dependents);
+    assert_eq!(room.losses(true), room.dependents);
     // With both floors, the door between them goes too, and nothing else needs it.
     let both = editor.removal(&active((0, 0), (1, 0))).unwrap();
     assert_eq!(both.boundaries, 1);
@@ -872,6 +875,7 @@ fn deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step() {
         })
         .unwrap();
     assert_eq!(lone.dependents.boundaries, 1);
+    assert_eq!(lone.losses(true), lone.dependents);
 
     assert_eq!(editor.remove(&removal), Ok(true));
     let after = editor.map().dungeon().clone();
@@ -935,7 +939,8 @@ fn cutting_copies_then_removes_and_a_refused_cut_keeps_the_old_clipboard() {
 #[test]
 fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     let dir = TestDir::new();
-    // Both ways between two heights of the room, then one portal out of it and one into it.
+    // Both ways between two heights of the room, one from a floor to itself, then one portal out
+    // of the room and one into it.
     let source = dungeon(
         &[cell(0, 0, 0), cell(1, 0, 10), cell(5, 0, 0)],
         &[
@@ -943,6 +948,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
             portal(2, 2, 1),
             portal(3, 1, 3),
             portal(4, 3, 2),
+            portal(5, 1, 1),
         ],
     );
     let mut project = Project::default();
@@ -955,15 +961,17 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     assert!(editor.copy(&room));
     let copied = editor.clipboard().unwrap().clone();
     assert!(editor.copy(&everything((5, 0), (5, 0))));
+    assert!(editor.rotate_clipboard());
     let plan = editor.removal(&room).unwrap();
-    // A delete loses all four portals, a cut only the two that its copy leaves out.
+    // A delete loses all five portals, a cut only the two that its copy leaves out.
     assert_eq!(plan.losses(false), plan.dependents);
-    assert_eq!(plan.dependents.portals, 4);
+    assert_eq!(plan.dependents.portals, 5);
     assert_eq!(plan.losses(true).portals, 2);
 
     assert_eq!(editor.cut(&room, &plan), Ok(true));
     assert_eq!(editor.clipboard(), Some(&copied));
-    assert_eq!((copied.portal_count(), copied.left_out().portals), (2, 2));
+    assert_eq!(editor.orientation(), Orientation::default());
+    assert_eq!((copied.portal_count(), copied.left_out().portals), (3, 2));
     assert!(editor.map().dungeon().transitions().is_empty());
     let after_cut = editor.map().dungeon().clone();
 
@@ -984,7 +992,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     assert_eq!(joined(&editor, 0), Some((true, true)));
     assert_eq!(joined(&editor, 10), Some((true, true)));
     let ids: Vec<_> = twice.transitions().keys().map(|id| id.0).collect();
-    assert_eq!(ids, [5, 6, 7, 8]);
+    assert_eq!(ids, [6, 7, 8, 9, 10, 11]);
 
     // Undo gives back the records. The IDs that the pastes used stay taken.
     let same = |editor: &Session, map: &Dungeon| {
@@ -1005,7 +1013,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     assert!(editor.open_map(yard));
     assert_eq!(editor.paste((3, 0)), Ok(true));
     assert_eq!(joined(&editor, 3), Some((true, true)));
-    assert_eq!(editor.map().dungeon().transitions().len(), 2);
+    assert_eq!(editor.map().dungeon().transitions().len(), 3);
 }
 
 #[test]

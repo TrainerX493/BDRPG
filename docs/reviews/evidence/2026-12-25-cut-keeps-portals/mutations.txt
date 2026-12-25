@@ -18,9 +18,11 @@ M4 a delete counts only the portals leading out
 M5 a portal out of the cut counts as carried
     ->
     a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+    deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step
 M6 only the from end decides
     ->
     a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+    deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step
 M7 only the to end decides
     ->
     a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
@@ -39,3 +41,12 @@ M11 a cut's message never mentions what was left out
 M12 a cut never asks
     ->
     workspace::tests::selection::copying_and_cutting_say_which_portals_came_along
+M13 a cut counts only portals as lost
+    ->
+    deleting_a_selection_names_what_goes_with_it_and_is_one_undo_step
+M14 a portal from a floor to itself counts as lost
+    ->
+    a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back
+M15 a cut keeps the last copy's turn
+    ->
+    a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back

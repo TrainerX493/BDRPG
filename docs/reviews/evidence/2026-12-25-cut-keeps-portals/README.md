@@ -16,7 +16,7 @@ Before is `master 984f99c`, after is `5b845b9` on `cut-keeps-portals`. Only test
 
 Both windows give the same results.
 
-**Mutations** (`mutate.py`, output in `mutations.txt`): 12 deliberate breakages, such as a cut that counts every portal as lost, a delete that asks as a cut does and a cut that never asks. Each fails a named test.
+**Mutations** (`mutate.py`, output in `mutations.txt`): 15 deliberate breakages, such as a cut that counts every portal as lost, a delete that asks as a cut does and a cut that never asks. Each fails a named test. Review R1 found three gaps, now M13 to M15: a cut that asks only about portals, a portal from a floor to itself counted as lost, and a cut that keeps the last copy's turn.
 
 **Other checks:** `cargo fmt --check` in both workspaces; Clippy in both with warnings as errors; `tools/verify-desktop.sh` exits 0, including 530 desktop tests in release; `tools/native-check.py` reports `passed` for paint, save, pan and zoom at both sizes. GitHub's Verify and Desktop jobs ran the full suite. Builds and tests ran under a 6 GiB memory cap without swap.
 

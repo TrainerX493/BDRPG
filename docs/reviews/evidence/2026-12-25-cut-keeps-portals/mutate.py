@@ -14,6 +14,9 @@ MUTATIONS = {
     "M9 a delete asks as a cut does": (S, "if removal.losses(cut).any() {", "if removal.losses(true).any() {"),
     "M10 the question names portals that come along": (S, "let losses = removal.losses(cut);", "let losses = removal.dependents;"),
     "M11 a cut's message never mentions what was left out": (S, 'copied_message(&editor.session, "Cut", "The copy left out")', 'copied_message(&editor.session, "Cut", "The copy left out").split(". ").next().unwrap().to_owned()'),
+    "M13 a cut counts only portals as lost": (C, "let kept = if cut { self.inner_portals } else { 0 };", "let kept = if cut { self.inner_portals } else { 0 };\n        if cut {\n            return Dependents { portals: self.dependents.portals - kept, ..Dependents::default() };\n        }"),
+    "M14 a portal from a floor to itself counts as lost": (C, "if erased.contains(&t.from) && erased.contains(&t.to) {", "if t.from != t.to && erased.contains(&t.from) && erased.contains(&t.to) {"),
+    "M15 a cut keeps the last copy's turn": (L, COPY + "\n        if let Some(copy) = copy {\n            self.clipboard = Some((copy, Orientation::default()));", COPY + "\n        if let Some(copy) = copy {\n            self.clipboard = Some((copy, self.orientation()));"),
     "M12 a cut never asks": (S, "if removal.losses(cut).any() {", "if !cut && removal.losses(cut).any() {"),
 }
 missed = False
