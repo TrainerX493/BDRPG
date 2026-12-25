@@ -1,0 +1,297 @@
+import Base
+import ./map.bend as P
+import ./subject.bend as M
+
+# Runs the model on the painted maps in a file, for tests/ordinary_painted_maps.rs.
+# `HALF BODY REACH STEEP STEP TILES WALLS WAYS` prints the same line with
+# ` = RAMPS HEIGHTS VERDICTS PLACES` after it. Rows go south and are split by `/`, and the
+# tiles of a row go east and are split by `,`.
+#   TILES     a height, with `s` in front for Smooth uphill, or `-` for no tile
+#   WALLS     X:Z:E or X:Z:S, on that side of the spot
+#   WAYS      X:Z:SIDE:GONE:GONE..., from a tile to the next one on that side
+#   RAMPS     X:Z:SIDE, from its low tile
+#   HEIGHTS   the height of a player at the center of each tile
+#   VERDICTS  for each tile's ways east, south, west and north: `o` open, `x` blocked by a
+#             step, `-` no way there
+#   PLACES    the heights at the GONE places of each way
+# A list with nothing in it is `-`. A malformed line stops with exit 2.
+
+def cons(-A: Data, h: Maybe<&2, A>, t: Maybe<&2, List<&2, A>>) -> Maybe<&2, List<&2, A>>:
+  match h t:
+    case Some{x} Some{xs}:
+      Some{x <> xs}
+    case _ _:
+      None{}
+
+def side(s: String) -> Maybe<&2, P.Side>:
+  match s:
+    case "E":
+      Some{P.East{}}
+    case "S":
+      Some{P.South{}}
+    case "W":
+      Some{P.West{}}
+    case "N":
+      Some{P.North{}}
+    case _:
+      None{}
+
+def show_side(s: P.Side) -> String:
+  match s:
+    case P.East{}:
+      "E"
+    case P.South{}:
+      "S"
+    case P.West{}:
+      "W"
+    case P.North{}:
+      "N"
+
+# ---------------- Reading a map ----------------
+
+def tile(+s: P.Spot, smooth: Bool, h: Maybe<&2, Nat>, rest: Maybe<&2, List<&2, P.Tile>>) -> Maybe<&2, List<&2, P.Tile>>:
+  match h rest:
+    case Some{h} Some{tiles}:
+      Some{P.Tile{s, h, smooth} <> tiles}
+    case _ _:
+      None{}
+
+def read_tile(+s: P.Spot, word: String, rest: Maybe<&2, List<&2, P.Tile>>) -> Maybe<&2, List<&2, P.Tile>>:
+  match word:
+    case "-":
+      rest
+    case SCon{'s', h}:
+      tile(s, True{}, Nat.read(h), rest)
+    case h:
+      tile(s, False{}, Nat.read(h), rest)
+
+def read_row(words: List<&2, String>, +x: Nat, +z: Nat, rest: Maybe<&2, List<&2, P.Tile>>) -> Maybe<&2, List<&2, P.Tile>>:
+  match words:
+    case Nil{}:
+      rest
+    case Con{w, t}:
+      read_tile(P.Spot{x, z}, w, read_row(t, 1n+x, z, rest))
+
+def read_rows(rows: List<&2, String>, +z: Nat) -> Maybe<&2, List<&2, P.Tile>>:
+  match rows:
+    case Nil{}:
+      Some{Nil{}}
+    case Con{row, t}:
+      read_row(String.split(row, ','), 0n, z, read_rows(t, 1n+z))
+
+def read_wall(words: List<&2, String>) -> Maybe<&2, P.Wall>:
+  match words:
+    case [x, z, "E"]:
+      do Maybe<&2, P.Wall>:
+        x : Nat <- Nat.read(x)
+        z : Nat <- Nat.read(z)
+        return P.Wall{P.Spot{x, z}, True{}}
+    case [x, z, "S"]:
+      do Maybe<&2, P.Wall>:
+        x : Nat <- Nat.read(x)
+        z : Nat <- Nat.read(z)
+        return P.Wall{P.Spot{x, z}, False{}}
+    case _:
+      None{}
+
+def read_walls(words: List<&2, String>) -> Maybe<&2, List<&2, P.Wall>>:
+  match words:
+    case Nil{}:
+      Some{Nil{}}
+    case ["-"]:
+      Some{Nil{}}
+    case Con{w, t}:
+      cons(P.Wall, read_wall(String.split(w, ':')), read_walls(t))
+
+def read_nats(words: List<&2, String>) -> Maybe<&2, List<&2, Nat>>:
+  match words:
+    case Nil{}:
+      Some{Nil{}}
+    case Con{w, t}:
+      cons(Nat, Nat.read(w), read_nats(t))
+
+type Way is Data:
+  Way{spot: P.Spot, ahead: P.Side, gone: List<&2, Nat>}
+
+def read_way(words: List<&2, String>) -> Maybe<&2, Way>:
+  match words:
+    case Con{x, Con{z, Con{ahead, gone}}}:
+      do Maybe<&2, Way>:
+        x : Nat <- Nat.read(x)
+        z : Nat <- Nat.read(z)
+        ahead : P.Side <- side(ahead)
+        gone : List<&2, Nat> <- read_nats(gone)
+        return Way{P.Spot{x, z}, ahead, gone}
+    case _:
+      None{}
+
+def read_ways(words: List<&2, String>) -> Maybe<&2, List<&2, Way>>:
+  match words:
+    case Nil{}:
+      Some{Nil{}}
+    case Con{w, t}:
+      cons(Way, read_way(String.split(w, ':')), read_ways(t))
+
+# ---------------- The answers ----------------
+
+def show(y: Maybe<&2, Nat>) -> String:
+  match y:
+    case None{}:
+      "-"
+    case Some{h}:
+      Nat.show(h)
+
+def some_or_dash(words: List<&2, String>, sep: String) -> String:
+  match words:
+    case Nil{}:
+      "-"
+    case Con{w, t}:
+      String.join(w <> t, sep)
+
+def ramps(rs: List<&2, M.Ramp>) -> List<&2, String>:
+  match rs:
+    case Nil{}:
+      Nil{}
+    case Con{M.Ramp{P.Spot{x, z}, up}, t}:
+      (Nat.show(x) ++ ":" ++ Nat.show(z) ++ ":" ++ show_side(up)) <> ramps(t)
+
+def verdict(joined: Bool, blocked: Bool) -> String:
+  match joined blocked:
+    case False{} _:
+      "-"
+    case True{} True{}:
+      "x"
+    case True{} False{}:
+      "o"
+
+# One run of the model: a map, its ramps and the sizes.
+type Run is Data:
+  Run{plan: P.Plan, ramps: List<&2, M.Ramp>, half: Nat, body: Nat, step: Nat}
+
+def way_verdict(run: Run, +s: P.Spot, +ahead: P.Side) -> String:
+  Run{+plan, +rs, +half, +body, +step} = run
+  verdict(M.link(plan, s, ahead), M.blocked.on(plan, rs, s, ahead, half, body, step))
+
+def verdicts(+run: Run, +s: P.Spot) -> String:
+  way_verdict(run, s, P.East{}) ++ way_verdict(run, s, P.South{}) ++ way_verdict(run, s, P.West{}) ++ way_verdict(run, s, P.North{})
+
+def height(run: Run, +s: P.Spot, place: P.Place) -> String:
+  Run{+plan, +rs, +half, +body, _} = run
+  show(M.player.on(plan, rs, s, place, half, body))
+
+# The same rows and columns as the painted map.
+def grid.cell(verdict: Bool, +run: Run, +s: P.Spot) -> String:
+  match verdict:
+    case True{}:
+      verdicts(run, s)
+    case False{}:
+      height(run, s, P.Standing{})
+
+def grid.row(words: List<&2, String>, +run: Run, +verdict: Bool, +x: Nat, +z: Nat) -> List<&2, String>:
+  match words:
+    case Nil{}:
+      Nil{}
+    case Con{_, t}:
+      grid.cell(verdict, run, P.Spot{x, z}) <> grid.row(t, run, verdict, 1n+x, z)
+
+def grid(rows: List<&2, String>, +run: Run, +verdict: Bool, +z: Nat) -> List<&2, String>:
+  match rows:
+    case Nil{}:
+      Nil{}
+    case Con{row, t}:
+      String.join(grid.row(String.split(row, ','), run, verdict, 0n, z), ",") <> grid(t, run, verdict, 1n+z)
+
+def places.at(gone: List<&2, Nat>, +run: Run, +s: P.Spot, +ahead: P.Side) -> List<&2, String>:
+  match gone:
+    case Nil{}:
+      Nil{}
+    case Con{g, t}:
+      height(run, s, P.Walking{ahead, g}) <> places.at(t, run, s, ahead)
+
+def places(ways: List<&2, Way>, +run: Run) -> List<&2, String>:
+  match ways:
+    case Nil{}:
+      Nil{}
+    case Con{Way{+s, +ahead, gone}, t}:
+      String.join(places.at(gone, run, s, ahead), ":") <> places(t, run)
+
+def answer(+run: Run, +rows: List<&2, String>, ways: List<&2, Way>) -> String:
+  Run{_, rs, _, _, _} = run
+  some_or_dash(ramps(rs), ",") ++ " " ++ String.join(grid(rows, run, False{}, 0n), "/")
+    ++ " " ++ String.join(grid(rows, run, True{}, 0n), "/") ++ " " ++ String.join(places(ways, run), ",")
+
+def run_of(+plan: P.Plan, half: Nat, body: Nat, step: Nat) -> Run:
+  Run{plan, M.ramps(plan), half, body, step}
+
+def query(words: List<&2, String>) -> Maybe<&2, String>:
+  match words:
+    case [half, body, reach, steep, step, tiles, walls, ways]:
+      +rows = String.split(tiles, '/')
+      do Maybe<&2, String>:
+        half : Nat <- Nat.read(half)
+        body : Nat <- Nat.read(body)
+        reach : Nat <- Nat.read(reach)
+        steep : Nat <- Nat.read(steep)
+        step : Nat <- Nat.read(step)
+        tiles : List<&2, P.Tile> <- read_rows(rows, 0n)
+        walls : List<&2, P.Wall> <- read_walls(String.split(walls, ','))
+        ways : List<&2, Way> <- read_ways(String.split(ways, ','))
+        return answer(run_of(P.Plan{tiles, walls, reach, steep}, half, body, step), rows, ways)
+    case _:
+      None{}
+
+def answers.line(+line: String, blank: Bool, got: Maybe<&2, String>,
+  rest: Result<&2, &2, String, String>) -> Result<&2, &2, String, String>:
+  match blank got rest:
+    case True{} _ _:
+      rest
+    case _ None{} _:
+      Fail{line}
+    case _ Some{a} Done{out}:
+      Done{line ++ " = " ++ a ++ "\n" ++ out}
+    case _ _ Fail{bad}:
+      Fail{bad}
+
+def answers(lines: List<&2, String>) -> Result<&2, &2, String, String>:
+  match lines:
+    case Nil{}:
+      Done{""}
+    case Con{+line, rest}:
+      answers.line(line, String.is_empty(line), query(String.split(line, ' ')), answers(rest))
+
+def report(r: Result<&2, &2, String, String>) -> IO(Unit):
+  match r:
+    case Done{out}:
+      IO.write(out)
+    case Fail{line}:
+      IO.die(Unit, 2, "malformed query: " ++ line)
+
+def respond(read: File & Result<&1, &1, U32 & String, String>) -> IO(Unit):
+  (file, got) = read
+  do IO<Unit>:
+    File.close(file)
+    text : String <- IO.pass(String, got)
+    report(answers(String.lines(text)))
+
+def run_files(paths: List<String>) -> IO(Unit):
+  match paths:
+    case Nil{}:
+      IO.pure(Unit, Unit{})
+    case Con{path, rest}:
+      do IO<Unit>:
+        file : File <- IO.try(File, File.open(path, "r"))
+        read : File & Result<&1, &1, U32 & String, String> <- File.read(file, 1048576)
+        respond(read)
+        run_files(rest)
+
+def run_args(args: List<String>) -> IO(Unit):
+  match args:
+    case Con{_, Con{path, rest}}:
+      run_files(path <> rest)
+    case _:
+      IO.die(Unit, 2, "usage: bend answers.bend INPUT [INPUT ...]")
+
+def main() -> IO(Unit):
+  do IO<Unit>:
+    args : List<String> <- IO.args()
+    run_args(args)
