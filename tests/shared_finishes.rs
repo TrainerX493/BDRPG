@@ -190,7 +190,7 @@ fn pair_identity_survives_height_changes_without_guessing_on_a_stack() {
 }
 
 #[test]
-fn painted_step_sweeps_the_roof_and_keeps_the_actual_side_transfer_limit() {
+fn painted_steps_stay_open_beside_ramps_unless_the_body_hits_the_roof() {
     let [north, east, _, west] = ARMS;
     let row = cross([90, 30, 90, 30])
         .edited(&[Edit::PaintFinish(west, Step), Edit::PaintFinish(east, Ramp)])
@@ -221,11 +221,11 @@ fn painted_step_sweeps_the_roof_and_keeps_the_actual_side_transfer_limit() {
             assert_eq!(map.traversal(edge), Some(&verdict));
         }
     }
-    for limit in [268, 269] {
+    for step_mm in [1, 268, 269] {
         let map = cross([-10, 6, 90, 90])
             .edited(&[
                 Edit::SetDimensions(Dimensions {
-                    step_mm: limit,
+                    step_mm,
                     ..Default::default()
                 }),
                 Edit::PaintFinish(north, Step),
@@ -234,14 +234,7 @@ fn painted_step_sweeps_the_roof_and_keeps_the_actual_side_transfer_limit() {
             .unwrap()
             .compile();
         for edge in [Neighbor(CENTER, north), Neighbor(north, CENTER)] {
-            assert_eq!(
-                map.traversal(edge),
-                Some(&if limit == 268 {
-                    Traversal::Blocked(Obstruction::Surface(SurfaceRef::Floor(CENTER)))
-                } else {
-                    Traversal::Walk
-                })
-            );
+            assert_eq!(map.traversal(edge), Some(&Traversal::Walk));
         }
     }
 }

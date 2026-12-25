@@ -46,7 +46,7 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
                 .unwrap();
             assert!(dungeon.transitions().is_empty());
             let map = dungeon.compile();
-            // Ordinary adjacency changed, not the supported-transfer limit.
+            // Ordinary adjacency changed, not the stored step size.
             assert_eq!(map.dimensions().step_mm, 250);
             let lower = dungeon.compile_with_ordinary_step_mm(250);
             assert_eq!(lower.dimensions(), map.dimensions());

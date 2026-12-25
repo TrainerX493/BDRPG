@@ -383,7 +383,7 @@ mod tests {
             // The middle of the step as a ramp: lower than the floors at its top,
             // higher than those at its foot.
             wide(&[Edit::SetSmoothUphill(NodeId(8), true)]),
-            // A step up to the foot of a ramp as wide as the room, too high to climb.
+            // A step up to the foot of a ramp as wide as the room.
             wide(&[0, 1, 2, 3, 4, 5].map(|i| {
                 let id = NodeId(7 + i % 3);
                 if i < 3 {

@@ -4,7 +4,7 @@ Use the pinned Rust toolchain offline. Run `cargo test --locked --offline -p bdr
 
 ## Mixed row
 
-The center is at (1, 0, 1) m. West and east are 0.75 m higher. The 0.5 m square body leaves the west Step at x = 0.25. Its leading edge first reaches the east slope at x = 0.75. At the center the supporting edge is 0.25 m along a slope of 0.75 / 2, so the body base is at 0.09375 m. It reaches the upper height at x = 2.75. Both directions must follow the same surfaces. A ceiling at 2.55 m just clears the Step. Lowering it 25 mm blocks both directions. A separate sideways transfer of 268.75 mm fails at 268 mm and passes at 269 mm.
+The center is at (1, 0, 1) m. West and east are 0.75 m higher. The 0.5 m square body leaves the west Step at x = 0.25. Its leading edge first reaches the east slope at x = 0.75. At the center the supporting edge is 0.25 m along a slope of 0.75 / 2, so the body base is at 0.09375 m. It reaches the upper height at x = 2.75. Both directions must follow the same surfaces. A ceiling at 2.55 m just clears the Step. Lowering it 25 mm blocks both directions. A separate sideways lift of 268.75 mm stays open both ways for stored step sizes of 1, 268 and 269 mm. Only physical contact can close that walk after admission (#360).
 
 ## Four unequal approaches
 

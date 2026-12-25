@@ -1285,6 +1285,34 @@ mod tests {
     }
 
     #[test]
+    fn wall_tops_beside_a_ramp_run_on_over_an_equal_step() {
+        // 0, 0.2 and 0.4 with a ramp on one of the two rises. The step beside it is
+        // 500 mm and open, so the tops are one slope over both.
+        for smooth in [1, 2].map(NodeId) {
+            let mut edits = vec![Edit::SetExteriorWalls(true)];
+            edits.extend((0..3).map(|i| Edit::Paint(NodeId(i as u64 + 1), at(0, -i, 20 * i))));
+            edits.push(Edit::SetSmoothUphill(smooth, true));
+            let map = Dungeon::default().edited(&edits).unwrap().compile();
+            assert_eq!(
+                map.ramps().keys().copied().collect::<Vec<_>>(),
+                [(smooth, NodeId(smooth.0 + 1))]
+            );
+            for id in (1..=3).map(NodeId) {
+                for side in [Side::West, Side::East] {
+                    let parts = drawn(&map, map.floors()[&id].edge(side));
+                    for station in stations(&map, id, 2) {
+                        // The floors' centers are at z = 1, -1 and -3.
+                        let climbed = ((1. - station) / 2.).clamp(0., 2.) * 0.5;
+                        let top = foot_and_top(&parts, 2, station)[1];
+                        let what = format!("{smooth:?} {id:?} {side:?} {station}");
+                        assert!((top - (climbed + 3.)).abs() < 1e-9, "{what}: {top}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn a_wall_between_two_floors_reaches_the_lower_and_clears_the_higher() {
         // The middle of a climb, beside a landing at its height or a ramp going down.
         let base = authored_ramp_flanks(true);

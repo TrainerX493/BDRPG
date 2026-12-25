@@ -278,6 +278,9 @@ fn contact(solid: Expanded, from: Point, to: Point) -> Option<f64> {
 }
 
 #[cfg(test)]
+mod bend_model;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::dungeon::{BoundaryId, BoundaryKind};

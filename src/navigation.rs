@@ -162,8 +162,8 @@ impl Dungeon {
 
     /// Compile with an explicit physical limit on ordinary neighbor admission.
     ///
-    /// This does not alter authored Dimensions, actual support-transfer limits,
-    /// or the subsequent physical clearance verdict.
+    /// This does not alter authored Dimensions or the subsequent physical
+    /// clearance verdict.
     pub fn compile_with_ordinary_step_mm(&self, ordinary_step_mm: u32) -> CompiledMap {
         let dimensions = self.dimensions();
         let mut links = BTreeMap::new();
@@ -298,7 +298,7 @@ impl Dungeon {
             };
             solids.insert_flat(Obstruction::Surface(owner), slab);
         }
-        let mut grades = grade::infer(self, &links);
+        let grades = grade::infer(self, &links);
         for t in self.transitions().values() {
             links.insert(
                 LinkId::Transition(t.id),
@@ -311,7 +311,7 @@ impl Dungeon {
         }
         let collision = solids.index();
         let profiles = exact_grid.map_or_else(profile::Profiles::default, |grid| {
-            profile::Profiles::new(self, &mut grades, grid)
+            profile::Profiles::new(self, &grades, grid)
         });
         let precise = exact_grid.filter(|_| !grades.ramps.is_empty()).map(|grid| {
             let mut inclines = Vec::new();

@@ -14,7 +14,7 @@ pub struct Dimensions {
     pub elevation_mm: u32,
     pub door_width_mm: u32,
     pub door_height_mm: u32,
-    /// Physical profile-transfer allowance, in mm.
+    /// Part of the saved format and validated, but walking does not use it.
     pub step_mm: u32,
     pub eye_mm: u32,
     pub body_height_mm: u32,
@@ -63,7 +63,7 @@ impl Dimensions {
             return Err("every dimension must be at most 100000 mm");
         }
         if self.step_mm == 0 {
-            return Err("step allowance must be positive");
+            return Err("stored step size must be positive");
         }
         if self.wall_height_mm == 0
             || self.wall_thickness_mm == 0
@@ -100,15 +100,6 @@ impl Dimensions {
     /// Physical height in tenths of a millimeter. Combine offsets before dividing.
     pub(crate) fn height_mm10(self, level: Elevation) -> i64 {
         i64::from(level.tenths()) * i64::from(self.elevation_mm)
-    }
-
-    pub(crate) fn step_mm10(self) -> i64 {
-        i64::from(self.step_mm) * 10
-    }
-
-    /// The physical step allowance, not the ordinary neighbor graph limit.
-    pub fn allows_step(self, a: Elevation, b: Elevation) -> bool {
-        self.height_mm10(a).abs_diff(self.height_mm10(b)) <= self.step_mm10() as u64
     }
 
     pub fn height(self, level: Elevation) -> f64 {

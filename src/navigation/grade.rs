@@ -142,7 +142,6 @@ pub(super) fn walk_route(
 #[derive(Default)]
 pub(super) struct FloorGrades {
     pub(super) ramps: BTreeMap<(NodeId, NodeId), Ramp>,
-    pub(super) steps: std::collections::BTreeSet<(NodeId, NodeId)>,
     pub(super) statuses: BTreeMap<NodeId, SmoothUphillStatus>,
 }
 
@@ -214,7 +213,7 @@ pub(super) fn infer(dungeon: &Dungeon, links: &BTreeMap<LinkId, Link>) -> FloorG
         if result.ramps.remove(&(from, to)).is_some() {
             result.statuses.remove(&from);
         }
-        if !links.contains_key(&LinkId::Neighbor(from, to)) {
+        if finish == Finish::Step || !links.contains_key(&LinkId::Neighbor(from, to)) {
             continue;
         }
         let lower = floors[&from];
@@ -227,21 +226,14 @@ pub(super) fn infer(dungeon: &Dungeon, links: &BTreeMap<LinkId, Link>) -> FloorG
         {
             continue;
         }
-        match finish {
-            Finish::Step => {
-                result.steps.insert((a, b));
-            }
-            Finish::Ramp
-                if dimensions.height_mm10(upper.level) - dimensions.height_mm10(lower.level)
-                    <= i64::from(dimensions.cell_mm) * 10 =>
-            {
-                result
-                    .ramps
-                    .insert((from, to), ramp(dungeon, from, to, ascent));
-            }
-            Finish::Ramp => {
-                result.statuses.insert(from, TooSteep);
-            }
+        if dimensions.height_mm10(upper.level) - dimensions.height_mm10(lower.level)
+            <= i64::from(dimensions.cell_mm) * 10
+        {
+            result
+                .ramps
+                .insert((from, to), ramp(dungeon, from, to, ascent));
+        } else {
+            result.statuses.insert(from, TooSteep);
         }
     }
     for &(from, _) in result.ramps.keys() {

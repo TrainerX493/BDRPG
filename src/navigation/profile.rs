@@ -46,7 +46,6 @@ impl Tile {
     fn pieces(
         &self,
         lines: &mut Vec<Line>,
-        id: NodeId,
         axis: usize,
         center: i128,
         dims: Dimensions,
@@ -59,7 +58,6 @@ impl Tile {
             let ends = [center + side * lo, center + side * hi];
             support_piece(
                 lines,
-                id,
                 [ends[0].min(ends[1]), ends[0].max(ends[1])],
                 width,
                 floor + base - side * slope * center,
@@ -70,7 +68,6 @@ impl Tile {
             if along != axis {
                 support_piece(
                     lines,
-                    id,
                     [center - half, center + half],
                     width,
                     floor + self.highest() * width,
@@ -101,7 +98,6 @@ impl Tile {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Profiles {
     tiles: BTreeMap<NodeId, Tile>,
-    steps: BTreeSet<(NodeId, NodeId)>,
     runs: Vec<Ramp>,
     facets: Vec<Facet>,
 }
@@ -171,11 +167,8 @@ fn join_corners(
 }
 
 impl Profiles {
-    pub(super) fn new(dungeon: &Dungeon, grades: &mut FloorGrades, grid: Grid) -> Self {
-        let mut profiles = Self {
-            steps: std::mem::take(&mut grades.steps),
-            ..Self::default()
-        };
+    pub(super) fn new(dungeon: &Dungeon, grades: &FloorGrades, grid: Grid) -> Self {
+        let mut profiles = Self::default();
         let mut joins = BTreeMap::<Corner, Vec<Corner>>::new();
         let mut uphill = BTreeMap::new();
         for &ramp in grades.ramps.values() {
@@ -364,33 +357,16 @@ impl Profiles {
         let den = Self::den(dims);
         let half = den / 2;
         let width = i128::from(dims.body_width_mm);
-        let [(a, from), (b, to)] = pair;
-        let y = |cell: Cell| i128::from(dims.height_mm10(cell.level)) * den;
-        let flat = |id, i| {
-            self.tiles
-                .get(&id)
-                .is_none_or(|tile| tile.edge(axis, i) == [0, 0] && tile.rise[axis + i] == 0)
-        };
-        let lift = (self.steps.contains(&(a.min(b), a.max(b))) && flat(a, 1) && flat(b, 0))
-            .then_some((
-                if from.level < to.level {
-                    half - width
-                } else {
-                    half + width
-                },
-                [(a, y(from)), (b, y(to))],
-            ));
         // A centered cardinal walk only overlaps its two floor columns: body width < cell width.
         let mut support = Vec::with_capacity(8);
         for (i, (id, cell)) in pair.into_iter().enumerate() {
             let center = i as i128 * den;
             let floor = i128::from(dims.height_mm10(cell.level)) * den;
             if let Some(tile) = self.tiles.get(&id) {
-                tile.pieces(&mut support, id, axis, center, dims, floor);
+                tile.pieces(&mut support, axis, center, dims, floor);
             } else {
                 support_piece(
                     &mut support,
-                    id,
                     [center - half, center + half],
                     width,
                     floor,
@@ -408,7 +384,7 @@ impl Profiles {
         knots.sort_unstable();
         knots.dedup();
         let mut legs = Vec::new();
-        let mut previous = None::<(Point, NodeId)>;
+        let mut previous = None::<Point>;
         let point = |at, y| {
             let mut p = origin;
             p[axis] += grid.half_mm_units(at);
@@ -420,37 +396,25 @@ impl Profiles {
             let active: Vec<_> = support
                 .iter()
                 .filter(|l| l.domain[0] <= a && b <= l.domain[1])
-                .map(|line| (line.id, [line.at(a), line.at(b)]))
+                .map(|line| [line.at(a), line.at(b)])
                 .collect();
             let mut tops = upper_envelope(&active);
-            tops.sort_unstable_by_key(|p| p.2[0]);
-            for (id, y, range) in tops {
+            tops.sort_unstable_by_key(|p| p.1[0]);
+            for (y, range) in tops {
                 let (p, q) = (point(a, y[0]), point(b, y[1]));
                 if range[0] == Fraction::ZERO {
-                    if let Some((old, old_id)) = previous.filter(|(old, _)| old[1] != p[1]) {
+                    if let Some(old) = previous.filter(|old| old[1] != p[1]) {
                         debug_assert_eq!(old[axis], p[axis]);
-                        let higher = if old[1] > p[1] { old_id } else { id };
-                        // Only the authored flat Step can use ordinary admission. A jump
-                        // caused by a slope under the footprint still has the physical limit.
-                        let too_high = (old[1] - p[1]).abs() > i128::from(dims.step_mm10()) * den
-                            && lift != Some((a, [(old_id, old[1]), (id, p[1])]));
                         legs.push(Leg {
                             a: old,
                             b: p,
                             range: [Fraction::ZERO, Fraction::ONE],
-                            too_high: too_high
-                                .then_some(Obstruction::Surface(SurfaceRef::Floor(higher))),
                         });
                     }
                 }
-                legs.push(Leg {
-                    a: p,
-                    b: q,
-                    range,
-                    too_high: None,
-                });
+                legs.push(Leg { a: p, b: q, range });
                 if range[1] == Fraction::ONE {
-                    previous = Some((q, id));
+                    previous = Some(q);
                 }
             }
         }
@@ -467,7 +431,6 @@ impl Profiles {
 
 #[derive(Clone, Copy)]
 struct Line {
-    id: NodeId,
     domain: [i128; 2],
     intercept: i128,
     slope: i128,
@@ -481,7 +444,6 @@ impl Line {
 
 fn support_piece(
     lines: &mut Vec<Line>,
-    id: NodeId,
     [lo, hi]: [i128; 2],
     width: i128,
     intercept: i128,
@@ -489,7 +451,6 @@ fn support_piece(
 ) {
     let domain = [lo - width, hi + width];
     let line = |domain, intercept, slope| Line {
-        id,
         domain,
         intercept,
         slope,
@@ -513,14 +474,14 @@ fn support_piece(
     }
 }
 
-type EnvelopeLeg = (NodeId, [i128; 2], [Fraction; 2]);
+type EnvelopeLeg = ([i128; 2], [Fraction; 2]);
 
 // Keep fractional switches as bounds on full affine legs, not rounded positions.
-fn upper_envelope(lines: &[(NodeId, [i128; 2])]) -> Vec<EnvelopeLeg> {
+fn upper_envelope(lines: &[[i128; 2]]) -> Vec<EnvelopeLeg> {
     let mut result = Vec::with_capacity(lines.len());
-    'line: for (i, &(id, y)) in lines.iter().enumerate() {
+    'line: for (i, &y) in lines.iter().enumerate() {
         let [mut lo, mut hi] = [Fraction::ZERO, Fraction::ONE];
-        for (j, &(_, z)) in lines.iter().enumerate() {
+        for (j, &z) in lines.iter().enumerate() {
             let (a, b) = (y[0] - z[0], y[1] - z[1]);
             match (a < 0, b < 0) {
                 (true, true) => continue 'line,
@@ -531,7 +492,7 @@ fn upper_envelope(lines: &[(NodeId, [i128; 2])]) -> Vec<EnvelopeLeg> {
             }
         }
         if lo < hi {
-            result.push((id, y, [lo, hi]));
+            result.push((y, [lo, hi]));
         }
     }
     result
@@ -541,7 +502,6 @@ struct Leg {
     a: Point,
     b: Point,
     range: [Fraction; 2],
-    too_high: Option<Obstruction>,
 }
 
 pub(super) struct Walk {
@@ -554,30 +514,23 @@ pub(super) struct Walk {
 
 impl Walk {
     pub(super) fn obstruction(&self, scene: &Scene) -> Option<Obstruction> {
-        let clipped = |a, b, range| scene.clipped_segment(a, b, self.den, range);
+        let sweep = |a, b, range| scene.clipped_segment(a, b, self.den, range);
         #[cfg(test)]
-        let clipped = |a, b, range| {
-            let obstruction = clipped(a, b, range);
+        let sweep = |a, b, range| {
+            let obstruction = sweep(a, b, range);
             super::profile_sweep_trace::clipped_segment(a, b, self.den, range, obstruction);
             obstruction
-        };
-        let sweep = |leg: &Leg, a, b, range| {
-            if let Some(refusal) = leg.too_high {
-                scene.segment(a, a, self.den).or(Some(refusal))
-            } else {
-                clipped(a, b, range)
-            }
         };
         if self.reverse {
             let inv = |f: Fraction| Fraction(f.1 - f.0, f.1);
             self.legs
                 .iter()
                 .rev()
-                .find_map(|leg| sweep(leg, leg.b, leg.a, [inv(leg.range[1]), inv(leg.range[0])]))
+                .find_map(|leg| sweep(leg.b, leg.a, [inv(leg.range[1]), inv(leg.range[0])]))
         } else {
             self.legs
                 .iter()
-                .find_map(|leg| sweep(leg, leg.a, leg.b, leg.range))
+                .find_map(|leg| sweep(leg.a, leg.b, leg.range))
         }
     }
 
