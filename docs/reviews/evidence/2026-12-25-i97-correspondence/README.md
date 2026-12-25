@@ -5,6 +5,7 @@ What [the record of laws and code](../../I97-PRODUCTION-CORRESPONDENCE.md) and [
 Which revision each result is from:
 
 - **`177dec5`, which has the last scenes and maps:** the trials, the small check, the wrong models and the native build under [Results](#results). They gave the same as before.
+- **`4d13599`, which differs from `177dec5` in documents only:** the trial of [every hit](#every-hit).
 - **`445003e`:** 112 of the breaks. The other two were added in `1fd138f`. Both of those and the three that fail no test ran again at `177dec5`, with the same result.
 - **Before the reviews:** the timings of both searches and of the model.
 
@@ -16,6 +17,7 @@ Which revision each result is from:
 | [edges.patch](edges.patch) | The likely fix for a rounded edge of a Tile Space |
 | [one-search.patch](one-search.patch) | On top of that: every map uses the exact search |
 | [small-check.patch](small-check.patch) | The experiment's property as a plain Rust test over a small lattice |
+| [every-hit.patch](every-hit.patch) | [Every hit](#every-hit) that both searches find in the 3,002 scenes, against a look at every solid. A trial, not part of the suite |
 | [timing.patch](timing.patch), [time_model.mjs](time_model.mjs) | Both searches, and the model as JavaScript, on the pinned questions |
 
 ## Results
@@ -38,6 +40,24 @@ All 54,451 answers about standing agree in each. The nine tests are seven in `fl
 
 `small-check.patch` asks 435,456 questions about legs and points. The low side is always below the high side, and the leg is always looked at whole. It accepts the game's function and reaches every case that the experiment lists. With the changes of `breaks.json` it rejects `exact-touch-hits`, `exact-distance-zero`, `exact-entry-never-moves`, `exact-entry-from-wrong-end`, `exact-z-skipped`, `exact-denominator-lost` and `exact-never`. It accepts `exact-way-out-ignored`, `exact-graze-hits` and `exact-part-ignored`, which change nothing for a whole leg along one axis, and the three axes in another order. It also accepts `exact-rounded` and `exact-64-bit`, which need larger numbers. If the low side may also equal the high side along the leg (`(l..=4)` in place of `(l + 1..=4)`), it still accepts the game's function, but rejects `exact-way-out-ignored` and `exact-graze-hits`. That is why the plan states the assumption.
 
+## Every hit
+
+[FC-SET1](../../../../verification/first-contact-visit-order-162/laws/FC-SET1.md) says that two lists with the same hits lead to the same choice. A hit is a distance and a place in the order. To say with it that the game's index names the same first contact as a look at every solid, two things have to hold:
+
+1. **The index finds every hit.** It finds the same hits as a look at every solid that is left after repeated ones are dropped, each with the same distance and the same place in that shorter list. This is open. In the suite, only four older tests look at every hit, for a few walks on small maps, in the search with doubles.
+2. **Dropping repeated solids doesn't change the first contact.** This is from reading the code. Both searches, [the one with doubles](https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/src/navigation/collision.rs#L99-L106) and [the exact one](https://github.com/TrainerX493/BDRPG/blob/9588278402e7468304c0bb69958fd0fbc0964b46/src/navigation/exact.rs#L369-L371), drop a solid that is identical to an earlier one once both are grown by the body. It has the same distance and a later place, so it would lose the tie. The solids that are left keep their order.
+
+`every-hit.patch` tries the first on the scenes. It comes from review R2b and isn't part of the suite. At `4d13599` it compared every hit on 48,091 legs, standing bodies included:
+
+| Compared with a look at | Legs that differ, doubles | Legs that differ, exact |
+| --- | --- | --- |
+| Every solid that is left, by its place in the shorter list | 0 | 0 |
+| Every solid of the scene, repeated ones too | 2,442 | 2,442 |
+
+On those 2,442 legs the body meets a repeated solid. Counted separately: on 36,507 of the 48,091 legs the searches use the index, and on the others they look at every solid themselves. The trial does notice missing hits. When the search with doubles skips later solids once one is met at the start, 4,177 legs differ. No Rust test of the root workspace fails then, because no answer changes.
+
+This is a sample, without authored maps or ramps. It proves nothing about FC-SET1 for the game.
+
 ## Again
 
 From the root of a disposable copy, with this folder in `$here` and Bend's program in `$BEND`:
@@ -46,6 +66,9 @@ From the root of a disposable copy, with this folder in `$here` and Bend's progr
 python3 -I $here/breaks.py $here/breaks.json results.txt        # 30 minutes
 git apply $here/small-check.patch && cargo test --locked --lib dry_run
 git apply $here/timing.patch && cargo test --locked --release --lib -- --ignored --nocapture time_both
+
+# in a fresh copy, because it clashes with timing.patch
+git apply $here/every-hit.patch && cargo test --locked --lib r2b_every_hit -- --nocapture
 
 git apply $here/wider-maps.patch                               # then again with edges.patch and one-search.patch
 cargo test --locked --test bend_models wider_maps_write -- --ignored

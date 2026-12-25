@@ -119,8 +119,9 @@ Two kinds of statement above are out of date, and a third is still true:
   solid, ties included, for ordinary floors, steps, walls, doors and Custom Surfaces. The comparison also found two cases
   where [rounding gives another answer](I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law).
 - **First-contact selector: whether the index finds every hit, and slot provenance, are open.** They still are. FC-SET1
-  applies only if the index finds the same hits as a look at every solid, each with the same distance and slot. The scenes
-  compare only the first hit, so a hit that the index leaves out shows only when that changes the first contact.
+  applies only if the index finds the same hits, each with the same distance and slot, as a look at every solid that is
+  left [after repeated ones are dropped](evidence/2026-12-25-i97-correspondence/README.md#every-hit). The scenes compare
+  only the first hit, so a hit that the index leaves out shows only when that changes the first contact.
 
 This is agreement on those inputs. It isn't a proof about Rust, and ramps stay with their own checks above.
 
