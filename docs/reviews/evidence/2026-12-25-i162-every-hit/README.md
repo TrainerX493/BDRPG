@@ -1,12 +1,12 @@
 # #162: every hit that the two searches find
 
-The suite compared only the first contact of the game's two collision searches. [`both_searches_find_every_hit`](../../../../src/navigation/collision/bend_model.rs) now compares every hit on the same 3,002 scenes. It replaces the trial that [review R2b](../2026-12-25-i97-correspondence/README.md#every-hit) left behind. From 2026-12-25, at `53a41e1`, on a 4-core x86_64 Linux machine with Rust 1.100.1. What comes after that commit changes documents only.
+Apart from four older tests on a few small maps, the suite compared only the first contact of the game's two collision searches. [`both_searches_find_every_hit`](../../../../src/navigation/collision/bend_model.rs) now compares every hit on the same 3,002 scenes. It replaces the trial that [review R2b](../2026-12-25-i97-correspondence/README.md#every-hit) left behind. From 2026-12-25, at `53a41e1`, on a 4-core x86_64 Linux machine with Rust 1.100.1. What comes after that commit changes documents only.
 
 ## What it compares
 
 For each leg of each route, and each standing body, both searches have to find exactly the expected hits: the same distance along the leg, slot and source. The slot is the solid's place among those that are left after repeated ones are dropped.
 
-**The expected hits don't come from the game.** The test works them out from the scene in whole numbers, without the game's code. The trial called the game's own contact function for this, so it could not see a mistake there. The first of the expected hits has to be the signed model's pinned answer, for all 21,764 questions. The later ones aren't from the model. They have only this arithmetic behind them.
+**The expected hits don't come from the game.** The test works them out from the scene in whole numbers, without the game's code. The trial called the game's own contact function for this, so it could not see a mistake there. The first of the expected hits has to be the signed model's pinned answer, for all 21,764 questions. The later ones aren't from the model. In the suite they have only this arithmetic behind them. The [review](#reviews) put each leg with each solid to the signed model by itself, 262,552 questions with 28,262 contacts, and found no difference.
 
 **What the searches found** is written down inside them, by a line that only test builds have. The search with doubles had such lines already, and the exact search got one. The normal build has none of them: its source, with macros expanded and test code left out, is byte for byte the same as on `92a3fdb`.
 
@@ -66,6 +66,12 @@ The test itself fails when the exact search's test line is taken out, when the a
 ## Limits
 
 This is a sample. It has no authored maps and no ramps, and at most 11 solids in a scene. The index has the hits that FC-SET1 asks for on these scenes. That doesn't show that it always has them, and it proves nothing about the game's code.
+
+## Reviews
+
+| Round | Reviewed | Verdict |
+| --- | --- | --- |
+| R1 | `9a651cfe` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/362#issuecomment-8078210688): two Low. The test couldn't tell whether the exact search uses its index, and two sentences here said too much. Two suggestions: a tighter tolerance on vertical legs, and saying where the old trial patch applies. All are taken |
 
 ## Again
 
