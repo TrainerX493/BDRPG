@@ -5,8 +5,8 @@ The owner signed Bend laws about [plans and headings](../../docs/FORMAL-VERIFICA
 | File | Holds |
 | --- | --- |
 | [contact.bend](contact.bend) | Runs the first contact model. It imports the [byte-identical copy](../wall-grazing-162/model/approved_contact/contact.bend) of the [signed file](../../docs/reviews/evidence/2026-12-14-i95-contact/unsigned/contact.bend), because Bend can't import a path with a date in it |
-| [scenes.txt](scenes.txt) | Its answers to 21,763 questions about 3,002 made-up scenes |
-| [maps.txt](maps.txt) | Its answers about standing and walking on 2,002 authored maps |
+| [scenes.txt](scenes.txt) | Its answers to 21,764 questions about 3,002 made-up scenes |
+| [maps.txt](maps.txt) | Its answers about standing and walking on 2,003 authored maps. The last two are the [known differences](#known-differences) |
 | [plans.txt](plans.txt) | The plan model's links for 2,000 plans, from [connection_parity.bend](../connection_parity.bend) |
 | [headings.bend](headings.bend), [headings.txt](headings.txt) | The heading model's answer to every question that the Browser Workshop can ask |
 
@@ -14,9 +14,9 @@ The questions aren't kept, only a hash of each scene, map or plan in front of it
 
 ## What is compared
 
-**One contact at a time.** [`both_searches_match_the_first_contact_model`](../../src/navigation/collision/bend_model.rs) gives the same scenes to the two collision searches in the kernel: the one with doubles, for ordinary floors, and the exact one, for ramps and what is near them. Scenes have up to 11 boxes on a small lattice, so faces often meet exactly. Some are repeated, some share a source, and some are too wide for the index. Three scenes in four are at an end of the largest map or of the Elevation range, and some are where positions in the exact search outgrow 64 bits. Two scenes are made by hand, for what the others have too rarely: later solids that are larger than the first on one side only, and contacts in the last millionth of a long leg. The test compares the source, the original rank, the leg and the distance along it. For the exact search, the leg is checked by asking for the route before it, and the distance by looking just before it and just after it. 201 of the 8,127 contacts are ties that the body meets after moving, and 1,679 ties at the start.
+**One contact at a time.** [`both_searches_match_the_first_contact_model`](../../src/navigation/collision/bend_model.rs) gives the same scenes to the two collision searches in the kernel: the one with doubles, for ordinary floors, and the exact one, for ramps and what is near them. Scenes have up to 11 boxes on a small lattice, so faces often meet exactly. Some are repeated, some share a source, and some are too wide for the index. Three scenes in four are at an end of the largest map or of the Elevation range, and some are where positions in the exact search outgrow 64 bits. Two scenes are made by hand, for what the others have too rarely: later solids that are larger than the first on one side only, and contacts in the first or last billionth of a very long leg. The test compares the source, the original rank, the leg and the distance along it. For the exact search, the leg is checked by asking for the route before it, and the distance by looking just before it and just after it. 201 of the 8,128 contacts are ties that the body meets after moving, and 1,679 ties at the start.
 
-**Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step per link. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. 443 of them are the [maps from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that.
+**Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step per link. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. On one, surfaces half a millimeter deep touch a body on all four sides. 443 of the maps are [from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that.
 
 **Links.** [`compiled_links_match_the_plan_model`](../../tests/bend_models.rs) compares the editor's own `Dungeon::compile()` with the model at a reach of 70: the default limit of 0.7 Elevation, with heights in ticks. The older comparison has whole levels and sets the limit itself. The list has to match in order, with each door's ID and each repeated Portal. The size of a level, the physical step limit, exterior walls and Smooth uphill vary, and must not matter. Some plans are at the ends of the grid and of the Elevation range, and 157 are invalid. The first 70 are the two floors and five walls of the signed [reciprocity law](../ordinary-reciprocity-162/laws/SPEC.md), at 14 rises.
 
@@ -43,7 +43,7 @@ cargo test --locked --test bend_models known_difference -- --ignored
 
 ### Breaks in the game
 
-Each of these changes to the Rust code, made alone, fails the new check named. "Only" means that no other Rust test in the suite noticed. [All 112 changes](../../docs/reviews/evidence/2026-12-25-i97-correspondence/README.md) are kept with the tests that each one fails, and so is the script for the wrong models below.
+Each of these changes to the Rust code, made alone, fails the new check named. "Only" means that no other Rust test in the suite noticed. [All 114 changes](../../docs/reviews/evidence/2026-12-25-i97-correspondence/README.md) are kept with the tests that each one fails, and so is the script for the wrong models below.
 
 | Change | Fails |
 | --- | --- |
@@ -57,13 +57,15 @@ Each of these changes to the Rust code, made alone, fails the new check named. "
 | The search with doubles skips wide solids, or the first solid in a full scan | scenes |
 | The index misses solids near the edge of a bucket | scenes, maps, only |
 | Of two identical solids, the later one is kept | scenes |
-| Solids that differ only in their top count as identical, or a contact in the last millionth of a leg is ignored | scenes, only |
+| Solids that differ only in their top count as identical | scenes, only |
+| A contact in the last millionth of a leg is ignored, or one in the first millionth counts as one at the start | scenes, only |
 | The body has no width, or no height | scenes, maps |
 | Entry distances rounded to fewer digits | scenes, and maps for the coarser rounding |
 | Floors before walls, or other surfaces before floors | maps |
 | No lintel over a door, one that starts at the floor, a wall off its line or too low, or some walls missing | maps |
 | Exterior walls where there is a wall or door already | maps |
 | Corners on half millimeters rounded, as before #273 | maps |
+| A Custom Surface less than 1 mm deep becomes 1 mm deep | maps, only |
 | A step rises too early or too late, or goes down the wrong way | maps |
 | A level walk runs backwards, or past the center | maps |
 | A Portal ignores what stands on its first floor | maps, only |
@@ -83,14 +85,14 @@ Each of these changes to a signed model, made alone in a copy, changes that many
 
 | Change | Lines that change |
 | --- | --- |
-| Of two equal contacts, the later solid wins | 1,327 of 3,002 scenes, 800 of 2,002 maps |
-| Touching a solid's low side counts | 1,961 scenes, 842 maps |
-| Touching its high side counts | 2,190 scenes, 1,791 maps |
-| The distance is always 0 | 1,498 scenes, 1,280 maps |
-| The body has no width | 1,872 scenes, 1,559 maps |
-| The body has no height | 1,734 scenes, 1,425 maps |
+| Of two equal contacts, the later solid wins | 1,327 of 3,002 scenes, 800 of 2,003 maps |
+| Touching a solid's low side counts | 1,961 scenes, 843 maps |
+| Touching its high side counts | 2,190 scenes, 1,792 maps |
+| The distance is always 0 | 1,498 scenes, 1,281 maps |
+| The body has no width | 1,872 scenes, 1,560 maps |
+| The body has no height | 1,734 scenes, 1,426 maps |
 | Contacts on different legs are compared by distance only | 909 scenes, 824 maps |
-| Only the first solid counts | 1,958 scenes, 1,623 maps |
+| Only the first solid counts | 1,959 scenes, 1,624 maps |
 | The reach leaves out its limit | 309 of 2,000 plans |
 | Only the lower side's wall counts | 160 plans |
 | The upper side's door wins | 59 plans |

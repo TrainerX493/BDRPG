@@ -176,14 +176,25 @@ fn made() -> [Case; 2] {
         queries.extend([Query::Stand(stop), Query::Route(vec![start, stop])]);
     }
 
-    // Contacts in the last millionth of a leg, and a leg that ends where the body touches.
-    let route = |axis, end| {
+    // Contacts in the last billionth of a leg, and a leg that ends where the body touches.
+    let far = 1_000_000_000_000;
+    let route = |axis, start, end| {
         let mut route = vec![[0; 3]; 2];
-        (route[0][axis], route[1][axis]) = (-10_000_000, end);
+        (route[0][axis], route[1][axis]) = (start, end);
         Query::Route(route)
     };
-    let late = vec![route(0, 4 - half), route(2, 4 - half), route(0, -half)];
-    [case(solids, queries), case(vec![first], late)]
+    let mut long = vec![
+        route(0, -far, 4 - half),
+        route(2, -far, 4 - half),
+        route(0, -far, -half),
+    ];
+    // One that starts inside the second solid and meets the first in its first billionth.
+    let mut second = first;
+    second.tag = 1;
+    second.low[0] += 2_500;
+    second.high[0] += 2_500;
+    long.push(route(0, first.high[0] + half + 4, -far));
+    [case(solids, queries), case(vec![first, second], long)]
 }
 
 fn cases() -> impl Iterator<Item = Case> {

@@ -277,7 +277,7 @@ check_production_answers() (
     cd verification/production-97 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
 257d4186e5e0aefa11db6615072d8c213da07754e2acd36d95ed8235930d62d5  ../wall-grazing-162/model/approved_contact/contact.bend
-460519c60e1743b3dd890c00f1505597917301e6583f571dabc047f715796878  SOURCES.sha256
+134c3d814cf91537fd8fcdc33f3dca0e5b7d3f3840765e9b861c1a04893dbf69  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

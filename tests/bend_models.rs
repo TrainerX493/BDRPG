@@ -586,6 +586,25 @@ fn wall_grazing_maps() -> [Map; 2] {
     })
 }
 
+/// Four strips, each half a millimeter wide or deep, around a standing body that touches
+/// all of them. Only the one in the way stops a walk.
+fn thin_surfaces_map() -> Map {
+    let floors = [Cell::new(0, 0, 0), Cell::new(1, 0, 0)];
+    let mut map = pair(Dimensions::default(), 4_000, floors);
+    // In half millimeters, the body stands from 1,500 to 2,500 along both axes.
+    let strips = [
+        ([1_499, 1_500], [1_500, 2_500]),
+        ([2_500, 1_500], [2_501, 2_500]),
+        ([1_500, 1_499], [2_500, 1_500]),
+        ([1_500, 2_500], [2_500, 2_501]),
+    ];
+    for (id, (min, max)) in (1..).zip(strips) {
+        let level = Elevation::from_level(1);
+        map.surfaces.insert(id, Surface { min, max, level });
+    }
+    map
+}
+
 fn authored_maps() -> Vec<Map> {
     let mut maps = wall_and_roof_maps();
     assert_eq!(maps.len(), 420);
@@ -596,6 +615,7 @@ fn authored_maps() -> Vec<Map> {
     step.subdivisions = 4;
     maps.push(step);
     maps.extend(wall_grazing_maps());
+    maps.push(thin_surfaces_map());
     let mut random = Random(95);
     maps.extend((0..1_554).map(|_| random_map(&mut random)));
     maps
