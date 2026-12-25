@@ -145,7 +145,7 @@ fn exact_ordinary_default_topology_matches_checked_bend_cases() {
 
     // An explicit 250 mm graph allowance is 10 exact ticks at this fixture's
     // 250 mm elevation increment. It is not the current default or a change
-    // to the stored physical riser/transfer limit.
+    // to the stored step size.
     graph(
         "ord_explicit_lower",
         &steps03.compile_with_ordinary_step_mm(250),

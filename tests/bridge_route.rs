@@ -193,7 +193,7 @@ fn the_sample_saves_unchanged_and_never_overwrites_an_existing_folder() {
 }
 
 #[test]
-fn a_side_step_onto_the_ramp_needs_the_physical_step_allowance() {
+fn a_side_step_onto_the_ramp_is_open_whatever_step_size_is_stored() {
     let root = TestDir::new();
     let (_, project, _) = generated(&root);
     let modern = project.maps()[&MapId(1)].dungeon();
@@ -209,8 +209,6 @@ fn a_side_step_onto_the_ramp_needs_the_physical_step_allowance() {
             .unwrap()
             .compile()
     };
-    let lower = compile_at(187);
-    let upper = compile_at(188);
 
     // 1500 mm rise per 2000 mm center spacing and half-width 250 mm
     // give 187.5 mm supported height at the toe's center. A western
@@ -223,16 +221,12 @@ fn a_side_step_onto_the_ramp_needs_the_physical_step_allowance() {
         [15.75, 0.1875, 7.],
         [17., 0.1875, 7.],
     ];
-    let cause = Obstruction::Surface(SurfaceRef::Floor(TOE));
-    for (compiled, physical, verdict) in [
-        (&lower, 187, Traversal::Blocked(cause)),
-        (&upper, 188, Traversal::Walk),
-        (&stock, 250, Traversal::Walk),
-    ] {
+    for step_mm in [1, 187, 188, 250] {
+        let compiled = compile_at(step_mm);
         assert_eq!(
             compiled.dimensions(),
             Dimensions {
-                step_mm: physical,
+                step_mm,
                 ..defaults
             }
         );
@@ -253,18 +247,10 @@ fn a_side_step_onto_the_ramp_needs_the_physical_step_allowance() {
         }
         for (from, to) in [(WEST_OF_TOE, TOE), (TOE, WEST_OF_TOE)] {
             let id = LinkId::Neighbor(from, to);
-            assert_eq!(compiled.traversal(id), Some(&verdict));
+            assert_eq!(compiled.traversal(id), Some(&Traversal::Walk));
             let mut player = compiled.try_preview_at(from).unwrap();
-            if physical == 187 {
-                assert_eq!(
-                    player.try_follow(id, |_| true),
-                    Err(FollowError::Blocked(cause))
-                );
-                assert_eq!(player.current(), from);
-            } else {
-                player.try_follow(id, |_| true).unwrap();
-                assert_eq!(player.current(), to);
-            }
+            player.try_follow(id, |_| true).unwrap();
+            assert_eq!(player.current(), to);
         }
     }
     assert_eq!(modern.dimensions(), defaults);

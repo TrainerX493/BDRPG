@@ -713,7 +713,7 @@ fn a_custom_step_allowance_changes_which_neighbours_link() {
 }
 
 #[test]
-fn ordinary_admission_uses_exact_toolbar_ticks_not_the_physical_riser_limit() {
+fn ordinary_admission_uses_exact_toolbar_ticks_not_the_stored_step_size() {
     assert_eq!(Dimensions::default().step_mm, 250);
     let dims = Dimensions {
         elevation_mm: 251,

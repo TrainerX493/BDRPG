@@ -161,8 +161,8 @@ impl Dungeon {
 
     /// Compile with an explicit physical limit on ordinary neighbor admission.
     ///
-    /// This does not alter authored Dimensions, actual support-transfer limits,
-    /// or the subsequent physical clearance verdict.
+    /// This does not alter authored Dimensions or the subsequent physical
+    /// clearance verdict.
     pub fn compile_with_ordinary_step_mm(&self, ordinary_step_mm: u32) -> CompiledMap {
         let dimensions = self.dimensions();
         let mut links = BTreeMap::new();
