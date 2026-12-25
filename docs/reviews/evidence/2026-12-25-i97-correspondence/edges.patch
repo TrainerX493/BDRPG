@@ -1,0 +1,37 @@
+diff --git a/src/navigation.rs b/src/navigation.rs
+index 86e351f..84be3e0 100644
+--- a/src/navigation.rs
++++ b/src/navigation.rs
+@@ -266,9 +266,9 @@ impl Dungeon {
+         let axis_mm = |index: i64| {
+             let n = i128::from(index);
+             let twice_mm = n * twice_cell_mm;
+-            // Only off-cell corners that share the body's exact half-mm lattice.
+-            // Keep aligned corners bit-identical to their cardinal floor counterparts.
+-            if n % density != 0 && twice_mm % density == 0 {
++            // Exact for every corner on the body's half-mm lattice, and so for every edge
++            // of a Tile Space.
++            if twice_mm % density == 0 {
+                 (twice_mm / density) as f64 / 2.0
+             } else {
+                 index as f64 * scale
+diff --git a/src/navigation/grade.rs b/src/navigation/grade.rs
+index db695ac..5dea2d4 100644
+--- a/src/navigation/grade.rs
++++ b/src/navigation/grade.rs
+@@ -85,11 +85,10 @@ pub(super) fn axis_and_sign(side: Side) -> (usize, f64) {
+     }
+ }
+ 
+-fn floor_extent(cell: Cell, axis: usize, dimensions: Dimensions, subdivisions: u16) -> [f64; 2] {
+-    let coord = if axis == 0 { cell.x } else { cell.z };
+-    let step = i64::from(subdivisions);
+-    let scale = f64::from(dimensions.cell_mm) / f64::from(subdivisions);
+-    [i64::from(coord) * step, (i64::from(coord) + 1) * step].map(|n| n as f64 * scale)
++fn floor_extent(cell: Cell, axis: usize, dimensions: Dimensions, _subdivisions: u16) -> [f64; 2] {
++    let coord = i64::from(if axis == 0 { cell.x } else { cell.z });
++    // Exact, as in the walls.
++    [coord, coord + 1].map(|n| n as f64 * f64::from(dimensions.cell_mm))
+ }
+ 
+ struct Rise {
