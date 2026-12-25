@@ -55,41 +55,92 @@ impl Binding {
     }
 }
 
-/// Where tests step into a save on their own thread.
+/// Where tests, also those of other crates, step into a save on their own thread.
+#[cfg(all(any(test, feature = "save-step-test-hooks"), target_os = "linux"))]
+pub mod steps {
+    use std::cell::RefCell;
+
+    /// A save is about to take this step.
+    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+    pub enum SaveStep {
+        /// The lock is held, and nothing was compared yet.
+        Compare,
+        /// Keep a copy of an unreadable file, and write the new one beside it.
+        Stage,
+        /// The new file is written.
+        CompareAgain,
+        Rename,
+        /// The new file is in place, and the folder is still locked.
+        Finish,
+    }
+
+    type Visit = Box<dyn FnMut(SaveStep)>;
+
+    thread_local! {
+        static BEFORE_STEP: RefCell<Option<Visit>> = const { RefCell::new(None) };
+    }
+
+    /// Run `visit` before each step of every later save on this thread, in place of any `visit`
+    /// set before. Saves that `visit` makes itself run without it.
+    pub fn before_steps(visit: impl FnMut(SaveStep) + 'static) {
+        BEFORE_STEP.set(Some(Box::new(visit)));
+    }
+
+    pub(super) fn before(step: SaveStep) {
+        if let Some(mut visit) = BEFORE_STEP.take() {
+            visit(step);
+            BEFORE_STEP.set(Some(visit));
+        }
+    }
+}
+
+/// What the unit tests also do to the saves on their own thread.
 #[cfg(all(test, target_os = "linux"))]
 pub(crate) mod hooks {
+    use super::steps::{before_steps, SaveStep};
     use std::cell::{Cell, RefCell};
     use std::fs::File;
     use std::io;
 
-    type Act = Box<dyn FnOnce()>;
     type Watch = Box<dyn FnMut(&File) -> io::Result<()>>;
 
+    type Act = Box<dyn FnOnce()>;
+
     thread_local! {
-        static BEFORE_PREPARE: RefCell<Option<Act>> = const { RefCell::new(None) };
-        static BEFORE_RENAME: RefCell<Option<Act>> = const { RefCell::new(None) };
         static CREATE_ERROR: Cell<Option<i32>> = const { Cell::new(None) };
         static ON_SYNC: RefCell<Option<Watch>> = const { RefCell::new(None) };
+        static BETWEEN_LOOKS: RefCell<Option<Act>> = const { RefCell::new(None) };
+    }
+
+    fn once(step: SaveStep, act: impl FnOnce() + 'static) {
+        let mut act = Some(act);
+        before_steps(move |now| {
+            if now == step {
+                if let Some(act) = act.take() {
+                    act();
+                }
+            }
+        });
     }
 
     /// Run `act` once in the next save, after its first check and before it writes anything.
     pub(crate) fn before_prepare(act: impl FnOnce() + 'static) {
-        BEFORE_PREPARE.set(Some(Box::new(act)));
-    }
-
-    pub(super) fn run_before_prepare() {
-        if let Some(act) = BEFORE_PREPARE.take() {
-            act();
-        }
+        once(SaveStep::Stage, act);
     }
 
     /// Run `act` once in the next save, after its last check and before its rename.
     pub(crate) fn before_rename(act: impl FnOnce() + 'static) {
-        BEFORE_RENAME.set(Some(Box::new(act)));
+        once(SaveStep::Rename, act);
     }
 
-    pub(super) fn run_before_rename() {
-        if let Some(act) = BEFORE_RENAME.take() {
+    /// Run `act` once in the next check that no file is there, after it looked at the path and
+    /// before it looks in the locked folder.
+    pub(crate) fn before_look_in_folder(act: impl FnOnce() + 'static) {
+        BETWEEN_LOOKS.set(Some(Box::new(act)));
+    }
+
+    pub(super) fn between_looks() {
+        if let Some(act) = BETWEEN_LOOKS.take() {
             act();
         }
     }
@@ -289,11 +340,13 @@ mod platform {
         expected: Option<&Baseline>,
         prepare: impl FnOnce(&Path) -> io::Result<Vec<u8>>,
     ) -> Result<(File, Vec<u8>, Option<io::Error>), SaveError> {
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::steps::before(super::steps::SaveStep::Compare);
         check(path, directory, expected)?;
         // By its handle, so that a copy stays with the file even if the folder is moved now.
         let folder = PathBuf::from(format!("/proc/self/fd/{}", directory.as_raw_fd()));
-        #[cfg(test)]
-        super::hooks::run_before_prepare();
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::steps::before(super::steps::SaveStep::Stage);
         let bytes = prepare(&folder).map_err(SaveError::BeforeReplace)?;
         let (staging, mut file) = Pending::create(directory).map_err(SaveError::BeforeReplace)?;
         file.write_all(&bytes).map_err(SaveError::BeforeReplace)?;
@@ -304,15 +357,19 @@ mod platform {
                 .map_err(SaveError::BeforeReplace)?;
         }
         sync(&file).map_err(SaveError::BeforeReplace)?;
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::steps::before(super::steps::SaveStep::CompareAgain);
         check(path, directory, expected)?;
-        #[cfg(test)]
-        super::hooks::run_before_rename();
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::steps::before(super::steps::SaveStep::Rename);
         staging
             .publish(expected.is_none())
             .map_err(|err| match err.kind() {
                 io::ErrorKind::AlreadyExists => SaveError::Changed,
                 _ => SaveError::BeforeReplace(err),
             })?;
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::steps::before(super::steps::SaveStep::Finish);
         Ok((file, bytes, sync(directory).err()))
     }
 
@@ -320,12 +377,7 @@ mod platform {
     fn check(path: &Path, directory: &File, expected: Option<&Baseline>) -> Result<(), SaveError> {
         let unchanged = match expected {
             Some(old) => old.is_in(directory).unwrap_or(false),
-            // By its full path, which can be too long to open even where the folder's isn't.
-            None => match fs::symlink_metadata(path.join("project.json")) {
-                Ok(_) => false,
-                Err(err) if err.kind() == io::ErrorKind::NotFound => true,
-                Err(err) => return Err(SaveError::BeforeReplace(err)),
-            },
+            None => is_free(path, directory).map_err(SaveError::BeforeReplace)?,
         } && open_directory(path)
             .and_then(|now| same_file(directory, &now))
             .unwrap_or(false);
@@ -334,6 +386,24 @@ mod platform {
         } else {
             Err(SaveError::Changed)
         }
+    }
+
+    /// Whether there is no `project.json`, not even a dead link, at `path` or in the locked
+    /// `directory`. Another folder can be at `path` during the first look, so only the second one
+    /// says what the save would replace. The first finds a full path that is too long to open,
+    /// though the folder's isn't.
+    fn is_free(path: &Path, directory: &File) -> io::Result<bool> {
+        let is_missing = |look: io::Result<()>| match look {
+            Ok(()) => Ok(false),
+            Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(true),
+            Err(err) => Err(err),
+        };
+        if !is_missing(fs::symlink_metadata(path.join("project.json")).map(drop))? {
+            return Ok(false);
+        }
+        #[cfg(test)]
+        super::hooks::between_looks();
+        is_missing(open_at(directory, MANIFEST, libc::O_PATH | libc::O_NOFOLLOW).map(drop))
     }
 
     fn open_directory(path: &Path) -> io::Result<File> {

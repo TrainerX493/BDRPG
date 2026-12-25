@@ -1,6 +1,6 @@
 # #163: Save As asks again when what it asked about has changed
 
-Before is `master 493b285`, which this branch has merged. After is `4bb8285`: the answers to [reviews R1, R1b and SL1](../../I163-save-as-asks-again.md) with that master, and one more fix, `d4f3d18`. Later commits change only this folder and the review summary. `race.sh` and `elsewhere.sh` ran at `b81e30d`, which has the same `src/` but for one test. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
+Before is `master 493b285`, which this branch has merged. After is `4bb8285`: the answers to [reviews R1, R1b and SL1](../../I163-save-as-asks-again.md) with that master, and one more fix, `d4f3d18`. Later commits of #352 change only this folder and the review summary. The branch of the Bend model (#355) then changed one look of the save, see [below](#a-folder-that-is-swapped-away-and-back). `race.sh` and `elsewhere.sh` ran at `b81e30d`, which has the same `src/` but for one test. Both are release builds (`cargo build --release --locked`) from clean trees, each carrying its own commit stamp. `binaries.sha256` hashes them.
 
 ## In the real editor
 
@@ -40,14 +40,20 @@ The split depends on timing and differs from run to run. File systems that can't
 
 ## Mutations
 
-`mutate.py`, run from a disposable clone, breaks the rules in 48 ways, one at a time. A named test fails each time (`mutations.txt`). K23 to K25 cover the order of the file sync, the rename and the folder sync. The test sees each sync through a hook in the save, so it proves that they are called at the right moment, not what the disk does with them.
+`mutate.py`, run from a disposable clone, breaks the rules in 64 ways, one at a time. A named test fails each time (`mutations.txt`). The K and M ones were run again at `0d7579e`. The D ones change only the desktop editor, which is the same as at `4bb8285`. K23 to K25 cover the order of the file sync, the rename and the folder sync. The test sees each sync through a hook in the save, so it proves that they are called at the right moment, not what the disk does with them.
+
+K32 to K44 go on after a step that failed or stopped halfway, hide or misreport a failed sync of the folder, look for the last time too early, or delete the old file or move it aside before the rename. Only the tests of `0e18581` and `0d7579e` notice them. In [failed_saves.rs](../../../../crates/editor-model/tests/failed_saves.rs) the system really refuses to write, sync, rename or lock, and M2 and M3 also fail there: they have the editor take a failed save for a good one. In [storage/tests.rs](../../../../src/storage/tests.rs), `a_change_while_the_new_file_is_synced_is_noticed` is about the last look, `a_save_whose_folder_does_not_sync_worked_and_says_so` about the last sync, and `the_old_file_stays_in_place_until_the_rename` about the old file.
 
 ## Where the copy of a damaged file goes
 
 `a_kept_copy_stays_in_the_locked_folder` moves the folder away during the save, puts another one in its place while the copy is written, and moves the first one back. Before `d4f3d18` the save replaced the damaged file and its only copy was left in the other folder. The copy now goes through the open folder, by its `/proc/self/fd` name. Mutations K26 and K27 put the old way back, each in its own place, and the test fails. Without a mounted `/proc`, saving over a damaged file is refused before anything is written.
 
+## A folder that is swapped away and back
+
+A save where nothing was found looked for a new file only by its path. Another program could save into that folder, swap it away, and swap it back after that look. Where the file system can't refuse an existing file in the rename, that file was then lost. Since `607f9b9` the save also looks in the folder that it has locked. `a_folder_swapped_away_and_back_hides_no_file` plays this story, and mutation K31 takes the new look out. With this change, `race.sh` was run again: the same outcomes, and 0 of 20,000 lost.
+
 ## The branch for other systems
 
-macOS and Windows take no lock and compare only bytes. `elsewhere.sh NEW_DIR` checks that code in a scratch copy with the `target_os = "linux"` conditions in `src/storage*` reversed. Clippy passes there, and so do the unit tests, `tests/project.rs`, `session.rs` and `clipboard.rs`, without the tests that need the lock. `tools/verify.sh` also runs Clippy on the real branch for wasm32.
+macOS and Windows take no lock and compare only bytes. `elsewhere.sh NEW_DIR` checks that code in a scratch copy with the `target_os = "linux"` conditions in `src/storage*` reversed. Clippy passes there, and so do the unit tests, `tests/project.rs`, `session.rs` and `clipboard.rs`, without the tests that need the lock. It was run again with the change of `607f9b9`, after the script had learned to leave out the hooks and the test of #355, and at `0e18581`, now also with a full disk and a failed sync. At `0d7579e` it also had a disk with no room at all. `tools/verify.sh` also runs Clippy on the real branch for wasm32.
 
 **Not shown:** a real macOS or Windows, a real GPU, network folders and other file systems than ext4, the light theme, Save As through the system's folder picker, and the owner's desktop.
