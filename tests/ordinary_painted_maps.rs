@@ -500,10 +500,7 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
             continue;
         };
         let standing = ticks(height);
-        near(
-            compiled.standing_center(map.id(at)).unwrap()[1],
-            standing,
-        );
+        near(compiled.standing_center(map.id(at)).unwrap()[1], standing);
         seen.raised += usize::from(standing > f64::from(painted) + 1e-9);
 
         assert_eq!(verdicts[&at].len(), 4);
@@ -585,13 +582,19 @@ fn generated_painted_maps_match_the_bend_model() {
     });
 
     // Fixed seed, so these only fail if the generator stops reaching a kind of place.
-    println!("{} maps, {far} far tiles, {wall} walls, {seen:?}", maps.len());
-    assert!(maps.len() > 250 && far > 15 && wall > 15, "{far} {wall}");
-    assert!(seen.ramps > 500 && seen.raised > 500, "{seen:?}");
-    assert!(seen.blocked > 300 && seen.beside_ramps > 1_500, "{seen:?}");
-    assert!(seen.plain_steps > 1_000 && seen.open > 5_000, "{seen:?}");
-    assert!(seen.apart > 300 && seen.walled > 300, "{seen:?}");
-    assert!(seen.places > 4_000 && seen.wide > 300, "{seen:?}");
+    println!(
+        "{} maps, {far} far tiles, {wall} walls, {seen:?}",
+        maps.len()
+    );
+    assert!(maps.len() > 300 && far > 20 && wall > 20, "{far} {wall}");
+    assert!(seen.ramps > 1_500 && seen.raised > 1_500, "{seen:?}");
+    assert!(
+        seen.blocked > 4_000 && seen.beside_ramps > 12_000,
+        "{seen:?}"
+    );
+    assert!(seen.open > 20_000 && seen.plain_steps > 12_000, "{seen:?}");
+    assert!(seen.apart > 1_000 && seen.walled > 1_500, "{seen:?}");
+    assert!(seen.places > 9_000 && seen.wide > 2_000, "{seen:?}");
 }
 
 /// Writes the questions for the Bend model; its answers are maps.txt.
