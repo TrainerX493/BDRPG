@@ -1,0 +1,37 @@
+diff --git a/tests/bend_models.rs b/tests/bend_models.rs
+index 65bad85..b27764c 100644
+--- a/tests/bend_models.rs
++++ b/tests/bend_models.rs
+@@ -1076,3 +1076,32 @@ fn write_questions_for_the_bend_models() {
+     });
+     write("plans.txt", plans.collect());
+ }
++
++fn finer_maps() -> impl Iterator<Item = Map> {
++    let finer = |map: Map| [15, 19].into_iter().filter_map(move |times| map.finer(times));
++    authored_maps().into_iter().flat_map(finer)
++}
++
++#[test]
++#[ignore]
++fn finer_maps_write() {
++    let lines = finer_maps().map(|map| {
++        let question = map.scene(map.solids().0).text();
++        format!("{} {question}\n", label(&question))
++    });
++    let path = concat!(env!("CARGO_TARGET_TMPDIR"), "/finer.txt");
++    std::fs::write(path, lines.collect::<String>()).unwrap();
++}
++
++/// The model's own answers to the finer maps, instead of those to the maps they came from.
++#[test]
++#[ignore]
++fn finer_maps_check() {
++    let path = concat!(env!("CARGO_TARGET_TMPDIR"), "/finer-answers.txt");
++    let answers = std::fs::read_to_string(path).unwrap();
++    assert_eq!(answers.lines().count(), finer_maps().count());
++    for (map, line) in finer_maps().zip(answers.lines()) {
++        check_map(&map, &map.compile(), line, &mut Seen::new());
++    }
++    println!("{} maps", answers.lines().count());
++}

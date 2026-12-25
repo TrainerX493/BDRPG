@@ -93,6 +93,23 @@ impl Map {
         Dungeon::default().edited(&edits).unwrap().compile()
     }
 
+    /// The same map with this many times as many subdivisions, where the game's positions
+    /// are still fine enough.
+    fn finer(&self, times: u16) -> Option<Self> {
+        let subdivisions = self.subdivisions.checked_mul(times)?;
+        let fine = |c: &Cell| holds_exactly(self.dims.cell_mm, subdivisions, [c.x, c.z]);
+        self.floors.values().all(fine).then(|| {
+            let mut map = self.clone();
+            map.subdivisions = subdivisions;
+            for surface in map.surfaces.values_mut() {
+                for corner in [&mut surface.min, &mut surface.max] {
+                    *corner = corner.map(|v| v * i64::from(times));
+                }
+            }
+            map
+        })
+    }
+
     /// Millimeters in units.
     fn mm(&self, mm: i128) -> i128 {
         2 * mm * i128::from(self.subdivisions)
@@ -288,17 +305,24 @@ impl Map {
 const RISES: [i32; 16] = [0, 0, 0, 1, 3, 10, 30, 60, 69, 70, 71, 72, 73, 100, 120, 121];
 
 /// Whether every position in a map at this corner is as fine in the game's doubles as in
-/// the model. Where it isn't, the two can differ: `known_differences`.
+/// the model. Where it isn't, the two can differ: `known_difference`.
 fn holds_exactly(cell_mm: u32, subdivisions: u16, corner: [i32; 2]) -> bool {
     let [cell, s] = [i128::from(cell_mm), i128::from(subdivisions)];
+    // A corner of a surface between two half millimeters must round to less than the
+    // 1/(2S) mm between two positions.
+    let mut corner = corner.into_iter();
+    corner.all(|c| i128::from(c).abs() * cell * s < 1 << 50)
+}
+
+/// Whether the rounded size of a subdivision still adds up to whole Tile Spaces here. The
+/// game used to rely on that, so `random_map` has no other numbers. It stays that way to
+/// keep the pinned answers. `finer` makes the others.
+fn adds_up(cell_mm: u32, subdivisions: u16, corner: [i32; 2]) -> bool {
+    let [cell, s] = [i128::from(cell_mm), i128::from(subdivisions)];
+    let step = f64::from(cell_mm) / f64::from(subdivisions);
     corner.into_iter().all(|c| {
-        // A corner of a surface between two half millimeters must round to less than the
-        // 1/(2S) mm between two positions.
-        let far = i128::from(c).abs() * cell * s < 1 << 50;
-        // The game multiplies an edge of a Tile Space by the rounded size of one step.
-        let step = f64::from(cell_mm) / f64::from(subdivisions);
         let mut edges = (0..5).map(|n| i128::from(c) + n - 1);
-        far && edges.all(|n| (n * s) as f64 * step == (n * cell) as f64)
+        edges.all(|n| (n * s) as f64 * step == (n * cell) as f64)
     })
 }
 
@@ -341,7 +365,7 @@ fn random_map(r: &mut Random) -> Map {
     ]);
     let fine: Vec<_> = [2, 4, 6, 10, 22, 30, 38, 66, 132, 480, 65_534]
         .into_iter()
-        .filter(|&s| holds_exactly(cell, s, corner))
+        .filter(|&s| holds_exactly(cell, s, corner) && adds_up(cell, s, corner))
         .collect();
     let subdivisions = r.pick(&fine);
 
@@ -535,39 +559,40 @@ fn arrival_and_step_maps() -> Vec<Map> {
     maps
 }
 
-/// Two maps where the game's rounded positions give another answer than the model.
-fn known_differences() -> [Map; 2] {
-    // A step up beside a low wall that starts just where the upper floor does. The body
-    // touches the wall's end, rises past it and walks over it. With 4 subdivisions the game
-    // allows it. With 30 it puts the edge of the floor at 2000.0000000000002 mm, so the
-    // body rises that much further on, and is stopped by the wall.
+/// A step up beside a low wall that starts just where the upper floor does. The body
+/// touches the wall's end, rises past it and walks over it.
+fn step_beside_a_wall(subdivisions: u16) -> Map {
     let dims = Dimensions {
         wall_height_mm: 1000,
         wall_thickness_mm: 1600,
         door_height_mm: 900,
         ..Dimensions::default()
     };
-    let mut step = pair(dims, 30, [Cell::new(0, 0, 0), Cell::new(1, 0, 4)]);
-    step.floors.insert(3, Cell::new(1, 0, 0));
-    step.boundaries
+    let mut map = pair(dims, subdivisions, [Cell::new(0, 0, 0), Cell::new(1, 0, 4)]);
+    map.floors.insert(3, Cell::new(1, 0, 0));
+    map.boundaries
         .insert(1, (3, Side::North, BoundaryKind::Wall));
+    map
+}
 
-    // A roof that reaches 3/65,534 mm into the body, 402,653 km from the middle of the map.
+/// A map where the game's rounded positions give another answer than the model: a roof that
+/// reaches 3/65,534 mm into the body, 402,653 km from the middle of the map.
+fn known_difference() -> Map {
     let dims = Dimensions {
         cell_mm: 3000,
         body_width_mm: 309,
         ..Dimensions::default()
     };
     let x = 134_217_727;
-    let mut roof = pair(dims, 65_534, [Cell::new(x, 0, 0), Cell::new(x + 1, 0, 0)]);
+    let mut map = pair(dims, 65_534, [Cell::new(x, 0, 0), Cell::new(x + 1, 0, 0)]);
     let start = i64::from(x) * 65_534;
     let surface = Surface {
         min: [start + 36_142, 0],
         max: [start + 65_534, 65_534],
         level: Elevation::from_level(1),
     };
-    roof.surfaces.insert(1, surface);
-    [step, roof]
+    map.surfaces.insert(1, surface);
+    map
 }
 
 /// The two maps of the signed wall-grazing laws (WG-W500 and WG-W600): the body just fits
@@ -610,27 +635,26 @@ fn authored_maps() -> Vec<Map> {
     assert_eq!(maps.len(), 420);
     maps.extend(arrival_and_step_maps());
     assert_eq!(maps.len(), 443);
-    // The first known difference, where the game's positions are exact.
-    let [mut step, _] = known_differences();
-    step.subdivisions = 4;
-    maps.push(step);
+    maps.push(step_beside_a_wall(4));
     maps.extend(wall_grazing_maps());
     maps.push(thin_surfaces_map());
     let mut random = Random(95);
     maps.extend((0..1_554).map(|_| random_map(&mut random)));
+    // 30 steps of 66.66666666666667 mm come to 2000.0000000000002. When the game placed the
+    // edge of the upper floor there, the body rose too late and the wall stopped it.
+    maps.push(step_beside_a_wall(30));
     maps
 }
 
 type Seen = BTreeMap<(&'static str, &'static str), usize>;
 
-/// Compares one compiled map with the model's answers to its scene.
-fn check_map(map: &Map, answers: &str, seen: &mut Seen) {
+/// Compares what a map compiled to with the model's answers to its scene.
+fn check_map(map: &Map, compiled: &CompiledMap, answers: &str, seen: &mut Seen) {
     let (solids, names) = map.solids();
     let contacts = contacts(&map.scene(solids), answers);
     let first: Vec<_> = contacts.iter().map(|c| c.map(|c| names[c.tag])).collect();
     let (standing, walks) = first.split_at(map.floors.len());
 
-    let compiled = map.compile();
     let floors = map.floors.keys().map(|&id| NodeId(id));
     let standing: BTreeMap<_, _> = floors.zip(standing.iter().copied()).collect();
     for (id, blocked) in &standing {
@@ -705,27 +729,39 @@ fn authored_maps_match_the_first_contact_model() {
     let mut answers = MAPS.lines();
     let mut seen = Seen::new();
     for map in authored_maps() {
-        check_map(&map, answers.next().unwrap(), &mut seen);
+        check_map(&map, &map.compile(), answers.next().unwrap(), &mut seen);
     }
-    assert_eq!(answers.count(), known_differences().len());
+    // The last line is for the known difference.
+    assert_eq!(answers.count(), 1);
     println!("{seen:?}");
 }
 
-fn check_known_difference(which: usize) {
-    let answers = MAPS.lines().nth(authored_maps().len() + which).unwrap();
-    check_map(&known_differences()[which], answers, &mut Seen::new());
+/// Finer subdivisions change only the unit of a question, so the model's answers to the
+/// same maps still hold, but for distances, which `check_map` doesn't read. With 15 or 19
+/// times as many, a double often can't hold the size of one.
+#[test]
+fn finer_subdivisions_change_no_answer() {
+    let mut seen = Seen::new();
+    let mut compared = BTreeMap::new();
+    for (map, answers) in authored_maps().iter().zip(MAPS.lines()) {
+        for times in [15, 19] {
+            if let Some(finer) = map.finer(times) {
+                check_map(map, &finer.compile(), answers, &mut seen);
+                *compared.entry(times).or_default() += 1;
+            }
+        }
+    }
+    // `finer` leaves some maps out. This notices when it leaves out others too.
+    assert_eq!(compared, BTreeMap::from([(15, 1_273), (19, 1_258)]));
+    println!("{seen:?}");
 }
 
 #[test]
-#[ignore = "fails: see Known differences in verification/production-97/README.md"]
-fn known_difference_on_a_step_beside_a_wall() {
-    check_known_difference(0);
-}
-
-#[test]
-#[ignore = "fails: see Known differences in verification/production-97/README.md"]
+#[ignore = "fails: see Known difference in verification/production-97/README.md"]
 fn known_difference_under_a_faraway_roof() {
-    check_known_difference(1);
+    let map = known_difference();
+    let answers = MAPS.lines().last().unwrap();
+    check_map(&map, &map.compile(), answers, &mut Seen::new());
 }
 
 /// What the plan law covers: floors, walls and doors, and Portals. IDs ascend, so the
@@ -1034,7 +1070,7 @@ fn write_questions_for_the_bend_models() {
         let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
         std::fs::write(path, lines.concat()).unwrap();
     };
-    let maps = authored_maps().into_iter().chain(known_differences());
+    let maps = authored_maps().into_iter().chain([known_difference()]);
     let maps = maps.map(|map| {
         let question = map.scene(map.solids().0).text();
         format!("{} {question}\n", label(&question))

@@ -268,9 +268,9 @@ impl Dungeon {
         let axis_mm = |index: i64| {
             let n = i128::from(index);
             let twice_mm = n * twice_cell_mm;
-            // Only off-cell corners that share the body's exact half-mm lattice.
-            // Keep aligned corners bit-identical to their cardinal floor counterparts.
-            if n % density != 0 && twice_mm % density == 0 {
+            // Exact on the body's half-mm lattice, so also at every edge of a Tile Space, as
+            // in the walls. Only a corner between two half millimeters uses the rounded size.
+            if twice_mm % density == 0 {
                 (twice_mm / density) as f64 / 2.0
             } else {
                 index as f64 * scale
@@ -376,10 +376,7 @@ impl Dungeon {
                         let ordinary = || {
                             #[cfg(test)]
                             let _walk = flat_support_trace::walk(id, *link);
-                            collision.sweep(
-                                grade::walk_route(from, to, dimensions, layout.subdivisions())
-                                    .points(),
-                            )
+                            collision.sweep(grade::walk_route(from, to, dimensions).points())
                         };
                         let obstruction = if let Some((grid, scene, _)) = &precise {
                             if let Some(route) =
@@ -547,7 +544,7 @@ impl CompiledMap {
             self.profiles
                 .walk(grid, self.dimensions, [(link.from, from), (link.to, to)])
                 .map_or_else(
-                    || grade::walk_route(from, to, self.dimensions, self.subdivisions).meters(),
+                    || grade::walk_route(from, to, self.dimensions).meters(),
                     |route| route.route(),
                 ),
         )
