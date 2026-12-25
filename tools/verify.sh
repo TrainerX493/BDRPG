@@ -271,6 +271,20 @@ ROOTS
     diff <(sha256sum answers.bend subject.bend) <(head -n 2 histories.txt)
 )
 
+# The signed models' own answers for the game's tests (#97). The contact model is a copy of the
+# signed one; the plan and heading models are checked above.
+check_production_answers() (
+    cd verification/production-97 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+257d4186e5e0aefa11db6615072d8c213da07754e2acd36d95ed8235930d62d5  ../wall-grazing-162/model/approved_contact/contact.bend
+fa7612ece718d77daf3c36bf84dc01fb8934e855c774216b51aa144163dbbb8d  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    sha256sum --strict --check SOURCES.sha256
+)
+
 step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
 step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
@@ -303,6 +317,7 @@ step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/c
     56941676a9205d2bdb8a2b270b6da242a37c708e26fd2a71cb58a46f0009f064
 step "Bend highest support proof sources" check_highest_support
 step "Bend saving proof sources" check_unseen_work
+step "Bend answers for the game" check_production_answers
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings

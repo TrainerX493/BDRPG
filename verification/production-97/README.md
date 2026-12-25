@@ -1,0 +1,122 @@
+# The game against three signed models (#97)
+
+The owner signed Bend laws about [plans and headings](../../docs/FORMAL-VERIFICATION.md#approved-connection-laws) and about [first contact](../../docs/FORMAL-VERIFICATION.md#first-contact). They are proofs about models, not about the Rust code. Here the signed models themselves answer thousands of questions, and the normal suite compares the game with those answers. No signed law, model or proof changed.
+
+| File | Holds |
+| --- | --- |
+| [contact.bend](contact.bend) | Runs the first contact model. It imports the [byte-identical copy](../wall-grazing-162/model/approved_contact/contact.bend) of the [signed file](../../docs/reviews/evidence/2026-12-14-i95-contact/unsigned/contact.bend), because Bend can't import a path with a date in it |
+| [scenes.txt](scenes.txt) | Its answers to 21,748 questions about 3,000 made-up scenes |
+| [maps.txt](maps.txt) | Its answers about standing and walking on 2,002 authored maps |
+| [plans.txt](plans.txt) | The plan model's links for 2,000 plans, from [connection_parity.bend](../connection_parity.bend) |
+| [headings.bend](headings.bend), [headings.txt](headings.txt) | The heading model's answer to every question that the Browser Workshop can ask |
+
+The questions aren't kept, only a hash of each scene, map or plan in front of its answers. The tests make them again, check the hash, and then compare.
+
+## What is compared
+
+**One contact at a time.** [`both_searches_match_the_first_contact_model`](../../src/navigation/collision/bend_model.rs) gives the same scenes to the two collision searches in the kernel: the one with doubles, for ordinary floors, and the exact one, for ramps and what is near them. Scenes have up to 11 boxes on a small lattice, so faces often meet exactly. Some are repeated, some share a source, and some are too wide for the index. Three scenes in four are at an end of the largest map or of the Elevation range. It compares the source, the original rank, the leg and the distance along it. For the exact search, the distance is checked by looking just before it and just after it. 201 of the 8,113 contacts are ties that the body meets after moving, and 1,679 ties at the start.
+
+**Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step per link. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. 443 of them are the [maps from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that.
+
+**Links.** [`compiled_links_match_the_plan_model`](../../tests/bend_models.rs) compares the editor's own `Dungeon::compile()` with the model at a reach of 70: the default limit of 0.7 Elevation, with heights in ticks. The older comparison has whole levels and sets the limit itself. The list has to match in order, with each door's ID and each repeated Portal. The size of a level, the physical step limit, exterior walls and Smooth uphill vary, and must not matter. Some plans are at the ends of the grid and of the Elevation range, and 157 are invalid. The first 70 are the two floors and five walls of the signed [reciprocity law](../ordinary-reciprocity-162/laws/SPEC.md), at 14 rises.
+
+**Headings.** [`every_painted_continuation_matches_the_heading_model`](../../src/workshop_abi.rs) asks all 1,048,576 questions: 16 headings and 65,536 sets of exits. This check is complete, not a sample. The Node tests already compare most of these with the Workshop's old rule. The model says that only the five exits up to two places away matter, and `headings.bend` checked that on every set too. Only the Browser Workshop uses this rule. The editor and its Preview don't.
+
+This is agreement on those inputs, not a proof about the Rust code. Only the heading check covers all of its inputs. The answers come from Bend's JavaScript evaluator, which no proof covers. They rest on it, on the readers in the Bend programs, and on the way that the tests turn a map into a question.
+
+It leaves out ramps and what is on them, which the model doesn't have. [HS1](../highest-support-162/README.md) and its test cover heights there.
+
+## Known differences
+
+The game differs from the first contact model in two cases. Both come from positions that a double can't hold, in the search for ordinary floors. The exact search has neither. The normal suite stays out of both, and two ignored tests show them. They fail today:
+
+```sh
+cargo test --locked --test bend_models known_difference -- --ignored
+```
+
+- **On a step beside a wall.** A map's subdivisions say how finely surfaces can be placed inside a Tile Space. New maps have 4, and the editor has no control for it. If a project file has a number that isn't a power of two, the game can put the edge of a Tile Space at 2000.0000000000002 mm, while a wall beside it starts at 2000 mm. In the test a body steps up along the end of a low, thick wall, which it only touches. The model allows the step, and so does the game with 4 subdivisions. With 30 the game says that the wall blocks it. In one wider run of 12,443 maps, many of them with such a number, 53 of 53,998 walks got another answer than the model's, mostly another solid at the same place.
+- **Under a faraway roof.** A roof reaches 46 nanometers into a standing body, 402,653 km from the middle of the map, and the game says that nothing is there. This can't happen while the distance in millimeters times the subdivisions is below 2^50. The maps in the suite stay below that.
+
+## Checks
+
+### Breaks in the game
+
+Each of these changes to the Rust code, made alone, fails the new check named. "Only" means that no other Rust test in the suite noticed.
+
+| Change | Fails |
+| --- | --- |
+| Of two equal contacts, the later solid wins, in the search with doubles | scenes, maps |
+| The same in the exact search | scenes |
+| Touching counts as a contact, at rest or while moving | scenes, maps |
+| Touching counts, in the exact search | scenes |
+| The farthest contact wins, or the last leg is checked first | scenes, maps |
+| The exact search checks the last leg first, or skips wide solids | scenes, only |
+| The search with doubles skips wide solids, or the first solid in a full scan | scenes |
+| The index misses solids near the edge of a bucket | scenes, maps, only |
+| Of two identical solids, the later one is kept | scenes |
+| The body has no width, or no height | scenes, maps |
+| Entry distances rounded to fewer digits | scenes, and maps for the coarser rounding |
+| Floors before walls, or other surfaces before floors | maps |
+| No lintel over a door, one that starts at the floor, a wall off its line or too low, or some walls missing | maps |
+| Exterior walls where there is a wall or door already | maps |
+| Corners on half millimeters rounded, as before #273 | maps |
+| A step rises too early or too late, or goes down the wrong way | maps |
+| A level walk runs backwards, or past the center | maps |
+| A Portal ignores what stands on its first floor | maps, only |
+| A blocked walk still moves the player | maps |
+| A limit of 69 or 71 ticks, one that leaves 70 out, or one from the physical step limit | maps, plans |
+| Only the nearest floor of a stack is linked, or links go up only | maps, plans |
+| Only the lower side's wall counts | maps, plans |
+| The upper side's door wins | plans |
+| The Workshop allows turns of 3 ticks, or counts its headings backwards | headings, and the Node tests |
+| The nearest heading rule leaves out its limit, takes the last of two exits, or doesn't wrap past north | headings |
+
+Three changes noticed by no test change no answer. The exact index can round its buckets down instead of up. The Workshop can allow 5 ticks, because its headings are always an even number of ticks apart. A Wall Height edit to the same height can leave out its first check, because the commit finds that nothing changed.
+
+### Wrong models
+
+Each of these changes to a signed model, made alone in a copy, changes that many lines of answers, and the game then disagrees with them.
+
+| Change | Lines that change |
+| --- | --- |
+| Of two equal contacts, the later solid wins | 1,327 of 3,000 scenes, 800 of 2,002 maps |
+| Touching a solid's low side counts | 1,959 scenes, 842 maps |
+| Touching its high side counts | 2,189 scenes, 1,791 maps |
+| The distance is always 0 | 1,496 scenes, 1,280 maps |
+| The body has no width | 1,870 scenes, 1,559 maps |
+| The body has no height | 1,733 scenes, 1,425 maps |
+| Contacts on different legs are compared by distance only | 909 scenes, 824 maps |
+| Only the first solid counts | 1,957 scenes, 1,623 maps |
+| The reach leaves out its limit | 309 of 2,000 plans |
+| Only the lower side's wall counts | 160 plans |
+| The upper side's door wins | 59 plans |
+| Portals left out | 886 plans |
+| Two walls or doors on one edge are allowed | 71 plans |
+| The turn limit is left out, the first of two near exits wins, or a wanted exit isn't preferred | all 16 headings |
+| Turns don't wrap past north | 4 headings |
+
+The same programs built as native code with `bend -o` gave the same four files, byte for byte.
+
+### Pinned files
+
+`tools/verify.sh`, and so every GitHub run, checks through `SOURCES.sha256` every file here but this page, that none is missing or added, and that the contact model is the signed one. The plan and heading models have their own check. None of this runs Bend.
+
+## Making the answers again
+
+Needed when a test makes other questions: it then says that the answers are out of date. With the pinned [Bend 2.0.41](../toolchains/bend-2.0.41/README.md), from the repository root (`split` because Bend runs out of stack on one large file):
+
+```sh
+cargo test --locked -p bdrpg write_ -- --ignored
+answers=verification/production-97
+for name in scenes maps plans; do
+    program=$answers/contact.bend
+    [ $name = plans ] && program=verification/connection_parity.bend
+    rm -rf target/tmp/$name && mkdir target/tmp/$name
+    split -C 10000 -a 3 target/tmp/$name.txt target/tmp/$name/
+    bend $program target/tmp/$name/* > target/tmp/answers.txt && mv target/tmp/answers.txt $answers/$name.txt
+done
+bend $answers/headings.bend > target/tmp/answers.txt && mv target/tmp/answers.txt $answers/headings.txt
+(cd $answers && sha256sum *.bend *.txt > SOURCES.sha256)
+```
+
+Then put the hash of `SOURCES.sha256` in `tools/verify.sh`. This takes about 10 seconds. A number in a question has to stay below 2^48, where Bend's reader stops.
