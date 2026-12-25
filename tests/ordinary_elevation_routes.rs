@@ -238,6 +238,45 @@ fn authored_wall_on_either_face_is_preserved_and_removes_the_ordinary_link() {
     }
 }
 
+/// The front stands on the edges of the Tile Spaces that it joins, and the body goes up right
+/// there. How finely surfaces can be placed inside a Tile Space must not move either.
+#[test]
+fn subdivisions_do_not_move_the_front_or_the_route_of_a_step() {
+    let low = Cell::new(1, 1, 0);
+    for (side, min, max) in [
+        (Side::North, [2., 0., 2.], [4., 0.75, 2.]),
+        (Side::East, [4., 0., 2.], [4., 0.75, 4.]),
+        (Side::South, [2., 0., 4.], [4., 0.75, 4.]),
+        (Side::West, [2., 0., 2.], [2., 0.75, 4.]),
+    ] {
+        let high = Cell {
+            level: Elevation::from_tenths(30).unwrap(),
+            ..low.neighbor(side).unwrap()
+        };
+        let route = |subdivisions| {
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Layout(LayoutEdit::SetSubdivisions(subdivisions)),
+                    Edit::Paint(A, low),
+                    Edit::Paint(B, high),
+                ])
+                .unwrap()
+                .compile();
+            assert_eq!(
+                map.step_risers(),
+                &[Block { min, max }],
+                "{subdivisions} {side:?}"
+            );
+            let route = map.walk_route(LinkId::Neighbor(A, B)).unwrap();
+            route.points().to_vec()
+        };
+        let usual = route(4);
+        for subdivisions in [30, 38] {
+            assert_eq!(route(subdivisions), usual, "{subdivisions} {side:?}");
+        }
+    }
+}
+
 #[test]
 fn admitted_step_or_ramp_can_still_be_blocked_by_a_roof_between_clear_centers() {
     let roof = SurfaceId(1);

@@ -606,9 +606,9 @@ fn an_aligned_custom_surface_keeps_the_earlier_overhead_floor_first() {
         .edited(&[Edit::Layout(LayoutEdit::AddSurface(
             surface,
             Surface {
-                // Both X edges are aligned with the overhead floor. Rounding
-                // -330 * (2880 / 66) goes toward zero; changing only the
-                // duplicate to -14400 mm would make it hit before the floor.
+                // Both X edges are aligned with the overhead floor, so both must be
+                // at -14400 mm. -330 * (2880 / 66) rounds toward zero: with only the
+                // floor there, the duplicate would be hit first.
                 min: [-330, 0],
                 max: [-264, 66],
                 level: Elevation::from_level(4),
@@ -630,6 +630,57 @@ fn an_aligned_custom_surface_keeps_the_earlier_overhead_floor_first() {
             (outcome, calls, preview.current()),
             (Err(FollowError::Blocked(cause)), 0, A)
         );
+    }
+}
+
+/// The next Tile Space has a low roof and, on one side, a wall thick enough to be in the way.
+/// Both begin at its near edge, so the body meets them at once, and walls come first.
+#[test]
+fn a_wall_and_a_roof_on_one_tile_edge_tie_with_any_subdivisions() {
+    let dimensions = Dimensions {
+        wall_thickness_mm: 1600,
+        ..Dimensions::default()
+    };
+    let from = Cell::new(1, 1, 0);
+    // 30 steps of 2000 / 30 mm add up to too much in floating point, 38 of 2000 / 38 to too
+    // little.
+    for subdivisions in [4, 30, 38] {
+        for side in Side::ALL {
+            let to = from.neighbor(side).unwrap();
+            let flank = match side {
+                Side::North | Side::South => Side::West,
+                Side::East | Side::West => Side::North,
+            };
+            // Under the head, and out of reach for a step.
+            let level = Elevation::from_tenths(71).unwrap();
+            let s = i64::from(subdivisions);
+            let min = [i64::from(to.x) * s, i64::from(to.z) * s];
+            let surface = Surface {
+                min,
+                max: min.map(|v| v + s),
+                level,
+            };
+            for roof in [
+                Edit::Paint(NodeId(3), Cell { level, ..to }),
+                Edit::Layout(LayoutEdit::AddSurface(SurfaceId(1), surface)),
+            ] {
+                let map = pair(from, to)
+                    .edited(&[
+                        Edit::SetDimensions(dimensions),
+                        Edit::Layout(LayoutEdit::SetSubdivisions(subdivisions)),
+                        Edit::SetBoundary(B, flank, boundary(BoundaryKind::Wall)),
+                        roof.clone(),
+                    ])
+                    .unwrap()
+                    .compile();
+                let wall = Obstruction::AuthoredBoundary(to.edge(flank), BoundaryId(1));
+                assert_eq!(
+                    map.traversal(EDGE),
+                    Some(&Traversal::Blocked(wall)),
+                    "{subdivisions} {side:?} {roof:?}"
+                );
+            }
+        }
     }
 }
 
