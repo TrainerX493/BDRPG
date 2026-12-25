@@ -14,6 +14,7 @@ use scene::{contacts, label, Contact, Place, Query, Random, Scene, Solid};
 mod scene;
 
 const ANSWERS: &str = include_str!("../../../verification/production-97/scenes.txt");
+/// Random ones. Two made by hand follow.
 const SCENES: usize = 3_000;
 
 /// A scene in half millimeters and tenths of a millimeter, and how the kernel holds it.
@@ -131,9 +132,65 @@ fn case(r: &mut Random) -> Case {
     }
 }
 
+/// What the random scenes have too rarely, or not at all.
+fn made() -> [Case; 2] {
+    let dimensions = Dimensions::default();
+    let half = i128::from(dimensions.body_width_mm);
+    let height = i128::from(dimensions.body_height_mm) * 10;
+    let case = |solids, queries| Case {
+        scene: Scene {
+            half_width: half,
+            height,
+            solids,
+            queries,
+        },
+        dimensions,
+        away: [0; 3],
+        subdivisions: 2,
+    };
+    let first = Solid {
+        tag: 0,
+        low: [0; 3],
+        high: [2_000, 5_000, 2_000],
+    };
+
+    // Later solids, each larger than the first on one side only. The body stops there,
+    // where it touches the first and is inside the larger one.
+    let (mut solids, mut queries) = (vec![first], Vec::new());
+    for side in 0..6 {
+        let axis = side % 3;
+        let (mut solid, mut stop) = (first, [1_000; 3]);
+        solid.tag = 1 + side;
+        let away = if side < 3 {
+            solid.low[axis] -= 3_000;
+            stop[axis] = -[half, height, half][axis];
+            -9_000
+        } else {
+            solid.high[axis] += 3_000;
+            stop[axis] = first.high[axis] + [half, 0, half][axis];
+            9_000
+        };
+        let mut start = stop;
+        start[axis] += away;
+        solids.push(solid);
+        queries.extend([Query::Stand(stop), Query::Route(vec![start, stop])]);
+    }
+
+    // Contacts in the last millionth of a leg, and a leg that ends where the body touches.
+    let route = |axis, end| {
+        let mut route = vec![[0; 3]; 2];
+        (route[0][axis], route[1][axis]) = (-10_000_000, end);
+        Query::Route(route)
+    };
+    let late = vec![route(0, 4 - half), route(2, 4 - half), route(0, -half)];
+    [case(solids, queries), case(vec![first], late)]
+}
+
 fn cases() -> impl Iterator<Item = Case> {
     let mut random = Random(97);
-    std::iter::from_fn(move || Some(case(&mut random))).take(SCENES)
+    std::iter::from_fn(move || Some(case(&mut random)))
+        .take(SCENES)
+        .chain(made())
 }
 
 impl Case {
@@ -300,7 +357,13 @@ fn check_entry(
     let spans = collision.grid.span(start, end);
     seen.full_scans += usize::from(Grid::count(&spans) > collision.buckets.len() as u128);
 
-    // The exact search meets nothing before that distance, and this solid right after it.
+    // The exact search meets nothing before that leg, nothing before that distance, and
+    // this solid right after it.
+    let before: Vec<_> = route[..=leg]
+        .iter()
+        .map(|&p| case.exact_place(p, 1))
+        .collect();
+    assert_eq!(exact.sweep(&before, 1), None, "exact, {what}");
     let [start, end] = [from, to].map(|p| case.exact_place(p, 1));
     let part = |n: i128, d: i128| exact::Fraction(n as u128, d as u128);
     let until = |t| exact.clipped_segment(start, end, 1, [exact::Fraction::ZERO, t]);
