@@ -1,6 +1,6 @@
 import Base
-import ../highest-support-162/order.bend as O
-import ./statements.bend as L
+import ../../highest-support-162/order.bend as O
+import ../statements.bend as L
 import ./algebra.bend as G
 
 # Facts about order, on top of the ones proved for HS1 (O).

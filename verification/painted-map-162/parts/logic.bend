@@ -1,6 +1,6 @@
 import Base
-import ../highest-support-162/order.bend as O
-import ./map.bend as P
+import ../../highest-support-162/order.bend as O
+import ../map.bend as P
 import ./numbers.bend as N
 
 # Facts about True and False, and about spots.
@@ -46,13 +46,6 @@ def or_either(a: Bool, -b: Bool, some: Yes(a || b)) -> Or(Yes(a), Yes(b)):
       Inl{{==}}
     case False{}:
       Inr{some}
-
-def not_yes(b: Bool, no: Yes(Bool.not(b))) -> No(b):
-  match b:
-    case True{}:
-      Empty.absurd(No(True{}), O.false_not_true(no))
-    case False{}:
-      {==}
 
 def no_yes(-b: Bool, no: No(b)) -> Yes(Bool.not(b)):
   %Equal.sym(Bool, b, False{}, no) : Yes(Bool.not(_))

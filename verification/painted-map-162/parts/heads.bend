@@ -1,8 +1,7 @@
 import Base
-import ../highest-support-162/order.bend as O
-import ./map.bend as P
-import ./subject.bend as M
-import ./statements.bend as L
+import ../../highest-support-162/order.bend as O
+import ../map.bend as P
+import ../subject.bend as M
 import ./numbers.bend as N
 import ./logic.bend as B
 import ./listed.bend as I
@@ -76,12 +75,6 @@ def Home(-s: P.Spot, -side: P.Side) -> Type:
 def Heads(+plan: P.Plan, +kept: Bool, +rs: List<&2, M.Ramp>, +s: P.Spot, +side: P.Side, +y: Nat) -> Type:
   Or(Pair({y == far(plan, s, side) : Nat}, B.Yes(E.rule(plan, kept, s, side))),
     Pair({y == P.height(plan, s) : Nat}, Home(s, side) -> E.OnList(s, side, rs) -> Empty))
-
-def ramp_eq(-a: P.Spot, -b: P.Side, -c: P.Spot, -d: P.Side, ac: {a == c : P.Spot}, bd: {b == d : P.Side}) ->
-    {M.Ramp{a, b} == M.Ramp{c, d} : M.Ramp}:
-  %ac : {M.Ramp{a, b} == M.Ramp{_, d} : M.Ramp}
-  %bd : {M.Ramp{a, b} == M.Ramp{a, _} : M.Ramp}
-  {==}
 
 def goes_up.at(+plan: P.Plan, +kept: Bool, +rest: List<&2, M.Ramp>, +low: P.Spot, +up: P.Side, +s: P.Spot, +side: P.Side,
     here: Pair({low == s : P.Spot}, {up == side : P.Side}), fits: E.Fits(plan, kept, M.Ramp{low, up})) ->

@@ -1,12 +1,8 @@
 import Base
-import ../highest-support-162/subject.bend as S
-import ../highest-support-162/statements.bend as H
-import ../highest-support-162/order.bend as O
-import ./subject.bend as M
-import ./statements.bend as L
-import ./algebra.bend as G
-import ./numbers.bend as N
-import ./line.bend as I
+import ../../highest-support-162/subject.bend as S
+import ../../highest-support-162/statements.bend as H
+import ../../highest-support-162/order.bend as O
+import ../statements.bend as L
 
 # One tile on a straight way. `u` runs along the way from the tile's edge, and `v` across it.
 # The tile starts at `start`. Its floor slopes along the way or across it.

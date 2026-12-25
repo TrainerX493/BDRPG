@@ -1,11 +1,9 @@
 import Base
-import ../highest-support-162/order.bend as O
-import ./map.bend as P
-import ./subject.bend as M
-import ./statements.bend as L
+import ../../highest-support-162/order.bend as O
+import ../map.bend as P
+import ../statements.bend as L
 import ./numbers.bend as N
 import ./logic.bend as B
-import ./ramps.bend as R
 
 # A way is joined, and a ramp on it wanted, the same from both ends.
 

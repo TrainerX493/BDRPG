@@ -1,11 +1,9 @@
 import Base
-import ../highest-support-162/order.bend as O
-import ./map.bend as P
-import ./statements.bend as L
+import ../../highest-support-162/order.bend as O
+import ../statements.bend as L
 import ./algebra.bend as G
 import ./numbers.bend as N
 import ./logic.bend as B
-import ./tile.bend as T
 
 # Which tiles are under the body, and where on them. `m` is how far the body's center is from
 # the back edge of the first tile.

@@ -369,11 +369,3 @@ def d() -> Term:
 def e() -> Term:
   V{4n}
 
-def f() -> Term:
-  V{5n}
-
-def g() -> Term:
-  V{6n}
-
-def h() -> Term:
-  V{7n}

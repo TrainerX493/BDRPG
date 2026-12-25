@@ -1,14 +1,13 @@
 import Base
-import ../highest-support-162/order.bend as O
-import ./map.bend as P
-import ./statements.bend as L
+import ../../highest-support-162/order.bend as O
+import ../map.bend as P
+import ../statements.bend as L
 import ./numbers.bend as N
 import ./logic.bend as B
 import ./ramps.bend as R
 import ./tile.bend as T
 import ./shape.bend as C
 import ./face.bend as F
-import ./world.bend as W
 import ./under.bend as U
 import ./way.bend as V
 import ./jump.bend as J

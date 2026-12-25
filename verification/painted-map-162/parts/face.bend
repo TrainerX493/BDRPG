@@ -1,13 +1,10 @@
 import Base
-import ../highest-support-162/subject.bend as S
-import ../highest-support-162/order.bend as O
-import ./map.bend as P
-import ./subject.bend as M
-import ./statements.bend as L
+import ../map.bend as P
+import ../subject.bend as M
+import ../statements.bend as L
 import ./numbers.bend as N
 import ./logic.bend as B
 import ./kept.bend as K
-import ./raise.bend as R
 import ./tile.bend as T
 import ./shape.bend as C
 

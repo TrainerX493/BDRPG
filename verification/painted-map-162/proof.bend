@@ -3,14 +3,15 @@ import ../highest-support-162/order.bend as O
 import ./map.bend as P
 import ./subject.bend as M
 import ./statements.bend as L
-import ./numbers.bend as N
-import ./logic.bend as B
-import ./ramps.bend as R
-import ./sides.bend as D
-import ./way.bend as V
-import ./stand.bend as C
-import ./walk.bend as K
-import ./blocked.bend as A
+import ./parts/numbers.bend as N
+import ./parts/logic.bend as B
+import ./parts/ramps.bend as R
+import ./parts/sides.bend as D
+import ./parts/kept.bend as X
+import ./parts/way.bend as V
+import ./parts/stand.bend as C
+import ./parts/walk.bend as K
+import ./parts/blocked.bend as A
 
 # ---------------- The model's answer is right ----------------
 
@@ -169,3 +170,70 @@ def L.player_stands_on_the_highest_floor(plan, s, place, half, body, fits, answe
 
 def L.way_is_blocked_by_a_high_step(plan, s, ahead, half, body, fits, step):
   A.verdict(plan, s, ahead, half, body, step, N.two(Bool, Nat.is_le(1n+body, half), True{}, fits))
+
+# ---------------- Two things the pages say ----------------
+
+def asked_for.on(-plan: P.Plan, -s: P.Spot, -side: P.Side,
+    parts: Pair(Pair(B.Yes(L.wanted(plan, s, side)), B.Yes(L.wanted(plan, s, side))), Pair(B.No(L.crossed(plan, s)), B.No(L.crossed(plan, P.next(s, side)))))) ->
+    Pair(B.Yes(L.wanted(plan, s, side)), B.No(L.crossed(plan, s))):
+  ((yes, _), (no, _)) = parts
+  (yes, no)
+
+def asked_for(+plan: P.Plan, +s: P.Spot, +side: P.Side, ramp: B.Yes(L.ramp(plan, s, side))) -> Pair(B.Yes(L.wanted(plan, s, side)), B.No(L.crossed(plan, s))):
+  asked_for.on(plan, s, side, X.three_of(L.wanted(plan, s, side), L.crossed(plan, s), L.crossed(plan, P.next(s, side)), ramp))
+
+def on_axis.left(+plan: P.Plan, +s: P.Spot, +one: P.Side, +other: P.Side, found: Pair(B.Yes(L.wanted(plan, s, one)), B.No(L.crossed(plan, s)))) ->
+    Pair(B.Yes(L.wanted(plan, s, one) || L.wanted(plan, s, other)), B.No(L.crossed(plan, s))):
+  (yes, no) = found
+  (B.or_left(L.wanted(plan, s, one), L.wanted(plan, s, other), yes), no)
+
+def on_axis.right(+plan: P.Plan, +s: P.Spot, +one: P.Side, +other: P.Side, found: Pair(B.Yes(L.wanted(plan, s, other)), B.No(L.crossed(plan, s)))) ->
+    Pair(B.Yes(L.wanted(plan, s, one) || L.wanted(plan, s, other)), B.No(L.crossed(plan, s))):
+  (yes, no) = found
+  (B.or_right(L.wanted(plan, s, one), L.wanted(plan, s, other), yes), no)
+
+def on_axis(+plan: P.Plan, +s: P.Spot, +one: P.Side, +other: P.Side, some: Or(B.Yes(L.ramp(plan, s, one)), B.Yes(L.ramp(plan, s, other)))) ->
+    Pair(B.Yes(L.wanted(plan, s, one) || L.wanted(plan, s, other)), B.No(L.crossed(plan, s))):
+  match some:
+    case Inl{yes}:
+      on_axis.left(plan, s, one, other, asked_for(plan, s, one, yes))
+    case Inr{yes}:
+      on_axis.right(plan, s, one, other, asked_for(plan, s, other, yes))
+
+def crossing(+plan: P.Plan, +s: P.Spot, x: Pair(B.Yes(L.wanted(plan, s, P.East{}) || L.wanted(plan, s, P.West{})), B.No(L.crossed(plan, s))),
+    z: Pair(B.Yes(L.wanted(plan, s, P.South{}) || L.wanted(plan, s, P.North{})), B.No(L.crossed(plan, s)))) -> Empty:
+  (along_x, no) = x
+  (along_z, _) = z
+  O.clash(L.crossed(plan, s), no, B.and_both(L.wanted(plan, s, P.East{}) || L.wanted(plan, s, P.West{}),
+    L.wanted(plan, s, P.South{}) || L.wanted(plan, s, P.North{}), along_x, along_z))
+
+# No tile has ramps along both x and z, so `floor` in the statements never leaves one out.
+def ramps_never_cross(+plan: P.Plan, +s: P.Spot, x: B.Yes(L.ramp(plan, s, P.East{}) || L.ramp(plan, s, P.West{})),
+    z: B.Yes(L.ramp(plan, s, P.South{}) || L.ramp(plan, s, P.North{}))) -> Empty:
+  crossing(plan, s, on_axis(plan, s, P.East{}, P.West{}, B.or_either(L.ramp(plan, s, P.East{}), L.ramp(plan, s, P.West{}), x)),
+    on_axis(plan, s, P.South{}, P.North{}, B.or_either(L.ramp(plan, s, P.South{}), L.ramp(plan, s, P.North{}), z)))
+
+def Beside(+plan: P.Plan, +s: P.Spot, +ahead: P.Side) -> Bool:
+  L.on_ramp(plan, s) || L.on_ramp(plan, P.next(s, ahead))
+
+def plain.not(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +step: Nat, plain: B.No(Beside(plan, s, ahead)),
+    blocked: L.Blocked(plan, s, ahead, half, body, step)) -> Empty:
+  (yes, _) = blocked
+  O.clash(Beside(plan, s, ahead), plain, B.and_right(L.joined(plan, s, ahead), Beside(plan, s, ahead), yes))
+
+def plain.on(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +step: Nat, plain: B.No(Beside(plan, s, ahead)),
+    exact: L.Exactly(B.Yes(M.blocked(plan, s, ahead, half, body, step)), L.Blocked(plan, s, ahead, half, body, step)),
+    verdict: Or(B.Yes(M.blocked(plan, s, ahead, half, body, step)), B.No(M.blocked(plan, s, ahead, half, body, step)))) -> B.No(M.blocked(plan, s, ahead, half, body, step)):
+  match verdict:
+    case Inl{yes}:
+      Empty.absurd(B.No(M.blocked(plan, s, ahead, half, body, step)), plain.not(plan, s, ahead, half, body, step, plain, Pair.fst(
+        B.Yes(M.blocked(plan, s, ahead, half, body, step)) -> L.Blocked(plan, s, ahead, half, body, step),
+        L.Blocked(plan, s, ahead, half, body, step) -> B.Yes(M.blocked(plan, s, ahead, half, body, step)), exact)(yes)))
+    case Inr{no}:
+      no
+
+# A plain step has no limit of its own: without a ramp on either tile the way is never blocked.
+def plain_way_is_open(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, fits: L.AtMost(1n+body, half), +step: Nat,
+    plain: B.No(Beside(plan, s, ahead))) -> B.No(M.blocked(plan, s, ahead, half, body, step)):
+  plain.on(plan, s, ahead, half, body, step, plain, L.way_is_blocked_by_a_high_step(plan, s, ahead, half, body, fits, step),
+    B.either(M.blocked(plan, s, ahead, half, body, step)))

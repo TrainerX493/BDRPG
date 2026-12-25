@@ -130,34 +130,40 @@ def Stands(+plan: P.Plan, +s: P.Spot, +place: P.Place, +half: Nat, +body: Nat, a
       Pair({there(plan, s, half, place) == True{} : Bool},
         Highest(plan, half, body, center(s, half, place), y))
 
-# ---------------- A step on the way ----------------
+# ---------------- A high step on the way ----------------
 
-# The player only touches tile `t` with an edge: the body has just come to it, or is just
-# leaving it.
+# Only an edge of the body is on tile `t`: the player has just come to that tile, or is
+# just leaving it. The lines ask for its west, east, north and south edge.
 def touches(+half: Nat, +body: Nat, c: P.Spot, t: P.Spot) -> Bool:
   P.Spot{+cx, +cz} = c
   P.Spot{+x, +z} = t
   +tile = (half + half : Nat)
-  Nat.is_eq((cx + body : Nat), (x * tile : Nat)) || Nat.is_eq(cx, (x * tile + tile + body : Nat))
-    || Nat.is_eq((cz + body : Nat), (z * tile : Nat)) || Nat.is_eq(cz, (z * tile + tile + body : Nat))
+  Nat.is_eq((cx + body : Nat), (x * tile : Nat))
+    || Nat.is_eq(cx, (x * tile + tile + body : Nat))
+    || Nat.is_eq((cz + body : Nat), (z * tile : Nat))
+    || Nat.is_eq(cz, (z * tile + tile + body : Nat))
 
-# Somewhere on the way from tile `s` to the next one, an edge of the body touches a tile that
-# is higher there than all other floor under the player, by more than `step`.
+# With the player's center at `c`, an edge of the body touches tile `t`, and that tile at
+# `p`, `q` is more than `step` higher than every place under the player on other tiles.
+def StepAt(+plan: P.Plan, +half: Nat, +body: Nat, +step: Nat, +c: P.Spot, +t: P.Spot, +p: Nat, +q: Nat) -> Type:
+  Pair({touches(half, body, c, t) == True{} : Bool},
+    Pair(Under(plan, half, body, c, t, p, q),
+      @u: P.Spot -> @i: Nat -> @j: Nat -> {P.same_spot(u, t) == False{} : Bool} ->
+        Under(plan, half, body, c, u, i, j) ->
+        AtMost((1n + floor(plan, u, half, i, j) + step * (half + half) : Nat), floor(plan, t, half, p, q))))
+
+# There is such a step somewhere on the way from tile `s` to the next one.
 def HighStep(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +step: Nat) -> Type:
   Exists(Nat, gone => Exists(P.Spot, t => Exists(Nat, p => Exists(Nat, q =>
     Pair(AtMost(gone, (half + half : Nat)),
-      Pair({touches(half, body, center(s, half, P.Walking{ahead, gone}), t) == True{} : Bool},
-        Pair(Under(plan, half, body, center(s, half, P.Walking{ahead, gone}), t, p, q),
-          @u: P.Spot -> @a: Nat -> @b: Nat -> {P.same_spot(u, t) == False{} : Bool} ->
-            Under(plan, half, body, center(s, half, P.Walking{ahead, gone}), u, a, b) ->
-            AtMost((1n + floor(plan, u, half, a, b) + step * (half + half) : Nat),
-              floor(plan, t, half, p, q)))))))))
+      StepAt(plan, half, body, step, center(s, half, P.Walking{ahead, gone}), t, p, q))))))
 
+# A ramp joins this tile to one of its neighbors.
 def on_ramp(+plan: P.Plan, +s: P.Spot) -> Bool:
   ramp(plan, s, P.East{}) || ramp(plan, s, P.South{}) || ramp(plan, s, P.West{}) || ramp(plan, s, P.North{})
 
-# The way between two joined tiles is blocked: a ramp is on at least one of them, and there
-# is a step on the way that is higher than the limit.
+# The way from this tile to the next one is blocked: the two are joined, a ramp is on at
+# least one of them, and there is a step on the way that is higher than the limit.
 def Blocked(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +step: Nat) -> Type:
   Pair({joined(plan, s, ahead) && (on_ramp(plan, s) || on_ramp(plan, P.next(s, ahead))) == True{} : Bool},
     HighStep(plan, s, ahead, half, body, step))
@@ -167,8 +173,9 @@ def Blocked(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +
 def Exactly(a: Type, b: Type) -> Type:
   Pair(a -> b, b -> a)
 
-# For every painted map, tile, place on it or on the way to the next tile, and for every size
-# of tile and body that fits: the model's answer is the right one, and the only right one.
+# `fits` in both laws: the body is narrower than a tile.
+
+# The model's answer is the right one, and the only right one.
 law player_stands_on_the_highest_floor:
   for plan: P.Plan
   for s: P.Spot
@@ -180,7 +187,7 @@ law player_stands_on_the_highest_floor:
   Exactly({M.player(plan, s, place, half, body) == answer : Maybe<&2, Nat>},
     Stands(plan, s, place, half, body, answer))
 
-# For every step limit too: the model blocks a way exactly when it should be blocked.
+# The model blocks a way exactly when it should be blocked.
 law way_is_blocked_by_a_high_step:
   for plan: P.Plan
   for s: P.Spot
