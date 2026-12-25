@@ -12,7 +12,7 @@ The kernel case uses N, E, S and W heights of +0.75, −0.25, +1.5 and +0.5 m re
 
 ## Replaying the native evidence
 
-The [pinned evidence](https://github.com/TrainerX493/BDRPG/tree/b77a1adecd5abf58c1fdc0b24e86f717119ecd20/pr-358) includes two synthetic inputs, the finishes saved by paint, compositor actions, capture settings, videos and traces. The native cross uses four rises so every approach is visible from the center. Its heights in Elevation units are +0.50 north, +0.30 east, +0.20 south and +0.30 west.
+The [pinned evidence](https://github.com/TrainerX493/BDRPG/tree/f81d8058ac7fec639f8fd454d8148b577c1f61da/pr-358) includes two synthetic inputs, the finishes saved by paint, compositor actions, capture settings, videos and traces. The native cross uses four rises so every approach is visible from the center. Its heights in Elevation units are +0.50 north, +0.30 east, +0.20 south and +0.30 west.
 
 From the worktree root build with `(cd desktop && cargo build --release --locked --offline --features remote)`. Leave remote control off. Copy the published `row/input.json` and `cross/input.json` to `row/project.json` and `cross/project.json` under a disposable folder. In that folder, put the two published `walk.json` scripts next to [paint.py](paint.py) as `row.json` and `cross.json`. Run the following from the worktree root with `inputs` set to the folder and `output` set to a fresh output prefix.
 
@@ -30,16 +30,32 @@ The private compositor sends real clicks and saves each copy. The scripted tour 
 
 To reproduce the Inspector pairs, use the same executable and compositor arguments on each saved project in `$output-$scene/project`, this time with [inspect_center.py](inspect_center.py), a fresh output directory and `--elevation 0` for both. The editor opens at the same center and zoom as the paint run. The probe opens the Outliner and clicks the middle tile on the canvas. The separate tour uses the opening zoom, dark theme, scale 1, elevation colors, grid and generated walls. The continuous walk and the standing heights appear in the video and trace.
 
+## Replaying the review cases
+
+The [correction captures](https://github.com/TrainerX493/BDRPG/tree/f81d8058ac7fec639f8fd454d8148b577c1f61da/pr-358/corrections) compare clean release builds of `ab859d9f` and `deb0148b` on the same synthetic inputs. For each case, copy its `*-input.json` to a fresh folder as `project.json`. Use the native command above with the script under [r1b](r1b) named in that case’s JSON. Set `--elevation 3` for the drag and `0` otherwise. Sway supplied real input at 1366×768, scale 1, in the dark theme.
+
+- **Stack** — A wall hides one of two eligible neighbors. Clicking Smooth uphill must leave the file unchanged. **Legacy** starts from the file the old click saved. The Inspector must explain the retained ramp.
+- **Partial** — Only the east ramp has a saved finish. Expect a mixed checkbox and a Step west. One click sets both to Ramps. Undo restores the mixed state.
+- **Drag** — Hold the pointer down through three existing floors. All three must highlight before release. Saving must record four ramps.
+
+The independent [mesh probe](r1b/mesh.rs) clips the rendered surfaces to the walking body at eight widths. Both builds agreed on 65,844 footprints across 480 maps. The [unequal junction](r1b/unequal/saved.json) and its [trace](r1b/unequal/trace.jsonl) use the same walk as the native cross. The trace gives 0.1875 m at the center and −0.03125 m east. The dense alternating-height [timings](r1b/timing.txt) are a stress observation on the earlier build.
+
+To replay the standalone probes, copy `r1b/*.rs` to `src/bin/` in a disposable Rust 2021 package. Add path dependencies on `bdrpg` at the repository root and `editor-model` under `crates/`. Seed it with the root `Cargo.lock` before the first offline release build. Run `mesh` directly. Pass the unpainted row project folder to `preview` and set `R` to an empty temporary directory for `short`. Compare [the original predictions](r1b/predictions.txt) with [the corrected ones](r1b/predictions-fixed.txt). The [stack result](r1b/stack-fixed.txt) keeps both directions walkable without adding a ramp.
+
 ## Controls
 
-On `75fd8afb` the kernel, editor and clipboard tests pass. Each row below changes one behavior in its own archive of that commit with a fresh Cargo target. Each targeted run compiled and failed its assertion (exit 101).
+On `deb0148b` the kernel, editor and clipboard tests pass. Each control changes one behavior in a separate archive of that commit with a fresh Cargo target. The targeted tests must compile and fail their assertions (exit 101).
 
 | Mutation | Check that failed |
 |---|---|
-| Skip the pair write in `Edit::PaintFinish` | All five `shared_finishes` cases, the mixed row, the grouped move, wide strokes and Fill |
+| Skip the pair write in `Edit::PaintFinish` | Four `shared_finishes` cases, the mixed row, the grouped move, wide strokes and Fill |
 | Use the highest joined floor at a corner | Four-way facet heights and support |
 | Block vertical lifts above 250 mm in `Walk::obstruction` | The clear 2.55 m roof case |
 | Ignore all triangle contacts | The 2476 mm body under the junction |
 | Omit `SetFinish` on paste | The turn and mirror case and the Cut test with directed portals |
+| Write the old tile flag from the Inspector | The wall on the stacked side |
+| Omit implicit Steps from the Inspector | The mixed checkbox on the reopened row |
+| Ignore cells when predicting changes | The exact-height repaint |
+| Resolve a repaint before moving its neighbor | The drag that makes a stacked face unambiguous |
 
-Release builds from clean `a6ce8ceb` and `75fd8afb` ran under private Sway on Intel Iris Xe, Vulkan, Mesa 26.3.1. Both versions admitted every requested walk. At the middle of the row the supported base changed from 0 to 0.09375 m. At the native cross it changed from 0 to 0.15625 m. All four arms returned to that same height. Both synthetic projects preserved every floor ID and elevation. The separate light theme captures at scale 1.5 matched on repeated runs of each build. The input and video hashes, settings and exact revisions are in the pinned capture records.
+Release builds from clean `a6ce8ceb` and `deb0148b` ran under private Sway on Intel Iris Xe, Vulkan, Mesa 26.3.1. Both versions admitted every requested walk. At the middle of the row the supported base changed from 0 to 0.09375 m. At the native cross it changed from 0 to 0.15625 m. All four arms returned to that same height. Both synthetic projects preserved every floor ID and elevation. The separate light theme captures at scale 1.5 matched on repeated runs of each build. The input and video hashes, settings and exact revisions are in the pinned capture records.
