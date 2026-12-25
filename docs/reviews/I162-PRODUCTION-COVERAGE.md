@@ -106,6 +106,22 @@ of both routes (apart from a millionth at each end) and the verdicts match that 
 covers unstacked floors in open space. Obstacles over a ramp keep their own fixtures above, and none of this is a proof
 or a Rust/Bend correspondence.
 
+## Addendum: comparison with the signed models (2026-12-25)
+
+[#97](I97-PRODUCTION-CORRESPONDENCE.md) maps every signed law to today's code. The signed models for contact, links and
+headings now answer generated questions, and the normal suite [compares the game with those answers](../../verification/production-97/README.md).
+Three kinds of statement above are out of date:
+
+- **The historical tie discrepancy "has not been remeasured".** It has, and it is gone. On the same 420 maps the game named
+  the roof in 8 of 56 ties, and now names the wall in all 56. #273 fixed it.
+- **First contact: agreement with an independent complete scan, and tie order, are open.** Both are now sampled. The model
+  has no index and takes the solids in order. 3,000 scenes and 2,002 authored maps agree with it, ties included, for
+  ordinary floors, steps, walls, doors and Custom Surfaces.
+- **First-contact selector: whether the index visits every candidate, and slot order, are open.** Sampled by the same scenes.
+  The comparison also found two cases where [rounding gives another answer](I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law).
+
+This is agreement on those inputs. It isn't a proof about Rust, and ramps stay with their own checks above.
+
 ## 1. Topology and committed steps
 
 [The compiler][compile] takes authored Tile Space IDs and cells and publishes
