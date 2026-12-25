@@ -394,22 +394,33 @@ expect_row "^keep +-  $busy  \(commits not on master" "missed a commit made whil
 expect_row "^keep +-  $host  \(holds another" "missed a worktree added while measuring"
 expect_kept "$busy" "$host/inner/draft.md"
 
-# An aged scratch directory may contain a newline (#235). The size and total must remain numeric.
-multiline=$cache/$'review-newline\nordinary suffix'
-fill "$multiline" && touch -d '2 days ago' "$multiline" "$multiline/out.txt" ||
-    fail "could not create aged newline-name scratch"
+# Aged scratch names may contain a newline (#235). The sizes and totals must remain numeric, nothing in a
+# name may run as code, and a du that prints no number must not stop the run.
+multiline=$cache/$'review-newline\nordinary suffix' coded=$cache/$'review-code\n+worktree_paths[$(touch ran-as-code)]\tend'
+unsized=$cache/review-unsized
+fill "$multiline" && fill "$coded" && fill "$unsized" &&
+    find "$multiline" "$coded" "$unsized" -exec touch -d '2 days ago' {} + || fail "could not create aged scratch"
+cat >"$tmp/dubin/du" <<EOF
+#!/bin/sh
+case "\$*" in *"$unsized") printf 'junk\t%s\n' "$unsized"; exit 1 ;; esac
+exec "$(command -v du)" "\$@"
+EOF
 # Measuring "." in that directory avoids passing the multiline path to du.
 expected=$(cd "$multiline" && du -sk . | cut -f1 | numfmt --to=iec --from-unit=1024) ||
     fail "could not measure newline-name scratch"
-listing=$(clean) || fail "newline-name dry run failed"
-grep -Fxq "$(printf '%-8s %6s  %s' remove "$expected" "$cache/review-newline")" <<<"$listing" ||
-    fail "newline-name scratch size does not match its usage"
+measured() { (cd "$tmp" && PATH=$tmp/dubin:$PATH clean "$@"); }
+listing=$(measured) || fail "newline-name dry run failed"
+for name in review-newline review-code; do
+    grep -Fxq "$(printf '%-8s %6s  %s' remove "$expected" "$cache/$name")" <<<"$listing" ||
+        fail "$name scratch size does not match its usage"
+done
+expect_row "^remove +0  $unsized\$" "scratch without a numeric size is not listed with size 0"
 expect_row "^ordinary suffix\$" "newline-name scratch path is not preserved"
 expect_row "^would remove [1-9][0-9.]*[KMG] of scratch;" "newline-name dry run did not finish with a numeric total"
-expect_kept "$multiline"
-listing=$(clean --apply) || fail "newline-name apply failed"
+expect_kept "$multiline" "$coded" "$unsized"
+listing=$(measured --apply) || fail "newline-name apply failed"
 expect_row "^removed [1-9][0-9.]*[KMG]\$" "newline-name apply did not finish with a numeric total"
-expect_gone "$multiline"
+expect_gone "$multiline" "$coded" "$unsized" "$tmp/ran-as-code"
 
 ((failures == 0)) || exit 1
 echo "clean-scratch: fixture test passed"
