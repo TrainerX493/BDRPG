@@ -933,33 +933,78 @@ fn cutting_copies_then_removes_and_a_refused_cut_keeps_the_old_clipboard() {
 }
 
 #[test]
-fn cutting_carries_no_portal_and_undo_gives_it_back() {
+fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     let dir = TestDir::new();
-    let portal = Transition {
-        id: TransitionId(1),
-        from: NodeId(2),
-        to: NodeId(1),
-        kind: TransitionKind::Portal,
-    };
-    let mut editor = session(
-        &dir,
-        &[cell(0, 0, 0), cell(1, 0, 0)],
-        &[Edit::AddTransition(portal)],
+    // Both ways between two heights of the room, then one portal out of it and one into it.
+    let source = dungeon(
+        &[cell(0, 0, 0), cell(1, 0, 10), cell(5, 0, 0)],
+        &[
+            portal(1, 1, 2),
+            portal(2, 2, 1),
+            portal(3, 1, 3),
+            portal(4, 3, 2),
+        ],
     );
-    let room = active((0, 0), (1, 0));
+    let mut project = Project::default();
+    let hall = project.add_map("Hall".into(), source.clone()).unwrap();
+    let yard = project.add_map("Yard".into(), Dungeon::default()).unwrap();
+    let path = dir.0.join("project");
+    project.create_new(&path).unwrap();
+    let mut editor = Session::open(&path, Some(hall)).unwrap();
+    let room = everything((0, 0), (1, 0));
     assert!(editor.copy(&room));
-    assert_eq!(editor.clipboard().unwrap().portal_count(), 1);
+    let copied = editor.clipboard().unwrap().clone();
     let plan = editor.removal(&room).unwrap();
+    // A delete loses all four portals, a cut only the two that its copy leaves out.
+    assert_eq!(plan.losses(false), plan.dependents);
+    assert_eq!(plan.dependents.portals, 4);
+    assert_eq!(plan.losses(true).portals, 2);
+
     assert_eq!(editor.cut(&room, &plan), Ok(true));
+    assert_eq!(editor.clipboard(), Some(&copied));
+    assert_eq!((copied.portal_count(), copied.left_out().portals), (2, 2));
     assert!(editor.map().dungeon().transitions().is_empty());
-    let cut = editor.clipboard().unwrap();
-    assert_eq!((cut.floors().len(), cut.portal_count()), (2, 0));
-    assert_eq!(cut.left_out().portals, 1);
+    let after_cut = editor.map().dungeon().clone();
+
+    // Back where it was and once more: each paste joins its own floors, both ways.
+    let joined = |editor: &Session, x: i32| {
+        let map = editor.map().dungeon();
+        let ends = (map.at(cell(x, 0, 0))?, map.at(cell(x + 1, 0, 10))?);
+        let there = |from, to| {
+            let mut found = map.transitions().values();
+            found.any(|t| (t.from, t.to) == (from, to))
+        };
+        Some((there(ends.0, ends.1), there(ends.1, ends.0)))
+    };
+    assert_eq!(editor.paste((0, 0)), Ok(true));
+    let once = editor.map().dungeon().clone();
+    assert_eq!(editor.paste((10, 0)), Ok(true));
+    let twice = editor.map().dungeon().clone();
+    assert_eq!(joined(&editor, 0), Some((true, true)));
+    assert_eq!(joined(&editor, 10), Some((true, true)));
+    let ids: Vec<_> = twice.transitions().keys().map(|id| id.0).collect();
+    assert_eq!(ids, [5, 6, 7, 8]);
+
+    // Undo gives back the records. The IDs that the pastes used stay taken.
+    let same = |editor: &Session, map: &Dungeon| {
+        let now = editor.map().dungeon();
+        assert_eq!(now.floors(), map.floors());
+        assert_eq!(now.transitions(), map.transitions());
+    };
+    for map in [&once, &after_cut, &source] {
+        assert!(editor.undo());
+        same(&editor, map);
+    }
+    for map in [&after_cut, &once, &twice] {
+        assert!(editor.redo());
+        same(&editor, map);
+    }
+
+    // A cut room moves to another map with its portals too.
+    assert!(editor.open_map(yard));
     assert_eq!(editor.paste((3, 0)), Ok(true));
-    assert!(editor.map().dungeon().transitions().is_empty());
-    assert!(editor.undo());
-    assert!(editor.undo());
-    assert_eq!(editor.map().dungeon().transitions()[&portal.id], portal);
+    assert_eq!(joined(&editor, 3), Some((true, true)));
+    assert_eq!(editor.map().dungeon().transitions().len(), 2);
 }
 
 #[test]
