@@ -23,7 +23,7 @@ apply=0 age=24 all=0 worktrees=0
 while (($#)); do
     case $1 in
         --apply) apply=1 ;;
-        --age) [[ ${2-} =~ ^[0-9]{1,5}$ ]] || { usage >&2; exit 2; }; age=$2; shift ;;
+        --age) [[ ${2-} =~ ^[0-9]{1,5}$ ]] || { usage >&2; exit 2; }; age=$((10#$2)); shift ;; # 010 is ten
         --all) all=1 ;;
         --worktrees) worktrees=1 ;;
         -h | --help) usage; exit 0 ;;

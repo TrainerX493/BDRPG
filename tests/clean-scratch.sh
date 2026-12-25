@@ -298,6 +298,13 @@ done
 grep -E '(^| )worktree remove' "$tmp/git.log" | grep -Eq -- ' (--force|-f)( |$)' && fail "removed a worktree with --force"
 
 clean --age 100000 >/dev/null 2>&1 && fail "accepted --age 100000"
+# A leading zero must not make the hours octal, which would shorten the window or switch it off.
+fill "$cache/review-nine" && touch -d '9 hours ago' "$cache/review-nine" "$cache/review-nine/out.txt"
+listing=$(clean --age 08 2>&1)
+expect_row "^skip .*  $cache/review-recent  \(modified in the last 8h\)" "--age 08 does not skip recent scratch"
+expect_row "^remove .*  $cache/review-nine\$" "--age 08 does not list nine-hour-old scratch"
+listing=$(clean --age 010 2>&1)
+expect_row "^skip .*  $cache/review-nine  \(modified in the last 10h\)" "--age 010 does not mean ten hours"
 
 # The script must judge its own checkout's worktrees, whatever its path or how it is called. Each
 # case runs a copy with --apply, so these come after every check on the main fixture. Every run must
@@ -402,7 +409,7 @@ fill "$multiline" && fill "$coded" && fill "$unsized" &&
     find "$multiline" "$coded" "$unsized" -exec touch -d '2 days ago' {} + || fail "could not create aged scratch"
 cat >"$tmp/dubin/du" <<EOF
 #!/bin/sh
-case "\$*" in *"$unsized") printf 'junk\t%s\n' "$unsized"; exit 1 ;; esac
+case "\$*" in *"$unsized") printf '1junk1\t%s\n' "$unsized"; exit 1 ;; esac
 exec "$(command -v du)" "\$@"
 EOF
 # Measuring "." in that directory avoids passing the multiline path to du.
