@@ -2,13 +2,14 @@
 
 The game worked out the edge of a Tile Space as a number of subdivisions times the rounded size of one. With 30 subdivisions the edge at 2,000 mm came to 2000.0000000000002 mm, where a wall starts at 2000 mm. [Section 2 of the record](../../I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law) has the details.
 
-**Before** is `master` at `a6ce8ce`, after #360 changed the ramps. The error was still there. **After** is `fa8de0f`. From 2026-12-25, on a 4-core x86_64 Linux machine with Rust 1.100.1 and Bend 2.0.41.
+**Before** is `master` at `a6ce8ce`, after #360 changed the ramps. The error was still there. **After** is `fa8de0f`. [Review R1](https://github.com/TrainerX493/BDRPG/pull/361#issuecomment-8066436569) had two of the new tests changed, but no game code. The results that rest on those two are with the changed tests: `every-side.patch` and [each place alone](#each-place-alone). From 2026-12-25, on a 4-core x86_64 Linux machine with Rust 1.100.1 and Bend 2.0.41.
 
 ## Results
 
 | Check | Before | After |
 | --- | --- | --- |
 | The known difference on a step beside a wall | Fails: the wall blocks the step up | Passes, with the same pinned answer. `maps.txt` has not changed |
+| [`every-side.patch`](every-side.patch): every case of two new tests, one with a wall and a roof on one edge and one with a step | 36 of the 96 with a wall and a roof fail, 8 of the 12 for the front of the step and 6 of the 8 for its route. Each of the three fails on all four sides | None fails |
 | [`wider-maps.patch`](../2026-12-25-i97-correspondence/wider-maps.patch): 53,994 walks against the model | 26 differ: 24 name another solid, 2 refuse a clear step | None differ |
 | The same maps: 54,451 answers about standing | None differ | None differ |
 | [`finer-answers.patch`](finer-answers.patch): the 2,531 finer maps of the suite, with the model asked about each of them | Not run | None differ |
@@ -32,12 +33,13 @@ Each place put back to the old rounding, alone, against all Rust tests of the ro
 
 | Place | Revert | Tests that fail |
 | --- | --- | --- |
-| Floors, and Custom Surfaces that end on an edge | `edge-of-solids-rounded` in [breaks.json](breaks.json) | `a_wall_and_a_roof_on_one_tile_edge_tie_with_any_subdivisions`, `finer_subdivisions_change_no_answer` |
+| Floors, and Custom Surfaces that end on an edge | `edge-of-solids-rounded` in [breaks.json](breaks.json) | `a_wall_and_a_roof_on_one_tile_edge_tie_with_rounded_subdivisions`, `finer_subdivisions_change_no_answer` |
+| The same, but only where the distance in millimeters times the subdivisions is 2^50 or more | `far-edges-rounded` | `a_wall_and_a_roof_on_one_tile_edge_tie_with_rounded_subdivisions` |
 | Where a step rises | [route-rounded.patch](route-rounded.patch) | `authored_maps_match_the_first_contact_model`, `finer_subdivisions_change_no_answer`, `subdivisions_do_not_move_the_front_or_the_route_of_a_step` |
 | The drawn front of a step, its place | `step-front-face-rounded` | `subdivisions_do_not_move_the_front_or_the_route_of_a_step` |
 | The drawn front of a step, its two ends | `step-front-ends-rounded` | The same |
 
-[breaks.txt](breaks.txt) has these three and the 34 [recorded breaks](../2026-12-25-i97-correspondence/breaks.json) of `navigation.rs` and `grade.rs`. Every one still fails a test. `custom-edge-inexact` and `half-mm-corners-rounded` are written anew in `breaks.json`, because the fix changed the line that they edit. `standing-without-ramp` and `blocked-still-moves` fail fewer tests than recorded. That is from #360: on `a6ce8ce` they fail 12 and 28.
+[breaks.txt](breaks.txt) has the four named here and the 34 [recorded breaks](../2026-12-25-i97-correspondence/breaks.json) of `navigation.rs` and `grade.rs`. Every one still fails a test. `custom-edge-inexact` and `half-mm-corners-rounded` are written anew in `breaks.json`, because the fix changed the line that they edit. `standing-without-ramp` and `blocked-still-moves` fail fewer tests than recorded. That is from #360: on `a6ce8ce` they fail 12 and 28.
 
 ## Rounded sizes that stay
 
@@ -54,6 +56,11 @@ From the root of a disposable copy, with this folder in `$here`:
 ```sh
 python3 -I $here/../2026-12-25-i97-correspondence/breaks.py $here/breaks.json results.txt
 git apply $here/route-rounded.patch && cargo test --workspace --locked --offline --no-fail-fast; git checkout src
+
+# in a copy of each revision, with tests/traversal.rs and tests/ordinary_elevation_routes.rs from this one
+git apply $here/every-side.patch
+cargo test --locked --test traversal a_wall_and_a_roof -- --nocapture
+cargo test --locked --test ordinary_elevation_routes subdivisions_do_not -- --nocapture
 
 # in a copy of each revision, then compare powers.txt and others.txt from target/tmp
 cp $here/positions.rs tests/ && cargo test --release --locked --test positions -- --nocapture

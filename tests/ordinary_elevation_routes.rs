@@ -238,16 +238,18 @@ fn authored_wall_on_either_face_is_preserved_and_removes_the_ordinary_link() {
     }
 }
 
-/// The front stands on the edges of the Tile Spaces that it joins, and the body goes up right
-/// there. How finely surfaces can be placed inside a Tile Space must not move either.
+/// With 4, 30 and 38 subdivisions, the front stands on the edges of the Tile Spaces that it
+/// joins, and the route up the step is the same.
 #[test]
 fn subdivisions_do_not_move_the_front_or_the_route_of_a_step() {
-    let low = Cell::new(1, 1, 0);
+    // The edges are at 14 and 16 m, where an error in the last digit survives adding half the
+    // body's width. At 2 m that rounds it away.
+    let low = Cell::new(7, 7, 0);
     for (side, min, max) in [
-        (Side::North, [2., 0., 2.], [4., 0.75, 2.]),
-        (Side::East, [4., 0., 2.], [4., 0.75, 4.]),
-        (Side::South, [2., 0., 4.], [4., 0.75, 4.]),
-        (Side::West, [2., 0., 2.], [2., 0.75, 4.]),
+        (Side::North, [14., 0., 14.], [16., 0.75, 14.]),
+        (Side::East, [16., 0., 14.], [16., 0.75, 16.]),
+        (Side::South, [14., 0., 16.], [16., 0.75, 16.]),
+        (Side::West, [14., 0., 14.], [14., 0.75, 16.]),
     ] {
         let high = Cell {
             level: Elevation::from_tenths(30).unwrap(),
