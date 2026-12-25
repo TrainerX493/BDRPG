@@ -742,11 +742,17 @@ fn authored_maps_match_the_first_contact_model() {
 #[test]
 fn finer_subdivisions_change_no_answer() {
     let mut seen = Seen::new();
+    let mut compared = BTreeMap::new();
     for (map, answers) in authored_maps().iter().zip(MAPS.lines()) {
-        for finer in [15, 19].into_iter().filter_map(|times| map.finer(times)) {
-            check_map(map, &finer.compile(), answers, &mut seen);
+        for times in [15, 19] {
+            if let Some(finer) = map.finer(times) {
+                check_map(map, &finer.compile(), answers, &mut seen);
+                *compared.entry(times).or_default() += 1;
+            }
         }
     }
+    // `finer` leaves some maps out. This notices when it leaves out others too.
+    assert_eq!(compared, BTreeMap::from([(15, 1_273), (19, 1_258)]));
     println!("{seen:?}");
 }
 

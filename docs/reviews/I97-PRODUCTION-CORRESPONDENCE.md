@@ -7,7 +7,7 @@
 - **The game rounds differently from the signed contact law in two known cases.** Neither can happen on a map with the editor's own settings.
 - **For the owner to decide:** what to do next. [The options](#6-options-for-the-owner) are at the end. The pick is the same check for histories of Wall Height, Undo and Redo, which four signed laws cover, with one small rounding fix beside it. Nothing here changes how the game works, installs anything or asks for a signature.
 
-**Update, later on 2026-12-25:** with the owner's yes, [option 3](#6-options-for-the-owner) is done. The game now has the edges of Tile Spaces where the walls have them, and the [first of the two differences](#2-two-differences-from-the-contact-law) is gone ([evidence](evidence/2026-12-25-i97-tile-edges/README.md)). The faraway roof stays. The rest of this page is as it was before that, but for the last [review](#8-reviews).
+**Update, later on 2026-12-25:** with the owner's yes, [option 3](#6-options-for-the-owner) is done. The game now has the edges of Tile Spaces where the walls have them, and the [first of the two differences](#2-two-differences-from-the-contact-law) is gone ([evidence](evidence/2026-12-25-i97-tile-edges/README.md)). The faraway roof stays. The rest of this page is as it was before that, but for the last two [reviews](#8-reviews).
 
 The issue asks for four things: the map (sections 1 and 3), a plan for an experiment (5), a recommendation from evidence (4 and 6) and a proposal for the owner (6).
 
@@ -234,6 +234,7 @@ A [trial](evidence/2026-12-25-i97-correspondence/README.md#every-hit) of the fir
 | R2, by Codex | `177dec59` | [CHANGES REQUIRED](https://github.com/TrainerX493/BDRPG/pull/359#issuecomment-8056805543), documentation only: one Medium and five Low. The Medium (R2-1): this page said that the scenes check what FC-SET1 assumes, the same hits with and without the index, but they compare only the first contact. All points are taken, and R2b checked the fixes |
 | R2b | `4d135991` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/359#issuecomment-8057376416): all six points of R2 are fixed. Three Low about wording, all taken, and one suggestion for a test of every hit. Its trial [is kept](evidence/2026-12-25-i97-correspondence/README.md#every-hit) |
 | PR 361, R1 | `2d8ae436` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/361#issuecomment-8066436569), on the fix of the first difference: two Low. Two new tests noticed the old rounding on some sides only, and a sentence about the maps left out was incomplete. One suggestion: test edges past the 2^50 limit. All are taken |
+| PR 361, R2, by Codex | `f6b8b7f6` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/361#issuecomment-8067116427), from the source and the evidence: two Low. The evidence said that a probe writes down every position, but it keeps only a fingerprint of them. And a new test would have passed with none of its maps left. One suggestion: the commands that repeat all 38 recorded breaks. All are taken |
 
 [s-delete]: https://github.com/TrainerX493/BDRPG/pull/33#issuecomment-7534993816
 [s-plan]: https://github.com/TrainerX493/BDRPG/issues/55#issuecomment-7668696491

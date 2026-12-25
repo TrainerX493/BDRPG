@@ -125,7 +125,8 @@ fn random_map(r: &mut Random, numbers: &[u16]) -> (u16, Dungeon) {
     (s, map)
 }
 
-/// Every position that a caller can read, bit for bit.
+/// A fingerprint, 64 bits, of the bits of every position that a caller can read. The slabs of
+/// floors and Custom Surfaces, as the search has them, are not among those.
 fn positions(map: &CompiledMap) -> u64 {
     let mut all = Vec::<[f64; 3]>::new();
     let mut blocks = |list: &[Block]| all.extend(list.iter().flat_map(|b| [b.min, b.max]));
@@ -164,7 +165,8 @@ fn positions(map: &CompiledMap) -> u64 {
         })
 }
 
-/// One line for each map: its subdivisions, ramps, positions, blocked floors and walks.
+/// One line for each map: its subdivisions, how many ramps, the fingerprint of its positions,
+/// what blocks a floor, and the answer to each walk.
 #[test]
 fn write_compiled_maps() {
     for (name, numbers) in [("powers", &POWERS[..]), ("others", &OTHERS[..])] {

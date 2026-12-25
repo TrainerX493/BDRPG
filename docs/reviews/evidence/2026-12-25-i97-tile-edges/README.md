@@ -2,7 +2,7 @@
 
 The game worked out the edge of a Tile Space as a number of subdivisions times the rounded size of one. With 30 subdivisions the edge at 2,000 mm came to 2000.0000000000002 mm, where a wall starts at 2000 mm. [Section 2 of the record](../../I97-PRODUCTION-CORRESPONDENCE.md#2-two-differences-from-the-contact-law) has the details.
 
-**Before** is `master` at `a6ce8ce`, after #360 changed the ramps. The error was still there. **After** is `fa8de0f`. [Review R1](https://github.com/TrainerX493/BDRPG/pull/361#issuecomment-8066436569) had two of the new tests changed, but no game code. The results that rest on those two are with the changed tests: `every-side.patch` and [each place alone](#each-place-alone). From 2026-12-25, on a 4-core x86_64 Linux machine with Rust 1.100.1 and Bend 2.0.41.
+**Before** is `master` at `a6ce8ce`, after #360 changed the ramps. The error was still there. **After** is `fa8de0f`. [Review R1](https://github.com/TrainerX493/BDRPG/pull/361#issuecomment-8066436569) had two of the new tests changed, but no game code. The results that rest on those two are with the changed tests: `every-side.patch` and [each place alone](#each-place-alone). After [review R2](https://github.com/TrainerX493/BDRPG/pull/361#issuecomment-8067116427) the results under *Which positions change*, *Both searches agree* and *Each place alone* were made again, from fresh copies, and came out the same. From 2026-12-25, on a 4-core x86_64 Linux machine with Rust 1.100.1 and Bend 2.0.41.
 
 ## Results
 
@@ -16,16 +16,34 @@ The game worked out the edge of a Tile Space as a number of subdivisions times t
 
 A standing body can't meet this error. It is narrower than its Tile Space, so it never reaches an edge.
 
-**Which positions change.** [`positions.rs`](positions.rs) compiles 40,000 generated maps with ramps, steps, roofs, walls, doors and Custom Surfaces, and writes down every position, blocked floor and walk. 28,490 of them have a ramp.
+**The finer maps are counted.** The suite's test `finer_subdivisions_change_no_answer` now expects 1,273 maps with 15 times as many subdivisions and 1,258 with 19 times. Until review R2 it had no count, and it passed even with every map left out. Three changes to the test's own filter, `Map::finer`, each alone:
 
-| 20,000 maps each | Before against after |
-| --- | --- |
-| 2, 4, 8, 64, 1,024 or 32,768 subdivisions | The same, bit for bit |
-| 6, 22, 30, 38, 66, 480, 1,002 or 4,560 | 4,993 maps have a position that moved, in its last digits. Of 397,118 walks, 186 name another solid and 32 are clear that were refused. None is newly refused. The blocked floors are the same |
+| `Map::finer` leaves out | Maps compared, 15 and 19 times | Without the count | With it |
+| --- | --- | --- | --- |
+| Every map | 0 and 0 | Passes | Fails |
+| Every map with 19 times as many | 1,273 and 0 | Passes | Fails |
+| Maps from a quarter of the distance on | 1,072 and 987 | Passes | Fails |
 
-The same probe compares the old and the new formula for each power of two up to 32,768, every width of a Tile Space from 1 to 100,000 mm and 40 corners, out to both ends of the map. All 60,000,000 positions are bit-identical.
+**Which positions change.** [`positions.rs`](positions.rs) compiles 40,000 generated maps with steps, roofs, walls, doors and Custom Surfaces, 28,490 of them with ramps too. It writes one line for each map:
 
-**Both searches agree.** With [`one-search.patch`](../2026-12-25-i97-correspondence/one-search.patch) on top of the fix, every walk uses the exact search. All 40,000 maps then give the same two files, so ramps and the maps where both searches meet are covered too. Maps far enough out for the [faraway roof](../../../../verification/production-97/README.md#known-difference) are left out.
+- **A fingerprint of its positions.** The bits of every position that the compiled map gives out, folded into one number of 64 bits: walls, parts of doors, ramps, flat parts of floors at a ramp, fronts of steps, places to stand and routes. The positions themselves aren't kept.
+- **Its blocked floors,** with what blocks each.
+- **Its walks,** by ID, with the answer to each.
+
+So a file can show that a map's positions changed, but not which ones or how far. Two equal fingerprints aren't a proof of equal positions, though a match by accident is very unlikely. The edges of floors and Custom Surfaces in the search aren't in the fingerprint, because the compiled map doesn't give them out. They show only in what they block.
+
+[`compare.py`](compare.py) compares two such files. It stops if a map doesn't have the same walks in both.
+
+| 20,000 maps each, with | Fingerprints | Blocked floors | Answers to 397,118 walks |
+| --- | --- | --- | --- |
+| Powers of two: 2, 4, 8, 64, 1,024 or 32,768 subdivisions (`powers.txt`) | The same | The same | The same |
+| Other numbers: 6, 22, 30, 38, 66, 480, 1,002 or 4,560 (`others.txt`) | Another one for 4,993 maps | The same | 186 name another solid, and 32 are clear that were refused. None is newly refused |
+
+Both sets come from the same random numbers. Only the subdivisions and what depends on them differ, so both have the same walks.
+
+**With a power of two, no edge moves.** That rests on the formula, not on the fingerprints. At an edge the old one is exact as well, because a double holds both the size of a subdivision and the edge. For corners inside a Tile Space the rule hasn't changed. The same probe compares both formulas for each power of two up to 32,768, every width of a Tile Space from 1 to 100,000 mm and 40 corners, out to both ends of the map. All 60,000,000 positions are bit-identical.
+
+**Both searches agree.** With [`one-search.patch`](../2026-12-25-i97-correspondence/one-search.patch) on top of the fix, every walk uses the exact search. The blocked floors and the answer to every walk are then the same as with the fix alone, on all 40,000 maps. That covers ramps and the maps where both searches meet too. Maps far enough out for the [faraway roof](../../../../verification/production-97/README.md#known-difference) are left out.
 
 ## Each place alone
 
@@ -54,17 +72,29 @@ Preview draws floors at whole Tile Spaces already. The fronts of steps now end e
 From the root of a disposable copy, with this folder in `$here`:
 
 ```sh
-python3 -I $here/../2026-12-25-i97-correspondence/breaks.py $here/breaks.json results.txt
+# the 38 rows of breaks.txt: first the six in this folder's breaks.json, then the 32 others from
+# the earlier folder's. breaks.py skips a name that results.txt has already. 10 minutes
+old=$here/../2026-12-25-i97-correspondence
+python3 -I $old/breaks.py $here/breaks.json results.txt
+python3 -I $old/breaks.py $old/breaks.json results.txt $(cut -d' ' -f1 $here/breaks.txt)
+diff results.txt $here/breaks.txt
+
 git apply $here/route-rounded.patch && cargo test --workspace --locked --offline --no-fail-fast; git checkout src
+
+# the test must fail when no finer map is left
+sed -i 's/all(fine)/all(|c| fine(c) \&\& false)/' tests/bend_models.rs
+cargo test --locked --test bend_models finer_subdivisions; git checkout tests
 
 # in a copy of each revision, with tests/traversal.rs and tests/ordinary_elevation_routes.rs from this one
 git apply $here/every-side.patch
 cargo test --locked --test traversal a_wall_and_a_roof -- --nocapture
 cargo test --locked --test ordinary_elevation_routes subdivisions_do_not -- --nocapture
 
-# in a copy of each revision, then compare powers.txt and others.txt from target/tmp
+# in a copy of each revision, $before and $after, and in one of the fix with one-search.patch
 cp $here/positions.rs tests/ && cargo test --release --locked --test positions -- --nocapture
-python3 -I $here/compare.py before.txt after.txt
+# then, for the two revisions
+python3 -I $here/compare.py $before/target/tmp/powers.txt $after/target/tmp/powers.txt
+python3 -I $here/compare.py $before/target/tmp/others.txt $after/target/tmp/others.txt
 
 git apply $here/finer-answers.patch
 cargo test --locked --test bend_models finer_maps_write -- --ignored
