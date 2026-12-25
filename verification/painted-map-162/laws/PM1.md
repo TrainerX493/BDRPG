@@ -89,7 +89,7 @@ These are the definitions in `statements.bend`, in order. They mention no straig
 
 ## What the meaning and the model share
 
-- **`map.bend`:** which tiles are painted, how high and with which choice, which walls there are, and which spot is next on a side. The laws take these as given. A mistake there would be in both, and the proof can miss it. It still passes, for example, if every wall is ignored. The examples and [the comparison with the game](../README.md#the-model-and-the-game) can.
+- **`map.bend`:** which tiles are painted, how high and with which choice, which walls there are, and which spot is next on a side. The laws take these as given. A mistake there would be in both, and the proof can miss it. It still passes, for example, if every wall is ignored. The examples and [the comparison with the game](../README.md#the-model-and-the-game) can catch it.
 - **The numbers** `reach`, `steep`, `step`, `half` and `body`. The laws hold for all of them. They don't say that the game uses 0.7 or 250 mm.
 - **Nothing else.** Joined tiles, ramps, slopes, the body's square and steps are written twice, in different ways. The model goes the way the Rust code does: it lists the ways up, makes a list of ramps, strikes out the crossing ones, turns tiles into straight pieces, takes the highest candidate of the front and back edge (that is HS1's signed model), adds a fixed lift for a ramp across the way, and compares heights at the two places where a floor comes or goes. The proof shows that this gives what the meaning says.
 
@@ -101,7 +101,7 @@ Both follow one rule for where ramps go. So the proof shows that the model carri
 - **Stacked floors.** One floor in each column.
 - **Doors, custom surfaces and portals.**
 - **Headroom and roofs.** A way can also be blocked for those. The second law is only about steps.
-- **The thickness of walls beside the way.** In the game, a body too wide to fit between two walls is blocked, and can't stand there. With 2,000 mm tiles and the default 200 mm walls, that is a body over 1,800 mm wide. The laws only ask whether a wall is between two tiles.
+- **The thickness of walls beside the way.** In the game, a body that reaches into a wall beside it is blocked, and can't stand there. A wall on one side is enough. With 2,000 mm tiles and the default 200 mm walls, that is a body over 1,800 mm wide. The laws only ask whether a wall is between two tiles.
 - **The route.** It gives the height at each place. It doesn't say what the route between them looks like, such as where the vertical lifts go. A corner between tiles, or any place off the line between two centers, isn't covered.
 - **Which floor is named** when a way is blocked.
 - **Rounding.** The game works out heights with floating-point numbers. The model is exact.

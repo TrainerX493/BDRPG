@@ -24,7 +24,7 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 
 There is no `@unsafe` definition, foreign code or `?` placeholder. In two copies of the emitted book, one law's proof was damaged: half a tile and the body swapped in the first, the body given as the step limit in the second. The kernel refuses both at that law.
 
-The meaning was also worked out directly, by trying every whole place, and compared with the model: 393,472 questions on 600 random 3 by 3 maps, with no difference. That program isn't kept here, because the proof covers what it did. The counts "of 33,952" below come from it too, so they can't be repeated from this folder. The other columns can.
+The meaning was also worked out directly, by trying every whole place, and compared with the model: 393,472 questions on 600 random 3 by 3 maps, with no difference. That program isn't kept here, because the proof covers what it did. The counts "of 33,952" below come from it too, so they can't be repeated from this folder. The other columns can, except "seems so".
 
 `tools/verify.sh`, and so every GitHub run, checks the exact hashes of the four files a signature would cover, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes on PM1's page with those files and the toolchain lock, and refuses a `maps.txt` that wasn't made with this model. The rest of HS1, which the proof uses, has its own check. It doesn't replay Bend.
 
@@ -190,3 +190,4 @@ Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/ve
 | Round | Reviewed | Verdict |
 | --- | --- | --- |
 | R1 | `72986c58` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8051742061): no change to a file a signature would cover. One Medium: PM1's page didn't say that walls beside the way are left out. Six Low and one suggestion, on wording and evidence. All taken. The reviewer's own search on 5,100 maps found no difference from the model or the game. |
+| R1b | `6c932258` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8051824391): R1 corrected. Four Low on wording, all taken. |
