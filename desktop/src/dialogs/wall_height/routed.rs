@@ -1,8 +1,10 @@
 //! #161 and #227: generated mixes of opening a map, Wall Height, Cancel, Undo, Redo and Save on
 //! two maps, through the editor's own routing: real pointer and key events in egui, the
 //! shortcuts, the workspace and the dialogs, in memory. After every step both maps are compared
-//! with an expectation that uses no code of the editor. A sample, not a proof.
-use super::{hundredths, label, Dialog, FIELD};
+//! with an expectation that is written here, with its own table of heights. It takes one thing
+//! from the editor: which earlier text the height field goes back to on its own Undo or Redo.
+//! A sample, not a proof.
+use super::{Dialog, FIELD};
 use crate::shortcuts::Keymap;
 use crate::Editor;
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
@@ -20,12 +22,13 @@ use std::rc::Rc;
 const MAPS: [(u64, &str); 2] = [(7, "Crypt"), (16, "Hall")];
 const CHANGE: &str = "Change wall height…";
 
-/// What the field can hold and the height it stands for. A door needs more than the last one.
-const HEIGHTS: [(&str, Option<u32>); 5] = [
-    ("1.0", Some(2_500)),
-    ("1.2", Some(3_000)),
-    ("1.5", Some(3_750)),
-    ("1.7", Some(4_250)),
+/// What the field can hold, the height it stands for and how the Inspector shows that. A door
+/// needs more than the last one.
+const HEIGHTS: [(&str, Option<(u32, &str)>); 5] = [
+    ("1.0", Some((2_500, "Wall height: 1.0 (2.500 m)"))),
+    ("1.2", Some((3_000, "Wall height: 1.2 (3.000 m)"))),
+    ("1.5", Some((3_750, "Wall height: 1.5 (3.750 m)"))),
+    ("1.7", Some((4_250, "Wall height: 1.7 (4.250 m)"))),
     ("0.5", None),
 ];
 
@@ -70,8 +73,16 @@ struct Expected {
     /// Each map's tab, once it has one, and the map that was shown when it was left.
     tabs: [Option<usize>; 2],
     /// The text in the Wall Height dialog of the open map.
-    dialog: Option<String>,
+    dialog: Option<&'static str>,
+    /// Every text that the dialog's field has had.
+    held: Vec<&'static str>,
 }
+
+/// Said of Undo and Redo, by key or from the menu.
+const ONLY_THE_OTHER: &str = "only the other way left";
+const NEITHER: &str = "neither way left";
+/// Of a step that nobody would miss.
+const NOTHING: &str = "nothing";
 
 impl Expected {
     fn height(&self, map: usize) -> u32 {
@@ -80,20 +91,31 @@ impl Expected {
 
     /// The height that Apply would take, if its button is on.
     fn ready(&self) -> Option<u32> {
-        let text = self.dialog.as_deref()?;
+        let text = self.dialog?;
         let height = HEIGHTS.iter().find(|h| h.0 == text).unwrap().1;
+        let height = height.map(|(mm, _)| mm);
         height.filter(|&mm| mm != self.height(self.open))
     }
 
-    /// What the step does, and whether that changes anything. For Cancel, whether it threw away
-    /// a height that Apply would have taken.
-    fn step(&mut self, number: usize, step: Step) -> bool {
-        let (current, ready) = (self.height(self.open), self.ready());
+    /// Whether the open map has something to undo, and to redo.
+    fn history(&self) -> (bool, bool) {
+        let line = &self.maps[self.open];
+        (line.at > 0, line.at + 1 < line.heights.len())
+    }
+
+    fn unsaved(&self) -> bool {
+        (0..2).any(|map| self.height(map) != self.maps[map].saved)
+    }
+
+    /// Does the step, and says what it did.
+    fn step(&mut self, number: usize, step: Step) -> &'static str {
+        let (current, ready, unsaved) = (self.height(self.open), self.ready(), self.unsaved());
+        let (undo, redo) = self.history();
+        let before = (self.open, self.shown);
         let line = &mut self.maps[self.open];
         match step {
             Step::Open(map) | Step::Tab(map) => {
-                let moved = map != self.open;
-                if moved {
+                if map != self.open {
                     self.tabs[self.open] = Some(self.shown);
                     self.open = map;
                     // A tab comes back as it was left.
@@ -103,26 +125,24 @@ impl Expected {
                     self.shown = map;
                 }
                 self.tabs[map].get_or_insert(map);
-                moved
             }
-            Step::Inspect(map) => {
-                let moved = map != self.shown;
-                self.shown = map;
-                moved
-            }
+            Step::Inspect(map) => self.shown = map,
             Step::Ask => {
-                let on = self.open == self.shown;
-                self.dialog = on.then(|| text_of(current).into());
-                on
+                if self.open != self.shown {
+                    return "button off";
+                }
+                self.dialog = Some(text_of(current));
+                self.held = vec![text_of(current)];
+                return "dialog";
             }
             Step::Type(text) => {
-                self.dialog = Some(HEIGHTS[text].0.into());
-                false
+                self.dialog = Some(HEIGHTS[text].0);
+                self.held.push(HEIGHTS[text].0);
+                return "typed";
             }
             Step::Apply => {
                 let Some(height) = ready else {
-                    // The button is off.
-                    return false;
+                    return "button off";
                 };
                 line.heights.truncate(line.at + 1);
                 line.made.truncate(line.at + 1);
@@ -130,36 +150,55 @@ impl Expected {
                 line.made.push(number);
                 line.at += 1;
                 self.dialog = None;
-                true
+                return "changed";
             }
             Step::Cancel | Step::Escape | Step::ClickOutside => {
                 self.dialog = None;
-                ready.is_some()
+                return match ready {
+                    Some(_) => "a new height thrown away",
+                    None => "no new height",
+                };
             }
-            // The dialog has the keys while it is up.
-            Step::Undo | Step::Redo if self.dialog.is_some() => false,
-            Step::Undo | Step::MenuUndo => {
-                let can = line.at > 0;
-                line.at -= usize::from(can);
-                can
+            Step::Undo | Step::Redo if self.dialog.is_some() => return "the dialog has the key",
+            Step::Undo | Step::MenuUndo if undo => {
+                line.at -= 1;
+                return "changed";
             }
-            Step::Redo | Step::MenuRedo => {
-                let can = line.at + 1 < line.heights.len();
-                line.at += usize::from(can);
-                can
+            Step::Redo | Step::MenuRedo if redo => {
+                line.at += 1;
+                return "changed";
+            }
+            Step::Undo | Step::MenuUndo | Step::Redo | Step::MenuRedo => {
+                return if undo || redo {
+                    ONLY_THE_OTHER
+                } else {
+                    NEITHER
+                };
             }
             Step::Save => {
                 for map in 0..2 {
                     self.maps[map].saved = self.height(map);
                 }
-                false
+                return if unsaved { "saved" } else { NOTHING };
             }
+        }
+        if before == (self.open, self.shown) {
+            NOTHING
+        } else {
+            "changed"
         }
     }
 }
 
+/// The field's text and the Inspector's.
+fn row_of(height: u32) -> (&'static str, &'static str) {
+    let mut rows = HEIGHTS.iter().filter_map(|&(text, h)| h.map(|h| (text, h)));
+    let (text, (_, shown)) = rows.find(|row| row.1 .0 == height).unwrap();
+    (text, shown)
+}
+
 fn text_of(height: u32) -> &'static str {
-    HEIGHTS.iter().find(|h| h.1 == Some(height)).unwrap().0
+    row_of(height).0
 }
 
 fn records(node: u64, x: i32) -> MapRecords {
@@ -185,6 +224,8 @@ struct Desk {
     expected: Expected,
     /// The game's revision for the step that made a height.
     numbers: BTreeMap<(usize, usize), u64>,
+    /// Whether Undo and Redo were on when the Edit menu was last open, and should have been.
+    menu: [(bool, bool); 2],
     /// The next frames send their input to the other map, as a broken build would.
     astray: Rc<Shared<bool>>,
 }
@@ -251,7 +292,9 @@ impl Desk {
                 shown: 0,
                 tabs: [Some(0), None],
                 dialog: None,
+                held: Vec::new(),
             },
+            menu: [(false, false); 2],
             numbers: [((0, 0), 0), ((1, 0), 0)].into(),
             astray,
         }
@@ -298,37 +341,38 @@ impl Desk {
             Step::MenuUndo | Step::MenuRedo => {
                 self.click(Role::Button, "Edit");
                 self.harness.run();
-                let name = if step == Step::MenuUndo {
-                    "Undo"
-                } else {
-                    "Redo"
-                };
-                self.harness.get_by_label_contains(name).click();
+                let [undo, redo] =
+                    ["Undo", "Redo"].map(|name| self.harness.get_by_label_contains(name));
+                let on = [&undo, &redo].map(|item| !item.accesskit_node().is_disabled());
+                self.menu = [on.into(), self.expected.history()];
+                let item = if step == Step::MenuUndo { undo } else { redo };
+                item.click();
             }
             Step::Save => self.harness.key_press_modifiers(command, Key::S),
         }
         self.harness.run();
     }
 
-    /// Does one step in the editor and in the expectation, and says what [`Expected::step`]
-    /// does. `astray` lets the editor send it to the other map.
-    fn step(&mut self, number: usize, step: Step, astray: bool) -> bool {
+    /// Does one step in the editor and in the expectation, and says what it should have done.
+    /// `astray` lets the editor send it to the other map.
+    fn step(&mut self, number: usize, step: Step, astray: bool) -> &'static str {
         self.astray.set(astray);
         self.act(step);
         self.astray.set(false);
-        let changed = self.expected.step(number, step);
+        let did = self.expected.step(number, step);
         let editor = self.harness.state();
-        if step == Step::Apply && changed {
+        if (step, did) == (Step::Apply, "changed") {
             let made = (self.expected.open, number);
             self.numbers.insert(made, editor.session.revision());
         }
         if matches!(step, Step::Undo | Step::Redo) && self.expected.dialog.is_some() {
-            // The field has an Undo of its own. Whatever it shows now is what Apply takes.
+            // The field has an Undo of its own. It can only go to a text that it has had.
             if let Some(Dialog::WallHeight(draft)) = &editor.dialog {
-                self.expected.dialog = Some(draft.text.clone());
+                let mut held = self.expected.held.iter().copied();
+                self.expected.dialog = held.find(|&text| text == draft.text);
             }
         }
-        changed
+        did
     }
 
     fn compare(&self) -> Result<(), String> {
@@ -364,32 +408,29 @@ impl Desk {
             let history = (line.at > 0, line.at + 1 < line.heights.len());
             same(name, (game.can_undo(), game.can_redo()), history)?;
         }
-        let saved = (0..2).all(|map| expected.height(map) == expected.maps[map].saved);
-        same("unsaved", session.unsaved(), !saved)?;
+        same("unsaved", session.unsaved(), expected.unsaved())?;
         let dialog = match &editor.dialog {
             None => None,
-            Some(Dialog::WallHeight(draft)) => Some((draft.map, draft.text.clone())),
+            Some(Dialog::WallHeight(draft)) => Some((draft.map, draft.text.as_str())),
             Some(_) => return Err("another dialog".into()),
         };
-        let text = expected.dialog.clone();
-        same("dialog", dialog, text.map(|text| (id(expected.open), text)))?;
+        let text = expected.dialog.map(|text| (id(expected.open), text));
+        same("dialog", dialog, text)?;
 
         // What is on the screen.
-        let height = expected.height(expected.shown);
-        let mut dims = self.seeds[0].dimensions;
-        dims.wall_height_mm = height;
         let seen = |label: &str| self.harness.query_by_label(label).is_some();
-        same("height in the Inspector", seen(&label(dims)), true)?;
-        let ask = self.harness.get_by_role_and_label(Role::Button, CHANGE);
-        let on = !ask.accesskit_node().is_disabled();
-        same("button", on, expected.open == expected.shown)?;
-        if let Some(text) = &expected.dialog {
+        let (_, height) = row_of(expected.height(expected.shown));
+        same(height, seen(height), true)?;
+        let on = |button: &str| {
+            let button = self.harness.get_by_role_and_label(Role::Button, button);
+            !button.accesskit_node().is_disabled()
+        };
+        same(CHANGE, on(CHANGE), expected.open == expected.shown)?;
+        same("Undo and Redo in the menu", self.menu[0], self.menu[1])?;
+        if expected.dialog.is_some() {
             let (number, name) = MAPS[expected.open];
             same("heading", seen(&format!("Map {number} · {name}")), true)?;
-            let apply = self.harness.get_by_role_and_label(Role::Button, "Apply");
-            let now = hundredths(dims, height).map(super::format);
-            let off = Some(text) == now.as_ref() || text == HEIGHTS[4].0;
-            same("Apply", !apply.accesskit_node().is_disabled(), !off)?;
+            same("Apply", on("Apply"), expected.ready().is_some())?;
         }
         Ok(())
     }
@@ -448,31 +489,47 @@ fn next(r: &mut Random, expected: &Expected) -> Step {
     }
 }
 
-/// How often each step was done, and what [`Expected::step`] said.
-type Seen = BTreeMap<(String, bool), usize>;
+/// Everything that has to come up, and all that can but for `nothing`.
+const EVERY: &str = "
+Open: changed
+Tab: changed
+Inspect: changed
+Ask: dialog | button off
+Type: typed
+Apply: changed | button off
+Cancel: a new height thrown away | no new height
+Escape: a new height thrown away | no new height
+ClickOutside: a new height thrown away | no new height
+Undo: changed | only the other way left | neither way left | the dialog has the key
+Redo: changed | only the other way left | neither way left | the dialog has the key
+MenuUndo: changed | only the other way left | neither way left
+MenuRedo: changed | only the other way left | neither way left
+Save: saved
+";
+
+/// How often each step did what [`Expected::step`] said.
+type Seen = BTreeMap<String, usize>;
 
 fn replay(seed: u64, length: usize) -> Seen {
     let (mut random, mut seen) = (Random(seed), Seen::new());
     let mut desk = Desk::new();
     let mut steps = Vec::new();
     for number in 1..=length {
+        // Most steps that nobody would miss get two more tries.
         let mut step = next(&mut random, &desk.expected);
-        // Without the dialog, most steps that change nothing get two more tries.
         for _ in 0..2 {
-            let expected = &desk.expected;
-            let nothing = !expected.clone().step(number, step);
-            if expected.dialog.is_none() && step != Step::Ask && nothing {
-                step = next(&mut random, expected);
+            if desk.expected.clone().step(number, step) == NOTHING {
+                step = next(&mut random, &desk.expected);
             }
         }
         steps.push(step);
-        let changed = desk.step(number, step, false);
+        let did = desk.step(number, step, false);
         if let Err(why) = desk.compare() {
             panic!("seed {seed}, step {number}: {why}\nafter {steps:?}");
         }
         let name = format!("{step:?}");
         let name = name.split('(').next().unwrap();
-        *seen.entry((name.into(), changed)).or_default() += 1;
+        *seen.entry(format!("{name}: {did}")).or_default() += 1;
     }
     seen
 }
@@ -488,32 +545,16 @@ fn mixed_steps_on_two_maps_reach_the_right_one() {
             *seen.entry(step).or_default() += times;
         }
     }
-    println!("{seen:?}");
-    for (step, changed) in [
-        ("Open", true),
-        ("Tab", true),
-        ("Inspect", true),
-        ("Ask", true),
-        ("Ask", false),
-        ("Type", false),
-        ("Apply", true),
-        ("Apply", false),
-        ("Cancel", true),
-        ("Escape", true),
-        ("ClickOutside", true),
-        ("Undo", true),
-        ("Undo", false),
-        ("Redo", true),
-        ("Redo", false),
-        ("MenuUndo", true),
-        ("MenuRedo", true),
-        ("Save", false),
-    ] {
-        assert!(
-            seen.contains_key(&(step.into(), changed)),
-            "{step} {changed}"
-        );
-    }
+    println!("{seen:#?}");
+    let every = EVERY.trim().lines().flat_map(|line| {
+        let (name, all) = line.split_once(": ").unwrap();
+        all.split(" | ").map(move |did| format!("{name}: {did}"))
+    });
+    let every: BTreeSet<_> = every.collect();
+    seen.retain(|step, _| !step.ends_with(": nothing"));
+    let came_up = seen.into_keys().collect();
+    let differ: Vec<_> = every.symmetric_difference(&came_up).collect();
+    assert!(differ.is_empty(), "never, or not in the list: {differ:?}");
 }
 
 /// Runs steps, some of them sent to the wrong map. The first step after which something
