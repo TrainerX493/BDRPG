@@ -73,8 +73,8 @@ def shuffle(here: Bool, inside: Bool, there: Bool, open: Bool, near: Bool, -one:
 
 def link(plan: P.Plan, +s: P.Spot, +side: P.Side) -> {M.link(plan, s, side) == L.joined(plan, s, side) : Bool}:
   match plan:
-    case P.Plan{+tiles, +walls, +reach, +steep}:
-      +plan = {P.Plan{tiles, walls, reach, steep} : P.Plan}
+    case P.Plan{+tiles, +walls, +finishes, +reach, +steep}:
+      +plan = {P.Plan{tiles, walls, finishes, reach, steep} : P.Plan}
       +h = P.height(plan, s)
       +k = P.height(plan, P.next(s, side))
       shuffle(P.painted(plan, s), P.inside(s, side), P.painted(plan, P.next(s, side)), Bool.not(P.walled(plan, s, side)),
@@ -158,37 +158,37 @@ def only_north(up: P.Side, yes: B.Yes(of_side(up, False{}, False{}, False{}, Tru
 
 def ways_view(plan: P.Plan, -at: P.Spot, e: Bool, s: Bool, w: Bool, n: Bool) -> Ways(plan, at, e, s, w, n):
   match plan e s w n:
-    case P.Plan{_, _, _, _} True{} True{} True{} True{}:
+    case P.Plan{_, _, _, _, _} True{} True{} True{} True{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} True{} True{} True{} False{}:
+    case P.Plan{_, _, _, _, _} True{} True{} True{} False{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} True{} True{} False{} True{}:
+    case P.Plan{_, _, _, _, _} True{} True{} False{} True{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} True{} True{} False{} False{}:
+    case P.Plan{_, _, _, _, _} True{} True{} False{} False{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} True{} False{} True{} True{}:
+    case P.Plan{_, _, _, _, _} True{} False{} True{} True{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} True{} False{} True{} False{}:
+    case P.Plan{_, _, _, _, _} True{} False{} True{} False{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} True{} False{} False{} True{}:
+    case P.Plan{_, _, _, _, _} True{} False{} False{} True{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} True{} False{} False{} False{}:
+    case P.Plan{_, _, _, _, _} True{} False{} False{} False{}:
       Inr{(P.East{}, (({==}, {==}), ({==}, up => yes => only_east(up, yes))))}
-    case P.Plan{_, _, _, _} False{} True{} True{} True{}:
+    case P.Plan{_, _, _, _, _} False{} True{} True{} True{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} False{} True{} True{} False{}:
+    case P.Plan{_, _, _, _, _} False{} True{} True{} False{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} False{} True{} False{} True{}:
+    case P.Plan{_, _, _, _, _} False{} True{} False{} True{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} False{} True{} False{} False{}:
+    case P.Plan{_, _, _, _, _} False{} True{} False{} False{}:
       Inr{(P.South{}, (({==}, {==}), ({==}, up => yes => only_south(up, yes))))}
-    case P.Plan{_, _, _, _} False{} False{} True{} True{}:
+    case P.Plan{_, _, _, _, _} False{} False{} True{} True{}:
       Inl{({==}, {==})}
-    case P.Plan{_, _, _, _} False{} False{} True{} False{}:
+    case P.Plan{_, _, _, _, _} False{} False{} True{} False{}:
       Inr{(P.West{}, (({==}, {==}), ({==}, up => yes => only_west(up, yes))))}
-    case P.Plan{_, _, _, _} False{} False{} False{} True{}:
+    case P.Plan{_, _, _, _, _} False{} False{} False{} True{}:
       Inr{(P.North{}, (({==}, {==}), ({==}, up => yes => only_north(up, yes))))}
-    case P.Plan{_, _, _, _} False{} False{} False{} False{}:
+    case P.Plan{_, _, _, _, _} False{} False{} False{} False{}:
       Inl{({==}, {==})}
 
 # ---------------- The ramp that one tile asks for ----------------
@@ -221,14 +221,14 @@ def Asked(-plan: P.Plan, -s: P.Spot) -> Type:
       Pair(B.Yes(L.asks(plan, s, side)), @up: P.Side -> B.Yes(L.asks(plan, s, up)) -> {side == up : P.Side}))))
 
 def low_enough(+plan: P.Plan, +s: P.Spot, +up: P.Side) -> Bool:
-  P.Plan{_, _, _, steep} = plan
+  P.Plan{_, _, _, _, steep} = plan
   Nat.is_le(P.height(plan, P.next(s, up)), Nat.add(P.height(plan, s), steep))
 
 def parts(+plan: P.Plan, +s: P.Spot, +up: P.Side, asks: B.Yes(L.asks(plan, s, up))) ->
     B.And4(P.smooth(plan, s), L.uphill(plan, s, up), Nat.is_eq(L.ways_up(plan, s), 1n), low_enough(plan, s, up)):
   match plan:
-    case P.Plan{+tiles, +walls, +reach, +steep}:
-      +plan = {P.Plan{tiles, walls, reach, steep} : P.Plan}
+    case P.Plan{+tiles, +walls, +finishes, +reach, +steep}:
+      +plan = {P.Plan{tiles, walls, finishes, reach, steep} : P.Plan}
       B.and4(P.smooth(plan, s), L.uphill(plan, s, up), Nat.is_eq(L.ways_up(plan, s), 1n), low_enough(plan, s, up), asks)
 
 def of_uphill(-plan: P.Plan, -s: P.Spot, up: P.Side, yes: B.Yes(L.uphill(plan, s, up))) ->
@@ -283,8 +283,8 @@ def only_up(+plan: P.Plan, +s: P.Spot, +side: P.Side, +up: P.Side,
 def asks_from(+plan: P.Plan, +s: P.Spot, +up: P.Side, smooth: B.Yes(P.smooth(plan, s)), climbs: B.Yes(L.uphill(plan, s, up)),
     one: B.Yes(Nat.is_eq(L.ways_up(plan, s), 1n)), low: B.Yes(low_enough(plan, s, up))) -> B.Yes(L.asks(plan, s, up)):
   match plan:
-    case P.Plan{+tiles, +walls, +reach, +steep}:
-      +plan = {P.Plan{tiles, walls, reach, steep} : P.Plan}
+    case P.Plan{+tiles, +walls, +finishes, +reach, +steep}:
+      +plan = {P.Plan{tiles, walls, finishes, reach, steep} : P.Plan}
       B.and_both(P.smooth(plan, s) && L.uphill(plan, s, up) && Nat.is_eq(L.ways_up(plan, s), 1n), low_enough(plan, s, up),
         B.and_both(P.smooth(plan, s) && L.uphill(plan, s, up), Nat.is_eq(L.ways_up(plan, s), 1n),
           B.and_both(P.smooth(plan, s), L.uphill(plan, s, up), smooth, climbs), one), low)
@@ -304,8 +304,8 @@ def asked_smooth(+plan: P.Plan, +s: P.Spot, smooth: B.Yes(P.smooth(plan, s))) ->
 def one_ramp(+plan: P.Plan, +s: P.Spot, +side: P.Side) ->
     {M.infer.one(plan, [M.Ramp{s, side}]) == Bool.pick(List<&2, M.Ramp>, low_enough(plan, s, side), [M.Ramp{s, side}], Nil{}) : List<&2, M.Ramp>}:
   match plan:
-    case P.Plan{+tiles, +walls, +reach, +steep}:
-      +plan = {P.Plan{tiles, walls, reach, steep} : P.Plan}
+    case P.Plan{+tiles, +walls, +finishes, +reach, +steep}:
+      +plan = {P.Plan{tiles, walls, finishes, reach, steep} : P.Plan}
       %sub_le(P.height(plan, P.next(s, side)), P.height(plan, s), steep) :
         {M.infer.one(plan, [M.Ramp{s, side}]) == Bool.pick(List<&2, M.Ramp>, _, [M.Ramp{s, side}], Nil{}) : List<&2, M.Ramp>}
       {==}

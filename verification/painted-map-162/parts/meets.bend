@@ -10,10 +10,10 @@ import ./sides.bend as D
 
 # A list of ramps and a rule for sides agree when every ramp on the list fits the rule from
 # both of its ends, and every side that fits the rule has its ramp on the list. The two
-# pairs used here are all the ramps with `wanted`, and the kept ones with `ramp`.
+# pairs used here are all the ramps with `wanted`, and the kept ones with `smoothed`.
 
 def rule(+plan: P.Plan, kept: Bool, +s: P.Spot, +side: P.Side) -> Bool:
-  Bool.pick(Bool, kept, L.ramp(plan, s, side), L.wanted(plan, s, side))
+  Bool.pick(Bool, kept, L.smoothed(plan, s, side), L.wanted(plan, s, side))
 
 def Fits(+plan: P.Plan, +kept: Bool, r: M.Ramp) -> Type:
   M.Ramp{+low, +up} = r

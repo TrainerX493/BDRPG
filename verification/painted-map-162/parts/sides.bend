@@ -37,7 +37,7 @@ def six(-a: Bool, -b: Bool, -c: Bool, -d: Bool, -e: Bool, -f: Bool, all: And6(a,
   last
 
 def close(+plan: P.Plan, h: Nat, k: Nat) -> Bool:
-  P.Plan{_, _, reach, _} = plan
+  P.Plan{_, _, _, reach, _} = plan
   Nat.is_le(h, Nat.add(k, reach))
 
 def Joined(-plan: P.Plan, -s: P.Spot, -n: P.Spot, -in: Bool, -wall: Bool) -> Type:
@@ -47,8 +47,8 @@ def Joined(-plan: P.Plan, -s: P.Spot, -n: P.Spot, -in: Bool, -wall: Bool) -> Typ
 def joined_parts(+plan: P.Plan, +s: P.Spot, +side: P.Side, yes: B.Yes(L.joined(plan, s, side))) ->
     Joined(plan, s, P.next(s, side), P.inside(s, side), P.walled(plan, s, side)):
   match plan:
-    case P.Plan{+tiles, +walls, +reach, +steep}:
-      +plan = {P.Plan{tiles, walls, reach, steep} : P.Plan}
+    case P.Plan{+tiles, +walls, +finishes, +reach, +steep}:
+      +plan = {P.Plan{tiles, walls, finishes, reach, steep} : P.Plan}
       +n = P.next(s, side)
       and6(P.inside(s, side), P.painted(plan, s), P.painted(plan, n), Bool.not(P.walled(plan, s, side)),
         close(plan, P.height(plan, s), P.height(plan, n)), close(plan, P.height(plan, n), P.height(plan, s)), yes)
@@ -56,8 +56,8 @@ def joined_parts(+plan: P.Plan, +s: P.Spot, +side: P.Side, yes: B.Yes(L.joined(p
 def joined_from(plan: P.Plan, -s: P.Spot, -side: P.Side,
     all: Joined(plan, s, P.next(s, side), P.inside(s, side), P.walled(plan, s, side))) -> B.Yes(L.joined(plan, s, side)):
   match plan:
-    case P.Plan{+tiles, +walls, +reach, +steep}:
-      -plan = {P.Plan{tiles, walls, reach, steep} : P.Plan}
+    case P.Plan{+tiles, +walls, +finishes, +reach, +steep}:
+      -plan = {P.Plan{tiles, walls, finishes, reach, steep} : P.Plan}
       -n = P.next(s, side)
       six(P.inside(s, side), P.painted(plan, s), P.painted(plan, n), Bool.not(P.walled(plan, s, side)),
         close(plan, P.height(plan, s), P.height(plan, n)), close(plan, P.height(plan, n), P.height(plan, s)), all)
@@ -65,13 +65,13 @@ def joined_from(plan: P.Plan, -s: P.Spot, -side: P.Side,
 def walled_back(plan: P.Plan, +s: P.Spot, side: P.Side, home: {P.next(P.next(s, side), P.opposite(side)) == s : P.Spot}) ->
     {P.walled(plan, P.next(s, side), P.opposite(side)) == P.walled(plan, s, side) : Bool}:
   match plan side:
-    case P.Plan{_, +walls, _, _} P.East{}:
-      Equal.cong(P.Spot, Bool, at => P.has_wall(walls, at, True{}), P.next(P.next(s, P.East{}), P.West{}), s, home)
-    case P.Plan{_, +walls, _, _} P.South{}:
-      Equal.cong(P.Spot, Bool, at => P.has_wall(walls, at, False{}), P.next(P.next(s, P.South{}), P.North{}), s, home)
-    case P.Plan{_, _, _, _} P.West{}:
+    case P.Plan{_, +walls, _, _, _} P.East{}:
+      Equal.cong(P.Spot, Bool, at => P.has_wall(walls, P.Line{at, True{}}), P.next(P.next(s, P.East{}), P.West{}), s, home)
+    case P.Plan{_, +walls, _, _, _} P.South{}:
+      Equal.cong(P.Spot, Bool, at => P.has_wall(walls, P.Line{at, False{}}), P.next(P.next(s, P.South{}), P.North{}), s, home)
+    case P.Plan{_, _, _, _, _} P.West{}:
       {==}
-    case P.Plan{_, _, _, _} P.North{}:
+    case P.Plan{_, _, _, _, _} P.North{}:
       {==}
 
 def joined_back.at(+plan: P.Plan, +s: P.Spot, +side: P.Side,

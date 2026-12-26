@@ -9,10 +9,12 @@ import ./ramps.bend as R
 import ./listed.bend as I
 import ./sides.bend as D
 import ./meets.bend as E
-import ./heads.bend as H
 
 # The model's two lists agree with the rules: every asked ramp with `wanted`, and what is
-# left without the junctions with `ramp`.
+# left without the junctions with `smoothed`.
+
+def Home(-s: P.Spot, -side: P.Side) -> Type:
+  {P.next(P.next(s, side), P.opposite(side)) == s : P.Spot}
 
 def all(+plan: P.Plan) -> List<&2, M.Ramp>:
   M.infer(plan, I.tiles_of(plan))
@@ -139,9 +141,9 @@ def kept_complete(+xs: List<&2, M.Ramp>, rs: List<&2, M.Ramp>, +r: M.Ramp, in: I
         case Inr{more}:
           kept_more(M.remove_junctions(xs, rest), M.Ramp{low, up}, r, bad(xs, M.Ramp{low, up}), kept_complete(xs, rest, r, more, ok))
 
-def ramps_is(plan: P.Plan) -> {M.ramps(plan) == M.remove_junctions(all(plan), all(plan)) : List<&2, M.Ramp>}:
+def ramps_is(plan: P.Plan) -> {M.smoothed(plan) == M.remove_junctions(all(plan), all(plan)) : List<&2, M.Ramp>}:
   match plan:
-    case P.Plan{_, _, _, _}:
+    case P.Plan{_, _, _, _, _}:
       {==}
 
 # No junction at either end is the rule that no crossing is at either end.
@@ -164,7 +166,7 @@ def neither_both(-a: Bool, -b: Bool, no: Pair(B.No(a), B.No(b))) -> B.No(a || b)
   other
 
 def ramp_from(+plan: P.Plan, +s: P.Spot, +side: P.Side, wanted: B.Yes(L.wanted(plan, s, side)), here: B.No(L.crossed(plan, s)),
-    there: B.No(L.crossed(plan, P.next(s, side)))) -> B.Yes(L.ramp(plan, s, side)):
+    there: B.No(L.crossed(plan, P.next(s, side)))) -> B.Yes(L.smoothed(plan, s, side)):
   B.and_both(L.wanted(plan, s, side) && Bool.not(L.crossed(plan, s)), Bool.not(L.crossed(plan, P.next(s, side))),
     B.and_both(L.wanted(plan, s, side), Bool.not(L.crossed(plan, s)), wanted, B.no_yes(L.crossed(plan, s), here)),
     B.no_yes(L.crossed(plan, P.next(s, side)), there))
@@ -182,7 +184,7 @@ def two_no(-plan: P.Plan, -low: P.Spot, -up: P.Side, no: TwoNo(plan, low, up)) -
   two_no.on(L.crossed(plan, low), L.crossed(plan, P.next(low, up)), one, other)
 
 def kept_fits.at(+plan: P.Plan, +low: P.Spot, +up: P.Side, fits: E.Fits(plan, False{}, M.Ramp{low, up}),
-    no: Pair(TwoNo(plan, low, up), TwoNo(plan, low, up)), home: H.Home(low, up)) -> E.Fits(plan, True{}, M.Ramp{low, up}):
+    no: Pair(TwoNo(plan, low, up), TwoNo(plan, low, up)), home: Home(low, up)) -> E.Fits(plan, True{}, M.Ramp{low, up}):
   (one, other) = fits
   ((here, there), (here2, there2)) = no
   (ramp_from(plan, low, up, one, here, there),
@@ -204,7 +206,7 @@ def kept_fits.on(+plan: P.Plan, +low: P.Spot, +up: P.Side, found: Pair(I.In(M.Ra
   (in, no) = found
   kept_fits.asks(plan, low, up, N.two(Bool, L.asks(plan, low, up), True{}, I.infer_sound(plan, I.tiles_of(plan), M.Ramp{low, up}, in)), no)
 
-def kept_fits(+plan: P.Plan, r: M.Ramp, in: I.In(r, M.ramps(plan))) -> E.Fits(plan, True{}, r):
+def kept_fits(+plan: P.Plan, r: M.Ramp, in: I.In(r, M.smoothed(plan))) -> E.Fits(plan, True{}, r):
   match r:
     case M.Ramp{+low, +up}:
       kept_fits.on(plan, low, up, kept_sound(all(plan), all(plan), M.Ramp{low, up},
@@ -212,14 +214,14 @@ def kept_fits(+plan: P.Plan, r: M.Ramp, in: I.In(r, M.ramps(plan))) -> E.Fits(pl
           in))
 
 def kept_in(+plan: P.Plan, +low: P.Spot, +up: P.Side, in: I.In(M.Ramp{low, up}, all(plan)), no: TwoNo(plan, low, up)) ->
-    I.In(M.Ramp{low, up}, M.ramps(plan)):
-  %Equal.sym(List<&2, M.Ramp>, M.ramps(plan), M.remove_junctions(all(plan), all(plan)), ramps_is(plan)) : I.In(M.Ramp{low, up}, _)
+    I.In(M.Ramp{low, up}, M.smoothed(plan)):
+  %Equal.sym(List<&2, M.Ramp>, M.smoothed(plan), M.remove_junctions(all(plan), all(plan)), ramps_is(plan)) : I.In(M.Ramp{low, up}, _)
   kept_complete(all(plan), all(plan), M.Ramp{low, up}, in,
     %Equal.sym(Bool, bad(all(plan), M.Ramp{low, up}), L.crossed(plan, low) || L.crossed(plan, P.next(low, up)), bad_rule(plan, low, up)) : B.No(_)
       neither_both(L.crossed(plan, low), L.crossed(plan, P.next(low, up)), no))
 
-def kept_lists.on(+plan: P.Plan, +s: P.Spot, +side: P.Side, on: E.OnList(s, side, all(plan)), no: TwoNo(plan, s, side), home: H.Home(s, side)) ->
-    E.OnList(s, side, M.ramps(plan)):
+def kept_lists.on(+plan: P.Plan, +s: P.Spot, +side: P.Side, on: E.OnList(s, side, all(plan)), no: TwoNo(plan, s, side), home: Home(s, side)) ->
+    E.OnList(s, side, M.smoothed(plan)):
   match on:
     case Inl{in}:
       Inl{kept_in(plan, s, side, in, no)}
@@ -231,7 +233,7 @@ def kept_lists.on(+plan: P.Plan, +s: P.Spot, +side: P.Side, on: E.OnList(s, side
               here))}
 
 def kept_lists.at(+plan: P.Plan, +s: P.Spot, +side: P.Side, parts: Pair(Pair(B.Yes(L.wanted(plan, s, side)), B.Yes(L.wanted(plan, s, side))), TwoNo(plan, s, side))) ->
-    E.OnList(s, side, M.ramps(plan)):
+    E.OnList(s, side, M.smoothed(plan)):
   ((one, other), no) = parts
   kept_lists.on(plan, s, side, all_lists(plan, s, side, one), no, D.home(plan, s, side, E.rule_joined(plan, False{}, s, side, other)))
 
@@ -246,19 +248,8 @@ def three_of(a: Bool, b: Bool, c: Bool, yes: B.Yes(a && Bool.not(b) && Bool.not(
     case False{} b c:
       Empty.absurd(Pair(Pair(B.Yes(False{}), B.Yes(False{})), Pair(B.No(b), B.No(c))), O.false_not_true(yes))
 
-def kept_lists(+plan: P.Plan, +s: P.Spot, +side: P.Side, yes: B.Yes(L.ramp(plan, s, side))) -> E.OnList(s, side, M.ramps(plan)):
+def kept_lists(+plan: P.Plan, +s: P.Spot, +side: P.Side, yes: B.Yes(L.smoothed(plan, s, side))) -> E.OnList(s, side, M.smoothed(plan)):
   kept_lists.at(plan, s, side, three_of(L.wanted(plan, s, side), L.crossed(plan, s), L.crossed(plan, P.next(s, side)), yes))
 
-def kept_agree(+plan: P.Plan) -> E.Agree(plan, True{}, M.ramps(plan)):
+def kept_agree(+plan: P.Plan) -> E.Agree(plan, True{}, M.smoothed(plan)):
   (+r => in => kept_fits(plan, r, in), +s => +side => yes => kept_lists(plan, s, side, yes))
-
-# ---------------- What the rest of the proof uses ----------------
-
-def meets_x(+plan: P.Plan, +s: P.Spot) -> {M.meets(M.ramps(plan), s, True{}) == L.ramp(plan, s, P.East{}) || L.ramp(plan, s, P.West{}) : Bool}:
-  E.meets_rule(plan, True{}, M.ramps(plan), s, True{}, kept_agree(plan))
-
-def meets_z(+plan: P.Plan, +s: P.Spot) -> {M.meets(M.ramps(plan), s, False{}) == L.ramp(plan, s, P.South{}) || L.ramp(plan, s, P.North{}) : Bool}:
-  E.meets_rule(plan, True{}, M.ramps(plan), s, False{}, kept_agree(plan))
-
-def heads(+plan: P.Plan, +s: P.Spot, +side: P.Side) -> {M.heads(plan, M.ramps(plan), s, side) == L.toward(plan, s, side) : Nat}:
-  H.heads_rule(plan, True{}, M.ramps(plan), s, side, kept_agree(plan))

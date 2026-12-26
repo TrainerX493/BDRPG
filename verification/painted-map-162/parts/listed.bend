@@ -120,7 +120,7 @@ def infer_complete.at(+plan: P.Plan, +at: P.Spot, +h: Nat, +on: Bool, +rest: Lis
           smooth))
 
 def tiles_of(plan: P.Plan) -> List<&2, P.Tile>:
-  P.Plan{tiles, _, _, _} = plan
+  P.Plan{tiles, _, _, _, _} = plan
   tiles
 
 # This tile is somewhere on the list, or it has no Smooth uphill.
@@ -135,10 +135,10 @@ def infer_complete(+plan: P.Plan, tiles: List<&2, P.Tile>, +s: P.Spot, +up: P.Si
 def infer_all(+plan: P.Plan, +s: P.Spot, +up: P.Side, asks: Pair(B.Yes(L.asks(plan, s, up)), B.Yes(L.asks(plan, s, up)))) ->
     In(M.Ramp{s, up}, M.infer(plan, tiles_of(plan))):
   match plan:
-    case P.Plan{+tiles, +walls, +reach, +steep}:
+    case P.Plan{+tiles, +walls, +finishes, +reach, +steep}:
       match asks:
         case (one, other):
-          +plan = {P.Plan{tiles, walls, reach, steep} : P.Plan}
+          +plan = {P.Plan{tiles, walls, finishes, reach, steep} : P.Plan}
           infer_complete(plan, tiles, s, up, one, Pair.fst(B.Yes(P.smooth(plan, s)),
             Pair(B.Yes(L.uphill(plan, s, up)), Pair(B.Yes(Nat.is_eq(L.ways_up(plan, s), 1n)), B.Yes(R.low_enough(plan, s, up)))),
             R.parts(plan, s, up, other)))
