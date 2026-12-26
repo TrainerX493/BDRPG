@@ -123,7 +123,7 @@ fn delete_map_needs_the_press_and_the_release_on_delete() {
 }
 
 #[test]
-fn a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt() {
+fn a_cancel_press_never_acts_on_a_replacement_prompt() {
     // Cancel is the third button of the unsaved prompt and the second of Delete map,
     // where the unsaved prompt has Discard.
     for first in ["unsaved", "delete"] {
@@ -137,7 +137,6 @@ fn a_close_request_while_cancel_is_held_never_acts_on_the_next_prompt() {
         h.run();
         let cancel = button(&h, "Cancel").center();
         pointer(&mut h, cancel, true);
-        // What guard_close does with a window close request.
         request(h.state_mut(), After::Quit);
         h.run();
         pointer(&mut h, cancel, false);

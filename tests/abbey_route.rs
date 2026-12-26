@@ -128,8 +128,11 @@ fn freshly_generated_abbey_keeps_its_walls_and_walks_the_ramp_both_ways() {
         Some(SmoothUphillStatus::Inferred)
     );
     assert_eq!(graph.ramps().len(), 1);
-    assert_eq!(graph.ramps()[&NodeId(196)].to, NodeId(173));
-    assert_eq!(graph.ramps()[&NodeId(196)].ascent, Side::North);
+    assert_eq!(graph.ramps()[&(NodeId(196), NodeId(173))].to, NodeId(173));
+    assert_eq!(
+        graph.ramps()[&(NodeId(196), NodeId(173))].ascent,
+        Side::North
+    );
     // The scripted tour still stops at the far edge of the raised chamber.
     assert!(!graph
         .links()

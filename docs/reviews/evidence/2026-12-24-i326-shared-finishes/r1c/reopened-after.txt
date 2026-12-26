@@ -1,0 +1,15 @@
+Run 1, after record round trip
+workload=row column_major=true maps=1 history_B=30759648 index_B=161088 project_B=6847617 rss_KiB=Some(39876) within=true
+workload=row column_major=true maps=4 history_B=123038592 index_B=161088 project_B=27375312 rss_KiB=Some(150528) within=true
+workload=row column_major=true maps=8 history_B=246077184 index_B=161088 project_B=54745572 rss_KiB=Some(298164) within=true
+workload=row column_major=false maps=8 history_B=144615296 index_B=161088 project_B=54561252 rss_KiB=Some(192268) within=true
+Run 2, after record round trip
+workload=row column_major=true maps=1 history_B=30759648 index_B=161088 project_B=6847617 rss_KiB=Some(39844) within=true
+workload=row column_major=true maps=4 history_B=123038592 index_B=161088 project_B=27375312 rss_KiB=Some(150496) within=true
+workload=row column_major=true maps=8 history_B=246077184 index_B=161088 project_B=54745572 rss_KiB=Some(298132) within=true
+workload=row column_major=false maps=8 history_B=144615296 index_B=161088 project_B=54561252 rss_KiB=Some(192236) within=true
+Run 3, after record round trip
+workload=row column_major=true maps=1 history_B=30759648 index_B=161088 project_B=6847617 rss_KiB=Some(39836) within=true
+workload=row column_major=true maps=4 history_B=123038592 index_B=161088 project_B=27375312 rss_KiB=Some(150552) within=true
+workload=row column_major=true maps=8 history_B=246077184 index_B=161088 project_B=54745572 rss_KiB=Some(298188) within=true
+workload=row column_major=false maps=8 history_B=144615296 index_B=161088 project_B=54561252 rss_KiB=Some(192292) within=true

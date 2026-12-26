@@ -297,6 +297,20 @@ ROOTS
     diff <(sha256sum answers.bend map.bend subject.bend ../highest-support-162/subject.bend) <(head -n 4 maps.txt)
 )
 
+# The signed models' own answers for the game's tests (#97). The contact model is a copy of the
+# signed one; the plan and heading models are checked above.
+check_production_answers() (
+    cd verification/production-97 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+257d4186e5e0aefa11db6615072d8c213da07754e2acd36d95ed8235930d62d5  ../wall-grazing-162/model/approved_contact/contact.bend
+134c3d814cf91537fd8fcdc33f3dca0e5b7d3f3840765e9b861c1a04893dbf69  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    sha256sum --strict --check SOURCES.sha256
+)
+
 step "Bend connection definitions" check_connection_definitions
 step "Bend connection proof sources" check_connection_proofs
 step "Bend diagnostic identity proof sources" python3 -IB tools/check-bend-law.py \
@@ -330,6 +344,7 @@ step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/c
 step "Bend highest support proof sources" check_highest_support
 step "Bend saving proof sources" check_unseen_work
 step "Bend painted map proof sources" check_painted_map
+step "Bend answers for the game" check_production_answers
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
@@ -337,6 +352,7 @@ step "tests (debug)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked
 step "tests (release)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
 step "mutation report" python3 -IB tests/mutants-report.py
 step "native check reports" python3 -IB tests/native-check.py
+step "desktop build helper" bash tests/build-desktop.sh
 step "workshop build" python3 editor/build.py
 step "workshop tests" node tests/workshop.mjs
 step "workshop UI tests" node tests/workshop-ui.mjs

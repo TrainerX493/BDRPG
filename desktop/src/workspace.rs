@@ -1200,8 +1200,7 @@ fn next_draw_size(size: BrushSize) -> BrushSize {
     }
 }
 
-/// The new-floor checkbox names the finish it gives: Steps off, Ramps on.
-fn new_floor_finish(smooth: bool) -> &'static str {
+fn paint_finish(smooth: bool) -> &'static str {
     if smooth {
         "Ramps"
     } else {
@@ -2176,6 +2175,10 @@ mod tests {
                 let session = &mut h.state_mut().session;
                 session.begin_stroke((0.5, 0.5));
                 assert!(session.finish_stroke().unwrap());
+                session.elevation = Elevation::from_level(1);
+                session.begin_stroke((1.5, 0.5));
+                assert!(session.finish_stroke().unwrap());
+                session.elevation = Elevation::from_level(0);
                 let revision = session.revision();
                 h.run();
                 h.get_by_label("Outliner").click();
@@ -3361,9 +3364,8 @@ mod tests {
         assert!(h.state().session.map().dungeon().floors().is_empty());
     }
 
-    /// The new-floor checkbox's label follows the shared choice: Steps or Ramps.
-    fn new_floors(h: &Harness<'_, Editor>) -> &'static str {
-        new_floor_finish(h.state().session.smooth_paint_default())
+    fn finish_label(h: &Harness<'_, Editor>) -> &'static str {
+        paint_finish(h.state().session.smooth_paint_default())
     }
 
     #[test]
@@ -3376,21 +3378,21 @@ mod tests {
             session.save().unwrap();
             h.run();
             let checked = |h: &Harness<'_, Editor>| {
-                h.get_by_label(new_floors(h)).accesskit_node().toggled() == Some(Toggled::True)
+                h.get_by_label(finish_label(h)).accesskit_node().toggled() == Some(Toggled::True)
             };
             assert!(!checked(&h));
-            assert!(!h.get_by_label(new_floors(&h)).is_focused());
+            assert!(!h.get_by_label(finish_label(&h)).is_focused());
             for size in [vec2(1366., 768.), vec2(1280., 720.)] {
                 h.set_size(size / scale);
                 h.run();
                 let frame = h.state().canvas.drawn.unwrap().0;
-                let box_rect = h.get_by_label(new_floors(&h)).rect();
+                let box_rect = h.get_by_label(finish_label(&h)).rect();
                 let exterior = h.get_by_label("Auto Wall").rect();
                 assert!(box_rect.left() >= frame.left() && box_rect.right() <= frame.right());
                 assert!(box_rect.bottom() <= frame.top() && !box_rect.intersects(exterior));
                 assert!(frame.height() >= crate::palette::SIZE.y);
                 assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
-                    egui::Shape::Text(text) if text.galley.text() == new_floors(&h)
+                    egui::Shape::Text(text) if text.galley.text() == finish_label(&h)
                     && !text.galley.elided && shape.clip_rect.expand(1.).contains_rect(text.visual_bounding_rect())
                 )));
             }
@@ -3423,7 +3425,7 @@ mod tests {
                 h.run();
                 assert!(checked(&h));
                 assert_eq!(
-                    h.get_by_label(new_floors(&h))
+                    h.get_by_label(finish_label(&h))
                         .accesskit_node()
                         .is_disabled(),
                     ticks == -121
@@ -3431,7 +3433,7 @@ mod tests {
             }
             h.state_mut().session.elevation = "3.1".parse().unwrap();
             h.run();
-            h.get_by_label(new_floors(&h)).click();
+            h.get_by_label(finish_label(&h)).click();
             h.run();
             h.get_by_role_and_label(Role::Button, "1 · Map 1").click();
             h.run();
@@ -3469,7 +3471,7 @@ mod tests {
                 assert!(h.get_by_label("Auto Wall").is_focused());
                 h.key_press(Key::Tab);
                 h.run();
-                assert!(h.get_by_label(new_floors(&h)).is_focused());
+                assert!(h.get_by_label(finish_label(&h)).is_focused());
                 h.key_press(Key::Space);
                 h.run();
                 assert!(h.state().session.smooth_paint_default());
@@ -3489,26 +3491,35 @@ mod tests {
                 let cell = Cell { x: 0, z: 0, level };
                 let id = s.map().dungeon().at(cell).unwrap();
                 assert_eq!(s.revision(), before + 1);
-                assert_eq!(
-                    s.map().dungeon().smooth_uphill_tiles().collect::<Vec<_>>(),
-                    [id]
-                );
+                let finishes = s.map().dungeon().finishes().collect::<Vec<_>>();
+                assert_eq!(finishes.len(), if tool == Tool::Fill { 4 } else { 0 });
+                assert!(finishes
+                    .iter()
+                    .all(|&(_, _, f)| f == bdrpg::dungeon::Finish::Ramp));
                 assert!(s.undo());
                 assert_eq!(s.revision(), before);
                 assert!(s.map().dungeon().at(cell).is_none());
                 assert!(s.redo());
                 assert_eq!(s.map().dungeon().at(cell), Some(id));
-                assert!(s.map().dungeon().smooth_uphill(id));
+                assert_eq!(s.map().dungeon().finishes().collect::<Vec<_>>(), finishes);
                 s.save().unwrap();
                 assert!(s.smooth_paint_default());
                 let reopened = Session::open(s.directory(), None).unwrap();
                 h.state_mut().replace_session(reopened);
                 h.run();
                 assert_eq!(
-                    h.get_by_label(new_floors(&h)).accesskit_node().toggled(),
+                    h.get_by_label(finish_label(&h)).accesskit_node().toggled(),
                     Some(Toggled::False)
                 );
-                assert!(h.state().session.map().dungeon().smooth_uphill(id));
+                assert_eq!(
+                    h.state()
+                        .session
+                        .map()
+                        .dungeon()
+                        .finishes()
+                        .collect::<Vec<_>>(),
+                    finishes
+                );
             }
         }
     }

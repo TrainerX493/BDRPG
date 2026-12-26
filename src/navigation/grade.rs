@@ -1,6 +1,6 @@
 //! Physical finishes for ordinary neighbors. A ramp never adds a link.
 use super::{Block, Link, LinkId, Point};
-use crate::dungeon::{Dungeon, NodeId};
+use crate::dungeon::{Dungeon, Finish, NodeId};
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Side};
 use std::cmp::Ordering::{Equal, Greater, Less};
@@ -85,11 +85,10 @@ pub(super) fn axis_and_sign(side: Side) -> (usize, f64) {
     }
 }
 
-fn floor_extent(cell: Cell, axis: usize, dimensions: Dimensions, subdivisions: u16) -> [f64; 2] {
-    let coord = if axis == 0 { cell.x } else { cell.z };
-    let step = i64::from(subdivisions);
-    let scale = f64::from(dimensions.cell_mm) / f64::from(subdivisions);
-    [i64::from(coord) * step, (i64::from(coord) + 1) * step].map(|n| n as f64 * scale)
+/// The sides of a Tile Space in millimeters, exact like the walls on them.
+fn floor_extent(cell: Cell, axis: usize, dimensions: Dimensions) -> [f64; 2] {
+    let coord = i64::from(if axis == 0 { cell.x } else { cell.z });
+    [coord, coord + 1].map(|n| n as f64 * f64::from(dimensions.cell_mm))
 }
 
 struct Rise {
@@ -99,12 +98,12 @@ struct Rise {
 }
 
 impl Rise {
-    fn new(lower: Cell, upper: Cell, dimensions: Dimensions, subdivisions: u16) -> Self {
+    fn new(lower: Cell, upper: Cell, dimensions: Dimensions) -> Self {
         let side = direction(lower, upper).expect("a grade joins cardinal neighbors");
         let (axis, sign) = axis_and_sign(side);
         let low = dimensions.center_mm(lower);
         let high = dimensions.center_mm(upper);
-        let faces = floor_extent(upper, axis, dimensions, subdivisions);
+        let faces = floor_extent(upper, axis, dimensions);
         let face = faces[usize::from(sign < 0.0)];
         let mut crest = low;
         crest[axis] = face - sign * f64::from(dimensions.body_width_mm) / 2.0;
@@ -113,12 +112,7 @@ impl Rise {
     }
 }
 
-pub(super) fn walk_route(
-    from: Cell,
-    to: Cell,
-    dimensions: Dimensions,
-    subdivisions: u16,
-) -> WalkRoute {
+pub(super) fn walk_route(from: Cell, to: Cell, dimensions: Dimensions) -> WalkRoute {
     if from.level == to.level {
         return WalkRoute::flat(dimensions.center_mm(from), dimensions.center_mm(to));
     }
@@ -126,7 +120,7 @@ pub(super) fn walk_route(
     let (lower, upper) = if descending { (to, from) } else { (from, to) };
     let Rise {
         low, high, crest, ..
-    } = Rise::new(lower, upper, dimensions, subdivisions);
+    } = Rise::new(lower, upper, dimensions);
     let mut lift = crest;
     lift[1] = low[1];
     let mut route = WalkRoute {
@@ -141,7 +135,7 @@ pub(super) fn walk_route(
 
 #[derive(Default)]
 pub(super) struct FloorGrades {
-    pub(super) ramps: BTreeMap<NodeId, Ramp>,
+    pub(super) ramps: BTreeMap<(NodeId, NodeId), Ramp>,
     pub(super) statuses: BTreeMap<NodeId, SmoothUphillStatus>,
 }
 
@@ -171,14 +165,10 @@ fn unique_on_face(
 pub(super) fn infer(dungeon: &Dungeon, links: &BTreeMap<LinkId, Link>) -> FloorGrades {
     use SmoothUphillStatus::*;
     let mut result = FloorGrades::default();
-    let mut enabled = dungeon.smooth_uphill_tiles().peekable();
-    if enabled.peek().is_none() {
-        return result;
-    }
     let dimensions = dungeon.dimensions();
     let floors = dungeon.floors();
 
-    for from in enabled {
+    for from in dungeon.smooth_uphill_tiles() {
         let lower = floors[&from];
         let mut rising = outgoing(links, from).filter(|&to| floors[&to].level > lower.level);
         let Some(to) = rising.next() else {
@@ -199,56 +189,100 @@ pub(super) fn infer(dungeon: &Dungeon, links: &BTreeMap<LinkId, Link>) -> FloorG
         } else if upper10 - lower10 > i64::from(dimensions.cell_mm) * 10 {
             TooSteep
         } else {
-            let low = dimensions.center(lower);
-            let high = dimensions.center(upper);
-            let (axis, _) = axis_and_sign(ascent);
-            let cross = 2 - axis;
-            let mut min = std::array::from_fn(|i| low[i].min(high[i]));
-            let mut max = std::array::from_fn(|i| low[i].max(high[i]));
-            let cross_cell = i64::from(if cross == 0 { lower.x } else { lower.z });
-            let width = i64::from(dimensions.cell_mm);
-            min[cross] = (cross_cell * width) as f64 / 1000.0;
-            max[cross] = ((cross_cell + 1) * width) as f64 / 1000.0;
-            let bounds = Block { min, max };
-            result.ramps.insert(
-                from,
-                Ramp {
-                    from,
-                    to,
-                    ascent,
-                    bounds,
-                },
-            );
+            result
+                .ramps
+                .insert((from, to), ramp(dungeon, from, to, ascent));
             Inferred
         };
         result.statuses.insert(from, status);
     }
+    // Preserve the old inference (including inactive junctions) on unpainted edges.
+    super::profile::remove_junctions(&mut result);
+    result.statuses.retain(|&from, status| {
+        *status == NoRise
+            || outgoing(links, from).any(|to| {
+                floors[&to].level > floors[&from].level && dungeon.finish(from, to).is_none()
+            })
+    });
+    for (a, b, finish) in dungeon.finishes() {
+        let (from, to) = if floors[&a].level < floors[&b].level {
+            (a, b)
+        } else {
+            (b, a)
+        };
+        result.ramps.remove(&(from, to));
+        if finish == Finish::Step || !links.contains_key(&LinkId::Neighbor(from, to)) {
+            continue;
+        }
+        let lower = floors[&from];
+        let upper = floors[&to];
+        let ascent = direction(lower, upper).unwrap();
+        if lower.level == upper.level
+            || dungeon.finish_neighbor(from, ascent) != Some(to)
+            || !unique_on_face(dungeon, links, from, ascent)
+            || !unique_on_face(dungeon, links, to, ascent.opposite())
+        {
+            continue;
+        }
+        if dimensions.height_mm10(upper.level) - dimensions.height_mm10(lower.level)
+            <= i64::from(dimensions.cell_mm) * 10
+        {
+            result
+                .ramps
+                .insert((from, to), ramp(dungeon, from, to, ascent));
+        } else {
+            result.statuses.insert(from, TooSteep);
+        }
+    }
+    for &(from, _) in result.ramps.keys() {
+        result.statuses.insert(from, Inferred);
+    }
     result
+}
+
+fn ramp(dungeon: &Dungeon, from: NodeId, to: NodeId, ascent: Side) -> Ramp {
+    let dimensions = dungeon.dimensions();
+    let lower = dungeon.floors()[&from];
+    let upper = dungeon.floors()[&to];
+    let low = dimensions.center(lower);
+    let high = dimensions.center(upper);
+    let (axis, _) = axis_and_sign(ascent);
+    let cross = 2 - axis;
+    let mut min = std::array::from_fn(|i| low[i].min(high[i]));
+    let mut max = std::array::from_fn(|i| low[i].max(high[i]));
+    let cross_cell = i64::from(if cross == 0 { lower.x } else { lower.z });
+    let width = i64::from(dimensions.cell_mm);
+    min[cross] = (cross_cell * width) as f64 / 1000.0;
+    max[cross] = ((cross_cell + 1) * width) as f64 / 1000.0;
+    let bounds = Block { min, max };
+    Ramp {
+        from,
+        to,
+        ascent,
+        bounds,
+    }
 }
 
 /// The floor beside each open side of the tiles with a ramp, where a face
 /// closes the gap to it. There is one at most.
 pub(super) fn beside_ramps(
     dungeon: &Dungeon,
-    ramps: &BTreeMap<NodeId, Ramp>,
+    profiles: &super::profile::Profiles,
     ordinary_step_mm: u32,
 ) -> BTreeMap<(NodeId, u8), NodeId> {
     let mut found = BTreeMap::new();
-    for ramp in ramps.values() {
-        let (axis, _) = axis_and_sign(ramp.ascent);
-        for id in [ramp.from, ramp.to] {
-            for side in Side::ALL {
-                let cell = dungeon.floors()[&id];
-                let Some(column) = cell
-                    .neighbor(side)
-                    .filter(|_| axis_and_sign(side).0 != axis)
-                else {
-                    continue;
-                };
-                for (beside, other) in dungeon.within_step(column, ordinary_step_mm) {
-                    if dungeon.closes_gap(cell, beside, ordinary_step_mm) {
-                        found.insert((id, side.heading().index()), other);
-                    }
+    for id in profiles.floors() {
+        let cell = dungeon.floors()[&id];
+        for side in Side::ALL {
+            let Some(column) = cell
+                .neighbor(side)
+                .filter(|_| profiles.edge(id, side).is_some())
+            else {
+                continue;
+            };
+            for (beside, other) in dungeon.within_step(column, ordinary_step_mm) {
+                if dungeon.closes_gap(cell, beside, ordinary_step_mm) {
+                    found.insert((id, side.heading().index()), other);
                 }
             }
         }
@@ -259,30 +293,28 @@ pub(super) fn beside_ramps(
 /// The fronts of the given steps, from the lower floor to the higher one.
 pub(super) fn step_risers(
     dungeon: &Dungeon,
-    ramps: &BTreeMap<NodeId, Ramp>,
+    ramps: &BTreeMap<(NodeId, NodeId), Ramp>,
     profiles: &super::profile::Profiles,
     steps: Vec<(NodeId, NodeId, Side)>,
 ) -> Vec<Block> {
     let dimensions = dungeon.dimensions();
-    let subdivisions = dungeon.layout().subdivisions();
     let floors = dungeon.floors();
     steps
         .into_iter()
         .filter_map(|(from, to, ascent)| {
             let (axis, sign) = axis_and_sign(ascent);
-            if ramps.get(&from).is_some_and(|ramp| ramp.to == to)
-                || profiles.varies_on_face(from, axis)
-                || profiles.varies_on_face(to, axis)
+            if ramps.contains_key(&(from, to))
+                || profiles.edge(from, ascent).is_some()
+                || profiles.edge(to, ascent.opposite()).is_some()
             {
                 return None;
             }
             let lower = floors[&from];
             let upper = floors[&to];
             let cross = 2 - axis;
-            let faces = floor_extent(upper, axis, dimensions, subdivisions);
+            let faces = floor_extent(upper, axis, dimensions);
             let face = faces[usize::from(sign < 0.0)] / 1000.0;
-            let [low, high] =
-                floor_extent(lower, cross, dimensions, subdivisions).map(|n| n / 1000.0);
+            let [low, high] = floor_extent(lower, cross, dimensions).map(|n| n / 1000.0);
             let mut min = [0.0, dimensions.height(lower.level), 0.0];
             let mut max = [0.0, dimensions.height(upper.level), 0.0];
             min[axis] = face;

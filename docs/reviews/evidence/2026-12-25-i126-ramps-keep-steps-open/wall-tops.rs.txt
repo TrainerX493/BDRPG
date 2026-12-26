@@ -1,0 +1,14 @@
+// Add to `mod tests` in desktop/src/preview/scene.rs, then:
+//   cd desktop && PIC=out.ppm cargo test --locked --bin bdrpg-editor zz_picture
+#[test]
+fn zz_picture() {
+    let mut edits = vec![Edit::SetExteriorWalls(true)];
+    edits.extend((0..3).map(|i| Edit::Paint(NodeId(i as u64 + 1), at(0, -i, 20 * i))));
+    edits.push(Edit::SetSmoothUphill(NodeId(1), true));
+    let map = Dungeon::default().edited(&edits).unwrap().compile();
+    let size = [960, 540];
+    let image = render_look(&map, [1., 1.65, 1.9], 0., 0.35, size, size);
+    let mut out = format!("P6 {} {} 255\n", size[0], size[1]).into_bytes();
+    for p in &image.pixels { out.extend([p.r(), p.g(), p.b()]); }
+    std::fs::write(std::env::var("PIC").unwrap(), out).unwrap();
+}

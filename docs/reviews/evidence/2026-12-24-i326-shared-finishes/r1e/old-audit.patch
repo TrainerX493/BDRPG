@@ -1,0 +1,11 @@
+--- r1d/probes/audit.rs
++++ baseline/audit.rs
+@@ -88,7 +88,7 @@
+             for offset in [1, 2, 17, 255] {
+                 let k = (NodeId(x), NodeId(x + offset));
+                 assert_eq!(c.insert(k, j), b.insert(k, j));
+-                assert_eq!(k.bucket(), (x >> 3) as i64);
++                assert_eq!(k.bucket(), (x >> 5) as i64);
+             }
+         }
+     }

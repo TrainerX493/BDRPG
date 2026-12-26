@@ -1,0 +1,8 @@
+   Compiling bdrpg-editor v0.1.0
+    Finished `release` profile [optimized] target(s) in 35.11s
+     Running unittests probe.rs (.git/stay/target/release/build/bdrpg-editor/6b3bf10581d64a16/out/bdrpg_editor-6b3bf10581d64a16)
+
+running 1 test
+test close_while_warning ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 536 filtered out; finished in 0.01s

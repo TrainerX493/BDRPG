@@ -102,7 +102,7 @@ fn odd_increment_uses_exact_reach_and_clearance_before_permission() {
             Edit::SetStart(Some(A)),
         ])
         .unwrap();
-    // The physical 250 mm limit cuts between 9 and 10 ticks at this increment.
+    // A link limit of 250 mm cuts between 9 and 10 ticks at this increment.
     let compiled = map.compile_with_ordinary_step_mm(250);
     assert_eq!(
         compiled.traversal(LinkId::Neighbor(A, B)),
@@ -146,7 +146,7 @@ fn a_single_smooth_link_joins_the_two_authored_centers_and_keeps_the_next_step()
         Some(SmoothUphillStatus::Inferred)
     );
     assert_eq!(map.smooth_uphill_status(B), Some(SmoothUphillStatus::Off));
-    let ramp = &map.ramps()[&A];
+    let ramp = &map.ramps()[&(A, B)];
     assert_eq!((ramp.from, ramp.to, ramp.ascent), (A, B, Side::North));
     assert_eq!(ramp.bounds.min, [0., 0., 3.]);
     assert_eq!(ramp.bounds.max, [2., 0.15, 5.]);
@@ -255,7 +255,7 @@ fn a_low_roof_on_only_the_ramp_never_falls_back_to_the_clear_step() {
         .edited(&[Edit::SetSmoothUphill(A, true)])
         .unwrap()
         .compile();
-    assert!(ramp.ramps().contains_key(&A));
+    assert!(ramp.ramps().contains_key(&(A, B)));
     let blocked = Obstruction::Surface(SurfaceRef::Custom(roof));
     for (node, link) in [(A, up), (B, down)] {
         let mut player = ramp.try_preview_at(node).unwrap();
@@ -376,7 +376,7 @@ fn odd_dimensions_and_signed_map_limits_keep_the_ramp_clear_both_ways() {
             ])
             .unwrap()
             .compile();
-        assert_eq!(map.ramps()[&A].ascent, side);
+        assert_eq!(map.ramps()[&(A, B)].ascent, side);
         assert_eq!(
             map.walk_route(LinkId::Neighbor(A, B)).unwrap().points()[0],
             map.standing_center(A).unwrap()
@@ -582,8 +582,7 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
     let extra = NodeId(14);
     let stack = base.edited(&[Edit::Paint(extra, cell(0, 1, 8))]).unwrap();
     assert_eq!(stack.compile().step_risers(), &[first]);
-    // So does a step before or after a ramp that is too high for the body to
-    // climb. The ramp itself has none.
+    // So does a step before or after a ramp. The ramp itself has none.
     for (heights, ramp, front) in [
         ([0, 20, 50], B, front(4., 0., 0.5)),
         ([0, 30, 50], A, front(2., 0.75, 1.25)),
@@ -599,10 +598,10 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
             .compile();
         let step = if ramp == B { (A, B) } else { (B, C) };
         assert_eq!(map.ramps().len(), 1);
-        assert!(matches!(
+        assert_eq!(
             map.traversal(LinkId::Neighbor(step.0, step.1)),
-            Some(Traversal::Blocked(_))
-        ));
+            Some(&ordinary)
+        );
         assert_eq!(map.step_risers(), &[front], "{heights:?}");
     }
     let obstructed = base

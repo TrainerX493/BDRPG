@@ -1,0 +1,3 @@
+Freehand would_change=false preview=[] finish_stroke=true revision 0->1 finish=Some(Ramp)
+Line would_change=false preview=[] finish_stroke=true revision 0->2 finish=Some(Ramp)
+Rectangle would_change=false preview=[] finish_stroke=true revision 0->3 finish=Some(Ramp)

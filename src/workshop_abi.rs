@@ -67,3 +67,44 @@ pub extern "C" fn painted_continuation(wanted: u32, exits: u32) -> i32 {
         None => -1,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::painted_continuation;
+
+    /// The signed heading model's answers (#55, #97): verification/production-97/headings.bend.
+    const ANSWERS: &str = include_str!("../verification/production-97/headings.txt");
+
+    /// Every question that the Workshop can ask, so this is complete and not a sample.
+    #[test]
+    fn every_painted_continuation_matches_the_heading_model() {
+        let mut checked = 0;
+        for (wanted, line) in (0..).zip(ANSWERS.lines()) {
+            let mut words = line.split(' ');
+            assert_eq!(words.next(), Some(wanted.to_string().as_str()));
+            // The model needs only the exits up to two places away, for all 65,536 sets.
+            assert_eq!(words.next_back(), Some("65536"));
+            let near: Vec<i32> = words
+                .map(|w| if w == "-" { -1 } else { w.parse().unwrap() })
+                .collect();
+            assert_eq!(near.len(), 32);
+            for exits in 0..1 << 16 {
+                let bit = |place: u32| (exits >> ((wanted + 14 + place) % 16) & 1) << place;
+                let five: u32 = (0..5).map(bit).sum();
+                assert_eq!(
+                    painted_continuation(wanted, exits),
+                    near[five as usize],
+                    "{wanted} with exits {exits:#018b}"
+                );
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 16 << 16);
+        // Not a heading, and bits that aren't an exit.
+        for wanted in (16..=1024).chain([u32::MAX - 15, u32::MAX]) {
+            assert_eq!(painted_continuation(wanted, 0xffff), -1);
+        }
+        assert_eq!(painted_continuation(0, 0xffff_0000), -1);
+        assert_eq!(painted_continuation(3, 0xffff_0004), 2);
+    }
+}

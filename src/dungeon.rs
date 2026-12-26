@@ -70,6 +70,17 @@ pub struct Transition {
     pub kind: TransitionKind,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+#[cfg_attr(
+    not(target_family = "wasm"),
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "snake_case")
+)]
+pub enum Finish {
+    Step,
+    Ramp,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Edit {
     Paint(NodeId, Cell),
@@ -84,6 +95,8 @@ pub enum Edit {
     SetExteriorWalls(bool),
     SetDimensions(Dimensions),
     SetSmoothUphill(NodeId, bool),
+    SetFinish(NodeId, NodeId, Finish),
+    PaintFinish(NodeId, Finish),
     Layout(LayoutEdit),
     AddTransition(Transition),
     RemoveTransition(TransitionId),
@@ -102,6 +115,7 @@ pub enum EditError {
     EdgeOccupied(Edge),
     DuplicateTransition(TransitionId),
     DuplicateSmoothUphill(NodeId),
+    InvalidFinish(NodeId, NodeId),
     MissingTransition(TransitionId),
     RetiredNode(NodeId),
     RetiredBoundary(BoundaryId),
@@ -176,6 +190,7 @@ pub struct Dungeon {
     pub(crate) exterior_walls: bool,
     floors: Chunked<NodeId, Cell>,
     smooth_uphill: Chunked<NodeId, ()>,
+    finishes: Chunked<(NodeId, NodeId), Finish>,
     occupants: Chunked<Cell, NodeId>,
     boundaries: Chunked<Edge, Boundary>,
     boundary_ids: Chunked<BoundaryId, ()>,
@@ -196,6 +211,43 @@ impl Dungeon {
     pub fn smooth_uphill_tiles(&self) -> impl Iterator<Item = NodeId> + '_ {
         self.smooth_uphill.keys().copied()
     }
+    pub fn finish(&self, a: NodeId, b: NodeId) -> Option<Finish> {
+        self.finishes.get(&(a.min(b), a.max(b))).copied()
+    }
+
+    pub fn finishes(&self) -> impl Iterator<Item = (NodeId, NodeId, Finish)> + '_ {
+        self.finishes
+            .iter()
+            .map(|(&(a, b), &finish)| (a, b, finish))
+    }
+
+    fn forget_finishes(&mut self, id: NodeId, cell: Cell) {
+        if self.finishes.is_empty() {
+            return;
+        }
+        for column in Side::ALL.into_iter().filter_map(|side| cell.neighbor(side)) {
+            let others: Vec<_> = self
+                .floors_within_ticks(column, u32::MAX)
+                .map(|(_, other)| other)
+                .collect();
+            for other in others {
+                self.finishes.remove(&(id.min(other), id.max(other)));
+            }
+        }
+    }
+
+    /// Match both faces before walls and clearance. A stack must never pick a winner by ID.
+    pub fn finish_neighbor(&self, id: NodeId, side: Side) -> Option<NodeId> {
+        let unique = |at: Cell| {
+            let mut floors =
+                self.floors_within_ticks(at, crate::navigation::DEFAULT_ORDINARY_STEP_TICKS);
+            let first = floors.next()?;
+            floors.next().is_none().then_some(first)
+        };
+        let (other, to) = unique(self.floors.get(&id)?.neighbor(side)?)?;
+        unique(other.neighbor(side.opposite())?).map(|_| to)
+    }
+
     pub fn exterior_walls(&self) -> bool {
         self.exterior_walls
     }
@@ -408,6 +460,7 @@ impl Dungeon {
             }
             Edit::Erase(id) => {
                 let cell = self.cell(id)?;
+                self.forget_finishes(id, cell);
                 self.floors.remove(&id);
                 self.smooth_uphill.remove(&id);
                 self.vacate(cell);
@@ -424,6 +477,9 @@ impl Dungeon {
                 }
                 if self.at(to).is_some() {
                     return Err(EditError::Occupied(to));
+                }
+                if (old.x, old.z) != (to.x, to.z) {
+                    self.forget_finishes(id, old);
                 }
                 // Install the destination first: a boundary touching both locations survives.
                 self.occupants.insert(to, id);
@@ -477,6 +533,24 @@ impl Dungeon {
                 self.dimensions = dims;
             }
             Edit::SetExteriorWalls(enabled) => self.exterior_walls = enabled,
+            Edit::SetFinish(a, b, finish) => {
+                let (from, to) = (self.cell(a)?, self.cell(b)?);
+                if !Side::ALL.into_iter().any(|side| {
+                    from.neighbor(side)
+                        .is_some_and(|cell| (cell.x, cell.z) == (to.x, to.z))
+                }) {
+                    return Err(EditError::InvalidFinish(a, b));
+                }
+                self.finishes.insert((a.min(b), a.max(b)), finish);
+            }
+            Edit::PaintFinish(id, finish) => {
+                self.cell(id)?;
+                for side in Side::ALL {
+                    if let Some(to) = self.finish_neighbor(id, side) {
+                        self.finishes.insert((id.min(to), id.max(to)), finish);
+                    }
+                }
+            }
             Edit::SetSmoothUphill(id, enabled) => {
                 self.cell(id)?;
                 if enabled {

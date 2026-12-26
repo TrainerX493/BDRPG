@@ -1,0 +1,51 @@
+diff --git a/src/navigation/collision/bend_model.rs b/src/navigation/collision/bend_model.rs
+index 250a326..75cd819 100644
+--- a/src/navigation/collision/bend_model.rs
++++ b/src/navigation/collision/bend_model.rs
+@@ -325,3 +325,46 @@ fn write_scenes_for_the_bend_model() {
+     });
+     std::fs::write(format!("{folder}/scenes.txt"), lines.collect::<String>()).unwrap();
+ }
++
++#[test]
++#[ignore]
++fn time_both_searches() {
++    use std::{hint::black_box, time::Instant};
++    let cases: Vec<_> = cases().collect();
++    let count: usize = cases.iter().map(|c| c.scene.queries.len()).sum();
++    let ready: Vec<_> = cases
++        .iter()
++        .map(|case| {
++            let routes = case.scene.queries.iter().map(|query| match query {
++                Query::Stand(at) => vec![*at; 2],
++                Query::Route(route) => route.clone(),
++            });
++            let routes: Vec<_> = routes.collect();
++            let doubles = |r: &Vec<Place>| r.iter().map(|&p| case.millimeters(p)).collect();
++            let whole = |r: &Vec<Place>| r.iter().map(|&p| case.exact_place(p, 1)).collect();
++            let doubles: Vec<Vec<Point>> = routes.iter().map(doubles).collect();
++            let whole: Vec<Vec<exact::Point>> = routes.iter().map(whole).collect();
++            (case.collision(false), doubles, case.exact(false), whole)
++        })
++        .collect();
++    let each = |started: Instant| started.elapsed().as_nanos() / (10 * count) as u128;
++    for _ in 0..5 {
++        let started = Instant::now();
++        for (search, routes, ..) in ready.iter().cycle().take(10 * ready.len()) {
++            for route in routes {
++                black_box(search.sweep(black_box(route)));
++            }
++        }
++        let doubles = each(started);
++        let started = Instant::now();
++        for (.., search, routes) in ready.iter().cycle().take(10 * ready.len()) {
++            for route in routes {
++                black_box(search.sweep(black_box(route), 1));
++            }
++        }
++        println!(
++            "doubles {doubles} ns, exact {} ns a question",
++            each(started)
++        );
++    }
++}

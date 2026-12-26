@@ -1,0 +1,10 @@
+{"ms": 28606530, "event": "capture", "name": "0-start", "sha256": "4e3c707485f4b85da1d5f3b9c082f765fe67d15e895fd970051150f2a4b0b737"}
+{"ms": 28606548, "event": "click", "at": [55, 104], "button": "right"}
+{"ms": 28607235, "event": "click", "at": [82, 183], "button": "left"}
+{"ms": 28608240, "event": "move", "at": [1054, 607]}
+{"ms": 28608826, "event": "capture", "name": "delete", "sha256": "9556df1c906fdd2e6296a24320287e2b42b8bc8d9404bbce5f7f52312ee2e907"}
+{"ms": 28609862, "event": "capture", "name": "closed", "sha256": "9556df1c906fdd2e6296a24320287e2b42b8bc8d9404bbce5f7f52312ee2e907"}
+{"ms": 28609862, "event": "click", "at": [430, 392], "button": "left"}
+{"ms": 28610684, "event": "capture", "name": "choice", "sha256": "c9c3d3c5490aae069f207eed2f790df78517e289abfa97e137f7f34191a19e9d"}
+{"ms": 28610684, "event": "key", "key": "Escape"}
+{"ms": 28611008, "event": "capture", "name": "stay", "sha256": "36cdbea20dbed6fcb50031456a864ff5fdd063bacc18e7784d98fe26369a49ad"}

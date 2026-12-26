@@ -46,7 +46,7 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
                 .unwrap();
             assert!(dungeon.transitions().is_empty());
             let map = dungeon.compile();
-            // Ordinary adjacency changed, not the supported-transfer limit.
+            // Ordinary adjacency changed, not the stored step size.
             assert_eq!(map.dimensions().step_mm, 250);
             let lower = dungeon.compile_with_ordinary_step_mm(250);
             assert_eq!(lower.dimensions(), map.dimensions());
@@ -89,8 +89,8 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
 
             let poses = if smooth {
                 assert_eq!(map.ramps().len(), 2);
-                assert_eq!((map.ramps()[&A].from, map.ramps()[&A].to), (A, B));
-                assert_eq!((map.ramps()[&B].from, map.ramps()[&B].to), (B, C));
+                assert_eq!((map.ramps()[&(A, B)].from, map.ramps()[&(A, B)].to), (A, B));
+                assert_eq!((map.ramps()[&(B, C)].from, map.ramps()[&(B, C)].to), (B, C));
                 assert!(map.step_risers().is_empty());
                 [[1., ramp_a_y, 1.], [3., ramp_b_y, 1.], [5., 2.5, 1.]]
             } else {
@@ -234,6 +234,47 @@ fn authored_wall_on_either_face_is_preserved_and_removes_the_ordinary_link() {
                 );
                 assert_eq!(player.current(), from);
             }
+        }
+    }
+}
+
+/// With 4, 30 and 38 subdivisions, the front stands on the edges of the Tile Spaces that it
+/// joins, and the route up the step is the same.
+#[test]
+fn subdivisions_do_not_move_the_front_or_the_route_of_a_step() {
+    // The edges are at 14 and 16 m, where an error in the last digit survives adding half the
+    // body's width. At 2 m that rounds it away.
+    let low = Cell::new(7, 7, 0);
+    for (side, min, max) in [
+        (Side::North, [14., 0., 14.], [16., 0.75, 14.]),
+        (Side::East, [16., 0., 14.], [16., 0.75, 16.]),
+        (Side::South, [14., 0., 16.], [16., 0.75, 16.]),
+        (Side::West, [14., 0., 14.], [14., 0.75, 16.]),
+    ] {
+        let high = Cell {
+            level: Elevation::from_tenths(30).unwrap(),
+            ..low.neighbor(side).unwrap()
+        };
+        let route = |subdivisions| {
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Layout(LayoutEdit::SetSubdivisions(subdivisions)),
+                    Edit::Paint(A, low),
+                    Edit::Paint(B, high),
+                ])
+                .unwrap()
+                .compile();
+            assert_eq!(
+                map.step_risers(),
+                &[Block { min, max }],
+                "{subdivisions} {side:?}"
+            );
+            let route = map.walk_route(LinkId::Neighbor(A, B)).unwrap();
+            route.points().to_vec()
+        };
+        let usual = route(4);
+        for subdivisions in [30, 38] {
+            assert_eq!(route(subdivisions), usual, "{subdivisions} {side:?}");
         }
     }
 }

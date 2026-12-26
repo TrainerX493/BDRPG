@@ -101,6 +101,7 @@ fn seed(start: NodeId, other: NodeId, x: i32, wall: BoundaryId) -> MapRecords {
             surfaces: vec![],
             anchors: vec![],
         },
+        finishes: vec![],
         smooth_uphill: vec![],
     }
 }

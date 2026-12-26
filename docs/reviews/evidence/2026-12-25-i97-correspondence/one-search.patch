@@ -1,0 +1,67 @@
+diff --git a/src/navigation.rs b/src/navigation.rs
+index 84be3e0..24fc566 100644
+--- a/src/navigation.rs
++++ b/src/navigation.rs
+@@ -171,10 +171,8 @@ impl Dungeon {
+         let mut generated_walls = BTreeMap::new();
+         let mut stepped_faces = Vec::new();
+         let mut solids = Solids::new(dimensions);
+-        let exact_grid = self
+-            .smooth_uphill_tiles()
+-            .next()
+-            .map(|_| exact::Grid::new(dimensions, self.layout().subdivisions()));
++        // Trial: every question goes to the exact search.
++        let exact_grid = Some(exact::Grid::new(dimensions, self.layout().subdivisions()));
+         let mut exact_solids = Vec::new();
+         for (&edge, &boundary) in self.boundaries().iter() {
+             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
+@@ -312,7 +310,7 @@ impl Dungeon {
+         let profiles = exact_grid.map_or_else(profile::Profiles::default, |grid| {
+             profile::Profiles::new(self, &grades, grid)
+         });
+-        let precise = exact_grid.filter(|_| !grades.ramps.is_empty()).map(|grid| {
++        let precise = exact_grid.map(|grid| {
+             let mut inclines = Vec::new();
+             for owner in surface_owners() {
+                 let source = Obstruction::Surface(owner);
+@@ -342,16 +340,12 @@ impl Dungeon {
+             .iter()
+             .filter_map(|(&id, &cell)| {
+                 let at = || collision.at(dimensions.center_mm(cell));
+-                let obstruction = if let Some((grid, scene, changes)) = &precise {
++                let obstruction = if let Some((grid, scene, _)) = &precise {
+                     if let Some(point) = profiles.standing(*grid, dimensions, id, cell) {
+                         scene.segment(point, point, profile::Profiles::den(dimensions))
+                     } else {
+                         let point = grid.center(cell);
+-                        if changes.segment(point, point, 1).is_some() {
+-                            scene.segment(point, point, 1)
+-                        } else {
+-                            at()
+-                        }
++                        scene.segment(point, point, 1)
+                     }
+                 } else {
+                     at()
+@@ -359,7 +353,7 @@ impl Dungeon {
+                 obstruction.map(|cause| (id, cause))
+             })
+             .collect::<BTreeMap<_, _>>();
+-        let seam = precise.as_ref().map_or_else(seam::Seam::default, |exact| {
++        let _seam = precise.as_ref().map_or_else(seam::Seam::default, |exact| {
+             seam::Seam::close(self, &links, &profiles, exact, &mut occupancy)
+         });
+         let traversal = links
+@@ -384,11 +378,9 @@ impl Dungeon {
+                                 #[cfg(test)]
+                                 let _walk = profile_sweep_trace::walk(id, *link);
+                                 route.obstruction(scene)
+-                            } else if seam.walk(link.from, link.to) {
++                            } else {
+                                 let route = grid.walk(from, to);
+                                 scene.sweep(route.points(), 1)
+-                            } else {
+-                                ordinary()
+                             }
+                         } else {
+                             ordinary()

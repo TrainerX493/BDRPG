@@ -1,5 +1,5 @@
 //! Authored interchange records for one cardinal map. File encoding belongs to the project layer.
-use crate::dungeon::{Allocations, Boundary, Dungeon, Edit, EditError, NodeId, Transition};
+use crate::dungeon::{Allocations, Boundary, Dungeon, Edit, EditError, Finish, NodeId, Transition};
 use crate::layout::{Layout, LayoutRecords};
 use crate::metrics::Dimensions;
 use crate::spatial::{Cell, Side};
@@ -49,6 +49,11 @@ pub struct MapRecords {
     )]
     pub start: Option<StartRecord>,
     pub layout: LayoutRecords,
+    #[cfg_attr(
+        not(target_family = "wasm"),
+        serde(default, skip_serializing_if = "Vec::is_empty")
+    )]
+    pub finishes: Vec<(NodeId, NodeId, Finish)>,
 }
 
 impl Dungeon {
@@ -86,6 +91,7 @@ impl Dungeon {
                 .zip(self.start_facing())
                 .map(|(floor, facing)| StartRecord { floor, facing }),
             layout: self.layout.records(),
+            finishes: self.finishes().collect(),
         }
     }
 
@@ -96,6 +102,13 @@ impl Dungeon {
         ];
         for &(id, cell) in &records.floors {
             edits.push(Edit::Paint(id, cell));
+        }
+        let mut pairs = BTreeSet::new();
+        for &(a, b, finish) in &records.finishes {
+            if a >= b || !pairs.insert((a, b)) {
+                return Err(EditError::InvalidFinish(a, b));
+            }
+            edits.push(Edit::SetFinish(a, b, finish));
         }
         let mut smooth = BTreeSet::new();
         for &id in &records.smooth_uphill {

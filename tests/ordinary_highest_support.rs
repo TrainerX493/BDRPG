@@ -7,9 +7,8 @@
 #![cfg(not(target_family = "wasm"))]
 
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
-use bdrpg::layout::SurfaceRef;
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Traversal, WalkRoute};
+use bdrpg::navigation::{CompiledMap, LinkId, Traversal, WalkRoute};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use std::collections::BTreeMap;
 
@@ -204,8 +203,8 @@ impl Terrain {
             .unwrap()
     }
 
-    /// The rise when the body first or last touches a tile: (height, higher tile).
-    fn largest_jump(&self) -> (i128, usize) {
+    /// The rise when the body first or last touches a tile.
+    fn largest_jump(&self) -> i128 {
         let face = self.cell / 2 * FINE;
         let body = self.body * FINE;
         // B is only touched at face - body, and A only at face + body.
@@ -213,8 +212,7 @@ impl Terrain {
             .into_iter()
             .map(|(at, touched)| {
                 let other = self.tile_top(1 - touched, at).unwrap();
-                let jump = self.tile_top(touched, at).unwrap() - other;
-                (jump.max(0), touched)
+                (self.tile_top(touched, at).unwrap() - other).max(0)
             })
             .max()
             .unwrap()
@@ -231,8 +229,8 @@ struct Seen {
     ramps: usize,
     plain: usize,
     overtakes: usize,
-    refused: usize,
-    allowed_drops: usize,
+    lifts: usize,
+    over_step_mm: usize,
 }
 
 fn check(case: &Case, seen: &mut Seen) {
@@ -305,39 +303,24 @@ fn check(case: &Case, seen: &mut Seen) {
         }
     }
 
-    // The only refusal in open space is a rise between surfaces beside a ramp
-    // that is over the physical allowance. Plain steps use the 0.7 link limit.
-    let (jump, higher) = terrain.largest_jump();
+    // Nothing refuses a linked neighbor in open space, however high the lift beside
+    // a ramp is and whatever step_mm the map stores (owner, 2026-12-25).
+    for (from, to, link) in [(a, b, out), (b, a, back)] {
+        assert_eq!(map.traversal(link), Some(&Traversal::Walk), "{case:?}");
+        let mut player = map.try_preview_at(from).unwrap();
+        assert_eq!(player.try_follow(link, |_| true), Ok(()), "{case:?}");
+        assert_eq!(player.current(), to);
+    }
+    let jump = terrain.largest_jump();
     let profiled = [0, 1]
         .iter()
         .any(|site| ramps.iter().any(|(a, b)| a == site || b == site));
-    let allowed = i128::from(case.dims.step_mm) * 10 * terrain.cell * FINE;
-    let refused = profiled && jump > allowed;
-    let cause = Obstruction::Surface(SurfaceRef::Floor([a, b][higher]));
-    let verdict = if refused {
-        Traversal::Blocked(cause)
-    } else {
-        Traversal::Walk
-    };
-    for (from, to, link) in [(a, b, out), (b, a, back)] {
-        assert_eq!(map.traversal(link), Some(&verdict), "{case:?}");
-        let mut player = map.try_preview_at(from).unwrap();
-        let moved = player.try_follow(link, |_| true);
-        assert_eq!(
-            moved,
-            if refused {
-                Err(FollowError::Blocked(cause))
-            } else {
-                Ok(())
-            }
-        );
-        assert_eq!(player.current(), if refused { from } else { to });
-    }
+    let stored = i128::from(case.dims.step_mm) * 10 * terrain.cell * FINE;
     seen.walks += 1;
     seen.ramps += usize::from(profiled);
-    seen.refused += usize::from(refused);
     seen.plain += usize::from(!profiled);
-    seen.allowed_drops += usize::from(profiled && !refused && jump > 0);
+    seen.lifts += usize::from(profiled && jump > 0);
+    seen.over_step_mm += usize::from(profiled && jump > stored);
     // A corner away from every authored mark is where one floor overtakes the other.
     seen.overtakes += usize::from(line.iter().any(|p| {
         [
@@ -594,6 +577,6 @@ fn generated_flat_step_and_ramp_walks_rest_on_the_highest_support_under_the_body
     assert!(seen.ramps > 3_000, "{seen:?}");
     assert!(seen.plain > 500, "{seen:?}");
     assert!(seen.overtakes > 100, "{seen:?}");
-    assert!(seen.refused > 1_000, "{seen:?}");
-    assert!(seen.allowed_drops > 500, "{seen:?}");
+    assert!(seen.lifts > 1_500, "{seen:?}");
+    assert!(seen.over_step_mm > 1_000, "{seen:?}");
 }

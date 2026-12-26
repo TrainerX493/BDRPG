@@ -1,0 +1,86 @@
+diff --git a/tests/bend_models.rs b/tests/bend_models.rs
+index e0700e8..4569117 100644
+--- a/tests/bend_models.rs
++++ b/tests/bend_models.rs
+@@ -339,11 +339,13 @@ fn random_map(r: &mut Random) -> Map {
+         Elevation::MIN_TENTHS,
+         Elevation::MAX_TENTHS - 300,
+     ]);
+-    let fine: Vec<_> = [2, 4, 6, 10, 22, 30, 38, 66, 132, 480, 65_534]
+-        .into_iter()
+-        .filter(|&s| holds_exactly(cell, s, corner))
+-        .collect();
+-    let subdivisions = r.pick(&fine);
++    // Not the known difference far away, but the one at the edges of a Tile Space.
++    let far = |c: &i32| i128::from(*c).abs() * i128::from(cell) * 1002 >= 1 << 50;
++    let subdivisions = if corner.iter().any(far) {
++        2
++    } else {
++        r.pick(&[2, 22, 30, 38, 480, 1002])
++    };
+ 
+     let mut floors = BTreeMap::new();
+     let mut ids = [3, 40, 7, 1000, 1, 33, 12].into_iter();
+@@ -1026,3 +1028,62 @@ fn write_questions_for_the_bend_models() {
+     });
+     write("plans.txt", plans.collect());
+ }
++
++fn wide_maps() -> Vec<Map> {
++    let mut maps = wall_and_roof_maps();
++    maps.extend(arrival_and_step_maps());
++    let mut random = Random(2024);
++    maps.extend((0..12_000).map(|_| random_map(&mut random)));
++    maps
++}
++
++#[test]
++#[ignore]
++fn wider_maps_write() {
++    let lines = wide_maps().into_iter().map(|map| {
++        let question = map.scene(map.solids().0).text();
++        format!("{} {question}\n", label(&question))
++    });
++    let path = concat!(env!("CARGO_TARGET_TMPDIR"), "/wide.txt");
++    std::fs::write(path, lines.collect::<String>()).unwrap();
++}
++
++#[test]
++#[ignore]
++fn wider_maps_check() {
++    let path = concat!(env!("CARGO_TARGET_TMPDIR"), "/wide-answers.txt");
++    let answers = std::fs::read_to_string(path).unwrap();
++    let mut seen = BTreeMap::<_, usize>::new();
++    for (map, line) in wide_maps().iter().zip(answers.lines()) {
++        let (solids, names) = map.solids();
++        let first = contacts(&map.scene(solids), line);
++        let first: Vec<_> = first.iter().map(|c| c.map(|c| names[c.tag])).collect();
++        let (standing, walks) = first.split_at(map.floors.len());
++        let compiled = map.compile();
++        for (&id, model) in map.floors.keys().zip(standing) {
++            let game = compiled.obstructed_floors().get(&NodeId(id));
++            *seen
++                .entry(("standing", kind(game, model.as_ref())))
++                .or_default() += 1;
++        }
++        for (&(a, b), model) in map.neighbors().iter().zip(walks) {
++            let game = match compiled.traversal(LinkId::Neighbor(NodeId(a), NodeId(b))) {
++                Some(Traversal::Blocked(name)) => Some(name),
++                _ => None,
++            };
++            *seen
++                .entry(("walk", kind(game, model.as_ref())))
++                .or_default() += 1;
++        }
++    }
++    println!("{seen:?}");
++}
++
++fn kind(game: Option<&Obstruction>, model: Option<&Obstruction>) -> &'static str {
++    match (game, model) {
++        (a, b) if a == b => "same",
++        (Some(_), None) => "only the game blocks",
++        (None, Some(_)) => "only the model blocks",
++        _ => "another solid",
++    }
++}

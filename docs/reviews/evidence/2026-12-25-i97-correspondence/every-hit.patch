@@ -1,0 +1,167 @@
+diff -ru a/src/navigation/collision/bend_model.rs b/src/navigation/collision/bend_model.rs
+--- a/src/navigation/collision/bend_model.rs	2026-12-25 05:38:31.155844804 +0000
++++ b/src/navigation/collision/bend_model.rs	2026-12-25 05:38:31.157207436 +0000
+@@ -399,3 +399,72 @@
+     });
+     std::fs::write(format!("{folder}/scenes.txt"), lines.collect::<String>()).unwrap();
+ }
++
++/// R2b probe: every hit, not only the first.
++#[test]
++fn r2b_every_hit() {
++    use crate::navigation::flat_support_trace::{observe, IndexTrace};
++    use std::collections::BTreeSet;
++    let name = |s: Obstruction| match s { Obstruction::AuthoredBoundary(_, id) => id.0, _ => panic!() };
++    let mut n = [0usize; 12];
++    let mut scenes_with_repeats = 0;
++    for case in cases() {
++        let collision = case.collision(true);
++        let exact = case.exact(true);
++        // Every authored solid, expanded as the game does, before repeated ones are dropped.
++        let mut all = Solids::new(case.dimensions);
++        for (source, solid) in case.named(true) { all.insert_flat(source, case.block(solid)); }
++        let all = all.solids;
++        scenes_with_repeats += usize::from(all.len() != collision.solids.len());
++        let all_exact: Vec<_> = {
++            let grid = exact::Grid::new(case.dimensions, case.subdivisions);
++            case.named(true).map(|(source, solid)| {
++                let [low, high] = [solid.low, solid.high].map(|p| case.far(p)[1] as i64);
++                (source, grid.block(case.block(solid), low, high))
++            }).collect()
++        };
++        for query in &case.scene.queries {
++            let legs: Vec<(Place, Place)> = match query {
++                Query::Stand(p) => vec![(*p, *p)],
++                Query::Route(r) => r.windows(2).map(|w| (w[0], w[1])).collect(),
++            };
++            for (a, b) in legs {
++                n[0] += 1;
++                let (from, to) = (case.millimeters(a), case.millimeters(b));
++                let (_, trace) = observe(Some(IndexTrace::default()), || collision.segment(from, to));
++                let hits: BTreeSet<_> = trace.index.unwrap().segments.remove(0).hits.into_iter()
++                    .map(|(_, h)| ((h.enter + 0.0).to_bits(), h.slot, name(h.source))).collect();
++                let kept: BTreeSet<_> = collision.solids.iter().enumerate()
++                    .filter_map(|(i, s)| entry_fraction(s.1, from, to).map(|e| ((e + 0.0).to_bits(), i, name(s.0)))).collect();
++                n[1] += usize::from(hits.len() > 1);
++                n[2] += usize::from(hits != kept);
++                let game: BTreeSet<_> = hits.iter().map(|&(e, _, r)| (e, r)).collect();
++                let full: BTreeSet<_> = all.iter()
++                    .filter_map(|(s, x)| entry_fraction(*x, from, to).map(|e| ((e + 0.0).to_bits(), name(*s)))).collect();
++                n[3] += usize::from(game != full);
++                n[4] += usize::from(!full.is_empty());
++                // the slot that the game keeps is not the original rank
++                n[5] += usize::from(hits.iter().any(|&(_, slot, r)| slot as u64 != r));
++                let (ea, eb) = (case.exact_place(a, 1), case.exact_place(b, 1));
++                let whole = [exact::Fraction::ZERO, exact::Fraction::ONE];
++                let frac = |f: exact::Fraction| { let g = gcd(f.0, f.1); (f.0 / g, f.1 / g) };
++                let mut near = BTreeSet::new();
++                exact.for_each_near(ea, eb, 1, |i| {
++                    if let Some(t) = exact.solids[i].1.contact(ea, eb, 1, whole) { near.insert((frac(t), i, name(exact.solids[i].0))); }
++                });
++                let kept: BTreeSet<_> = exact.solids.iter().enumerate()
++                    .filter_map(|(i, s)| s.1.contact(ea, eb, 1, whole).map(|t| (frac(t), i, name(s.0)))).collect();
++                n[6] += usize::from(near != kept);
++                let game: BTreeSet<_> = near.iter().map(|&(e, _, r)| (e, r)).collect();
++                let full: BTreeSet<_> = all_exact.iter()
++                    .filter_map(|(s, x)| x.contact(ea, eb, 1, whole).map(|t| (frac(t), name(*s)))).collect();
++                n[7] += usize::from(game != full);
++            }
++        }
++    }
++    println!("legs {}, with several hits {}, blocked {}", n[0], n[1], n[4]);
++    println!("scenes with repeated solids {scenes_with_repeats}");
++    println!("doubles: differ from the kept solids {}, from every authored solid {}, slot isn't rank {}", n[2], n[3], n[5]);
++    println!("exact: differ from the kept solids {}, from every authored solid {}", n[6], n[7]);
++}
++fn gcd(a: u128, b: u128) -> u128 { if b == 0 { a.max(1) } else { gcd(b, a % b) } }
+diff -ru a/src/navigation/exact.rs b/src/navigation/exact.rs
+--- a/src/navigation/exact.rs	2026-12-25 05:38:31.141648206 +0000
++++ b/src/navigation/exact.rs	2026-12-25 05:38:31.143108181 +0000
+@@ -310,7 +310,7 @@
+         self.incline.is_some()
+     }
+ 
+-    fn contact(
++    pub(super) fn contact(
+         self,
+         a: Point,
+         b: Point,
+@@ -353,7 +353,7 @@
+ }
+ 
+ pub(super) struct Scene {
+-    solids: Vec<(Obstruction, Shape)>,
++    pub(super) solids: Vec<(Obstruction, Shape)>,
+     buckets: HashMap<(i64, i64, i64), Vec<usize>>,
+     wide: Vec<usize>,
+     grid: Grid,
+@@ -394,7 +394,7 @@
+         scene
+     }
+ 
+-    fn for_each_near(&self, a: Point, b: Point, den: i128, mut visit: impl FnMut(usize)) {
++    pub(super) fn for_each_near(&self, a: Point, b: Point, den: i128, mut visit: impl FnMut(usize)) {
+         let span = self.grid.span(a, b, den);
+         if count(span) > self.buckets.len() as u128 {
+             (0..self.solids.len()).for_each(&mut visit);
+diff -ru a/src/navigation/flat_support_trace.rs b/src/navigation/flat_support_trace.rs
+--- a/src/navigation/flat_support_trace.rs	2026-12-25 05:38:31.148555969 +0000
++++ b/src/navigation/flat_support_trace.rs	2026-12-25 05:38:31.149998029 +0000
+@@ -38,26 +38,26 @@
+ }
+ 
+ #[derive(Clone, Copy, Debug, PartialEq)]
+-struct ContactEntry {
+-    enter: f64,
+-    slot: usize,
+-    source: Obstruction,
++pub(super) struct ContactEntry {
++    pub(super) enter: f64,
++    pub(super) slot: usize,
++    pub(super) source: Obstruction,
+ }
+ 
+ #[derive(Debug)]
+-struct IndexedSegment {
++pub(super) struct IndexedSegment {
+     segment: Segment,
+     walk: Option<(LinkId, Link)>,
+     used_index: Option<bool>,
+     candidates: Vec<ContactCandidate>,
+-    hits: Vec<(ContactSource, ContactEntry)>,
++    pub(super) hits: Vec<(ContactSource, ContactEntry)>,
+     winner: Option<ContactEntry>,
+ }
+ 
+ #[derive(Debug, Default)]
+-struct IndexTrace {
++pub(super) struct IndexTrace {
+     walk: Option<(LinkId, Link)>,
+-    segments: Vec<IndexedSegment>,
++    pub(super) segments: Vec<IndexedSegment>,
+ }
+ 
+ impl IndexTrace {
+@@ -69,11 +69,11 @@
+ }
+ 
+ #[derive(Default)]
+-struct Trace {
++pub(super) struct Trace {
+     query: Option<Query>,
+     slabs: Vec<(Obstruction, Block)>,
+     segments: Vec<Segment>,
+-    index: Option<IndexTrace>,
++    pub(super) index: Option<IndexTrace>,
+ }
+ 
+ thread_local! {
+@@ -179,7 +179,7 @@
+     });
+ }
+ 
+-fn observe<T>(index: Option<IndexTrace>, f: impl FnOnce() -> T) -> (T, Trace) {
++pub(super) fn observe<T>(index: Option<IndexTrace>, f: impl FnOnce() -> T) -> (T, Trace) {
+     struct Reset;
+     impl Drop for Reset {
+         fn drop(&mut self) {

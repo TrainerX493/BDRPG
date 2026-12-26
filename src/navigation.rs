@@ -19,6 +19,7 @@ mod profile;
 mod profile_sweep_trace;
 mod seam;
 pub use grade::{Ramp, SmoothUphillStatus, WalkRoute};
+pub use profile::Facet;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub enum LinkId {
@@ -136,7 +137,7 @@ pub struct CompiledMap {
     over_limit_steps: BTreeSet<(NodeId, u8)>,
     beside_ramps: BTreeMap<(NodeId, u8), NodeId>,
     subdivisions: u16,
-    ramps: BTreeMap<NodeId, Ramp>,
+    ramps: BTreeMap<(NodeId, NodeId), Ramp>,
     profiles: profile::Profiles,
     step_risers: Vec<Block>,
     smooth_statuses: BTreeMap<NodeId, SmoothUphillStatus>,
@@ -161,8 +162,8 @@ impl Dungeon {
 
     /// Compile with an explicit physical limit on ordinary neighbor admission.
     ///
-    /// This does not alter authored Dimensions, actual support-transfer limits,
-    /// or the subsequent physical clearance verdict.
+    /// This does not alter authored Dimensions or the subsequent physical
+    /// clearance verdict.
     pub fn compile_with_ordinary_step_mm(&self, ordinary_step_mm: u32) -> CompiledMap {
         let dimensions = self.dimensions();
         let mut links = BTreeMap::new();
@@ -171,10 +172,11 @@ impl Dungeon {
         let mut generated_walls = BTreeMap::new();
         let mut stepped_faces = Vec::new();
         let mut solids = Solids::new(dimensions);
-        let exact_grid = self
-            .smooth_uphill_tiles()
-            .next()
-            .map(|_| exact::Grid::new(dimensions, self.layout().subdivisions()));
+        let exact_grid = (self.smooth_uphill_tiles().next().is_some()
+            || self
+                .finishes()
+                .any(|(_, _, f)| f == crate::dungeon::Finish::Ramp))
+        .then(|| exact::Grid::new(dimensions, self.layout().subdivisions()));
         let mut exact_solids = Vec::new();
         for (&edge, &boundary) in self.boundaries().iter() {
             let blocks = boundary_blocks(edge, boundary.kind, dimensions);
@@ -266,9 +268,9 @@ impl Dungeon {
         let axis_mm = |index: i64| {
             let n = i128::from(index);
             let twice_mm = n * twice_cell_mm;
-            // Only off-cell corners that share the body's exact half-mm lattice.
-            // Keep aligned corners bit-identical to their cardinal floor counterparts.
-            if n % density != 0 && twice_mm % density == 0 {
+            // Exact on the body's half-mm lattice, so also at every edge of a Tile Space, as
+            // in the walls. Only a corner between two half millimeters uses the rounded size.
+            if twice_mm % density == 0 {
                 (twice_mm / density) as f64 / 2.0
             } else {
                 index as f64 * scale
@@ -296,7 +298,7 @@ impl Dungeon {
             };
             solids.insert_flat(Obstruction::Surface(owner), slab);
         }
-        let mut grades = grade::infer(self, &links);
+        let grades = grade::infer(self, &links);
         for t in self.transitions().values() {
             links.insert(
                 LinkId::Transition(t.id),
@@ -307,18 +309,20 @@ impl Dungeon {
                 },
             );
         }
-        profile::remove_junctions(&mut grades);
         let collision = solids.index();
         let profiles = exact_grid.map_or_else(profile::Profiles::default, |grid| {
             profile::Profiles::new(self, &grades, grid)
         });
         let precise = exact_grid.filter(|_| !grades.ramps.is_empty()).map(|grid| {
             let mut inclines = Vec::new();
+            let mut changed = Vec::new();
             for owner in surface_owners() {
                 let source = Obstruction::Surface(owner);
                 if let SurfaceRef::Floor(id) = owner {
-                    if let Some(halves) = profiles.solids(grid, id, self.floors()[&id]) {
-                        for shape in halves {
+                    if let Some(shapes) =
+                        profiles.solids(grid, id, self.floors()[&id], &mut changed)
+                    {
+                        for shape in shapes {
                             if shape.is_inclined() {
                                 inclines.push((source, shape));
                             } else {
@@ -334,7 +338,7 @@ impl Dungeon {
                 exact_solids.push((source, grid.surface(surface)));
             }
             exact_solids.extend(inclines);
-            let changes = exact::Scene::new(grid, profile::changed_surfaces(self, &grades, grid));
+            let changes = exact::Scene::new(grid, changed);
             (grid, exact::Scene::new(grid, exact_solids), changes)
         });
         let mut occupancy = self
@@ -372,10 +376,7 @@ impl Dungeon {
                         let ordinary = || {
                             #[cfg(test)]
                             let _walk = flat_support_trace::walk(id, *link);
-                            collision.sweep(
-                                grade::walk_route(from, to, dimensions, layout.subdivisions())
-                                    .points(),
-                            )
+                            collision.sweep(grade::walk_route(from, to, dimensions).points())
                         };
                         let obstruction = if let Some((grid, scene, _)) = &precise {
                             if let Some(route) =
@@ -404,7 +405,7 @@ impl Dungeon {
             })
             .collect();
         let step_risers = grade::step_risers(self, &grades.ramps, &profiles, stepped_faces);
-        let beside_ramps = grade::beside_ramps(self, &grades.ramps, ordinary_step_mm);
+        let beside_ramps = grade::beside_ramps(self, &profiles, ordinary_step_mm);
         CompiledMap {
             floors: self.floors().clone(),
             dimensions,
@@ -464,13 +465,29 @@ impl CompiledMap {
         &self.links
     }
 
-    pub fn ramps(&self) -> &BTreeMap<NodeId, Ramp> {
+    /// Compiled slopes keyed by (lower floor, upper floor).
+    pub fn ramps(&self) -> &BTreeMap<(NodeId, NodeId), Ramp> {
         &self.ramps
     }
 
     /// Maximal equal-pitch runs for drawing a single continuous plane.
     pub fn smooth_runs(&self) -> &[Ramp] {
         self.profiles.runs()
+    }
+
+    /// Junctions and their adjoining floors use these triangles instead of full-width planes.
+    pub fn floor_facets(&self) -> &[Facet] {
+        self.profiles.facets()
+    }
+
+    /// Heights above the floor at the two ends of a sloping side, in increasing coordinate order.
+    pub fn side_rises(&self, id: NodeId, side: Side) -> Option<[f64; 2]> {
+        self.profiles.edge(id, side)
+    }
+
+    /// Rises from the floor center to the first corner, midpoint and last corner in coordinate order.
+    pub fn side_profile(&self, id: NodeId, side: Side) -> [f64; 3] {
+        self.profiles.side_profile(id, side)
     }
 
     /// Horizontal pieces left on a profiled floor, or None for an unchanged slab.
@@ -528,7 +545,7 @@ impl CompiledMap {
             self.profiles
                 .walk(grid, self.dimensions, [(link.from, from), (link.to, to)])
                 .map_or_else(
-                    || grade::walk_route(from, to, self.dimensions, self.subdivisions).meters(),
+                    || grade::walk_route(from, to, self.dimensions).meters(),
                     |route| route.route(),
                 ),
         )

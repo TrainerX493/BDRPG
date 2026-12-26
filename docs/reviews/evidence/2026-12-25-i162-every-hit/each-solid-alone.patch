@@ -1,0 +1,65 @@
+diff --git a/src/navigation/collision/bend_model.rs b/src/navigation/collision/bend_model.rs
+index 857e33aa..8d8e87e2 100644
+--- a/src/navigation/collision/bend_model.rs
++++ b/src/navigation/collision/bend_model.rs
+@@ -586,3 +586,60 @@ fn write_scenes_for_the_bend_model() {
+     });
+     std::fs::write(format!("{folder}/scenes.txt"), lines.collect::<String>()).unwrap();
+ }
++
++/// Every leg with every solid by itself, so that the model answers for each hit. With each
++/// question, the distance that `met` gives.
++fn each_solid_alone() -> impl Iterator<Item = (Scene, Vec<Option<i128>>)> {
++    cases().flat_map(|Case { scene, .. }| {
++        let legs = scene.queries.iter().flat_map(|query| match query {
++            Query::Stand(at) => vec![[*at; 2]],
++            Query::Route(route) => route.windows(2).map(|p| [p[0], p[1]]).collect(),
++        });
++        let legs: Vec<[Place; 2]> = legs.collect();
++        let (half_width, height) = (scene.half_width, scene.height);
++        let alone = scene.solids.into_iter().map(|solid| {
++            let one = Scene {
++                half_width,
++                height,
++                solids: vec![solid],
++                queries: legs.iter().map(|leg| Query::Route(leg.to_vec())).collect(),
++            };
++            let distances = legs.iter().map(|&leg| met(leg, &one, solid)).collect();
++            (one, distances)
++        });
++        alone.collect::<Vec<_>>()
++    })
++}
++
++#[test]
++#[ignore = "only for asking the model about each solid"]
++fn write_each_solid_alone() {
++    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/target/tmp");
++    std::fs::create_dir_all(folder).unwrap();
++    let lines = each_solid_alone().map(|(scene, _)| {
++        let text = scene.text();
++        format!("{} {text}\n", label(&text))
++    });
++    std::fs::write(format!("{folder}/alone.txt"), lines.collect::<String>()).unwrap();
++}
++
++#[test]
++#[ignore = "only for asking the model about each solid"]
++fn check_each_solid_alone() {
++    let answers = concat!(env!("CARGO_MANIFEST_DIR"), "/target/tmp/alone-answers.txt");
++    let answers = std::fs::read_to_string(answers).unwrap();
++    let mut answers = answers.lines();
++    let (mut questions, mut hits) = (0, 0);
++    for (scene, distances) in each_solid_alone() {
++        let model = contacts(&scene, answers.next().unwrap());
++        let model: Vec<_> = model
++            .iter()
++            .map(|hit| hit.map(|hit| hit.distance))
++            .collect();
++        assert_eq!(model, distances, "{scene:?}");
++        questions += distances.len();
++        hits += distances.iter().flatten().count();
++    }
++    assert_eq!(answers.next(), None);
++    println!("{questions} questions, {hits} hits, none differs");
++}

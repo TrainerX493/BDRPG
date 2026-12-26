@@ -3,15 +3,15 @@ use bdrpg::spatial::Side;
 use std::collections::BTreeSet;
 
 pub fn with_authored_perimeter(map: &Dungeon) -> Dungeon {
-    // Each level is outlined separately, so levels a walker can step between are refused.
-    let levels: BTreeSet<_> = map.floors().values().map(|cell| cell.level).collect();
-    let dimensions = map.dimensions();
+    // Each level is outlined separately, so a wall would also close a step between
+    // two. A larger step needs an authored opening, as Lantern Abbey has.
+    let levels: BTreeSet<_> = map.floors().values().map(|c| c.level.tenths()).collect();
     assert!(
         levels
             .iter()
             .zip(levels.iter().skip(1))
-            .all(|(&low, &high)| !dimensions.allows_step(low, high)),
-        "demo perimeter levels must be beyond the physical riser allowance"
+            .all(|(&low, &high)| high - low > 10),
+        "demo perimeter levels must be more than 0.1 Elevation apart"
     );
 
     let mut next = map.next_boundary_id().expect("demo boundary IDs").0;
@@ -44,8 +44,8 @@ mod tests {
     use bdrpg::spatial::Cell;
 
     #[test]
-    #[should_panic(expected = "demo perimeter levels must be beyond the physical riser allowance")]
-    fn painted_demo_perimeter_rejects_physical_riser_levels() {
+    #[should_panic(expected = "demo perimeter levels must be more than 0.1 Elevation apart")]
+    fn painted_demo_perimeter_rejects_levels_a_small_step_apart() {
         let plan = Dungeon::default()
             .edited(&[
                 Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),

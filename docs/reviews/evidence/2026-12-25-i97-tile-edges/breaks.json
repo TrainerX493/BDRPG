@@ -1,0 +1,8 @@
+[
+{"name": "edge-of-solids-rounded", "law": "first contact order", "file": "src/navigation.rs", "old": "if twice_mm % density == 0 {", "new": "if n % density != 0 && twice_mm % density == 0 {"},
+{"name": "far-edges-rounded", "law": "first contact order", "file": "src/navigation.rs", "old": "if twice_mm % density == 0 {", "new": "if twice_mm % density == 0 && !(n % density == 0 && (n * i128::from(dimensions.cell_mm)).abs() >= 1 << 50) {"},
+{"name": "step-front-face-rounded", "law": "none (drawing)", "file": "src/navigation/grade.rs", "old": "            let faces = floor_extent(upper, axis, dimensions);\n", "new": "            let faces = floor_extent(upper, axis, dimensions).map(|n| {\n                let s = f64::from(dungeon.layout().subdivisions());\n                let cell = f64::from(dimensions.cell_mm);\n                n / cell * s * (cell / s)\n            });\n"},
+{"name": "step-front-ends-rounded", "law": "none (drawing)", "file": "src/navigation/grade.rs", "old": "floor_extent(lower, cross, dimensions).map(|n| n / 1000.0)", "new": "floor_extent(lower, cross, dimensions).map(|n| {\n                let s = f64::from(dungeon.layout().subdivisions());\n                let cell = f64::from(dimensions.cell_mm);\n                n / cell * s * (cell / s)\n            }).map(|n| n / 1000.0)"},
+{"name": "custom-edge-inexact", "law": "first contact order", "file": "src/navigation.rs", "old": "if twice_mm % density == 0 {", "new": "if n % density == 0 && twice_mm % density == 0 {"},
+{"name": "half-mm-corners-rounded", "law": "first contact maps", "file": "src/navigation.rs", "old": "if twice_mm % density == 0 {", "new": "if false {"}
+]

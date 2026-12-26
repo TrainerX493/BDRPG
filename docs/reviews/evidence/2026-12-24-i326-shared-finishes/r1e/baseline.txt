@@ -1,0 +1,7 @@
+Baseline e6a65a16 with unchanged audit.rs
+
+thread 'main' (117050) panicked at examples/audit.rs:91:17:
+assertion `left == right` failed
+  left: 4
+ right: 17
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

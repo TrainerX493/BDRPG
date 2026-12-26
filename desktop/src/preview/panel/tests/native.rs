@@ -2029,3 +2029,32 @@ fn the_click_that_closes_the_camera_menu_leaves_the_map_alone() {
         "the next click paints"
     );
 }
+
+#[test]
+fn deferred_close_does_not_undo_a_saved_edit_on_the_exit_frame() {
+    use bevy::window::{RequestRedraw, WindowCloseRequested};
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    editor.session.begin_stroke((0.5, 0.5));
+    assert!(editor.session.finish_stroke().unwrap());
+    editor.session.save().unwrap();
+    assert!(editor.session.can_undo());
+    editor.ask(crate::Dialog::Shortcuts(editor.keymap.edit()));
+    let mut p = Preview::new(editor);
+    p.app
+        .add_message::<WindowCloseRequested>()
+        .add_message::<RequestRedraw>()
+        .add_systems(bevy::prelude::Update, crate::guard_close);
+    p.app
+        .world_mut()
+        .write_message(WindowCloseRequested { window: p.window });
+    p.step([p.key(KeyCode::Escape, Key::Escape, Pressed)]);
+    assert!(p.editor().dialog.is_none() && !p.editor().quit);
+    p.step([
+        p.key(KeyCode::ControlLeft, Key::Control, Pressed),
+        p.key(KeyCode::KeyZ, Key::Character("z".into()), Pressed),
+    ]);
+    assert!(p.editor().quit);
+    assert!(!p.editor().session.unsaved());
+    assert!(p.editor().session.can_undo());
+}
