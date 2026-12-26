@@ -429,6 +429,8 @@ impl Scene {
             let Some(time) = self.solids[i].1.contact(a, b, den, range) else {
                 return;
             };
+            #[cfg(test)]
+            super::flat_support_trace::exact_hit(time, i, self.solids[i].0);
             if first.is_none_or(|best| (time, i) < best) {
                 first = Some((time, i));
             }
@@ -438,6 +440,22 @@ impl Scene {
 
     pub(super) fn sweep(&self, route: &[Point], den: i128) -> Option<Obstruction> {
         route.windows(2).find_map(|p| self.segment(p[0], p[1], den))
+    }
+}
+
+#[cfg(test)]
+impl Scene {
+    /// The solids that are left after repeated ones are dropped, in order.
+    pub(super) fn sources(&self) -> Vec<Obstruction> {
+        self.solids.iter().map(|(source, _)| *source).collect()
+    }
+
+    /// The solids in no bucket, if a search from `a` to `b` uses the buckets at all. The
+    /// condition is a copy of the one in `for_each_near`, only good for counting. That the
+    /// buckets are really used, `both_searches_find_every_hit` sees in the order of the hits.
+    pub(super) fn wide_if_indexed(&self, a: Point, b: Point, den: i128) -> Option<&[usize]> {
+        let indexed = count(self.grid.span(a, b, den)) <= self.buckets.len() as u128;
+        indexed.then_some(&self.wide)
     }
 }
 

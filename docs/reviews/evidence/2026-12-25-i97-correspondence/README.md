@@ -42,6 +42,8 @@ All 54,451 answers about standing agree in each. The nine tests are seven in `fl
 
 ## Every hit
 
+Later on 2026-12-25 both points below became [a test of the suite](../2026-12-25-i162-every-hit/README.md). This section is as it was before that, and its patch applies at `4d13599`.
+
 [FC-SET1](../../../../verification/first-contact-visit-order-162/laws/FC-SET1.md) says that two lists with the same hits lead to the same choice. A hit is a distance and a place in the order. To say with it that the game's index names the same first contact as a look at every solid, two things have to hold:
 
 1. **The index finds every hit.** It finds the same hits as a look at every solid that is left after repeated ones are dropped, each with the same distance and the same place in that shorter list. This is open. In the suite, only four older tests look at every hit, for a few walks on small maps, in the search with doubles.
