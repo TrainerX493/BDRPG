@@ -1029,3 +1029,51 @@ fn deferred_close_offers_a_choice_when_save_as_sync_is_unconfirmed() {
         );
     }
 }
+
+#[test]
+fn close_cannot_override_the_choice_to_switch_projects_or_stay() {
+    use crate::close_tests::{app, close};
+    let _fail = FailSync::on();
+    for create in [false, true] {
+        for close_before_save in [false, true] {
+            for stay in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let target = root.path().join("target");
+                let (after, proceed) = if create {
+                    (After::New(target.clone()), "Create project")
+                } else {
+                    Session::create(&target).unwrap();
+                    (After::Open(target.clone()), "Open project")
+                };
+                let mut editor = editor(root.path());
+                let original = editor.session.directory().to_path_buf();
+                request(&mut editor, after);
+                let mut app = app(editor);
+                if close_before_save {
+                    close(&mut app);
+                }
+                let mut h = harness(app.world_mut().remove_resource::<Editor>().unwrap());
+                click(&mut h, "Save");
+                if !close_before_save {
+                    app.insert_resource(h.into_state());
+                    close(&mut app);
+                    h = harness(app.world_mut().remove_resource::<Editor>().unwrap());
+                }
+                let choice = if stay {
+                    "Stay in this project"
+                } else {
+                    proceed
+                };
+                click(&mut h, choice);
+                app.insert_resource(h.into_state());
+                app.update();
+                let editor = app.world().resource::<Editor>();
+                assert!(editor.dialog.is_none() && !editor.quit);
+                assert_eq!(
+                    editor.session.directory(),
+                    if stay { original } else { target }
+                );
+            }
+        }
+    }
+}

@@ -158,7 +158,7 @@ A new project starts with one empty map in a folder that doesn't already hold a 
 
 **Older projects:** A project saved by an editor from before #286 doesn’t open. The editor says that an earlier version saved it, leaves its files as they are and refuses to save another project over it. To look at one, use an editor built from `b719690` or earlier.
 
-If Save or Save As writes the project but the system can't confirm that it reached the disk, a pop-up says so and the status bar keeps the warning. When the save was for quitting, creating or opening a project, the pop-up offers to carry on (**Quit**, **Create project** or **Open project**) or to stay. Staying, Esc or a click outside keeps the current project open.
+If Save or Save As writes the project but the system can't confirm that it reached the disk, a pop-up says so and the status bar keeps the warning. When the save was for quitting, creating or opening a project, the pop-up offers to carry on (**Quit**, **Create project** or **Open project**) or to stay. Staying, Esc or a click outside keeps the current project open. If you close the window while creating or opening a project and see this warning, your answer cancels the request to quit. The editor stays open with the project you chose.
 
 If Save As would replace a project file that can't be read, the editor names the problem and replaces nothing. Keep a copy and save copies the unreadable file to `project.unreadable-1.json` (or the next free number) and then saves. The status bar names the copy, and so does the pop-up if the system can't confirm the save. If the file changes before you answer, the editor asks again here too, and then copies the changed file.
 
