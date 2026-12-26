@@ -1,0 +1,11 @@
+# Closing the window during a dialog
+
+[PR #364](https://github.com/TrainerX493/BDRPG/pull/364) addresses [#223](https://github.com/TrainerX493/BDRPG/issues/223).
+
+| Round | Reviewed commit | Verdict |
+|---|---|---|
+| [R1, Astra 6.3 medium](https://github.com/TrainerX493/BDRPG/pull/364#issuecomment-8096048173) | `9335f476` | PASS |
+
+R1 found no defects, deferrals or corrections to reinspect. The implementation checkpoint is `9335f476` on `1dee941b`.
+
+The [native traces](evidence/2026-12-26-i223-close/) record the private Sway runs at 1280×720 and scale 1. The [capture hashes](evidence/2026-12-26-i223-close/hashes.txt) match across repeated closes during recovery, the isolated portal request, Delete and shortcut editing. The [Stay check](evidence/2026-12-26-i223-close/stay.txt) used an injected sync failure. The [paired Save As captures](https://github.com/TrainerX493/BDRPG/tree/db956d81be67fa0dc3dd4cf66f779ee677873afc/branch-fix-223-dialog-close) show the original and corrected behavior.

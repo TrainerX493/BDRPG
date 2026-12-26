@@ -580,15 +580,33 @@ fn redraw_while_compiling(
     }
 }
 
-/// Closing the window with unsaved changes asks first.
 fn guard_close(
     mut requests: MessageReader<WindowCloseRequested>,
+    mut pending: Local<bool>,
     mut editor: ResMut<Editor>,
     mut redraw: MessageWriter<RequestRedraw>,
 ) {
-    if requests.read().count() > 0 {
-        dialogs::request(&mut editor, After::Quit);
-        redraw.write(RequestRedraw);
+    *pending |= requests.read().count() > 0;
+    if !*pending {
+        return;
+    }
+    match editor.dialog {
+        // A second close must not override Cancel or Stay.
+        Some(
+            Dialog::Unsaved(After::Quit)
+            | Dialog::Warning {
+                then: Some(After::Quit),
+                ..
+            },
+        ) => {
+            *pending = false;
+        }
+        Some(_) => {}
+        None => {
+            *pending = false;
+            dialogs::request(&mut editor, After::Quit);
+            redraw.write(RequestRedraw);
+        }
     }
 }
 
@@ -705,5 +723,70 @@ mod redraw_tests {
         assert_eq!(redraws(&mut app), 0, "the editor waits for input again");
         pending.0.store(true, Ordering::Relaxed);
         assert_eq!(redraws(&mut app), 1, "a pipeline needed later redraws too");
+    }
+}
+
+#[cfg(test)]
+mod close_tests {
+    use super::*;
+
+    fn app(editor: Editor) -> App {
+        let mut app = App::new();
+        app.insert_resource(editor)
+            .add_message::<WindowCloseRequested>()
+            .add_message::<RequestRedraw>()
+            .add_systems(Update, guard_close);
+        app
+    }
+
+    fn close(app: &mut App) {
+        app.world_mut().write_message(WindowCloseRequested {
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+
+    #[test]
+    fn close_waits_for_the_path_then_asks_once_about_map_edits() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = shortcuts::tests::editor(root.path());
+        editor.session.add_map("Crypt").unwrap();
+        editor.ask(Dialog::Path {
+            purpose: dialogs::Purpose::SaveAs,
+            text: "unfinished".into(),
+            error: None,
+            focus: false,
+        });
+        let mut app = app(editor);
+        close(&mut app);
+        close(&mut app);
+        assert!(
+            matches!(&app.world().resource::<Editor>().dialog, Some(Dialog::Path { text, .. }) if text == "unfinished")
+        );
+        app.world_mut().resource_mut::<Editor>().dialog = None;
+        app.update();
+        assert!(matches!(
+            app.world().resource::<Editor>().dialog,
+            Some(Dialog::Unsaved(After::Quit))
+        ));
+        close(&mut app);
+        app.world_mut().resource_mut::<Editor>().dialog = None;
+        app.update();
+        let editor = app.world().resource::<Editor>();
+        assert!(editor.dialog.is_none() && !editor.quit && editor.session.unsaved());
+    }
+
+    #[test]
+    fn close_waits_for_shortcuts_even_on_a_clean_project() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = shortcuts::tests::editor(root.path());
+        editor.ask(Dialog::Shortcuts(editor.keymap.edit()));
+        let mut app = app(editor);
+        close(&mut app);
+        let editor = app.world().resource::<Editor>();
+        assert!(!editor.quit && matches!(editor.dialog, Some(Dialog::Shortcuts(_))));
+        app.world_mut().resource_mut::<Editor>().dialog = None;
+        app.update();
+        assert!(app.world().resource::<Editor>().quit);
     }
 }
