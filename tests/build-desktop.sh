@@ -110,11 +110,22 @@ if MODE=iteration SEED_MODE=race "$build" --iteration; then exit 1; fi
 rm -rf -- "$iteration"
 
 # An aliased target must never be built or seeded.
-ln -s "$normal" "$iteration"
-: >"$TRACE"
-if MODE=iteration "$build" --iteration; then exit 1; fi
-[[ $(cat "$TRACE") == pin ]]
-rm -- "$iteration"
+reject_link() {
+    local link=$1 destination=$2
+    shift 2
+    ln -s "$destination" "$link"
+    : >"$TRACE"
+    if "$@"; then exit 1; fi
+    [[ $(cat "$TRACE") == pin ]]
+    rm -- "$link"
+}
+reject_link "$iteration" "$normal" env MODE=iteration "$build" --iteration
+mkdir "$iteration"
+reject_link "$iteration/release" "$normal/release" env MODE=iteration "$build" --iteration
+mv "$normal/release" "$iteration/"
+reject_link "$normal/release" "$iteration/release" env MODE=normal "$build"
+reject_link "$normal/release" "$tmp/missing" env MODE=normal "$build"
+reject_link "$iteration/release/deps" "$normal" env MODE=iteration "$build" --iteration
 
 # No unguarded fallback and no builds with the wrong pin or invalid flags.
 : >"$TRACE"

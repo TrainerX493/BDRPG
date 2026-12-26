@@ -21,12 +21,17 @@ version=$(rustup run "$pin" rustc --version)
 echo "$version"
 [[ $version == "rustc $pin "* ]] || { echo "expected rustc $pin" >&2; exit 1; }
 
-[[ ! -L $target ]] || { echo "Refusing a linked target: $target" >&2; exit 1; }
+private_target() {
+    local links
+    [[ ! -L $1 ]] || return 1
+    [[ -e $1/release || -L $1/release ]] || return 0
+    links=$(find "$1/release" -type l -print -quit) && [[ -z $links ]]
+}
 
-# Seed once from this worktree's warm release target only via private reflinks.
-# A failed copy never publishes a partial cache; the iteration build starts cold.
-if [[ $target != "$normal" && ! -e $target && ! -L $normal && -x $normal/release/bdrpg-editor ]] &&
-    links=$(find "$normal/release" -type l -print -quit) && [[ -z $links ]]; then
+private_target "$target" || { echo "Refusing a linked or unreadable target: $target" >&2; exit 1; }
+
+# Publish only a complete private clone. If reflinks fail, Cargo starts cold.
+if [[ $target != "$normal" && ! -e $target && -x $normal/release/bdrpg-editor ]] && private_target "$normal"; then
     seed=$(mktemp -d "$PWD/desktop/target-iteration.seed.XXXXXX")
     trap 'rm -rf -- "$seed"' EXIT
     echo "Trying a private reflink seed from the warm release cache"
