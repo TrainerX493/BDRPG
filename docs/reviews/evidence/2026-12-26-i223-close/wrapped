@@ -1,0 +1,7 @@
+#!/bin/bash
+exec dbus-run-session -- bash -ec '
+d=$(dirname "$0")
+python3 "$d/portal.py" cancel unused &
+for i in {1..100}; do test -e ready && break; sleep .03; done
+exec "$d/../desktop/target/release/bdrpg-editor" "$@"
+' "$0" "$@"

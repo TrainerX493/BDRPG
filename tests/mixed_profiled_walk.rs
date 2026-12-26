@@ -116,7 +116,7 @@ fn check_directional_walk(
     // The ordinary Step instead lifts vertically at x=1750.
     let route = if smooth {
         assert_eq!(map.ramps().len(), 1);
-        let ramp = map.ramps()[&A];
+        let ramp = map.ramps()[&(A, B)];
         assert_eq!((ramp.from, ramp.to, ramp.ascent), (A, B, Side::East));
         assert_eq!(map.smooth_runs(), &[ramp]);
         vec![[1., 0.09375, 1.], [2.75, 0.75, 1.], [3., 0.75, 1.]]

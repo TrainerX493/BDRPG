@@ -89,7 +89,7 @@ impl Frame {
             let f = pitch.cos - s * pitch.sin;
             let dy = pitch.sin + s * pitch.cos;
             let (ny, fy) = slab(low, high, dy);
-            if low == high {
+            if low == high && !matches!(profile, Some(Profile::Facet(_))) {
                 // Every pixel hitting the same flat floor or tread in this row has
                 // the same depth. Clip its true horizontal span and shade it once.
                 if ny <= 0. || ny >= self.far {
@@ -146,7 +146,12 @@ impl Frame {
                     Face::Top
                 };
                 let mut base = color;
-                if let Some(cut) = cut {
+                if let Some(Profile::Facet(facet)) = profile {
+                    let Some(hit) = facet.hit(self.eye, [dx, dy, dz]) else {
+                        continue;
+                    };
+                    (distance, face) = hit;
+                } else if let Some(cut) = cut {
                     let along = if cut.axis == 0 { dx } else { dz };
                     match cut.hit(nx.max(nz).max(0.), fx.min(fz), dy, along) {
                         Some(hit) => (distance, face) = hit,

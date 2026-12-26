@@ -1,0 +1,39 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
++ rustup run 1.100.1 cargo fmt --all -- --check
++ rustup run 1.100.1 cargo fmt -- --check
++ rustup run 1.100.1 cargo check --locked --offline -p bdrpg --all-targets
++ rustup run 1.100.1 cargo check --locked --offline -p editor-model --all-targets
++ rustup run 1.100.1 cargo check --locked --offline -p bdrpg --lib --target wasm32-unknown-unknown
++ rustup run 1.100.1 cargo check --locked --offline --all-targets
++ rustup run 1.100.1 cargo check --locked --offline --all-targets --features remote
+rustc 1.100.1 (20ddd0171 2026-11-25)
++ cargo clippy --locked --offline --all-targets -- -D warnings
++ cargo clippy --locked --offline --all-targets --features remote -- -D warnings
++ cargo test --locked --offline -p bdrpg --test shared_finishes
++ cargo test --locked --offline -p editor-model --test i124_paint_replacement paint_either_end
++ tools/verify.sh
+verify: all steps passed
++ cargo test --release --locked --offline -p bdrpg --example history_cost
+test painted_row_erases_fit_the_eight_map_history_budget ... ok
++ cargo build --release --locked --offline
++ tools/verify-desktop.sh
+test result: ok. 534 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.65s
+input: multiple always
+input: multiple waiting
+input: focus always
+input: focus waiting
+input: mixed always
+input: mixed waiting
+input: interleaved always
+input: interleaved waiting
+input: frames always
+input: frames waiting
+input: frames-touch always
+input: frames-touch waiting
+cell_mm=2000 x=1 junction_max=4.0 run_min=4.0 gap=0.0 m
+cell_mm=2001 x=1 junction_max=4.002 run_min=4.002 gap=0.0 m
+cell_mm=2029 x=8 junction_max=18.261 run_min=18.261 gap=0.0 m
+cell_mm=2100 x=5 junction_max=12.6 run_min=12.6 gap=0.0 m
+cell_mm=2001 x=2147483640 junction_max=4297114765.641 run_min=4297114765.641 gap=0.0 m
+a22492776dedab813d37b3ef507c4597f2270ff2a08c75af4aba710a9c1f4382  default-editor
+c3e4267b6663a7254d32c7724506e1c1e822a9810e6e13dcdbf6439ffbbd2e86  desktop/release/bdrpg-editor

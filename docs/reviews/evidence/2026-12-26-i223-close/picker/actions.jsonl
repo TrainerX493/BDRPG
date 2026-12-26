@@ -1,0 +1,8 @@
+{"ms": 28596129, "event": "capture", "name": "0-start", "sha256": "4e3c707485f4b85da1d5f3b9c082f765fe67d15e895fd970051150f2a4b0b737"}
+{"ms": 28596132, "event": "click", "at": [512, 432], "button": "left"}
+{"ms": 28596562, "event": "key", "key": "Ctrl+O"}
+{"ms": 28597132, "event": "capture", "name": "waiting", "sha256": "58c9f5972895ee92395a17ddf7257b3e2b3bd1bf76adfe9aa87199b4f5f1519e"}
+{"ms": 28598118, "event": "capture", "name": "closed", "sha256": "58c9f5972895ee92395a17ddf7257b3e2b3bd1bf76adfe9aa87199b4f5f1519e"}
+{"ms": 28599142, "event": "capture", "name": "reply", "sha256": "2e92f8716f5f982e0a235a58d60770ded7edb2f8a3ded7db1c74955d7c8dc9d2"}
+{"ms": 28599142, "event": "key", "key": "Escape"}
+{"ms": 28599729, "event": "capture", "name": "stay", "sha256": "753704a457dd7e395962f5400018cd9e3dce08afde26cbcc8270387f255cd03f"}

@@ -100,7 +100,7 @@ fn a_pitch_change_keeps_supported_arrival_through_a_side_landing_round_trip() {
     let map = Dungeon::default().edited(&edits).unwrap().compile();
     assert_eq!(map.smooth_runs().len(), 2);
     for (from, to) in [(TOE, TURN), (TURN, CREST)] {
-        let ramp = &map.ramps()[&from];
+        let ramp = &map.ramps()[&(from, to)];
         assert_eq!((ramp.from, ramp.to, ramp.ascent), (from, to, Side::East));
     }
     assert!(map.graded_floor_flats(LANDING).is_none());

@@ -18,6 +18,14 @@ impl Bucketed for NodeId {
     }
 }
 
+impl Bucketed for (NodeId, NodeId) {
+    fn bucket(&self) -> i64 {
+        // Several finishes can share the smaller endpoint, so group fewer IDs per bucket.
+        let (NodeId(first), _) = *self;
+        (first >> 3) as i64
+    }
+}
+
 impl Bucketed for BoundaryId {
     fn bucket(&self) -> i64 {
         (self.0 >> 5) as i64
@@ -44,12 +52,24 @@ impl Bucketed for Edge {
 
 /// A `BTreeMap` split into shared buckets: a clone copies only the bucket index, and a
 /// write copies the whole bucket it touches, so one revision costs at most one copy of the
-/// map. IDs group 32 consecutive values. Within a column, cells group 16 rows and
+/// map. Single IDs group 32 consecutive values. Within a column, cells group 16 rows and
 /// edges group four: eight sides on a dense single level fit in one tree leaf.
-#[derive(Clone)]
 pub struct Chunked<K, V> {
     // No bucket is empty, so equal maps have equal bucket keys.
     buckets: BTreeMap<i64, Arc<BTreeMap<K, V>>>,
+}
+
+impl<K, V> Clone for Chunked<K, V> {
+    fn clone(&self) -> Self {
+        // Bulk loading in key order avoids retaining partially filled index nodes in every revision.
+        Self {
+            buckets: self
+                .buckets
+                .iter()
+                .map(|(&id, bucket)| (id, Arc::clone(bucket)))
+                .collect(),
+        }
+    }
 }
 
 impl<K, V> Default for Chunked<K, V> {

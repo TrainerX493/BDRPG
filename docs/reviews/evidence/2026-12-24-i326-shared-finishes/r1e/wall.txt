@@ -1,0 +1,8 @@
+112 rotated and reflected wall checks passed, both strips, edge, interior, diagonal, grazing, safe raise, unchanged blocks and routes
+open:cell_mm=2029 x=8 junction_max=18.261 run_min=18.261 gap=0.0 m
+open-  strafe t=0.5082447955148212 eye=[18.261, 2.5848201084277944, 1.0145] on edge=true
+open-  edge void between filled neighbors: 1 rows Some(114)..Some(114)
+--
+filled:cell_mm=2029 x=8 junction_max=18.261 run_min=18.261 gap=0.0 m
+filled-  strafe t=0.5082447955148212 eye=[18.261, 2.5848201084277944, 1.0145] on edge=true
+filled-  edge void between filled neighbors: 0 rows None..None

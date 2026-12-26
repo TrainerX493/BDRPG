@@ -471,7 +471,7 @@ fn the_pinned_project_file_opens_as_written_and_saves_unchanged() {
     let surface = map.layout().custom_surfaces()[&SurfaceId(3)];
     assert_eq!(surface.level.tenths(), 15);
     let compiled = map.compile();
-    assert!(compiled.ramps().contains_key(&NodeId(23)));
+    assert!(compiled.ramps().contains_key(&(NodeId(23), NodeId(22))));
     for (id, travel, to) in [
         (
             LinkId::Neighbor(NodeId(21), NodeId(22)),

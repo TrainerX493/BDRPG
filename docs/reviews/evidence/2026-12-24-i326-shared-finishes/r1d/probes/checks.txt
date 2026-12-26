@@ -1,0 +1,37 @@
++ REVIEW/old-target/release/reader
+row None
+oldrow None
+legacy None
+partial Some(Custom { kind: InvalidData, error: InvalidProject(Custom { kind: InvalidData, error: Error("unknown field `finishes`, expected one of `dimensions`, `exterior_walls`, `allocations`, `floors`, `smooth_uphill`, `boundaries`, `transitions`, `start`, `layout`", line: 68, column: 18) }) })
++ cd REVIEW/probe-target/release
++ ./oracle
+2304 directed walks, masks, extreme coordinates and IDs, highest standing, reversals and removal OK
+stacked Cut, turn, mirror, directed Portal, excluded endpoint, ID retirement, Undo/Redo and reopen OK
+10 malformed or unsupported files rejected with bytes unchanged
++ ./independent
+16 rotated stack edits, 8 legacy round trips, hidden candidates on either face passed
+all three shapes: no-ops, grouped moves both orders, latched selection, cancellation, history and mixed rows passed
+32 unequal junctions: 256 directed moves, denial, local replacement and restoration passed
++ ./short
+before: {} {Neighbor(NodeId(1), NodeId(2)): Walk, Neighbor(NodeId(2), NodeId(1)): Walk}
+Smooth uphill: changed=false, finish=None, ramps={}, status=Some(Off), links={Neighbor(NodeId(1), NodeId(2)): Walk, Neighbor(NodeId(2), NodeId(1)): Walk}
++ ./preview REVIEW/inputs/row
+Freehand would_change=true preview=[(1, 0)] finish_stroke=true revision 0->1 finish=Some(Ramp)
+Line would_change=true preview=[(1, 0)] finish_stroke=true revision 0->2 finish=Some(Ramp)
+Rectangle would_change=true preview=[(1, 0)] finish_stroke=true revision 0->3 finish=Some(Ramp)
++ ./mesh
+480 meshes 4923 pairs 65844 clipped footprints agree
++ ./headroom
+swept ceiling: 1200 directed results, 159 exact-height cases, 138 mid-route blocks with both ends clear
++ ./underpass
+600 authored roofs: 2400 directed results, 288 exact head contacts, 286 mid-route blocks with both ends clear
++ ./load
+32x32 None 3.611101ms 3968 links 0 facets
+32x32 Some(Step) 3.371454ms 3968 links 0 facets
+32x32 Some(Ramp) 94.910347ms 3968 links 8192 facets
+64x64 None 18.46643ms 16128 links 0 facets
+64x64 Some(Step) 17.594665ms 16128 links 0 facets
+64x64 Some(Ramp) 400.822499ms 16128 links 32768 facets
+128x128 None 65.694125ms 65024 links 0 facets
+128x128 Some(Step) 114.924884ms 65024 links 0 facets
+128x128 Some(Ramp) 1.626849861s 65024 links 131072 facets

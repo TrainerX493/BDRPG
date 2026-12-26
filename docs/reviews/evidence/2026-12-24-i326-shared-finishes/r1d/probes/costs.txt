@@ -1,0 +1,221 @@
++ for d in probe prev
++ REVIEW/probe-target/release/audit
+3072 pair keys, 12284 ranges and immutable snapshot OK
+column=true reopen=false stroke=None maps8 bytes=40832192 retained=245242368 (233.8813 MiB) pinned_bound=246532800 packed_indexes=1287168 packed_subtracted=245245632
+column=true reopen=true stroke=None maps8 bytes=40832192 retained=246077184 (234.6775 MiB) pinned_bound=247367616 packed_indexes=1287168 packed_subtracted=246080448
+column=false reopen=false stroke=None maps8 bytes=39221504 retained=143964800 (137.2955 MiB) pinned_bound=145116224 packed_indexes=1148160 packed_subtracted=143968064
+column=false reopen=true stroke=None maps8 bytes=39221504 retained=144615296 (137.9159 MiB) pinned_bound=145766720 packed_indexes=1148160 packed_subtracted=144618560
+column=false reopen=false stroke=Some(62) maps8 bytes=53650688 retained=102535424 (97.7854 MiB) pinned_bound=103827392 packed_indexes=1288704 packed_subtracted=102538688
+column=false reopen=false stroke=Some(63) maps8 bytes=53650688 retained=140020224 (133.5337 MiB) pinned_bound=141312192 packed_indexes=1288704 packed_subtracted=140023488
+column=false reopen=false stroke=Some(64) maps8 bytes=53650688 retained=102535424 (97.7854 MiB) pinned_bound=103827392 packed_indexes=1288704 packed_subtracted=102538688
+column=false reopen=false stroke=Some(70) maps8 bytes=53650688 retained=102535424 (97.7854 MiB) pinned_bound=103827392 packed_indexes=1288704 packed_subtracted=102538688
+column=false reopen=false stroke=Some(71) maps8 bytes=53650688 retained=140020224 (133.5337 MiB) pinned_bound=141312192 packed_indexes=1288704 packed_subtracted=140023488
+column=false reopen=false stroke=Some(72) maps8 bytes=53650688 retained=102535424 (97.7854 MiB) pinned_bound=103827392 packed_indexes=1288704 packed_subtracted=102538688
++ for d in probe prev
++ REVIEW/prev-target/release/audit
+3072 pair keys, 12284 ranges and immutable snapshot OK
+column=true reopen=false stroke=None maps8 bytes=40297152 retained=331948736 (316.5710 MiB) pinned_bound=333908864 packed_indexes=1956864 packed_subtracted=331952000
+column=true reopen=true stroke=None maps8 bytes=40297152 retained=331948736 (316.5710 MiB) pinned_bound=333908864 packed_indexes=1956864 packed_subtracted=331952000
+column=false reopen=false stroke=None maps8 bytes=39315968 retained=166413056 (158.7039 MiB) pinned_bound=168069824 packed_indexes=1653504 packed_subtracted=166416320
+column=false reopen=true stroke=None maps8 bytes=39315968 retained=166413056 (158.7039 MiB) pinned_bound=168069824 packed_indexes=1653504 packed_subtracted=166416320
+column=false reopen=false stroke=Some(62) maps8 bytes=50856448 retained=197950848 (188.7806 MiB) pinned_bound=199726656 packed_indexes=1772544 packed_subtracted=197954112
+column=false reopen=false stroke=Some(63) maps8 bytes=50856448 retained=306914048 (292.6960 MiB) pinned_bound=308689856 packed_indexes=1772544 packed_subtracted=306917312
+column=false reopen=false stroke=Some(64) maps8 bytes=50856448 retained=197950848 (188.7806 MiB) pinned_bound=199726656 packed_indexes=1772544 packed_subtracted=197954112
+column=false reopen=false stroke=Some(70) maps8 bytes=50856448 retained=197950848 (188.7806 MiB) pinned_bound=199726656 packed_indexes=1772544 packed_subtracted=197954112
+column=false reopen=false stroke=Some(71) maps8 bytes=50856448 retained=197950848 (188.7806 MiB) pinned_bound=199726656 packed_indexes=1772544 packed_subtracted=197954112
+column=false reopen=false stroke=Some(72) maps8 bytes=50856448 retained=197950848 (188.7806 MiB) pinned_bound=199726656 packed_indexes=1772544 packed_subtracted=197954112
++ for n in 1 2 3
++ for d in prev probe
++ cd REVIEW/prev-target/release
++ ./budget
+workload=row column_major=true maps=1 history_B=30768352 index_B=227424 project_B=5278337 rss_KiB=Some(39276) within=true
+workload=row column_major=true maps=4 history_B=123073408 index_B=227424 project_B=21098192 rss_KiB=Some(148216) within=true
+workload=row column_major=true maps=8 history_B=246146816 index_B=227424 project_B=42191332 rss_KiB=Some(293436) within=true
+workload=row column_major=false maps=8 history_B=153408896 index_B=204384 project_B=42007012 rss_KiB=Some(293440) within=true
++ PAINTED=1
++ ./budget
+workload=row column_major=true maps=1 history_B=41493592 index_B=244608 project_B=6385153 rss_KiB=Some(50800) within=true
+workload=row column_major=true maps=4 history_B=165974368 index_B=244608 project_B=25525456 rss_KiB=Some(194224) within=true
+workload=row column_major=true maps=8 history_B=331948736 index_B=244608 project_B=51045860 rss_KiB=Some(385428) within=false
+workload=row column_major=false maps=8 history_B=166413056 index_B=221568 project_B=50861540 rss_KiB=Some(385428) within=true
++ PAINTED=1
++ ./reopened
+workload=row column_major=true maps=1 history_B=41493592 index_B=244608 project_B=6385153 rss_KiB=Some(50792) within=true
+workload=row column_major=true maps=4 history_B=165974368 index_B=244608 project_B=25525456 rss_KiB=Some(194228) within=true
+workload=row column_major=true maps=8 history_B=331948736 index_B=244608 project_B=51045860 rss_KiB=Some(385568) within=false
+workload=row column_major=false maps=8 history_B=166413056 index_B=221568 project_B=50861540 rss_KiB=Some(215132) within=true
++ ./history
+8 maps x 50 x 64, position=64 dense_walls=false horizontal=false: retained=101.134 MiB (106046848 bytes), process VmRSS:	  146840 kB
+8 maps x 50 x 96, position=63 dense_walls=false horizontal=false: retained=205.431 MiB (215410048 bytes), process VmRSS:	  258008 kB
+8 maps x 50 x 96, position=64 dense_walls=false horizontal=false: retained=127.208 MiB (133387648 bytes), process VmRSS:	  174596 kB
+8 maps x 50 x 128, position=63 dense_walls=false horizontal=false: retained=256.002 MiB (268437248 bytes), process VmRSS:	  311928 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=false: retained=152.086 MiB (159474048 bytes), process VmRSS:	  201152 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=true: retained=55.504 MiB (58200448 bytes), process VmRSS:	   98344 kB
+8 maps x 50 x 64, position=64 dense_walls=true horizontal=false: retained=137.828 MiB (144523648 bytes), process VmRSS:	  204548 kB
+8 maps x 50 x 96, position=63 dense_walls=true horizontal=false: retained=242.125 MiB (253886848 bytes), process VmRSS:	  315752 kB
+8 maps x 50 x 96, position=64 dense_walls=true horizontal=false: retained=163.903 MiB (171864448 bytes), process VmRSS:	  232356 kB
+8 maps x 50 x 128, position=63 dense_walls=true horizontal=false: retained=292.696 MiB (306914048 bytes), process VmRSS:	  369672 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=false: retained=188.781 MiB (197950848 bytes), process VmRSS:	  258880 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=true: retained=92.199 MiB (96677248 bytes), process VmRSS:	  156440 kB
++ for d in prev probe
++ cd REVIEW/probe-target/release
++ ./budget
+workload=row column_major=true maps=1 history_B=25655104 index_B=123072 project_B=5278337 rss_KiB=Some(33808) within=true
+workload=row column_major=true maps=4 history_B=102620416 index_B=123072 project_B=21098192 rss_KiB=Some(126324) within=true
+workload=row column_major=true maps=8 history_B=205240832 index_B=123072 project_B=42191332 rss_KiB=Some(249640) within=true
+workload=row column_major=false maps=8 history_B=122351744 index_B=123072 project_B=42007012 rss_KiB=Some(249664) within=true
++ PAINTED=1
++ ./budget
+workload=row column_major=true maps=1 history_B=30655296 index_B=161088 project_B=6743265 rss_KiB=Some(39764) within=true
+workload=row column_major=true maps=4 history_B=122621184 index_B=161088 project_B=26957904 rss_KiB=Some(150052) within=true
+workload=row column_major=true maps=8 history_B=245242368 index_B=161088 project_B=53910756 rss_KiB=Some(297044) within=true
+workload=row column_major=false maps=8 history_B=143964800 index_B=161088 project_B=53910756 rss_KiB=Some(297068) within=true
++ PAINTED=1
++ ./reopened
+workload=row column_major=true maps=1 history_B=30759648 index_B=161088 project_B=6847617 rss_KiB=Some(39884) within=true
+workload=row column_major=true maps=4 history_B=123038592 index_B=161088 project_B=27375312 rss_KiB=Some(150536) within=true
+workload=row column_major=true maps=8 history_B=246077184 index_B=161088 project_B=54745572 rss_KiB=Some(298172) within=true
+workload=row column_major=false maps=8 history_B=144615296 index_B=161088 project_B=54561252 rss_KiB=Some(192276) within=true
++ ./history
+8 maps x 50 x 64, position=64 dense_walls=false horizontal=false: retained=59.133 MiB (62005248 bytes), process VmRSS:	  105476 kB
+8 maps x 50 x 96, position=63 dense_walls=false horizontal=false: retained=95.070 MiB (99688448 bytes), process VmRSS:	  143792 kB
+8 maps x 50 x 96, position=64 dense_walls=false horizontal=false: retained=68.117 MiB (71426048 bytes), process VmRSS:	  115016 kB
+8 maps x 50 x 128, position=63 dense_walls=false horizontal=false: retained=112.380 MiB (117838848 bytes), process VmRSS:	  162304 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=false: retained=76.632 MiB (80354048 bytes), process VmRSS:	  124108 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=true: retained=50.148 MiB (52584448 bytes), process VmRSS:	   96236 kB
+8 maps x 50 x 64, position=64 dense_walls=true horizontal=false: retained=80.043 MiB (83931648 bytes), process VmRSS:	  146072 kB
+8 maps x 50 x 96, position=63 dense_walls=true horizontal=false: retained=115.981 MiB (121614848 bytes), process VmRSS:	  183820 kB
+8 maps x 50 x 96, position=64 dense_walls=true horizontal=false: retained=89.028 MiB (93352448 bytes), process VmRSS:	  155236 kB
+8 maps x 50 x 128, position=63 dense_walls=true horizontal=false: retained=133.291 MiB (139765248 bytes), process VmRSS:	  202324 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=false: retained=97.542 MiB (102280448 bytes), process VmRSS:	  164128 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=true: retained=71.059 MiB (74510848 bytes), process VmRSS:	  136640 kB
++ for n in 1 2 3
++ for d in prev probe
++ cd REVIEW/prev-target/release
++ ./budget
+workload=row column_major=true maps=1 history_B=30768352 index_B=227424 project_B=5278337 rss_KiB=Some(39264) within=true
+workload=row column_major=true maps=4 history_B=123073408 index_B=227424 project_B=21098192 rss_KiB=Some(148268) within=true
+workload=row column_major=true maps=8 history_B=246146816 index_B=227424 project_B=42191332 rss_KiB=Some(293488) within=true
+workload=row column_major=false maps=8 history_B=153408896 index_B=204384 project_B=42007012 rss_KiB=Some(293492) within=true
++ PAINTED=1
++ ./budget
+workload=row column_major=true maps=1 history_B=41493592 index_B=244608 project_B=6385153 rss_KiB=Some(50792) within=true
+workload=row column_major=true maps=4 history_B=165974368 index_B=244608 project_B=25525456 rss_KiB=Some(194216) within=true
+workload=row column_major=true maps=8 history_B=331948736 index_B=244608 project_B=51045860 rss_KiB=Some(385420) within=false
+workload=row column_major=false maps=8 history_B=166413056 index_B=221568 project_B=50861540 rss_KiB=Some(385420) within=true
++ PAINTED=1
++ ./reopened
+workload=row column_major=true maps=1 history_B=41493592 index_B=244608 project_B=6385153 rss_KiB=Some(50808) within=true
+workload=row column_major=true maps=4 history_B=165974368 index_B=244608 project_B=25525456 rss_KiB=Some(194244) within=true
+workload=row column_major=true maps=8 history_B=331948736 index_B=244608 project_B=51045860 rss_KiB=Some(385584) within=false
+workload=row column_major=false maps=8 history_B=166413056 index_B=221568 project_B=50861540 rss_KiB=Some(215148) within=true
++ ./history
+8 maps x 50 x 64, position=64 dense_walls=false horizontal=false: retained=101.134 MiB (106046848 bytes), process VmRSS:	  146836 kB
+8 maps x 50 x 96, position=63 dense_walls=false horizontal=false: retained=205.431 MiB (215410048 bytes), process VmRSS:	  258004 kB
+8 maps x 50 x 96, position=64 dense_walls=false horizontal=false: retained=127.208 MiB (133387648 bytes), process VmRSS:	  174592 kB
+8 maps x 50 x 128, position=63 dense_walls=false horizontal=false: retained=256.002 MiB (268437248 bytes), process VmRSS:	  311924 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=false: retained=152.086 MiB (159474048 bytes), process VmRSS:	  201148 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=true: retained=55.504 MiB (58200448 bytes), process VmRSS:	   98340 kB
+8 maps x 50 x 64, position=64 dense_walls=true horizontal=false: retained=137.828 MiB (144523648 bytes), process VmRSS:	  204544 kB
+8 maps x 50 x 96, position=63 dense_walls=true horizontal=false: retained=242.125 MiB (253886848 bytes), process VmRSS:	  315748 kB
+8 maps x 50 x 96, position=64 dense_walls=true horizontal=false: retained=163.903 MiB (171864448 bytes), process VmRSS:	  232352 kB
+8 maps x 50 x 128, position=63 dense_walls=true horizontal=false: retained=292.696 MiB (306914048 bytes), process VmRSS:	  369668 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=false: retained=188.781 MiB (197950848 bytes), process VmRSS:	  258876 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=true: retained=92.199 MiB (96677248 bytes), process VmRSS:	  156436 kB
++ for d in prev probe
++ cd REVIEW/probe-target/release
++ ./budget
+workload=row column_major=true maps=1 history_B=25655104 index_B=123072 project_B=5278337 rss_KiB=Some(33772) within=true
+workload=row column_major=true maps=4 history_B=102620416 index_B=123072 project_B=21098192 rss_KiB=Some(126352) within=true
+workload=row column_major=true maps=8 history_B=205240832 index_B=123072 project_B=42191332 rss_KiB=Some(249668) within=true
+workload=row column_major=false maps=8 history_B=122351744 index_B=123072 project_B=42007012 rss_KiB=Some(249692) within=true
++ PAINTED=1
++ ./budget
+workload=row column_major=true maps=1 history_B=30655296 index_B=161088 project_B=6743265 rss_KiB=Some(39776) within=true
+workload=row column_major=true maps=4 history_B=122621184 index_B=161088 project_B=26957904 rss_KiB=Some(150064) within=true
+workload=row column_major=true maps=8 history_B=245242368 index_B=161088 project_B=53910756 rss_KiB=Some(297056) within=true
+workload=row column_major=false maps=8 history_B=143964800 index_B=161088 project_B=53910756 rss_KiB=Some(297080) within=true
++ PAINTED=1
++ ./reopened
+workload=row column_major=true maps=1 history_B=30759648 index_B=161088 project_B=6847617 rss_KiB=Some(39888) within=true
+workload=row column_major=true maps=4 history_B=123038592 index_B=161088 project_B=27375312 rss_KiB=Some(150540) within=true
+workload=row column_major=true maps=8 history_B=246077184 index_B=161088 project_B=54745572 rss_KiB=Some(298176) within=true
+workload=row column_major=false maps=8 history_B=144615296 index_B=161088 project_B=54561252 rss_KiB=Some(192280) within=true
++ ./history
+8 maps x 50 x 64, position=64 dense_walls=false horizontal=false: retained=59.133 MiB (62005248 bytes), process VmRSS:	  105484 kB
+8 maps x 50 x 96, position=63 dense_walls=false horizontal=false: retained=95.070 MiB (99688448 bytes), process VmRSS:	  143800 kB
+8 maps x 50 x 96, position=64 dense_walls=false horizontal=false: retained=68.117 MiB (71426048 bytes), process VmRSS:	  115024 kB
+8 maps x 50 x 128, position=63 dense_walls=false horizontal=false: retained=112.380 MiB (117838848 bytes), process VmRSS:	  162312 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=false: retained=76.632 MiB (80354048 bytes), process VmRSS:	  124116 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=true: retained=50.148 MiB (52584448 bytes), process VmRSS:	   96244 kB
+8 maps x 50 x 64, position=64 dense_walls=true horizontal=false: retained=80.043 MiB (83931648 bytes), process VmRSS:	  146080 kB
+8 maps x 50 x 96, position=63 dense_walls=true horizontal=false: retained=115.981 MiB (121614848 bytes), process VmRSS:	  183828 kB
+8 maps x 50 x 96, position=64 dense_walls=true horizontal=false: retained=89.028 MiB (93352448 bytes), process VmRSS:	  155244 kB
+8 maps x 50 x 128, position=63 dense_walls=true horizontal=false: retained=133.291 MiB (139765248 bytes), process VmRSS:	  202332 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=false: retained=97.542 MiB (102280448 bytes), process VmRSS:	  164136 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=true: retained=71.059 MiB (74510848 bytes), process VmRSS:	  136648 kB
++ for n in 1 2 3
++ for d in prev probe
++ cd REVIEW/prev-target/release
++ ./budget
+workload=row column_major=true maps=1 history_B=30768352 index_B=227424 project_B=5278337 rss_KiB=Some(39320) within=true
+workload=row column_major=true maps=4 history_B=123073408 index_B=227424 project_B=21098192 rss_KiB=Some(148260) within=true
+workload=row column_major=true maps=8 history_B=246146816 index_B=227424 project_B=42191332 rss_KiB=Some(293480) within=true
+workload=row column_major=false maps=8 history_B=153408896 index_B=204384 project_B=42007012 rss_KiB=Some(293484) within=true
++ PAINTED=1
++ ./budget
+workload=row column_major=true maps=1 history_B=41493592 index_B=244608 project_B=6385153 rss_KiB=Some(50808) within=true
+workload=row column_major=true maps=4 history_B=165974368 index_B=244608 project_B=25525456 rss_KiB=Some(194228) within=true
+workload=row column_major=true maps=8 history_B=331948736 index_B=244608 project_B=51045860 rss_KiB=Some(385432) within=false
+workload=row column_major=false maps=8 history_B=166413056 index_B=221568 project_B=50861540 rss_KiB=Some(385432) within=true
++ PAINTED=1
++ ./reopened
+workload=row column_major=true maps=1 history_B=41493592 index_B=244608 project_B=6385153 rss_KiB=Some(50788) within=true
+workload=row column_major=true maps=4 history_B=165974368 index_B=244608 project_B=25525456 rss_KiB=Some(194224) within=true
+workload=row column_major=true maps=8 history_B=331948736 index_B=244608 project_B=51045860 rss_KiB=Some(385564) within=false
+workload=row column_major=false maps=8 history_B=166413056 index_B=221568 project_B=50861540 rss_KiB=Some(215128) within=true
++ ./history
+8 maps x 50 x 64, position=64 dense_walls=false horizontal=false: retained=101.134 MiB (106046848 bytes), process VmRSS:	  146876 kB
+8 maps x 50 x 96, position=63 dense_walls=false horizontal=false: retained=205.431 MiB (215410048 bytes), process VmRSS:	  258044 kB
+8 maps x 50 x 96, position=64 dense_walls=false horizontal=false: retained=127.208 MiB (133387648 bytes), process VmRSS:	  174632 kB
+8 maps x 50 x 128, position=63 dense_walls=false horizontal=false: retained=256.002 MiB (268437248 bytes), process VmRSS:	  311964 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=false: retained=152.086 MiB (159474048 bytes), process VmRSS:	  201188 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=true: retained=55.504 MiB (58200448 bytes), process VmRSS:	   98380 kB
+8 maps x 50 x 64, position=64 dense_walls=true horizontal=false: retained=137.828 MiB (144523648 bytes), process VmRSS:	  204584 kB
+8 maps x 50 x 96, position=63 dense_walls=true horizontal=false: retained=242.125 MiB (253886848 bytes), process VmRSS:	  315788 kB
+8 maps x 50 x 96, position=64 dense_walls=true horizontal=false: retained=163.903 MiB (171864448 bytes), process VmRSS:	  232392 kB
+8 maps x 50 x 128, position=63 dense_walls=true horizontal=false: retained=292.696 MiB (306914048 bytes), process VmRSS:	  369708 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=false: retained=188.781 MiB (197950848 bytes), process VmRSS:	  258916 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=true: retained=92.199 MiB (96677248 bytes), process VmRSS:	  156476 kB
++ for d in prev probe
++ cd REVIEW/probe-target/release
++ ./budget
+workload=row column_major=true maps=1 history_B=25655104 index_B=123072 project_B=5278337 rss_KiB=Some(33824) within=true
+workload=row column_major=true maps=4 history_B=102620416 index_B=123072 project_B=21098192 rss_KiB=Some(126340) within=true
+workload=row column_major=true maps=8 history_B=205240832 index_B=123072 project_B=42191332 rss_KiB=Some(249656) within=true
+workload=row column_major=false maps=8 history_B=122351744 index_B=123072 project_B=42007012 rss_KiB=Some(249680) within=true
++ PAINTED=1
++ ./budget
+workload=row column_major=true maps=1 history_B=30655296 index_B=161088 project_B=6743265 rss_KiB=Some(39732) within=true
+workload=row column_major=true maps=4 history_B=122621184 index_B=161088 project_B=26957904 rss_KiB=Some(150020) within=true
+workload=row column_major=true maps=8 history_B=245242368 index_B=161088 project_B=53910756 rss_KiB=Some(297012) within=true
+workload=row column_major=false maps=8 history_B=143964800 index_B=161088 project_B=53910756 rss_KiB=Some(297036) within=true
++ PAINTED=1
++ ./reopened
+workload=row column_major=true maps=1 history_B=30759648 index_B=161088 project_B=6847617 rss_KiB=Some(39868) within=true
+workload=row column_major=true maps=4 history_B=123038592 index_B=161088 project_B=27375312 rss_KiB=Some(150520) within=true
+workload=row column_major=true maps=8 history_B=246077184 index_B=161088 project_B=54745572 rss_KiB=Some(298156) within=true
+workload=row column_major=false maps=8 history_B=144615296 index_B=161088 project_B=54561252 rss_KiB=Some(192260) within=true
++ ./history
+8 maps x 50 x 64, position=64 dense_walls=false horizontal=false: retained=59.133 MiB (62005248 bytes), process VmRSS:	  105460 kB
+8 maps x 50 x 96, position=63 dense_walls=false horizontal=false: retained=95.070 MiB (99688448 bytes), process VmRSS:	  143776 kB
+8 maps x 50 x 96, position=64 dense_walls=false horizontal=false: retained=68.117 MiB (71426048 bytes), process VmRSS:	  115000 kB
+8 maps x 50 x 128, position=63 dense_walls=false horizontal=false: retained=112.380 MiB (117838848 bytes), process VmRSS:	  162288 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=false: retained=76.632 MiB (80354048 bytes), process VmRSS:	  124092 kB
+8 maps x 50 x 128, position=64 dense_walls=false horizontal=true: retained=50.148 MiB (52584448 bytes), process VmRSS:	   96220 kB
+8 maps x 50 x 64, position=64 dense_walls=true horizontal=false: retained=80.043 MiB (83931648 bytes), process VmRSS:	  146056 kB
+8 maps x 50 x 96, position=63 dense_walls=true horizontal=false: retained=115.981 MiB (121614848 bytes), process VmRSS:	  183804 kB
+8 maps x 50 x 96, position=64 dense_walls=true horizontal=false: retained=89.028 MiB (93352448 bytes), process VmRSS:	  155220 kB
+8 maps x 50 x 128, position=63 dense_walls=true horizontal=false: retained=133.291 MiB (139765248 bytes), process VmRSS:	  202308 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=false: retained=97.542 MiB (102280448 bytes), process VmRSS:	  164112 kB
+8 maps x 50 x 128, position=64 dense_walls=true horizontal=true: retained=71.059 MiB (74510848 bytes), process VmRSS:	  136624 kB

@@ -1,0 +1,45 @@
+vis-cross passed None
+vis-cross-inspect passed None
+vis-drag passed None
+vis-legacy passed None
+vis-oldrow passed None
+vis-oldrow-reopen passed None
+vis-partial passed None
+vis-reactivate passed None
+vis-row passed None
+vis-row-inspect passed None
+vis-saved passed None
+vis-saved-center passed None
+vis-stack passed None
+vis-unequal passed None
+row [[1, 2, 'step'], [1, 3, 'ramp']]
+row video matches True
+row Inspector matches True
+row all records 46 match True stops [(2, 0.75), (1, 0.09375), (3, 0.75), (1, 0.09375), (2, 0.75)]
+cross [[1, 2, 'ramp'], [1, 3, 'ramp'], [1, 4, 'ramp'], [1, 5, 'ramp']]
+cross video matches True
+cross Inspector matches True
+cross all records 100 match True stops [(2, 0.75), (1, 0.15625), (3, 0.75), (1, 0.15625), (1, 0.15625), (4, 1.25), (1, 0.15625), (5, 0.5), (1, 0.15625), (1, 0.15625), (2, 0.75)]
+unequal all records 100 match True stops [(2, 0.5625), (1, 0.1875), (3, -0.03125), (1, 0.1875), (1, 0.1875), (4, 0.75), (1, 0.1875), (5, 1.5), (1, 0.1875), (1, 0.1875), (2, 0.5625)]
+stack [] None unchanged bytes True
+legacy [1] None unchanged bytes True
+saved [] [[1, 2, 'ramp']] unchanged bytes True
+partial [] [[1, 2, 'ramp'], [1, 3, 'ramp']] unchanged bytes False
+drag [] [[1, 2, 'ramp'], [1, 3, 'ramp'], [1, 4, 'ramp'], [1, 5, 'ramp']] unchanged bytes False
+oldrow [1] [[1, 2, 'step'], [1, 3, 'step']] unchanged bytes False
+095ae598e4f4d93d6bbe9ecbb5fbe7ae8170464c9c5e882986e803dae899a147  vis-row/tour/tour.mp4
+5377532e94f12e5de94576d92a083a20de49e3e214b3e8b5b94267fd10b8a9f7  vis-cross/tour/tour.mp4
+cd6c6d0bada153d44c55515279ec161654f2920b9d9f5a83e8a5f893f8b546bf  vis-row/tour/trace.jsonl
+02b6826377afe65824bc79ab671f2edaed02a3514a4992e755443055cfe277bb  vis-cross/tour/trace.jsonl
+1a047479036250b5450ecebc26c0177d33d55a05c7240a06cec20e430b388e0b  vis-unequal/tour/trace.jsonl
+a98637945d5fa1ca81b786c3b93d3648649ddf546eed1068a69775317c8547ae  vis-unequal/light1.png
+a98637945d5fa1ca81b786c3b93d3648649ddf546eed1068a69775317c8547ae  vis-unequal/light2.png
+7d1ad0745aeb3b82a86e2609021227d0a1d8192ffe522c6d605295aa8f0cb5a0  vis-saved/east.png
+494e27bf48aec54a5e67a43e832d9ffe95c4a92ed30a00477e2289f6222d304c  vis-saved/west.png
+3e14baf468679e56dcb795c74d513a1bec4859d7ca5899eee40cb218fcd39a80  vis-reactivate/reactivated.png
+7ce687e5f5c9d9fb57002e7d54cc1cec57367d951c713118fc323924c6eb8b2a  vis-reactivate/restored.png
+3e14baf468679e56dcb795c74d513a1bec4859d7ca5899eee40cb218fcd39a80  vis-reactivate/redone.png
+c105b2d94de249803d4fb589ca98b43cd4d35af524ff041131dfb7e2c35ec255  tmp.8fzW3M2Wcg/2000.png
+8d463e2b42f45dabf6e0f0a640e02d526359bcd94da6f7902909a0e62e661908  tmp.8fzW3M2Wcg/2001.png
+9bfa46a11a99d03cc09fbb5ae71f3cf8165f928df2a39cf7487feb87c10a9efc  tmp.8fzW3M2Wcg/roof--1.png
+8aae340d0f94fa160d060584df5c106ce5da5dded77d5ba0af0d43c1c6f871c4  tmp.8fzW3M2Wcg/roof-1.png

@@ -1,6 +1,6 @@
 //! Presentation only: the upright faces along the open sides of a ramp, where it
 //! is higher or lower than the floor beside it.
-use super::grade_walls::{flanks, sloped_floors, Rises};
+use super::grade_walls::{sloped_floors, Rises};
 use super::{Plane, Profile};
 use bdrpg::navigation::{Block, CompiledMap};
 use bdrpg::spatial::{Cell, Side};
@@ -15,21 +15,19 @@ pub(super) fn draw(
     mut project: impl FnMut(Block, Profile),
 ) {
     let sloped = sloped_floors(map, eye, reach);
-    for (&id, &(axis, own)) in &sloped {
+    for &id in &sloped {
         let cell = map.floors()[&id];
-        for side in flanks(axis) {
+        for side in Side::ALL {
             let Some(other) = map.floor_beside_ramp(id, side) else {
                 continue;
             };
-            let far = match sloped.get(&other) {
-                Some(&(other_axis, rises)) if other_axis == axis => {
-                    if other < id {
-                        continue; // Drawn from the other side.
-                    }
-                    rises
-                }
-                _ => [0.; 2],
-            };
+            let axis = 2 - super::ascent_axis(side).0;
+            let own = map.side_rises(id, side).unwrap();
+            let far = map.side_rises(other, side.opposite());
+            if far.is_some() && other < id {
+                continue;
+            }
+            let far = far.unwrap_or_default();
             let beside = map.floors()[&other];
             faces(
                 map,

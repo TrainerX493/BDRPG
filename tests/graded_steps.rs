@@ -61,7 +61,7 @@ fn a_ramp_up_to_the_foot_of_a_step_leaves_the_step_open() {
     check_round_trip(&plain, B, C, &step);
 
     let map = painted(&floors, &[A]).compile();
-    assert_eq!(map.ramps().keys().collect::<Vec<_>>(), [&A]);
+    assert_eq!(map.ramps().keys().copied().collect::<Vec<_>>(), [(A, B)]);
     check_round_trip(&map, B, C, &step);
     // The ramp itself: its height under the leading edge, 250 mm ahead of the center.
     let ramp = [[1., 0.03125, 1.], [2.75, 0.25, 1.], [3., 0.25, 1.]];
@@ -87,7 +87,7 @@ fn a_ramp_starting_beside_a_step_leaves_the_step_open() {
     };
     check_round_trip(&painted(&floors, &[]).compile(), LANDING, B, &step(0.25));
     let map = painted(&floors, &[B]).compile();
-    assert_eq!(map.ramps().keys().collect::<Vec<_>>(), [&B]);
+    assert_eq!(map.ramps().keys().copied().collect::<Vec<_>>(), [(B, C)]);
     check_round_trip(&map, LANDING, B, &step(0.28125));
 }
 

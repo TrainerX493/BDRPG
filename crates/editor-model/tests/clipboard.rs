@@ -1,7 +1,7 @@
 #![cfg(not(target_family = "wasm"))]
 
 use bdrpg::dungeon::{
-    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, Finish, NodeId, Transition, TransitionId,
     TransitionKind,
 };
 use bdrpg::layout::{Anchor, LayoutEdit, Surface, SurfaceId, SurfaceRef};
@@ -210,6 +210,7 @@ fn turning_moves_floors_and_sides_clockwise_on_a_non_square_copy() {
     let source = dungeon(
         &[cell(0, 0, 0), cell(1, 0, 0)],
         &[
+            Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
             Edit::SetBoundary(NodeId(1), Side::North, side(1, BoundaryKind::Wall)),
             Edit::SetBoundary(NodeId(1), Side::East, side(2, BoundaryKind::Door)),
         ],
@@ -226,6 +227,7 @@ fn turning_moves_floors_and_sides_clockwise_on_a_non_square_copy() {
     // between the two floors.
     let north = pasted.at(cell(5, 5, 0)).unwrap();
     let south = pasted.at(cell(5, 6, 0)).unwrap();
+    assert_eq!(pasted.finish(north, south), Some(Finish::Ramp));
     let kind = |id, side| kind_at(&pasted, id, side);
     assert_eq!(kind(north, Side::East), Some(BoundaryKind::Wall));
     assert_eq!(kind(north, Side::South), Some(BoundaryKind::Door));
@@ -242,6 +244,8 @@ fn turning_moves_floors_and_sides_clockwise_on_a_non_square_copy() {
         .unwrap();
     // The wall was on the west floor; now it is on the east one.
     let east = pasted.at(cell(1, 0, 0)).unwrap();
+    let west = pasted.at(cell(0, 0, 0)).unwrap();
+    assert_eq!(pasted.finish(east, west), Some(Finish::Ramp));
     assert_eq!(
         kind_at(&pasted, east, Side::North),
         Some(BoundaryKind::Wall)
@@ -937,6 +941,40 @@ fn cutting_copies_then_removes_and_a_refused_cut_keeps_the_old_clipboard() {
 }
 
 #[test]
+fn copying_or_cutting_one_end_never_attaches_its_finish_to_a_new_neighbor() {
+    for cut in [false, true] {
+        let dir = TestDir::new();
+        let mut editor = session(
+            &dir,
+            &[cell(0, 0, 0), cell(1, 0, 10), cell(5, 0, 10), cell(6, 0, 0)],
+            &[
+                Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
+                Edit::SetFinish(NodeId(3), NodeId(4), Finish::Step),
+            ],
+        );
+        let original = editor.map().dungeon().clone();
+        let one = active((0, 0), (0, 0));
+        if cut {
+            let plan = editor.removal(&one).unwrap();
+            assert_eq!(editor.cut(&one, &plan), Ok(true));
+        } else {
+            assert!(editor.copy(&one));
+        }
+        assert_eq!(editor.paste((4, 0)), Ok(true));
+        let map = editor.map().dungeon();
+        let pasted = map.at(cell(4, 0, 0)).unwrap();
+        assert_eq!(map.finish(pasted, NodeId(3)), None);
+        assert_eq!(map.finish(NodeId(3), NodeId(4)), Some(Finish::Step));
+        assert_eq!(map.finishes().count(), if cut { 1 } else { 2 });
+        assert!(editor.undo());
+        if cut {
+            assert!(editor.undo());
+        }
+        assert!(editor.map().dungeon().finishes().eq(original.finishes()));
+    }
+}
+
+#[test]
 fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     let dir = TestDir::new();
     // Both ways between two heights of the room, one from a floor to itself, then one portal out
@@ -944,6 +982,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     let source = dungeon(
         &[cell(0, 0, 0), cell(1, 0, 10), cell(5, 0, 0)],
         &[
+            Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
             portal(1, 1, 2),
             portal(2, 2, 1),
             portal(3, 1, 3),
@@ -979,6 +1018,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     let joined = |editor: &Session, x: i32| {
         let map = editor.map().dungeon();
         let ends = (map.at(cell(x, 0, 0))?, map.at(cell(x + 1, 0, 10))?);
+        assert_eq!(map.finish(ends.0, ends.1), Some(Finish::Ramp));
         let there = |from, to| {
             let mut found = map.transitions().values();
             found.any(|t| (t.from, t.to) == (from, to))
@@ -999,6 +1039,7 @@ fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
         let now = editor.map().dungeon();
         assert_eq!(now.floors(), map.floors());
         assert_eq!(now.transitions(), map.transitions());
+        assert!(now.finishes().eq(map.finishes()));
     };
     for map in [&once, &after_cut, &source] {
         assert!(editor.undo());

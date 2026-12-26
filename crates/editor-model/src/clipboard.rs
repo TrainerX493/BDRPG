@@ -8,7 +8,7 @@
 
 use crate::editable_elevation;
 use bdrpg::dungeon::{
-    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, Finish, NodeId, Transition, TransitionId,
     TransitionKind,
 };
 use bdrpg::layout::SurfaceRef;
@@ -234,6 +234,7 @@ pub struct Clipboard {
     floors: Vec<ClipFloor>,
     boundaries: Vec<ClipBoundary>,
     portals: Vec<ClipPortal>,
+    finishes: Vec<([ClipEndpoint; 2], Finish)>,
     left_out: LeftOut,
 }
 
@@ -295,26 +296,27 @@ impl Clipboard {
                 }
             })
             .collect();
-        let portals: Vec<_> = if !map.transitions().is_empty() {
-            let endpoints: BTreeMap<_, _> = contents
-                .floors
-                .iter()
-                .copied()
-                .zip(floors.iter().map(|floor| floor.endpoint()))
-                .collect();
-            map.transitions()
-                .values()
-                .filter(|t| t.kind == TransitionKind::Portal)
-                .filter_map(|t| {
-                    Some(ClipPortal {
-                        from: *endpoints.get(&t.from)?,
-                        to: *endpoints.get(&t.to)?,
-                    })
+        let endpoints: BTreeMap<_, _> = contents
+            .floors
+            .iter()
+            .copied()
+            .zip(floors.iter().map(|floor| floor.endpoint()))
+            .collect();
+        let finishes = map
+            .finishes()
+            .filter_map(|(a, b, f)| Some(([*endpoints.get(&a)?, *endpoints.get(&b)?], f)))
+            .collect();
+        let portals: Vec<_> = map
+            .transitions()
+            .values()
+            .filter(|t| t.kind == TransitionKind::Portal)
+            .filter_map(|t| {
+                Some(ClipPortal {
+                    from: *endpoints.get(&t.from)?,
+                    to: *endpoints.get(&t.to)?,
                 })
-                .collect()
-        } else {
-            Vec::new()
-        };
+            })
+            .collect();
         let mut omitted = left_out(map, selection, active, &contents.floors);
         // Every copied portal was among the incident portals counted by left_out.
         omitted.portals -= portals.len();
@@ -324,6 +326,7 @@ impl Clipboard {
             floors,
             boundaries,
             portals,
+            finishes,
             left_out: omitted,
         };
         copy.normalize();
@@ -334,6 +337,10 @@ impl Clipboard {
         self.floors.sort_unstable();
         self.boundaries.sort_unstable_by_key(ClipBoundary::key);
         self.portals.sort_unstable();
+        for (pair, _) in &mut self.finishes {
+            pair.sort_unstable();
+        }
+        self.finishes.sort_unstable();
     }
 
     pub fn width(&self) -> i64 {
@@ -429,6 +436,11 @@ impl Clipboard {
             floors,
             boundaries,
             portals,
+            finishes: self
+                .finishes
+                .iter()
+                .map(|(ends, f)| (ends.map(endpoint), *f))
+                .collect(),
             left_out: self.left_out,
         };
         copy.normalize();
@@ -541,13 +553,16 @@ impl Clipboard {
                 },
             ));
         }
-        // Without a problem every copied floor was placed, and a portal's ends are copied floors.
+        // Finishes and portals travel only with both endpoints.
         if problems.is_empty() {
             let resolve = |end: ClipEndpoint| {
                 cell_at(origin, (end.x, end.z), level, end.rise)
                     .and_then(|cell| placed.get(&cell).copied())
-                    .expect("a copied portal joins copied floors")
+                    .expect("copied endpoints belong to copied floors")
             };
+            for &([a, b], finish) in &self.finishes {
+                edits.push(Edit::SetFinish(resolve(a), resolve(b), finish));
+            }
             let mut next_transition = map.next_transition_id().map(|id| id.0);
             for portal in &self.portals {
                 let Some(id) = next_transition else {

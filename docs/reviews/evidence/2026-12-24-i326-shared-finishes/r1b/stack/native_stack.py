@@ -1,0 +1,17 @@
+import json
+def run(check):
+    check.step("inspect a stack where a wall suppresses one of two matches")
+    check.click(113,63)
+    check.click(581,404)
+    check.move(200,210)
+    check.capture("initial")
+    check.click(1097,211)
+    check.move(200,210)
+    check.capture("clicked")
+    check.key("Ctrl+S")
+    check.capture("saved")
+    print(json.loads((check.project/"project.json").read_text())["maps"][0]["records"].get("finishes"))
+    check.key("Ctrl+Z")
+    check.capture("undo")
+    check.key("Ctrl+Shift+Z")
+    check.capture("redo")

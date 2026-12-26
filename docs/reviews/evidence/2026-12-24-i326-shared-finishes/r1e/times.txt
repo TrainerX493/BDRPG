@@ -1,0 +1,45 @@
++ ./load
+32x32 None 3.887582ms 3968 links 0 facets
+32x32 Some(Step) 3.658783ms 3968 links 0 facets
+32x32 Some(Ramp) 81.744386ms 3968 links 8192 facets
+64x64 None 16.3237ms 16128 links 0 facets
+64x64 Some(Step) 15.790522ms 16128 links 0 facets
+64x64 Some(Ramp) 370.000272ms 16128 links 32768 facets
+128x128 None 72.056297ms 65024 links 0 facets
+128x128 Some(Step) 75.188022ms 65024 links 0 facets
+128x128 Some(Ramp) 1.486271757s 65024 links 131072 facets
++ for i in 1 2 3 4 5
++ for era in older-target root
++ baseline/history_cost 128 dense
+size=128 walls=dense fill50_us=3380 evict50_us=6582 evict_p95_us=208 undo50_ns=6279 redo50_ns=3791 branch10_us=2807 plain100_us=11994 map_start_kib=5127 map_end_kib=5159 log_fill_kib=10144 log_evict_kib=10233 log_branch_kib=6163 log_row_kib=12101 log_column_kib=10526 log_full_row_kib=14201 log_band_line_kib=18401 fill_rss_delta_kib=960 evict_rss_delta_kib=10692
++ for era in older-target root
++ candidate/history_cost 128 dense
+size=128 walls=dense fill50_us=3753 evict50_us=6860 evict_p95_us=207 undo50_ns=6409 redo50_ns=2422 branch10_us=2533 plain100_us=12218 map_start_kib=5127 map_end_kib=5159 log_fill_kib=6165 log_evict_kib=6162 log_branch_kib=3692 log_row_kib=8131 log_column_kib=6556 log_full_row_kib=10231 log_band_line_kib=14431 fill_rss_delta_kib=72 evict_rss_delta_kib=6476
++ for i in 1 2 3 4 5
++ for era in older-target root
++ baseline/history_cost 128 dense
+size=128 walls=dense fill50_us=3995 evict50_us=7253 evict_p95_us=274 undo50_ns=6001 redo50_ns=1960 branch10_us=2657 plain100_us=12038 map_start_kib=5127 map_end_kib=5159 log_fill_kib=10144 log_evict_kib=10233 log_branch_kib=6163 log_row_kib=12101 log_column_kib=10526 log_full_row_kib=14201 log_band_line_kib=18401 fill_rss_delta_kib=960 evict_rss_delta_kib=10692
++ for era in older-target root
++ candidate/history_cost 128 dense
+size=128 walls=dense fill50_us=4028 evict50_us=7103 evict_p95_us=241 undo50_ns=5989 redo50_ns=2539 branch10_us=2522 plain100_us=12197 map_start_kib=5127 map_end_kib=5159 log_fill_kib=6165 log_evict_kib=6162 log_branch_kib=3692 log_row_kib=8131 log_column_kib=6556 log_full_row_kib=10231 log_band_line_kib=14431 fill_rss_delta_kib=68 evict_rss_delta_kib=6472
++ for i in 1 2 3 4 5
++ for era in older-target root
++ baseline/history_cost 128 dense
+size=128 walls=dense fill50_us=3337 evict50_us=6559 evict_p95_us=195 undo50_ns=5992 redo50_ns=3391 branch10_us=2706 plain100_us=11971 map_start_kib=5127 map_end_kib=5159 log_fill_kib=10144 log_evict_kib=10233 log_branch_kib=6163 log_row_kib=12101 log_column_kib=10526 log_full_row_kib=14201 log_band_line_kib=18401 fill_rss_delta_kib=960 evict_rss_delta_kib=10692
++ for era in older-target root
++ candidate/history_cost 128 dense
+size=128 walls=dense fill50_us=3803 evict50_us=6759 evict_p95_us=204 undo50_ns=6044 redo50_ns=2979 branch10_us=2495 plain100_us=12446 map_start_kib=5127 map_end_kib=5159 log_fill_kib=6165 log_evict_kib=6162 log_branch_kib=3692 log_row_kib=8131 log_column_kib=6556 log_full_row_kib=10231 log_band_line_kib=14431 fill_rss_delta_kib=68 evict_rss_delta_kib=6472
++ for i in 1 2 3 4 5
++ for era in older-target root
++ baseline/history_cost 128 dense
+size=128 walls=dense fill50_us=3406 evict50_us=6590 evict_p95_us=235 undo50_ns=6164 redo50_ns=2916 branch10_us=2776 plain100_us=12882 map_start_kib=5127 map_end_kib=5159 log_fill_kib=10144 log_evict_kib=10233 log_branch_kib=6163 log_row_kib=12101 log_column_kib=10526 log_full_row_kib=14201 log_band_line_kib=18401 fill_rss_delta_kib=1024 evict_rss_delta_kib=10756
++ for era in older-target root
++ candidate/history_cost 128 dense
+size=128 walls=dense fill50_us=3983 evict50_us=8902 evict_p95_us=301 undo50_ns=10159 redo50_ns=5978 branch10_us=3319 plain100_us=12095 map_start_kib=5127 map_end_kib=5159 log_fill_kib=6165 log_evict_kib=6162 log_branch_kib=3692 log_row_kib=8131 log_column_kib=6556 log_full_row_kib=10231 log_band_line_kib=14431 fill_rss_delta_kib=68 evict_rss_delta_kib=6472
++ for i in 1 2 3 4 5
++ for era in older-target root
++ baseline/history_cost 128 dense
+size=128 walls=dense fill50_us=3658 evict50_us=6387 evict_p95_us=186 undo50_ns=6138 redo50_ns=2360 branch10_us=2704 plain100_us=13393 map_start_kib=5127 map_end_kib=5159 log_fill_kib=10144 log_evict_kib=10233 log_branch_kib=6163 log_row_kib=12101 log_column_kib=10526 log_full_row_kib=14201 log_band_line_kib=18401 fill_rss_delta_kib=960 evict_rss_delta_kib=10692
++ for era in older-target root
++ candidate/history_cost 128 dense
+size=128 walls=dense fill50_us=4326 evict50_us=7460 evict_p95_us=236 undo50_ns=6419 redo50_ns=3729 branch10_us=2604 plain100_us=12945 map_start_kib=5127 map_end_kib=5159 log_fill_kib=6165 log_evict_kib=6162 log_branch_kib=3692 log_row_kib=8131 log_column_kib=6556 log_full_row_kib=10231 log_band_line_kib=14431 fill_rss_delta_kib=68 evict_rss_delta_kib=6472

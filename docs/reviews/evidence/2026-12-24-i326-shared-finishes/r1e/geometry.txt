@@ -1,0 +1,25 @@
++ ./grid
+576 exact run/facet matches with permission denial and both-end replacements
+8 rotated wall-hidden stacks retained and reactivated, then dropped on relocation
+4 one-ended Copy/Cut cases, fresh IDs, Undo/Redo, retirement and reopen
++ ./oracle
+2304 directed walks, masks, extreme coordinates and IDs, highest standing, reversals and removal OK
+stacked Cut, turn, mirror, directed Portal, excluded endpoint, ID retirement, Undo/Redo and reopen OK
+10 malformed or unsupported files rejected with bytes unchanged
++ ./independent
+16 rotated stack edits, 8 legacy round trips, hidden candidates on either face passed
+all three shapes: no-ops, grouped moves both orders, latched selection, cancellation, history and mixed rows passed
+32 unequal junctions: 256 directed moves, denial, local replacement and restoration passed
++ ./mesh
+480 meshes 4923 pairs 65844 clipped footprints agree
++ ./headroom
+swept ceiling: 1200 directed results, 159 exact-height cases, 138 mid-route blocks with both ends clear
++ ./underpass
+600 authored roofs: 2400 directed results, 288 exact head contacts, 286 mid-route blocks with both ends clear
++ ./short
+before: {} {Neighbor(NodeId(1), NodeId(2)): Walk, Neighbor(NodeId(2), NodeId(1)): Walk}
+Smooth uphill: changed=false, finish=None, ramps={}, status=Some(Off), links={Neighbor(NodeId(1), NodeId(2)): Walk, Neighbor(NodeId(2), NodeId(1)): Walk}
++ ./preview REVIEW/inputs/row
+Freehand would_change=true preview=[(1, 0)] finish_stroke=true revision 0->1 finish=Some(Ramp)
+Line would_change=true preview=[(1, 0)] finish_stroke=true revision 0->2 finish=Some(Ramp)
+Rectangle would_change=true preview=[(1, 0)] finish_stroke=true revision 0->3 finish=Some(Ramp)

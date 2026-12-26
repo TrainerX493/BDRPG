@@ -1,0 +1,31 @@
+32x32 None 4.246857ms 3968 links 0 facets
+32x32 Some(Step) 3.440644ms 3968 links 0 facets
+32x32 Some(Ramp) 90.802624ms 3968 links 8192 facets
+64x64 None 19.890741ms 16128 links 0 facets
+64x64 Some(Step) 16.477552ms 16128 links 0 facets
+64x64 Some(Ramp) 387.554132ms 16128 links 32768 facets
+128x128 None 71.931914ms 65024 links 0 facets
+128x128 Some(Step) 76.221378ms 65024 links 0 facets
+128x128 Some(Ramp) 1.363594886s 65024 links 131072 facets
+
+32x32 None 3.645644ms 3968 links 0 facets
+32x32 Some(Step) 3.190307ms 3968 links 0 facets
+32x32 Some(Ramp) 80.07721ms 3968 links 8192 facets
+64x64 None 14.320702ms 16128 links 0 facets
+64x64 Some(Step) 14.489465ms 16128 links 0 facets
+64x64 Some(Ramp) 339.842457ms 16128 links 32768 facets
+128x128 None 62.470864ms 65024 links 0 facets
+128x128 Some(Step) 64.278086ms 65024 links 0 facets
+128x128 Some(Ramp) 1.39503352s 65024 links 131072 facets
+
+32x32 None 3.748861ms 3968 links 0 facets
+32x32 Some(Step) 3.342225ms 3968 links 0 facets
+32x32 Some(Ramp) 80.096766ms 3968 links 8192 facets
+64x64 None 14.467631ms 16128 links 0 facets
+64x64 Some(Step) 15.368212ms 16128 links 0 facets
+64x64 Some(Ramp) 337.95981ms 16128 links 32768 facets
+128x128 None 62.521882ms 65024 links 0 facets
+128x128 Some(Step) 64.861265ms 65024 links 0 facets
+128x128 Some(Ramp) 1.526283635s 65024 links 131072 facets
+
+peak KiB 329436
