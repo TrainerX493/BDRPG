@@ -7,6 +7,7 @@ import ./numbers.bend as N
 import ./logic.bend as B
 import ./ramps.bend as R
 import ./sides.bend as D
+import ./meets.bend as E
 import ./kept.bend as K
 import ./lines.bend as I
 
@@ -355,3 +356,29 @@ def ramp.on(+plan: P.Plan, +s: P.Spot, +side: P.Side, c: Or(B.Yes(P.inside(s, si
 # The model finds a ramp on a side exactly where the statements have one.
 def ramp(+plan: P.Plan, +s: P.Spot, +side: P.Side) -> {M.rises(M.ramps(plan), s, side) == L.ramp(plan, s, side) : Bool}:
   ramp.on(plan, s, side, B.either(P.inside(s, side)))
+
+# A ramp is only between joined tiles.
+def slopes_joined(plan: P.Plan, +s: P.Spot, +side: P.Side, yes: B.Yes(L.slopes(plan, s, side))) -> B.Yes(L.joined(plan, s, side)):
+  match plan:
+    case P.Plan{+tiles, +walls, +finishes, +reach, +steep}:
+      +plan = {P.Plan{tiles, walls, finishes, reach, steep} : P.Plan}
+      +h = P.height(plan, s)
+      +k = P.height(plan, P.next(s, side))
+      B.and_left(L.joined(plan, s, side), Bool.not(Nat.is_eq(h, k)),
+        B.and_left(L.joined(plan, s, side) && Bool.not(Nat.is_eq(h, k)), Nat.is_le(h, Nat.add(k, steep)),
+          B.and_left(L.joined(plan, s, side) && Bool.not(Nat.is_eq(h, k)) && Nat.is_le(h, Nat.add(k, steep)), Nat.is_le(k, Nat.add(h, steep)), yes)))
+
+def ramp_joined.on(f: Maybe<&2, Bool>, +plan: P.Plan, +s: P.Spot, +side: P.Side, yes: B.Yes(L.chosen(f, L.slopes(plan, s, side), L.smoothed(plan, s, side)))) -> B.Yes(L.joined(plan, s, side)):
+  match f:
+    case None{}:
+      E.rule_joined(plan, True{}, s, side, yes)
+    case Some{True{}}:
+      slopes_joined(plan, s, side, yes)
+    case Some{False{}}:
+      Empty.absurd(B.Yes(L.joined(plan, s, side)), O.false_not_true(yes))
+
+def ramp_joined(+plan: P.Plan, +s: P.Spot, +side: P.Side, yes: B.Yes(L.ramp(plan, s, side))) -> B.Yes(L.joined(plan, s, side)):
+  ramp_joined.on(P.finish(plan, s, side), plan, s, side, yes)
+
+def ramp_inside(+plan: P.Plan, +s: P.Spot, +side: P.Side, yes: B.Yes(L.ramp(plan, s, side))) -> B.Yes(P.inside(s, side)):
+  D.inside_of(plan, s, side, ramp_joined(plan, s, side, yes))

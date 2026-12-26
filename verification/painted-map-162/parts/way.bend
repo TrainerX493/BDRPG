@@ -10,7 +10,6 @@ import ./algebra.bend as G
 import ./numbers.bend as N
 import ./logic.bend as B
 import ./tile.bend as T
-import ./shape.bend as C
 import ./face.bend as F
 import ./world.bend as W
 import ./under.bend as U
@@ -55,7 +54,7 @@ def found.at(+plan: P.Plan, +x_axis: Bool, +second: Bool, +half: Nat, +body: Nat
     Found(plan, half, body, U.center(x_axis, a, b, half, m), y):
   (one, other) = near
   (tile_spot(x_axis, second, a, b), (Bool.pick(Nat, x_axis, u, v), (Bool.pick(Nat, x_axis, v, u),
-    (U.place(plan, x_axis, second, half, body, a, b, m, u, v, painted, wide, along, (one, C.across_on(v, half, body, other, fits))),
+    (U.place(plan, x_axis, second, half, body, a, b, m, u, v, painted, wide, along, (one, W.across_on(v, half, body, other, fits))),
       %F.floor(plan, tile_spot(x_axis, second, a, b), x_axis, half, u, v) : {_ == y : Nat}
         high))))
 

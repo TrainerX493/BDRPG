@@ -61,3 +61,17 @@ def order(+a: Nat, +b: Nat) -> One(Le(a, b), No(Nat.is_le(a, b))):
 # Goes on in both orders.
 def cases(-C: Type, +a: Nat, +b: Nat, f: Le(a, b) -> C, g: No(Nat.is_le(a, b)) -> C) -> C:
   by(Le(a, b), No(Nat.is_le(a, b)), C, order(a, b), f, g)
+
+def false(b: Bool, e: No(b)) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      Empty.absurd({True{} == False{} : Bool}, e)
+    case False{}:
+      {==}
+
+def neither(a: Bool, -b: Bool, no: No(a || b)) -> Both(No(a), No(b)):
+  match a:
+    case True{}:
+      Empty.absurd(Both(No(True{}), No(b)), no)
+    case False{}:
+      (Unit{}, no)

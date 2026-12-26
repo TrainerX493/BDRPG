@@ -207,3 +207,8 @@ def unstretch.on(+q: Nat, +back: Nat, +body: Nat, on: Pair(L.AtMost(back, q), L.
 def unstretch(+q: Nat, +m: Nat, +body: Nat, wide: L.AtMost(body, m), on: Stretch(q, m, body)) -> L.Near(q, m, body):
   %N.gap(body, m, wide) : L.Near(q, _, body)
   unstretch.on(q, Nat.sub(m, body), body, on)
+
+# The body is narrower than the tile it's centered on.
+def across_on(+v: Nat, +half: Nat, +body: Nat, near: L.Near(v, half, body), fits: L.AtMost(body, half)) -> L.AtMost(v, Nat.add(half, half)):
+  (one, _) = near
+  O.trans(v, Nat.add(half, body), Nat.add(half, half), one, O.add_left(half, body, half, fits))
