@@ -24,13 +24,14 @@ use editor_model::{
     RemoveError, Selection, Session, Tool,
 };
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Edits stay in this square, so they often meet.
 const SPAN: i32 = 5;
 /// Hundredths of the toolbar's Elevation. A brush at one of the first four can move a floor
 /// that is at most [`REACH`] away. 0 to 70 is just near enough, 5 to 80 isn't. Floors in
 /// neighboring cells share a painted finish over the same distance.
-const LEVELS: [i32; 5] = [0, 5, 70, 80, READ_ONLY];
+const LEVELS: [i32; 6] = [0, 5, 70, 80, READ_ONLY, READ_ONLY + 5];
 const REACH: i32 = 70;
 /// Above the highest elevation that brushes edit, 120.
 const READ_ONLY: i32 = 125;
@@ -848,7 +849,7 @@ fn seed(random: &mut Random) -> Project {
         // corner.
         let (ring, leaks) = (random.below(3) != 0, random.one_in(2));
         let mut cells = Vec::new();
-        for (level, sparse) in LEVELS.into_iter().zip([4, 7, 7, 7, 20]) {
+        for (level, sparse) in LEVELS.into_iter().zip([4, 7, 7, 7, 12, 12]) {
             for (x, z) in (0..SPAN).flat_map(|x| (0..SPAN).map(move |z| (x, z))) {
                 let floor = if ring && level == 0 && x.max(z) <= 3 {
                     (x % 3 == 0 || z % 3 == 0) && !(leaks && z == 0 && x < 2)
@@ -1124,8 +1125,10 @@ impl Editor {
                 Command::Facing(id, random.pick(&Side::ALL))
             }
             53..=54 => {
-                // Mostly a floor with a side that goes up.
+                // Mostly a floor with a side that goes up, sometimes one that is read-only.
+                let locked = random.one_in(3);
                 let mut up = map.floors.clone();
+                up.retain(|&at, _| !(locked && editable(at.2)));
                 up.retain(|&at, _| map.neighbors(at).any(|to| to.2 > at.2));
                 let up: Vec<_> = up.values().map(|floor| floor.0).collect();
                 let any = up.is_empty() || random.one_in(4);
@@ -1402,12 +1405,7 @@ impl Editor {
             }
             Command::Smooth(id, on) => {
                 let said = self.session.set_smooth_uphill(NodeId(id), on);
-                let at = next.place(id);
-                if !editable(self.level) || at.is_some_and(|at| !editable(at.2)) {
-                    assert_eq!(said, Ok(false), "read-only");
-                    return Refused("read-only elevation");
-                }
-                let Some(at) = at else {
+                let Some(at) = next.place(id) else {
                     assert_eq!(said, Ok(false), "nothing to change");
                     return Refused("no such floor");
                 };
@@ -1417,6 +1415,12 @@ impl Editor {
                 let finish = if on { Finish::Ramp } else { Finish::Step };
                 next.finishes
                     .extend(up.into_iter().map(|pair| (pair, finish)));
+                if !editable(self.level) || !editable(at.2) {
+                    assert_eq!(said, Ok(false), "read-only");
+                    let kept = editable(self.level) && next.finishes != self.map().finishes;
+                    self.note("finishes kept on a read-only floor", usize::from(kept));
+                    return Refused("read-only elevation");
+                }
                 self.edit(next, &[], said)
             }
             Command::Copy(picked) => {
@@ -1701,7 +1705,8 @@ struct Seen {
     maps: BTreeMap<usize, usize>,
 }
 
-fn replay(seed: u64, length: usize, steady: bool, seen: &mut Seen) {
+fn replay(seed: u64, length: usize, steady: bool) -> Seen {
+    let mut seen = Seen::default();
     let mut random = Random(seed);
     let mut editor = Editor::new(&mut random, steady);
     editor.compare();
@@ -1747,9 +1752,44 @@ fn replay(seed: u64, length: usize, steady: bool, seen: &mut Seen) {
     }
     let _context = Context(seed, length, "walking the histories");
     editor.walk_histories();
-    for (what, times) in editor.notes {
-        *seen.notes.entry(what).or_default() += times;
+    seen.notes = editor.notes;
+    seen
+}
+
+/// All of them, on every core, and what came up.
+fn replay_all(seeds: std::ops::Range<u64>, length: usize, steady: fn(u64) -> bool) -> Seen {
+    let next = AtomicU64::new(seeds.start);
+    let some = || {
+        let mut all = Vec::new();
+        loop {
+            let seed = next.fetch_add(1, Ordering::Relaxed);
+            if !seeds.contains(&seed) {
+                return all;
+            }
+            all.push(replay(seed, length, steady(seed)));
+        }
+    };
+    let cores = std::thread::available_parallelism().map_or(1, usize::from);
+    let all: Vec<_> = std::thread::scope(|scope| {
+        let threads: Vec<_> = (0..cores).map(|_| scope.spawn(some)).collect();
+        let threads = threads.into_iter();
+        threads
+            .flat_map(|thread| thread.join().expect("see the panic above"))
+            .collect()
+    });
+    let mut seen = Seen::default();
+    for one in all {
+        for (what, times) in one.outcomes {
+            *seen.outcomes.entry(what).or_default() += times;
+        }
+        for (what, times) in one.notes {
+            *seen.notes.entry(what).or_default() += times;
+        }
+        for (maps, times) in one.maps {
+            *seen.maps.entry(maps).or_default() += times;
+        }
     }
+    seen
 }
 
 /// Everything that the reference tells apart. The test fails when one never comes up, and when
@@ -1825,6 +1865,7 @@ fn everything_came_up(seen: &Seen) {
         "finishes cut",
         "finishes undone",
         "finishes redone",
+        "finishes kept on a read-only floor",
     ] {
         assert!(seen.notes[rare] > 0, "{rare}");
     }
@@ -1832,19 +1873,11 @@ fn everything_came_up(seen: &Seen) {
 
 #[test]
 fn mixed_edits_on_several_maps_follow_the_rules_at_every_step() {
-    let mut seen = Seen::default();
-    for seed in 161..191 {
-        replay(seed, 300, seed == 161, &mut seen);
-    }
-    everything_came_up(&seen);
+    everything_came_up(&replay_all(161..191, 300, |seed| seed == 161));
 }
 
 #[test]
-#[ignore = "takes three minutes in release: the same with many more histories"]
+#[ignore = "takes a minute in release: the same with many more histories"]
 fn many_more_mixed_histories() {
-    let mut seen = Seen::default();
-    for seed in 1_000..4_000 {
-        replay(seed, 400, seed % 16 == 0, &mut seen);
-    }
-    everything_came_up(&seen);
+    everything_came_up(&replay_all(1_000..4_000, 400, |seed| seed % 16 == 0));
 }
