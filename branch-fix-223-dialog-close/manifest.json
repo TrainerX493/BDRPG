@@ -1,0 +1,22 @@
+{
+  "title": "Closing the window during Save As",
+  "base": "6b3a4e517e6e16cb013a6b2ad427d863370b6692",
+  "after": "9335f4766dc3a578a278ece886a2045cf5b31012",
+  "createdAt": "2026-12-26T14:54:06.691673+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "save-as",
+      "name": "Save As",
+      "note": "After a window close, Save As keeps the typed path cave. Both runs used Cardinal at 1280\u00d7720, scale 1, --view 60,0,28, private Sway and the same release settings.",
+      "before": "before/save-as.png",
+      "after": "after/save-as.png",
+      "beforeSHA256": "2e92f8716f5f982e0a235a58d60770ded7edb2f8a3ded7db1c74955d7c8dc9d2",
+      "afterSHA256": "c80a6d4ff3af15503c1f4811ccb88823047605223da1637fa8b5a7074ad3c689",
+      "identical": false,
+      "changedPercent": 1.31,
+      "diff": "diff/save-as.png"
+    }
+  ]
+}
