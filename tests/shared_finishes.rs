@@ -107,6 +107,43 @@ fn four_way_ramps_partition_the_floor_and_meet_at_shared_heights() {
 }
 
 #[test]
+fn clipped_ramps_meet_the_junction_on_the_exact_grid() {
+    for (center, arms) in [(2, 32), (32, 2)] {
+        let map = cross([arms; 4])
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    cell_mm: 2001,
+                    ..Dimensions::default()
+                }),
+                Edit::MoveFloorElevations(vec![CENTER], Elevation::from_tenths(center).unwrap()),
+                Edit::PaintFinish(CENTER, Ramp),
+            ])
+            .unwrap()
+            .compile();
+        let runs = map.smooth_runs();
+        assert_eq!(runs.len(), 4);
+        let [north, east, south, west] = ARMS.map(|id| {
+            let bounds = runs
+                .iter()
+                .find(|r| r.from == id || r.to == id)
+                .unwrap()
+                .bounds;
+            let edge = if center < arms {
+                bounds.min
+            } else {
+                bounds.max
+            };
+            assert_eq!(edge[1], 0.425);
+            bounds
+        });
+        assert_eq!(
+            [north.max[2], east.min[0], south.min[2], west.max[0]],
+            [14.007, -6.003, 16.008, -8.004]
+        );
+    }
+}
+
+#[test]
 fn junction_underside_allows_exact_head_contact_over_a_lower_floor() {
     let below = NodeId(75);
     let center = Cell::new(-4, 7, 0);

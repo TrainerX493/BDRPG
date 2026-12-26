@@ -241,12 +241,14 @@ impl Profiles {
                     } else {
                         &mut run.bounds.max
                     };
-                    end[axis] = (part.bounds.max[axis] + part.bounds.min[axis]) * 0.5;
-                    let y = (part.bounds.max[1] + part.bounds.min[1]) * 0.5;
+                    // Round once, like the fan. Averaging rounded centers can leave a gap.
+                    let [a, b] = [part.from, part.to].map(|id| grid.center(dungeon.floors()[&id]));
+                    let edge = grid.meters([(a[0] + b[0]) / 2, a[1] + b[1], (a[2] + b[2]) / 2], 2);
+                    end[axis] = edge[axis];
                     if from {
-                        run.bounds.min[1] = y;
+                        run.bounds.min[1] = edge[1];
                     } else {
-                        run.bounds.max[1] = y;
+                        run.bounds.max[1] = edge[1];
                     }
                 }
             }
