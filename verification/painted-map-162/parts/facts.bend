@@ -20,10 +20,10 @@ def Same(a: Nat, b: Nat) -> Data:
   Yes(Nat.is_eq(a, b))
 
 def Both(-A: Data, -B: Data) -> Data:
-  Sigma<&2, &2, A, _ => B>
+  Sigma<&2, &2, A, {_ => B : @-x: A -> Data}>
 
 def Some(-A: Data, -B: @-x: A -> Data) -> Data:
-  Sigma<&2, &2, A, B>
+  Sigma<&2, &2, A, {B : @-x: A -> Data}>
 
 def One(-A: Data, -B: Data) -> Data:
   Either<&2, &2, A, B>
@@ -53,3 +53,11 @@ def by(-A: Data, -B: Data, -C: Type, c: One(A, B), f: A -> C, g: B -> C) -> C:
       f(a)
     case Inr{b}:
       g(b)
+
+# Either a is at most b, or it isn't.
+def order(+a: Nat, +b: Nat) -> One(Le(a, b), No(Nat.is_le(a, b))):
+  either(Nat.is_le(a, b))
+
+# Goes on in both orders.
+def cases(-C: Type, +a: Nat, +b: Nat, f: Le(a, b) -> C, g: No(Nat.is_le(a, b)) -> C) -> C:
+  by(Le(a, b), No(Nat.is_le(a, b)), C, order(a, b), f, g)
