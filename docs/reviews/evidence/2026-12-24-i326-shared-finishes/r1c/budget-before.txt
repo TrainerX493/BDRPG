@@ -1,0 +1,30 @@
+Run 1, old map (no finish records)
+workload=row column_major=true maps=1 history_B=30768352 index_B=227424 project_B=5278337 rss_KiB=Some(39276) within=true
+workload=row column_major=true maps=4 history_B=123073408 index_B=227424 project_B=21098192 rss_KiB=Some(148280) within=true
+workload=row column_major=true maps=8 history_B=246146816 index_B=227424 project_B=42191332 rss_KiB=Some(293500) within=true
+workload=row column_major=false maps=8 history_B=153408896 index_B=204384 project_B=42007012 rss_KiB=Some(293504) within=true
+Run 1, all pairs explicitly Step
+workload=row column_major=true maps=1 history_B=41493592 index_B=244608 project_B=6385153 rss_KiB=Some(50792) within=true
+workload=row column_major=true maps=4 history_B=165974368 index_B=244608 project_B=25525456 rss_KiB=Some(194212) within=true
+workload=row column_major=true maps=8 history_B=331948736 index_B=244608 project_B=51045860 rss_KiB=Some(385416) within=false
+workload=row column_major=false maps=8 history_B=166413056 index_B=221568 project_B=50861540 rss_KiB=Some(385416) within=true
+Run 2, old map (no finish records)
+workload=row column_major=true maps=1 history_B=30768352 index_B=227424 project_B=5278337 rss_KiB=Some(39276) within=true
+workload=row column_major=true maps=4 history_B=123073408 index_B=227424 project_B=21098192 rss_KiB=Some(148220) within=true
+workload=row column_major=true maps=8 history_B=246146816 index_B=227424 project_B=42191332 rss_KiB=Some(293440) within=true
+workload=row column_major=false maps=8 history_B=153408896 index_B=204384 project_B=42007012 rss_KiB=Some(293444) within=true
+Run 2, all pairs explicitly Step
+workload=row column_major=true maps=1 history_B=41493592 index_B=244608 project_B=6385153 rss_KiB=Some(50828) within=true
+workload=row column_major=true maps=4 history_B=165974368 index_B=244608 project_B=25525456 rss_KiB=Some(194252) within=true
+workload=row column_major=true maps=8 history_B=331948736 index_B=244608 project_B=51045860 rss_KiB=Some(385456) within=false
+workload=row column_major=false maps=8 history_B=166413056 index_B=221568 project_B=50861540 rss_KiB=Some(385456) within=true
+Run 3, old map (no finish records)
+workload=row column_major=true maps=1 history_B=30768352 index_B=227424 project_B=5278337 rss_KiB=Some(39300) within=true
+workload=row column_major=true maps=4 history_B=123073408 index_B=227424 project_B=21098192 rss_KiB=Some(148244) within=true
+workload=row column_major=true maps=8 history_B=246146816 index_B=227424 project_B=42191332 rss_KiB=Some(293464) within=true
+workload=row column_major=false maps=8 history_B=153408896 index_B=204384 project_B=42007012 rss_KiB=Some(293468) within=true
+Run 3, all pairs explicitly Step
+workload=row column_major=true maps=1 history_B=41493592 index_B=244608 project_B=6385153 rss_KiB=Some(50772) within=true
+workload=row column_major=true maps=4 history_B=165974368 index_B=244608 project_B=25525456 rss_KiB=Some(194256) within=true
+workload=row column_major=true maps=8 history_B=331948736 index_B=244608 project_B=51045860 rss_KiB=Some(385460) within=false
+workload=row column_major=false maps=8 history_B=166413056 index_B=221568 project_B=50861540 rss_KiB=Some(385460) within=true

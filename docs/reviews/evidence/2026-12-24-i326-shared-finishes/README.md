@@ -12,7 +12,7 @@ The kernel case uses N, E, S and W heights of +0.75, −0.25, +1.5 and +0.5 m re
 
 ## Replaying the native evidence
 
-The [pinned evidence](https://github.com/TrainerX493/BDRPG/tree/f81d8058ac7fec639f8fd454d8148b577c1f61da/pr-358) includes two synthetic inputs, the finishes saved by paint, compositor actions, capture settings, videos and traces. The native cross uses four rises so every approach is visible from the center. Its heights in Elevation units are +0.50 north, +0.30 east, +0.20 south and +0.30 west.
+The [pinned evidence](https://github.com/TrainerX493/BDRPG/tree/d91db3a531c9dedbd56b9504c67186c42bc66fd5/pr-358) includes two synthetic inputs, the finishes saved by paint, compositor actions, capture settings, videos and traces. The native cross uses four rises so every approach is visible from the center. Its heights in Elevation units are +0.50 north, +0.30 east, +0.20 south and +0.30 west.
 
 From the worktree root build with `(cd desktop && cargo build --release --locked --offline --features remote)`. Leave remote control off. Copy the published `row/input.json` and `cross/input.json` to `row/project.json` and `cross/project.json` under a disposable folder. In that folder, put the two published `walk.json` scripts next to [paint.py](paint.py) as `row.json` and `cross.json`. Run the following from the worktree root with `inputs` set to the folder and `output` set to a fresh output prefix.
 
@@ -32,19 +32,42 @@ To reproduce the Inspector pairs, use the same executable and compositor argumen
 
 ## Replaying the review cases
 
-The [correction captures](https://github.com/TrainerX493/BDRPG/tree/f81d8058ac7fec639f8fd454d8148b577c1f61da/pr-358/corrections) compare clean release builds of `ab859d9f` and `deb0148b` on the same synthetic inputs. For each case, copy its `*-input.json` to a fresh folder as `project.json`. Use the native command above with the script under [r1b](r1b) named in that case’s JSON. Set `--elevation 3` for the drag and `0` otherwise. Sway supplied real input at 1366×768, scale 1, in the dark theme.
+The [correction captures](https://github.com/TrainerX493/BDRPG/tree/d91db3a531c9dedbd56b9504c67186c42bc66fd5/pr-358/corrections) compare clean release builds of `ab859d9f` and `9d83b351` on the same synthetic inputs. For each case, copy its `*-input.json` to a fresh folder as `project.json`. Use the native command above with the script under [r1b](r1b) named in that case’s JSON. Set `--elevation 3` for the drag and `0` otherwise. Sway supplied real input at 1366×768, scale 1, in the dark theme.
 
 - **Stack** — A wall hides one of two eligible neighbors. Clicking Smooth uphill must leave the file unchanged. **Legacy** starts from the file the old click saved. The Inspector must explain the retained ramp.
 - **Partial** — Only the east ramp has a saved finish. Expect a mixed checkbox and a Step west. One click sets both to Ramps. Undo restores the mixed state.
 - **Drag** — Hold the pointer down through three existing floors. All three must highlight before release. Saving must record four ramps.
 
+For the legacy row with two rises, start with `oldrow-input.json` from the same captures. Run [oldrow.py](r1c/oldrow.py) at elevation 0. The first click saves two Ramps and the second saves two Steps. Reopen the saved project with [inspect_center.py](inspect_center.py). The Inspector should show both Steps without the old warning about several rises. The three crops show the same 374×158 area at (990, 119) on `009f3683`, on `9d83b351` and after reopening.
+
 The independent [mesh probe](r1b/mesh.rs) clips the rendered surfaces to the walking body at eight widths. Both builds agreed on 65,844 footprints across 480 maps. The [unequal junction](r1b/unequal/saved.json) and its [trace](r1b/unequal/trace.jsonl) use the same walk as the native cross. The trace gives 0.1875 m at the center and −0.03125 m east. The dense alternating-height [timings](r1b/timing.txt) are a stress observation on the earlier build.
 
 To replay the standalone probes, copy `r1b/*.rs` to `src/bin/` in a disposable Rust 2021 package. Add path dependencies on `bdrpg` at the repository root and `editor-model` under `crates/`. Seed it with the root `Cargo.lock` before the first offline release build. Run `mesh` directly. Pass the unpainted row project folder to `preview` and set `R` to an empty temporary directory for `short`. Compare [the original predictions](r1b/predictions.txt) with [the corrected ones](r1b/predictions-fixed.txt). The [stack result](r1b/stack-fixed.txt) keeps both directions walkable without adding a ramp.
 
+The [R1c probes](r1c) use the same package. Copy its Rust files alongside `mesh.rs` and set `D` to a fresh temporary directory for `independent`. Run `independent`, `headroom`, `underpass` and `mesh` in release mode. [Results on 9d83b351](r1c/probes.txt) include 256 directed moves through unequal junctions and 3,600 clearance checks. Some roofs block the middle of a route even when both stops fit.
+
+## Undo history
+
+On the same Linux i7-1185G7 with Rust 1.100.1, compare `e6a65a16` (before) with `9d83b351` (after). From the repository root run `bash docs/reviews/evidence/2026-12-24-i326-shared-finishes/r1c/budget.sh "$probe/src/bin"` for the disposable package above. This combines the counting allocator with the [map tab fixture](../2026-12-14-i49-tabs/sharing/own.rs). Use the same generated programs on both revisions. In the package run `cargo build --release --offline --bins`, then run each command below three times.
+
+| Command in `target/release` | Eight dense 128² maps, 50 revisions each | Before (MiB) | After (MiB) |
+|---|---|---:|---:|
+| `./budget` | Erase alternate rows, no finishes, column-major IDs | 234.74 | 195.73 |
+| `PAINTED=1 ./budget` | Same erase with 32,512 explicit Steps per map | 316.57 | 233.88 |
+| `PAINTED=1 ./reopened` | Same erase after a record round trip | 316.57 | 234.68 |
+| `PAINTED=1 ./budget` | Painted, row-major IDs | 158.70 | 137.30 |
+| `PAINTED=1 ./reopened` | Painted, row-major IDs after a record round trip | 158.70 | 137.92 |
+| `./history` | Alternate Ramp and Step along column 63 | 292.70 | 133.29 |
+
+Each value was identical in all three runs. The [raw samples](r1c) give process RSS separately. The erase probe pins current buckets and removes fixed project overhead. The column probe measures the change in live allocations from the painted map. Both undo and redo all 50 edits. These workloads do not bound arbitrary strokes.
+
+Run `cargo test --release --locked --offline -p bdrpg --example history_cost` for the 256 MiB check. It counts the current indexes too, so the result is an upper bound for these erases. It checks the full records after Undo and the edited map after Redo. The old index failed at 333,908,864 bytes.
+
+In five [alternating runs](r1c/history-cost.txt) of `target/release/examples/history_cost 128 dense`, the median time to fill a 50-edit log rose from 3.316 ms (3.201–4.237) to 3.698 ms (3.594–3.913). A line across two bands retained 14,431 KiB per map, down from 18,401 KiB. These timings cover kernel edits only.
+
 ## Controls
 
-On `deb0148b` the kernel, editor and clipboard tests pass. Each control changes one behavior in a separate archive of that commit with a fresh Cargo target. The targeted tests must compile and fail their assertions (exit 101).
+On `9d83b351` the kernel, editor and clipboard tests pass. Each control changes one behavior in a clean archive with a fresh Cargo target. The mixed checkbox control ran on `deb0148b` with the same desktop source. The rest ran on `9d83b351`. The targeted tests must compile and fail their assertions (exit 101).
 
 | Mutation | Check that failed |
 |---|---|
@@ -57,5 +80,7 @@ On `deb0148b` the kernel, editor and clipboard tests pass. Each control changes 
 | Omit implicit Steps from the Inspector | The mixed checkbox on the reopened row |
 | Ignore cells when predicting changes | The exact-height repaint |
 | Resolve a repaint before moving its neighbor | The drag that makes a stacked face unambiguous |
+| Restore the old bucket size and index clone | Eight painted maps exceed the budget |
+| Restore the old ramp diagnostics | The Inspector still reports several rises for two explicit Steps |
 
-Release builds from clean `a6ce8ceb` and `deb0148b` ran under private Sway on Intel Iris Xe, Vulkan, Mesa 26.3.1. Both versions admitted every requested walk. At the middle of the row the supported base changed from 0 to 0.09375 m. At the native cross it changed from 0 to 0.15625 m. All four arms returned to that same height. Both synthetic projects preserved every floor ID and elevation. The separate light theme captures at scale 1.5 matched on repeated runs of each build. The input and video hashes, settings and exact revisions are in the pinned capture records.
+Release builds from clean `92a3fdbf` and `9d83b351` ran under private Sway on Intel Iris Xe, Vulkan, Mesa 26.3.1. Both versions admitted every requested walk. At the middle of the row the supported base changed from 0 to 0.09375 m. At the native cross it changed from 0 to 0.15625 m. All four arms returned to that same height. Both synthetic projects preserved every floor ID and elevation. The separate light theme captures at scale 1.5 matched on repeated runs of each build. The input and video hashes, settings and exact revisions are in the pinned capture records.
