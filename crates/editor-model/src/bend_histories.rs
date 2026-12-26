@@ -177,7 +177,7 @@ fn wall_heights(r: &mut Random, law: Law, length: usize) -> History {
         // Skip some, as maps that were deleted leave gaps.
         let id = ids.nth(1 + r.below(3)).unwrap();
         let doors = [1, 2_200, 2_200, 2_999, MAX_DIMENSION_MM - 3];
-        // The last two leave few heights to change between.
+        // Not the last two in a long history: they can leave a map with one height.
         let door = r.pick(&doors[..if length == LONG { 3 } else { 5 }]);
         let near = [door + 1, door + 2, MAX_DIMENSION_MM];
         let usual = [3_000, 3_375, 3_550, 3_860].map(|mm| mm.max(door + 1));
