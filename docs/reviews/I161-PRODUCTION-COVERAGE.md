@@ -86,15 +86,17 @@ They do not derive every field independently from a Bend model.
 
 Since 2026-12-25. Everything above this is histories written by hand, except
 #193's 24 episodes. These four checks make their histories from fixed seeds.
-Three run in the normal suite and the last in the desktop tests. All compare
-after every step and fail unless each kind of step and refusal came up.
+Three run in the normal suite and the last in the desktop tests. A group of
+edits is compared once, at its end. The other three compare after every step.
+Each test lists the steps, results and refusals that it tells apart, and fails
+when one of them never comes up.
 
 | Check | Histories | Compared with |
 |---|---|---|
-| [The signed models][g-models] | 2,524 of Open, Wall Height, Undo and Redo, 1,000 of them also with Start and facing. 1 to 4 maps, up to 200 steps | The [pinned answers][g-answers] of #183, R2 and #196: what each step did, everything on every map, its revision, and at the end every kept Undo and Redo step |
-| [Every kind of edit][g-mixed] | 15 of 300 steps on 3 to 5 maps: brushes, fills, moved floors, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers | A reference written in Rust that never calls the kernel: records and IDs of every map, revision, Undo and Redo, used IDs, Unsaved |
-| [A group of edits][g-batches] | 8,000 groups of up to 8 edits of every kind that the kernel has, right and wrong ones | The same edits one at a time: the same map, or the same refusal and nothing changed. The one difference is that new IDs in a group may come in any order |
-| [The editor's own routing][g-routed] | 6 of 50 steps on two maps: clicks, keys and menus for Open, tabs, the Wall Height dialog, Apply, Cancel, Undo, Redo and Save | An expectation written in Rust that never calls the editor: both maps, the open and the shown map, the dialog, which buttons are on. A control sends chosen steps to the other map and fails at the first of them |
+| [The signed models][g-models] | 2,524 of Open, Wall Height, Undo and Redo, 1,000 of them also with Start and facing. 1 to 4 maps, up to 200 steps. The 24 long ones all go past the 50 steps that Undo keeps | The [pinned answers][g-answers] of #183, R2 and #196: what each step did, everything on every map, its revision, and at the end every kept Undo and Redo step |
+| [Every kind of edit][g-mixed] | 15 of 300 steps on 1 to 5 maps, 3 at the start: brushes dragged over a rectangle, fills, moved floors, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers | A reference written in Rust that never calls the kernel to edit. It takes only the IDs of new records from the editor, and checks that they are the next free ones. Compared are all records and IDs of every map, its revision, whether it has Undo and Redo, used IDs, and Unsaved. At the end every kept Undo and Redo step is taken and compared |
+| [A group of edits][g-batches] | 8,000 groups of up to 8 edits of every kind that the kernel has, right and wrong ones | The same edits one at a time: the same map, or the same refusal and nothing changed. The one difference is that new IDs in a group may come in any order. One that comes after a higher one has to do what the next free ID does alone. 591 of the groups have such an ID |
+| [The editor's own routing][g-routed] | 6 of 50 steps on two maps: clicks, keys and menus for Open, tabs, the Wall Height dialog, Apply, Cancel, Undo, Redo and Save | An expectation written in Rust, with its own table of heights: both maps, the open and the shown map, the height in the Inspector, Unsaved, and the dialog with its text. Of the buttons, whether Apply and "Change wall height…" are on, and Undo and Redo in the Edit menu when a step opens it. A control sends chosen steps to the other map and fails at the first of them. Not checked: which of its earlier texts the height field goes back to on its own Undo or Redo |
 
 They found no bug in the editor. [The evidence][g-evidence] has the deliberate
 breaks that each one notices. They are samples: a rarer mistake can still slip
