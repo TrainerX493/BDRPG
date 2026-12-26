@@ -1,6 +1,7 @@
 /target/
 /desktop/target/
 /desktop/target-iteration/
+/desktop/target-iteration.seed.*/
 /.evidence/
 __pycache__/
 node_modules/
