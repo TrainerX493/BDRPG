@@ -11,8 +11,8 @@
 mod common;
 
 use bdrpg::dungeon::{
-    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId, Transition, TransitionId,
-    TransitionKind,
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, Finish, NodeId, Transition,
+    TransitionId, TransitionKind,
 };
 use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, LayoutRecords, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
@@ -28,7 +28,8 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Edits stay in this square, so they often meet.
 const SPAN: i32 = 5;
 /// Hundredths of the toolbar's Elevation. A brush at one of the first four can move a floor
-/// that is at most [`REACH`] away. 0 to 70 is just near enough, 5 to 80 isn't.
+/// that is at most [`REACH`] away. 0 to 70 is just near enough, 5 to 80 isn't. Floors in
+/// neighboring cells share a painted finish over the same distance.
 const LEVELS: [i32; 5] = [0, 5, 70, 80, READ_ONLY];
 const REACH: i32 = 70;
 /// Above the highest elevation that brushes edit, 120.
@@ -162,11 +163,20 @@ enum Kind {
 /// A new record, until the reference has seen which ID the editor gave it.
 const NEW: u64 = 0;
 
+/// Two floors, the lower place first.
+type Pair = (Place, Place);
+
+fn pair(a: Place, b: Place) -> Pair {
+    (a.min(b), a.max(b))
+}
+
 /// Everything authored on one map.
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct Authored {
-    /// ID and Smooth uphill.
+    /// ID, and the ramp request that older files have. No brush sets it.
     floors: BTreeMap<Place, (u64, bool)>,
+    /// Step or Ramp, painted between two floors in neighboring cells.
+    finishes: BTreeMap<Pair, Finish>,
     sides: BTreeMap<Line, (u64, Kind)>,
     /// From one floor to another, by their IDs.
     portals: BTreeMap<u64, (u64, u64)>,
@@ -182,6 +192,10 @@ struct Moved {
     floors: usize,
     sides: usize,
     left: usize,
+    /// Finishes that a moved floor took too far from the other one.
+    apart: usize,
+    /// Sides of a painted floor with more than one way to pair up.
+    choices: usize,
 }
 
 /// Why a Floor stroke is refused.
@@ -194,7 +208,15 @@ enum Refusal {
 
 impl Authored {
     fn read(map: &Dungeon) -> Self {
+        let place = |id| {
+            let at = map.floors()[&id];
+            (at.x, at.z, at.level.tenths())
+        };
+        let finishes = map.finishes();
         Self {
+            finishes: finishes
+                .map(|(a, b, finish)| (pair(place(a), place(b)), finish))
+                .collect(),
             floors: map
                 .floors()
                 .iter()
@@ -229,6 +251,16 @@ impl Authored {
         }
     }
 
+    /// By the IDs of the two floors, in place of where they are.
+    fn finishes_by_id(&self) -> BTreeMap<[u64; 2], Finish> {
+        let finishes = self.finishes.iter().map(|(&(a, b), &finish)| {
+            let mut ids = [a, b].map(|at| self.floors[&at].0);
+            ids.sort_unstable();
+            (ids, finish)
+        });
+        finishes.collect()
+    }
+
     fn place(&self, id: u64) -> Option<Place> {
         let mut floors = self.floors.iter();
         floors.find(|(_, floor)| floor.0 == id).map(|(&at, _)| at)
@@ -240,6 +272,8 @@ impl Authored {
         let there: BTreeSet<_> = floors.values().map(|floor| floor.0).collect();
         self.sides
             .retain(|line, _| line.places().iter().any(|at| floors.contains_key(at)));
+        self.finishes
+            .retain(|(a, b), _| floors.contains_key(a) && floors.contains_key(b));
         self.portals
             .retain(|_, (from, to)| there.contains(from) && there.contains(to));
         self.start = self.start.filter(|(floor, _)| there.contains(floor));
@@ -256,9 +290,40 @@ impl Authored {
         self.drop_orphans();
     }
 
+    /// The floors that one here can share a finish with, whatever wall is between them: on each
+    /// side the one within reach, unless one of the two could also pair with another.
+    fn neighbors(&self, here: Place) -> impl Iterator<Item = Place> + '_ {
+        Side::ALL.into_iter().filter_map(move |side| {
+            let there = step(here, side);
+            let ours = self
+                .floors
+                .keys()
+                .filter(|at| (at.0, at.1) == (here.0, here.1));
+            let theirs = || {
+                self.floors
+                    .keys()
+                    .filter(|at| (at.0, at.1) == (there.0, there.1))
+            };
+            let pairs = ours.flat_map(|a| theirs().map(move |b| (*a, *b)));
+            let near = pairs.filter(|(a, b)| (a.2 - b.2).abs() <= REACH);
+            let near: Vec<_> = near.collect();
+            let &(_, other) = near.iter().find(|(a, _)| *a == here)?;
+            let choices = near.iter().filter(|(a, b)| *a == here || *b == other);
+            (choices.count() == 1).then_some(other)
+        })
+    }
+
+    /// Paint Steps or Ramps on every side of a floor that has one neighbor to share them with.
+    fn finish(&mut self, at: Place, finish: Finish) {
+        let pairs: Vec<_> = self.neighbors(at).map(|other| pair(at, other)).collect();
+        self.finishes
+            .extend(pairs.into_iter().map(|pair| (pair, finish)));
+    }
+
     /// Paint Floor over an area. A floor that is the only one near enough to its cell's new
-    /// height moves there, with the sides that no other floor holds.
-    fn paint(&mut self, area: Area, level: i32, smooth: bool) -> Result<Moved, Refusal> {
+    /// height moves there, with the sides that no other floor holds. Its finishes stay with it.
+    /// Then every floor in the area gets the brush's finish, also one that was there already.
+    fn paint(&mut self, area: Area, level: i32, finish: Finish) -> Result<Moved, Refusal> {
         let before = self.clone();
         let mut moves = BTreeMap::new();
         for (x, z) in area.cells() {
@@ -271,7 +336,7 @@ impl Authored {
             });
             match near.collect::<Vec<_>>()[..] {
                 [] => {
-                    self.floors.insert(to, (NEW, smooth));
+                    self.floors.insert(to, (NEW, false));
                 }
                 [from] => {
                     moves.insert(from, to);
@@ -282,6 +347,25 @@ impl Authored {
         for (from, to) in &moves {
             let floor = self.floors.remove(from).unwrap();
             self.floors.insert(*to, floor);
+        }
+        let now = |at: Place| moves.get(&at).copied().unwrap_or(at);
+        let finishes = before.finishes.iter();
+        self.finishes = finishes
+            .map(|(&(a, b), &f)| (pair(now(a), now(b)), f))
+            .collect();
+        let far = |(a, b): &&Pair| (a.2 - b.2).abs() > REACH;
+        let apart = |map: &Self| map.finishes.keys().filter(far).count();
+        let apart = apart(self).saturating_sub(apart(&before));
+        let mut choices = 0;
+        for (x, z) in area.cells() {
+            let at = (x, z, level);
+            self.finish(at, finish);
+            let near = Side::ALL.into_iter().filter(|&side| {
+                let (x, z, _) = step(at, side);
+                let mut floors = self.floors.keys();
+                floors.any(|to| (to.0, to.1) == (x, z) && (to.2 - level).abs() <= REACH)
+            });
+            choices += near.count() - self.neighbors(at).count();
         }
         let (mut taken, mut sides, mut left) = (Vec::new(), 0, 0);
         for (&line, &side) in &before.sides {
@@ -304,6 +388,8 @@ impl Authored {
                 floors: moves.len(),
                 sides,
                 left,
+                apart,
+                choices,
             })
         } else {
             Err(Refusal::SideTaken(taken))
@@ -327,7 +413,7 @@ impl Authored {
 
     /// Fill from a cell: erase what is joined to its floor, or paint the empty pocket that it
     /// is in. None where that reaches outside.
-    fn fill(&mut self, seed: Place, mode: FillMode, smooth: bool) -> Option<()> {
+    fn fill(&mut self, seed: Place, mode: FillMode, finish: Finish) -> Option<()> {
         let level = seed.2;
         let floors: BTreeSet<_> = self.floors.keys().filter(|at| at.2 == level).collect();
         if floors.contains(&seed) {
@@ -364,8 +450,11 @@ impl Authored {
         } else {
             flood(seed, |at, side| empty(step(at, side)))
         };
-        let new = pocket.into_iter().map(|at| (at, (NEW, smooth)));
+        let new = pocket.iter().map(|&at| (at, (NEW, false)));
         self.floors.extend(new);
+        for at in pocket {
+            self.finish(at, finish);
+        }
         Some(())
     }
 
@@ -417,12 +506,17 @@ impl Authored {
 
     /// Lay a copy down. None when any part of it can't go there.
     fn paste(&mut self, clip: &Clip, (x, z): (i32, i32), level: i32) -> Option<()> {
-        for &((dx, dz, rise), smooth) in &clip.floors {
-            let at = (x + dx, z + dz, level + rise);
+        let place = |(dx, dz, rise): Place| (x + dx, z + dz, level + rise);
+        for &(at, smooth) in &clip.floors {
+            let at = place(at);
             if !editable(at.2) || self.floors.insert(at, (NEW, smooth)).is_some() {
                 return None;
             }
         }
+        // Only what was copied. The floors around it keep their finishes.
+        let finishes = clip.finishes.iter();
+        self.finishes
+            .extend(finishes.map(|&(a, b, finish)| (pair(place(a), place(b)), finish)));
         for &(line, kind) in &clip.sides {
             let line = Line {
                 x: x + line.x,
@@ -515,6 +609,8 @@ struct Clip {
     depth: i32,
     floors: Vec<(Place, bool)>,
     sides: Vec<(Line, Kind)>,
+    /// Like the portals, only those with both floors in the copy.
+    finishes: Vec<(Place, Place, Finish)>,
     portals: Vec<(Place, Place)>,
     turned: bool,
 }
@@ -559,6 +655,12 @@ impl Clip {
                     )
                 })
                 .collect(),
+            finishes: map
+                .finishes
+                .iter()
+                .filter(|((a, b), _)| found.floors.contains(a) && found.floors.contains(b))
+                .map(|(&(a, b), &finish)| (near(a), near(b), finish))
+                .collect(),
             portals: map
                 .portals
                 .values()
@@ -591,6 +693,11 @@ impl Clip {
             depth: if mirror { depth } else { width },
             floors: self.floors.iter().map(|&(at, s)| (cell(at), s)).collect(),
             sides: self.sides.iter().map(|&(at, k)| (line(at), k)).collect(),
+            finishes: self
+                .finishes
+                .iter()
+                .map(|&(a, b, finish)| (cell(a), cell(b), finish))
+                .collect(),
             portals: self
                 .portals
                 .iter()
@@ -647,7 +754,7 @@ struct Drag {
     brush: Tool,
     area: Area,
     level: i32,
-    smooth: bool,
+    finish: Finish,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -664,7 +771,7 @@ enum Command {
     Fill {
         seed: Place,
         mode: FillMode,
-        smooth: bool,
+        finish: Finish,
     },
     WallHeight(MapId, u32),
     OuterWalls(bool),
@@ -723,6 +830,8 @@ struct Editor {
     notes: BTreeMap<&'static str, usize>,
 }
 
+const FINISHES: [Finish; 2] = [Finish::Step, Finish::Ramp];
+
 /// For the sides that a map starts with.
 const KINDS: [BoundaryKind; 3] = [
     BoundaryKind::Wall,
@@ -780,6 +889,19 @@ fn seed(random: &mut Random) -> Project {
                     };
                     edits.push(Edit::SetBoundary(NodeId(id), side, boundary));
                 }
+            }
+        }
+        // Between any two heights, and beside floors that ask for a ramp the older way.
+        for (a, from) in (1..).zip(&cells) {
+            for (b, to) in (1..).zip(&cells) {
+                let apart = (from.x - to.x).abs() + (from.z - to.z).abs();
+                if a < b && apart == 1 && random.one_in(4) {
+                    let finish = random.pick(&FINISHES);
+                    edits.push(Edit::SetFinish(NodeId(a), NodeId(b), finish));
+                }
+            }
+            if random.one_in(6) {
+                edits.push(Edit::SetSmoothUphill(NodeId(a), true));
             }
         }
         let mut floor = || NodeId(1 + random.below(cells.len()) as u64);
@@ -943,7 +1065,7 @@ impl Editor {
                         brush: Tool::Floor,
                         area: random.area((x, z)),
                         level,
-                        smooth: random.one_in(3),
+                        finish: random.pick(&FINISHES),
                     });
                 }
                 let brush = random.pick(&[
@@ -966,7 +1088,7 @@ impl Editor {
                     } else {
                         level
                     },
-                    smooth: random.one_in(3),
+                    finish: random.pick(&FINISHES),
                 })
             }
             38..=41 => {
@@ -983,7 +1105,7 @@ impl Editor {
                         FillMode::BoundaryAware,
                         FillMode::AllMatching,
                     ]),
-                    smooth: random.one_in(3),
+                    finish: random.pick(&FINISHES),
                 }
             }
             42..=44 => {
@@ -1001,7 +1123,15 @@ impl Editor {
                 let id = start.filter(|_| !other).unwrap_or_else(|| floor(random));
                 Command::Facing(id, random.pick(&Side::ALL))
             }
-            53..=54 => Command::Smooth(floor(random), random.one_in(2)),
+            53..=54 => {
+                // Mostly a floor with a side that goes up.
+                let mut up = map.floors.clone();
+                up.retain(|&at, _| map.neighbors(at).any(|to| to.2 > at.2));
+                let up: Vec<_> = up.values().map(|floor| floor.0).collect();
+                let any = up.is_empty() || random.one_in(4);
+                let id = if any { floor(random) } else { random.pick(&up) };
+                Command::Smooth(id, random.one_in(2))
+            }
             55 => Command::Level(random.level()),
             56..=59 => Command::Copy(picked(random)),
             60..=61 => Command::Turn {
@@ -1072,6 +1202,15 @@ impl Editor {
             );
             *used += fresh.len() as u64;
         }
+        let (old, new) = (here.now.map.finishes_by_id(), next.finishes_by_id());
+        let gone = old.keys().filter(|&ids| !new.contains_key(ids)).count();
+        let to = |finish| {
+            let changed = old.iter().filter(|(_, &old)| old != finish);
+            changed
+                .filter(|(ids, _)| new.get(*ids) == Some(&finish))
+                .count()
+        };
+        let (steps, ramps) = (to(Finish::Step), to(Finish::Ramp));
         let frame = Frame {
             map: next,
             revision: self.last_revision,
@@ -1083,6 +1222,9 @@ impl Editor {
         }
         here.future.clear();
         self.note("oldest steps dropped", usize::from(full));
+        self.note("finishes gone with a floor", gone);
+        self.note("Ramps turned into Steps", steps);
+        self.note("Steps turned into Ramps", ramps);
         Outcome::Changed
     }
 
@@ -1162,13 +1304,14 @@ impl Editor {
                 self.go_to(drag.level);
                 self.session.tool = drag.brush;
                 self.session.brush_shape = BrushShape::Rectangle;
-                self.session.set_smooth_paint_default(drag.smooth);
+                let ramps = drag.finish == Finish::Ramp;
+                self.session.set_smooth_paint_default(ramps);
                 self.session.begin_stroke(point(drag.area.min));
                 self.session.extend_stroke(point(drag.area.max));
                 self.drag = Some(drag).filter(|drag| editable(drag.level));
                 // The hint while the button is still down.
                 let paint = self.drag.filter(|drag| drag.brush == Tool::Floor);
-                let refusal = paint.map(|_| next.paint(drag.area, drag.level, false));
+                let refusal = paint.map(|drag| next.paint(drag.area, drag.level, drag.finish));
                 let warned = match refusal {
                     Some(Err(Refusal::Ambiguous((x, z, _)))) => {
                         let level = elevation(drag.level);
@@ -1193,22 +1336,25 @@ impl Editor {
                 self.session.cancel_stroke();
                 self.drag.take().map_or(Unchanged, |_| Dropped)
             }
-            Command::Fill { seed, mode, smooth } => {
+            Command::Fill { seed, mode, finish } => {
                 self.go_to(seed.2);
                 self.session.fill_mode = mode;
-                self.session.set_smooth_paint_default(smooth);
+                self.session
+                    .set_smooth_paint_default(finish == Finish::Ramp);
                 self.drag = None;
                 let said = self.session.fill(point((seed.0, seed.1)));
                 if !editable(seed.2) {
                     assert!(matches!(said, Err(FillError::Elevation)), "{said:?}");
                     return Refused("read-only elevation");
                 }
-                if next.fill(seed, mode, smooth).is_none() {
+                if next.fill(seed, mode, finish).is_none() {
                     assert!(matches!(said, Err(FillError::Unenclosed)), "{said:?}");
                     return Refused("no pocket");
                 }
                 let grew = next.floors.len() > self.map().floors.len();
                 self.note("pockets filled", usize::from(grew));
+                let painted = grew && next.finishes != self.map().finishes;
+                self.note("finishes filled", usize::from(painted));
                 self.edit(next, &[], Ok(said.unwrap()))
             }
             Command::WallHeight(id, mm) => {
@@ -1262,10 +1408,15 @@ impl Editor {
                     return Refused("read-only elevation");
                 }
                 let Some(at) = at else {
-                    assert_eq!(said, refused(EditError::MissingNode(NodeId(id))));
-                    return self.refuse("no such floor");
+                    assert_eq!(said, Ok(false), "nothing to change");
+                    return Refused("no such floor");
                 };
-                next.floors.get_mut(&at).unwrap().1 = on;
+                // Only the sides that go up. A ramp request from an older file stays.
+                let up = next.neighbors(at).filter(|to| to.2 > at.2);
+                let up: Vec<_> = up.map(|to| pair(at, to)).collect();
+                let finish = if on { Finish::Ramp } else { Finish::Step };
+                next.finishes
+                    .extend(up.into_iter().map(|pair| (pair, finish)));
                 self.edit(next, &[], said)
             }
             Command::Copy(picked) => {
@@ -1309,7 +1460,11 @@ impl Editor {
                 if clip.turned {
                     let apart = portals.iter().filter(|(from, to)| from != to);
                     self.note("turned portals pasted", apart.count());
+                    self.note("turned finishes pasted", clip.finishes.len());
                 }
+                self.note("finishes pasted", clip.finishes.len());
+                let requests = clip.floors.iter().filter(|(_, smooth)| *smooth);
+                self.note("older ramp requests pasted", requests.count());
                 self.edit(next, &portals, Ok(said.unwrap()))
             }
             Command::Ask(picked) => {
@@ -1365,8 +1520,10 @@ impl Editor {
                 self.drag = None;
                 if cut {
                     self.clip = Clip::of(&next, &asked.found);
-                    let portals = self.clip.as_ref().unwrap().portals.len();
+                    let clip = self.clip.as_ref().unwrap();
+                    let (portals, finishes) = (clip.portals.len(), clip.finishes.len());
                     self.note("portals cut", portals);
+                    self.note("finishes cut", finishes);
                 }
                 next.remove(&asked.found);
                 self.edit(next, &[], Ok(said.unwrap()))
@@ -1397,8 +1554,13 @@ impl Editor {
             lines.insert(Line::beside((max.0, z, level), Side::East));
         }
         match drag.brush {
-            Tool::Floor => match next.paint(drag.area, level, drag.smooth) {
+            Tool::Floor => match next.paint(drag.area, level, drag.finish) {
                 Ok(moved) => {
+                    let map = self.map();
+                    let repainted = next.floors == map.floors && next.finishes != map.finishes;
+                    self.note("only finishes painted", usize::from(repainted));
+                    self.note("finishes moved apart", moved.apart);
+                    self.note("no finish beside a stack", moved.choices);
                     self.note("floors moved", moved.floors);
                     self.note("sides moved", moved.sides);
                     self.note("sides left", moved.left);
@@ -1454,8 +1616,16 @@ impl Editor {
         let Some(frame) = frame else {
             return Outcome::Unchanged;
         };
-        to.push(std::mem::replace(&mut here.now, frame));
+        let old = std::mem::replace(&mut here.now, frame);
+        let finishes = old.map.finishes != here.now.map.finishes;
+        to.push(old);
         self.rejected = false;
+        let what = if undo {
+            "finishes undone"
+        } else {
+            "finishes redone"
+        };
+        self.note(what, usize::from(finishes));
         Outcome::Changed
     }
 
@@ -1642,6 +1812,19 @@ fn everything_came_up(seen: &Seen) {
         "portals cut",
         "same revision of another map",
         "oldest steps dropped",
+        "only finishes painted",
+        "finishes moved apart",
+        "no finish beside a stack",
+        "Ramps turned into Steps",
+        "Steps turned into Ramps",
+        "finishes gone with a floor",
+        "finishes filled",
+        "finishes pasted",
+        "turned finishes pasted",
+        "older ramp requests pasted",
+        "finishes cut",
+        "finishes undone",
+        "finishes redone",
     ] {
         assert!(seen.notes[rare] > 0, "{rare}");
     }
@@ -1650,7 +1833,7 @@ fn everything_came_up(seen: &Seen) {
 #[test]
 fn mixed_edits_on_several_maps_follow_the_rules_at_every_step() {
     let mut seen = Seen::default();
-    for seed in 161..176 {
+    for seed in 161..191 {
         replay(seed, 300, seed == 161, &mut seen);
     }
     everything_came_up(&seen);
