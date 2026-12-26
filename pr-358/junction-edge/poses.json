@@ -1,0 +1,212 @@
+{
+  "fixture": "Four rises from the center, ordered north, east, south and west, with heights of 0.75, 1.5, 0.25 and 0.5 m. All four links are Ramps. No exterior walls.",
+  "source": "docs/reviews/evidence/2026-12-24-i326-shared-finishes/r1d/check.rs",
+  "probe_sha256": "1769ceba56c199c6631cd12c933170ba3e2aed1e03f1929017ec3e3981ef3c96",
+  "renderer": "Desktop Preview CPU renderer, render_look with production Pose::between and the release kernel, offscreen. No GPU, desktop UI, overlays, theme or display scale.",
+  "image_px": [
+    393,
+    221
+  ],
+  "samples": [
+    197,
+    111
+  ],
+  "pitch_degrees": -60,
+  "yaw_degrees": 0,
+  "seed": null,
+  "route": "Strafe from floor 1 to floor 3 facing north. Find the first t on the shared edge by 64 bisections. The two controls adjust eye X by +/- 0.1 mm.",
+  "runs": {
+    "before": {
+      "commit": "7b51182bc04ba95ef5ea217c68923573ffa1c64d",
+      "dirty": false,
+      "poses": [
+        {
+          "cell_mm": 2000,
+          "cell_x": 1,
+          "eye_m": [
+            4.0,
+            2.5875,
+            1.0
+          ],
+          "t": 0.5085478412844379,
+          "junction_m": 4.0,
+          "run_m": 4.0,
+          "gap_m": 0.0,
+          "background_pixels_between_floor_pixels": {
+            "at": 0,
+            "ahead": 0,
+            "behind": 0
+          }
+        },
+        {
+          "cell_mm": 2001,
+          "cell_x": 1,
+          "eye_m": [
+            4.002,
+            2.587406296851574,
+            1.0005
+          ],
+          "t": 0.5085371521515919,
+          "junction_m": 4.002,
+          "run_m": 4.002000000000001,
+          "gap_m": 8.881784197001252e-16,
+          "background_pixels_between_floor_pixels": {
+            "at": 105,
+            "ahead": 0,
+            "behind": 0
+          }
+        },
+        {
+          "cell_mm": 2029,
+          "cell_x": 8,
+          "eye_m": [
+            18.261,
+            2.5848201084277944,
+            1.0145
+          ],
+          "t": 0.5082447955148212,
+          "junction_m": 18.261,
+          "run_m": 18.261000000000003,
+          "gap_m": 3.552713678800501e-15,
+          "background_pixels_between_floor_pixels": {
+            "at": 107,
+            "ahead": 1,
+            "behind": 0
+          }
+        },
+        {
+          "cell_mm": 2100,
+          "cell_x": 5,
+          "eye_m": [
+            12.6,
+            2.5785714285714274,
+            1.05
+          ],
+          "t": 0.5075597259923487,
+          "junction_m": 12.6,
+          "run_m": 12.600000000000001,
+          "gap_m": 1.7763568394002505e-15,
+          "background_pixels_between_floor_pixels": {
+            "at": 110,
+            "ahead": 0,
+            "behind": 0
+          }
+        },
+        {
+          "cell_mm": 2001,
+          "cell_x": 2147483640,
+          "eye_m": [
+            4297114765.641,
+            2.587405560314616,
+            1.0005
+          ],
+          "t": 0.5085368215046102,
+          "junction_m": 4297114765.641,
+          "run_m": 4297114765.641001,
+          "gap_m": 9.5367431640625e-07,
+          "background_pixels_between_floor_pixels": {
+            "at": 105,
+            "ahead": 0,
+            "behind": 0
+          }
+        }
+      ]
+    },
+    "after": {
+      "commit": "24c186710042e532fd02e566a1c3cdef64a46e01",
+      "dirty": false,
+      "poses": [
+        {
+          "cell_mm": 2000,
+          "cell_x": 1,
+          "eye_m": [
+            4.0,
+            2.5875,
+            1.0
+          ],
+          "t": 0.5085478412844379,
+          "junction_m": 4.0,
+          "run_m": 4.0,
+          "gap_m": 0.0,
+          "background_pixels_between_floor_pixels": {
+            "at": 0,
+            "ahead": 0,
+            "behind": 0
+          }
+        },
+        {
+          "cell_mm": 2001,
+          "cell_x": 1,
+          "eye_m": [
+            4.002,
+            2.587406296851574,
+            1.0005
+          ],
+          "t": 0.5085371521515919,
+          "junction_m": 4.002,
+          "run_m": 4.002,
+          "gap_m": 0.0,
+          "background_pixels_between_floor_pixels": {
+            "at": 0,
+            "ahead": 0,
+            "behind": 0
+          }
+        },
+        {
+          "cell_mm": 2029,
+          "cell_x": 8,
+          "eye_m": [
+            18.261,
+            2.5848201084277944,
+            1.0145
+          ],
+          "t": 0.5082447955148212,
+          "junction_m": 18.261,
+          "run_m": 18.261,
+          "gap_m": 0.0,
+          "background_pixels_between_floor_pixels": {
+            "at": 1,
+            "ahead": 1,
+            "behind": 0
+          }
+        },
+        {
+          "cell_mm": 2100,
+          "cell_x": 5,
+          "eye_m": [
+            12.6,
+            2.5785714285714274,
+            1.05
+          ],
+          "t": 0.5075597259923487,
+          "junction_m": 12.6,
+          "run_m": 12.6,
+          "gap_m": 0.0,
+          "background_pixels_between_floor_pixels": {
+            "at": 0,
+            "ahead": 0,
+            "behind": 0
+          }
+        },
+        {
+          "cell_mm": 2001,
+          "cell_x": 2147483640,
+          "eye_m": [
+            4297114765.641,
+            2.587405560314616,
+            1.0005
+          ],
+          "t": 0.5085368215046102,
+          "junction_m": 4297114765.641,
+          "run_m": 4297114765.641,
+          "gap_m": 0.0,
+          "background_pixels_between_floor_pixels": {
+            "at": 0,
+            "ahead": 0,
+            "behind": 0
+          }
+        }
+      ]
+    }
+  }
+}

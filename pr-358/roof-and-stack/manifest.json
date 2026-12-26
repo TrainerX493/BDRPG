@@ -1,0 +1,46 @@
+{
+  "title": "Keep walls below junctions and explain inactive Ramps",
+  "base": "24c186710042e532fd02e566a1c3cdef64a46e01",
+  "after": "6b3a4e517e6e16cb013a6b2ad427d863370b6692",
+  "createdAt": "2026-12-26T05:01:20.916633+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "low-roof-corner",
+      "name": "Low roof corner",
+      "note": "The lighter wedge at the right was the wall below poking through the floor. Its top now stays level under the low corner.",
+      "before": "before/low-roof-corner.png",
+      "after": "after/low-roof-corner.png",
+      "beforeSHA256": "de56925482042713e3d0fee3805b88be254fa077eb83090e81bc5f875ccdfa59",
+      "afterSHA256": "8aae340d0f94fa160d060584df5c106ce5da5dded77d5ba0af0d43c1c6f871c4",
+      "identical": false,
+      "changedPercent": 1.22,
+      "diff": "diff/low-roof-corner.png"
+    },
+    {
+      "id": "mirrored-roof",
+      "name": "Mirrored roof",
+      "note": "Same geometry reflected east to west. The wall below stays out of view at the left.",
+      "before": "before/mirrored-roof.png",
+      "after": "after/mirrored-roof.png",
+      "beforeSHA256": "df9bd8fbed45558cc3c4968212e484fb93f6fbc457515647ad2024c278ce715a",
+      "afterSHA256": "9bfa46a11a99d03cc09fbb5ae71f3cf8165f928df2a39cf7487feb87c10a9efc",
+      "identical": false,
+      "changedPercent": 1.22,
+      "diff": "diff/mirrored-roof.png"
+    },
+    {
+      "id": "saved-ramp-on-a-stack",
+      "name": "Saved Ramp on a stack",
+      "note": "Both states keep the saved Ramp. The Inspector now identifies its other end and explains why Smooth uphill is disabled.",
+      "before": "before/saved-ramp-on-a-stack.png",
+      "after": "after/saved-ramp-on-a-stack.png",
+      "beforeSHA256": "d74f529d8e5d5af245379bf7645c85ec755b4512feea460758df6a4257856a06",
+      "afterSHA256": "82654e377504f44f6e0e9e2a3d732dc3726f3b907fd130a8bff04cd57ff7a8af",
+      "identical": false,
+      "changedPercent": 1.29,
+      "diff": "diff/saved-ramp-on-a-stack.png"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Preview at the edge of a junction",
+  "base": "7b51182bc04ba95ef5ea217c68923573ffa1c64d",
+  "after": "24c186710042e532fd02e566a1c3cdef64a46e01",
+  "createdAt": "2026-12-26T04:52:42.797690+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "shared-edge",
+      "name": "Shared edge",
+      "note": "Looking down 60\u00b0 from the east edge of the junction. The 2,001 mm cell ends at 4.002 m. The center column no longer shows the background through the floor.",
+      "before": "before/shared-edge.png",
+      "after": "after/shared-edge.png",
+      "beforeSHA256": "a338e8b3418226a42df9ca691e16ad643d91107646e085a5b6a907278c9adc28",
+      "afterSHA256": "8d463e2b42f45dabf6e0f0a640e02d526359bcd94da6f7902909a0e62e661908",
+      "identical": false,
+      "changedPercent": 0.12,
+      "diff": "diff/shared-edge.png"
+    },
+    {
+      "id": "standard-cell",
+      "name": "Standard cell",
+      "note": "The same walk with 2,000 mm cells gives identical images.",
+      "before": "before/standard-cell.png",
+      "after": "after/standard-cell.png",
+      "beforeSHA256": "c105b2d94de249803d4fb589ca98b43cd4d35af524ff041131dfb7e2c35ec255",
+      "afterSHA256": "c105b2d94de249803d4fb589ca98b43cd4d35af524ff041131dfb7e2c35ec255",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/standard-cell.png"
+    }
+  ]
+}

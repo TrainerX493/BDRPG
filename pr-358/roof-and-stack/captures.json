@@ -1,0 +1,202 @@
+{
+  "roof": {
+    "renderer": "Desktop Preview render_look on the CPU, offscreen without window, GPU, UI theme, scale or overlays",
+    "eye_m": [
+      1.0,
+      5.6,
+      1.0
+    ],
+    "pitch_degrees": -60,
+    "yaw_degrees": 0,
+    "size": [
+      640,
+      360
+    ],
+    "samples": [
+      640,
+      360
+    ],
+    "scene": "Fixed geometry in r1d/roof.rs, mirrored across x = 1 m. No simulation, input, or random seed.",
+    "probe_sha256": "bcc16ca4eb1433f7034a68f944f738611d743a9658b58a0989d4d28a0a56d5d8"
+  },
+  "inspector": {
+    "theme": "dark",
+    "simulation": "paused",
+    "seed": null,
+    "grid": true,
+    "crop": "374x158+990+119",
+    "steps": "inspect_center.py"
+  },
+  "before": {
+    "commit": "24c186710042e532fd02e566a1c3cdef64a46e01",
+    "dirty": false,
+    "roof": [
+      "x=1 roof=[[0.0, 4.025, 0.0], [2.0, 3.15, 0.0]] wall=Block { min: [0.0, 0.0, -0.1], max: [2.0, 3.0, 0.1] }",
+      "x=-1 roof=[[0.0, 3.15, 0.0], [2.0, 4.025, 0.0]] wall=Block { min: [0.0, 0.0, -0.1], max: [2.0, 3.0, 0.1] }"
+    ],
+    "native": {
+      "status": "passed",
+      "step": "inspect the middle floor after reopening",
+      "reason": null,
+      "editor_sha256": "6d49be5e61d9c61d371add02d898ab8c995d21b395f2767f1ff960ad4f118b73",
+      "project_sha256": "d98dba1761903fec74489cdc45ba08233b99e9c0f65b4a507b22ca41416dc7c2",
+      "size": "1366x768",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [
+        "--size",
+        "1366x768",
+        "--map",
+        "1",
+        "--view",
+        "0.5,0.5,72",
+        "--elevation",
+        "0",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "4441fa7e3608c899388283313e28226067b9a17696dd767ae726ea7916af7f71",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "events": [
+      {
+        "ms": 244382847,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "a3f3a5fa167d5955d55663d7d95e49cdb181104ff3c75e9be9490686714b2a3e"
+      },
+      {
+        "ms": 244382849,
+        "event": "click",
+        "at": [
+          113,
+          63
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 244383588,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 244384208,
+        "event": "capture",
+        "name": "outliner",
+        "sha256": "725f3064b09af4373f12720e3c9d30efc4c95fe7f184974c0a790d89dbd093bb"
+      },
+      {
+        "ms": 244384208,
+        "event": "click",
+        "at": [
+          581,
+          404
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 244384771,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 244385343,
+        "event": "capture",
+        "name": "middle",
+        "sha256": "b1104a6c79b3e0870187083f0d7810f23d3d194e17418dad36d9fafc3a0b4343"
+      }
+    ]
+  },
+  "after": {
+    "commit": "6b3a4e517e6e16cb013a6b2ad427d863370b6692",
+    "dirty": false,
+    "roof": [
+      "x=1 roof=[[0.0, 4.025, 0.0], [2.0, 3.15, 0.0]] wall=Block { min: [0.0, 0.0, -0.1], max: [2.0, 3.0, 0.1] }",
+      "x=-1 roof=[[0.0, 3.15, 0.0], [2.0, 4.025, 0.0]] wall=Block { min: [0.0, 0.0, -0.1], max: [2.0, 3.0, 0.1] }"
+    ],
+    "native": {
+      "status": "passed",
+      "step": "inspect the middle floor after reopening",
+      "reason": null,
+      "editor_sha256": "6c9fa9d1d38a594571b75f698b3492aeba6b43bd3e1c7b2627057884b8f03ad9",
+      "project_sha256": "d98dba1761903fec74489cdc45ba08233b99e9c0f65b4a507b22ca41416dc7c2",
+      "size": "1366x768",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [
+        "--size",
+        "1366x768",
+        "--map",
+        "1",
+        "--view",
+        "0.5,0.5,72",
+        "--elevation",
+        "0",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "4441fa7e3608c899388283313e28226067b9a17696dd767ae726ea7916af7f71",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "events": [
+      {
+        "ms": 245026667,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "78977f7bc47be388b28485724c930dc50c207dc752c7a63e701d705d128c1a07"
+      },
+      {
+        "ms": 245026668,
+        "event": "click",
+        "at": [
+          113,
+          63
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 245027046,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 245027418,
+        "event": "capture",
+        "name": "outliner",
+        "sha256": "725f3064b09af4373f12720e3c9d30efc4c95fe7f184974c0a790d89dbd093bb"
+      },
+      {
+        "ms": 245027418,
+        "event": "click",
+        "at": [
+          581,
+          404
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 245027809,
+        "event": "move",
+        "at": [
+          200,
+          210
+        ]
+      },
+      {
+        "ms": 245028182,
+        "event": "capture",
+        "name": "middle",
+        "sha256": "494e27bf48aec54a5e67a43e832d9ffe95c4a92ed30a00477e2289f6222d304c"
+      }
+    ]
+  }
+}
