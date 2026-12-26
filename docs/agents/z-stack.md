@@ -41,7 +41,7 @@ Test counts supplement named assertions; they never replace them. When a feature
 
 Record for every capture: the before and after commit SHAs and whether the tree was dirty, the fixture and seed, window size and UI scale, theme, camera or viewport pose, overlays shown, simulation step, and the renderer, GPU and driver.
 
-- **Native editor (Bevy/egui):** use the built editor's capture mode. From the repository root, with a synthetic project in `fixture`:
+- **Native editor (Bevy/egui):** under Wayland or X11, capture a [cardinal](../../README.md#run-the-rust-spatial-kernel) or [dense](../../examples/dense_project.rs) project named `fixture` from the repository root.
 
   ```sh
   for shot in a b; do

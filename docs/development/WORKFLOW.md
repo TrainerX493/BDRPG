@@ -71,7 +71,15 @@ To launch each part:
 
 - **`walk`:** `cargo run --example walk -- archive 2 4 5 1`, and the other routes in the [README](../../README.md#run-the-rust-spatial-kernel).
 - **Browser Workshop:** `python3 editor/build.py`, then open `target/Passage Workshop.html`.
-- **Desktop editor:** `(cd desktop && cargo build --release --locked)` takes several minutes cold. Run `desktop/target/release/bdrpg-editor PROJECT_DIR` under a Wayland or X11 compositor; `walk create DIR` makes a project with both cardinal fixtures, and `cargo run --release --example dense_project -- DIR` makes the filled 128×128 map. `--map ID`, `--elevation N` and `--view X,Z,ZOOM` start in a given state for captures; `--bench pan|paint|walls|fill|paste` prints frame and commit timings. The built binary runs without the exports.
+
+### Desktop builds
+
+Run from the worktree root with default Cargo settings and no target overrides. Both commands enforce the memory guard.
+
+- Release, verification and benchmarks — `tools/build-desktop.sh` → `desktop/target/release/bdrpg-editor PROJECT_DIR`
+- Repeated local edits — `tools/build-desktop.sh --iteration` → `desktop/target-iteration/release/bdrpg-editor PROJECT_DIR` (first build may be cold)
+
+See [fixtures and captures](../agents/z-stack.md#capturing).
 
 ## Local preflight before push and review
 
@@ -115,7 +123,7 @@ Report the exact revision, whether the tree was dirty (and which patch was check
 
 ## Full verification suite
 
-Run `tools/verify.sh` from any directory. It checks the pinned toolchain, the Bend proof-source bytes (without running BendTT) and formatting, then runs Clippy with `-D warnings` for the host and wasm32, the workspace tests in debug and release, the tests for the mutation-report summary (`tests/mutants-report.py`) and for the native check's reports (`tests/native-check.py`), the workshop build and Node tests, the README's `walk` routes and the `reachability` reports against their expected output, and the scratch-cleanup fixture test. It stops at the first failing step, names it and exits 1.
+Run [`tools/verify.sh`](../../tools/verify.sh) from any directory. It checks the pinned toolchain, Bend proof-source bytes (without running BendTT), formatting, host and Wasm Clippy, debug and release workspace tests, development tools, the Browser Workshop and CLI examples. It stops at the first failure and names the failed step.
 
 [CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, then opens the built workshop page in real Chromium with the Playwright tests in `tests/browser`. To run those yourself after the suite: `npm ci`, `npx playwright install chromium` once (add `--with-deps` on a Linux machine without the browser's system libraries), then `npm run test:browser`. CI also [checks, builds and tests the desktop editor](../../.github/workflows/desktop.yml) weekly and when the editor, the kernel or the toolchain pin changes.
 
