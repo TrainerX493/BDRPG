@@ -94,15 +94,28 @@ when one of them never comes up.
 | Check | Histories | Compared with |
 |---|---|---|
 | [The signed models][g-models] | 2,524 of Open, Wall Height, Undo and Redo, 1,000 of them also with Start and facing. 1 to 4 maps, up to 200 steps. The 24 long ones all go past the 50 steps that Undo keeps | The [pinned answers][g-answers] of #183, R2 and #196: what each step did, everything on every map, its revision, and at the end every kept Undo and Redo step |
-| [Every kind of edit][g-mixed] | 15 of 300 steps on 1 to 5 maps, 3 at the start: brushes dragged over a rectangle, fills, moved floors, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers | A reference written in Rust that never calls the kernel to edit. It takes only the IDs of new records from the editor, and checks that they are the next free ones. Compared are all records and IDs of every map, its revision, whether it has Undo and Redo, used IDs, and Unsaved. At the end every kept Undo and Redo step is taken and compared |
-| [A group of edits][g-batches] | 8,000 groups of up to 8 edits of every kind that the kernel has, right and wrong ones | The same edits one at a time: the same map, or the same refusal and nothing changed. The one difference is that new IDs in a group may come in any order. One that comes after a higher one has to do what the next free ID does alone. 591 of the groups have such an ID |
-| [The editor's own routing][g-routed] | 6 of 50 steps on two maps: clicks, keys and menus for Open, tabs, the Wall Height dialog, Apply, Cancel, Undo, Redo and Save | An expectation written in Rust, with its own table of heights: both maps, the open and the shown map, the height in the Inspector, Unsaved, and the dialog with its text. Of the buttons, whether Apply and "Change wall height…" are on, and Undo and Redo in the Edit menu when a step opens it. A control sends chosen steps to the other map and fails at the first of them. Not checked: which of its earlier texts the height field goes back to on its own Undo or Redo |
+| [Every kind of edit][g-mixed] | 30 of 300 steps on 1 to 5 maps, 3 at the start: brushes dragged over a rectangle, fills, moved floors, [Steps and Ramps](PR358-shared-finishes.md) painted on new, moved and existing floors, Smooth uphill, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers | A reference written in Rust that never calls the kernel to edit. It takes only the IDs of new records from the editor, and checks that they are the next free ones. Compared are all records and IDs of every map, the Step or Ramp of each painted pair of floors, the map's revision, whether it has Undo and Redo, used IDs, and Unsaved. At the end every kept Undo and Redo step is taken and compared. Not checked: the preview while a brush is dragged, and the slope that Preview makes of a Ramp |
+| [A group of edits][g-batches] | 8,000 groups of up to 8 edits of every kind that the kernel has, right and wrong ones | The same edits one at a time: the same map, or the same refusal and nothing changed. The one difference is that new IDs in a group may come in any order. One that comes after a higher one has to do what the next free ID does alone. 757 of the groups have such an ID. When the group takes that record away again, its ID stays used |
+| [The editor's own routing][g-routed] | 12 of 50 steps on two maps: clicks, keys and menus for Open, tabs, the Wall Height dialog, Apply, Cancel, Undo, Redo and Save | An expectation written in Rust, with its own table of heights: both maps and their revisions, the open and the shown map, the height in the Inspector, Unsaved, and the dialog with its text. Of the buttons, whether Apply and "Change wall height…" are on, and Undo and Redo in the Edit menu when a step opens it. A control sends chosen steps to the other map and fails at the first of them. Not checked: which of its earlier texts the height field goes back to on its own Undo or Redo |
 
 They found no bug in the editor. [The evidence][g-evidence] has the deliberate
 breaks that each one notices. They are samples: a rarer mistake can still slip
 through. The second and the fourth are only as right as their references, which
 nobody has signed. No proof says what painting, erasing, walls or the other
 edits do.
+
+#### Reviews
+
+Of [PR #363][g-pr], which added the generated histories.
+
+| Round | Reviewed | Verdict | Fixed |
+|---|---|---|---|
+| R1 | `e4896071` | [CHANGES REQUIRED][g-r1]: one Medium, five Low, one suggestion | The Medium: a group whose new IDs come out of order was accepted without a look at the map. Now it is compared whole. The other six are fixed too |
+| R1b | `c8939a30` | [PASS WITH FOLLOW-UPS][g-r1b]: one Low, two suggestions | The Low: a group never asked for a late ID whose record it had taken away again. Now it does, for all five kinds of ID. Both suggestions are taken: twice as many histories with the editor's edits and routing, and the routing test says that it also takes the revisions from the editor |
+
+Nothing was deferred. What came after `c8939a30` has had no independent review
+yet: these fixes, and the painted Steps and Ramps of #358 in the reference and
+in the groups.
 
 ## Open correspondence boundary
 
@@ -138,6 +151,9 @@ remain open. [UW1][uw1] covers which version a save may replace.
 [g-batches]: ../../tests/edit_batches.rs
 [g-routed]: ../../desktop/src/dialogs/wall_height/routed.rs
 [g-evidence]: evidence/2026-12-25-i161-mixed-histories/README.md
+[g-pr]: https://github.com/TrainerX493/BDRPG/pull/363
+[g-r1]: https://github.com/TrainerX493/BDRPG/pull/363#issuecomment-8079192403
+[g-r1b]: https://github.com/TrainerX493/BDRPG/pull/363#issuecomment-8083987385
 [uw1]: ../../verification/unseen-work-163/README.md
 [issue]: https://github.com/TrainerX493/BDRPG/issues/161
 [baseline]: https://github.com/TrainerX493/BDRPG/commit/910936460a51d194a8cf1108bee6488c4b5063ac
