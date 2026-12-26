@@ -1,0 +1,25 @@
+cell_mm=2000 x=1 junction_max=4.0 run_min=4.0 gap=0.0 m
+  strafe t=0.5085478412844379 eye=[4.0, 2.5875, 1.0] on edge=true
+  edge void between filled neighbors: 0 rows None..None
+  ahead void between filled neighbors: 0 rows None..None
+  behind void between filled neighbors: 0 rows None..None
+cell_mm=2001 x=1 junction_max=4.002 run_min=4.002000000000001 gap=8.881784197001252e-16 m
+  strafe t=0.5085371521515919 eye=[4.002, 2.587406296851574, 1.0005] on edge=true
+  edge void between filled neighbors: 105 rows Some(116)..Some(220)
+  ahead void between filled neighbors: 0 rows None..None
+  behind void between filled neighbors: 0 rows None..None
+cell_mm=2029 x=8 junction_max=18.261 run_min=18.261000000000003 gap=3.552713678800501e-15 m
+  strafe t=0.5082447955148212 eye=[18.261, 2.5848201084277944, 1.0145] on edge=true
+  edge void between filled neighbors: 107 rows Some(114)..Some(220)
+  ahead void between filled neighbors: 1 rows Some(114)..Some(114)
+  behind void between filled neighbors: 0 rows None..None
+cell_mm=2100 x=5 junction_max=12.6 run_min=12.600000000000001 gap=1.7763568394002505e-15 m
+  strafe t=0.5075597259923487 eye=[12.6, 2.5785714285714274, 1.05] on edge=true
+  edge void between filled neighbors: 110 rows Some(111)..Some(220)
+  ahead void between filled neighbors: 0 rows None..None
+  behind void between filled neighbors: 0 rows None..None
+cell_mm=2001 x=2147483640 junction_max=4297114765.641 run_min=4297114765.641001 gap=9.5367431640625e-7 m
+  strafe t=0.5085368215046102 eye=[4297114765.641, 2.587405560314616, 1.0005] on edge=true
+  edge void between filled neighbors: 105 rows Some(116)..Some(220)
+  ahead void between filled neighbors: 0 rows None..None
+  behind void between filled neighbors: 0 rows None..None

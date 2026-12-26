@@ -1,0 +1,19 @@
++ cargo fmt --all -- --check
++ cargo fmt -- --check
++ cargo check --locked --offline -p bdrpg --all-targets
++ cargo check --locked --offline -p editor-model --all-targets
++ cargo check --locked --offline -p bdrpg --lib --target wasm32-unknown-unknown
++ cargo check --locked --offline --all-targets
++ cargo check --locked --offline --all-targets --features remote
++ cargo clippy --locked --offline --all-targets -- -D warnings
++ cargo clippy --locked --offline --all-targets --features remote -- -D warnings
++ tools/verify.sh
+verify: all steps passed
++ cargo test --release --locked --offline -p bdrpg --example history_cost
++ cargo build --release --locked --offline -p bdrpg --example history_cost
++ cargo build --release --locked --offline
+84e6b458715ef9702c764b1efdfeecd97dc3e80da77d5003afe087e61f4dee57  REVIEW/desktop/release/bdrpg-editor
++ tools/verify-desktop.sh
+test result: ok. 532 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.89s
++ cargo build --release --locked --offline --features remote
+35c7c138b1d200edfd41b19c6e42977710c7703d44202818491f5752bdab6edc  REVIEW/desktop/release/bdrpg-editor

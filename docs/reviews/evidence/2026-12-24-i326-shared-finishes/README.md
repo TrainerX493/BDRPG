@@ -12,7 +12,7 @@ The kernel case uses N, E, S and W heights of +0.75, −0.25, +1.5 and +0.5 m re
 
 ## Replaying the native evidence
 
-The [pinned evidence](https://github.com/TrainerX493/BDRPG/tree/d91db3a531c9dedbd56b9504c67186c42bc66fd5/pr-358) includes two synthetic inputs, the finishes saved by paint, compositor actions, capture settings, videos and traces. The native cross uses four rises so every approach is visible from the center. Its heights in Elevation units are +0.50 north, +0.30 east, +0.20 south and +0.30 west.
+The [pinned evidence](https://github.com/TrainerX493/BDRPG/tree/5c7f915b3523e4080c5e2993cd5565d41109f1c2/pr-358) includes two synthetic inputs, the finishes saved by paint, compositor actions, capture settings, videos and traces. The native cross uses four rises so every approach is visible from the center. Its heights in Elevation units are +0.50 north, +0.30 east, +0.20 south and +0.30 west.
 
 From the worktree root build with `(cd desktop && cargo build --release --locked --offline --features remote)`. Leave remote control off. Copy the published `row/input.json` and `cross/input.json` to `row/project.json` and `cross/project.json` under a disposable folder. In that folder, put the two published `walk.json` scripts next to [paint.py](paint.py) as `row.json` and `cross.json`. Run the following from the worktree root with `inputs` set to the folder and `output` set to a fresh output prefix.
 
@@ -32,7 +32,7 @@ To reproduce the Inspector pairs, use the same executable and compositor argumen
 
 ## Replaying the review cases
 
-The [correction captures](https://github.com/TrainerX493/BDRPG/tree/d91db3a531c9dedbd56b9504c67186c42bc66fd5/pr-358/corrections) compare clean release builds of `ab859d9f` and `9d83b351` on the same synthetic inputs. For each case, copy its `*-input.json` to a fresh folder as `project.json`. Use the native command above with the script under [r1b](r1b) named in that case’s JSON. Set `--elevation 3` for the drag and `0` otherwise. Sway supplied real input at 1366×768, scale 1, in the dark theme.
+The [correction captures](https://github.com/TrainerX493/BDRPG/tree/5c7f915b3523e4080c5e2993cd5565d41109f1c2/pr-358/corrections) compare clean release builds of `ab859d9f` and `9d83b351` on the same synthetic inputs. For each case, copy its `*-input.json` to a fresh folder as `project.json`. Use the native command above with the script under [r1b](r1b) named in that case’s JSON. Set `--elevation 3` for the drag and `0` otherwise. Sway supplied real input at 1366×768, scale 1, in the dark theme.
 
 - **Stack** — A wall hides one of two eligible neighbors. Clicking Smooth uphill must leave the file unchanged. **Legacy** starts from the file the old click saved. The Inspector must explain the retained ramp.
 - **Partial** — Only the east ramp has a saved finish. Expect a mixed checkbox and a Step west. One click sets both to Ramps. Undo restores the mixed state.
@@ -45,6 +45,26 @@ The independent [mesh probe](r1b/mesh.rs) clips the rendered surfaces to the wal
 To replay the standalone probes, copy `r1b/*.rs` to `src/bin/` in a disposable Rust 2021 package. Add path dependencies on `bdrpg` at the repository root and `editor-model` under `crates/`. Seed it with the root `Cargo.lock` before the first offline release build. Run `mesh` directly. Pass the unpainted row project folder to `preview` and set `R` to an empty temporary directory for `short`. Compare [the original predictions](r1b/predictions.txt) with [the corrected ones](r1b/predictions-fixed.txt). The [stack result](r1b/stack-fixed.txt) keeps both directions walkable without adding a ramp.
 
 The [R1c probes](r1c) use the same package. Copy its Rust files alongside `mesh.rs` and set `D` to a fresh temporary directory for `independent`. Run `independent`, `headroom`, `underpass` and `mesh` in release mode. [Results on 9d83b351](r1c/probes.txt) include 256 directed moves through unequal junctions and 3,600 clearance checks. Some roofs block the middle of a route even when both stops fit.
+
+## The edge of a junction
+
+The [Preview comparison](https://github.com/TrainerX493/BDRPG/tree/5c7f915b3523e4080c5e2993cd5565d41109f1c2/pr-358/junction-edge) uses the desktop renderer and the game's camera pose. From the worktree root, build the release editor as above and run `bash docs/reviews/evidence/2026-12-24-i326-shared-finishes/r1d/replay.sh --check`. The script prints the temporary output directory and uses ImageMagick to convert each render to PNG. It renders the scene directly on the CPU, without the editor window. The [before](r1d/before.txt) and [after](r1d/after.txt) records give the eye coordinates and positions on the walk.
+
+Strafe east while looking north and down 60°. With 2,001 mm cells, the shared face is at 4.002 m. On `7b51182b` the clipped Ramp started at 4.002000000000001 m. The middle column showed the background through 105 rows of floor. On `24c18671` both sides meet at 4.002 m and all 105 pixels show the floor. The 2,000 mm control stayed byte-identical.
+
+All five positions agree exactly after the change. For 2,029 mm cells, row 114 still looks beyond the floor into the missing northeast cell. At a height of 0.75 m that ray reaches z ≈ −0.00345 m. Adding `Edit::Paint(N(6), Cell::new(x + 1, -1, 3))` before painting the finishes covers the opening.
+
+## Walls under a junction
+
+The [paired renders and Inspector captures](https://github.com/TrainerX493/BDRPG/tree/5c7f915b3523e4080c5e2993cd5565d41109f1c2/pr-358/roof-and-stack) compare `24c18671` with `6b3a4e51`. The same replay script renders [the low roof](r1d/roof.rs) from above and repeats it with east and west swapped. The lower wall used to show through the upper floor. Its drawn top reached 3.875 m where the roof fell to 3.15 m. It now stays at 3 m on that half. Both builds give the same 3 m collision block. The desktop test also checks a roof that clears the wall at the edge and dips below the raised top within the wall’s thickness.
+
+Copy `roof-and-stack/stack-input.json` to a fresh folder as `project.json` and repeat the native Inspector check above at elevation 0. The 374×158 crop at (990, 119) identifies the saved east Ramp and explains why the stack disables editing. Removing the extra floor restores the Ramp.
+
+## Independent checks on 7b51182b
+
+Copy the Rust files in [r1d/probes](r1d/probes) into the same disposable package as the earlier probes. Use a fresh directory for `W` and put the published `cross/input.json` at `$W/inputs/cross/project.json`. With `W` exported, run [inputs.py](r1d/probes/inputs.py) once and run the release binary `oracle` there. It checks [2,304 directed walks, Cut and ten invalid files](r1d/probes/checks.txt). Run `audit` on the candidate and on `e6a65a16` to compare [live allocations](r1d/probes/costs.txt). For the old reader, build only `reader` against `e392587c` and put the row input and the oldrow, legacy and partial correction inputs under `$W/inputs/<name>/project.json`. Only partial contains painted finishes and must fail to open.
+
+For the live unequal junction, put [unequal.py](r1d/probes/unequal.py) next to `cross.json` and use the saved [unequal project](r1b/unequal/saved.json) as `project.json` at elevation 0. Use the default release output path so the script can find the tour recorder. The [recorded heights and replay comparisons](r1d/probes/replay.txt) cover every arm.
 
 ## Undo history
 
@@ -82,5 +102,7 @@ On `9d83b351` the kernel, editor and clipboard tests pass. Each control changes 
 | Resolve a repaint before moving its neighbor | The drag that makes a stacked face unambiguous |
 | Restore the old bucket size and index clone | Eight painted maps exceed the budget |
 | Restore the old ramp diagnostics | The Inspector still reports several rises for two explicit Steps |
+
+On `24c18671`, restoring the old calculation for either the horizontal position or the height independently failed the exact grid check. On `6b3a4e51`, the previous wall calculation and the previous Inspector each failed their respective tests. Two separate controls retained the old finish after a horizontal move or attached a Ramp when pasting a single endpoint. Both failed the corresponding identity check. All six controls compiled and failed their assertions.
 
 Release builds from clean `92a3fdbf` and `9d83b351` ran under private Sway on Intel Iris Xe, Vulkan, Mesa 26.3.1. Both versions admitted every requested walk. At the middle of the row the supported base changed from 0 to 0.09375 m. At the native cross it changed from 0 to 0.15625 m. All four arms returned to that same height. Both synthetic projects preserved every floor ID and elevation. The separate light theme captures at scale 1.5 matched on repeated runs of each build. The input and video hashes, settings and exact revisions are in the pinned capture records.
