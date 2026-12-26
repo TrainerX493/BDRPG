@@ -977,3 +977,55 @@ fn new_project_is_refused_in_a_busy_or_taken_folder() {
     assert_untouched(&h, &taken, &[("project.json", &bytes)]);
     assert_untouched(&h, &empty, &[]);
 }
+
+#[test]
+fn deferred_close_offers_a_choice_when_save_as_sync_is_unconfirmed() {
+    use crate::close_tests::{app, close};
+    let _fail = FailSync::on();
+    for answer in [
+        "Stay in the editor",
+        "Escape",
+        "Outside",
+        "Quit",
+        "Close after save",
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let target = root.path().join("copy");
+        let mut h = harness(editor(root.path()));
+        ask_folder_path(&mut h, &target);
+        let mut app = app(h.into_state());
+        if answer != "Close after save" {
+            close(&mut app);
+        }
+        let mut h = harness(app.world_mut().remove_resource::<Editor>().unwrap());
+        click(&mut h, "Save");
+        if answer == "Close after save" {
+            assert_warning(&h, &["OK"]);
+        } else {
+            assert_warning(&h, &["Quit", "Stay in the editor"]);
+        }
+        app.insert_resource(h.into_state());
+        close(&mut app);
+        close(&mut app);
+        let mut h = harness(app.world_mut().remove_resource::<Editor>().unwrap());
+        assert_warning(&h, &["Quit", "Stay in the editor"]);
+        match answer {
+            "Escape" | "Close after save" => {
+                h.key_press(egui::Key::Escape);
+                h.run();
+            }
+            "Outside" => click_at(&mut h, egui::pos2(4., 760.), 1),
+            button => click(&mut h, button),
+        }
+        app.insert_resource(h.into_state());
+        app.update();
+        let e = app.world().resource::<Editor>();
+        assert!(e.dialog.is_none());
+        assert_eq!(e.quit, answer == "Quit");
+        assert_eq!(e.session.directory(), target);
+        assert_eq!(
+            Project::open(&target).unwrap().maps()[&e.session.map_id()].dungeon(),
+            e.session.map().dungeon()
+        );
+    }
+}

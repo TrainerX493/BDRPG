@@ -312,6 +312,7 @@ struct Editor {
     lost_press: Option<f64>,
     left_open: bool,
     right_open: bool,
+    close_pending: bool,
     quit: bool,
 }
 
@@ -362,6 +363,7 @@ impl Editor {
             lost_press: None,
             left_open: true,
             right_open: true,
+            close_pending: false,
             quit: false,
         }
     }
@@ -582,32 +584,30 @@ fn redraw_while_compiling(
 
 fn guard_close(
     mut requests: MessageReader<WindowCloseRequested>,
-    mut pending: Local<bool>,
     mut editor: ResMut<Editor>,
     mut redraw: MessageWriter<RequestRedraw>,
 ) {
-    *pending |= requests.read().count() > 0;
-    if !*pending {
+    if requests.read().count() == 0 && !editor.close_pending {
         return;
     }
-    match editor.dialog {
-        // A second close must not override Cancel or Stay.
-        Some(
-            Dialog::Unsaved(After::Quit)
-            | Dialog::Warning {
-                then: Some(After::Quit),
-                ..
-            },
-        ) => {
-            *pending = false;
+    // A second close must not override Cancel or Stay.
+    editor.close_pending = match &mut editor.dialog {
+        Some(Dialog::Unsaved(After::Quit) | Dialog::Warning { then: Some(_), .. }) => false,
+        Some(Dialog::Warning {
+            saved: true, then, ..
+        }) => {
+            *then = Some(After::Quit);
+            editor.prompt += 1;
+            redraw.write(RequestRedraw);
+            false
         }
-        Some(_) => {}
+        Some(_) => true,
         None => {
-            *pending = false;
             dialogs::request(&mut editor, After::Quit);
             redraw.write(RequestRedraw);
+            false
         }
-    }
+    };
 }
 
 fn ui(
@@ -619,6 +619,10 @@ fn ui(
     mut window_events: MessageReader<WindowEvent>,
     mut exit: MessageWriter<AppExit>,
 ) -> Result {
+    if editor.quit {
+        exit.write(AppExit::Success);
+        return Ok(());
+    }
     let ctx = contexts.ctx_mut()?.clone();
     let editor = &mut *editor;
     let (window_id, window, parent) = *window;
@@ -653,6 +657,10 @@ fn ui(
         !window.focused || ctx.input(|i| i.events.contains(&egui::Event::WindowFocused(false)));
     // Let Undo cancel the active gesture instead of undoing an earlier edit.
     shortcuts::route_native(&ctx, editor, keys.as_deref());
+    if editor.quit {
+        exit.write(AppExit::Success);
+        return Ok(());
+    }
     settle(&ctx, editor, interrupted);
     dialogs::poll_folder(&ctx, editor);
 
@@ -730,7 +738,7 @@ mod redraw_tests {
 mod close_tests {
     use super::*;
 
-    fn app(editor: Editor) -> App {
+    pub(crate) fn app(editor: Editor) -> App {
         let mut app = App::new();
         app.insert_resource(editor)
             .add_message::<WindowCloseRequested>()
@@ -739,7 +747,7 @@ mod close_tests {
         app
     }
 
-    fn close(app: &mut App) {
+    pub(crate) fn close(app: &mut App) {
         app.world_mut().write_message(WindowCloseRequested {
             window: Entity::PLACEHOLDER,
         });
