@@ -215,6 +215,15 @@ fn pair_identity_survives_height_changes_without_guessing_on_a_stack() {
         .finishes()
         .next()
         .is_none());
+    let relocated = again
+        .edited(&[
+            Edit::Paint(NodeId(11), Cell::new(3, 0, 0)),
+            Edit::Move(a, Cell::new(2, 0, 3)),
+        ])
+        .unwrap();
+    assert_eq!(relocated.finish_neighbor(a, Side::West), Some(b));
+    assert_eq!(relocated.finish_neighbor(a, Side::East), Some(NodeId(11)));
+    assert!(relocated.finishes().next().is_none());
     for row in [(a, b, Step), (b, a, Ramp), (b, b, Step), (b, extra, Step)] {
         let mut records = again.records();
         records.finishes.push(row);

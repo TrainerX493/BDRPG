@@ -973,42 +973,45 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
     let mut ramps = false;
     let mut connections = Vec::new();
     let here = map.floors()[&id];
-    let active =
-        |to| compiled.ramps().contains_key(&(id, to)) || compiled.ramps().contains_key(&(to, id));
     for side in Side::ALL {
-        let unique = map.finish_neighbor(id, side);
-        // Older maps could infer a ramp after a wall hid another floor in the stack.
-        let Some(to) = unique.or_else(|| {
-            let column = here.neighbor(side)?;
-            map.floors_within_ticks(column, bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS)
-                .find_map(|(_, to)| active(to).then_some(to))
-        }) else {
+        let Some(column) = here.neighbor(side) else {
             continue;
         };
-        let there = map.floors()[&to];
-        let (label, ramp) = match (active(to), map.finish(id, to)) {
-            (true, _) => ("Ramp", true),
-            (false, Some(bdrpg::dungeon::Finish::Ramp)) => ("Ramp inactive", true),
-            (false, None) if here.level == there.level => continue,
-            _ => ("Step", false),
-        };
-        if unique.is_some() && here.level < there.level {
-            ramps |= ramp;
-            steps |= !ramp;
+        let unique = map.finish_neighbor(id, side);
+        for (there, to) in
+            map.floors_within_ticks(column, bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS)
+        {
+            let active = compiled.ramps().contains_key(&(id, to))
+                || compiled.ramps().contains_key(&(to, id));
+            let (label, ramp) = match (active, map.finish(id, to)) {
+                (true, _) => ("Ramp", true),
+                (false, Some(bdrpg::dungeon::Finish::Ramp)) => ("Ramp inactive", true),
+                _ if unique.is_none() => continue,
+                (false, None) if here.level == there.level => continue,
+                _ => ("Step", false),
+            };
+            if unique.is_some() && here.level < there.level {
+                ramps |= ramp;
+                steps |= !ramp;
+            }
+            let mut text = format!("{label} {side:?} to #{}", to.0);
+            if unique.is_none() {
+                text.push_str(if active {
+                    " · Legacy ramp on stacked floors"
+                } else {
+                    " · Stacked floors"
+                });
+            }
+            match compiled.traversal(LinkId::Neighbor(id, to)) {
+                Some(Traversal::Blocked(cause)) => text.push_str(&format!(
+                    " · Blocked by {}",
+                    crate::diagnoses::obstacle(map, *cause)
+                )),
+                None => text.push_str(" · Blocked by wall"),
+                _ => {}
+            }
+            connections.push(text);
         }
-        let mut text = format!("{label} {side:?} to #{}", to.0);
-        if unique.is_none() {
-            text.push_str(" · Legacy ramp on stacked floors");
-        }
-        match compiled.traversal(LinkId::Neighbor(id, to)) {
-            Some(Traversal::Blocked(cause)) => text.push_str(&format!(
-                " · Blocked by {}",
-                crate::diagnoses::obstacle(map, *cause)
-            )),
-            None => text.push_str(" · Blocked by wall"),
-            _ => {}
-        }
-        connections.push(text);
     }
     let target = Target::Tile(id);
     let mut action = None;
@@ -2379,6 +2382,45 @@ mod tests {
         h.run();
         assert_eq!(h.state().session.map().dungeon().start(), Some(NodeId(91)));
         assert_eq!(current(&h), None);
+    }
+
+    #[test]
+    fn both_ends_show_a_saved_ramp_while_a_stack_prevents_editing_it() {
+        let root = tempfile::tempdir().unwrap();
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(1, 0, 1)),
+                Edit::PaintFinish(NodeId(1), bdrpg::dungeon::Finish::Ramp),
+                Edit::Paint(NodeId(3), Cell::new(1, 0, -7)),
+            ])
+            .unwrap();
+        let mut project = Project::default();
+        project.add_map("Stack".into(), map).unwrap();
+        project.save(root.path()).unwrap();
+        let mut session = Session::open(root.path(), None).unwrap();
+        for (id, label) in [
+            (NodeId(1), "Ramp inactive East to #2 · Stacked floors"),
+            (NodeId(2), "Ramp inactive West to #1 · Stacked floors"),
+        ] {
+            let h = Harness::builder().build_ui(|ui| {
+                assert!(tile_actions(ui, &session, id).is_none());
+            });
+            h.get_by_label(label);
+            assert!(h
+                .get_by_label("Smooth uphill")
+                .accesskit_node()
+                .is_disabled());
+        }
+        session.tool = Tool::Erase;
+        session.elevation = Elevation::from_level(-7);
+        session.begin_stroke((1.5, 0.5));
+        assert!(session.finish_stroke().unwrap());
+        assert_eq!(session.compiled().ramps().len(), 1);
+        let h = Harness::builder().build_ui(|ui| {
+            assert!(tile_actions(ui, &session, NodeId(1)).is_none());
+        });
+        h.get_by_label("Ramp East to #2");
     }
 
     #[test]

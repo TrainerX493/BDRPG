@@ -1446,6 +1446,46 @@ mod tests {
     }
 
     #[test]
+    fn a_raised_wall_stays_below_a_junction_across_its_whole_thickness() {
+        use bdrpg::dungeon::Finish::Ramp;
+        for dx in [-1, 1] {
+            let top = |center, north, side| {
+                let a = at(0, 0, 0);
+                let map = Dungeon::default()
+                    .edited(&[
+                        Edit::SetExteriorWalls(true),
+                        Edit::Paint(NodeId(1), a),
+                        Edit::Paint(NodeId(2), at(dx, 0, 70)),
+                        Edit::Paint(NodeId(3), at(0, 0, center)),
+                        Edit::Paint(NodeId(4), at(0, -1, north)),
+                        Edit::Paint(NodeId(5), at(dx, 0, side)),
+                        Edit::SetFinish(NodeId(1), NodeId(2), Ramp),
+                        Edit::SetFinish(NodeId(3), NodeId(4), Ramp),
+                        Edit::SetFinish(NodeId(3), NodeId(5), Ramp),
+                    ])
+                    .unwrap()
+                    .compile();
+                assert_eq!(map.ramps().len(), 3);
+                let edge = a.edge(Side::North);
+                assert_eq!(map.generated_walls()[&edge].max[1], 3.);
+                let parts = drawn(&map, edge);
+                foot_and_top(&parts, 0, f64::from(1 + dx))[1]
+            };
+            assert_eq!(
+                top(156, 166, 86),
+                3.,
+                "3.15 m corner below a 4.025 m midpoint"
+            );
+            assert_eq!(
+                top(141, 171, 142),
+                3.,
+                "3.9 m at the edge, 3.86375 m inside"
+            );
+            assert_eq!(top(141, 171, 170), 3.875, "both faces clear");
+        }
+    }
+
+    #[test]
     fn a_roof_counts_on_the_side_that_covers_the_wall() {
         let top = |high: i32, upper: [Cell; 2]| {
             let low = if upper[0].level < upper[1].level {

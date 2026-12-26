@@ -485,8 +485,9 @@ impl CompiledMap {
         self.profiles.edge(id, side)
     }
 
-    pub fn side_midpoint_rise(&self, id: NodeId, side: Side) -> f64 {
-        self.profiles.midpoint(id, side)
+    /// Rises from the floor center to the first corner, midpoint and last corner in coordinate order.
+    pub fn side_profile(&self, id: NodeId, side: Side) -> [f64; 3] {
+        self.profiles.side_profile(id, side)
     }
 
     /// Horizontal pieces left on a profiled floor, or None for an unchanged slab.

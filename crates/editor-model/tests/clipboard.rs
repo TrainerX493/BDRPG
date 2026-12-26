@@ -941,6 +941,40 @@ fn cutting_copies_then_removes_and_a_refused_cut_keeps_the_old_clipboard() {
 }
 
 #[test]
+fn copying_or_cutting_one_end_never_attaches_its_finish_to_a_new_neighbor() {
+    for cut in [false, true] {
+        let dir = TestDir::new();
+        let mut editor = session(
+            &dir,
+            &[cell(0, 0, 0), cell(1, 0, 10), cell(5, 0, 10), cell(6, 0, 0)],
+            &[
+                Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
+                Edit::SetFinish(NodeId(3), NodeId(4), Finish::Step),
+            ],
+        );
+        let original = editor.map().dungeon().clone();
+        let one = active((0, 0), (0, 0));
+        if cut {
+            let plan = editor.removal(&one).unwrap();
+            assert_eq!(editor.cut(&one, &plan), Ok(true));
+        } else {
+            assert!(editor.copy(&one));
+        }
+        assert_eq!(editor.paste((4, 0)), Ok(true));
+        let map = editor.map().dungeon();
+        let pasted = map.at(cell(4, 0, 0)).unwrap();
+        assert_eq!(map.finish(pasted, NodeId(3)), None);
+        assert_eq!(map.finish(NodeId(3), NodeId(4)), Some(Finish::Step));
+        assert_eq!(map.finishes().count(), if cut { 1 } else { 2 });
+        assert!(editor.undo());
+        if cut {
+            assert!(editor.undo());
+        }
+        assert!(editor.map().dungeon().finishes().eq(original.finishes()));
+    }
+}
+
+#[test]
 fn a_cut_carries_the_portals_a_copy_would_and_undo_gives_the_old_ones_back() {
     let dir = TestDir::new();
     // Both ways between two heights of the room, one from a floor to itself, then one portal out

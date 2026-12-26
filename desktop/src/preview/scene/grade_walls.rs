@@ -195,18 +195,18 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
                 .any(|(column, room, face)| {
                     column.iter().any(|&(other, above)| {
                         let height = dims.height(above.level) - base;
-                        let roof = if let Some(rises) = map.side_rises(other, face) {
-                            let end = height + rises[half];
-                            Roof {
-                                middle: height,
-                                end,
-                                highest: height.max(end),
-                            }
-                        } else {
-                            let rise = map.side_midpoint_rise(other, face);
-                            Roof::level(height + rise - rise.max(0.) * thickness_share)
+                        if height <= 0. {
+                            return false;
+                        }
+                        let [a, middle, b] = map.side_profile(other, face);
+                        let flank = flanks(ascent_axis(face).0)[half];
+                        let roof = Roof {
+                            height,
+                            middle,
+                            corner: [a, b][half],
+                            flank: map.side_profile(other, flank)[1],
                         };
-                        height > 0. && roof.is_pierced(wall_height, *rise, room)
+                        roof.is_pierced(wall_height, *rise, room, thickness_share)
                     })
                 });
             // Nor cut down into a doorway.
@@ -220,30 +220,29 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
     slopes
 }
 
-/// Heights of a floor above half of a wall, from the wall's base. A roof that
-/// crosses the wall counts at its lowest point over the wall's thickness.
 struct Roof {
+    height: f64,
     middle: f64,
-    end: f64,
-    highest: f64,
+    corner: f64,
+    flank: f64,
 }
 
 impl Roof {
-    fn level(height: f64) -> Self {
-        Self {
-            middle: height,
-            end: height,
-            highest: height,
-        }
-    }
-
-    /// Would raising the end of a level wall top push it through this floor,
-    /// or farther through it? Unless the floor covers a room at the wall's own
-    /// elevation, one that stays part way up the wall is a terrace, not a roof.
-    fn is_pierced(&self, level: f64, rise: f64, room: bool) -> bool {
-        let below = |roof: f64, top: f64| roof < top - 1e-9;
-        (below(self.middle, level) || below(self.end, level + rise))
-            && (room || !below(self.highest, level))
+    fn is_pierced(&self, level: f64, rise: f64, room: bool, thickness: f64) -> bool {
+        let inner = 1. - thickness;
+        // Height differences are linear on each triangle. The wall strip has four
+        // corners plus the point where its inner face crosses the diagonal.
+        let points = [
+            (0., self.middle),
+            (0., inner * self.middle),
+            (inner, inner * self.corner),
+            (1., inner * self.corner + thickness * self.flank),
+            (1., self.corner),
+        ];
+        let below = |roof: f64, top: f64| self.height + roof < top - 1e-9;
+        // A terrace entirely below the existing crest on the far side isn't a roof.
+        (room || points.iter().any(|&(_, y)| !below(y, level)))
+            && points.iter().any(|&(t, y)| below(y, level + t * rise))
     }
 }
 

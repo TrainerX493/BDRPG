@@ -274,19 +274,19 @@ impl Profiles {
         self.tiles.get(&id).map(|tile| tile.flat.as_slice())
     }
 
-    pub(super) fn midpoint(&self, id: NodeId, side: Side) -> f64 {
+    pub(super) fn side_profile(&self, id: NodeId, side: Side) -> [f64; 3] {
+        let Some(tile) = self.tiles.get(&id) else {
+            return [0.; 3];
+        };
         let (axis, sign) = grade::axis_and_sign(side);
-        self.tiles.get(&id).map_or(0., |t| {
-            t.rise[axis + usize::from(sign > 0.)] as f64 / 20000.
-        })
+        let i = usize::from(sign > 0.);
+        let [a, b] = tile.edge(axis, i);
+        [a, tile.rise[axis + i], b].map(|v| v as f64 / 20000.)
     }
 
     pub(super) fn edge(&self, id: NodeId, side: Side) -> Option<[f64; 2]> {
-        let tile = self.tiles.get(&id)?;
-        let (axis, sign) = grade::axis_and_sign(side);
-        let i = usize::from(sign > 0.);
-        let edge = tile.edge(axis, i);
-        (tile.rise[axis + i] == 0 && edge != [0; 2]).then(|| edge.map(|v| v as f64 / 20000.))
+        let [a, middle, b] = self.side_profile(id, side);
+        (middle == 0. && [a, b] != [0.; 2]).then_some([a, b])
     }
 
     pub(super) fn solids(
