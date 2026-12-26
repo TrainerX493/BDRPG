@@ -51,7 +51,7 @@ cat >"$tmp/bin/cp" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 [[ $# == 4 && $1 == -a && $2 == --reflink=always ]]
-[[ $3 == "$PWD/desktop/target/." && $4 == "$PWD/desktop/target-iteration.seed."* ]]
+[[ $3 == "$PWD/desktop/target/"* && $4 == "$PWD/desktop/target-iteration.seed."* ]]
 printf 'seed\n' >>"$TRACE"
 case "${SEED_MODE:-forbidden}" in
     ok) exec /usr/bin/cp -a "$3" "$4" ;; # tiny fixture only
@@ -60,7 +60,6 @@ case "${SEED_MODE:-forbidden}" in
         mkdir "$PWD/desktop/target-iteration"
         printf 'other build\n' >"$PWD/desktop/target-iteration/other"
         exec /usr/bin/cp -a "$3" "$4" ;;
-
     *) exit 2 ;;
 esac
 STUB
@@ -84,11 +83,11 @@ check $'pin\nguard\nbuild:iteration' env MODE=iteration "$build" --iteration
 
 normal="$repo/desktop/target"
 iteration="$repo/desktop/target-iteration"
-mkdir -p "$normal/release"
+mkdir -p "$normal/release" "$normal/debug"
 printf 'warm\n' >"$normal/release/bdrpg-editor"
 chmod +x "$normal/release/bdrpg-editor"
 check $'pin\nseed\nguard\nbuild:iteration' env MODE=iteration SEED_MODE=ok "$build" --iteration
-[[ $(cat "$iteration/release/bdrpg-editor") == warm ]]
+[[ $(cat "$iteration/release/bdrpg-editor") == warm && ! -e $iteration/debug ]]
 printf 'changed\n' >"$iteration/release/bdrpg-editor"
 [[ $(cat "$normal/release/bdrpg-editor") == warm ]]
 check $'pin\nguard\nbuild:iteration' env MODE=iteration "$build" --iteration
@@ -100,10 +99,10 @@ check $'pin\nseed\nguard\nbuild:iteration' env MODE=iteration SEED_MODE=fail "$b
 [[ -z $(find "$repo/desktop" -maxdepth 1 -name 'target-iteration.seed.*' -print -quit) ]]
 
 # Never seed a source containing links, or overwrite a destination that appeared.
-ln -s "$normal/release/bdrpg-editor" "$normal/linked"
+ln -s "$normal/release/bdrpg-editor" "$normal/release/linked"
 check $'pin\nguard\nbuild:iteration' env MODE=iteration "$build" --iteration
 [[ ! -e $iteration ]]
-rm -- "$normal/linked"
+rm -- "$normal/release/linked"
 : >"$TRACE"
 if MODE=iteration SEED_MODE=race "$build" --iteration; then exit 1; fi
 [[ $(cat "$TRACE") == $'pin\nseed' && $(cat "$iteration/other") == 'other build' ]]

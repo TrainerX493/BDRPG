@@ -71,18 +71,19 @@ To launch each part:
 
 - **`walk`:** `cargo run --example walk -- archive 2 4 5 1`, and the other routes in the [README](../../README.md#run-the-rust-spatial-kernel).
 - **Browser Workshop:** `python3 editor/build.py`, then open `target/Passage Workshop.html`.
-- **Desktop editor:** choose a build below and run its binary under a Wayland or X11 compositor; `walk create DIR` makes a project with both cardinal fixtures, and `cargo run --release --example dense_project -- DIR` makes the filled 128×128 map. `--map ID`, `--elevation N` and `--view X,Z,ZOOM` start in a given state for captures; `--bench pan|paint|walls|fill|paste` prints frame and commit timings. The built binary runs without the exports.
 
 ### Desktop builds
 
-Use the provisioned toolchain and ordinary native Cargo settings (no custom profile, Rust flags, target or build-directory overrides in config or the environment). Choose one from the worktree root:
+From the worktree root, use the default native Cargo settings. Both commands run offline under the memory guard.
 
-| | Build | Run after success |
+| Use | Build | Run after success |
 |---|---|---|
-| **A — Normal workflow** | `tools/build-desktop.sh` | `desktop/target/release/bdrpg-editor PROJECT_DIR` |
-| **B — Warm local iteration** | `tools/build-desktop.sh --iteration` | `desktop/target-iteration/release/bdrpg-editor PROJECT_DIR` |
+| Release, verification and benchmarks | `tools/build-desktop.sh` | `desktop/target/release/bdrpg-editor PROJECT_DIR` |
+| Local edits | `tools/build-desktop.sh --iteration` | `desktop/target-iteration/release/bdrpg-editor PROJECT_DIR` |
 
-Both builds use pinned Rust, locked offline dependencies, four jobs and the 6 GiB/zero-swap guard. B reuses its own ignored target, privately reflink-seeding it from this worktree's warm A target if available; otherwise the first B build is cold. [#365 measured 4.5–8.3× faster warm rebuilds](https://github.com/TrainerX493/BDRPG/issues/365#issuecomment-8102644231). Use A's normal settings for release, verification and performance evidence; CI stays unchanged. Never run concurrent Cargo builds or share targets.
+The incremental build uses its own cache. Its first run can take several minutes if the filesystem can’t clone an existing release build.
+
+Run the editor under Wayland or X11. `walk create DIR` makes a project with both cardinal fixtures. `cargo run --release --example dense_project -- DIR` makes a filled 128×128 map. Use `--map ID`, `--elevation N` and `--view X,Z,ZOOM` for captures or `--bench pan|paint|walls|fill|paste` for timings.
 
 ## Local preflight before push and review
 
@@ -126,7 +127,7 @@ Report the exact revision, whether the tree was dirty (and which patch was check
 
 ## Full verification suite
 
-Run `tools/verify.sh` from any directory. It checks the pinned toolchain, the Bend proof-source bytes (without running BendTT) and formatting, then runs Clippy with `-D warnings` for the host and wasm32, the workspace tests in debug and release, the tests for the mutation-report summary (`tests/mutants-report.py`), native check reports (`tests/native-check.py`) and desktop build helper (`tests/build-desktop.sh`), the workshop build and Node tests, the README's `walk` routes and the `reachability` reports against their expected output, and the scratch-cleanup fixture test. It stops at the first failing step, names it and exits 1.
+Run [`tools/verify.sh`](../../tools/verify.sh) from any directory. It checks the pinned toolchain, Bend proof-source bytes (without running BendTT), formatting, host and Wasm Clippy, debug and release workspace tests, development tools, the Browser Workshop and CLI examples. It stops at the first failure and names the failed step.
 
 [CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, then opens the built workshop page in real Chromium with the Playwright tests in `tests/browser`. To run those yourself after the suite: `npm ci`, `npx playwright install chromium` once (add `--with-deps` on a Linux machine without the browser's system libraries), then `npm run test:browser`. CI also [checks, builds and tests the desktop editor](../../.github/workflows/desktop.yml) weekly and when the editor, the kernel or the toolchain pin changes.
 
