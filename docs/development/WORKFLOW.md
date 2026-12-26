@@ -74,16 +74,12 @@ To launch each part:
 
 ### Desktop builds
 
-From the worktree root, use the default native Cargo settings. Both commands run offline under the memory guard.
+Run from the worktree root with default Cargo settings and no target overrides. Both commands enforce the memory guard.
 
-| Use | Build | Run after success |
-|---|---|---|
-| Release, verification and benchmarks | `tools/build-desktop.sh` | `desktop/target/release/bdrpg-editor PROJECT_DIR` |
-| Local edits | `tools/build-desktop.sh --iteration` | `desktop/target-iteration/release/bdrpg-editor PROJECT_DIR` |
+- Release, verification and benchmarks — `tools/build-desktop.sh` → `desktop/target/release/bdrpg-editor PROJECT_DIR`
+- Repeated local edits — `tools/build-desktop.sh --iteration` → `desktop/target-iteration/release/bdrpg-editor PROJECT_DIR` (first build may be cold)
 
-The incremental build uses its own cache. Its first run can take several minutes if the filesystem can’t clone an existing release build.
-
-Run the editor under Wayland or X11. `walk create DIR` makes a project with both cardinal fixtures. `cargo run --release --example dense_project -- DIR` makes a filled 128×128 map. Use `--map ID`, `--elevation N` and `--view X,Z,ZOOM` for captures or `--bench pan|paint|walls|fill|paste` for timings.
+See [fixtures, captures and timings](../agents/z-stack.md#capturing).
 
 ## Local preflight before push and review
 
