@@ -20,7 +20,7 @@ pub enum Dialog {
     /// A warning to read first. With a pending Quit, New or Open, it offers to carry on with it
     /// or stay in the editor.
     Warning {
-        heading: &'static str,
+        saved: bool,
         note: String,
         then: Option<After>,
     },
@@ -292,7 +292,7 @@ fn warn_changed(editor: &mut Editor) {
                 unsaved edits are still open. Use File > Save As to save them in a new folder.";
     editor.message = Some("Not saved: the project changed outside BDRPG".into());
     editor.ask(Dialog::Warning {
-        heading: "Project not saved",
+        saved: false,
         note: note.into(),
         then: None,
     });
@@ -317,11 +317,12 @@ fn saved(editor: &mut Editor, report: SaveReport, then: Option<After>) {
 /// After any save whose disk sync is unconfirmed: the warning in a dialog, which offers the
 /// pending Quit, New or Open, or the warning alone when nothing is pending.
 fn warn_unsynced(editor: &mut Editor, note: String, then: Option<After>) {
+    let pending_quit = std::mem::take(&mut editor.close_pending);
     editor.message = Some(note.clone());
     editor.ask(Dialog::Warning {
-        heading: "Project saved",
+        saved: true,
         note,
-        then,
+        then: then.or(pending_quit.then_some(After::Quit)),
     });
 }
 
@@ -509,15 +510,15 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     let modal = egui::Modal::new(egui::Id::new(("dialog", prompt)));
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
-        Dialog::Warning {
-            heading,
-            note,
-            then,
-        } => {
+        Dialog::Warning { saved, note, then } => {
             let mut choice = None;
             let response = modal.show(ctx, |ui| {
                 ui.set_width(width);
-                ui.heading(heading);
+                ui.heading(if saved {
+                    "Project saved"
+                } else {
+                    "Project not saved"
+                });
                 ui.label(&note);
                 let Some(after) = &then else {
                     if guard.button(ui, "OK") {
@@ -549,11 +550,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                     }
                 }
                 (None, then) if !response.should_close() => {
-                    editor.dialog = Some(Dialog::Warning {
-                        heading,
-                        note,
-                        then,
-                    })
+                    editor.dialog = Some(Dialog::Warning { saved, note, then })
                 }
                 // Staying, OK, Escape and a click outside all leave the editor as it is.
                 _ => {}

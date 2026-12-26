@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "step": "hold real picker request through two closes",
+  "reason": null,
+  "editor_sha256": "aeba684a92179a7c4c8d47428117946659ef258fca51ed1aa76772928236a45f",
+  "project_sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a",
+  "size": "1280x720",
+  "scale": 1,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "60,0,28"
+  ],
+  "steps_sha256": "9eb0c65c81ac2fbf45cacc5b82836cdb73aa3ec8f3053ded368b9d718bf59bbb",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
