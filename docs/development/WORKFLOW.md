@@ -79,7 +79,7 @@ Run from the worktree root with default Cargo settings and no target overrides. 
 - Release, verification and benchmarks — `tools/build-desktop.sh` → `desktop/target/release/bdrpg-editor PROJECT_DIR`
 - Repeated local edits — `tools/build-desktop.sh --iteration` → `desktop/target-iteration/release/bdrpg-editor PROJECT_DIR` (first build may be cold)
 
-See [fixtures, captures and timings](../agents/z-stack.md#capturing).
+See [fixtures and captures](../agents/z-stack.md#capturing).
 
 ## Local preflight before push and review
 

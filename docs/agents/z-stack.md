@@ -41,7 +41,7 @@ Test counts supplement named assertions; they never replace them. When a feature
 
 Record for every capture: the before and after commit SHAs and whether the tree was dirty, the fixture and seed, window size and UI scale, theme, camera or viewport pose, overlays shown, simulation step, and the renderer, GPU and driver.
 
-- **Native editor (Bevy/egui):** run under Wayland or X11. From the repository root, use `cargo run --example walk -- create fixture` for both cardinal fixtures or `cargo run --release --example dense_project -- fixture` for a filled 128×128 map. For timings, launch the release editor with `--bench` followed by `pan`, `paint`, `walls`, `fill` or `paste`. The following example captures the same view twice.
+- **Native editor (Bevy/egui):** under Wayland or X11, capture a [cardinal](../../README.md#run-the-rust-spatial-kernel) or [dense](../../examples/dense_project.rs) project named `fixture` from the repository root.
 
   ```sh
   for shot in a b; do
