@@ -167,7 +167,7 @@ impl Grid {
             body_height: i128::from(self.dimensions.body_height_mm) * 10,
         });
         (
-            self.expand(low, high, 2, incline),
+            self.expand(low, high, 2, incline.map(Slope::Plane)),
             Block {
                 min: self.meters(low, 2),
                 max: self.meters(high, 2),
@@ -175,13 +175,55 @@ impl Grid {
         )
     }
 
-    fn expand(
+    pub(super) fn fan(
         self,
-        mut low: Point,
-        mut high: Point,
-        den: usize,
-        incline: Option<Incline>,
-    ) -> Shape {
+        cell: Cell,
+        rise: [i128; 4],
+        corners: [[i128; 2]; 2],
+    ) -> impl Iterator<Item = (Shape, [[f64; 3]; 3])> {
+        let center = self.center(cell);
+        let half = self.half_mm_units(i128::from(self.dimensions.cell_mm));
+        (0..8).map(move |index| {
+            let axis = (index / 4) * 2;
+            let i = index / 2 % 2;
+            let j = index % 2;
+            let r = rise[axis + i];
+            let c = if axis == 0 {
+                corners[i][j]
+            } else {
+                corners[j][i]
+            };
+            let u = 2 * i as i128 - 1;
+            let v = 2 * j as i128 - 1;
+            let mut origin = center;
+            origin[1] *= 2;
+            let mut edge = origin;
+            edge[axis] += u * half;
+            edge[1] += r;
+            let mut corner = edge;
+            corner[2 - axis] += v * half;
+            corner[1] = origin[1] + c;
+            let low = std::array::from_fn(|k| origin[k].min(edge[k]).min(corner[k]));
+            let high = std::array::from_fn(|k| origin[k].max(edge[k]).max(corner[k]));
+            let facet = Triangle {
+                center,
+                axis,
+                u,
+                v,
+                r,
+                c,
+                half,
+                width: self.half_width(),
+                height: i128::from(self.dimensions.body_height_mm) * 10,
+            };
+            (
+                self.expand(low, high, 2, Some(Slope::Facet(facet))),
+                [origin, edge, corner].map(|p| self.meters(p, 2)),
+            )
+        })
+    }
+
+    fn expand(self, mut low: Point, mut high: Point, den: usize, incline: Option<Slope>) -> Shape {
         let half = self.half_width();
         for axis in [0, 2] {
             low[axis] -= half;
@@ -250,11 +292,71 @@ impl Incline {
 }
 
 #[derive(Clone, Copy, Eq, Hash, PartialEq)]
+enum Slope {
+    Plane(Incline),
+    Facet(Triangle),
+}
+
+#[derive(Clone, Copy, Eq, Hash, PartialEq)]
+struct Triangle {
+    center: Point,
+    axis: usize,
+    u: i128,
+    v: i128,
+    r: i128,
+    c: i128,
+    half: i128,
+    width: i128,
+    height: i128,
+}
+
+impl Triangle {
+    // Separating axes for a box and (0,0,0), (L,0,r/2), (L,L,c/2).
+    // The box axes were clipped already. The diagonal, facet normal and
+    // edge cross products leave five distinct vertical projections.
+    fn overlaps(
+        self,
+        a: Point,
+        b: Point,
+        den: i128,
+        clip: &mut impl FnMut(i128, i128) -> bool,
+    ) -> bool {
+        let local = |p: Point| {
+            [
+                (p[self.axis] - self.center[self.axis]) * self.u,
+                (p[2 - self.axis] - self.center[2 - self.axis]) * self.v,
+                2 * self.half * (p[1] - self.center[1] * den),
+            ]
+        };
+        let [start, end] = [a, b].map(local);
+        let diagonal = |p: Point| p[0] - p[1] + 2 * self.width;
+        if !clip(diagonal(start), diagonal(end)) {
+            return false;
+        }
+        let (r, c) = (self.r, self.c);
+        for (x, z) in [(r, c - r), (r, 0), (0, c - r), (c, 0), (0, c)] {
+            let project = |p: Point| p[2] - (x * p[0] + z * p[1]) * den;
+            let at = project(start);
+            let to = project(end);
+            let extent = (x.abs() + z.abs()) * self.width;
+            let low =
+                (0.min(r - x).min(c - x - z) * self.half - extent - 2 * self.half * self.height)
+                    * den;
+            let high = (0.max(r - x).max(c - x - z) * self.half + extent) * den;
+            if !clip(at - low, to - low) || !clip(high - at, high - to) {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+#[derive(Clone, Copy, Eq, Hash, PartialEq)]
 pub(super) struct Shape {
     low: Point,
     high: Point,
     den: i128,
-    incline: Option<Incline>,
+    incline: Option<Slope>,
 }
 
 #[derive(Clone, Copy, Eq)]
@@ -341,7 +443,11 @@ impl Shape {
                 return None;
             }
         }
-        if let Some(incline) = self.incline {
+        if let Some(Slope::Facet(facet)) = self.incline {
+            if !facet.overlaps(a, b, den, &mut clip) {
+                return None;
+            }
+        } else if let Some(Slope::Plane(incline)) = self.incline {
             for head in [false, true] {
                 if !clip(incline.margin(a, den, head), incline.margin(b, den, head)) {
                     return None;

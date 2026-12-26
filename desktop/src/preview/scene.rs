@@ -119,6 +119,19 @@ pub(super) fn render_look(
     ramp_fronts::draw(map, eye, reach, |block, profile| {
         frame.project(block, Material::Other(RISER), Some(profile));
     });
+    for facet in map.floor_facets() {
+        let [a, b, c] = facet.points;
+        let bounds = Block {
+            min: std::array::from_fn(|i| a[i].min(b[i]).min(c[i])),
+            max: std::array::from_fn(|i| a[i].max(b[i]).max(c[i])),
+        };
+        let cell = map.floors()[&facet.floor];
+        frame.project(
+            bounds,
+            Material::Other(floor_color(cell.x.into(), cell.z.into())),
+            Some(Profile::Facet(Triangle::new(a, b, c))),
+        );
+    }
     for run in map.smooth_runs() {
         let plane = Plane::ramp(run);
         let cell = map.floors()[&run.from];
@@ -196,11 +209,52 @@ impl Plane {
 }
 
 #[derive(Clone, Copy)]
+struct Triangle {
+    origin: [f64; 3],
+    axis: usize,
+    along: f64,
+    across: f64,
+    rise: f64,
+    bend: f64,
+}
+
+impl Triangle {
+    fn new(a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> Self {
+        let axis = if a[0] != b[0] { 0 } else { 2 };
+        Self {
+            origin: a,
+            axis,
+            along: b[axis] - a[axis],
+            across: c[2 - axis] - a[2 - axis],
+            rise: b[1] - a[1],
+            bend: c[1] - b[1],
+        }
+    }
+
+    fn hit(self, eye: [f64; 3], ray: [f64; 3]) -> Option<(f64, Face)> {
+        let u = (eye[self.axis] - self.origin[self.axis]) / self.along;
+        let v = (eye[2 - self.axis] - self.origin[2 - self.axis]) / self.across;
+        let du = ray[self.axis] / self.along;
+        let dv = ray[2 - self.axis] / self.across;
+        let slope = ray[1] - du * self.rise - dv * self.bend;
+        let d = (self.origin[1] - eye[1] + u * self.rise + v * self.bend) / slope;
+        let (along, across) = (u + du * d, v + dv * d);
+        // Include the common diagonal in both ray tests despite roundoff.
+        (d > 0. && along <= 1. + 1e-10 && across >= -1e-10 && across <= along + 1e-10)
+            .then_some((d, if slope < 0. { Face::Top } else { Face::Bottom }))
+    }
+}
+
+#[derive(Clone, Copy)]
 enum Profile {
+    Facet(Triangle),
     /// A real, two-sided floor with no vertical faces.
     Surface(Plane, FloorColors),
     /// A wall or door part between a sloped foot and a sloped top.
-    Wall { foot: Plane, crest: Plane },
+    Wall {
+        foot: Plane,
+        crest: Plane,
+    },
 }
 
 /// The planes of a sloped wall part relative to one eye.
@@ -365,7 +419,12 @@ impl Frame {
                 }
                 let slope = (height as f64 * 0.5 - row as f64 - 0.5) / self.focal;
                 let hit = slope * enter;
-                let (distance, surface) = if let Some(cut) = cut {
+                let (distance, surface) = if let Some(Profile::Facet(facet)) = profile {
+                    let Some(hit) = facet.hit(self.eye, [dx, slope, dz]) else {
+                        continue;
+                    };
+                    hit
+                } else if let Some(cut) = cut {
                     let along = if cut.axis == 0 { dx } else { dz };
                     match cut.hit(enter, exit, slope, along) {
                         Some(hit) => hit,
@@ -1234,7 +1293,10 @@ mod tests {
             edits.extend((0..3).map(|i| Edit::Paint(NodeId(i as u64 + 1), at(0, -i, 20 * i))));
             edits.push(Edit::SetSmoothUphill(smooth, true));
             let map = Dungeon::default().edited(&edits).unwrap().compile();
-            assert_eq!(map.ramps().keys().collect::<Vec<_>>(), [&smooth]);
+            assert_eq!(
+                map.ramps().keys().copied().collect::<Vec<_>>(),
+                [(smooth, NodeId(smooth.0 + 1))]
+            );
             for id in (1..=3).map(NodeId) {
                 for side in [Side::West, Side::East] {
                     let parts = drawn(&map, map.floors()[&id].edge(side));
@@ -1381,6 +1443,46 @@ mod tests {
         // 3.9 m at the edge, but 3.8625 m over the near face of the wall.
         assert_eq!(top([(0, 141), (1, 171)]), 3., "low side of the wall");
         assert_eq!(top([(0, 200), (1, 130)]), 3.875, "clear crossing");
+    }
+
+    #[test]
+    fn a_raised_wall_stays_below_a_junction_across_its_whole_thickness() {
+        use bdrpg::dungeon::Finish::Ramp;
+        for dx in [-1, 1] {
+            let top = |center, north, side| {
+                let a = at(0, 0, 0);
+                let map = Dungeon::default()
+                    .edited(&[
+                        Edit::SetExteriorWalls(true),
+                        Edit::Paint(NodeId(1), a),
+                        Edit::Paint(NodeId(2), at(dx, 0, 70)),
+                        Edit::Paint(NodeId(3), at(0, 0, center)),
+                        Edit::Paint(NodeId(4), at(0, -1, north)),
+                        Edit::Paint(NodeId(5), at(dx, 0, side)),
+                        Edit::SetFinish(NodeId(1), NodeId(2), Ramp),
+                        Edit::SetFinish(NodeId(3), NodeId(4), Ramp),
+                        Edit::SetFinish(NodeId(3), NodeId(5), Ramp),
+                    ])
+                    .unwrap()
+                    .compile();
+                assert_eq!(map.ramps().len(), 3);
+                let edge = a.edge(Side::North);
+                assert_eq!(map.generated_walls()[&edge].max[1], 3.);
+                let parts = drawn(&map, edge);
+                foot_and_top(&parts, 0, f64::from(1 + dx))[1]
+            };
+            assert_eq!(
+                top(156, 166, 86),
+                3.,
+                "3.15 m corner below a 4.025 m midpoint"
+            );
+            assert_eq!(
+                top(141, 171, 142),
+                3.,
+                "3.9 m at the edge, 3.86375 m inside"
+            );
+            assert_eq!(top(141, 171, 170), 3.875, "both faces clear");
+        }
     }
 
     #[test]

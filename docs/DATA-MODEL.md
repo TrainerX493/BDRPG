@@ -38,7 +38,7 @@ The 32-index heading helper accepts exact indices 0–31 and normalizes signed r
 
 ## Native project format
 
-A project is a directory. Its human-readable `project.json` holds the format marker `bendy-dungeon-project`, `project_version` 2, `last_map_id`, `maps` and optional `metadata`. Each map has an `id`, a `name`, `records` and optional `metadata`. [fixtures/project-v2.json](../fixtures/project-v2.json) shows every record and pins its spelling.
+A project is a directory. Its human-readable `project.json` holds the format marker `bendy-dungeon-project`, `project_version` 2, `last_map_id`, `maps` and optional `metadata`. Each map has an `id`, a `name`, `records` and optional `metadata`. [fixtures/project-v2.json](../fixtures/project-v2.json) pins the original version 2 spelling.
 
 `records` is `MapRecords` ([src/records.rs](../src/records.rs)) as named JSON objects:
 
@@ -48,17 +48,20 @@ A project is a directory. Its human-readable `project.json` holds the format mar
 | `exterior_walls` | Whether automatic walls are on |
 | `allocations` | The highest node, boundary and transition ID ever used, or null |
 | `floors` | Pairs of a Tile Space ID and its `x`, `z` and `level_tenths` |
-| `smooth_uphill` | IDs of the Tile Spaces with Smooth uphill |
+| `smooth_uphill` | Legacy requests to infer one uphill ramp, used only on connections without a painted finish |
 | `boundaries` | One supporting floor, its side, and the boundary's ID and kind (`wall`, `door` or `opening`) |
 | `transitions` | An ID, the Tile Spaces it leaves and reaches, and its kind (`portal`) |
 | `start` | The Tile Space and the direction it faces, or null |
 | `layout` | Subdivisions, custom surfaces and anchors with their highest IDs |
+| `finishes` | Optional list of `[smaller floor ID, larger floor ID, "step" or "ramp"]` |
+
+A finish belongs to one unordered pair of horizontally adjacent floors. Reject reversed, duplicate, missing, self and nonadjacent pairs. Omit an empty list so unchanged version 2 files keep their spelling. Earlier version 2 readers reject the extra field on maps with painted connections. The list stores intent only. Vertical moves retain the pair even when the floors become level or too far apart. Erasing or moving a floor horizontally drops its pairs. Copy and Cut take a finish only with both endpoints and paste binds it to the new IDs.
 
 The editor always writes field names. The reader also takes a record as an array of its fields in this order, but other tools should write names.
 
 `level_tenths` is a signed integer, never a float: −6 means −0.6 times the configured elevation increment and displays as −0.06. At the default dimensions 120 is 3 m and displays as 1.2. JSON IDs are exact unsigned 64-bit integers; readers must preserve their full precision. Neighbor links, walls, ramps and everything else derived is never saved.
 
-Loading validates every map before returning a project. Every field but `metadata` is required. Unknown structural fields, duplicate IDs, missing owners and lengths or heights out of range fail the load. Unknown optional JSON belongs in the opaque `metadata` of the project or a map. Saving retains that payload, including out-of-range numeric literals.
+Loading validates every map before returning a project. Only `metadata` and `finishes` may be absent. Unknown structural fields, duplicate IDs, missing owners and lengths or heights out of range fail the load. Unknown optional JSON belongs in the opaque `metadata` of the project or a map. Saving retains that payload, including out-of-range numeric literals.
 
 Map IDs start at 1 and increase monotonically. Deleting a map retains the high-water mark in `last_map_id`. Exhaustion reports an error.
 

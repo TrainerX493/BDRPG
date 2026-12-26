@@ -146,7 +146,7 @@ fn a_single_smooth_link_joins_the_two_authored_centers_and_keeps_the_next_step()
         Some(SmoothUphillStatus::Inferred)
     );
     assert_eq!(map.smooth_uphill_status(B), Some(SmoothUphillStatus::Off));
-    let ramp = &map.ramps()[&A];
+    let ramp = &map.ramps()[&(A, B)];
     assert_eq!((ramp.from, ramp.to, ramp.ascent), (A, B, Side::North));
     assert_eq!(ramp.bounds.min, [0., 0., 3.]);
     assert_eq!(ramp.bounds.max, [2., 0.15, 5.]);
@@ -255,7 +255,7 @@ fn a_low_roof_on_only_the_ramp_never_falls_back_to_the_clear_step() {
         .edited(&[Edit::SetSmoothUphill(A, true)])
         .unwrap()
         .compile();
-    assert!(ramp.ramps().contains_key(&A));
+    assert!(ramp.ramps().contains_key(&(A, B)));
     let blocked = Obstruction::Surface(SurfaceRef::Custom(roof));
     for (node, link) in [(A, up), (B, down)] {
         let mut player = ramp.try_preview_at(node).unwrap();
@@ -376,7 +376,7 @@ fn odd_dimensions_and_signed_map_limits_keep_the_ramp_clear_both_ways() {
             ])
             .unwrap()
             .compile();
-        assert_eq!(map.ramps()[&A].ascent, side);
+        assert_eq!(map.ramps()[&(A, B)].ascent, side);
         assert_eq!(
             map.walk_route(LinkId::Neighbor(A, B)).unwrap().points()[0],
             map.standing_center(A).unwrap()

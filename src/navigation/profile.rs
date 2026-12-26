@@ -5,20 +5,108 @@ use super::{Block, Obstruction};
 use crate::dungeon::{Dungeon, NodeId};
 use crate::layout::SurfaceRef;
 use crate::metrics::Dimensions;
-use crate::spatial::Cell;
-use std::collections::BTreeMap;
+use crate::spatial::{Cell, Side};
+use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Tile {
-    axis: usize,
-    rise: [i128; 2],
+    // Twice the height above the center in tenths of a mm, indexed by X-/+, Z-/+.
+    rise: [i128; 4],
+    corners: [[i128; 2]; 2],
     flat: Option<Block>,
+}
+
+impl Tile {
+    fn axis(&self) -> Option<usize> {
+        [0, 2].into_iter().find(|&axis| {
+            let cross = 2 - axis;
+            self.rise[cross..=cross + 1] == [0, 0]
+                && (0..2).all(|i| self.edge(axis, i) == [self.rise[axis + i]; 2])
+        })
+    }
+
+    fn edge(&self, axis: usize, i: usize) -> [i128; 2] {
+        if axis == 0 {
+            self.corners[i]
+        } else {
+            [self.corners[0][i], self.corners[1][i]]
+        }
+    }
+
+    fn highest(&self) -> i128 {
+        self.rise
+            .iter()
+            .chain(self.corners.iter().flatten())
+            .copied()
+            .max()
+            .unwrap()
+            .max(0)
+    }
+
+    fn pieces(
+        &self,
+        lines: &mut Vec<Line>,
+        axis: usize,
+        center: i128,
+        dims: Dimensions,
+        floor: i128,
+    ) {
+        let half = i128::from(dims.cell_mm);
+        let width = i128::from(dims.body_width_mm);
+        let mut add = |i: usize, lo: i128, hi: i128, base: i128, slope: i128| {
+            let side = 2 * i as i128 - 1;
+            let ends = [center + side * lo, center + side * hi];
+            support_piece(
+                lines,
+                [ends[0].min(ends[1]), ends[0].max(ends[1])],
+                width,
+                floor + base - side * slope * center,
+                side * slope,
+            );
+        };
+        if let Some(along) = self.axis() {
+            if along != axis {
+                support_piece(
+                    lines,
+                    [center - half, center + half],
+                    width,
+                    floor + self.highest() * width,
+                    0,
+                );
+            } else {
+                for i in 0..2 {
+                    add(i, 0, half, 0, self.rise[axis + i]);
+                }
+            }
+            return;
+        }
+        // Clip the fan to the centered walking strip. Its extrema are on the
+        // centerline, the two edges of the footprint or a diagonal between facets.
+        for i in 0..2 {
+            let r = self.rise[axis + i];
+            add(i, 0, half, 0, r);
+            for (j, c) in self.edge(axis, i).into_iter().enumerate() {
+                let p = self.rise[2 - axis + j];
+                add(i, 0, width, 0, c);
+                add(i, 0, width, p * width, c - p);
+                add(i, width, half, (c - r) * width, r);
+            }
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Profiles {
     tiles: BTreeMap<NodeId, Tile>,
     runs: Vec<Ramp>,
+    facets: Vec<Facet>,
+}
+
+/// A triangle from the floor center to a side midpoint and its adjacent corner.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Facet {
+    pub floor: NodeId,
+    pub points: [[f64; 3]; 3],
 }
 
 fn axis(ramp: Ramp) -> (usize, i128) {
@@ -33,9 +121,9 @@ pub(super) fn remove_junctions(grades: &mut FloorGrades) {
         *axes.entry(ramp.from).or_default() |= mask;
         *axes.entry(ramp.to).or_default() |= mask;
     }
-    grades.ramps.retain(|id, ramp| {
-        if axes[&ramp.from] == 3 || axes[&ramp.to] == 3 {
-            grades.statuses.insert(*id, SmoothUphillStatus::Junction);
+    grades.ramps.retain(|&(from, to), _| {
+        if axes[&from] == 3 || axes[&to] == 3 {
+            grades.statuses.insert(from, SmoothUphillStatus::Junction);
             false
         } else {
             true
@@ -43,85 +131,130 @@ pub(super) fn remove_junctions(grades: &mut FloorGrades) {
     });
 }
 
-fn rise(dungeon: &Dungeon, ramp: Ramp) -> i128 {
-    let dims = dungeon.dimensions();
-    i128::from(
-        dims.height_mm10(dungeon.floors()[&ramp.to].level)
-            - dims.height_mm10(dungeon.floors()[&ramp.from].level),
-    )
-}
+type Corner = (NodeId, [usize; 2]);
 
-pub(super) fn changed_surfaces(
+fn join_corners(
     dungeon: &Dungeon,
-    grades: &FloorGrades,
-    grid: Grid,
-) -> Vec<(Obstruction, Shape)> {
-    let mut result = Vec::with_capacity(grades.ramps.len().saturating_mul(4));
-    for (&owner, &ramp) in &grades.ramps {
-        let (axis, sign) = axis(ramp);
-        let rise = rise(dungeon, ramp);
-        let cause = Obstruction::Surface(SurfaceRef::Floor(owner));
-        for (at, side, dy) in [(ramp.from, sign, rise), (ramp.to, -sign, -rise)] {
-            let cell = dungeon.floors()[&at];
-            for delta in [0, dy] {
-                result.push((cause, grid.half_floor(cell, axis, side, delta).0));
+    tiles: &mut BTreeMap<NodeId, Tile>,
+    mut joins: BTreeMap<Corner, Vec<Corner>>,
+) {
+    // Only ramp-connected corners share a height. Floors directly above and
+    // below the junction, and walls meeting it, must not enter the average.
+    let height = |id| {
+        i128::from(
+            dungeon
+                .dimensions()
+                .height_mm10(dungeon.floors()[&id].level),
+        )
+    };
+    while let Some((&start, _)) = joins.first_key_value() {
+        let mut group = Vec::new();
+        let mut stack = vec![start];
+        let (mut low, mut high) = (height(start.0), height(start.0));
+        while let Some(corner) = stack.pop() {
+            if let Some(others) = joins.remove(&corner) {
+                stack.extend(others);
+                group.push(corner);
+                let y = height(corner.0);
+                low = low.min(y);
+                high = high.max(y);
             }
         }
+        for (id, [x, z]) in group {
+            tiles.get_mut(&id).unwrap().corners[x][z] = low + high - 2 * height(id);
+        }
     }
-    result
 }
 
 impl Profiles {
     pub(super) fn new(dungeon: &Dungeon, grades: &FloorGrades, grid: Grid) -> Self {
         let mut profiles = Self::default();
-        let pitch = |ramp: Ramp| (ramp.ascent, rise(dungeon, ramp));
-        let mut continuation = BTreeMap::new();
+        let mut joins = BTreeMap::<Corner, Vec<Corner>>::new();
+        let mut uphill = BTreeMap::new();
         for &ramp in grades.ramps.values() {
             let (axis, sign) = axis(ramp);
-            let dy = rise(dungeon, ramp);
-            for (owner, side, delta) in [(ramp.from, sign, dy), (ramp.to, -sign, -dy)] {
-                let tile = profiles.tiles.entry(owner).or_insert(Tile {
-                    axis,
-                    rise: [0; 2],
-                    flat: None,
-                });
-                debug_assert_eq!(tile.axis, axis);
-                tile.rise[usize::from(side > 0)] = delta;
+            let dims = dungeon.dimensions();
+            let dy = i128::from(
+                dims.height_mm10(dungeon.floors()[&ramp.to].level)
+                    - dims.height_mm10(dungeon.floors()[&ramp.from].level),
+            );
+            let i = usize::from(sign > 0);
+            uphill.insert((ramp.from, axis + i), ramp);
+            for (owner, end, delta) in [(ramp.from, i, dy), (ramp.to, 1 - i, -dy)] {
+                profiles.tiles.entry(owner).or_default().rise[axis + end] = delta;
             }
-            if grades
-                .ramps
-                .get(&ramp.to)
-                .is_some_and(|&next| pitch(ramp) == pitch(next))
-            {
-                continuation.insert(ramp.to, ramp.from);
+            for j in 0..2 {
+                let corner = |i| if axis == 0 { [i, j] } else { [j, i] };
+                let a = (ramp.from, corner(i));
+                let b = (ramp.to, corner(1 - i));
+                joins.entry(a).or_default().push(b);
+                joins.entry(b).or_default().push(a);
             }
         }
+        join_corners(dungeon, &mut profiles.tiles, joins);
+        for (&id, tile) in &mut profiles.tiles {
+            let cell = dungeon.floors()[&id];
+            if let Some(axis) = tile.axis() {
+                tile.flat = (0..2)
+                    .find(|&i| tile.rise[axis + i] == 0)
+                    .map(|i| grid.half_floor(cell, axis, 2 * i as i128 - 1, 0).1);
+            } else {
+                for (.., points) in grid.fan(cell, tile.rise, tile.corners) {
+                    profiles.facets.push(Facet { floor: id, points });
+                }
+            }
+        }
+        let planar = |id| profiles.tiles[&id].axis().is_some();
+        let next = |ramp: Ramp| {
+            let (axis, sign) = axis(ramp);
+            let dir = axis + usize::from(sign > 0);
+            let other = *uphill.get(&(ramp.to, dir))?;
+            (planar(ramp.to)
+                && profiles.tiles[&ramp.from].rise[dir] == profiles.tiles[&ramp.to].rise[dir])
+                .then_some(other)
+        };
+        let continuation: BTreeSet<_> = grades
+            .ramps
+            .values()
+            .filter_map(|r| next(*r).map(|r| r.from))
+            .collect();
         for &ramp in grades.ramps.values() {
-            if continuation.contains_key(&ramp.from) {
+            if continuation.contains(&ramp.from) {
                 continue;
             }
             let mut run = ramp;
-            let grade = pitch(ramp);
-            while let Some(next) = grades
-                .ramps
-                .get(&run.to)
-                .filter(|next| pitch(**next) == grade)
-            {
-                run.to = next.to;
+            let mut last = ramp;
+            while let Some(other) = next(last) {
+                run.to = other.to;
                 for i in 0..3 {
-                    run.bounds.min[i] = run.bounds.min[i].min(next.bounds.min[i]);
-                    run.bounds.max[i] = run.bounds.max[i].max(next.bounds.max[i]);
+                    run.bounds.min[i] = run.bounds.min[i].min(other.bounds.min[i]);
+                    run.bounds.max[i] = run.bounds.max[i].max(other.bounds.max[i]);
+                }
+                last = other;
+            }
+            // A fan already covers its entire tile. Clip the planar run at the shared face.
+            let (axis, sign) = axis(ramp);
+            for (id, part, from) in [(run.from, ramp, true), (run.to, last, false)] {
+                if !planar(id) {
+                    let end = if from == (sign > 0) {
+                        &mut run.bounds.min
+                    } else {
+                        &mut run.bounds.max
+                    };
+                    // Round once, like the fan. Averaging rounded centers can leave a gap.
+                    let [a, b] = [part.from, part.to].map(|id| grid.center(dungeon.floors()[&id]));
+                    let edge = grid.meters([(a[0] + b[0]) / 2, a[1] + b[1], (a[2] + b[2]) / 2], 2);
+                    end[axis] = edge[axis];
+                    if from {
+                        run.bounds.min[1] = edge[1];
+                    } else {
+                        run.bounds.max[1] = edge[1];
+                    }
                 }
             }
-            profiles.runs.push(run);
-        }
-        for (&id, tile) in &mut profiles.tiles {
-            let cell = dungeon.floors()[&id];
-            tile.flat = tile
-                .rise
-                .iter()
-                .position(|&rise| rise == 0)
-                .map(|i| grid.half_floor(cell, tile.axis, 2 * i as i128 - 1, 0).1);
+            if run.bounds.min[axis] < run.bounds.max[axis] {
+                profiles.runs.push(run);
+            }
         }
         profiles
     }
@@ -129,23 +262,64 @@ impl Profiles {
     pub(super) fn runs(&self) -> &[Ramp] {
         &self.runs
     }
+    pub(super) fn facets(&self) -> &[Facet] {
+        &self.facets
+    }
+
+    pub(super) fn floors(&self) -> impl Iterator<Item = NodeId> + '_ {
+        self.tiles.keys().copied()
+    }
 
     pub(super) fn flats(&self, id: NodeId) -> Option<&[Block]> {
         self.tiles.get(&id).map(|tile| tile.flat.as_slice())
     }
 
-    pub(super) fn varies_on_face(&self, id: NodeId, normal_axis: usize) -> bool {
-        self.tiles
-            .get(&id)
-            .is_some_and(|tile| tile.axis != normal_axis)
+    pub(super) fn side_profile(&self, id: NodeId, side: Side) -> [f64; 3] {
+        let Some(tile) = self.tiles.get(&id) else {
+            return [0.; 3];
+        };
+        let (axis, sign) = grade::axis_and_sign(side);
+        let i = usize::from(sign > 0.);
+        let [a, b] = tile.edge(axis, i);
+        [a, tile.rise[axis + i], b].map(|v| v as f64 / 20000.)
     }
 
-    pub(super) fn solids(&self, grid: Grid, id: NodeId, cell: Cell) -> Option<[Shape; 2]> {
+    pub(super) fn edge(&self, id: NodeId, side: Side) -> Option<[f64; 2]> {
+        let [a, middle, b] = self.side_profile(id, side);
+        (middle == 0. && [a, b] != [0.; 2]).then_some([a, b])
+    }
+
+    pub(super) fn solids(
+        &self,
+        grid: Grid,
+        id: NodeId,
+        cell: Cell,
+        changed: &mut Vec<(Obstruction, Shape)>,
+    ) -> Option<Vec<Shape>> {
         let tile = self.tiles.get(&id)?;
-        Some(std::array::from_fn(|i| {
-            grid.half_floor(cell, tile.axis, 2 * i as i128 - 1, tile.rise[i])
-                .0
-        }))
+        let source = Obstruction::Surface(SurfaceRef::Floor(id));
+        let mut shapes = Vec::new();
+        if let Some(axis) = tile.axis() {
+            for i in 0..2 {
+                let side = 2 * i as i128 - 1;
+                let rise = tile.rise[axis + i];
+                let shape = grid.half_floor(cell, axis, side, rise).0;
+                if rise != 0 {
+                    changed.push((source, grid.half_floor(cell, axis, side, 0).0));
+                    changed.push((source, shape));
+                }
+                shapes.push(shape);
+            }
+        } else {
+            for side in [-1, 1] {
+                changed.push((source, grid.half_floor(cell, 0, side, 0).0));
+            }
+            for (shape, _) in grid.fan(cell, tile.rise, tile.corners) {
+                changed.push((source, shape));
+                shapes.push(shape);
+            }
+        }
+        Some(shapes)
     }
 
     pub(super) fn den(dims: Dimensions) -> i128 {
@@ -161,8 +335,7 @@ impl Profiles {
     ) -> Option<Point> {
         let tile = self.tiles.get(&id)?;
         let mut point = grid.center(cell);
-        point[1] = point[1] * Self::den(dims)
-            + tile.rise[0].max(tile.rise[1]).max(0) * i128::from(dims.body_width_mm);
+        point[1] = point[1] * Self::den(dims) + tile.highest() * i128::from(dims.body_width_mm);
         Some(point)
     }
 
@@ -191,27 +364,14 @@ impl Profiles {
         for (i, (id, cell)) in pair.into_iter().enumerate() {
             let center = i as i128 * den;
             let floor = i128::from(dims.height_mm10(cell.level)) * den;
-            let tile = self.tiles.get(&id);
-            if let Some(tile) = tile.filter(|t| t.axis == axis) {
-                for (j, rise) in tile.rise.into_iter().enumerate() {
-                    let side = 2 * j as i128 - 1;
-                    let face = center + side * half;
-                    let slope = rise * side;
-                    support_piece(
-                        &mut support,
-                        [center.min(face), center.max(face)],
-                        width,
-                        floor - slope * center,
-                        slope,
-                    );
-                }
+            if let Some(tile) = self.tiles.get(&id) {
+                tile.pieces(&mut support, axis, center, dims, floor);
             } else {
-                let raised = tile.map_or(0, |t| t.rise[0].max(t.rise[1]).max(0)) * width;
                 support_piece(
                     &mut support,
                     [center - half, center + half],
                     width,
-                    floor + raised,
+                    floor,
                     0,
                 );
             }

@@ -968,6 +968,51 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
     use SmoothUphillStatus::*;
     let compiled = session.compiled();
     let status = compiled.smooth_uphill_status(id)?;
+    let map = session.map().dungeon();
+    let mut steps = false;
+    let mut ramps = false;
+    let mut connections = Vec::new();
+    let here = map.floors()[&id];
+    for side in Side::ALL {
+        let Some(column) = here.neighbor(side) else {
+            continue;
+        };
+        let unique = map.finish_neighbor(id, side);
+        for (there, to) in
+            map.floors_within_ticks(column, bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS)
+        {
+            let active = compiled.ramps().contains_key(&(id, to))
+                || compiled.ramps().contains_key(&(to, id));
+            let (label, ramp) = match (active, map.finish(id, to)) {
+                (true, _) => ("Ramp", true),
+                (false, Some(bdrpg::dungeon::Finish::Ramp)) => ("Ramp inactive", true),
+                _ if unique.is_none() => continue,
+                (false, None) if here.level == there.level => continue,
+                _ => ("Step", false),
+            };
+            if unique.is_some() && here.level < there.level {
+                ramps |= ramp;
+                steps |= !ramp;
+            }
+            let mut text = format!("{label} {side:?} to #{}", to.0);
+            if unique.is_none() {
+                text.push_str(if active {
+                    " · Legacy ramp on stacked floors"
+                } else {
+                    " · Stacked floors"
+                });
+            }
+            match compiled.traversal(LinkId::Neighbor(id, to)) {
+                Some(Traversal::Blocked(cause)) => text.push_str(&format!(
+                    " · Blocked by {}",
+                    crate::diagnoses::obstacle(map, *cause)
+                )),
+                None => text.push_str(" · Blocked by wall"),
+                _ => {}
+            }
+            connections.push(text);
+        }
+    }
     let target = Target::Tile(id);
     let mut action = None;
     ui.horizontal_wrapped(|ui| {
@@ -975,35 +1020,35 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
         if start_button(ui, session, target) {
             action = Some(Action::SetStart);
         }
-        let mut checked = status != Off;
-        let reason = tile_blocker(session, target);
-        let field = ui.add_enabled(reason.is_none(), egui::Checkbox::new(&mut checked, "Smooth uphill"))
-            .on_hover_text("Off: step up. On: slope toward a single higher neighbor within step height. Clearance still applies.");
+        let mut checked = ramps && !steps;
+        let reason = tile_blocker(session, target)
+            .or_else(|| (!steps && !ramps).then_some("No unambiguous uphill connection."));
+        let checkbox =
+            egui::Checkbox::new(&mut checked, "Smooth uphill").indeterminate(steps && ramps);
+        let field = ui.add_enabled(reason.is_none(), checkbox).on_hover_text(
+            "Set all unambiguous uphill connections to Ramps or Steps. Clearance still applies.",
+        );
         if let Some(reason) = reason {
             field.on_disabled_hover_text(reason);
         } else if clicked(&field) {
             action = Some(Action::SmoothUphill(checked));
         }
     });
-    let note = match status {
-        Off => return action,
-        NoRise => "No ramp: no uphill link.".into(),
-        MultipleRises => "No ramp: several rises.".into(),
-        Ambiguous => "No ramp: stacked routes.".into(),
-        Junction => "No ramp: intersecting slopes.".into(),
-        TooSteep => "No ramp: too steep.".into(),
-        Inferred => {
-            let ramp = &compiled.ramps()[&id];
-            match compiled.traversal(LinkId::Neighbor(id, ramp.to)) {
-                Some(Traversal::Blocked(cause)) => format!(
-                    "Ramp blocked by {}",
-                    crate::diagnoses::obstacle(session.map().dungeon(), *cause)
-                ),
-                _ => format!("Ramp {:?} to #{}", ramp.ascent, ramp.to.0),
+    if !connections.is_empty() {
+        ui.horizontal_wrapped(|ui| {
+            for connection in connections {
+                ui.label(connection);
             }
-        }
+        });
+    }
+    match status {
+        Off | Inferred => return action,
+        NoRise => ui.label("No ramp: no uphill link."),
+        MultipleRises => ui.label("No ramp: several rises."),
+        Ambiguous => ui.label("No ramp: stacked routes."),
+        Junction => ui.label("No ramp: intersecting slopes."),
+        TooSteep => ui.label("No ramp: too steep."),
     };
-    ui.label(note);
     action
 }
 
@@ -2340,6 +2385,87 @@ mod tests {
     }
 
     #[test]
+    fn both_ends_show_a_saved_ramp_while_a_stack_prevents_editing_it() {
+        let root = tempfile::tempdir().unwrap();
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(1, 0, 1)),
+                Edit::PaintFinish(NodeId(1), bdrpg::dungeon::Finish::Ramp),
+                Edit::Paint(NodeId(3), Cell::new(1, 0, -7)),
+            ])
+            .unwrap();
+        let mut project = Project::default();
+        project.add_map("Stack".into(), map).unwrap();
+        project.save(root.path()).unwrap();
+        let mut session = Session::open(root.path(), None).unwrap();
+        for (id, label) in [
+            (NodeId(1), "Ramp inactive East to #2 · Stacked floors"),
+            (NodeId(2), "Ramp inactive West to #1 · Stacked floors"),
+        ] {
+            let h = Harness::builder().build_ui(|ui| {
+                assert!(tile_actions(ui, &session, id).is_none());
+            });
+            h.get_by_label(label);
+            assert!(h
+                .get_by_label("Smooth uphill")
+                .accesskit_node()
+                .is_disabled());
+        }
+        session.tool = Tool::Erase;
+        session.elevation = Elevation::from_level(-7);
+        session.begin_stroke((1.5, 0.5));
+        assert!(session.finish_stroke().unwrap());
+        assert_eq!(session.compiled().ramps().len(), 1);
+        let h = Harness::builder().build_ui(|ui| {
+            assert!(tile_actions(ui, &session, NodeId(1)).is_none());
+        });
+        h.get_by_label("Ramp East to #2");
+    }
+
+    #[test]
+    fn smooth_uphill_includes_the_unpainted_step_in_a_mixed_row() {
+        use bdrpg::dungeon::Finish;
+        use egui::accesskit::Toggled;
+
+        for (painted, ramp, step) in [
+            (NodeId(3), "Ramp East to #3", "Step West to #2"),
+            (NodeId(2), "Ramp West to #2", "Step East to #3"),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let row = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                    Edit::Paint(NodeId(2), Cell::new(-1, 0, 3)),
+                    Edit::Paint(NodeId(3), Cell::new(1, 0, 3)),
+                    Edit::PaintFinish(painted, Finish::Ramp),
+                ])
+                .unwrap();
+            let mut project = Project::default();
+            project.add_map("Row".into(), row).unwrap();
+            project.save(root.path()).unwrap();
+            let mut h = workspace(Session::open(root.path(), None).unwrap(), 1.);
+            h.get_by_label("Tile Space #1   (0, 0)").click();
+            h.run();
+            let checkbox = h.get_by_label("Smooth uphill");
+            assert_eq!(checkbox.accesskit_node().toggled(), Some(Toggled::Mixed));
+            h.get_by_label(ramp);
+            h.get_by_label(step);
+            checkbox.click();
+            h.run();
+            assert_eq!(h.state().session.compiled().ramps().len(), 2);
+            crate::shortcuts::Action::Undo.run(h.state_mut());
+            h.run();
+            assert_eq!(
+                h.get_by_label("Smooth uphill").accesskit_node().toggled(),
+                Some(Toggled::Mixed)
+            );
+            h.get_by_label(ramp);
+            h.get_by_label(step);
+        }
+    }
+
+    #[test]
     fn smooth_uphill_belongs_to_the_inspected_tile_and_undo_keeps_the_selection() {
         for scale in [1., 1.5] {
             let root = tempfile::tempdir().unwrap();
@@ -2369,13 +2495,11 @@ mod tests {
             assert!(text_bounds.contains_rect(h.get_by_label("Ramp North to #3").rect()));
             let session = &h.state().session;
             assert_eq!(session.revision(), before + 1);
+            let map = session.map().dungeon();
+            assert!(!map.smooth_uphill(NodeId(2)));
             assert_eq!(
-                session
-                    .map()
-                    .dungeon()
-                    .smooth_uphill_tiles()
-                    .collect::<Vec<_>>(),
-                [NodeId(2)]
+                map.finish(NodeId(2), NodeId(3)),
+                Some(bdrpg::dungeon::Finish::Ramp)
             );
             assert_eq!(session.elevation.tenths(), 12);
             assert_eq!(session.map().dungeon().start(), Some(NodeId(1)));
@@ -2387,10 +2511,12 @@ mod tests {
 
             h.get_by_label("Tile Space #3   (0, -2)").click();
             h.run();
-            h.get_by_label("Smooth uphill").click();
+            assert!(h
+                .get_by_label("Smooth uphill")
+                .accesskit_node()
+                .is_disabled());
+            h.get_by_label("Tile Space #2   (0, -1)").click();
             h.run();
-            assert!(text_bounds.contains_rect(h.get_by_label("No ramp: no uphill link.").rect()));
-            assert!(h.state().session.compiled().ramps().is_empty());
             h.state_mut().session.elevation = Elevation::from_tenths(121).unwrap();
             h.run();
             assert!(h

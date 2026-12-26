@@ -1,6 +1,6 @@
 # Undo history benchmark
 
-Each native map document keeps an undo log of up to 50 revisions. The map stores its floors, occupancy and boundaries in [`Chunked`](../src/chunked.rs) maps, so a revision shares every bucket its transaction left alone. [`examples/history_cost.rs`](../examples/history_cost.rs) measures what the log costs in time and memory for one map per process.
+Each native map document keeps an undo log of up to 50 revisions. The map stores its floors, occupancy, boundaries and painted finishes in [`Chunked`](../src/chunked.rs) maps, so a revision shares every bucket its transaction left alone. [`examples/history_cost.rs`](../examples/history_cost.rs) measures what the log costs in time and memory for one map per process.
 
 ```sh
 cargo build --release --locked --offline --example history_cost
@@ -67,6 +67,8 @@ The following runs measure retained history after 50 edits and a full undo and r
 A row-major map puts the IDs of a vertical stroke far apart. Smaller ID groups keep an erase from copying 128 records just to drop one. The tradeoff is a larger bucket index on every revision. Dense saved-map indices grow from 72,096 to 204,384 bytes per map. The sparse fixture's current heap grows from 2,256 to 2,971 KiB. A dense 64-wall column log grows from 4,184 to 10,525 KiB.
 
 Three alternating release comparisons on the development host used `history_cost 128`, `history_cost 128 dense` and `compile_cost 128`. Median dense fill time for 50 transactions rose from 1.22 to 3.40 ms. Median p95 eviction rose from 81 to 187 µs. Compile medians were 38.76 and 38.68 ms. These kernel timings do not measure editor frame time.
+
+A finish bucket groups eight consecutive values of the smaller floor ID because several pairs can share one endpoint. Cloning a map packs its index in key order and shares the buckets. [Erasing alternate rows after painting every connection](reviews/evidence/2026-12-24-i326-shared-finishes/README.md#undo-history) retained 233.88 MiB across eight maps and 234.68 MiB after reopening. The test covers both ID orders and keeps all 50 revisions.
 
 This is not an enforced maximum. One broad zigzag workload still retained 43.1 MiB **per map**. Six such histories could exceed the budget. Never drop undo steps to hide a cost. Recheck when new tools touch more of a map.
 

@@ -415,3 +415,75 @@ fn main() -> Result<(), String> {
     );
     Ok(())
 }
+
+#[test]
+fn painted_row_erases_fit_the_eight_map_history_budget() {
+    use bdrpg::dungeon::Finish;
+
+    for column_major in [true, false] {
+        let mut records = initial_map(128, true).records();
+        if column_major {
+            for (_, cell) in &mut records.floors {
+                std::mem::swap(&mut cell.x, &mut cell.z);
+            }
+            for boundary in &mut records.boundaries {
+                boundary.side = match boundary.side {
+                    Side::North => Side::West,
+                    Side::West => Side::North,
+                    Side::South => Side::East,
+                    Side::East => Side::South,
+                };
+            }
+        }
+        let paint: Vec<_> = records
+            .floors
+            .iter()
+            .map(|&(id, _)| Edit::PaintFinish(id, Finish::Step))
+            .collect();
+        for reopen in [false, true] {
+            let mut histories = Vec::new();
+            for _ in 0..8 {
+                let painted = Dungeon::from_records(&records)
+                    .unwrap()
+                    .edited(&paint)
+                    .unwrap();
+                let original = painted.records();
+                assert_eq!(original.finishes.len(), 2 * 128 * 127);
+                let mut history = History::new(if reopen {
+                    Dungeon::from_records(&original).unwrap()
+                } else {
+                    painted
+                });
+                for z in (10..110).step_by(2) {
+                    let row: Vec<_> = (0..128)
+                        .map(|x| Edit::Erase(history.map().at(Cell::new(x, z, 0)).unwrap()))
+                        .collect();
+                    history.commit(&row).unwrap();
+                }
+                let erased = history.map().clone();
+                assert_eq!(erased.floors().len(), 128 * 78);
+                for _ in 0..50 {
+                    assert!(history.undo());
+                }
+                assert!(!history.undo());
+                assert_eq!(history.map().records(), original);
+                for _ in 0..50 {
+                    assert!(history.redo());
+                }
+                assert!(!history.redo());
+                assert_eq!(history.map(), &erased);
+                histories.push(history);
+            }
+            // Pin current buckets. Counting their original indexes too gives an upper bound.
+            let current: Vec<_> = histories.iter().map(|h| h.map().clone()).collect();
+            let before = live();
+            drop(histories);
+            let retained = before - live();
+            drop(current);
+            assert!(
+                retained <= 256 * 1024 * 1024,
+                "{retained} bytes, column_major={column_major}, reopen={reopen}"
+            );
+        }
+    }
+}

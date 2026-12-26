@@ -1,0 +1,44 @@
+cross passed None
+[] [[1, 2, 'ramp'], [1, 3, 'ramp'], [1, 4, 'ramp'], [1, 5, 'ramp']]
+drag passed None
+[] [[1, 2, 'ramp'], [1, 3, 'ramp'], [1, 4, 'ramp'], [1, 5, 'ramp']]
+inspect-cross passed None
+[] [[1, 2, 'ramp'], [1, 3, 'ramp'], [1, 4, 'ramp'], [1, 5, 'ramp']]
+inspect-row passed None
+[] [[1, 2, 'step'], [1, 3, 'ramp']]
+legacy passed None
+[1] None
+oldrow passed None
+[1] [[1, 2, 'step'], [1, 3, 'step']]
+oneleft passed None
+[1] [[1, 2, 'step']]
+partial passed None
+[] [[1, 2, 'ramp'], [1, 3, 'ramp']]
+reopened passed None
+[1] [[1, 2, 'step'], [1, 3, 'step']]
+reverse passed None
+[] [[1, 2, 'ramp'], [1, 3, 'ramp']]
+row passed None
+[] [[1, 2, 'step'], [1, 3, 'ramp']]
+stack passed None
+[] None
+stackplus passed None
+[] [[1, 4, 'ramp']]
+unequal passed None
+[] [[1, 2, 'ramp'], [1, 3, 'ramp'], [1, 4, 'ramp'], [1, 5, 'ramp']]
+row 46 [(2, 0.75), (2, 0.75), (1, 0.09375), (3, 0.75), (1, 0.09375), (2, 0.75)]
+matches video True
+inspector True
+trace True
+cross 100 [(2, 0.75), (2, 0.75), (1, 0.15625), (3, 0.75), (1, 0.15625), (1, 0.15625), (4, 1.25), (1, 0.15625), (5, 0.5), (1, 0.15625), (1, 0.15625), (2, 0.75)]
+matches video True
+inspector True
+trace True
+unequal 100 [(2, 0.5625), (2, 0.5625), (1, 0.1875), (3, -0.03125), (1, 0.1875), (1, 0.1875), (4, 0.75), (1, 0.1875), (5, 1.5), (1, 0.1875), (1, 0.1875), (2, 0.5625)]
+trace True
+stack True
+legacy True
+partial True
+drag True
+stack byte-identical True
+legacy byte-identical True

@@ -124,8 +124,8 @@ fn the_sample_matches_its_reviewed_records_and_walks_its_tour_both_ways() {
     assert!(compiled.generated_walls().is_empty());
     assert!(compiled.obstructed_floors().is_empty());
     assert_eq!(compiled.ramps().len(), 2);
-    assert_eq!(compiled.ramps()[&TOE].to, MIDDLE);
-    assert_eq!(compiled.ramps()[&MIDDLE].to, HEAD);
+    assert_eq!(compiled.ramps()[&(TOE, MIDDLE)].to, MIDDLE);
+    assert_eq!(compiled.ramps()[&(MIDDLE, HEAD)].to, HEAD);
     assert_eq!(
         compiled.smooth_uphill_status(TOE),
         Some(SmoothUphillStatus::Inferred)

@@ -1,0 +1,6 @@
+16 rotated stack edits, 8 legacy round trips, hidden candidates on either face passed
+all three shapes: no-ops, grouped moves both orders, latched selection, cancellation, history and mixed rows passed
+32 unequal junctions: 256 directed moves, denial, local replacement and restoration passed
+swept ceiling: 1200 directed results, 159 exact-height cases, 138 mid-route blocks with both ends clear
+600 authored roofs: 2400 directed results, 288 exact head contacts, 286 mid-route blocks with both ends clear
+480 meshes 4923 pairs 65844 clipped footprints agree
