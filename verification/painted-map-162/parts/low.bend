@@ -61,23 +61,27 @@ def level_part(x_axis: Bool, behind: Bool, left: Bool, +half: Nat, +h: Nat, +a: 
     case False{} False{} False{}:
       {==}
 
+def level_place(+x_axis: Bool, +half: Nat, +h: Nat, +behind: Bool, +left: Bool, +a: Nat, +b: Nat, +as: F.Le(a, half), +bs: F.Le(b, half)) ->
+    F.Same(T.at(T.Face{h, M.view(C.level_shape(h), x_axis)}, half, X.place(behind, half, a), X.place(left, half, b)), Nat.mul(h, Nat.add(half, half))):
+  +view = M.view(C.level_shape(h), x_axis)
+  +y = T.at(T.Face{h, view}, half, X.place(behind, half, a), X.place(left, half, b))
+  +z = T.part(view, behind, left, half, h, a, b)
+  +q = Q.quarter(half, h, h, h, Nat.add(h, h), a, b)
+  +one = X.at_place(view, behind, left, half, h, a, b, as, bs)
+  +two = A.is_same(q, z, level_part(x_axis, behind, left, half, h, a, b))
+  +three = level_quarter(half, h, a, b, as, bs, F.order(a, b))
+  A.same([h, half, y, z, q], [A.Even{G.L{1n}, G.L{0n}, G.V{2n}, G.V{3n}}, A.Even{G.L{0n}, G.L{1n}, G.V{4n}, G.V{3n}},
+    A.Even{G.L{1n}, G.L{0n}, G.V{4n}, G.M{G.V{0n}, G.A{G.V{1n}, G.V{1n}}}}], G.V{2n}, G.M{G.V{0n}, G.A{G.V{1n}, G.V{1n}}}, 0n, (one, (two, (three, Unit{}))), {==})
+
 def level_at.on(+x_axis: Bool, +half: Nat, +body: Nat, +h: Nat, +u: Nat, +v: Nat, +fits: F.Le(1n+body, half), us: W.Steps(half, half, u), vs: W.Steps(half, body, v)) ->
     F.Same(T.at(T.Face{h, M.view(C.level_shape(h), x_axis)}, half, u, v), Nat.mul(h, Nat.add(half, half))):
   (+behind, (+a, (+as, +eu))) = us
   (+left, (+b, (+bs, +ev))) = vs
   +view = M.view(C.level_shape(h), x_axis)
-  +near = A.le([half, b, body], [A.Hint{G.L{1n}, G.V{1n}, G.V{2n}}, A.Hint{G.L{1n}, G.A{G.L{1n}, G.V{2n}}, G.V{0n}}], G.V{1n}, G.V{0n}, 0n, G.L{1n}, (bs, (fits, Unit{})),
-    {==})
   %A.equal(X.place(behind, half, a), u, eu) : F.Same(T.at(T.Face{h, view}, half, _, v), Nat.mul(h, Nat.add(half, half)))
   %A.equal(X.place(left, half, b), v, ev) : F.Same(T.at(T.Face{h, view}, half, X.place(behind, half, a), _), Nat.mul(h, Nat.add(half, half)))
-  +y = T.at(T.Face{h, view}, half, X.place(behind, half, a), X.place(left, half, b))
-  +z = T.part(view, behind, left, half, h, a, b)
-  +q = Q.quarter(half, h, h, h, Nat.add(h, h), a, b)
-  +one = X.at_place(view, behind, left, half, h, a, b, as, near)
-  +two = A.is_same(q, z, level_part(x_axis, behind, left, half, h, a, b))
-  +three = level_quarter(half, h, a, b, as, near, F.order(a, b))
-  A.same([h, half, y, z, q], [A.Even{G.L{1n}, G.L{0n}, G.V{2n}, G.V{3n}}, A.Even{G.L{0n}, G.L{1n}, G.V{4n}, G.V{3n}},
-    A.Even{G.L{1n}, G.L{0n}, G.V{4n}, G.M{G.V{0n}, G.A{G.V{1n}, G.V{1n}}}}], G.V{2n}, G.M{G.V{0n}, G.A{G.V{1n}, G.V{1n}}}, 0n, (one, (two, (three, Unit{}))), {==})
+  level_place(x_axis, half, h, behind, left, a, b, as, A.le([half, b, body], [A.Hint{G.L{1n}, G.V{1n}, G.V{2n}}, A.Hint{G.L{1n}, G.A{G.L{1n}, G.V{2n}}, G.V{0n}}],
+    G.V{1n}, G.V{0n}, 0n, G.L{1n}, (bs, (fits, Unit{})), {==}))
 
 def level_top.on(+plan: P.Plan, +x_axis: Bool, +second: Bool, +a: Nat, +b: Nat, +half: Nat, +body: Nat, +g: Nat, +y: Nat, +fits: F.Le(1n+body, half), +no: F.No(C.any_ramp(plan, H.tile(x_axis, second, a, b))),
     tops: V.Tops(plan, x_axis, second, a, b, half, body, Nat.add(half, g), Some{y})) -> F.Same(y, Nat.mul(H.tall(plan, x_axis, second, a, b), Nat.add(half, half))):

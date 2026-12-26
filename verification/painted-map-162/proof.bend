@@ -12,6 +12,7 @@ import ./parts/stand.bend as C
 import ./parts/walk.bend as K
 import ./parts/facts.bend as F
 import ./parts/low.bend as W
+import ./parts/open.bend as X
 
 # ---------------- The model's answer is right ----------------
 
@@ -165,6 +166,11 @@ def height_law(+plan: P.Plan, +s: P.Spot, +place: P.Place, +half: Nat, +body: Na
 
 def L.player_stands_on_the_highest_floor(plan, s, place, half, body, fits, answer):
   height_law(plan, s, place, half, body, answer, four_fits(half, body, fits))
+
+# ---------------- The open ways ----------------
+
+def L.joined_ways_are_open(plan, s, ahead, half, body, fits, tall):
+  X.ways(plan, s, ahead, half, body, F.yes(Nat.is_le(1n+body, half), fits), tall)
 
 # ---------------- The lifts ----------------
 
