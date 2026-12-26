@@ -62,9 +62,41 @@ Copy `roof-and-stack/stack-input.json` to a fresh folder as `project.json` and r
 
 ## Independent checks on 7b51182b
 
-Copy the Rust files in [r1d/probes](r1d/probes) into the same disposable package as the earlier probes. Use a fresh directory for `W` and put the published `cross/input.json` at `$W/inputs/cross/project.json`. With `W` exported, run [inputs.py](r1d/probes/inputs.py) once and run the release binary `oracle` there. It checks [2,304 directed walks, Cut and ten invalid files](r1d/probes/checks.txt). Run `audit` on the candidate and on `e6a65a16` to compare [live allocations](r1d/probes/costs.txt). For the old reader, build only `reader` against `e392587c` and put the row input and the oldrow, legacy and partial correction inputs under `$W/inputs/<name>/project.json`. Only partial contains painted finishes and must fail to open.
+Copy the Rust files in [r1d/probes](r1d/probes) into the same disposable package as the earlier probes. Use a fresh directory for `W` and put the published `cross/input.json` at `$W/inputs/cross/project.json`. With `W` exported, run [inputs.py](r1d/probes/inputs.py) once and run the release binary `oracle` there. It checks [2,304 directed walks, Cut and ten invalid files](r1d/probes/checks.txt). For the [allocation measurements](r1d/probes/costs.txt), use the [revision-specific check below](#replaying-the-allocation-comparison). For the old reader, build only `reader` against `e392587c` and put the row input and the oldrow, legacy and partial correction inputs under `$W/inputs/<name>/project.json`. Only partial contains painted finishes and must fail to open.
 
 For the live unequal junction, put [unequal.py](r1d/probes/unequal.py) next to `cross.json` and use the saved [unequal project](r1b/unequal/saved.json) as `project.json` at elevation 0. Use the default release output path so the script can find the tour recorder. The [recorded heights and replay comparisons](r1d/probes/replay.txt) cover every arm.
+
+## Independent checks on 26ccd580
+
+Run [grid.rs](r1e/grid.rs) in the same disposable package with `D` set to an empty directory. The [results](r1e/geometry.txt) cover 576 exact joins, eight rotated stacks and four one-ended clipboard cases. From the repository root, export `CARGO_TARGET_DIR` with the absolute path of the release editor’s target directory and run `bash docs/reviews/evidence/2026-12-24-i326-shared-finishes/r1e/renderer.sh` to repeat the [112 wall checks and the open corner comparison](r1e/wall.txt).
+
+Repeat the native Inspector check on fresh copies of `roof-and-stack/stack-input.json` with [saved.py](r1e/saved.py) at `--elevation 0` and [reactivate.py](r1e/reactivate.py) at `--elevation -7`. The [native checks](r1e/native.txt) cover both ends of the saved Ramp, removing the extra floor and undoing that removal.
+
+### Replaying the allocation comparison
+
+The map groups pairs by the smaller floor ID. Each bucket covers 32 IDs on `e6a65a16` and eight on `26ccd580`. The [baseline patch](r1e/old-audit.patch) changes only the old probe’s expectation from `x >> 3` to `x >> 5`. Without it, the [first mismatch](r1e/baseline.txt) stops the run before any measurements. The candidate keeps the original assertion.
+
+Run this in Bash from the repository root with the pinned toolchain. The tag `checkpoint/i326-shared-finishes` preserves both commits.
+
+```bash
+set -euo pipefail
+evidence=docs/reviews/evidence/2026-12-24-i326-shared-finishes
+scratch=$(mktemp -d "$HOME/.cache/bdrpg/probe-326-audit.XXXXXX")
+export CARGO_BUILD_JOBS=4
+for rev in e6a65a16 26ccd580; do
+    dir="$scratch/$rev"
+    mkdir "$dir"
+    git archive "$rev" | tar -x -C "$dir"
+    cp "$evidence/r1d/probes/audit.rs" "$dir/examples/audit.rs"
+    if [ "$rev" = e6a65a16 ]; then
+        patch "$dir/examples/audit.rs" < "$evidence/r1e/old-audit.patch"
+    fi
+    (cd "$dir" && CARGO_TARGET_DIR="$dir/target" systemd-run --user --scope -q \
+        -p MemoryMax=6G -p MemorySwapMax=0 -- cargo run --locked --offline --release -p bdrpg --example audit)
+done
+```
+
+Each run must check 3,072 keys and 12,284 ranges, then print ten workloads. Compare the [recorded results](r1e/costs.txt) for the first painted erase. The baseline retained 316.57 MiB and the candidate retained 233.88 MiB against the 256 MiB budget.
 
 ## Undo history
 
