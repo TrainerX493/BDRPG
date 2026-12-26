@@ -1,0 +1,1667 @@
+//! #161: generated histories that mix every kind of map edit on several maps.
+//!
+//! [`Editor`] keeps a [`Session`] beside a reference that restates the editing rules of
+//! docs/UI.md and docs/DATA-MODEL.md and never calls the kernel. After every step it compares
+//! every map, not only the open one: all authored records with their IDs, the revision, Undo
+//! and Redo, the IDs that may not come back, and whether the project counts as saved. No signed
+//! Bend model covers these edits. Where one does, src/bend_histories.rs asks the model itself.
+#![cfg(not(target_family = "wasm"))]
+
+#[path = "../../../tests/common/mod.rs"]
+mod common;
+
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId, Transition, TransitionId,
+    TransitionKind,
+};
+use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, LayoutRecords, Surface, SurfaceId, SurfaceRef};
+use bdrpg::metrics::Dimensions;
+use bdrpg::project::{MapEditError, MapId, Project};
+use bdrpg::spatial::{Cell, Elevation, Side};
+use common::TestDir;
+use editor_model::{
+    BrushShape, CellRect, Dependents, FillError, FillMode, Filter, Levels, PasteError, Removal,
+    RemoveError, Selection, Session, Tool,
+};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Edits stay in this square, so they often meet.
+const SPAN: i32 = 5;
+/// Hundredths of the toolbar's Elevation. A brush at one of the first four can move a floor
+/// that is at most [`REACH`] away. 0 to 70 is just near enough, 5 to 80 isn't.
+const LEVELS: [i32; 5] = [0, 5, 70, 80, READ_ONLY];
+const REACH: i32 = 70;
+/// Above the highest elevation that brushes edit, 120.
+const READ_ONLY: i32 = 125;
+const UNDO_LIMIT: usize = 50;
+
+/// SplitMix64, so a history depends only on its seed.
+struct Random(u64);
+
+impl Random {
+    fn below(&mut self, n: usize) -> usize {
+        self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        ((z ^ (z >> 31)) % n as u64) as usize
+    }
+
+    fn one_in(&mut self, n: usize) -> bool {
+        self.below(n) == 0
+    }
+
+    fn pick<T: Copy>(&mut self, from: &[T]) -> T {
+        from[self.below(from.len())]
+    }
+
+    fn cell(&mut self) -> (i32, i32) {
+        let mut along = || self.below(SPAN as usize) as i32;
+        (along(), along())
+    }
+
+    fn level(&mut self) -> i32 {
+        if self.one_in(20) {
+            READ_ONLY
+        } else {
+            self.pick(&LEVELS[..4])
+        }
+    }
+
+    /// Mostly small enough to leave something around it.
+    fn area(&mut self, min: (i32, i32)) -> Area {
+        let reach = self.pick(&[1, 2, 2, 3, 3, SPAN]) as usize;
+        let mut end = |from: i32| (from + self.below(reach) as i32).min(SPAN - 1);
+        let max = (end(min.0), end(min.1));
+        Area { min, max }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Area {
+    min: (i32, i32),
+    max: (i32, i32),
+}
+
+const EVERYWHERE: Area = Area {
+    min: (0, 0),
+    max: (SPAN - 1, SPAN - 1),
+};
+
+impl Area {
+    /// Row by row, from the north-west.
+    fn cells(self) -> impl Iterator<Item = (i32, i32)> {
+        let xs = self.min.0..=self.max.0;
+        (self.min.1..=self.max.1).flat_map(move |z| xs.clone().map(move |x| (x, z)))
+    }
+
+    fn holds(self, (x, z, _): Place) -> bool {
+        let along = self.min.0..=self.max.0;
+        along.contains(&x) && (self.min.1..=self.max.1).contains(&z)
+    }
+}
+
+/// x, z and elevation.
+type Place = (i32, i32, i32);
+
+fn editable(level: i32) -> bool {
+    level.abs() <= 120
+}
+
+fn elevation(level: i32) -> Elevation {
+    Elevation::from_tenths(level).unwrap()
+}
+
+/// A painted side by where it is: the west side of `(x, z)`, or its north side.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+struct Line {
+    x: i32,
+    z: i32,
+    level: i32,
+    west: bool,
+}
+
+impl Line {
+    fn beside((x, z, level): Place, side: Side) -> Self {
+        let (x, z, west) = match side {
+            Side::North => (x, z, false),
+            Side::West => (x, z, true),
+            Side::South => (x, z + 1, false),
+            Side::East => (x + 1, z, true),
+        };
+        Self { x, z, level, west }
+    }
+
+    /// The two places that it separates.
+    fn places(self) -> [Place; 2] {
+        let Self { x, z, level, west } = self;
+        let across = if west { (x - 1, z) } else { (x, z - 1) };
+        [(x, z, level), (across.0, across.1, level)]
+    }
+
+    /// Its ends, from the west or the north.
+    fn ends(self) -> [(i32, i32); 2] {
+        let Self { x, z, west, .. } = self;
+        [(x, z), if west { (x, z + 1) } else { (x + 1, z) }]
+    }
+
+    fn between([a, b]: [(i32, i32); 2], level: i32) -> Self {
+        let (x, z) = a.min(b);
+        let west = a.0 == b.0;
+        Self { x, z, level, west }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Kind {
+    Wall,
+    Door,
+    Opening,
+}
+
+/// A new record, until the reference has seen which ID the editor gave it.
+const NEW: u64 = 0;
+
+/// Everything authored on one map.
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Authored {
+    /// ID and Smooth uphill.
+    floors: BTreeMap<Place, (u64, bool)>,
+    sides: BTreeMap<Line, (u64, Kind)>,
+    /// From one floor to another, by their IDs.
+    portals: BTreeMap<u64, (u64, u64)>,
+    start: Option<(u64, Side)>,
+    /// Custom surfaces and anchors.
+    layout: LayoutRecords,
+    outer_walls: bool,
+    dimensions: Dimensions,
+}
+
+/// What a Floor stroke moved, and how many sides stayed with a floor that didn't.
+struct Moved {
+    floors: usize,
+    sides: usize,
+    left: usize,
+}
+
+/// Why a Floor stroke is refused.
+#[derive(Debug)]
+enum Refusal {
+    Ambiguous(Place),
+    /// The places where two sides would meet.
+    SideTaken(Vec<Line>),
+}
+
+impl Authored {
+    fn read(map: &Dungeon) -> Self {
+        Self {
+            floors: map
+                .floors()
+                .iter()
+                .map(|(&id, at)| {
+                    let place = (at.x, at.z, at.level.tenths());
+                    (place, (id.0, map.smooth_uphill(id)))
+                })
+                .collect(),
+            sides: map
+                .boundaries()
+                .iter()
+                .map(|(edge, side)| {
+                    let ends = edge.endpoints().map(|[x, z]| (x as i32, z as i32));
+                    let kind = match side.kind {
+                        BoundaryKind::Wall => Kind::Wall,
+                        BoundaryKind::Door => Kind::Door,
+                        BoundaryKind::Opening => Kind::Opening,
+                    };
+                    let line = Line::between(ends, edge.level().tenths());
+                    (line, (side.id.0, kind))
+                })
+                .collect(),
+            portals: map
+                .transitions()
+                .iter()
+                .map(|(id, t)| (id.0, (t.from.0, t.to.0)))
+                .collect(),
+            start: map.start().map(|id| (id.0, map.start_facing().unwrap())),
+            layout: map.layout().records(),
+            outer_walls: map.exterior_walls(),
+            dimensions: map.dimensions(),
+        }
+    }
+
+    fn place(&self, id: u64) -> Option<Place> {
+        let mut floors = self.floors.iter();
+        floors.find(|(_, floor)| floor.0 == id).map(|(&at, _)| at)
+    }
+
+    /// What needs a floor goes with the last floor that it needs.
+    fn drop_orphans(&mut self) {
+        let floors = &self.floors;
+        let there: BTreeSet<_> = floors.values().map(|floor| floor.0).collect();
+        self.sides
+            .retain(|line, _| line.places().iter().any(|at| floors.contains_key(at)));
+        self.portals
+            .retain(|_, (from, to)| there.contains(from) && there.contains(to));
+        self.start = self.start.filter(|(floor, _)| there.contains(floor));
+        self.layout
+            .anchors
+            .retain(|(_, anchor)| match anchor.owner {
+                SurfaceRef::Floor(floor) => there.contains(&floor.0),
+                SurfaceRef::Custom(_) => true,
+            });
+    }
+
+    fn erase(&mut self, gone: impl Fn(Place) -> bool) {
+        self.floors.retain(|&at, _| !gone(at));
+        self.drop_orphans();
+    }
+
+    /// Paint Floor over an area. A floor that is the only one near enough to its cell's new
+    /// height moves there, with the sides that no other floor holds.
+    fn paint(&mut self, area: Area, level: i32, smooth: bool) -> Result<Moved, Refusal> {
+        let before = self.clone();
+        let mut moves = BTreeMap::new();
+        for (x, z) in area.cells() {
+            let to = (x, z, level);
+            if before.floors.contains_key(&to) {
+                continue;
+            }
+            let near = before.floors.keys().copied().filter(|at| {
+                (at.0, at.1) == (x, z) && (at.2 - level).abs() <= REACH && editable(at.2)
+            });
+            match near.collect::<Vec<_>>()[..] {
+                [] => {
+                    self.floors.insert(to, (NEW, smooth));
+                }
+                [from] => {
+                    moves.insert(from, to);
+                }
+                _ => return Err(Refusal::Ambiguous(to)),
+            }
+        }
+        for (from, to) in &moves {
+            let floor = self.floors.remove(from).unwrap();
+            self.floors.insert(*to, floor);
+        }
+        let (mut taken, mut sides, mut left) = (Vec::new(), 0, 0);
+        for (&line, &side) in &before.sides {
+            let holders = line.places();
+            let holders = holders.iter().filter(|at| before.floors.contains_key(at));
+            let going = holders.clone().filter(|at| moves.contains_key(at)).count();
+            if going == holders.count() {
+                let to = Line { level, ..line };
+                self.sides.remove(&line);
+                if before.sides.contains_key(&to) || self.sides.insert(to, side).is_some() {
+                    taken.push(to);
+                }
+                sides += 1;
+            } else {
+                left += going;
+            }
+        }
+        if taken.is_empty() {
+            Ok(Moved {
+                floors: moves.len(),
+                sides,
+                left,
+            })
+        } else {
+            Err(Refusal::SideTaken(taken))
+        }
+    }
+
+    /// Paint, change or clear the sides around an area, where there is a floor beside them.
+    fn outline(&mut self, lines: BTreeSet<Line>, kind: Option<Kind>) {
+        for line in lines {
+            if !line.places().iter().any(|at| self.floors.contains_key(at)) {
+                continue;
+            }
+            match kind {
+                Some(kind) => self.sides.entry(line).or_insert((NEW, kind)).1 = kind,
+                None => {
+                    self.sides.remove(&line);
+                }
+            }
+        }
+    }
+
+    /// Fill from a cell: erase what is joined to its floor, or paint the empty pocket that it
+    /// is in. None where that reaches outside.
+    fn fill(&mut self, seed: Place, mode: FillMode, smooth: bool) -> Option<()> {
+        let level = seed.2;
+        let floors: BTreeSet<_> = self.floors.keys().filter(|at| at.2 == level).collect();
+        if floors.contains(&seed) {
+            let joined = flood(seed, |at, side| {
+                let wall = self.sides.get(&Line::beside(at, side));
+                let shut = wall.is_some_and(|wall| wall.1 != Kind::Opening);
+                floors.contains(&step(at, side)) && !(shut && mode == FillMode::BoundaryAware)
+            });
+            self.erase(|at| match mode {
+                FillMode::AllMatching => at.2 == level,
+                _ => joined.contains(&at),
+            });
+            return Some(());
+        }
+        // Every floor is well inside this, even one from a copy laid down at the far corner of the
+        // widest place for a paste.
+        let all = Area {
+            min: (-1, -1),
+            max: (4 * SPAN, 2 * SPAN),
+        };
+        assert!(floors
+            .iter()
+            .all(|&&at| at.0 < all.max.0 && at.1 < all.max.1));
+        let empty = |at| all.holds(at) && !floors.contains(&at);
+        let outside = flood((-1, -1, level), |at, side| empty(step(at, side)));
+        if outside.contains(&seed) {
+            return None;
+        }
+        let pocket = if mode == FillMode::AllMatching {
+            let cells = all.cells().map(|(x, z)| (x, z, level));
+            cells
+                .filter(|&at| empty(at) && !outside.contains(&at))
+                .collect()
+        } else {
+            flood(seed, |at, side| empty(step(at, side)))
+        };
+        let new = pocket.into_iter().map(|at| (at, (NEW, smooth)));
+        self.floors.extend(new);
+        Some(())
+    }
+
+    fn found(&self, picked: Picked, active: i32) -> Found {
+        let (low, high) = picked.levels.unwrap_or((active, active));
+        let here = |level: i32| (low.min(high)..=low.max(high)).contains(&level);
+        let floors = self.floors.keys().copied();
+        let sides = self.sides.keys().copied();
+        // A side counts when a cell on one of its two sides is in the area.
+        Found {
+            floors: floors
+                .filter(|&at| picked.floors && here(at.2) && picked.area.holds(at))
+                .collect(),
+            sides: sides
+                .filter(|line| picked.sides && here(line.level))
+                .filter(|line| line.places().iter().any(|&at| picked.area.holds(at)))
+                .collect(),
+        }
+    }
+
+    fn remove(&mut self, found: &Found) {
+        self.sides.retain(|line, _| !found.sides.contains(line));
+        self.erase(|at| found.floors.contains(&at));
+    }
+
+    /// What goes beyond what was picked when it is removed. A cut keeps some portals.
+    fn losses(&self, found: &Found, picked: Picked, cut: bool) -> Dependents {
+        let mut after = self.clone();
+        after.remove(found);
+        let gone = |id| found.floors.iter().any(|at| self.floors[at].0 == id);
+        let stays = |line: &&Line| line.places().iter().any(|at| after.floors.contains_key(at));
+        Dependents {
+            boundaries: self.sides.len() - after.sides.len() - found.sides.len(),
+            kept_floor_sides: if picked.floors {
+                found.sides.iter().filter(stays).count()
+            } else {
+                0
+            },
+            portals: self
+                .portals
+                .iter()
+                .filter(|(id, _)| !after.portals.contains_key(id))
+                .filter(|(_, &(from, to))| !(cut && gone(from) && gone(to)))
+                .count(),
+            anchors: self.layout.anchors.len() - after.layout.anchors.len(),
+            start: self.start != after.start,
+        }
+    }
+
+    /// Lay a copy down. None when any part of it can't go there.
+    fn paste(&mut self, clip: &Clip, (x, z): (i32, i32), level: i32) -> Option<()> {
+        for &((dx, dz, rise), smooth) in &clip.floors {
+            let at = (x + dx, z + dz, level + rise);
+            if !editable(at.2) || self.floors.insert(at, (NEW, smooth)).is_some() {
+                return None;
+            }
+        }
+        for &(line, kind) in &clip.sides {
+            let line = Line {
+                x: x + line.x,
+                z: z + line.z,
+                level: level + line.level,
+                ..line
+            };
+            let held = line.places().iter().any(|at| self.floors.contains_key(at));
+            let there = self.sides.entry(line).or_insert((NEW, kind)).1;
+            if !editable(line.level) || !held || there != kind {
+                return None;
+            }
+        }
+        Some(())
+    }
+}
+
+fn step((x, z, level): Place, side: Side) -> Place {
+    match side {
+        Side::North => (x, z - 1, level),
+        Side::East => (x + 1, z, level),
+        Side::South => (x, z + 1, level),
+        Side::West => (x - 1, z, level),
+    }
+}
+
+/// Every place that steps lead to from here.
+fn flood(from: Place, may_step: impl Fn(Place, Side) -> bool) -> BTreeSet<Place> {
+    let mut reached = BTreeSet::from([from]);
+    let mut next = vec![from];
+    while let Some(at) = next.pop() {
+        for side in Side::ALL {
+            if may_step(at, side) && reached.insert(step(at, side)) {
+                next.push(step(at, side));
+            }
+        }
+    }
+    reached
+}
+
+/// What a selection takes.
+#[derive(Clone, Copy, Debug)]
+struct Picked {
+    area: Area,
+    /// None takes the active elevation at the time that it is used.
+    levels: Option<(i32, i32)>,
+    floors: bool,
+    sides: bool,
+}
+
+impl Picked {
+    fn selection(self) -> Selection {
+        Selection {
+            area: CellRect::spanning(self.area.max, self.area.min),
+            levels: self.levels.map_or(Levels::Active, |(a, b)| {
+                Levels::Range(elevation(a), elevation(b))
+            }),
+            filter: Filter {
+                floors: self.floors,
+                boundaries: self.sides,
+            },
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Found {
+    floors: BTreeSet<Place>,
+    sides: BTreeSet<Line>,
+}
+
+impl Found {
+    fn is_empty(&self) -> bool {
+        self.floors.is_empty() && self.sides.is_empty()
+    }
+
+    fn editable(&self) -> bool {
+        let floors = self.floors.iter().map(|at| at.2);
+        let mut levels = floors.chain(self.sides.iter().map(|line| line.level));
+        levels.all(editable)
+    }
+}
+
+/// Copied records, from the north-west corner and the lowest elevation of what was copied.
+#[derive(Clone, Debug)]
+struct Clip {
+    /// Where it was copied.
+    from: (i32, i32),
+    width: i32,
+    depth: i32,
+    floors: Vec<(Place, bool)>,
+    sides: Vec<(Line, Kind)>,
+    portals: Vec<(Place, Place)>,
+    turned: bool,
+}
+
+impl Clip {
+    fn of(map: &Authored, found: &Found) -> Option<Self> {
+        let floors = found.floors.iter();
+        let corners: Vec<_> = floors
+            .flat_map(|&(x, z, _)| [(x, z), (x + 1, z + 1)])
+            .chain(found.sides.iter().flat_map(|line| line.ends()))
+            .collect();
+        let (xs, zs) = (corners.iter().map(|c| c.0), corners.iter().map(|c| c.1));
+        let (x, z) = (xs.clone().min()?, zs.clone().min()?);
+        let levels = found.floors.iter().map(|at| at.2);
+        let low = levels
+            .chain(found.sides.iter().map(|line| line.level))
+            .min()?;
+        let near = |at: Place| (at.0 - x, at.1 - z, at.2 - low);
+        let ends = |(from, to)| Some((map.place(from)?, map.place(to)?));
+        Some(Self {
+            from: (x, z),
+            width: xs.max()? - x,
+            depth: zs.max()? - z,
+            floors: found
+                .floors
+                .iter()
+                .map(|&at| (near(at), map.floors[&at].1))
+                .collect(),
+            sides: found
+                .sides
+                .iter()
+                .map(|&line| {
+                    let (x, z, level) = near((line.x, line.z, line.level));
+                    (
+                        Line {
+                            x,
+                            z,
+                            level,
+                            ..line
+                        },
+                        map.sides[&line].1,
+                    )
+                })
+                .collect(),
+            portals: map
+                .portals
+                .values()
+                .filter_map(|&portal| ends(portal))
+                .filter(|(from, to)| found.floors.contains(from) && found.floors.contains(to))
+                .map(|(from, to)| (near(from), near(to)))
+                .collect(),
+            turned: false,
+        })
+    }
+
+    /// Turned a quarter clockwise, or mirrored from east to west.
+    fn turned(&self, mirror: bool) -> Self {
+        let Self { width, depth, .. } = *self;
+        let point = |(x, z): (i32, i32)| {
+            if mirror {
+                (width - x, z)
+            } else {
+                (depth - z, x)
+            }
+        };
+        let cell = |(x, z, level): Place| {
+            let (a, b) = (point((x, z)), point((x + 1, z + 1)));
+            (a.0.min(b.0), a.1.min(b.1), level)
+        };
+        let line = |line: Line| Line::between(line.ends().map(point), line.level);
+        Self {
+            from: self.from,
+            width: if mirror { width } else { depth },
+            depth: if mirror { depth } else { width },
+            floors: self.floors.iter().map(|&(at, s)| (cell(at), s)).collect(),
+            sides: self.sides.iter().map(|&(at, k)| (line(at), k)).collect(),
+            portals: self
+                .portals
+                .iter()
+                .map(|&(from, to)| (cell(from), cell(to)))
+                .collect(),
+            turned: true,
+        }
+    }
+}
+
+/// The highest floor, side and portal ID that a map ever used. The next one is above it.
+type Used = [u64; 3];
+
+#[derive(Clone, Debug)]
+struct Frame {
+    map: Authored,
+    revision: u64,
+}
+
+#[derive(Clone, Debug)]
+struct MapHistory {
+    now: Frame,
+    past: Vec<Frame>,
+    /// The next Redo is last.
+    future: Vec<Frame>,
+    used: Used,
+    saved: Option<(Authored, Used)>,
+    name: String,
+}
+
+impl MapHistory {
+    fn new(name: &str, map: Authored, used: Used, saved: bool) -> Self {
+        Self {
+            saved: saved.then(|| (map.clone(), used)),
+            now: Frame { map, revision: 0 },
+            past: Vec::new(),
+            future: Vec::new(),
+            used,
+            name: name.into(),
+        }
+    }
+
+    /// A map that was added counts from its first edit on. Until then only the list changed.
+    fn unsaved(&self) -> bool {
+        self.saved
+            .as_ref()
+            .is_some_and(|(map, used)| (map, used) != (&self.now.map, &self.used))
+    }
+}
+
+/// A brush drag that hasn't been let go.
+#[derive(Clone, Copy, Debug)]
+struct Drag {
+    brush: Tool,
+    area: Area,
+    level: i32,
+    smooth: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Command {
+    Open(MapId),
+    AddMap,
+    DeleteMap(MapId),
+    RenameMap(MapId, &'static str),
+    /// Typing a height.
+    Level(i32),
+    Press(Drag),
+    Release,
+    Cancel,
+    Fill {
+        seed: Place,
+        mode: FillMode,
+        smooth: bool,
+    },
+    WallHeight(MapId, u32),
+    OuterWalls(bool),
+    Start(u64),
+    Facing(u64, Side),
+    Smooth(u64, bool),
+    Copy(Picked),
+    Turn {
+        mirror: bool,
+    },
+    Paste((i32, i32)),
+    /// Ask to remove something, as the prompt does. The answer comes later.
+    Ask(Picked),
+    Confirm {
+        cut: bool,
+    },
+    Undo,
+    Redo,
+    Save,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Outcome {
+    Changed,
+    Unchanged,
+    /// Only a drag is gone.
+    Dropped,
+    /// And why.
+    Refused(&'static str),
+}
+
+struct Asked {
+    plan: Removal,
+    picked: Picked,
+    found: Found,
+    map: MapId,
+    revision: u64,
+}
+
+struct Editor {
+    session: Session,
+    _folder: TestDir,
+    maps: BTreeMap<MapId, MapHistory>,
+    open: MapId,
+    level: i32,
+    last_map: u64,
+    last_revision: u64,
+    drag: Option<Drag>,
+    clip: Option<Clip>,
+    asked: Option<Asked>,
+    maps_changed: bool,
+    rejected: bool,
+    /// Mostly edits the same map.
+    steady: bool,
+    /// How often something rarer than a command happened.
+    notes: BTreeMap<&'static str, usize>,
+}
+
+/// For the sides that a map starts with.
+const KINDS: [BoundaryKind; 3] = [
+    BoundaryKind::Wall,
+    BoundaryKind::Door,
+    BoundaryKind::Opening,
+];
+
+/// Three maps that share cells and IDs but not contents, so that an edit to the wrong one
+/// still finds something to change.
+fn seed(random: &mut Random) -> Project {
+    let mut project = Project::default();
+    for n in 0..3 {
+        // Some maps start with a ring of floors around a pocket, some with one that leaks at a
+        // corner.
+        let (ring, leaks) = (random.below(3) != 0, random.one_in(2));
+        let mut cells = Vec::new();
+        for (level, sparse) in LEVELS.into_iter().zip([4, 7, 7, 7, 20]) {
+            for (x, z) in (0..SPAN).flat_map(|x| (0..SPAN).map(move |z| (x, z))) {
+                let floor = if ring && level == 0 && x.max(z) <= 3 {
+                    (x % 3 == 0 || z % 3 == 0) && !(leaks && z == 0 && x < 2)
+                } else {
+                    random.one_in(sparse)
+                };
+                if floor {
+                    let level = elevation(level);
+                    cells.push(Cell { x, z, level });
+                }
+            }
+        }
+        let mut edits: Vec<_> = (1..)
+            .zip(&cells)
+            .map(|(id, &cell)| Edit::Paint(NodeId(id), cell))
+            .collect();
+        let last = cells.len() as u64;
+        for id in 1..=9 {
+            // Mostly to the same floor or the next one, so that a small copy has both ends.
+            let from = 1 + random.below(cells.len()) as u64;
+            let near = random.pick(&[from, (from + 1).min(last), (from + 1).min(last)]);
+            let far = 1 + random.below(cells.len()) as u64;
+            edits.push(Edit::AddTransition(Transition {
+                id: TransitionId(id),
+                from: NodeId(from),
+                to: NodeId(if id % 3 == 0 { far } else { near }),
+                kind: TransitionKind::Portal,
+            }));
+        }
+        let mut sides = BTreeSet::new();
+        for (id, cell) in (1..).zip(&cells) {
+            for side in Side::ALL {
+                let line = Line::beside((cell.x, cell.z, cell.level.tenths()), side);
+                if random.one_in(3) && sides.insert(line) {
+                    let boundary = Boundary {
+                        id: BoundaryId(sides.len() as u64),
+                        kind: random.pick(&KINDS),
+                    };
+                    edits.push(Edit::SetBoundary(NodeId(id), side, boundary));
+                }
+            }
+        }
+        let mut floor = || NodeId(1 + random.below(cells.len()) as u64);
+        edits.push(Edit::SetStart(Some(floor())));
+        let surface = Surface {
+            min: [1, 1],
+            max: [6, 3],
+            level: elevation(40),
+        };
+        edits.push(Edit::Layout(LayoutEdit::AddSurface(SurfaceId(1), surface)));
+        let owners = [
+            SurfaceRef::Custom(SurfaceId(1)),
+            SurfaceRef::Floor(floor()),
+            SurfaceRef::Floor(floor()),
+        ];
+        for (id, owner) in (1..).zip(owners) {
+            let offset = [1, 2];
+            let anchor = LayoutEdit::AddAnchor(AnchorId(id), Anchor { owner, offset });
+            edits.push(Edit::Layout(anchor));
+        }
+        let map = Dungeon::default().edited(&edits).unwrap();
+        project.add_map(format!("Map {n}"), map).unwrap();
+    }
+    project
+}
+
+fn used(map: &Dungeon) -> Used {
+    let last = [
+        map.next_node_id().unwrap().0,
+        map.next_boundary_id().unwrap().0,
+        map.next_transition_id().unwrap().0,
+    ];
+    last.map(|next| next - 1)
+}
+
+/// Nearer the west side of the cell than any other, for the Door brush.
+fn point((x, z): (i32, i32)) -> (f32, f32) {
+    (x as f32 + 0.25, z as f32 + 0.5)
+}
+
+fn refused(error: EditError) -> Result<bool, MapEditError> {
+    Err(MapEditError::Edit(error))
+}
+
+impl Editor {
+    fn new(random: &mut Random, steady: bool) -> Self {
+        let project = seed(random);
+        let folder = TestDir::new();
+        project.save(&folder.0).unwrap();
+        let session = Session::open(&folder.0, None).unwrap();
+        let maps: BTreeMap<_, _> = project
+            .maps()
+            .iter()
+            .map(|(&id, map)| {
+                let (name, map) = (&map.name, map.dungeon());
+                let history = MapHistory::new(name, Authored::read(map), used(map), true);
+                (id, history)
+            })
+            .collect();
+        Self {
+            level: session.elevation.tenths(),
+            session,
+            _folder: folder,
+            open: MapId(1),
+            last_map: maps.len() as u64,
+            maps,
+            last_revision: 0,
+            drag: None,
+            clip: None,
+            asked: None,
+            maps_changed: false,
+            rejected: false,
+            steady,
+            notes: BTreeMap::new(),
+        }
+    }
+
+    fn here(&self) -> &MapHistory {
+        &self.maps[&self.open]
+    }
+
+    fn map(&self) -> &Authored {
+        &self.here().now.map
+    }
+
+    /// Mostly something that the open map can act on, sometimes something that it must refuse
+    /// or ignore.
+    fn next(&self, random: &mut Random) -> Command {
+        let ids: Vec<_> = self.maps.keys().copied().collect();
+        let map = self.map();
+        let floors: Vec<_> = map.floors.values().map(|floor| floor.0).collect();
+        let floor = |random: &mut Random| {
+            if floors.is_empty() || random.one_in(12) {
+                self.here().used[0] + 1
+            } else {
+                random.pick(&floors)
+            }
+        };
+        let start = map.start.map(|(floor, _)| floor);
+        // Half of the time where a floor is.
+        let places = map.floors.keys().copied();
+        let places: Vec<_> = places.filter(|at| at.0 < SPAN && at.1 < SPAN).collect();
+        let place = |random: &mut Random| {
+            if places.is_empty() || random.one_in(2) {
+                let (x, z) = random.cell();
+                (x, z, random.level())
+            } else {
+                random.pick(&places)
+            }
+        };
+        let picked = |random: &mut Random| {
+            let what = random.below(6);
+            Picked {
+                area: if random.one_in(3) {
+                    EVERYWHERE
+                } else {
+                    let (x, z, _) = place(random);
+                    random.area((x, z))
+                },
+                levels: match random.below(6) {
+                    0..=2 => None,
+                    3 => Some((120, 0)),
+                    4 => Some((0, READ_ONLY)),
+                    _ => Some((random.pick(&LEVELS), random.pick(&LEVELS))),
+                },
+                floors: what != 0,
+                sides: what != 1,
+            }
+        };
+        if self.steady && random.below(4) != 0 {
+            // Many edits to one map, to go past the limit on Undo.
+            return Command::OuterWalls(!map.outer_walls);
+        }
+        if self.asked.is_some() && random.one_in(3) {
+            return Command::Confirm {
+                cut: random.one_in(2),
+            };
+        }
+        if self.drag.is_some() && random.below(3) != 0 {
+            return if random.one_in(6) {
+                Command::Cancel
+            } else {
+                Command::Release
+            };
+        }
+        match random.below(100) {
+            _ if self.steady && random.one_in(2) => Command::Undo,
+            0..=7 => Command::Open(random.pick(&ids)),
+            8..=9 if ids.len() < 5 => Command::AddMap,
+            10 => Command::DeleteMap(random.pick(&ids)),
+            11 => Command::RenameMap(random.pick(&ids), random.pick(&["Crypt", " Hall ", " "])),
+            12..=37 => {
+                let (x, z, level) = place(random);
+                // Where a floor that comes up or down with a side can meet another one.
+                let beside = map.sides.keys().flat_map(|line| line.places());
+                let beside = beside.filter(|&at| EVERYWHERE.holds(at) && editable(at.2));
+                let beside: Vec<_> = beside.filter(|at| !map.floors.contains_key(at)).collect();
+                if !beside.is_empty() && random.one_in(10) {
+                    let (x, z, level) = random.pick(&beside);
+                    return Command::Press(Drag {
+                        brush: Tool::Floor,
+                        area: random.area((x, z)),
+                        level,
+                        smooth: random.one_in(3),
+                    });
+                }
+                let brush = random.pick(&[
+                    Tool::Floor,
+                    Tool::Floor,
+                    Tool::Floor,
+                    Tool::Erase,
+                    Tool::Wall,
+                    Tool::Wall,
+                    Tool::Door,
+                    Tool::Opening,
+                    Tool::Clear,
+                ]);
+                Command::Press(Drag {
+                    brush,
+                    area: random.area((x, z)),
+                    // Near the floor there, more often than at it.
+                    level: if brush == Tool::Floor {
+                        random.level()
+                    } else {
+                        level
+                    },
+                    smooth: random.one_in(3),
+                })
+            }
+            38..=41 => {
+                let (x, z) = random.cell();
+                Command::Fill {
+                    seed: match random.below(10) {
+                        // Where a pocket starts.
+                        0..=4 => (1, 1, 0),
+                        5 => (x, z, READ_ONLY),
+                        _ => place(random),
+                    },
+                    mode: random.pick(&[
+                        FillMode::Contiguous,
+                        FillMode::BoundaryAware,
+                        FillMode::AllMatching,
+                    ]),
+                    smooth: random.one_in(3),
+                }
+            }
+            42..=44 => {
+                let other = random.one_in(5);
+                let id = if other { random.pick(&ids) } else { self.open };
+                Command::WallHeight(id, random.pick(&[2_000, 2_500, 3_000, 3_500]))
+            }
+            45..=46 => Command::OuterWalls(random.one_in(2)),
+            47..=49 => {
+                let same = start.filter(|_| random.one_in(4));
+                Command::Start(same.unwrap_or_else(|| floor(random)))
+            }
+            50..=52 => {
+                let other = random.one_in(4);
+                let id = start.filter(|_| !other).unwrap_or_else(|| floor(random));
+                Command::Facing(id, random.pick(&Side::ALL))
+            }
+            53..=54 => Command::Smooth(floor(random), random.one_in(2)),
+            55 => Command::Level(random.level()),
+            56..=59 => Command::Copy(picked(random)),
+            60..=61 => Command::Turn {
+                mirror: random.one_in(2),
+            },
+            62..=69 => {
+                let (x, z) = random.cell();
+                // Mostly beside the rest, where there is room.
+                let beside = SPAN * random.below(3) as i32;
+                // Now and then back where it came from. Sides alone fit there.
+                let back = self.clip.as_ref();
+                let back =
+                    back.filter(|clip| random.one_in(if clip.floors.is_empty() { 2 } else { 6 }));
+                Command::Paste(back.map_or((x + beside, z), |clip| clip.from))
+            }
+            70..=76 => Command::Ask(picked(random)),
+            77..=86 => Command::Undo,
+            87..=94 if self.here().future.is_empty() => Command::Undo,
+            87..=96 => Command::Redo,
+            // Also without a drag.
+            97 => random.pick(&[Command::Cancel, Command::Release]),
+            _ => Command::Save,
+        }
+    }
+
+    /// The open map becomes `next`, with `portals` between floors of it that are new. Checks
+    /// what the editor said, and takes over the IDs that it gave.
+    fn edit(
+        &mut self,
+        mut next: Authored,
+        portals: &[(Place, Place)],
+        said: Result<bool, MapEditError>,
+    ) -> Outcome {
+        let changed = &next != self.map() || !portals.is_empty();
+        assert_eq!(said, Ok(changed), "whether there is a new revision");
+        if !changed {
+            return Outcome::Unchanged;
+        }
+        let game = Authored::read(self.session.map().dungeon());
+        self.last_revision += 1;
+        self.rejected = false;
+        let here = self.maps.get_mut(&self.open).unwrap();
+        let mut fresh = [const { Vec::new() }; 3];
+        for (at, floor) in next.floors.iter_mut().filter(|(_, floor)| floor.0 == NEW) {
+            floor.0 = game.floors.get(at).expect("a floor is missing").0;
+            fresh[0].push(floor.0);
+        }
+        for (line, side) in next.sides.iter_mut().filter(|(_, side)| side.0 == NEW) {
+            side.0 = game.sides.get(line).expect("a side is missing").0;
+            fresh[1].push(side.0);
+        }
+        // Several new portals can join the same two floors, in any order.
+        let ends = |(from, to)| (next.floors[from].0, next.floors[to].0);
+        let mut expected: Vec<_> = portals.iter().map(|(from, to)| ends((from, to))).collect();
+        for (&id, portal) in game.portals.iter().filter(|(&id, _)| id > here.used[2]) {
+            let at = expected.iter().position(|ends| ends == portal);
+            expected.remove(at.expect("a portal that nobody copied"));
+            next.portals.insert(id, *portal);
+            fresh[2].push(id);
+        }
+        assert!(expected.is_empty(), "missing portals: {expected:?}");
+        for (used, mut fresh) in here.used.iter_mut().zip(fresh) {
+            fresh.sort_unstable();
+            let expected = *used + 1..=*used + fresh.len() as u64;
+            assert!(
+                fresh.iter().copied().eq(expected),
+                "IDs {fresh:?} after {used}"
+            );
+            *used += fresh.len() as u64;
+        }
+        let frame = Frame {
+            map: next,
+            revision: self.last_revision,
+        };
+        here.past.push(std::mem::replace(&mut here.now, frame));
+        let full = here.past.len() > UNDO_LIMIT;
+        if full {
+            here.past.remove(0);
+        }
+        here.future.clear();
+        self.note("oldest steps dropped", usize::from(full));
+        Outcome::Changed
+    }
+
+    fn go_to(&mut self, level: i32) {
+        self.level = level;
+        self.session.elevation = elevation(level);
+    }
+
+    /// The editor shows why, and nothing else changes.
+    fn refuse(&mut self, why: &'static str) -> Outcome {
+        self.rejected = true;
+        Outcome::Refused(why)
+    }
+
+    fn note(&mut self, what: &'static str, times: usize) {
+        *self.notes.entry(what).or_default() += times;
+    }
+
+    fn run(&mut self, command: &Command) -> Outcome {
+        use Outcome::*;
+        let mut next = self.map().clone();
+        match *command {
+            Command::Open(id) => {
+                assert!(self.session.open_map(id));
+                if id == self.open {
+                    return Unchanged;
+                }
+                self.opened(id);
+                Changed
+            }
+            Command::AddMap => {
+                self.last_map += 1;
+                let id = MapId(self.last_map);
+                assert_eq!(self.session.add_map(" Added ").unwrap(), id);
+                let empty = Authored {
+                    outer_walls: true,
+                    ..Authored::read(&Dungeon::default())
+                };
+                let history = MapHistory::new("Added", empty, [0; 3], false);
+                self.maps.insert(id, history);
+                self.maps_changed = true;
+                Changed
+            }
+            Command::DeleteMap(id) => {
+                let deleted = self.session.delete_map(id);
+                assert_eq!(deleted, self.maps.len() > 1);
+                if !deleted {
+                    return Refused("the last map");
+                }
+                self.maps.remove(&id);
+                self.maps_changed = true;
+                if id == self.open {
+                    let first = *self.maps.keys().next().unwrap();
+                    self.opened(first);
+                }
+                Changed
+            }
+            Command::RenameMap(id, name) => {
+                let renamed = self.session.rename_map(id, name);
+                let map = self.maps.get_mut(&id).unwrap();
+                assert_eq!(renamed, !name.trim().is_empty() && name.trim() != map.name);
+                if name.trim().is_empty() {
+                    return Refused("no name");
+                }
+                if !renamed {
+                    return Unchanged;
+                }
+                map.name = name.trim().into();
+                self.maps_changed = true;
+                Changed
+            }
+            Command::Level(level) => {
+                self.go_to(level);
+                Unchanged
+            }
+            Command::Press(drag) => {
+                self.go_to(drag.level);
+                self.session.tool = drag.brush;
+                self.session.brush_shape = BrushShape::Rectangle;
+                self.session.set_smooth_paint_default(drag.smooth);
+                self.session.begin_stroke(point(drag.area.min));
+                self.session.extend_stroke(point(drag.area.max));
+                self.drag = Some(drag).filter(|drag| editable(drag.level));
+                // The hint while the button is still down.
+                let paint = self.drag.filter(|drag| drag.brush == Tool::Floor);
+                let refusal = paint.map(|_| next.paint(drag.area, drag.level, false));
+                let warned = match refusal {
+                    Some(Err(Refusal::Ambiguous((x, z, _)))) => {
+                        let level = elevation(drag.level);
+                        Some(EditError::AmbiguousFloorReplacement(Cell { x, z, level }))
+                    }
+                    _ => None,
+                };
+                assert_eq!(self.session.stroke_refusal(), warned);
+                Unchanged
+            }
+            Command::Release => {
+                let said = self.session.finish_stroke();
+                match self.drag.take() {
+                    Some(drag) => self.release(drag, said),
+                    None => {
+                        assert_eq!(said, Ok(false));
+                        Unchanged
+                    }
+                }
+            }
+            Command::Cancel => {
+                self.session.cancel_stroke();
+                self.drag.take().map_or(Unchanged, |_| Dropped)
+            }
+            Command::Fill { seed, mode, smooth } => {
+                self.go_to(seed.2);
+                self.session.fill_mode = mode;
+                self.session.set_smooth_paint_default(smooth);
+                self.drag = None;
+                let said = self.session.fill(point((seed.0, seed.1)));
+                if !editable(seed.2) {
+                    assert!(matches!(said, Err(FillError::Elevation)), "{said:?}");
+                    return Refused("read-only elevation");
+                }
+                if next.fill(seed, mode, smooth).is_none() {
+                    assert!(matches!(said, Err(FillError::Unenclosed)), "{said:?}");
+                    return Refused("no pocket");
+                }
+                let grew = next.floors.len() > self.map().floors.len();
+                self.note("pockets filled", usize::from(grew));
+                self.edit(next, &[], Ok(said.unwrap()))
+            }
+            Command::WallHeight(id, mm) => {
+                let said = self.session.set_wall_height(id, mm);
+                if id != self.open {
+                    assert_eq!(said, Ok(false), "a height for a map that isn't open");
+                    return Refused("not the open map");
+                }
+                // Doors are 2.2 m and need a lintel.
+                if mm == 2_000 {
+                    let invalid = matches!(
+                        said,
+                        Err(MapEditError::Edit(EditError::InvalidDimensions(_)))
+                    );
+                    assert!(invalid, "{said:?}");
+                    return Refused("too low");
+                }
+                next.dimensions.wall_height_mm = mm;
+                self.edit(next, &[], said)
+            }
+            Command::OuterWalls(on) => {
+                let said = self.session.set_exterior_walls(on);
+                next.outer_walls = on;
+                self.edit(next, &[], said)
+            }
+            Command::Start(id) => {
+                let said = self.session.set_start(NodeId(id));
+                if next.place(id).is_none() {
+                    assert_eq!(said, refused(EditError::MissingNode(NodeId(id))));
+                    return self.refuse("no such floor");
+                }
+                if next.start.is_none_or(|(start, _)| start != id) {
+                    next.start = Some((id, Side::North));
+                }
+                self.edit(next, &[], said)
+            }
+            Command::Facing(id, facing) => {
+                let said = self.session.set_start_facing(NodeId(id), facing);
+                if next.start.is_none_or(|(start, _)| start != id) {
+                    assert_eq!(said, refused(EditError::NotStart(NodeId(id))));
+                    return self.refuse("not the Start");
+                }
+                next.start = Some((id, facing));
+                self.edit(next, &[], said)
+            }
+            Command::Smooth(id, on) => {
+                let said = self.session.set_smooth_uphill(NodeId(id), on);
+                let at = next.place(id);
+                if !editable(self.level) || at.is_some_and(|at| !editable(at.2)) {
+                    assert_eq!(said, Ok(false), "read-only");
+                    return Refused("read-only elevation");
+                }
+                let Some(at) = at else {
+                    assert_eq!(said, refused(EditError::MissingNode(NodeId(id))));
+                    return self.refuse("no such floor");
+                };
+                next.floors.get_mut(&at).unwrap().1 = on;
+                self.edit(next, &[], said)
+            }
+            Command::Copy(picked) => {
+                let copied = self.session.copy(&picked.selection());
+                let clip = Clip::of(&next, &next.found(picked, self.level));
+                assert_eq!(copied, clip.is_some());
+                if clip.is_none() {
+                    return Refused("nothing there");
+                }
+                self.clip = clip;
+                Unchanged
+            }
+            Command::Turn { mirror } => {
+                let turned = if mirror {
+                    self.session.mirror_clipboard()
+                } else {
+                    self.session.rotate_clipboard()
+                };
+                assert_eq!(turned, self.clip.is_some());
+                let Some(clip) = &self.clip else {
+                    return Refused("nothing copied");
+                };
+                self.clip = Some(clip.turned(mirror));
+                Unchanged
+            }
+            Command::Paste((x, z)) => {
+                let said = self.session.paste((x.into(), z.into()));
+                self.drag = None;
+                let Some(clip) = self.clip.clone() else {
+                    assert_eq!(said, Err(PasteError::Empty));
+                    return Refused("nothing copied");
+                };
+                if next.paste(&clip, (x, z), self.level).is_none() {
+                    assert!(matches!(said, Err(PasteError::Blocked(_))), "{said:?}");
+                    return Refused("no room");
+                }
+                let place = |at: Place| (x + at.0, z + at.1, self.level + at.2);
+                let portals = clip.portals.iter().map(|&(a, b)| (place(a), place(b)));
+                let portals: Vec<_> = portals.collect();
+                self.note("portals pasted", portals.len());
+                if clip.turned {
+                    let apart = portals.iter().filter(|(from, to)| from != to);
+                    self.note("turned portals pasted", apart.count());
+                }
+                self.edit(next, &portals, Ok(said.unwrap()))
+            }
+            Command::Ask(picked) => {
+                let found = next.found(picked, self.level);
+                let plan = self.session.removal(&picked.selection());
+                assert_eq!(plan.is_none(), found.is_empty());
+                self.asked = plan.map(|plan| {
+                    let sizes = (found.floors.len(), found.sides.len());
+                    assert_eq!((plan.floors, plan.boundaries), sizes);
+                    assert_eq!(plan.editable(), found.editable());
+                    for cut in [false, true] {
+                        let losses = next.losses(&found, picked, cut);
+                        assert_eq!(plan.losses(cut), losses, "what else goes, cut: {cut}");
+                    }
+                    Asked {
+                        plan,
+                        picked,
+                        found,
+                        map: self.open,
+                        revision: self.here().now.revision,
+                    }
+                });
+                if self.asked.is_none() {
+                    return Refused("nothing there");
+                }
+                Unchanged
+            }
+            Command::Confirm { cut } => {
+                let asked = self.asked.take().expect("a question");
+                let said = if cut {
+                    self.session.cut(&asked.picked.selection(), &asked.plan)
+                } else {
+                    self.session.remove(&asked.plan)
+                };
+                if (asked.map, asked.revision) != (self.open, self.here().now.revision) {
+                    // The answer was about something else. Only maps that nobody has changed
+                    // yet have the same revision.
+                    if asked.revision == self.here().now.revision {
+                        self.note("same revision of another map", 1);
+                    }
+                    assert_eq!(said, Err(RemoveError::Stale));
+                    return Refused("old question");
+                }
+                if !asked.found.editable() {
+                    assert_eq!(said, Err(RemoveError::NotEditable));
+                    return Refused("read-only elevation");
+                }
+                if cut && next.found(asked.picked, self.level) != asked.found {
+                    // The selection now takes another elevation than the one asked about.
+                    assert_eq!(said, Err(RemoveError::Stale));
+                    return Refused("other elevation");
+                }
+                self.drag = None;
+                if cut {
+                    self.clip = Clip::of(&next, &asked.found);
+                    let portals = self.clip.as_ref().unwrap().portals.len();
+                    self.note("portals cut", portals);
+                }
+                next.remove(&asked.found);
+                self.edit(next, &[], Ok(said.unwrap()))
+            }
+            Command::Undo | Command::Redo => self.travel(matches!(command, Command::Undo)),
+            Command::Save => {
+                self.session.save().unwrap();
+                for map in self.maps.values_mut() {
+                    map.saved = Some((map.now.map.clone(), map.used));
+                }
+                self.maps_changed = false;
+                Unchanged
+            }
+        }
+    }
+
+    fn release(&mut self, drag: Drag, said: Result<bool, MapEditError>) -> Outcome {
+        let mut next = self.map().clone();
+        let Area { min, max } = drag.area;
+        let level = drag.level;
+        let mut lines = BTreeSet::new();
+        for x in min.0..=max.0 {
+            lines.insert(Line::beside((x, min.1, level), Side::North));
+            lines.insert(Line::beside((x, max.1, level), Side::South));
+        }
+        for z in min.1..=max.1 {
+            lines.insert(Line::beside((min.0, z, level), Side::West));
+            lines.insert(Line::beside((max.0, z, level), Side::East));
+        }
+        match drag.brush {
+            Tool::Floor => match next.paint(drag.area, level, drag.smooth) {
+                Ok(moved) => {
+                    self.note("floors moved", moved.floors);
+                    self.note("sides moved", moved.sides);
+                    self.note("sides left", moved.left);
+                }
+                Err(Refusal::Ambiguous((x, z, _))) => {
+                    let level = elevation(level);
+                    let at = Cell { x, z, level };
+                    assert_eq!(said, refused(EditError::AmbiguousFloorReplacement(at)));
+                    return self.refuse("several floors near");
+                }
+                Err(Refusal::SideTaken(lines)) => {
+                    let Err(MapEditError::Edit(EditError::EdgeOccupied(edge))) = said else {
+                        panic!("{said:?}, not one of {lines:?} taken");
+                    };
+                    let ends = edge.endpoints().map(|[x, z]| (x as i32, z as i32));
+                    let named = Line::between(ends, edge.level().tenths());
+                    assert!(lines.contains(&named), "{named:?} is free");
+                    return self.refuse("side taken");
+                }
+            },
+            Tool::Erase => next.erase(|at| at.2 == level && drag.area.holds(at)),
+            Tool::Wall => next.outline(lines, Some(Kind::Wall)),
+            Tool::Opening => next.outline(lines, Some(Kind::Opening)),
+            Tool::Clear => next.outline(lines, None),
+            Tool::Door => {
+                // One side, where the button went down.
+                let side = Line::beside((min.0, min.1, level), Side::West);
+                next.outline([side].into(), Some(Kind::Door));
+            }
+            Tool::Fill | Tool::Select => unreachable!(),
+        }
+        self.edit(next, &[], said)
+    }
+
+    fn travel(&mut self, undo: bool) -> Outcome {
+        let moved = if undo {
+            self.session.undo()
+        } else {
+            self.session.redo()
+        };
+        let here = self.maps.get_mut(&self.open).unwrap();
+        let (from, to) = if undo {
+            (&mut here.past, &mut here.future)
+        } else {
+            (&mut here.future, &mut here.past)
+        };
+        if self.drag.take().is_some() {
+            assert!(!moved);
+            return Outcome::Dropped;
+        }
+        let frame = from.pop();
+        assert_eq!(moved, frame.is_some());
+        let Some(frame) = frame else {
+            return Outcome::Unchanged;
+        };
+        to.push(std::mem::replace(&mut here.now, frame));
+        self.rejected = false;
+        Outcome::Changed
+    }
+
+    /// Opening a map goes to the elevation of its Start, or of its first floor.
+    fn opened(&mut self, id: MapId) {
+        self.open = id;
+        self.drag = None;
+        self.rejected = false;
+        let map = self.map();
+        let first = map.floors.iter().min_by_key(|(_, floor)| floor.0);
+        let start = map.start.and_then(|(floor, _)| map.place(floor));
+        self.level = start.or(first.map(|(&at, _)| at)).map_or(0, |at| at.2);
+    }
+
+    fn compare(&self) {
+        let session = &self.session;
+        assert_eq!(session.map_id(), self.open, "open map");
+        assert_eq!(session.elevation.tenths(), self.level, "elevation");
+        assert_eq!(session.stroke().is_some(), self.drag.is_some(), "drag");
+        assert_eq!(session.rejection().is_some(), self.rejected, "refusal");
+        assert_eq!(session.clipboard().is_some(), self.clip.is_some());
+        let unsaved = self.maps_changed || self.maps.values().any(MapHistory::unsaved);
+        assert_eq!(session.unsaved(), unsaved, "unsaved");
+        let maps = session.project().maps();
+        assert!(maps.keys().eq(self.maps.keys()), "maps in the project");
+        for (&id, expected) in &self.maps {
+            let game = &maps[&id];
+            let map = game.dungeon();
+            assert_eq!(game.name, expected.name);
+            assert_eq!(Authored::read(map), expected.now.map, "map {}", id.0);
+            assert_eq!(used(map), expected.used, "map {}: used IDs", id.0);
+            let revision = session.map_revision(id);
+            assert_eq!(revision, expected.now.revision, "map {}: revision", id.0);
+            let history = (game.can_undo(), game.can_redo());
+            let kept = (!expected.past.is_empty(), !expected.future.is_empty());
+            assert_eq!(history, kept, "map {}: Undo and Redo", id.0);
+        }
+    }
+
+    /// Undo each map to its oldest step and Redo to its newest, checking every step.
+    fn walk_histories(&mut self) {
+        for id in self.maps.keys().copied().collect::<Vec<_>>() {
+            self.run(&Command::Open(id));
+            self.run(&Command::Cancel);
+            for command in [Command::Undo, Command::Redo] {
+                while self.run(&command) == Outcome::Changed {
+                    self.compare();
+                }
+                self.compare();
+            }
+        }
+    }
+}
+
+/// Names the history and the step when an assertion fails.
+struct Context<'a>(u64, usize, &'a str);
+
+impl Drop for Context<'_> {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            eprintln!("seed {}, step {}, {}", self.0, self.1, self.2);
+        }
+    }
+}
+
+/// How often things happened.
+#[derive(Debug, Default)]
+struct Seen {
+    /// By command, or by brush for the end of a drag: see [`EVERY`].
+    outcomes: BTreeMap<String, usize>,
+    notes: BTreeMap<&'static str, usize>,
+    /// Steps with this many maps.
+    maps: BTreeMap<usize, usize>,
+}
+
+fn replay(seed: u64, length: usize, steady: bool, seen: &mut Seen) {
+    let mut random = Random(seed);
+    let mut editor = Editor::new(&mut random, steady);
+    editor.compare();
+    // An answer on another map, before either has changed.
+    let everything = Picked {
+        area: EVERYWHERE,
+        levels: Some((0, 120)),
+        floors: true,
+        sides: true,
+    };
+    let first = [
+        Command::Ask(everything),
+        Command::Open(MapId(2)),
+        Command::Confirm { cut: false },
+    ];
+    let mut first = first.into_iter();
+    for step in 0..length {
+        let command = first.next().unwrap_or_else(|| editor.next(&mut random));
+        let written = format!("{command:?}");
+        let _context = Context(seed, step, &written);
+        let name = match (&command, editor.drag) {
+            (Command::Release, Some(drag)) => format!("{:?}", drag.brush),
+            (Command::Fill { mode, .. }, _) => format!("Fill {mode:?}"),
+            (Command::Turn { mirror: true }, _) => "Mirror".into(),
+            (Command::Confirm { cut: true }, _) => "Cut".into(),
+            (Command::Confirm { cut: false }, _) => "Remove".into(),
+            _ => written.split(['(', ' ']).next().unwrap().into(),
+        };
+        let outcome = editor.run(&command);
+        editor.compare();
+        if step % 16 == 0 {
+            let map = editor.session.map().dungeon();
+            assert_eq!(editor.session.compiled(), &map.compile(), "shown map");
+        }
+        let what = match outcome {
+            Outcome::Changed => "changed",
+            Outcome::Unchanged => "unchanged",
+            Outcome::Dropped => "only a drag is gone",
+            Outcome::Refused(why) => why,
+        };
+        *seen.outcomes.entry(format!("{name}: {what}")).or_default() += 1;
+        *seen.maps.entry(editor.maps.len()).or_default() += 1;
+    }
+    let _context = Context(seed, length, "walking the histories");
+    editor.walk_histories();
+    for (what, times) in editor.notes {
+        *seen.notes.entry(what).or_default() += times;
+    }
+}
+
+/// Everything that the reference tells apart. The test fails when one never comes up, and when
+/// something else does.
+const EVERY: &str = "
+Floor: changed | unchanged | several floors near | side taken
+Erase: changed | unchanged
+Wall: changed | unchanged
+Door: changed | unchanged
+Opening: changed | unchanged
+Clear: changed | unchanged
+Press: unchanged
+Release: unchanged
+Cancel: only a drag is gone | unchanged
+Fill Contiguous: changed | no pocket | read-only elevation
+Fill BoundaryAware: changed | no pocket | read-only elevation
+Fill AllMatching: changed | no pocket | read-only elevation
+Copy: unchanged | nothing there
+Turn: unchanged | nothing copied
+Mirror: unchanged | nothing copied
+Paste: changed | unchanged | no room | nothing copied
+Ask: unchanged | nothing there
+Remove: changed | old question | read-only elevation
+Cut: changed | old question | other elevation | read-only elevation
+WallHeight: changed | unchanged | not the open map | too low
+OuterWalls: changed | unchanged
+Smooth: changed | unchanged | no such floor | read-only elevation
+Start: changed | unchanged | no such floor
+Facing: changed | unchanged | not the Start
+Undo: changed | unchanged | only a drag is gone
+Redo: changed | unchanged | only a drag is gone
+Save: unchanged
+Open: changed | unchanged
+AddMap: changed
+RenameMap: changed | unchanged | no name
+DeleteMap: changed | the last map
+Level: unchanged
+";
+
+fn everything_came_up(seen: &Seen) {
+    println!("{seen:?}");
+    let every = EVERY.trim().lines().flat_map(|line| {
+        let (name, outcomes) = line.split_once(": ").unwrap();
+        outcomes
+            .split(" | ")
+            .map(move |what| format!("{name}: {what}"))
+    });
+    let every: BTreeSet<_> = every.collect();
+    let came_up = seen.outcomes.keys().cloned().collect();
+    let differ: Vec<_> = every.symmetric_difference(&came_up).collect();
+    assert!(differ.is_empty(), "never, or not in the list: {differ:?}");
+    assert!(seen.maps.keys().copied().eq(1..=5), "{:?}", seen.maps);
+    for rare in [
+        "floors moved",
+        "sides moved",
+        "sides left",
+        "pockets filled",
+        "portals pasted",
+        "turned portals pasted",
+        "portals cut",
+        "same revision of another map",
+        "oldest steps dropped",
+    ] {
+        assert!(seen.notes[rare] > 0, "{rare}");
+    }
+}
+
+#[test]
+fn mixed_edits_on_several_maps_follow_the_rules_at_every_step() {
+    let mut seen = Seen::default();
+    for seed in 161..176 {
+        replay(seed, 300, seed == 161, &mut seen);
+    }
+    everything_came_up(&seen);
+}
+
+#[test]
+#[ignore = "takes three minutes in release: the same with many more histories"]
+fn many_more_mixed_histories() {
+    let mut seen = Seen::default();
+    for seed in 1_000..4_000 {
+        replay(seed, 400, seed % 16 == 0, &mut seen);
+    }
+    everything_came_up(&seen);
+}

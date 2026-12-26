@@ -1,0 +1,152 @@
+[
+ {
+  "name": "undo-on-the-other-map",
+  "file": "desktop/src/shortcuts.rs",
+  "old": "                editor.session.undo();",
+  "new": "                let on = editor.session.map_id();\n                let maps: Vec<_> = editor.session.project().maps().keys().copied().collect();\n                if let Some(&other) = maps.iter().find(|&&map| map != on) {\n                    editor.session.open_map(other);\n                }\n                editor.session.undo();\n                editor.session.open_map(on);"
+ },
+ {
+  "name": "redo-on-the-other-map",
+  "file": "desktop/src/shortcuts.rs",
+  "old": "                editor.session.redo();",
+  "new": "                let on = editor.session.map_id();\n                let maps: Vec<_> = editor.session.project().maps().keys().copied().collect();\n                if let Some(&other) = maps.iter().find(|&&map| map != on) {\n                    editor.session.open_map(other);\n                }\n                editor.session.redo();\n                editor.session.open_map(on);"
+ },
+ {
+  "name": "undo-twice",
+  "file": "desktop/src/shortcuts.rs",
+  "old": "                editor.session.undo();",
+  "new": "                editor.session.undo();\n                editor.session.undo();"
+ },
+ {
+  "name": "menu-undo-is-redo",
+  "file": "desktop/src/workspace.rs",
+  "old": "menu_action(ui, editor, Action::Undo, \"Undo\", undo);",
+  "new": "menu_action(ui, editor, Action::Redo, \"Undo\", undo);"
+ },
+ {
+  "name": "keys-pass-the-dialog",
+  "file": "desktop/src/shortcuts.rs",
+  "old": "let input_allowed = editor.was_focused && editor.dialog.is_none() && editor.renaming.is_none();",
+  "new": "let input_allowed = editor.was_focused && editor.renaming.is_none();"
+ },
+ {
+  "name": "cancel-applies",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "(valid.filter(|_| applied), cancel)",
+  "new": "(valid.filter(|_| applied || cancel), cancel)"
+ },
+ {
+  "name": "escape-applies",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "    let (mm, cancel) = response.inner;\n",
+  "new": "    let (mm, cancel) = response.inner;\n    let mm = mm.or_else(|| {\n        let typed = entered(dims, &draft.text, exact);\n        typed.filter(|_| response.should_close())\n    });\n"
+ },
+ {
+  "name": "apply-on-the-other-map",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "if let Err(error) = editor.session.set_wall_height(draft.map, mm) {",
+  "new": "let maps: Vec<_> = editor.session.project().maps().keys().copied().collect();\n        let other = maps.into_iter().find(|&map| map != draft.map).unwrap_or(draft.map);\n        editor.session.open_map(other);\n        let applied = editor.session.set_wall_height(other, mm);\n        editor.session.open_map(draft.map);\n        if let Err(error) = applied {"
+ },
+ {
+  "name": "button-on-for-other-rows",
+  "file": "desktop/src/workspace.rs",
+  "old": "                selected == editor.session.map_id(),\n                Button::new(\"Change wall height…\"),",
+  "new": "                true,\n                Button::new(\"Change wall height…\"),"
+ },
+ {
+  "name": "dialog-for-the-row",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "    if draft.map != editor.session.map_id() {\n        return;\n    }\n    let map = editor.session.map();",
+  "new": "    editor.session.open_map(draft.map);\n    let map = editor.session.map();"
+ },
+ {
+  "name": "apply-leaves-the-dialog-open",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "            editor.dialog = Some(Dialog::WallHeight(draft));\n        }\n    } else",
+  "new": "            editor.dialog = Some(Dialog::WallHeight(draft));\n        } else {\n            editor.dialog = Some(Dialog::WallHeight(draft));\n        }\n    } else"
+ },
+ {
+  "name": "tab-forgets-the-shown-map",
+  "file": "desktop/src/workspace/tabs.rs",
+  "old": "self.selected = if maps.contains_key(&saved.inspected_row) {",
+  "new": "self.selected = if false && maps.contains_key(&saved.inspected_row) {"
+ },
+ {
+  "name": "menu-redo-is-undo",
+  "file": "desktop/src/workspace.rs",
+  "old": "menu_action(ui, editor, Action::Redo, \"Redo\", redo);",
+  "new": "menu_action(ui, editor, Action::Undo, \"Redo\", redo);"
+ },
+ {
+  "name": "apply-on-for-an-equal-height",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "valid.is_some_and(|mm| mm != dims.wall_height_mm),",
+  "new": "valid.is_some(),"
+ },
+ {
+  "name": "inspector-shows-another-number",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "Some(h) => format!(\"Wall height: {} ({})\", format(h), meters(mm)),",
+  "new": "Some(h) => format!(\"Wall height: {} ({})\", format(h + 10), meters(mm)),"
+ },
+ {
+  "name": "escape-and-outside-keep-the-dialog",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "} else if !cancel && !response.should_close() {",
+  "new": "} else if !cancel {"
+ },
+ {
+  "name": "undo-on-the-shown-map",
+  "file": "desktop/src/shortcuts.rs",
+  "old": "                editor.session.undo();",
+  "new": "                let on = editor.session.map_id();\n                editor.session.open_map(editor.selected);\n                editor.session.undo();\n                editor.session.open_map(on);"
+ },
+ {
+  "name": "dialog-starts-from-the-first-map",
+  "file": "desktop/src/dialogs.rs",
+  "old": "        let dims = editor.session.map().dungeon().dimensions();\n        editor.ask(Dialog::WallHeight",
+  "new": "        let dims = editor.session.project().maps().values().next().unwrap().dungeon().dimensions();\n        editor.ask(Dialog::WallHeight"
+ },
+ {
+  "name": "save-key-does-nothing",
+  "file": "desktop/src/shortcuts.rs",
+  "old": "Self::Save => dialogs::save_current(editor, None),",
+  "new": "Self::Save => {}"
+ },
+ {
+  "name": "menu-undo-always-on",
+  "file": "desktop/src/workspace.rs",
+  "old": "            let undo = editor.session.can_undo();",
+  "new": "            let undo = true;"
+ },
+ {
+  "name": "redo-at-the-end-undoes",
+  "file": "desktop/src/shortcuts.rs",
+  "old": "                editor.session.redo();",
+  "new": "                if !editor.session.redo() {\n                    editor.session.undo();\n                }"
+ },
+ {
+  "name": "undo-key-in-the-field-types-another-height",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "    let (mm, cancel) = response.inner;\n",
+  "new": "    let (mm, cancel) = response.inner;\n    if ctx.input(|input| input.modifiers.command && input.keys_down.contains(&Key::Z)) {\n        draft.text = \"1.0\".into();\n    }\n"
+ },
+ {
+  "name": "apply-shows-the-first-map",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "        if let Err(error) = editor.session.set_wall_height(draft.map, mm) {",
+  "new": "        editor.selected = *editor.session.project().maps().keys().next().unwrap();\n        if let Err(error) = editor.session.set_wall_height(draft.map, mm) {"
+ },
+ {
+  "name": "undo-at-the-start-redoes",
+  "file": "desktop/src/shortcuts.rs",
+  "old": "                editor.session.undo();",
+  "new": "                if !editor.session.undo() {\n                    editor.session.redo();\n                }"
+ },
+ {
+  "name": "menu-redo-always-on",
+  "file": "desktop/src/workspace.rs",
+  "old": "            let redo = editor.session.can_redo();",
+  "new": "            let redo = true;"
+ }
+]
