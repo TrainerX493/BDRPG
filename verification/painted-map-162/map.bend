@@ -1,6 +1,7 @@
 import Base
 
-# A painted map: one floor in each column, walls between tiles, Smooth uphill choices.
+# A painted map: one floor in each column, walls between tiles, Smooth uphill choices, and
+# the finishes painted between tiles.
 # Columns count east from 0 and rows count south from 0, from any corner that is far
 # enough out. Heights count whole steps of one shared unit, from any low enough level.
 type Spot is Data:
@@ -15,14 +16,18 @@ type Side is Data:
 type Tile is Data:
   Tile{spot: Spot, height: Nat, smooth: Bool}
 
-# A wall on the east side of this spot, or else on its south side.
-type Wall is Data:
-  Wall{spot: Spot, east: Bool}
+# The line between this spot and the next one to the east, or else to the south.
+type Line is Data:
+  Line{spot: Spot, east: Bool}
+
+# A finish painted on a line: Ramp, or else Step.
+type Finish is Data:
+  Finish{at: Line, ramp: Bool}
 
 # `reach` is the most that two joined tiles can differ in height (0.7 in the game).
 # `steep` is the most that a ramp can rise over one tile (one tile's width in the game).
 type Plan is Data:
-  Plan{tiles: List<&2, Tile>, walls: List<&2, Wall>, reach: Nat, steep: Nat}
+  Plan{tiles: List<&2, Tile>, walls: List<&2, Line>, finishes: List<&2, Finish>, reach: Nat, steep: Nat}
 
 def same_spot(a: Spot, b: Spot) -> Bool:
   match a b:
@@ -55,23 +60,21 @@ def smooth.of(t: Maybe<&2, Tile>) -> Bool:
       on
 
 def painted(plan: Plan, +s: Spot) -> Bool:
-  Plan{tiles, _, _, _} = plan
+  Plan{tiles, _, _, _, _} = plan
   painted.of(find(tiles, s))
 
 def height(plan: Plan, +s: Spot) -> Nat:
-  Plan{tiles, _, _, _} = plan
+  Plan{tiles, _, _, _, _} = plan
   height.of(find(tiles, s))
 
 def smooth(plan: Plan, +s: Spot) -> Bool:
-  Plan{tiles, _, _, _} = plan
+  Plan{tiles, _, _, _, _} = plan
   smooth.of(find(tiles, s))
 
-def has_wall(walls: List<&2, Wall>, +s: Spot, +east: Bool) -> Bool:
-  match walls:
-    case Nil{}:
-      False{}
-    case Con{Wall{at, e}, rest}:
-      (same_spot(at, s) && Bool.not(Bool.xor(e, east))) || has_wall(rest, s, east)
+def same_line(a: Line, b: Line) -> Bool:
+  match a b:
+    case Line{s, e} Line{t, f}:
+      same_spot(s, t) && Bool.not(Bool.xor(e, f))
 
 # `k` steps away on this side.
 def shift(s: Spot, side: Side, k: Nat) -> Spot:
@@ -110,21 +113,49 @@ def opposite(side: Side) -> Side:
     case North{}:
       South{}
 
-# Whether a wall is between this spot and the next one on this side.
-def walled(plan: Plan, s: Spot, side: Side) -> Bool:
-  Plan{_, walls, _, _} = plan
+# The line between this spot and the next one on this side.
+def line(s: Spot, side: Side) -> Line:
   match side:
     case East{}:
-      has_wall(walls, s, True{})
+      Line{s, True{}}
     case South{}:
-      has_wall(walls, s, False{})
+      Line{s, False{}}
     case West{}:
-      has_wall(walls, next(s, West{}), True{})
+      Line{next(s, West{}), True{}}
     case North{}:
-      has_wall(walls, next(s, North{}), False{})
+      Line{next(s, North{}), False{}}
+
+def has_wall(walls: List<&2, Line>, +at: Line) -> Bool:
+  match walls:
+    case Nil{}:
+      False{}
+    case Con{wall, rest}:
+      same_line(wall, at) || has_wall(rest, at)
+
+# Whether a wall is between this spot and the next one on this side.
+def walled(plan: Plan, s: Spot, side: Side) -> Bool:
+  Plan{_, walls, _, _, _} = plan
+  has_wall(walls, line(s, side))
+
+# Whether Ramp is painted on this line, or else Step. None means that neither is. The first
+# one counts if a list has two.
+def finish_at(finishes: List<&2, Finish>, +at: Line) -> Maybe<&2, Bool>:
+  match finishes:
+    case Nil{}:
+      None{}
+    case Con{Finish{line, ramp}, rest}:
+      Bool.pick(Maybe<&2, Bool>, same_line(line, at), Some{ramp}, finish_at(rest, at))
+
+def finish(plan: Plan, s: Spot, side: Side) -> Maybe<&2, Bool>:
+  Plan{_, _, finishes, _, _} = plan
+  finish_at(finishes, line(s, side))
 
 # Where the player is, seen from one tile: at its center, or `gone` steps on the way from
 # there to the center of the next tile ahead.
 type Place is Data:
   Standing{}
   Walking{ahead: Side, gone: Nat}
+
+# A lift: the body goes straight up or down between these two heights.
+type Lift is Data:
+  Lift{low: Nat, high: Nat}

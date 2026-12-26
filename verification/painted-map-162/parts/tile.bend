@@ -2,16 +2,47 @@ import Base
 import ../../highest-support-162/subject.bend as S
 import ../../highest-support-162/statements.bend as H
 import ../../highest-support-162/order.bend as O
+import ../subject.bend as M
 import ../statements.bend as L
+import ./at.bend as Q
 
 # One tile on a straight way. `u` runs along the way from the tile's edge, and `v` across it.
-# The tile starts at `start`. Its floor slopes along the way or across it.
+# The tile starts at `start`. Its center is `h` high.
 type Face is Data:
-  Face{along: Bool, h: Nat, back: Nat, front: Nat}
+  Face{h: Nat, view: M.View}
 
-def at(f: Face, +half: Nat, u: Nat, v: Nat) -> Nat:
-  Face{along, +h, +back, +front} = f
-  Bool.pick(Nat, along, L.line(half, h, back, front, u), L.line(half, h, back, front, v))
+def end(view: M.View, behind: Bool) -> Nat:
+  match view behind:
+    case M.View{back, _, _, _, _, _, _, _} True{}:
+      back
+    case M.View{_, front, _, _, _, _, _, _} False{}:
+      front
+
+def side(view: M.View, left: Bool) -> Nat:
+  match view left:
+    case M.View{_, _, left, _, _, _, _, _} True{}:
+      left
+    case M.View{_, _, _, right, _, _, _, _} False{}:
+      right
+
+def corner(view: M.View, behind: Bool, left: Bool) -> Nat:
+  match view behind left:
+    case M.View{_, _, _, _, bl, _, _, _} True{} True{}:
+      bl
+    case M.View{_, _, _, _, _, br, _, _} True{} False{}:
+      br
+    case M.View{_, _, _, _, _, _, fl, _} False{} True{}:
+      fl
+    case M.View{_, _, _, _, _, _, _, fr} False{} False{}:
+      fr
+
+# The quarter behind or ahead of the center and left or right of it.
+def part(+view: M.View, +behind: Bool, +left: Bool, +half: Nat, +h: Nat, +a: Nat, +b: Nat) -> Nat:
+  Q.quarter(half, h, end(view, behind), side(view, left), corner(view, behind, left), a, b)
+
+def at(f: Face, +half: Nat, +u: Nat, +v: Nat) -> Nat:
+  Face{+h, +view} = f
+  part(view, Nat.is_le(u, half), Nat.is_le(v, half), half, h, L.off_center(half, u), L.off_center(half, v))
 
 # `u` is on the tile and under the body, whose back edge is at `back`.
 def Along(-start: Nat, -half: Nat, -body: Nat, -back: Nat, -u: Nat) -> Type:
