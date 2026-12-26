@@ -148,5 +148,17 @@
   "file": "desktop/src/workspace.rs",
   "old": "            let redo = editor.session.can_redo();",
   "new": "            let redo = true;"
+ },
+ {
+  "name": "save-key-only-on-the-shown-map",
+  "file": "desktop/src/shortcuts.rs",
+  "old": "Self::Save => dialogs::save_current(editor, None),",
+  "new": "Self::Save if editor.selected != editor.session.map_id() => {}\n            Self::Save => dialogs::save_current(editor, None),"
+ },
+ {
+  "name": "apply-goes-back-to-an-older-height-by-undo",
+  "file": "desktop/src/dialogs/wall_height.rs",
+  "old": "        if let Err(error) = editor.session.set_wall_height(draft.map, mm) {",
+  "new": "        if editor.session.can_undo() && editor.session.undo() {\n            if editor.session.map().dungeon().dimensions().wall_height_mm == mm {\n                return;\n            }\n            editor.session.redo();\n        }\n        if let Err(error) = editor.session.set_wall_height(draft.map, mm) {"
  }
 ]

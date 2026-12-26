@@ -246,10 +246,10 @@
   "new": "\n}"
  },
  {
-  "name": "painted-floors-lose-smooth",
+  "name": "new-floors-get-no-finish",
   "file": "crates/editor-model/src/lib.rs",
-  "old": "        if smooth_new_floors {\n            // A Paint",
-  "new": "        if false && smooth_new_floors {\n            // A Paint"
+  "old": "                Edit::Paint(id, _) => painted.push(*id),\n",
+  "new": ""
  },
  {
   "name": "side-change-takes-a-new-id",
@@ -602,8 +602,8 @@
  {
   "name": "smooth-on-read-only-floors",
   "file": "crates/editor-model/src/lib.rs",
-  "old": "!editable_elevation(cell.level) || map.smooth_uphill(id) == enabled",
-  "new": "map.smooth_uphill(id) == enabled"
+  "old": "                .is_some_and(|cell| !editable_elevation(cell.level))\n        {\n            return Ok(false);\n        }\n        let finish",
+  "new": "                .is_some_and(|_| false)\n        {\n            return Ok(false);\n        }\n        let finish"
  },
  {
   "name": "rename-keeps-blanks",
@@ -652,5 +652,89 @@
   "file": "src/layout.rs",
   "old": "self.last_anchor_id = self.last_anchor_id.max(id.0);",
   "new": "self.last_anchor_id = id.0;"
+ },
+ {
+  "name": "late-floor-id-not-claimed",
+  "file": "src/dungeon.rs",
+  "old": "if Some(id.0) <= prior.nodes || !claims.nodes.insert(id) {\n                    return Err(EditError::RetiredNode(id));\n                }",
+  "new": "if Some(id.0) <= prior.nodes || claims.nodes.contains(&id) {\n                    return Err(EditError::RetiredNode(id));\n                }\n                if Some(id.0) > self.allocations.nodes {\n                    claims.nodes.insert(id);\n                }"
+ },
+ {
+  "name": "late-side-id-not-claimed",
+  "file": "src/dungeon.rs",
+  "old": "                        || !claims.boundaries.insert(boundary.id)\n                    {\n                        return Err(EditError::RetiredBoundary(boundary.id));\n                    }",
+  "new": "                        || claims.boundaries.contains(&boundary.id)\n                    {\n                        return Err(EditError::RetiredBoundary(boundary.id));\n                    }\n                    if Some(boundary.id.0) > self.allocations.boundaries {\n                        claims.boundaries.insert(boundary.id);\n                    }"
+ },
+ {
+  "name": "late-portal-id-not-claimed",
+  "file": "src/dungeon.rs",
+  "old": "if Some(t.id.0) <= prior.transitions || !claims.transitions.insert(t.id) {\n                    return Err(EditError::RetiredTransition(t.id));\n                }",
+  "new": "if Some(t.id.0) <= prior.transitions || claims.transitions.contains(&t.id) {\n                    return Err(EditError::RetiredTransition(t.id));\n                }\n                if Some(t.id.0) > self.allocations.transitions {\n                    claims.transitions.insert(t.id);\n                }"
+ },
+ {
+  "name": "late-surface-id-not-claimed",
+  "file": "src/layout.rs",
+  "old": "if id.0 <= claims.last_surface_id || !claims.surfaces.insert(id) {\n                    return Err(LayoutError::UnavailableSurfaceId(id));\n                }",
+  "new": "if id.0 <= claims.last_surface_id || claims.surfaces.contains(&id) || self.surfaces.contains_key(&id) {\n                    return Err(LayoutError::UnavailableSurfaceId(id));\n                }\n                if id.0 > self.last_surface_id {\n                    claims.surfaces.insert(id);\n                }"
+ },
+ {
+  "name": "late-anchor-id-not-claimed",
+  "file": "src/layout.rs",
+  "old": "if id.0 <= claims.last_anchor_id || !claims.anchors.insert(id) {\n                    return Err(LayoutError::UnavailableAnchorId(id));\n                }",
+  "new": "if id.0 <= claims.last_anchor_id || claims.anchors.contains(&id) || self.anchors.contains_key(&id) {\n                    return Err(LayoutError::UnavailableAnchorId(id));\n                }\n                if id.0 > self.last_anchor_id {\n                    claims.anchors.insert(id);\n                }"
+ },
+ {
+  "name": "side-id-again-in-a-group",
+  "file": "src/dungeon.rs",
+  "old": "                        || !claims.boundaries.insert(boundary.id)",
+  "new": "                        || {\n                            claims.boundaries.insert(boundary.id);\n                            false\n                        }"
+ },
+ {
+  "name": "release-without-a-drag-hides-the-refusal",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        let Some(mut stroke) = self.stroke.take() else {\n",
+  "new": "        let Some(mut stroke) = self.stroke.take() else {\n            self.rejection = None;\n"
+ },
+ {
+  "name": "read-only-fill-keeps-the-drag",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "        self.cancel_stroke();\n        if !self.editable() {\n            return Err(FillError::Elevation);\n        }",
+  "new": "        if !self.editable() {\n            return Err(FillError::Elevation);\n        }\n        self.cancel_stroke();"
+ },
+ {
+  "name": "repainting-keeps-the-finish",
+  "file": "crates/editor-model/src/stroke.rs",
+  "old": "                    self.repainted.push(map.at(cell).unwrap());\n",
+  "new": ""
+ },
+ {
+  "name": "a-stack-gives-its-lowest-floor",
+  "file": "src/dungeon.rs",
+  "old": "            floors.next().is_none().then_some(first)",
+  "new": "            Some(first)"
+ },
+ {
+  "name": "moving-up-forgets-finishes",
+  "file": "src/dungeon.rs",
+  "old": "            self.occupants.insert(to, id);\n            self.floors.insert(id, to);\n        }\n        for (from, target",
+  "new": "            self.occupants.insert(to, id);\n            self.floors.insert(id, to);\n            self.forget_finishes(id, to);\n        }\n        for (from, target"
+ },
+ {
+  "name": "smooth-uphill-goes-down-too",
+  "file": "crates/editor-model/src/lib.rs",
+  "old": "                if map.floors()[&id].level < map.floors()[&to].level {",
+  "new": "                if map.floors()[&id].level != map.floors()[&to].level {"
+ },
+ {
+  "name": "a-turned-copy-has-only-steps",
+  "file": "crates/editor-model/src/clipboard.rs",
+  "old": "                .map(|(ends, f)| (ends.map(endpoint), *f))",
+  "new": "                .map(|(ends, _)| (ends.map(endpoint), Finish::Step))"
+ },
+ {
+  "name": "undo-keeps-the-finishes",
+  "file": "src/dungeon.rs",
+  "old": "        snapshot.layout.preserve_allocations(&self.layout);",
+  "new": "        snapshot.layout.preserve_allocations(&self.layout);\n        if snapshot.floors == self.floors {\n            snapshot.finishes = self.finishes.clone();\n        }"
  }
 ]
