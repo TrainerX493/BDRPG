@@ -1,9 +1,10 @@
 //! #161 and #227: generated mixes of opening a map, Wall Height, Cancel, Undo, Redo and Save on
 //! two maps, through the editor's own routing: real pointer and key events in egui, the
 //! shortcuts, the workspace and the dialogs, in memory. After every step both maps are compared
-//! with an expectation that is written here, with its own table of heights. It takes one thing
-//! from the editor: which earlier text the height field goes back to on its own Undo or Redo.
-//! A sample, not a proof.
+//! with an expectation that is written here, with its own table of heights. It takes two things
+//! from the editor: which earlier text the height field goes back to on its own Undo or Redo,
+//! and the number of each new revision, which must be one that no other revision has. A sample,
+//! not a proof.
 use super::{Dialog, FIELD};
 use crate::shortcuts::Keymap;
 use crate::Editor;
@@ -536,7 +537,7 @@ fn replay(seed: u64, length: usize) -> Seen {
 
 #[test]
 fn mixed_steps_on_two_maps_reach_the_right_one() {
-    let histories: Vec<_> = (0..6)
+    let histories: Vec<_> = (0..12)
         .map(|seed| std::thread::spawn(move || replay(seed, 50)))
         .collect();
     let mut seen = Seen::new();

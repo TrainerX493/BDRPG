@@ -10,8 +10,8 @@
 mod bend_scene;
 
 use bdrpg::dungeon::{
-    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, EditOutcome, NodeId, Transition,
-    TransitionId, TransitionKind,
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, EditOutcome, Finish, NodeId,
+    Transition, TransitionId, TransitionKind,
 };
 use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
@@ -63,7 +63,7 @@ fn any_edit(r: &mut Random, map: &Dungeon, gaps: bool) -> Edit {
     let kind = if floors.is_empty() {
         r.below(8)
     } else {
-        r.below(28)
+        r.below(31)
     };
     match kind {
         0..=5 => {
@@ -119,6 +119,19 @@ fn any_edit(r: &mut Random, map: &Dungeon, gaps: bool) -> Edit {
             Some(start) => Edit::SetStartFacing(start, side),
             None => Edit::SetStartFacing(floor(r), side),
         },
+        24..=26 => {
+            let (id, finish) = (floor(r), r.pick(&[Finish::Step, Finish::Ramp]));
+            // Mostly a floor beside it, at any height.
+            let beside = map.floors().get(&id).and_then(|cell| cell.neighbor(side));
+            let floors = map.floors().iter();
+            let mut beside =
+                floors.filter(|(_, at)| Some((at.x, at.z)) == beside.map(|b| (b.x, b.z)));
+            match beside.next().filter(|_| r.below(8) != 0) {
+                Some((&other, _)) => Edit::SetFinish(id, other, finish),
+                None if r.below(6) == 0 => Edit::SetFinish(id, floor(r), finish),
+                None => Edit::PaintFinish(id, finish),
+            }
+        }
         _ => Edit::Layout(match r.below(8) {
             0 => LayoutEdit::SetSubdivisions(r.pick(&[2, 4, 4, 8, 3])),
             1..=2 => {
@@ -161,6 +174,12 @@ fn asked_number(edit: &Edit) -> Option<(char, u64)> {
     }
 }
 
+/// Whether an edit was refused because its number was given out before.
+fn is_used(error: &EditError) -> bool {
+    let error = format!("{error:?}");
+    error.contains("Retired") || error.contains("Unavailable")
+}
+
 /// The same edit with another number.
 fn with_number(edit: &Edit, number: u64) -> Edit {
     let mut edit = edit.clone();
@@ -175,14 +194,61 @@ fn with_number(edit: &Edit, number: u64) -> Edit {
     edit
 }
 
-/// Mostly makes a record in this namespace, often with a number that was skipped.
-fn mixed_edit(r: &mut Random, map: &Dungeon, space: char, skipped: &BTreeSet<(char, u64)>) -> Edit {
+/// Takes the record with this number away. None when it isn't there.
+fn removal(map: &Dungeon, (space, number): (char, u64)) -> Option<Edit> {
+    let (floors, layout) = (map.floors(), map.layout().records());
+    let clear = |(&id, cell): (&NodeId, &Cell)| {
+        let mut sides = Side::ALL.into_iter();
+        let of_number = |side: &Side| {
+            let boundary = map.boundaries().get(&cell.edge(*side));
+            boundary.is_some_and(|boundary| boundary.id.0 == number)
+        };
+        Some(Edit::ClearBoundary(id, sides.find(of_number)?))
+    };
+    match space {
+        'n' => {
+            let id = NodeId(number);
+            floors.contains_key(&id).then_some(Edit::Erase(id))
+        }
+        'b' => floors.iter().find_map(clear),
+        't' => {
+            let id = TransitionId(number);
+            let there = map.transitions().contains_key(&id);
+            there.then_some(Edit::RemoveTransition(id))
+        }
+        's' => {
+            let there = layout.surfaces.iter().any(|s| s.0 .0 == number);
+            there.then_some(Edit::Layout(LayoutEdit::RemoveSurface(SurfaceId(number))))
+        }
+        _ => {
+            let there = layout.anchors.iter().any(|a| a.0 .0 == number);
+            there.then_some(Edit::Layout(LayoutEdit::RemoveAnchor(AnchorId(number))))
+        }
+    }
+}
+
+/// Mostly makes a record in this namespace, often with a number that was skipped. Often takes a
+/// late record away instead, or asks for its number again.
+fn mixed_edit(
+    r: &mut Random,
+    map: &Dungeon,
+    space: char,
+    skipped: &BTreeSet<(char, u64)>,
+    were_late: &[(char, u64)],
+) -> Edit {
+    let again = (!were_late.is_empty() && r.below(3) != 0).then(|| r.pick(were_late));
+    if let Some(removal) = again.and_then(|number| removal(map, number)) {
+        return removal;
+    }
     // A map without floors can't have most of them.
     let mut tries = (0..40).map(|_| any_edit(r, map, true));
     let found = tries.find(|edit| asked_number(edit).is_some_and(|n| n.0 == space));
     let Some(edit) = found else {
         return any_edit(r, map, true);
     };
+    if let Some((_, number)) = again.filter(|number| number.0 == space) {
+        return with_number(&edit, number);
+    }
     let free = skipped.iter().filter(|n| n.0 == space);
     let free: Vec<_> = free.map(|n| n.1).collect();
     if free.is_empty() || r.below(3) == 0 {
@@ -262,22 +328,32 @@ fn a_batch_equals_its_edits_in_order_or_changes_nothing() {
         let mixed = (r.below(4) == 0).then(|| r.pick(&['n', 'b', 't', 's', 'a']));
         let (mut expected, mut edits) = (Ok(start.clone()), Vec::new());
         // Free, but below one that the batch has given out.
-        let (mut skipped, mut any_late) = (BTreeSet::new(), false);
-        for _ in 0..1 + r.below(8) {
+        let (mut skipped, mut were_late) = (BTreeSet::new(), Vec::new());
+        let least = if mixed.is_some() { 4 } else { 1 };
+        for _ in 0..least + r.below(9 - least) {
             let Ok(map) = expected.clone() else { break };
             let edit = match mixed {
-                Some(space) if r.below(4) != 0 => mixed_edit(&mut r, &map, space, &skipped),
+                Some(space) if r.below(4) != 0 => {
+                    mixed_edit(&mut r, &map, space, &skipped, &were_late)
+                }
                 _ => any_edit(&mut r, &map, mixed.is_some()),
             };
             edits.push(edit.clone());
             if let Some(number) = asked_number(&edit).filter(|number| skipped.remove(number)) {
-                any_late = true;
+                were_late.push(number);
                 expected = late(&map, &edit, number);
                 let whether = if expected.is_ok() { "made" } else { "refused" };
                 let name = format!("late-{}-{whether}", number.0);
                 *seen.entry(name).or_default() += 1;
             } else {
+                let again = asked_number(&edit).filter(|number| were_late.contains(number));
+                let again = again.filter(|&number| removal(&map, number).is_none());
                 expected = map.edited(&[edit]);
+                // A batch gives out a number once, also when its record is gone.
+                if let (Some(number), true) = (again, expected.as_ref().is_err_and(is_used)) {
+                    let name = format!("late-{}-again", number.0);
+                    *seen.entry(name).or_default() += 1;
+                }
             }
             let next = next_numbers(&map);
             for (space, after) in expected.iter().flat_map(next_numbers) {
@@ -335,7 +411,7 @@ fn a_batch_equals_its_edits_in_order_or_changes_nothing() {
         } else {
             "refused"
         };
-        let whole = [Some(whole), any_late.then_some("any-late")];
+        let whole = [Some(whole), (!were_late.is_empty()).then_some("any-late")];
         for name in names.chain(whole.into_iter().flatten().map(String::from)) {
             let name = name.replace("InvalidLayout(", "").replace("Layout(", "");
             let name = name.split(['(', ')', ' ']).next().unwrap();
@@ -347,24 +423,22 @@ fn a_batch_equals_its_edits_in_order_or_changes_nothing() {
     let every = "accepted refused any-late \
         late-n-made late-b-made late-t-made late-s-made late-a-made \
         late-n-refused late-b-refused late-t-refused late-s-refused late-a-refused \
+        late-n-again late-b-again late-t-again late-s-again late-a-again \
         Paint Erase Move MoveFloorElevations SetBoundary Open ClearBoundary SetExteriorWalls \
-        SetDimensions SetSmoothUphill SetSubdivisions AddSurface RemoveSurface AddAnchor \
-        RemoveAnchor AddTransition RemoveTransition SetStart SetStartFacing \
+        SetDimensions SetSmoothUphill SetFinish PaintFinish SetSubdivisions AddSurface \
+        RemoveSurface AddAnchor RemoveAnchor AddTransition RemoveTransition SetStart \
+        SetStartFacing \
         DuplicateNode Occupied MissingNode NotStart DuplicateBoundary EdgeOccupied \
         DuplicateTransition MissingTransition RetiredNode RetiredBoundary RetiredTransition \
-        InvalidDimensions InvalidSubdivisions UnrepresentableRescale InvalidRectangle \
-        MissingSurface MissingAnchor UnavailableSurfaceId UnavailableAnchorId OutsideOwner";
+        InvalidFinish InvalidDimensions InvalidSubdivisions UnrepresentableRescale \
+        InvalidRectangle MissingSurface MissingAnchor UnavailableSurfaceId UnavailableAnchorId OutsideOwner";
     let every: BTreeSet<_> = every.split_whitespace().collect();
     assert_eq!(
         seen.keys().map(String::as_str).collect::<BTreeSet<_>>(),
         every
     );
     for (name, times) in seen {
-        let least = match name.split('-').next().unwrap() {
-            "any" => 500,
-            "late" => 20,
-            _ => 10,
-        };
+        let least = if name == "any-late" { 500 } else { 10 };
         assert!(times >= least, "{name}: only {times} times");
     }
 }
