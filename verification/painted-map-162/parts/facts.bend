@@ -28,7 +28,7 @@ def Some(-A: Data, -B: @-x: A -> Data) -> Data:
 def One(-A: Data, -B: Data) -> Data:
   Either<&2, &2, A, B>
 
-def yes(b: Bool, e: {b == True{} : Bool}) -> Yes(b):
+def yes(-b: Bool, e: {b == True{} : Bool}) -> Yes(b):
   %Equal.sym(Bool, b, True{}, e) : Yes(_)
   Unit{}
 
