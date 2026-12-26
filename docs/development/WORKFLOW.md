@@ -73,6 +73,54 @@ To launch each part:
 - **Browser Workshop:** `python3 editor/build.py`, then open `target/Passage Workshop.html`.
 - **Desktop editor:** `(cd desktop && cargo build --release --locked)` takes several minutes cold. Run `desktop/target/release/bdrpg-editor PROJECT_DIR` under a Wayland or X11 compositor; `walk create DIR` makes a project with both cardinal fixtures, and `cargo run --release --example dense_project -- DIR` makes the filled 128×128 map. `--map ID`, `--elevation N` and `--view X,Z,ZOOM` start in a given state for captures; `--bench pan|paint|walls|fill|paste` prints frame and commit timings. The built binary runs without the exports.
 
+### Optional faster local desktop iteration (#365)
+
+For repeated local editor changes, use incremental compilation at the ordinary release settings, in a separate target directory belonging only to this worktree. This is an opt-in iteration build, not a release verification or performance-sign-off build. [The #365 benchmark](https://github.com/TrainerX493/BDRPG/issues/365#issuecomment-8102644231) on `aac54f65` measured these warm compile/link medians (three trials per change, default features):
+
+| Edit | Ordinary release | Incremental only | Speedup |
+|---|---:|---:|---:|
+| Desktop dialog | 17.41 s | 2.61 s | 6.7× |
+| Desktop canvas math | 17.08 s | 3.83 s | 4.5× |
+| Core crate | 26.42 s | 3.18 s | 8.3× |
+
+The benchmark used an i7-1185G7 and the pinned Rust 1.100.1. Incremental-only setup took 29.24 s **after** making a private reflink copy of a warm release target; that excludes copying and is not the cold build time of an empty iteration directory. The restored target measured 2.64 GiB of apparent file size versus release's 2.29 GiB, including inherited files, and edit-build peak charged memory was 1.05 versus 0.89 GiB. Retaining both independent targets needs disk space; a fresh target may need several minutes to build. In the limited three-round paint benchmark, median drag frame time was 1.55 versus 1.54 ms and commit-to-view was 48.70 versus 43.97 ms. Use normal release for real-editor performance and all acceptance evidence.
+
+Apply the existing provisioned-toolchain exports above. From the worktree root, with the single guarded build slot available, use the following. Check that your ordinary native Cargo configuration has no unrelated profile, Rust flags, `build.incremental`, `build.target` or `build.build-dir` overrides (check worktree/ancestor and Cargo home config as well as the environment); the measurements did not cover those. Do not add permanent profile or incremental settings to your shell or Cargo config.
+
+```sh
+(
+    set -eu
+    rust_pin=$(sed -nE 's/^channel = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' rust-toolchain.toml)
+    test -n "$rust_pin"
+    rust_version=$(rustup run "$rust_pin" rustc --version)
+    printf '%s\n' "$rust_version"
+    case "$rust_version" in
+        "rustc $rust_pin "*) ;;
+        *) echo "Wrong Rust toolchain" >&2; exit 1 ;;
+    esac
+    systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- \
+        env -u CARGO_INCREMENTAL -u CARGO_PROFILE_RELEASE_INCREMENTAL \
+        -u CARGO_BUILD_INCREMENTAL -u CARGO_TARGET_DIR -u CARGO_BUILD_TARGET_DIR \
+        -u CARGO_BUILD_BUILD_DIR -u CARGO_BUILD_TARGET \
+        CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true \
+        rustup run "$rust_pin" cargo build --manifest-path desktop/Cargo.toml \
+        --release --locked --offline --jobs 4 --config profile.release.incremental=true \
+        --target-dir "$PWD/desktop/target-iteration"
+)
+```
+
+The command changes only the incremental setting at the release profile, uses four jobs, offline locked dependencies and a 6 GiB/zero-swap scope. Cargo's incremental defaults can change effective codegen units; deliberately leave the unit count unspecified (the benchmark's fixed-16 control was slower). The environment changes and Cargo configuration override apply to this invocation only. If the pin, cache or guard is unavailable, stop rather than building outside the guard. Do not run another Cargo command concurrently or share/symlink the iteration target between worktrees or with the ordinary target.
+
+Launch the resulting **iteration** editor explicitly from the same worktree (after a successful build):
+
+```sh
+desktop/target-iteration/release/bdrpg-editor PROJECT_DIR
+```
+
+On first adoption, record the actual setup time and available disk space, check the expected binary exists and opens a disposable project, and compare a real small edit/rebuild with an unchanged invocation (check Cargo's compile/link output, not only elapsed time). Restore only your own trial edit. Verify the iteration target is ignored and ordinary `desktop/target` is not used by the iteration command. Repeat measurements on your hardware if choosing another optimization setting. The iteration directory is disposable; remove just that directory with `cargo clean --manifest-path desktop/Cargo.toml --target-dir "$PWD/desktop/target-iteration"` using the pinned toolchain when no build is running. Scratch/worktree cleanup may remove it along with its worktree; do not keep unique evidence there.
+
+**Normal work remains unchanged:** use ordinary release settings and a non-iteration target (normally `desktop/target`) for the release build, type checks, `tools/verify-desktop.sh`, native checks and performance evidence. Leave CI's `CARGO_INCREMENTAL=0` and other settings alone. Defer editor-only optimization level 1 (at most another 0.8 s faster on the reported edit medians), fixed codegen units, global profile changes, a separate root-workspace study, broader runtime/refactor benchmarks and narrowing `desktop/build.rs` source watches. The watch preserves capture provenance; avoid rewriting unchanged source, rather than narrowing it without validation.
+
 ## Local preflight before push and review
 
 Before pushing Rust changes, check formatting in each affected workspace. Before asking for independent review, run the applicable type checks below. Pick checks by the affected targets, not just by the changed file: shared kernel, editor-model or toolchain changes can affect both workspaces. The root workspace does not include `desktop/`.
