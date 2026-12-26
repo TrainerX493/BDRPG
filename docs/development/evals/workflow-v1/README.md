@@ -4,6 +4,7 @@ Issue [#367](https://github.com/TrainerX493/BDRPG/issues/367). A small decision/
 
 - [cases.md](cases.md): 12 sanitized counterfactual cards, grouped into three batches of four.
 - [rubric.md](rubric.md): evaluator-only criteria and historical public refs.
+- [baseline-answers.md](baseline-answers.md): observed final answers, separate from the key.
 - [baseline.md](baseline.md): actual initial run, scores and limitations (added after freezing cards/key).
 
 ## Replay protocol
