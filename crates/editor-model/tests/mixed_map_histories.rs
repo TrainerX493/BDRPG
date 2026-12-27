@@ -29,9 +29,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 /// Edits stay in this square, so they often meet.
 const SPAN: i32 = 5;
 /// Hundredths of the toolbar's Elevation. A brush at one of the first four can move a floor
-/// that is at most [`REACH`] away. 0 to 70 is just near enough, 5 to 80 isn't. Floors in
-/// neighboring cells share a painted finish over the same distance.
-const LEVELS: [i32; 6] = [0, 5, 70, 80, READ_ONLY, READ_ONLY + 5];
+/// that is at most [`REACH`] away. 0 to 70 is just near enough, 5 to 76 just too far. Floors
+/// in neighboring cells share a painted finish over the same distance.
+const LEVELS: [i32; 6] = [0, 5, 70, 76, READ_ONLY, READ_ONLY + 5];
 const REACH: i32 = 70;
 /// Above the highest elevation that brushes edit, 120.
 const READ_ONLY: i32 = 125;
