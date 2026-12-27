@@ -219,6 +219,20 @@ def no_longer(under: Reaches(6n, 0n, 8n)) -> Empty:
   (_, (_, ((_, late), _))) = under
   O.false_not_true(late)
 
+# The meaning refuses wrong answers by itself. The height that the middle tile of the run is
+# painted at is one: the ramp ahead is higher under the front edge.
+def painted_height_is_refused(right: L.Stands(run(), P.Spot{1n, 0n}, P.Standing{}, 4n, 1n, Some{24n})) -> Empty:
+  (_, (_, above)) = right
+  O.false_not_true(above(P.Spot{1n, 0n}, 5n, 4n, ({==}, (({==}, {==}), (({==}, {==}), ({==}, {==}))))))
+
+# So is none, and so is the lower side of a step where the body already touches the upper one.
+def no_answer_is_refused(right: L.Stands(run(), P.Spot{1n, 0n}, P.Standing{}, 4n, 1n, None{})) -> Empty:
+  O.clash(True{}, right, {==})
+
+def low_side_is_refused(right: L.Stands(ledge(), P.Spot{0n, 0n}, P.Walking{P.East{}, 3n}, 4n, 1n, Some{0n})) -> Empty:
+  (_, (_, above)) = right
+  O.false_not_true(above(P.Spot{1n, 0n}, 0n, 4n, ({==}, (({==}, {==}), (({==}, {==}), ({==}, {==}))))))
+
 # ---------------- Lifts ----------------
 
 def lifts(plan: P.Plan, x: Nat, side: P.Side, gone: Nat) -> Maybe<&2, P.Lift>:
@@ -248,6 +262,11 @@ def beside() -> P.Plan:
 
 def beside_lift() -> Pair(Up(lifts(beside(), 0n, P.East{}, 3n), 0n, 45n), Up(lifts(beside(), 1n, P.West{}, 5n), 0n, 45n)):
   ({==}, {==})
+
+# In the words of the meaning, 250 mm is refused: the body also touches the ramp.
+def painted_lift_is_refused(there: L.LiftAt(beside(), P.Spot{0n, 0n}, P.East{}, 3n, 4n, 1n, P.Lift{0n, 40n})) -> Empty:
+  (_, (_, (_, (_, (_, (_, above)))))) = there
+  O.false_not_true(above(P.Spot{1n, 0n}, 0n, 5n, ({==}, (({==}, {==}), (({==}, {==}), ({==}, {==}))))))
 
 # The highest lift there can be at these sizes. The way goes from a tile at 0 to one at 0.7. From
 # there ramps go on up to 1.4 and 2.1, around the corner. The lift is 2187.5 mm: 0.7 and a quarter
@@ -315,23 +334,13 @@ def Same(want: Nat, y: Maybe<&2, Nat>) -> Type:
     case Some{h}:
       {Nat.is_eq(want, h) == True{} : Bool}
 
-# Any other answer is refused: here the height it was painted at, a floating body, and none.
+# A floating body is refused. No floor under it is that high.
 def wrong(+plan: P.Plan, +x: Nat, +place: P.Place, -y: Nat, z: Maybe<&2, Nat>, no: Same(y, z) -> Empty, yes: Same(y, Some{y}), same: {Some{y} == z : Maybe<&2, Nat>}) -> Empty:
   no(%same : Same(y, _)
     yes)
 
-def painted_height_is_refused(right: Right(run(), 1n, P.Standing{}, Some{24n})) -> Empty:
-  wrong(run(), 1n, P.Standing{}, 27n, Some{24n}, e => O.false_not_true(e), {==}, model(run(), 1n, P.Standing{}, Some{24n}, right))
-
 def floating_is_refused(right: Right(run(), 1n, P.Standing{}, Some{28n})) -> Empty:
   wrong(run(), 1n, P.Standing{}, 27n, Some{28n}, e => O.false_not_true(e), {==}, model(run(), 1n, P.Standing{}, Some{28n}, right))
-
-def no_answer_is_refused(right: Right(run(), 1n, P.Standing{}, None{})) -> Empty:
-  wrong(run(), 1n, P.Standing{}, 27n, None{}, e => e, {==}, model(run(), 1n, P.Standing{}, None{}, right))
-
-# The lower side of a step where the body already touches the upper one.
-def low_side_is_refused(right: Right(ledge(), 0n, P.Walking{P.East{}, 3n}, Some{0n})) -> Empty:
-  wrong(ledge(), 0n, P.Walking{P.East{}, 3n}, 120n, Some{0n}, e => O.false_not_true(e), {==}, model(ledge(), 0n, P.Walking{P.East{}, 3n}, Some{0n}, right))
 
 def Joined(+plan: P.Plan) -> Type:
   Yes(L.joined(plan, P.Spot{0n, 0n}, P.East{}))
@@ -392,27 +401,16 @@ def higher(plain: L.Plain(beside(), P.Spot{0n, 0n}, P.East{}, 4n, P.Lift{0n, 45n
 def beside_is_more() -> Pair(There(beside(), 0n, 45n), L.Plain(beside(), P.Spot{0n, 0n}, P.East{}, 4n, P.Lift{0n, 45n}) -> Empty):
   (lifted(beside(), 0n, 45n, {==}), plain => higher(plain))
 
-# Any other lift is refused: one from the painted heights, and one that starts too high.
-def High(want: Nat, m: Maybe<&2, P.Lift>) -> Type:
-  match m:
-    case Some{P.Lift{_, high}}:
-      {Nat.is_eq(want, high) == True{} : Bool}
-    case None{}:
-      Empty
-
-def Low(want: Nat, m: Maybe<&2, P.Lift>) -> Type:
+# A lift that starts too high is refused.
+def From(want: Nat, m: Maybe<&2, P.Lift>) -> Type:
   match m:
     case Some{P.Lift{low, _}}:
       {Nat.is_eq(want, low) == True{} : Bool}
     case None{}:
       Empty
 
-def painted_lift_is_refused(there: There(beside(), 0n, 40n)) -> Empty:
-  O.false_not_true(%found(beside(), 0n, 40n, there) : High(45n, _)
-    {==})
-
 def late_lift_is_refused(there: There(beside(), 1n, 45n)) -> Empty:
-  O.false_not_true(%found(beside(), 1n, 45n, there) : Low(0n, _)
+  O.false_not_true(%found(beside(), 1n, 45n, there) : From(0n, _)
     {==})
 
 # ---------------- Why the body has to be narrower than a tile ----------------
