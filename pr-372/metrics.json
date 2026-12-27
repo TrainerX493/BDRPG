@@ -1,6 +1,6 @@
 {
   "title": "Routine instructions for #368",
-  "machine": "Linux, Git blobs at 18667a739c4dd1623d04c2a0c659d6ed99b11177 and 3d141bcef89b7eb64a1f3cd6f9c97d54977d3fdf",
+  "machine": "Linux, Git blobs at 18667a739c4dd1623d04c2a0c659d6ed99b11177 and 5b864b9ab28448612b2a57eb5c8d86836ff22c9b",
   "metrics": [
     {
       "name": "Routine instructions",
@@ -11,7 +11,7 @@
         36603
       ],
       "after": [
-        27099
+        27144
       ]
     }
   ]
