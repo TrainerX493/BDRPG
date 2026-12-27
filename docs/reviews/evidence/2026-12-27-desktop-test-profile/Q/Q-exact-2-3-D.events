@@ -1,0 +1,5 @@
+260718995	Finished `test` profile [unoptimized] target(s) in 0.25s
+273010672	Running unittests src/main.rs ($SLOT/Q/target/debug/build/bdrpg-editor/9e523a07c91e9c6c/out/bdrpg_editor-9e523a07c91e9c6c)
+277587283	running 1 test
+8890385130	test workspace::tests::selection::keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map ... ok
+8890469344	test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 538 filtered out; finished in 8.61s

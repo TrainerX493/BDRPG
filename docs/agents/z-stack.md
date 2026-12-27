@@ -17,9 +17,12 @@ A demo isn't needed for a settled requirement, minor maintenance or a nonvisual 
 
 ## Design references for demos
 
-Every demo option keeps the layout and controls in [UI.md](../UI.md) and [Master §7](../MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow), as amended in [design decisions](../DESIGN-DECISIONS.md), and uses [glossary](../../GLOSSARY.md) terms. Presentation is original, with no copied assets. Check each option at the editor's default window (1280×720) and at 1366×768 with display scale 1.5, the smallest supported desktop (owner, 2026-12-07), both at UI scale 1.0 and 1.5. Show options in the scenarios where they differ: cardinal and angled construction, stacked floors and overlapping surfaces, an invalid placement with its diagnostic, undo, and a dense map.
+Every demo option keeps the layout and controls in [UI.md](../UI.md) and [Master §7](../MASTER-DEVELOPMENT-DIRECTIVE.md#7-editor-workflow), as amended in [design decisions](../DESIGN-DECISIONS.md), and uses [glossary](../../GLOSSARY.md) terms. Presentation is original, with no copied assets.
 
-The demo page's own 375-wide check is so the owner can review it on a phone. The native editor targets desktop only. An HTML demo is a design prototype: it proves nothing about native rendering, 3D picking, input or frame time. Record the pick, with the demo path or link, in the spec, ticket or ADR it settles.
+- **Viewports.** Check each option at 1280×720 (default) and 1366×768 with display scale 1.5 (smallest supported desktop, owner decision 2026-12-07). Test both at UI scales 1.0 and 1.5. Include a 375 px phone viewport for demo review. The native editor targets desktop only.
+- **Scenarios.** Where options differ, show cardinal and angled construction, stacked floors and overlapping surfaces, an invalid placement with its diagnostic, undo and a dense map.
+- **Decision.** Record the demo path or link, selected option and who chose it in the spec, ticket or ADR. Include the base revision and fixture when the ticket requires them.
+- **Limits.** An HTML demo compares designs. It proves nothing about native input, rendering, 3D picking or performance. Check those in the desktop editor.
 
 ## Evidence by change kind
 
@@ -36,6 +39,11 @@ Each ticket names its evidence kind before implementation (the `to-tickets` hook
 | Refactor | Behavioral equivalence: the same tests and probe outputs on both sides (for example the [AR1 probes](../reviews/evidence/2026-12-06-AR1-probes/)) |
 
 Test counts supplement named assertions; they never replace them. When a feature didn't exist before, capture the real pre-feature app, or mark the before side unavailable. Never draw or describe a before that wasn't captured.
+
+## CI shadow studies
+
+- **[Workshop study](https://github.com/TrainerX493/BDRPG/issues/278).** Record the exact tested tree, verified baseline, affected dependencies, predicted run or skip and reason. Run all checks. Pair each prediction with actual outcomes and matched timings.
+- **[Proposed rollout](https://github.com/TrainerX493/BDRPG/issues/279).** Keep Verify and protections intact. Run everything on master or uncertain inputs. Wait for blocker closure and a passing independent review confirming no relevant cases were missed. Only then consider skipping browser setup, smoke tests and their artifacts on pre-merge changes proven inert.
 
 ## Capturing
 
@@ -67,13 +75,15 @@ Keep bulky captures in `.evidence/` (ignored by git) until reviewed. Durable evi
 
 Keep the [required checks](../development/WORKFLOW.md#full-verification-suite). Use disposable windows and synthetic files, and keep the owner's windows, focus and input untouched.
 
+**For native input checks**, record the exact revision or required merge trial, fixture, window size, UI scale, input trace, assertions and captures. Report the `status` and `reason` from `result.json` for `native-check.py`.
+
 - **Private headless Sway (default):** run the native checks your task needs in a disposable editor window on a private headless Sway display, with a fresh fixture, a fixed window size and UI scale, and the display's virtual pointer and keyboard. This is the real-input check: Sway delivers the virtual pointer and keyboard to the editor as it does a mouse and keyboard. Use [`tools/native-check.py`](../../tools/native-check.py) rather than copying a harness from an old evidence folder:
 
   ```sh
   tools/native-check.py desktop/target/release/bdrpg-editor PROJECT_DIR NEW_DIR
   ```
 
-  It paints, saves, pans and zooms on a copy of the project. To check something else, put `def run(check):` in a file and pass it with `--steps FILE`. `--scale 1.5` sets the display scale; leave the editor's own `--scale` out, because it overrides that. Report the `status` and `reason` from `result.json`. The script picks Sway's renderer: `gles2` with a GPU, because the editor can't open on `pixman` there, and `pixman` without one.
+  It paints, saves, pans and zooms on a copy of the project. To check something else, put `def run(check):` in a file and pass it with `--steps FILE`. `--scale 1.5` sets the display scale; leave the editor's own `--scale` out, because it overrides that. The script picks Sway's renderer: `gles2` with a GPU, because the editor can't open on `pixman` there, and `pixman` without one.
 - **Omarchy workspace 6 (the owner's desktop):** only when the owner asks. It shows what Sway can't: Hyprland workspace behavior, the owner's monitor and GPU, and pinch gestures from a real touchpad (in-memory tests cover the editor's pinch handling). These never block a ticket. Flag each one to the owner at the top of your report and in the PR, for example "Needs you: try pinch zoom on your touchpad", then carry on.
 - **In-memory egui:** check state, gestures and draw commands quickly. This gives no native screenshots, OS input or hardware coverage.
 
