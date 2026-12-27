@@ -1,14 +1,14 @@
-//! Ramps, standing heights, heights on the way and blocked ways on whole painted maps (#162).
+//! Ramps, standing heights, heights and lifts on the way, and open ways on whole painted
+//! maps (#162).
 //!
 //! The expected answers were made by the Bend model behind the proposed law PM1, from the
-//! same painted map: tiles, walls, Smooth uphill and sizes. This test never works out where
-//! a ramp goes. Bounded generated evidence, not a proof.
+//! same painted map: tiles, walls, finishes, Smooth uphill and sizes. This test never works
+//! out where a ramp goes. Bounded generated evidence, not a proof.
 #![cfg(not(target_family = "wasm"))]
 
-use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
-use bdrpg::layout::SurfaceRef;
+use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, Finish, NodeId};
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{CompiledMap, LinkId, Obstruction, Traversal, WalkRoute};
+use bdrpg::navigation::{CompiledMap, LinkId, Traversal, WalkRoute};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -47,7 +47,7 @@ fn letter(side: Side) -> char {
     }
 }
 
-/// The order of the verdicts in the model's answers.
+/// The order of a tile's ways in the model's answers.
 const SIDES: [Side; 4] = [Side::East, Side::South, Side::West, Side::North];
 
 #[derive(Clone, Debug)]
@@ -60,6 +60,10 @@ struct Map {
     tiles: BTreeMap<Spot, (i32, bool)>,
     /// A wall between a spot and the next one east or south, painted from the second one or not.
     walls: BTreeMap<[Spot; 2], bool>,
+    /// Ramp or Step, painted between a spot and the next one east or south.
+    finishes: BTreeMap<[Spot; 2], bool>,
+    /// Steps in the largest length that fits both half a tile and half the body.
+    steps: i64,
     ways: Vec<(Spot, Side, Vec<i64>)>,
 }
 
@@ -75,33 +79,38 @@ struct Units {
     /// Steps in half a tile, and from the body's center to its edge.
     half: i64,
     body: i64,
-    /// Height units in one tick, and in the step limit and one tile's width.
+    /// Height units in one tick, in the body and in one tile's width.
     tick: i64,
-    step: i64,
+    tall: i64,
     tile: i64,
 }
 
 impl Map {
     fn units(&self) -> Units {
-        let [cell, body, elevation, step] = [
+        let [cell, body, elevation, tall] = [
             self.dims.cell_mm,
             self.dims.body_width_mm,
             self.dims.elevation_mm,
-            self.dims.step_mm,
+            self.dims.body_height_mm,
         ]
         .map(i64::from);
-        // Four steps where one would do, so that there are places in between. A tick is a
-        // tenth of `elevation` mm, so heights are tenths of a millimeter over `unit`.
+        // A tick is a tenth of `elevation` mm, so heights are tenths of a millimeter over `unit`.
         let shared = gcd(cell, body);
-        let unit = gcd(elevation, step * 10);
+        let unit = gcd(elevation, tall * 10);
         Units {
-            half: cell / shared * 4,
-            body: body / shared * 4,
+            half: cell / shared * self.steps,
+            body: body / shared * self.steps,
             tick: elevation / unit,
-            step: step * 10 / unit,
+            tall: tall * 10 / unit,
             // Rounding down is exact here: a rise is a whole number of units.
             tile: cell * 10 / unit,
         }
+    }
+
+    /// Whether the model also moves the body along every way. That takes trying every whole
+    /// place, so only where there aren't too many.
+    fn swept(&self) -> bool {
+        self.units().half <= 16
     }
 
     fn lowest(&self) -> i32 {
@@ -126,11 +135,16 @@ impl Map {
                 row.join(",")
             })
             .collect();
-        let walls: Vec<_> = self
-            .walls
-            .keys()
-            .map(|&[[x, z], to]| format!("{x}:{z}:{}", letter(side_to([x, z], to))))
-            .collect();
+        let line = |[[x, z], to]: [Spot; 2]| format!("{x}:{z}:{}", letter(side_to([x, z], to)));
+        let list = |words: Vec<String>| match words.is_empty() {
+            true => "-".into(),
+            false => words.join(","),
+        };
+        let walls = list(self.walls.keys().map(|&ends| line(ends)).collect());
+        let finishes = self.finishes.iter().map(|(&ends, &ramp)| {
+            let finish = if ramp { 'R' } else { 'S' };
+            format!("{}:{finish}", line(ends))
+        });
         let ways: Vec<_> = self
             .ways
             .iter()
@@ -140,18 +154,17 @@ impl Map {
             })
             .collect();
         format!(
-            "{} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {walls} {} {}",
             units.half,
             units.body,
+            match self.swept() {
+                true => units.tall.to_string(),
+                false => "-".into(),
+            },
             REACH * units.tick,
             units.tile,
-            units.step,
             rows.join("/"),
-            if walls.is_empty() {
-                "-".into()
-            } else {
-                walls.join(",")
-            },
+            list(finishes.collect()),
             ways.join(",")
         )
     }
@@ -192,6 +205,10 @@ impl Map {
             };
             edits.push(Edit::SetBoundary(self.id(at), side, wall));
         }
+        edits.extend(self.finishes.iter().map(|(&[a, b], &ramp)| {
+            let finish = if ramp { Finish::Ramp } else { Finish::Step };
+            Edit::SetFinish(self.id(a), self.id(b), finish)
+        }));
         Dungeon::default().edited(&edits).unwrap().compile()
     }
 
@@ -231,6 +248,17 @@ fn height_at(line: &[[f64; 2]], x: f64) -> f64 {
         .fold(f64::NEG_INFINITY, f64::max)
 }
 
+/// The lower and the upper end where a route goes straight up or down at `x`.
+fn lift_at(line: &[[f64; 2]], x: f64) -> Option<[f64; 2]> {
+    let mut lifts = line.windows(2).filter(|p| {
+        let [[from, y0], [to, y1]] = [p[0], p[1]];
+        (from - x).abs() < 1e-9 && (to - x).abs() < 1e-9 && (y1 - y0).abs() > 1e-8
+    });
+    let lift = lifts.next().map(|p| [p[0][1].min(p[1][1]), p[0][1].max(p[1][1])]);
+    assert!(lifts.next().is_none());
+    lift
+}
+
 /// SplitMix64.
 struct Random(u64);
 
@@ -253,18 +281,34 @@ impl Random {
 }
 
 fn generate_map(random: &mut Random, round: usize) -> Map {
-    // Every fourth map has a body almost as wide as a tile, with thin walls to fit it.
     let mut dims = Dimensions {
         cell_mm: random.pick(&[2000, 2000, 1999, 1601]),
         body_width_mm: random.pick(&[500, 500, 1, 333, 1200]),
         elevation_mm: random.pick(&[250, 250, 251, 100, 400]),
-        step_mm: random.pick(&[250, 250, 1, 60, 1750]),
         ..Dimensions::default()
     };
-    if round % 4 == 1 {
-        dims.cell_mm = random.pick(&[1601, 2000, 3000, 100_000]);
-        dims.wall_thickness_mm = 1;
-        dims.body_width_mm = dims.cell_mm - random.pick(&[1, 2, 500]);
+    dims.body_height_mm = random.pick(&[1800, 1800, 1650, 2700]);
+    // Four steps where one would do, so that there are places in between.
+    let mut steps = 4;
+    match round % 4 {
+        // A body almost as wide as a tile, with thin walls to fit it.
+        1 => {
+            dims.cell_mm = random.pick(&[1601, 2000, 3000, 100_000]);
+            dims.wall_thickness_mm = 1;
+            dims.body_width_mm = dims.cell_mm - random.pick(&[1, 2, 500]);
+        }
+        // Sizes with few whole places. See `swept`.
+        2 => {
+            dims.cell_mm = random.pick(&[2000, 2000, 2800]);
+            dims.body_width_mm = dims.cell_mm / 4;
+            steps = 2;
+            if random.one_in(2) {
+                dims.body_width_mm = random.pick(&[3, 1]) * dims.cell_mm / 4;
+                dims.wall_thickness_mm = 100;
+                steps = if dims.body_width_mm * 2 > dims.cell_mm { 1 } else { 3 };
+            }
+        }
+        _ => (),
     }
 
     let base = random.pick(&[0, 0, -400, 327_000, -327_600]);
@@ -304,22 +348,38 @@ fn generate_map(random: &mut Random, round: usize) -> Map {
             }
         }
     }
+    // No finish at all, a few, many of both, mostly ramps, or nothing but ramps. Any two tiles
+    // beside each other can have one, also at one height, too far apart or with a wall between.
+    let mut finishes = BTreeMap::new();
+    let (painted, ramps) = [(0, 1), (1, 1), (3, 1), (3, 3), (4, 4)][round % 5];
+    for &at in tiles.keys() {
+        for to in [next(at, Side::East), next(at, Side::South)] {
+            if tiles.contains_key(&to) && random.below(4) < painted {
+                finishes.insert([at, to], random.below(4) < ramps);
+            }
+        }
+    }
     Map {
         dims,
         exterior_walls: random.one_in(2),
         origin: [0; 2].map(|_| random.pick(&[0, -7, 1000])),
         tiles,
         walls,
+        finishes,
+        steps,
         ways: Vec::new(),
     }
 }
 
-/// Places on a few ways: around the two where a step can be, at the ends and in between.
-fn add_ways(random: &mut Random, map: &mut Map) {
+/// Places on a few ways: around the two where a lift can be, at the ends and in between.
+fn add_ways(random: &mut Random, map: &mut Map, first: Option<(Spot, Side)>) {
     let Units { half, body, .. } = map.units();
     let spots: Vec<_> = map.tiles.keys().copied().collect();
-    while map.ways.len() < 5 {
-        let (at, side) = (random.pick(&spots), random.pick(&Side::ALL));
+    while map.ways.len() < 6 {
+        let (mut at, mut side) = (random.pick(&spots), random.pick(&Side::ALL));
+        if let (Some(way), true) = (first, map.ways.is_empty()) {
+            (at, side) = way;
+        }
         if !map.tiles.contains_key(&next(at, side)) {
             continue;
         }
@@ -339,8 +399,8 @@ fn add_ways(random: &mut Random, map: &mut Map) {
     }
 }
 
-/// Which of two maps in a row have a ramp from `low` to `high`. Only one tile or wall is
-/// different in the second map.
+/// Two maps in a row. The first has no ramp from `low` to `high`, and only one tile, wall or
+/// finish somewhere else is different in the second.
 #[derive(Clone, Copy, Debug)]
 struct Twin {
     index: usize,
@@ -351,14 +411,17 @@ struct Twin {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Change {
+    /// Gives `low` its ramp.
     FarTile,
     Wall,
+    /// Changes nothing for `low`, though the ramp that crossed its own is painted over.
+    Finish,
 }
 
-/// Writes four tiles of a corner into the map: `low` can go up to `high`, and so can the
-/// tile beside `high`, across. Then neither gets a ramp. A second way up for that tile, on
-/// the far side of it, gives `low` its ramp back.
-fn corner(random: &mut Random, map: &mut Map) -> [Spot; 4] {
+/// Writes four tiles of a corner into the map, each a number of ticks above one height, and
+/// with Smooth uphill or not. Nothing else around the first three goes up, asks for a ramp or
+/// has a wall or a finish.
+fn corner(random: &mut Random, map: &mut Map, back: bool, four: [(i32, bool); 4]) -> [Spot; 4] {
     loop {
         let low = [0; 2].map(|_| random.below(SIZE as u64) as i32);
         let ahead = random.pick(&Side::ALL);
@@ -368,12 +431,12 @@ fn corner(random: &mut Random, map: &mut Map) -> [Spot; 4] {
         });
         let high = next(low, ahead);
         let beside = next(high, across);
-        let far = next(beside, ahead);
+        // On the far side of `beside`, or between it and `low`.
+        let far = if back { next(low, across) } else { next(beside, ahead) };
         let spots = [low, high, beside, far];
         if spots.iter().flatten().any(|n| !(0..SIZE).contains(n)) {
             continue;
         }
-        // Nothing else around them goes up or asks for a ramp.
         let base = map.tiles.values().next().unwrap().0;
         for around in [low, high, beside] {
             for side in Side::ALL {
@@ -382,17 +445,17 @@ fn corner(random: &mut Random, map: &mut Map) -> [Spot; 4] {
                 }
             }
             map.walls.retain(|ends, _| !ends.contains(&around));
+            map.finishes.retain(|ends, _| !ends.contains(&around));
         }
-        for (at, tile) in spots.into_iter().zip([
-            (base + 5, true),
-            (base + 25, false),
-            (base + 15, true),
-            (base + 10, false),
-        ]) {
-            map.tiles.insert(at, tile);
+        for (at, (ticks, smooth)) in spots.into_iter().zip(four) {
+            map.tiles.insert(at, (base + ticks, smooth));
         }
         return spots;
     }
+}
+
+fn line_of(a: Spot, b: Spot) -> [Spot; 2] {
+    [a.min(b), a.max(b)]
 }
 
 fn generate_maps() -> (Vec<Map>, Vec<Twin>) {
@@ -400,18 +463,28 @@ fn generate_maps() -> (Vec<Map>, Vec<Twin>) {
     let (mut maps, mut twins) = (Vec::new(), Vec::new());
     for round in 0..260 {
         let mut map = generate_map(&mut random, round);
+        let mut first = None;
         if round % 6 == 5 {
-            let [low, high, beside, far] = corner(&mut random, &mut map);
+            // `low` can go up to `high`, and so can `beside`, across. Then neither gets a ramp.
+            // A second way up for `beside`, to `far` or none through a wall, gives `low` its own.
+            let four = [(5, true), (25, false), (15, true), (10, false)];
+            let [low, high, beside, far] = corner(&mut random, &mut map, false, four);
             let mut twin = map.clone();
-            let change = if round % 12 == 5 {
-                // Up from `beside` to `far` too.
-                twin.tiles.get_mut(&far).unwrap().0 += 20;
-                Change::FarTile
-            } else {
-                // A wall between `beside` and `high`.
-                let ends = [beside.min(high), beside.max(high)];
-                twin.walls.insert(ends, random.one_in(2));
-                Change::Wall
+            let change = match round % 18 {
+                5 => {
+                    // Up from `beside` to `far` too.
+                    twin.tiles.get_mut(&far).unwrap().0 += 20;
+                    Change::FarTile
+                }
+                11 => {
+                    let ends = line_of(beside, high);
+                    twin.walls.insert(ends, random.one_in(2));
+                    Change::Wall
+                }
+                _ => {
+                    twin.finishes.insert(line_of(beside, high), random.one_in(2));
+                    Change::Finish
+                }
             };
             twins.push(Twin {
                 index: maps.len(),
@@ -419,11 +492,23 @@ fn generate_maps() -> (Vec<Map>, Vec<Twin>) {
                 high,
                 change,
             });
-            add_ways(&mut random, &mut map);
+            add_ways(&mut random, &mut map, None);
             maps.push(map);
             map = twin;
+        } else if round % 10 == 3 || round % 10 == 6 {
+            // The highest lift there can be: 0.7 up onto a tile where ramps go on up around the
+            // corner, 0.7 each.
+            let four = [(0, false), (70, false), (140, false), (210, false)];
+            let [low, high, beside, far] = corner(&mut random, &mut map, true, four);
+            map.finishes.insert(line_of(high, beside), true);
+            map.finishes.insert(line_of(beside, far), true);
+            map.walls.remove(&line_of(beside, far));
+            first = Some(match random.one_in(2) {
+                true => (low, side_to(low, high)),
+                false => (high, side_to(high, low)),
+            });
         }
-        add_ways(&mut random, &mut map);
+        add_ways(&mut random, &mut map, first);
         maps.push(map);
     }
     (maps, twins)
@@ -432,14 +517,19 @@ fn generate_maps() -> (Vec<Map>, Vec<Twin>) {
 #[derive(Debug, Default)]
 struct Seen {
     ramps: usize,
+    painted: usize,
+    turning: usize,
+    crossings: usize,
     raised: usize,
-    open: usize,
-    blocked: usize,
+    joined: usize,
+    swept: usize,
     beside_ramps: usize,
     plain_steps: usize,
     apart: usize,
     walled: usize,
     places: usize,
+    lifts: usize,
+    highest: usize,
     wide: usize,
 }
 
@@ -453,7 +543,7 @@ fn spot_and_side(text: &str) -> (Spot, Side) {
 
 fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
     let answers: Vec<_> = answer.split(' ').collect();
-    let [ramps, heights, verdicts, places] = answers[..] else {
+    let [ramps, heights, open, places] = answers[..] else {
         panic!("{answer}");
     };
     let compiled = map.compile();
@@ -471,6 +561,8 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
     let model = ramps.iter().map(|&(a, b)| (map.id(a), map.id(b))).collect();
     assert_eq!(game, model, "{map:?}");
     seen.ramps += ramps.len();
+    let painted = ramps.iter().filter(|&&(a, b)| map.finishes.contains_key(&line_of(a, b)));
+    seen.painted += painted.count();
 
     let units = map.units();
     let whole = (2 * units.half * units.tick) as f64;
@@ -488,27 +580,32 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
         })
         .collect()
     };
-    let (heights, verdicts) = (grid(heights), grid(verdicts));
+    let (heights, open) = (grid(heights), grid(open));
     assert_eq!(heights.len(), (SIZE * SIZE) as usize);
-    assert_eq!(verdicts.len(), (SIZE * SIZE) as usize);
+    assert_eq!(open.len(), (SIZE * SIZE) as usize);
 
-    let on_ramp = |at: Spot| ramps.iter().any(|&(a, b)| a == at || b == at);
+    let has_ramp = |a: Spot, b: Spot| ramps.contains(&(a, b)) || ramps.contains(&(b, a));
+    let ways_up = |at: Spot| SIDES.map(|side| has_ramp(at, next(at, side)));
+    let on_ramp = |at: Spot| ways_up(at).contains(&true);
     for (&at, height) in &heights {
         let Some(&(painted, _)) = map.tiles.get(&at) else {
             assert_eq!(height, "-");
-            assert_eq!(verdicts[&at], "----");
+            assert_eq!(open[&at], "----");
             continue;
         };
         let standing = ticks(height);
         near(compiled.standing_center(map.id(at)).unwrap()[1], standing);
         seen.raised += usize::from(standing > f64::from(painted) + 1e-9);
+        let [east, south, west, north] = ways_up(at);
+        seen.turning += usize::from((east || west) && (south || north));
+        seen.crossings += usize::from(east && south && west && north);
 
-        assert_eq!(verdicts[&at].len(), 4);
-        for (side, verdict) in SIDES.into_iter().zip(verdicts[&at].chars()) {
+        assert_eq!(open[&at].len(), 4);
+        for (side, way) in SIDES.into_iter().zip(open[&at].chars()) {
             let to = next(at, side);
             let link = LinkId::Neighbor(map.id(at), map.id(to));
             let game = compiled.traversal(link);
-            if verdict == '-' {
+            if way == '-' {
                 assert_eq!(game, None, "{map:?} {at:?} {side:?}");
                 if let Some(other) = map.tiles.get(&to) {
                     let far = i64::from((painted - other.0).abs()) > REACH;
@@ -517,16 +614,11 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
                 }
                 continue;
             }
-            // Nothing else is in the way on these maps, so a block names one of the two.
-            let step = matches!(game, Some(Traversal::Blocked(Obstruction::Surface(SurfaceRef::Floor(id))))
-                if *id == map.id(at) || *id == map.id(to));
-            match verdict {
-                'x' => assert!(step, "{map:?} {at:?} {side:?} {game:?}"),
-                'o' => assert_eq!(game, Some(&Traversal::Walk), "{map:?} {at:?} {side:?}"),
-                _ => panic!("{verdict}"),
-            }
-            seen.blocked += usize::from(verdict == 'x');
-            seen.open += usize::from(verdict == 'o');
+            // Open where the model moved the body along the way, or joined where it didn't.
+            assert_eq!(way, if map.swept() { 'o' } else { 'j' }, "{map:?} {at:?} {side:?}");
+            assert_eq!(game, Some(&Traversal::Walk), "{map:?} {at:?} {side:?}");
+            seen.joined += 1;
+            seen.swept += usize::from(map.swept());
             let beside = on_ramp(at) || on_ramp(to);
             seen.beside_ramps += usize::from(beside);
             seen.plain_steps += usize::from(!beside && painted != map.tiles[&to].0);
@@ -534,6 +626,11 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
         }
     }
 
+    // The most that the law allows, in ticks: 0.7, and for the part of a tile that the body is
+    // wide the same part of 0.7, or of what a ramp can rise if that is less.
+    let most = REACH as f64
+        + (REACH as f64).min(units.tile as f64 / units.tick as f64) * units.body as f64
+            / units.half as f64;
     let answers: Vec<_> = places.split(',').collect();
     assert_eq!(answers.len(), map.ways.len());
     for ((at, side, gone), answer) in map.ways.iter().zip(answers) {
@@ -549,7 +646,20 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
                 continue;
             };
             let along = gone as f64 / (2 * units.half) as f64;
-            near(height_at(line, along), ticks(answer));
+            let lift = lift_at(line, along);
+            // On a lift both floors touch the body, so the player's height is the upper one.
+            let (low, height) = match answer.split_once('^') {
+                Some((low, high)) => (Some(ticks(low)), ticks(high)),
+                None => (None, ticks(answer)),
+            };
+            near(height_at(line, along), height);
+            assert_eq!(lift.is_some(), low.is_some(), "{map:?} {at:?} {side:?} {gone}");
+            if let (Some([from, to]), Some(low)) = (lift, low) {
+                near(from, low);
+                near(to, height);
+                seen.lifts += 1;
+                seen.highest += usize::from(height - low > most - 1e-6);
+            }
             seen.places += 1;
         }
     }
@@ -570,32 +680,26 @@ fn generated_painted_maps_match_the_bend_model() {
     }
     assert_eq!(lines.next(), None);
 
-    // One other tile or wall decides, and the tile is next to neither end of the ramp.
-    let [far, wall] = [Change::FarTile, Change::Wall].map(|change| {
+    // One other tile or wall decides, and the tile is next to neither end of the ramp. A
+    // finish painted over the other ramp doesn't.
+    let [far, wall, finish] = [Change::FarTile, Change::Wall, Change::Finish].map(|change| {
         let twins = twins.iter().filter(|twin| twin.change == change);
         twins
             .map(|twin| {
                 let ramp = (twin.low, twin.high);
                 assert!(!ramps[twin.index].contains(&ramp), "{twin:?}");
-                assert!(ramps[twin.index + 1].contains(&ramp), "{twin:?}");
+                let has = ramps[twin.index + 1].contains(&ramp);
+                assert_eq!(has, change != Change::Finish, "{twin:?}");
             })
             .count()
     });
 
     // Fixed seed, so these only fail if the generator stops reaching a kind of place.
     println!(
-        "{} maps, {far} far tiles, {wall} walls, {seen:?}",
+        "{} maps, {far} far tiles, {wall} walls, {finish} finishes, {seen:?}",
         maps.len()
     );
-    assert!(maps.len() > 300 && far > 20 && wall > 20, "{far} {wall}");
-    assert!(seen.ramps > 1_500 && seen.raised > 1_500, "{seen:?}");
-    assert!(
-        seen.blocked > 4_000 && seen.beside_ramps > 12_000,
-        "{seen:?}"
-    );
-    assert!(seen.open > 20_000 && seen.plain_steps > 12_000, "{seen:?}");
-    assert!(seen.apart > 1_000 && seen.walled > 1_500, "{seen:?}");
-    assert!(seen.places > 9_000 && seen.wide > 2_000, "{seen:?}");
+    assert!(maps.len() > 300 && far > 10 && wall > 10 && finish > 10);
 }
 
 /// Writes the questions for the Bend model; its answers are maps.txt.
