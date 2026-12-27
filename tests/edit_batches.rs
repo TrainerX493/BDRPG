@@ -56,7 +56,10 @@ fn any_of<T: Copy>(r: &mut Random, there: &[T], missing: T) -> T {
 /// Mostly possible on `map`, sometimes not. `gaps` is for [`number`].
 fn any_edit(r: &mut Random, map: &Dungeon, gaps: bool) -> Edit {
     let floors: Vec<_> = map.floors().keys().copied().collect();
-    let floor = |r: &mut Random| any_of(r, &floors, NodeId(99));
+    // For an edit of a floor that isn't there: one that was erased, maybe by this very group.
+    let mut gone = (1..map.next_node_id().unwrap().0).rev().map(NodeId);
+    let gone = gone.find(|id| !floors.contains(id)).unwrap_or(NodeId(99));
+    let floor = |r: &mut Random| any_of(r, &floors, gone);
     let side = r.pick(&Side::ALL);
     let layout = map.layout();
     let surfaces: Vec<_> = layout.custom_surfaces().keys().copied().collect();
