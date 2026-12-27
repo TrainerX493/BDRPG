@@ -12,7 +12,7 @@ A painted map is a set of tiles with a height each, the walls between them, the 
 
 All three hold for every painted map, tile size, body width and body height, with one condition: the body is narrower than a tile. The game refuses any other size, and [the examples](../examples.bend) show why it's needed.
 
-**The highest lift is real.** It is higher than the player, who is 1,800 mm tall at the default sizes. It takes a full step of 0.7 onto a tile where ramps go on up around a corner, 0.7 each. The law says that this can happen, that the way is open then too, and that no lift is ever higher.
+**The highest lift is real.** It is higher than the player, who is 1,800 mm tall at the default sizes. It takes a full step of 0.7 onto a tile where ramps go on up around a corner, 0.7 each. The examples show it. By the laws the way is open then too, and no lift is ever higher.
 
 **There is no other limit on a step.** The map's own step size, 250 mm by default, is saved but doesn't matter for walking, beside a ramp or not. PM1 has no such number.
 

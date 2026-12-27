@@ -281,7 +281,7 @@ f49e08472f465ada92222cf85e8f60ffb4456754c7bb3c3dfc09b468b850410a  statements.ben
 b6d32ac76931fa678cda25f3c27142c67cf4561f0213b9e432e6cf0b3b16c364  map.bend
 8fb4b197dd8f8980efa3f97ddda1f1015bfc5c979d18ed7775c5b0f7ac2a0574  subject.bend
 ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
-72b7e2448baf6526f3b49ac3bfb7386c8e372cb2a2b534043f58e4e5199c0a8d  SOURCES.sha256
+19b1a14c3157c48420e0cd81b179f0e636fe2684d4989f7dacb5f51cab225d2f  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
