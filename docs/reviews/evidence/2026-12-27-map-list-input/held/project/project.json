@@ -1,0 +1,547 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 2,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Cardinal",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 102,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            10,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            20,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            30,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            40,
+            {
+              "x": 1,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            77,
+            {
+              "x": 5,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            78,
+            {
+              "x": 4,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            79,
+            {
+              "x": 4,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            80,
+            {
+              "x": 3,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            81,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            82,
+            {
+              "x": 2,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            83,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            84,
+            {
+              "x": -1,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            85,
+            {
+              "x": -1,
+              "z": -2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            86,
+            {
+              "x": -2,
+              "z": -2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            87,
+            {
+              "x": -3,
+              "z": -2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            88,
+            {
+              "x": -3,
+              "z": -3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            89,
+            {
+              "x": -4,
+              "z": -3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            90,
+            {
+              "x": -5,
+              "z": -3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            91,
+            {
+              "x": -5,
+              "z": -4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            92,
+            {
+              "x": -6,
+              "z": -4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            93,
+            {
+              "x": -7,
+              "z": -4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            94,
+            {
+              "x": -7,
+              "z": -5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            95,
+            {
+              "x": -8,
+              "z": -5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            96,
+            {
+              "x": -9,
+              "z": -5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            97,
+            {
+              "x": -10,
+              "z": -5,
+              "level_tenths": 0
+            }
+          ],
+          [
+            98,
+            {
+              "x": -10,
+              "z": -6,
+              "level_tenths": 0
+            }
+          ],
+          [
+            99,
+            {
+              "x": -11,
+              "z": -6,
+              "level_tenths": 0
+            }
+          ],
+          [
+            100,
+            {
+              "x": -12,
+              "z": -6,
+              "level_tenths": 0
+            }
+          ],
+          [
+            101,
+            {
+              "x": -12,
+              "z": -7,
+              "level_tenths": 0
+            }
+          ],
+          [
+            102,
+            {
+              "x": -13,
+              "z": -7,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 30,
+            "side": "east",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 10,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        },
+        "finishes": [
+          [
+            10,
+            84,
+            "step"
+          ],
+          [
+            20,
+            83,
+            "step"
+          ],
+          [
+            30,
+            40,
+            "step"
+          ],
+          [
+            30,
+            81,
+            "step"
+          ],
+          [
+            40,
+            82,
+            "step"
+          ],
+          [
+            40,
+            83,
+            "step"
+          ],
+          [
+            77,
+            78,
+            "step"
+          ],
+          [
+            78,
+            79,
+            "step"
+          ],
+          [
+            79,
+            80,
+            "step"
+          ],
+          [
+            80,
+            81,
+            "step"
+          ],
+          [
+            81,
+            82,
+            "step"
+          ],
+          [
+            83,
+            84,
+            "step"
+          ],
+          [
+            84,
+            85,
+            "step"
+          ],
+          [
+            85,
+            86,
+            "step"
+          ],
+          [
+            86,
+            87,
+            "step"
+          ],
+          [
+            87,
+            88,
+            "step"
+          ],
+          [
+            88,
+            89,
+            "step"
+          ],
+          [
+            89,
+            90,
+            "step"
+          ],
+          [
+            90,
+            91,
+            "step"
+          ],
+          [
+            91,
+            92,
+            "step"
+          ],
+          [
+            92,
+            93,
+            "step"
+          ],
+          [
+            93,
+            94,
+            "step"
+          ],
+          [
+            94,
+            95,
+            "step"
+          ],
+          [
+            95,
+            96,
+            "step"
+          ],
+          [
+            96,
+            97,
+            "step"
+          ],
+          [
+            97,
+            98,
+            "step"
+          ],
+          [
+            98,
+            99,
+            "step"
+          ],
+          [
+            99,
+            100,
+            "step"
+          ],
+          [
+            100,
+            101,
+            "step"
+          ],
+          [
+            101,
+            102,
+            "step"
+          ]
+        ]
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Archive",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 5,
+          "boundaries": 1,
+          "transitions": 1
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            4,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            5,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 1,
+            "side": "east",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "id": 1,
+            "from": 5,
+            "to": 1,
+            "kind": "portal"
+          }
+        ],
+        "start": {
+          "floor": 1,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

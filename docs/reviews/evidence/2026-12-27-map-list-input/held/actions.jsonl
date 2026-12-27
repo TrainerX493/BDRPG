@@ -1,0 +1,47 @@
+{"ms": 144792801, "event": "capture", "name": "0-start", "sha256": "1f76de67c0c66e3f49eb2824ee111946b31a582fdf27ff20109b49d910f1b2dd"}
+{"ms": 144792802, "event": "key", "key": "Ctrl+F"}
+{"ms": 144792983, "event": "button", "button": "left", "down": true, "at": [700, 460]}
+{"ms": 144793263, "event": "move", "at": [735, 460]}
+{"ms": 144793437, "event": "capture", "name": "stroke", "sha256": "c5b535548d5b009cd5777932fbdda5eb5e4111847b5bc4a7d0f98c1a5db87462"}
+{"ms": 144793437, "event": "project", "name": "stroke", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144793437, "event": "click", "at": [85, 126], "button": "right"}
+{"ms": 144794030, "event": "capture", "name": "right-click", "sha256": "ca3119b211da83a3471e817b2c66286b467b28d0ad0a874bfa5991c914e061da"}
+{"ms": 144794030, "event": "project", "name": "right-click", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144794030, "event": "move", "at": [119, 205]}
+{"ms": 144794213, "event": "capture", "name": "crossing", "sha256": "ca3119b211da83a3471e817b2c66286b467b28d0ad0a874bfa5991c914e061da"}
+{"ms": 144794213, "event": "project", "name": "crossing", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144794213, "event": "button", "button": "left", "down": false, "at": [119, 205]}
+{"ms": 144794519, "event": "capture", "name": "released", "sha256": "ef6f6b76579c622f493f73a9554745a31f86b076dad8fc03fe94e8cabec63b70"}
+{"ms": 144794520, "event": "project", "name": "released", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144794520, "event": "key", "key": "Escape"}
+{"ms": 144794687, "event": "key", "key": "Ctrl+S"}
+{"ms": 144794897, "event": "capture", "name": "after", "sha256": "06aca404bb293c7d03da83a85f9524efbd743de35c2f9808a1f74018192e5d2f"}
+{"ms": 144794897, "event": "project", "name": "after", "maps": ["Cardinal", "Archive"], "floors": [40, 5]}
+{"ms": 144794897, "event": "key", "key": "Ctrl+Z"}
+{"ms": 144795065, "event": "key", "key": "Ctrl+S"}
+{"ms": 144795272, "event": "capture", "name": "undo", "sha256": "111ced5f0a033651403fad27d73515c3cad74ddc77303731117ccf50c0ff96bf"}
+{"ms": 144795272, "event": "project", "name": "undo", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144795272, "event": "key", "key": "Ctrl+Y"}
+{"ms": 144795441, "event": "key", "key": "Ctrl+S"}
+{"ms": 144795647, "event": "capture", "name": "redo", "sha256": "06aca404bb293c7d03da83a85f9524efbd743de35c2f9808a1f74018192e5d2f"}
+{"ms": 144795647, "event": "project", "name": "redo", "maps": ["Cardinal", "Archive"], "floors": [40, 5]}
+{"ms": 144795647, "event": "key", "key": "Ctrl+Z"}
+{"ms": 144795815, "event": "key", "key": "Ctrl+S"}
+{"ms": 144796022, "event": "capture", "name": "before-menu", "sha256": "111ced5f0a033651403fad27d73515c3cad74ddc77303731117ccf50c0ff96bf"}
+{"ms": 144796023, "event": "project", "name": "before-menu", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144796023, "event": "click", "at": [85, 126], "button": "right"}
+{"ms": 144796622, "event": "capture", "name": "menu", "sha256": "03d9bd3f41533ac6adad7ced18177d7ea3ede370370a7af66591e5a8eca321a9"}
+{"ms": 144796622, "event": "project", "name": "menu", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144796622, "event": "button", "button": "left", "down": true, "at": [691, 430]}
+{"ms": 144796930, "event": "capture", "name": "held", "sha256": "50673e04008d8967d46ad0c3548e39183bc0f21f7e098ff6dcc3d1c420e01174"}
+{"ms": 144796930, "event": "project", "name": "held", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144796930, "event": "move", "at": [119, 205]}
+{"ms": 144797113, "event": "capture", "name": "dragging", "sha256": "01b60a36d3cbbc4e39864f72064b87ede42cb928933d79768f1c629a8113f406"}
+{"ms": 144797113, "event": "project", "name": "dragging", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144797113, "event": "button", "button": "left", "down": false, "at": [119, 205]}
+{"ms": 144797421, "event": "capture", "name": "release", "sha256": "f3fba12e838d1c80decbf1bd5ad4153d72b6bd1b9af3a5c947bdac8b668ad731"}
+{"ms": 144797421, "event": "project", "name": "release", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144797421, "event": "key", "key": "Escape"}
+{"ms": 144797589, "event": "key", "key": "Ctrl+S"}
+{"ms": 144797796, "event": "capture", "name": "after-menu", "sha256": "d637b04266d2eb00e1ece5b7cd6e24eda26933f013af8bfd3b14de7dbd595c2e"}
+{"ms": 144797797, "event": "project", "name": "after-menu", "maps": ["Cardinal", "Archive"], "floors": [30, 5]}

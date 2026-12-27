@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "step": "menu first then drag from map across menu",
+  "reason": null,
+  "editor_sha256": "8b5cf374dfad46f26ef225a11e28af856993885d0ed6ac321f44db35d39401a0",
+  "project_sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a",
+  "size": "1280x720",
+  "scale": 1,
+  "renderer": "gles2",
+  "editor_args": [],
+  "steps_sha256": "b4c3a45738f1e1c073054000cbe1b325a42ae93db47380516ada2f8de23e17d8",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

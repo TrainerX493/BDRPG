@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "step": "redo and fresh deliberate paint",
+  "reason": null,
+  "editor_sha256": "8b5cf374dfad46f26ef225a11e28af856993885d0ed6ac321f44db35d39401a0",
+  "project_sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a",
+  "size": "1280x720",
+  "scale": 1,
+  "renderer": "gles2",
+  "editor_args": [],
+  "steps_sha256": "3d9d6ddf395adafa2cce46fea99a2ecc803439eafe0e6b63ab9427ba0203cc75",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
