@@ -216,6 +216,8 @@ impl Authored {
         let finishes = map.finishes();
         Self {
             finishes: finishes
+                // Loading refuses a pair that is stored the other way round.
+                .inspect(|(a, b, _)| assert!(a < b, "finish of {a:?} and {b:?}"))
                 .map(|(a, b, finish)| (pair(place(a), place(b)), finish))
                 .collect(),
             floors: map
