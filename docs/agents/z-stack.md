@@ -21,7 +21,7 @@ Every demo option keeps the layout and controls in [UI.md](../UI.md) and [Master
 
 - **Viewports.** Check each option at 1280×720 (default) and 1366×768 with display scale 1.5 (smallest supported desktop, owner decision 2026-12-07). Test both at UI scales 1.0 and 1.5. Include a 375 px phone viewport for demo review. The native editor targets desktop only.
 - **Scenarios.** Where options differ, show cardinal and angled construction, stacked floors and overlapping surfaces, an invalid placement with its diagnostic, undo and a dense map.
-- **Decision.** Record the base revision, fixture, demo link and owner’s pick in the spec, ticket or ADR.
+- **Decision.** Record the base revision, fixture, demo link, selected option and who chose it in the spec, ticket or ADR.
 - **Limits.** An HTML demo compares designs. It proves nothing about native input, rendering, 3D picking or performance. Check those in the desktop editor.
 
 ## Evidence by change kind
