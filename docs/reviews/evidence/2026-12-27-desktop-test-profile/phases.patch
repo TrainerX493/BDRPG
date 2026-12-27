@@ -1,0 +1,184 @@
+diff --git i/desktop/src/workspace/tests/selection.rs w/desktop/src/workspace/tests/selection.rs
+index 805525bc..a62f289e 100644
+--- i/desktop/src/workspace/tests/selection.rs
++++ w/desktop/src/workspace/tests/selection.rs
+@@ -68,6 +68,105 @@ fn workspace_with(
+     (h, hall, yard)
+ }
+ 
++std::thread_local! {
++    static FRAME_TIME: std::cell::Cell<(u64, u128)> = const { std::cell::Cell::new((0,0)) };
++}
++
++struct CaseClock {
++    at: std::time::Instant,
++    ticks: Vec<u128>,
++    init_frames: (u64,u128),
++}
++
++impl CaseClock {
++    fn start() -> Self {
++        FRAME_TIME.with(|cell| cell.set((0,0)));
++        let ticks = Vec::with_capacity(6);
++        Self { at: std::time::Instant::now(), ticks, init_frames: (0,0) }
++    }
++    fn mark(&mut self) {
++        let now = std::time::Instant::now();
++        self.ticks.push(now.duration_since(self.at).as_nanos());
++        self.at = now;
++    }
++    fn finish(mut self, rows: &mut String) {
++        use std::fmt::Write;
++        self.mark();
++        let (calls, ui) = FRAME_TIME.with(|cell| cell.get());
++        for ns in self.ticks { write!(rows, "{ns},").unwrap(); }
++        writeln!(rows, "{},{},{calls},{ui}",self.init_frames.0,self.init_frames.1).unwrap();
++    }
++}
++
++fn emit_clock(name: &str, start: u128, elapsed: u128, rows: &str) {
++    let dir = std::env::var_os("BDRPG_MEASURE_DIR").unwrap();
++    std::fs::write(std::path::PathBuf::from(dir).join(name), format!("{start},{elapsed}\n{rows}")).unwrap();
++}
++
++fn probe_workspace(
++    clock: &mut CaseClock,
++    root: &std::path::Path,
++    more: &[Edit],
++) -> (Harness<'static, Editor>, MapId, MapId) {
++    let cells: Vec<_> = (0..2)
++        .flat_map(|z| (0..3).map(move |x| Cell::new(x, z, 0)))
++        .collect();
++    let mut edits: Vec<_> = (1..)
++        .zip(&cells)
++        .map(|(id, &cell)| Edit::Paint(NodeId(id), cell))
++        .collect();
++    let wall = Boundary {
++        id: BoundaryId(1),
++        kind: BoundaryKind::Wall,
++    };
++    edits.push(Edit::SetBoundary(NodeId(3), Side::East, wall));
++    edits.extend_from_slice(more);
++    let mut project = Project::default();
++    let hall = project
++        .add_map("Hall".into(), Dungeon::default().edited(&edits).unwrap())
++        .unwrap();
++    let yard = project.add_map("Yard".into(), Dungeon::default()).unwrap();
++    let dir = root.join("project");
++    std::fs::create_dir(&dir).unwrap();
++    clock.mark();
++    project.save(&dir).unwrap();
++    clock.mark();
++    let session = Session::open(&dir, None).unwrap();
++    clock.mark();
++    let keymap = crate::shortcuts::Keymap::from_path(
++        Ok(root.join("config/bdrpg/shortcuts.conf")),
++        session.directory(),
++    );
++    let mut editor = Editor::new(session, keymap, None, None);
++    editor
++        .canvas
++        .set_view(crate::canvas::View::new(vec2(4.0, 1.0), 40.0));
++    let mut h = Harness::builder()
++        .with_size(vec2(1366., 768.))
++        .build_ui_state(
++            |ui, editor| {
++                let begin = std::time::Instant::now();
++                // The same order as the native frame: shortcuts, then interruptions, then UI.
++                let lost = ui.input(|i| i.events.contains(&Event::WindowFocused(false)));
++                crate::shortcuts::route(ui.ctx(), editor);
++                crate::settle(ui.ctx(), editor, lost);
++                show(ui, editor);
++                crate::dialogs::show(ui.ctx(), editor, None);
++                let ns = begin.elapsed().as_nanos();
++                FRAME_TIME.with(|cell| {
++                    let (count, old) = cell.get();
++                    cell.set((count+1, old+ns));
++                });
++            },
++            editor,
++        );
++    h.run();
++    assert_eq!(h.state().session.map_id(), hall);
++    clock.mark();
++    clock.init_frames = FRAME_TIME.with(|cell| cell.replace((0,0)));
++    (h, hall, yard)
++}
++
+ fn key(h: &mut Harness<'_, Editor>, modifiers: Modifiers, key: egui::Key) {
+     for pressed in [true, false] {
+         h.input_mut().events.push(Event::Key {
+@@ -718,6 +817,9 @@ fn field_center(h: &mut Harness<'_, Editor>, field: usize) -> egui::Pos2 {
+ 
+ #[test]
+ fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
++    let start = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
++    let wall = std::time::Instant::now();
++    let mut rows = String::with_capacity(16384);
+     for scale in [1., 1.5] {
+         for field in 0..4 {
+             for shortcut in [egui::Key::Delete, egui::Key::X] {
+@@ -728,8 +830,9 @@ fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
+                     "escape first",
+                     "escape, then press",
+                 ] {
++                    let mut clock = CaseClock::start();
+                     let root = tempfile::tempdir().unwrap();
+-                    let (mut h, _, _) = workspace(root.path());
++                    let (mut h, _, _) = probe_workspace(&mut clock, root.path(), &[]);
+                     h.set_size(vec2(1366., 768.) / scale);
+                     h.run();
+                     select_hall(&mut h);
+@@ -774,10 +877,15 @@ fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
+                         assert_eq!(s.revision(), 0, "{case}");
+                         assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
+                     }
++                    clock.mark();
++                    drop(h);
++                    drop(root);
++                    clock.finish(&mut rows);
+                 }
+             }
+         }
+     }
++    emit_clock("2", start, wall.elapsed().as_nanos(), &rows);
+ }
+ 
+ #[test]
+@@ -852,6 +960,9 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
+ 
+ #[test]
+ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
++    let start = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
++    let wall = std::time::Instant::now();
++    let mut rows = String::with_capacity(16384);
+     // The brush (field 0) runs in its default tenths and with Exact height; the range takes hundredths.
+     for (field, exact) in [(0, false), (0, true), (1, false), (2, false)] {
+         let fine = field != 0 || exact;
+@@ -864,8 +975,9 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
+                 "long hold",
+             ] {
+                 for drag in [false, true] {
++                    let mut clock = CaseClock::start();
+                     let root = tempfile::tempdir().unwrap();
+-                    let (mut h, _, _) = workspace(root.path());
++                    let (mut h, _, _) = probe_workspace(&mut clock, root.path(), &[]);
+                     h.state_mut().exact_paint_height = exact;
+                     select_hall(&mut h);
+                     let at = field_center(&mut h, field);
+@@ -914,10 +1026,15 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
+                     } else if !drag {
+                         assert_eq!(value(&h), start, "{case}");
+                     }
++                    clock.mark();
++                    drop(h);
++                    drop(root);
++                    clock.finish(&mut rows);
+                 }
+             }
+         }
+     }
++    emit_clock("3", start, wall.elapsed().as_nanos(), &rows);
+ }
+ 
+ fn clear_focus(h: &mut Harness<'_, Editor>) {

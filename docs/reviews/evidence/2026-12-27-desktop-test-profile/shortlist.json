@@ -1,0 +1,22 @@
+{
+  "groups": [
+    "workspace::tests::map_view::",
+    "workspace::tests::selection::",
+    "workspace::tests::paint_elevation_",
+    "preview::panel::tests::native::looking::",
+    "workspace::tests::pending::",
+    "workspace::inventory::",
+    "preview::scene::",
+    "remote::tests::"
+  ],
+  "exact": [
+    "workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was",
+    "workspace::tests::selection::keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map",
+    "workspace::tests::selection::number_fields_type_keys_sent_while_held_and_a_drag_drops_them",
+    "workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions",
+    "preview::panel::tests::native::looking::tapping_forward_down_a_passage_in_view_keeps_the_view_along_it",
+    "preview::panel::tests::native::looking::walking_turns_to_the_side_in_view_and_the_view_faces_forward_again",
+    "workspace::tests::pending::opening_tab_and_next_update_tab_take_both_native_focus_steps",
+    "workspace::inventory::tests::find_single_click_drag_and_cancel_keep_native_editing"
+  ]
+}
