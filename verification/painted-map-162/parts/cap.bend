@@ -1,9 +1,7 @@
 import Base
 import ../map.bend as P
-import ../subject.bend as M
 import ../statements.bend as L
 import ./facts.bend as F
-import ./logic.bend as B
 import ./tile.bend as T
 import ./face.bend as C
 import ./paint.bend as I

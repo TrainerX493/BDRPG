@@ -1,20 +1,12 @@
 import Base
-import ../../highest-support-162/subject.bend as S
-import ../../highest-support-162/statements.bend as H
 import ../../highest-support-162/order.bend as O
 import ../subject.bend as M
-import ../statements.bend as L
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G
 import ./numbers.bend as N
-import ./at.bend as Q
 import ./strip.bend as R
 import ./tile.bend as T
-import ./spot.bend as C
-import ./fan.bend as X
-import ./turn.bend as W
-import ./plain.bend as E
 
 # How far the floor lifts a body that is centered on its tile, and why a tile that goes straight
 # across the way counts as one flat piece.

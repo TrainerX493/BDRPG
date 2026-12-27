@@ -6,17 +6,14 @@ import ../statements.bend as L
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G
-import ./numbers.bend as N
 import ./logic.bend as B
 import ./at.bend as Q
-import ./strip.bend as R
 import ./tile.bend as T
 import ./spot.bend as X
 import ./turn.bend as W
 import ./face.bend as C
 import ./under.bend as U
 import ./way.bend as V
-import ./corner.bend as K
 import ./near.bend as D
 import ./group.bend as I
 import ./cap.bend as H

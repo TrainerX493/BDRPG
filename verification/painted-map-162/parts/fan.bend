@@ -2,7 +2,6 @@ import Base
 import ../../highest-support-162/subject.bend as S
 import ../../highest-support-162/statements.bend as H
 import ../subject.bend as M
-import ../statements.bend as L
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G
@@ -28,10 +27,6 @@ def after_is(+y: Nat, +up: Nat, +down: Nat, +t: Nat, +above: F.Le(Nat.mul(t, dow
   +z = M.after_steps(y, t, up, down)
   A.same([y, t, up, z, down], [A.Even{G.L{1n}, G.L{0n}, G.A{G.M{G.V{1n}, G.V{4n}}, G.V{3n}}, G.A{G.V{0n}, G.M{G.V{1n}, G.V{2n}}}}], G.A{G.V{3n}, G.M{G.V{1n}, G.V{4n}}},
     G.A{G.V{0n}, G.M{G.V{1n}, G.V{2n}}}, 0n, (R.end_is(y, t, up, down, above), Unit{}), {==})
-
-# A line that is above the ground at both ends of it, for each of the four pieces.
-def level_is(+half: Nat, +h: Nat) -> F.Same(M.level(half, h), Nat.mul(h, Nat.add(half, half))):
-  R.same_self(M.level(half, h))
 
 # Under the body's side: the height next to the center, and the height where the line to the corner is.
 def inner(+half: Nat, +body: Nat, +h: Nat, +beside: Nat) -> Nat:

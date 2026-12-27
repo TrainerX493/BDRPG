@@ -128,12 +128,6 @@ def sub_self(a: Nat) -> {Nat.sub(a, a) == 0n : Nat}:
     case 1n+p:
       sub_self(p)
 
-# a + 1 + p is not at most a.
-def no_room(+a: Nat, +p: Nat, le: L.AtMost(Nat.add(a, 1n+p), a)) -> Empty:
-  not_less(a, O.trans(1n+a, Nat.add(a, 1n+p), a,
-    le_as(1n+a, 1n+Nat.add(a, p), 1n+a, Nat.add(a, 1n+p), {==},
-      Equal.sym(Nat, Nat.add(a, 1n+p), 1n+Nat.add(a, p), G.add_succ(a, p)), O.le_add(a, p)), le))
-
 # a is at most k plus what is left of it after k.
 def refill(a: Nat, k: Nat) -> L.AtMost(a, Nat.add(k, Nat.sub(a, k))):
   match a k:

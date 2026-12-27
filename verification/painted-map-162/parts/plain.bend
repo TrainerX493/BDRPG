@@ -1,7 +1,6 @@
 import Base
 import ../../highest-support-162/subject.bend as S
 import ../../highest-support-162/statements.bend as H
-import ../../highest-support-162/order.bend as O
 import ../subject.bend as M
 import ../statements.bend as L
 import ./facts.bend as F

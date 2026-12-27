@@ -365,7 +365,3 @@ def c() -> Term:
 
 def d() -> Term:
   V{3n}
-
-def e() -> Term:
-  V{4n}
-

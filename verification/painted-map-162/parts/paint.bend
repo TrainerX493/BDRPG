@@ -66,10 +66,6 @@ def or_false(b: Bool) -> {b || False{} == b : Bool}:
     case False{}:
       {==}
 
-def two_ways.up(a: Bool, -b: Bool, e: {a == True{} : Bool}) -> {b == a && b : Bool}:
-  %Equal.sym(Bool, a, True{}, e) : {b == _ && b : Bool}
-  {==}
-
 # Up from either end.
 def two_ways(+h: Nat, +k: Nat, +steep: Nat) ->
     {(Nat.is_lt(h, k) && Nat.is_le(Nat.sub(k, h), steep)) || (Nat.is_lt(k, h) && Nat.is_le(Nat.sub(h, k), steep)) ==

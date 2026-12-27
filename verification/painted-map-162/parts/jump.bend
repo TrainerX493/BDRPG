@@ -6,8 +6,6 @@ import ../subject.bend as M
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G
-import ./at.bend as Q
-import ./strip.bend as R
 import ./fan.bend as X
 import ./corner.bend as K
 import ./top.bend as T

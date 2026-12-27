@@ -1,23 +1,18 @@
 import Base
-import ../../highest-support-162/subject.bend as S
 import ../../highest-support-162/order.bend as O
 import ../map.bend as P
 import ../subject.bend as M
-import ../statements.bend as L
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G
 import ./numbers.bend as N
-import ./logic.bend as B
 import ./at.bend as Q
 import ./fan.bend as Z
-import ./tile.bend as T
 import ./under.bend as U
 import ./way.bend as V
 import ./corner.bend as K
 import ./top.bend as C
 import ./jump.bend as J
-import ./ledge.bend as E
 import ./group.bend as I
 import ./rise.bend as R
 

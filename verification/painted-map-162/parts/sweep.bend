@@ -1,5 +1,4 @@
 import Base
-import ../../highest-support-162/subject.bend as S
 import ../../highest-support-162/order.bend as O
 import ../map.bend as P
 import ../subject.bend as M
@@ -7,10 +6,8 @@ import ../statements.bend as L
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G
-import ./numbers.bend as N
 import ./logic.bend as B
 import ./at.bend as Q
-import ./tile.bend as T
 import ./under.bend as U
 import ./way.bend as V
 import ./jump.bend as J
@@ -139,13 +136,6 @@ def not_yes(b: Bool, no: F.Yes(b) -> Empty) -> F.Yes(Bool.not(b)):
       no(Unit{})
     case False{}:
       Unit{}
-
-def two_yes(a: Bool, -b: Bool, yes: F.Yes(a && b)) -> F.Both(F.Yes(a), F.Yes(b)):
-  match a:
-    case True{}:
-      (Unit{}, yes)
-    case False{}:
-      Empty.absurd(F.Both(F.Yes(False{}), F.Yes(b)), yes)
 
 # The place `x`, `z` of the map is strictly inside the body's square.
 def Square(x_axis: Bool, +a: Nat, +b: Nat, +half: Nat, +body: Nat, +g: Nat, +x: Nat, +z: Nat) -> Data:

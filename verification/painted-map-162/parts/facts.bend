@@ -1,5 +1,4 @@
 import Base
-import ../../highest-support-162/order.bend as O
 
 # Facts that can be used more than once. `Yes(b)` says that a test comes out True.
 
@@ -68,10 +67,3 @@ def false(b: Bool, e: No(b)) -> {b == False{} : Bool}:
       Empty.absurd({True{} == False{} : Bool}, e)
     case False{}:
       {==}
-
-def neither(a: Bool, -b: Bool, no: No(a || b)) -> Both(No(a), No(b)):
-  match a:
-    case True{}:
-      Empty.absurd(Both(No(True{}), No(b)), no)
-    case False{}:
-      (Unit{}, no)

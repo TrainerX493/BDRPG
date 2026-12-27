@@ -6,7 +6,6 @@ import ../statements.bend as L
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G
-import ./numbers.bend as N
 import ./logic.bend as B
 import ./sides.bend as I
 import ./at.bend as Q

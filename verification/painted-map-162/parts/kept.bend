@@ -250,6 +250,3 @@ def three_of(a: Bool, b: Bool, c: Bool, yes: B.Yes(a && Bool.not(b) && Bool.not(
 
 def kept_lists(+plan: P.Plan, +s: P.Spot, +side: P.Side, yes: B.Yes(L.smoothed(plan, s, side))) -> E.OnList(s, side, M.smoothed(plan)):
   kept_lists.at(plan, s, side, three_of(L.wanted(plan, s, side), L.crossed(plan, s), L.crossed(plan, P.next(s, side)), yes))
-
-def kept_agree(+plan: P.Plan) -> E.Agree(plan, True{}, M.smoothed(plan)):
-  (+r => in => kept_fits(plan, r, in), +s => +side => yes => kept_lists(plan, s, side, yes))

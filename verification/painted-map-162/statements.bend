@@ -269,9 +269,9 @@ def Clear(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +ta
 def on_ramp(+plan: P.Plan, +s: P.Spot) -> Bool:
   ramp(plan, s, P.East{}) || ramp(plan, s, P.South{}) || ramp(plan, s, P.West{}) || ramp(plan, s, P.North{})
 
-# No higher than `reach`, and for each part of a tile that the body is wide the same part of
-# `reach`, or of `steep` if that is less. All of it times a whole tile, `half + half`. The
-# body is `body + body` wide.
+# The lift is at most `reach`, and a share of `reach` more, or of `steep` if that is less. The
+# share is the body's width, `body + body`, over a tile's width, `half + half`. All of it is
+# times a tile's width here, like every height.
 def Low(plan: P.Plan, +half: Nat, +body: Nat, lift: P.Lift) -> Type:
   P.Plan{_, _, _, +reach, +steep} = plan
   P.Lift{low, high} = lift

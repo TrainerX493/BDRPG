@@ -122,7 +122,6 @@ def le(+xs: List<&2, Nat>, +hs: List<&2, Hint>, +a: G.Term, +b: G.Term, +k: Nat,
   step.on(G.value(xs, a), G.value(xs, b), k, G.value(xs, lefts(hs)), G.value(xs, rights(hs)), G.value(xs, s), all(xs, hs, holds),
     G.same_value(xs, G.A{G.A{G.M{G.L{1n+k}, a}, rights(hs)}, s}, G.A{G.M{G.L{1n+k}, b}, lefts(hs)}, form))
 
-
 # ---------------- The same with equal numbers ----------------
 
 def is_same(+a: Nat, +b: Nat, e: {a == b : Nat}) -> F.Same(a, b):

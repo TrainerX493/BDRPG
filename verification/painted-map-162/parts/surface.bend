@@ -1,12 +1,10 @@
 import Base
-import ../../highest-support-162/order.bend as O
 import ../map.bend as P
 import ../subject.bend as M
 import ../statements.bend as L
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G
-import ./numbers.bend as N
 import ./at.bend as Q
 import ./tile.bend as T
 import ./spot.bend as X
@@ -142,9 +140,6 @@ def painted.at(+shape: M.Shape, +half: Nat, +h: Nat, +p: Nat, +q: Nat, +east: Bo
     (X.at_place(view, behind, left, half, h, a, b, as, bs), Unit{})), {==})
 
 # ---------------- The whole tile ----------------
-
-def tile_height(+plan: P.Plan, +s: P.Spot, +half: Nat, +p: Nat, +q: Nat) -> Nat:
-  T.at(C.face(plan, s, True{}), half, p, q)
 
 def ramped(+shape: M.Shape, +half: Nat, +h: Nat, +p: Nat, +q: Nat, +pw: F.Le(p, Nat.add(half, half)), +qw: F.Le(q, Nat.add(half, half))) ->
     F.Same(M.surface(Some{shape}, half, h, p, q), T.at(T.Face{h, M.view(shape, True{})}, half, p, q)):

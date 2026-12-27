@@ -1,6 +1,4 @@
 import Base
-import ../map.bend as P
-import ../statements.bend as L
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G

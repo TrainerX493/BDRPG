@@ -13,7 +13,6 @@ import ./ramps.bend as R
 import ./kept.bend as E
 import ./lines.bend as I
 import ./paint.bend as C
-import ./corner.bend as K
 
 # How far apart joined tiles, and tiles with a ramp between them, can be.
 

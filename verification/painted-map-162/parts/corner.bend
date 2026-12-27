@@ -7,7 +7,6 @@ import ./facts.bend as F
 import ./linear.bend as A
 import ./numbers.bend as N
 import ./logic.bend as B
-import ./sides.bend as D
 import ./top.bend as T
 import ./paint.bend as I
 
@@ -295,11 +294,7 @@ def around_z(s: P.Spot, west: Bool, north: Bool, inside: B.Yes(P.inside(s, north
     case P.Spot{+x, +z} False{} False{}:
       B.home(P.Spot{1n+x, z}, P.South{}, inside)
 
-
 # ---------------- The corner of a tile ----------------
-
-def at(+plan: P.Plan, +s: P.Spot) -> Nat:
-  P.height(plan, s)
 
 # The same walk with the rule in place of the model's list.
 def ruled(+plan: P.Plan, +s: P.Spot, +a: P.Side, +b: P.Side, +range: M.Range) -> M.Range:

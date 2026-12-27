@@ -1,6 +1,4 @@
 import Base
-import ../subject.bend as M
-import ../statements.bend as L
 import ./facts.bend as F
 import ./linear.bend as A
 import ./algebra.bend as G
@@ -8,9 +6,6 @@ import ./numbers.bend as N
 
 # The painted floor of one tile, seen along a way: `u` steps from its back edge and `v` steps
 # from its left edge.
-
-def fact(+a: Nat, +b: Nat, le: L.AtMost(a, b)) -> F.Le(a, b):
-  F.yes(Nat.is_le(a, b), le)
 
 def gap(+a: Nat, +b: Nat, le: F.Le(a, b)) -> F.Same(Nat.add(a, Nat.sub(b, a)), b):
   A.is_same(Nat.add(a, Nat.sub(b, a)), b, N.gap(a, b, F.true(Nat.is_le(a, b), le)))
@@ -50,9 +45,6 @@ def pick_no(b: Bool, +x: Nat, +y: Nat, no: F.No(b)) -> F.Same(Bool.pick(Nat, b, 
 # A quarter of a tile: `a` steps from the center toward `end` and `b` toward `beside`.
 def quarter(+half: Nat, +h: Nat, +end: Nat, +beside: Nat, +corner: Nat, +a: Nat, +b: Nat) -> Nat:
   Bool.pick(Nat, Nat.is_le(b, a), triangle(half, h, end, corner, a, b), triangle(half, h, beside, corner, b, a))
-
-def under(+b: Nat, +a: Nat, no: F.No(Nat.is_le(b, a))) -> F.Le(1n+a, b):
-  A.less(b, a, no)
 
 def Out(+half: Nat, +h: Nat, +end: Nat, +beside: Nat, +corner: Nat, +a: Nat, +b: Nat) -> Data:
   F.Same(Nat.add(quarter(half, h, end, beside, corner, a, b), Nat.add(Nat.mul(h, Nat.add(a, b)), Nat.mul(end, b))),
