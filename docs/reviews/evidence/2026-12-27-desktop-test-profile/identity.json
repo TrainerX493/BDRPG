@@ -1,0 +1,62 @@
+{
+  "A": {
+    "commit": "820464361b12afaa02ce9c1643847831160bc22f",
+    "tree": "60c715cc48101194b6f93fb102d9e45bb8912f1f",
+    "changes": "",
+    "sha256": {
+      "Cargo.lock": "03d0ebdbe2841fa739e64a87af44491c2616a438b1bcb08099fe0c6d848bf13c",
+      "desktop/Cargo.lock": "53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e",
+      "rust-toolchain.toml": "5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3",
+      "desktop/Cargo.toml": "aaceb246ab855be8da7b49165868e85543ab77e2f8435efaaf51a64e481f65d9",
+      "desktop/src/workspace/tests/selection.rs": "f96d14dd1428fdd1d1085f663fe4e30d4bfe89900a6dabe16a257904637d6a5c"
+    },
+    "D": "0d9735f2dfdd4617a6fe74b891ec3cd4a22b28ce979655f87da06b51c5513b1e",
+    "after-D": "0d9735f2dfdd4617a6fe74b891ec3cd4a22b28ce979655f87da06b51c5513b1e",
+    "R": "ca40038db9b2f178700d05a1eda1f62a9a261943efc0cd22d561f60bd438cdc9",
+    "after-R": "ca40038db9b2f178700d05a1eda1f62a9a261943efc0cd22d561f60bd438cdc9"
+  },
+  "B": {
+    "commit": "820464361b12afaa02ce9c1643847831160bc22f",
+    "tree": "60c715cc48101194b6f93fb102d9e45bb8912f1f",
+    "changes": "",
+    "sha256": {
+      "Cargo.lock": "03d0ebdbe2841fa739e64a87af44491c2616a438b1bcb08099fe0c6d848bf13c",
+      "desktop/Cargo.lock": "53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e",
+      "rust-toolchain.toml": "5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3",
+      "desktop/Cargo.toml": "aaceb246ab855be8da7b49165868e85543ab77e2f8435efaaf51a64e481f65d9",
+      "desktop/src/workspace/tests/selection.rs": "f96d14dd1428fdd1d1085f663fe4e30d4bfe89900a6dabe16a257904637d6a5c"
+    },
+    "D": "ba2e3d508720b4435d77f42fdb2522f77bcd5d35a9fb282a0933c6bae5199d39",
+    "after-D": "ba2e3d508720b4435d77f42fdb2522f77bcd5d35a9fb282a0933c6bae5199d39",
+    "R": "35a778fb641749339adefa70c988df33655e9ae4d4f294ec1c453ea9d899fbe5",
+    "after-R": "35a778fb641749339adefa70c988df33655e9ae4d4f294ec1c453ea9d899fbe5"
+  },
+  "P": {
+    "commit": "820464361b12afaa02ce9c1643847831160bc22f",
+    "tree": "60c715cc48101194b6f93fb102d9e45bb8912f1f",
+    "changes": " M desktop/src/workspace/tests/selection.rs\n",
+    "sha256": {
+      "Cargo.lock": "03d0ebdbe2841fa739e64a87af44491c2616a438b1bcb08099fe0c6d848bf13c",
+      "desktop/Cargo.lock": "53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e",
+      "rust-toolchain.toml": "5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3",
+      "desktop/Cargo.toml": "aaceb246ab855be8da7b49165868e85543ab77e2f8435efaaf51a64e481f65d9",
+      "desktop/src/workspace/tests/selection.rs": "fdc86261e50689d4ab5351c2e923871a37e9e9bb27891ba7236951755488cf17"
+    },
+    "D": "f8f6d6e318fa88e9ff2c1c969603b2de48aa2d13a42f383987498b3015c925fd",
+    "R": "10ab671255d9887da896a7bcfb1f2ed009fcb58ea9bf92a44f080e4286274f1e"
+  },
+  "Q": {
+    "commit": "820464361b12afaa02ce9c1643847831160bc22f",
+    "tree": "60c715cc48101194b6f93fb102d9e45bb8912f1f",
+    "changes": " M desktop/src/workspace/tests/selection.rs\n",
+    "sha256": {
+      "Cargo.lock": "03d0ebdbe2841fa739e64a87af44491c2616a438b1bcb08099fe0c6d848bf13c",
+      "desktop/Cargo.lock": "53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e",
+      "rust-toolchain.toml": "5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3",
+      "desktop/Cargo.toml": "aaceb246ab855be8da7b49165868e85543ab77e2f8435efaaf51a64e481f65d9",
+      "desktop/src/workspace/tests/selection.rs": "fdc86261e50689d4ab5351c2e923871a37e9e9bb27891ba7236951755488cf17"
+    },
+    "D": "b6201720d187cdf508cd59bf5a18acd08d2c7e9ed793d9ddd85e3e655d8a92d3",
+    "R": "0e112ea9cb0193361538ef28b1517649ec64ac7e28948461a08282368f83db96"
+  }
+}

@@ -1,0 +1,21 @@
+   Compiling harfrust v0.12.0
+   Compiling vello_cpu v0.1.0
+   Compiling accesskit_consumer v0.35.0
+   Compiling kittest v0.4.0
+   Compiling parley v0.11.1
+   Compiling bevy_text v0.20.1
+   Compiling epaint v0.36.2
+   Compiling bevy_sprite v0.20.1
+   Compiling egui v0.36.2
+   Compiling bevy_sprite_render v0.20.1
+   Compiling bevy_ui v0.20.1
+   Compiling bevy_ui_render v0.20.1
+   Compiling bevy_ui_widgets v0.20.1
+   Compiling bevy_gizmos_render v0.20.1
+   Compiling bevy_internal v0.20.1
+   Compiling bevy_egui v0.43.1
+   Compiling bevy v0.20.1
+   Compiling egui_kittest v0.36.2
+   Compiling bdrpg-editor v0.1.0 ($WT-B/desktop)
+    Finished `test` profile [unoptimized] target(s) in 48.07s
+  Executable unittests src/main.rs ($SLOT/flow/B/debug/build/bdrpg-editor/292baa928580d64f/out/bdrpg_editor-292baa928580d64f)

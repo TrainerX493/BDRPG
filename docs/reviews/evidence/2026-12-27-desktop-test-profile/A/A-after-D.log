@@ -1,0 +1,6 @@
+   Compiling accesskit_consumer v0.35.0
+   Compiling kittest v0.4.0
+   Compiling egui_kittest v0.36.2
+   Compiling bdrpg-editor v0.1.0 ($WT-A/desktop)
+    Finished `test` profile [unoptimized] target(s) in 10.86s
+  Executable unittests src/main.rs ($SLOT/flow/A/debug/build/bdrpg-editor/2330fe813bdf192b/out/bdrpg_editor-2330fe813bdf192b)
