@@ -112,10 +112,13 @@ Of [PR #363][g-pr], which added the generated histories.
 |---|---|---|---|
 | R1 | `e4896071` | [CHANGES REQUIRED][g-r1]: one Medium, five Low, one suggestion | The Medium: a group whose new IDs come out of order was accepted without a look at the map. Now it is compared whole. The other six are fixed too |
 | R1b | `c8939a30` | [PASS WITH FOLLOW-UPS][g-r1b]: one Low, two suggestions | The Low: a group never asked for a late ID whose record it had taken away again. Now it does, for all five kinds of ID. Both suggestions are taken: twice as many histories with the editor's edits and routing, and the routing test says that it also takes the revisions from the editor |
+| R1c | `58d71ed2` | [PASS WITH FOLLOW-UPS][g-r1c]: one Low, three suggestions | The Low: the test of every kind of edit didn't see a finish whose two floors are stored the wrong way round. Now it does. The suggestions are taken: floors 0.71 apart, groups that name a floor which they have erased themselves, and a clearer count in the evidence |
 
-Nothing was deferred. What came after `c8939a30` has had no independent review
-yet: these fixes, and the painted Steps and Ramps of #358 in the reference and
-in the groups.
+R1c covers the fixes after R1b, and the painted Steps and Ramps of #358 in the
+reference and in the groups. Nothing was deferred. One of R1c's trials,
+a group that wrongly skips setting the Start on a floor it has erased, still
+[gets through][g-evidence]: 8,000 groups are too few for it. The four small
+fixes after `58d71ed2` have had no review of their own.
 
 ## Open correspondence boundary
 
@@ -154,6 +157,7 @@ remain open. [UW1][uw1] covers which version a save may replace.
 [g-pr]: https://github.com/TrainerX493/BDRPG/pull/363
 [g-r1]: https://github.com/TrainerX493/BDRPG/pull/363#issuecomment-8079192403
 [g-r1b]: https://github.com/TrainerX493/BDRPG/pull/363#issuecomment-8083987385
+[g-r1c]: https://github.com/TrainerX493/BDRPG/pull/363#issuecomment-8133186224
 [uw1]: ../../verification/unseen-work-163/README.md
 [issue]: https://github.com/TrainerX493/BDRPG/issues/161
 [baseline]: https://github.com/TrainerX493/BDRPG/commit/910936460a51d194a8cf1108bee6488c4b5063ac

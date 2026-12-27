@@ -736,5 +736,53 @@
   "file": "src/dungeon.rs",
   "old": "        snapshot.layout.preserve_allocations(&self.layout);",
   "new": "        snapshot.layout.preserve_allocations(&self.layout);\n        if snapshot.floors == self.floors {\n            snapshot.finishes = self.finishes.clone();\n        }"
+ },
+ {
+  "name": "finish-stored-the-wrong-way-round",
+  "file": "src/dungeon.rs",
+  "old": "                self.finishes.insert((a.min(b), a.max(b)), finish);",
+  "new": "                self.finishes.insert((a, b), finish);"
+ },
+ {
+  "name": "finishes-reach-71",
+  "file": "src/dungeon.rs",
+  "old": "self.floors_within_ticks(at, crate::navigation::DEFAULT_ORDINARY_STEP_TICKS);",
+  "new": "self.floors_within_ticks(at, crate::navigation::DEFAULT_ORDINARY_STEP_TICKS + 1);"
+ },
+ {
+  "name": "moves-reach-71",
+  "file": "crates/editor-model/src/stroke.rs",
+  "old": "map.floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS)",
+  "new": "map.floors_within_ticks(cell, DEFAULT_ORDINARY_STEP_TICKS + 1)"
+ },
+ {
+  "name": "group-skips-a-finish-on-a-floor-it-erased",
+  "file": "src/dungeon.rs",
+  "old": "        for edit in edits {\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }\n        Ok(candidate)",
+  "new": "        for edit in edits {\n            if let Edit::PaintFinish(id, _) = edit {\n                if edits.len() > 1 && self.floors.contains_key(id) && !candidate.floors.contains_key(id) {\n                    continue;\n                }\n            }\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }\n        Ok(candidate)"
+ },
+ {
+  "name": "group-skips-a-start-on-a-floor-it-erased",
+  "file": "src/dungeon.rs",
+  "old": "        for edit in edits {\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }",
+  "new": "        for edit in edits {\n            if let Edit::SetStart(Some(id)) = edit {\n                if (self.floors.contains_key(id) && !candidate.floors.contains_key(id)) {\n                    continue;\n                }\n            }\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }"
+ },
+ {
+  "name": "group-skips-a-portal-to-a-floor-it-erased",
+  "file": "src/dungeon.rs",
+  "old": "        for edit in edits {\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }",
+  "new": "        for edit in edits {\n            if let Edit::AddTransition(t) = edit {\n                if (self.floors.contains_key(&t.from) && !candidate.floors.contains_key(&t.from)) || (self.floors.contains_key(&t.to) && !candidate.floors.contains_key(&t.to)) {\n                    continue;\n                }\n            }\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }"
+ },
+ {
+  "name": "group-skips-a-side-on-a-floor-it-erased",
+  "file": "src/dungeon.rs",
+  "old": "        for edit in edits {\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }",
+  "new": "        for edit in edits {\n            if let Edit::SetBoundary(id, _, _) = edit {\n                if (self.floors.contains_key(id) && !candidate.floors.contains_key(id)) {\n                    continue;\n                }\n            }\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }"
+ },
+ {
+  "name": "group-skips-erasing-a-floor-twice",
+  "file": "src/dungeon.rs",
+  "old": "        for edit in edits {\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }",
+  "new": "        for edit in edits {\n            if let Edit::Erase(id) = edit {\n                if (self.floors.contains_key(id) && !candidate.floors.contains_key(id)) {\n                    continue;\n                }\n            }\n            candidate.apply(edit, self.allocations, &mut claims)?;\n        }"
  }
 ]
