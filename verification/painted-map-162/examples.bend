@@ -40,11 +40,21 @@ def No(b: Bool) -> Type:
 
 # ---------------- Where ramps go ----------------
 
-def up_east(plan: P.Plan) -> Bool:
-  L.ramp(plan, P.Spot{0n, 0n}, P.East{})
+# A ramp is on this side, or none is: in the words of the meaning and on the model's list.
+def Rises(+plan: P.Plan, +s: P.Spot, +side: P.Side) -> Type:
+  Yes(L.ramp(plan, s, side) && M.rises(M.ramps(plan), s, side))
 
-def up_south(plan: P.Plan) -> Bool:
-  L.ramp(plan, P.Spot{0n, 0n}, P.South{})
+def Stays(+plan: P.Plan, +s: P.Spot, +side: P.Side) -> Type:
+  No(L.ramp(plan, s, side) || M.rises(M.ramps(plan), s, side))
+
+def UpEast(+plan: P.Plan) -> Type:
+  Rises(plan, P.Spot{0n, 0n}, P.East{})
+
+def NotEast(+plan: P.Plan) -> Type:
+  Stays(plan, P.Spot{0n, 0n}, P.East{})
+
+def UpSouth(+plan: P.Plan) -> Type:
+  Rises(plan, P.Spot{0n, 0n}, P.South{})
 
 def two(low: P.Tile, high: Nat, walls: List<&2, P.Line>, finishes: List<&2, P.Finish>) -> P.Plan:
   map([low, off(1n, 0n, high)], walls, finishes)
@@ -52,18 +62,18 @@ def two(low: P.Tile, high: Nat, walls: List<&2, P.Line>, finishes: List<&2, P.Fi
 # A painted Ramp needs no Smooth uphill, and a painted Step wins over it. Unpainted, Smooth
 # uphill decides. If a list has two finishes for one line, the first one counts.
 def painted_decides() ->
-    Pair(Pair(Yes(up_east(two(off(0n, 0n, 0n), 15n, Nil{}, [ramp(east(0n, 0n))]))), No(up_east(two(on(0n, 0n, 0n), 15n, Nil{}, [step(east(0n, 0n))])))),
-      Pair(Pair(No(up_east(two(off(0n, 0n, 0n), 15n, Nil{}, Nil{}))), Yes(up_east(two(on(0n, 0n, 0n), 15n, Nil{}, Nil{})))),
-        No(up_east(two(off(0n, 0n, 0n), 15n, Nil{}, [step(east(0n, 0n)), ramp(east(0n, 0n))]))))):
+    Pair(Pair(UpEast(two(off(0n, 0n, 0n), 15n, Nil{}, [ramp(east(0n, 0n))])), NotEast(two(on(0n, 0n, 0n), 15n, Nil{}, [step(east(0n, 0n))]))),
+      Pair(Pair(NotEast(two(off(0n, 0n, 0n), 15n, Nil{}, Nil{})), UpEast(two(on(0n, 0n, 0n), 15n, Nil{}, Nil{}))),
+        NotEast(two(off(0n, 0n, 0n), 15n, Nil{}, [step(east(0n, 0n)), ramp(east(0n, 0n))])))):
   (({==}, {==}), (({==}, {==}), {==}))
 
 # A painted Ramp makes no ramp between level tiles, through a wall, for more than 0.7, or for a
 # rise of more than a tile's width. That last one takes a bigger `reach` than the game's sizes.
 def painted_in_vain() ->
-    Pair(Pair(No(up_east(two(off(0n, 0n, 15n), 15n, Nil{}, [ramp(east(0n, 0n))]))), No(up_east(two(off(0n, 0n, 0n), 15n, [east(0n, 0n)], [ramp(east(0n, 0n))])))),
-      Pair(Pair(Yes(up_east(two(off(0n, 0n, 0n), 35n, Nil{}, [ramp(east(0n, 0n))]))), No(up_east(two(off(0n, 0n, 0n), 36n, Nil{}, [ramp(east(0n, 0n))])))),
-        Pair(Yes(up_east(P.Plan{[off(0n, 0n, 0n), off(1n, 0n, 40n)], Nil{}, [ramp(east(0n, 0n))], 50n, 40n})),
-          No(up_east(P.Plan{[off(0n, 0n, 0n), off(1n, 0n, 41n)], Nil{}, [ramp(east(0n, 0n))], 50n, 40n}))))):
+    Pair(Pair(NotEast(two(off(0n, 0n, 15n), 15n, Nil{}, [ramp(east(0n, 0n))])), NotEast(two(off(0n, 0n, 0n), 15n, [east(0n, 0n)], [ramp(east(0n, 0n))]))),
+      Pair(Pair(UpEast(two(off(0n, 0n, 0n), 35n, Nil{}, [ramp(east(0n, 0n))])), NotEast(two(off(0n, 0n, 0n), 36n, Nil{}, [ramp(east(0n, 0n))]))),
+        Pair(UpEast(P.Plan{[off(0n, 0n, 0n), off(1n, 0n, 40n)], Nil{}, [ramp(east(0n, 0n))], 50n, 40n}),
+          NotEast(P.Plan{[off(0n, 0n, 0n), off(1n, 0n, 41n)], Nil{}, [ramp(east(0n, 0n))], 50n, 40n})))):
   (({==}, {==}), (({==}, {==}), ({==}, {==})))
 
 # With Smooth uphill, one way up is a ramp. Two ways up aren't, unless a wall shuts one of them.
@@ -72,15 +82,15 @@ def fork(walls: List<&2, P.Line>, finishes: List<&2, P.Finish>) -> P.Plan:
   map([on(0n, 0n, 0n), off(1n, 0n, 15n), off(0n, 1n, 5n)], walls, finishes)
 
 def one_way_up() ->
-    Pair(No(up_east(fork(Nil{}, Nil{}))),
-      Pair(Yes(up_east(fork([south(0n, 0n)], Nil{}))), Yes(up_east(map([on(0n, 0n, 0n), off(1n, 0n, 15n), off(0n, 1n, 0n)], Nil{}, Nil{}))))):
+    Pair(NotEast(fork(Nil{}, Nil{})),
+      Pair(UpEast(fork([south(0n, 0n)], Nil{})), UpEast(map([on(0n, 0n, 0n), off(1n, 0n, 15n), off(0n, 1n, 0n)], Nil{}, Nil{})))):
   ({==}, ({==}, {==}))
 
 # A pair with a painted finish still counts as a way up. So a Step painted on one of the two
 # doesn't give the other one its ramp. Painting both as Ramp does, and then they both go up.
 def painted_still_counts() ->
-    Pair(No(up_east(fork(Nil{}, [step(south(0n, 0n))]))),
-      Pair(Yes(up_east(fork(Nil{}, [ramp(east(0n, 0n)), ramp(south(0n, 0n))]))), Yes(up_south(fork(Nil{}, [ramp(east(0n, 0n)), ramp(south(0n, 0n))]))))):
+    Pair(NotEast(fork(Nil{}, [step(south(0n, 0n))])),
+      Pair(UpEast(fork(Nil{}, [ramp(east(0n, 0n)), ramp(south(0n, 0n))])), UpSouth(fork(Nil{}, [ramp(east(0n, 0n)), ramp(south(0n, 0n))])))):
   ({==}, ({==}, {==}))
 
 # Two ramps from Smooth uphill would meet at a corner on tile (1, 0), so neither is there. When
@@ -89,20 +99,26 @@ def painted_still_counts() ->
 def corner(more: List<&2, P.Tile>, finishes: List<&2, P.Finish>) -> P.Plan:
   map(on(0n, 0n, 0n) <> off(1n, 0n, 15n) <> on(1n, 1n, 5n) <> more, Nil{}, finishes)
 
-def across(plan: P.Plan) -> Bool:
-  L.ramp(plan, P.Spot{1n, 1n}, P.North{})
-
 def corners() ->
-    Pair(No(up_east(corner(Nil{}, Nil{}))), Yes(up_east(corner([off(2n, 1n, 10n)], Nil{})))):
+    Pair(NotEast(corner(Nil{}, Nil{})), UpEast(corner([off(2n, 1n, 10n)], Nil{}))):
   ({==}, {==})
 
 # Painting over one of the two doesn't bring the other one back. Painting that one does, and
 # then the ramps turn the corner.
 def painted_corners() ->
-    Pair(No(up_east(corner(Nil{}, [step(south(1n, 0n))]))),
-      Pair(No(across(corner(Nil{}, [ramp(east(0n, 0n))]))),
-        Pair(Yes(up_east(corner(Nil{}, [ramp(east(0n, 0n)), ramp(south(1n, 0n))]))), Yes(across(corner(Nil{}, [ramp(east(0n, 0n)), ramp(south(1n, 0n))])))))):
+    Pair(NotEast(corner(Nil{}, [step(south(1n, 0n))])),
+      Pair(Stays(corner(Nil{}, [ramp(east(0n, 0n))]), P.Spot{1n, 1n}, P.North{}),
+        Pair(UpEast(corner(Nil{}, [ramp(east(0n, 0n)), ramp(south(1n, 0n))])), Rises(corner(Nil{}, [ramp(east(0n, 0n)), ramp(south(1n, 0n))]), P.Spot{1n, 1n}, P.North{})))):
   ({==}, ({==}, ({==}, {==})))
+
+# The same where the two would meet on the lower tile of one of them: up to it and on from it.
+def corner_below() -> Pair(NotEast(map([on(0n, 0n, 5n), off(1n, 0n, 15n), on(0n, 1n, 0n)], Nil{}, Nil{})), Stays(map([on(0n, 0n, 5n), off(1n, 0n, 15n), on(0n, 1n, 0n)], Nil{}, Nil{}), P.Spot{0n, 1n}, P.North{})):
+  ({==}, {==})
+
+# Smooth uphill makes no ramp that rises more than a tile's width either.
+def too_steep() ->
+    Pair(UpEast(P.Plan{[on(0n, 0n, 0n), off(1n, 0n, 40n)], Nil{}, Nil{}, 50n, 40n}), NotEast(P.Plan{[on(0n, 0n, 0n), off(1n, 0n, 41n)], Nil{}, Nil{}, 50n, 40n})):
+  ({==}, {==})
 
 def west(walls: List<&2, P.Line>) -> P.Plan:
   map([off(0n, 0n, 5n), on(1n, 0n, 0n), off(1n, 1n, 15n)], walls, Nil{})
@@ -112,8 +128,8 @@ def north(walls: List<&2, P.Line>) -> P.Plan:
 
 # With a wall to the west, and with one to the north: the other way up is a ramp.
 def walls_behind() ->
-    Pair(Pair(No(L.ramp(west(Nil{}), P.Spot{1n, 0n}, P.South{})), Yes(L.ramp(west([east(0n, 0n)]), P.Spot{1n, 0n}, P.South{}))),
-      Pair(No(L.ramp(north(Nil{}), P.Spot{0n, 1n}, P.East{})), Yes(L.ramp(north([south(0n, 0n)]), P.Spot{0n, 1n}, P.East{})))):
+    Pair(Pair(Stays(west(Nil{}), P.Spot{1n, 0n}, P.South{}), Rises(west([east(0n, 0n)]), P.Spot{1n, 0n}, P.South{})),
+      Pair(Stays(north(Nil{}), P.Spot{0n, 1n}, P.East{}), Rises(north([south(0n, 0n)]), P.Spot{0n, 1n}, P.East{}))):
   (({==}, {==}), ({==}, {==}))
 
 # ---------------- The floor ----------------
@@ -162,6 +178,16 @@ def crossed_corners() ->
     Pair(Pair(Is(tall(cross(), 1n, 1n, 0n, 0n), 40n), Is(tall(cross(), 1n, 1n, 8n, 0n), 100n)), Pair(Is(tall(cross(), 1n, 1n, 0n, 8n), 60n), Is(tall(cross(), 1n, 1n, 8n, 8n), 120n))):
   (({==}, {==}), ({==}, {==}))
 
+# Tiles 0, 8, 16 and 24 high around one corner, with a ramp from each to the next one and none
+# back from the last to the first. Seen from each of them the corner is at 12, or 96.
+def spiral() -> P.Plan:
+  map([off(0n, 0n, 0n), off(1n, 0n, 8n), off(1n, 1n, 16n), off(0n, 1n, 24n)], Nil{},
+    [ramp(east(0n, 0n)), ramp(south(1n, 0n)), ramp(east(0n, 1n))])
+
+def spiral_corner() ->
+    Pair(Pair(Is(tall(spiral(), 0n, 0n, 8n, 8n), 96n), Is(tall(spiral(), 1n, 0n, 0n, 8n), 96n)), Pair(Is(tall(spiral(), 1n, 1n, 0n, 0n), 96n), Is(tall(spiral(), 0n, 1n, 8n, 0n), 96n))):
+  (({==}, {==}), ({==}, {==}))
+
 # ---------------- Heights ----------------
 
 def stands(plan: P.Plan, x: Nat, z: Nat, place: P.Place) -> Maybe<&2, Nat>:
@@ -183,11 +209,26 @@ def run_ways() ->
       Pair(At(stands(run(), 1n, 0n, P.Walking{P.West{}, 8n}), 3n), Pair(At(stands(run(), 1n, 0n, P.Walking{P.West{}, 3n}), 18n), At(stands(run(), 1n, 0n, P.Walking{P.West{}, 0n}), 27n)))):
   (({==}, ({==}, {==})), ({==}, ({==}, {==})))
 
-# At the turn the player stands on the corner of the ramps, one step out both ways. On the
-# crossing, on the ramp to the east.
-def turn_centers() ->
-    Pair(At(stands(turn(), 0n, 0n, P.Standing{}), 16n), Pair(At(stands(turn(), 1n, 0n, P.Standing{}), 64n), At(stands(cross(), 1n, 1n, P.Standing{}), 90n))):
+# Walking down, the back edge is the higher one.
+def down() -> P.Plan:
+  map([on(0n, 0n, 6n), on(1n, 0n, 3n), on(2n, 0n, 0n)], Nil{}, Nil{})
+
+def down_ways() ->
+    Pair(At(stands(down(), 0n, 0n, P.Walking{P.East{}, 0n}), 48n), Pair(At(stands(down(), 0n, 0n, P.Walking{P.East{}, 5n}), 36n), At(stands(down(), 0n, 0n, P.Walking{P.East{}, 8n}), 27n))):
   ({==}, ({==}, {==}))
+
+# At the turn the player stands on the corner of the ramps, one step out both ways. On the
+# crossing, on the ramp to the east. On the lowest of the four tiles around a corner, on that
+# corner, which is higher than the ramp beside it.
+def turn_centers() ->
+    Pair(Pair(At(stands(turn(), 0n, 0n, P.Standing{}), 16n), At(stands(turn(), 1n, 0n, P.Standing{}), 64n)), Pair(At(stands(cross(), 1n, 1n, P.Standing{}), 90n), At(stands(spiral(), 0n, 0n, P.Standing{}), 24n))):
+  (({==}, {==}), ({==}, {==}))
+
+# The same corner on the way east from there: at the start, and where the front edge comes to the
+# next tile.
+def corner_ways() ->
+    Pair(At(stands(spiral(), 0n, 0n, P.Walking{P.East{}, 0n}), 24n), At(stands(spiral(), 0n, 0n, P.Walking{P.East{}, 3n}), 48n)):
+  ({==}, {==})
 
 # There is no answer past the next center, on the way to nothing, and on an empty spot.
 def nowhere() ->
@@ -251,6 +292,10 @@ def ledge_lifts() ->
       Pair(Pair(Flat(lifts(ledge(), 0n, P.East{}, 2n)), Flat(lifts(ledge(), 0n, P.East{}, 4n))), Pair(Flat(lifts(ledge(), 0n, P.East{}, 5n)), Flat(lifts(ledge(), 1n, P.West{}, 3n))))):
   (({==}, {==}), (({==}, {==}), ({==}, {==})))
 
+# The other way around, down from the first tile: the body stays up until its back edge leaves.
+def ledge_down() -> Pair(Up(lifts(map([off(0n, 0n, 15n), off(1n, 0n, 0n)], Nil{}, Nil{}), 0n, P.East{}, 5n), 0n, 120n), Flat(lifts(map([off(0n, 0n, 15n), off(1n, 0n, 0n)], Nil{}, Nil{}), 0n, P.East{}, 3n))):
+  ({==}, {==})
+
 # A ramp has no lift where its two tiles meet.
 def ramp_lifts() -> Pair(Flat(lifts(run(), 0n, P.East{}, 3n)), Flat(lifts(run(), 0n, P.East{}, 5n))):
   ({==}, {==})
@@ -293,6 +338,16 @@ def open_ways() ->
       Pair(Pair(Yes(open(run(), 0n, P.East{})), Yes(open(turn(), 0n, P.South{}))),
         Pair(No(open(two(off(0n, 0n, 0n), 15n, [east(0n, 0n)], Nil{}), 0n, P.East{})), Pair(No(open(two(off(0n, 0n, 0n), 36n, Nil{}, Nil{}), 0n, P.East{})), No(open(run(), 2n, P.East{})))))):
   (({==}, {==}), (({==}, {==}), ({==}, ({==}, {==}))))
+
+# A ramp never closes a step after it. Tiles are at 0, 0.1 and 0.5, and Smooth uphill on the first
+# makes a ramp to the second. The way on to the third is open both ways, with a lift of 0.4.
+def after_ramp() -> P.Plan:
+  map([on(0n, 0n, 0n), off(1n, 0n, 5n), off(2n, 0n, 25n)], Nil{}, Nil{})
+
+def ramp_closes_nothing() ->
+    Pair(UpEast(after_ramp()),
+      Pair(Pair(Yes(open(after_ramp(), 1n, P.East{})), Yes(open(after_ramp(), 2n, P.West{}))), Up(lifts(after_ramp(), 1n, P.East{}, 3n), 40n, 200n))):
+  ({==}, (({==}, {==}), {==}))
 
 # The model really looks. Four steps into the way over the step of 750 mm, the body is over both
 # tiles. From the upper floor at 120 up to its head there is no floor in the box above its square.
