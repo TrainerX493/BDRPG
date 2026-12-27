@@ -254,7 +254,9 @@ fn lift_at(line: &[[f64; 2]], x: f64) -> Option<[f64; 2]> {
         let [[from, y0], [to, y1]] = [p[0], p[1]];
         (from - x).abs() < 1e-9 && (to - x).abs() < 1e-9 && (y1 - y0).abs() > 1e-8
     });
-    let lift = lifts.next().map(|p| [p[0][1].min(p[1][1]), p[0][1].max(p[1][1])]);
+    let lift = lifts
+        .next()
+        .map(|p| [p[0][1].min(p[1][1]), p[0][1].max(p[1][1])]);
     assert!(lifts.next().is_none());
     lift
 }
@@ -305,7 +307,7 @@ fn generate_map(random: &mut Random, round: usize) -> Map {
             if random.one_in(2) {
                 dims.body_width_mm = random.pick(&[3, 1]) * dims.cell_mm / 4;
                 dims.wall_thickness_mm = 100;
-                steps = if dims.body_width_mm * 2 > dims.cell_mm { 1 } else { 3 };
+                steps = 3;
             }
         }
         _ => (),
@@ -351,7 +353,7 @@ fn generate_map(random: &mut Random, round: usize) -> Map {
     // No finish at all, a few, many of both, mostly ramps, or nothing but ramps. Any two tiles
     // beside each other can have one, also at one height, too far apart or with a wall between.
     let mut finishes = BTreeMap::new();
-    let (painted, ramps) = [(0, 1), (1, 1), (3, 1), (3, 3), (4, 4)][round % 5];
+    let (painted, ramps) = [(0, 1), (1, 1), (3, 1), (2, 3), (4, 4)][round % 5];
     for &at in tiles.keys() {
         for to in [next(at, Side::East), next(at, Side::South)] {
             if tiles.contains_key(&to) && random.below(4) < painted {
@@ -432,7 +434,11 @@ fn corner(random: &mut Random, map: &mut Map, back: bool, four: [(i32, bool); 4]
         let high = next(low, ahead);
         let beside = next(high, across);
         // On the far side of `beside`, or between it and `low`.
-        let far = if back { next(low, across) } else { next(beside, ahead) };
+        let far = if back {
+            next(low, across)
+        } else {
+            next(beside, ahead)
+        };
         let spots = [low, high, beside, far];
         if spots.iter().flatten().any(|n| !(0..SIZE).contains(n)) {
             continue;
@@ -482,7 +488,8 @@ fn generate_maps() -> (Vec<Map>, Vec<Twin>) {
                     Change::Wall
                 }
                 _ => {
-                    twin.finishes.insert(line_of(beside, high), random.one_in(2));
+                    twin.finishes
+                        .insert(line_of(beside, high), random.one_in(2));
                     Change::Finish
                 }
             };
@@ -561,7 +568,9 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
     let model = ramps.iter().map(|&(a, b)| (map.id(a), map.id(b))).collect();
     assert_eq!(game, model, "{map:?}");
     seen.ramps += ramps.len();
-    let painted = ramps.iter().filter(|&&(a, b)| map.finishes.contains_key(&line_of(a, b)));
+    let painted = ramps
+        .iter()
+        .filter(|&&(a, b)| map.finishes.contains_key(&line_of(a, b)));
     seen.painted += painted.count();
 
     let units = map.units();
@@ -615,7 +624,11 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
                 continue;
             }
             // Open where the model moved the body along the way, or joined where it didn't.
-            assert_eq!(way, if map.swept() { 'o' } else { 'j' }, "{map:?} {at:?} {side:?}");
+            assert_eq!(
+                way,
+                if map.swept() { 'o' } else { 'j' },
+                "{map:?} {at:?} {side:?}"
+            );
             assert_eq!(game, Some(&Traversal::Walk), "{map:?} {at:?} {side:?}");
             seen.joined += 1;
             seen.swept += usize::from(map.swept());
@@ -653,7 +666,11 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
                 None => (None, ticks(answer)),
             };
             near(height_at(line, along), height);
-            assert_eq!(lift.is_some(), low.is_some(), "{map:?} {at:?} {side:?} {gone}");
+            assert_eq!(
+                lift.is_some(),
+                low.is_some(),
+                "{map:?} {at:?} {side:?} {gone}"
+            );
             if let (Some([from, to]), Some(low)) = (lift, low) {
                 near(from, low);
                 near(to, height);
@@ -700,6 +717,19 @@ fn generated_painted_maps_match_the_bend_model() {
         maps.len()
     );
     assert!(maps.len() > 300 && far > 10 && wall > 10 && finish > 10);
+    assert!(seen.ramps > 3_500 && seen.painted > 3_000, "{seen:?}");
+    assert!(seen.turning > 1_300 && seen.crossings > 120, "{seen:?}");
+    assert!(seen.raised > 3_000 && seen.wide > 3_500, "{seen:?}");
+    assert!(seen.joined > 27_000 && seen.swept > 9_000, "{seen:?}");
+    assert!(
+        seen.beside_ramps > 17_000 && seen.plain_steps > 6_000,
+        "{seen:?}"
+    );
+    assert!(seen.apart > 1_400 && seen.walled > 1_300, "{seen:?}");
+    assert!(
+        seen.places > 11_000 && seen.lifts > 800 && seen.highest > 30,
+        "{seen:?}"
+    );
 }
 
 /// Writes the questions for the Bend model; its answers are maps.txt.
