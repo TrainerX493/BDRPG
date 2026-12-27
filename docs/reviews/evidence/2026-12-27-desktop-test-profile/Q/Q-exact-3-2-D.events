@@ -1,0 +1,5 @@
+187770608	Finished `test` profile [unoptimized] target(s) in 0.18s
+200168488	Running unittests src/main.rs ($SLOT/Q/target/debug/build/bdrpg-editor/9e523a07c91e9c6c/out/bdrpg_editor-9e523a07c91e9c6c)
+204674054	running 1 test
+8035334048	test workspace::tests::selection::number_fields_type_keys_sent_while_held_and_a_drag_drops_them ... ok
+8035436756	test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 538 filtered out; finished in 7.83s

@@ -1,0 +1,19 @@
+[profile.test.package.egui]
+opt-level = 1
+debug-assertions = true
+overflow-checks = true
+
+[profile.test.package.epaint]
+opt-level = 1
+debug-assertions = true
+overflow-checks = true
+
+[profile.test.package.harfrust]
+opt-level = 1
+debug-assertions = true
+overflow-checks = true
+
+[profile.test.package.vello_cpu]
+opt-level = 1
+debug-assertions = true
+overflow-checks = true
