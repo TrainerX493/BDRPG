@@ -1,0 +1,28 @@
+{"ms": 144906401, "event": "capture", "name": "0-start", "sha256": "1f76de67c0c66e3f49eb2824ee111946b31a582fdf27ff20109b49d910f1b2dd"}
+{"ms": 144906403, "event": "button", "button": "left", "down": true, "at": [700, 460]}
+{"ms": 144906719, "event": "move", "at": [735, 460]}
+{"ms": 144906921, "event": "click", "at": [85, 126], "button": "right"}
+{"ms": 144907479, "event": "key", "key": "Tab"}
+{"ms": 144907652, "event": "key", "key": "Tab"}
+{"ms": 144907825, "event": "key", "key": "Tab"}
+{"ms": 144907998, "event": "key", "key": "Tab"}
+{"ms": 144908172, "event": "key", "key": "Tab"}
+{"ms": 144908345, "event": "key", "key": "Tab"}
+{"ms": 144908518, "event": "key", "key": "Tab"}
+{"ms": 144908692, "event": "key", "key": "Tab"}
+{"ms": 144908865, "event": "key", "key": "Tab"}
+{"ms": 144909039, "event": "key", "key": "Tab"}
+{"ms": 144909212, "event": "key", "key": "Tab"}
+{"ms": 144909385, "event": "key", "key": "Tab"}
+{"ms": 144909593, "event": "capture", "name": "compare-focus", "sha256": "ce04f8423af2ebcbd1c1d21771cca93b5ace65616b9c3031b22fa378069964e4"}
+{"ms": 144909593, "event": "project", "name": "compare-focus", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144909593, "event": "rapid", "events": ["Enter down", "left release", "Enter up"]}
+{"ms": 144909829, "event": "capture", "name": "compare-release", "sha256": "0f30a0247ded9e355c7ea358e83df14eaa4d9ae4e352d74326cf4de0fbeeacb5"}
+{"ms": 144909829, "event": "project", "name": "compare-release", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144909830, "event": "key", "key": "Ctrl+S"}
+{"ms": 144910045, "event": "capture", "name": "saved", "sha256": "0cbf704d1b1ea0f07f8c0baac7a90e8ae199520f0733b95a7a363c10d2803c45"}
+{"ms": 144910046, "event": "project", "name": "saved", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144910046, "event": "click", "at": [715, 550], "button": "left"}
+{"ms": 144910410, "event": "key", "key": "Ctrl+S"}
+{"ms": 144910617, "event": "capture", "name": "fresh", "sha256": "b04a60725a794baa1ea09c645d54b6090b101f8c43fd1b56565f40719a6ae7af"}
+{"ms": 144910618, "event": "project", "name": "fresh", "maps": ["Cardinal", "Archive"], "floors": [5, 5]}

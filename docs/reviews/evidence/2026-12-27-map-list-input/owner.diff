@@ -1,0 +1,10 @@
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -586,6 +586,6 @@
+
+ impl MapMenuAction {
+     fn apply(self, ctx: &egui::Context, editor: &mut Editor) {
+-        if editor.inventory.is_some() || !inventory::allowed(ctx, editor) {
++        if editor.inventory.is_some() {
+             return;
+         }

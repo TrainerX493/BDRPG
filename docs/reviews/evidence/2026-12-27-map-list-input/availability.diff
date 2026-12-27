@@ -1,0 +1,14 @@
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -605,10 +605,10 @@
+             Self::Delete(id) => maps.len() > 1 && maps.contains_key(&id),
+             Self::Add => true,
+         };
++        claim_map_list_action(ctx, editor);
+         if !valid {
+             return;
+         }
+-        claim_map_list_action(ctx, editor);
+         match self {
+             Self::Open(id) => editor.open_from_list(id),
+             Self::Compare(id) => compare::choose(editor, id),

@@ -170,7 +170,7 @@ When two or more maps are open, their tabs appear above the Map View. Click a ta
 
 Click **×** on an inactive tab to close the tab without deleting the map. Closing a tab does not discard edits or undo history. Saving still saves the whole project. Open tabs and camera positions are not written to disk.
 
-The + button adds a map. Right-click a map to open, rename or delete it, or to add one. Adding, renaming and deleting maps are not undo steps: they reach the project file when you save. A project keeps at least one map, and a deleted map's ID is never reused.
+The + button adds a map. Right-click a map to open, rename or delete it, or to add one. Accepted Map List menu actions cancel an unfinished paint stroke and cannot act while a dialog, rename or the Quick Tool Palette owns the input. The + button still keeps a name you are typing before adding the next map. Adding, renaming and deleting maps are not undo steps: they reach the project file when you save. A project keeps at least one map, and a deleted map's ID is never reused.
 
 The status bar shows the open map, its revision, whether the project has unsaved changes and whether a preview could start from the map's start floor and, after a refused Reload, why Preview kept the earlier map. A message about your last action, such as a save, comes last; hover it to read it whole when it's cut. When the bar is crowded, the Reload reason shortens first. If there’s very little room, keeping part of the reason visible can also shorten the start verdict. Hover the Reload reason to read it whole, with the way out. Undoing a paint made since the last save still shows unsaved changes, because the painted floor's ID stays used and saving would record that.
 

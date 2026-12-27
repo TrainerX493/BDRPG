@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized] target(s) in 3m 00s
+     Running unittests src/main.rs ($R/cancel/target/debug/build/bdrpg-editor/754b0fe4a416e478/out/bdrpg_editor-754b0fe4a416e478)
+
+running 1 test
+
+thread 'workspace::tests::guards::map_list_commands_cancel_stroke_and_block_the_pass' [pid] panicked at src/workspace/tests/guards.rs:311:9:
+Some(Compare(MapId(2)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test workspace::tests::guards::map_list_commands_cancel_stroke_and_block_the_pass ... FAILED
+
+failures:
+
+failures:
+    workspace::tests::guards::map_list_commands_cancel_stroke_and_block_the_pass
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 542 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

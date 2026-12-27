@@ -204,3 +204,276 @@ fn a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu() {
     click(&mut h, add);
     assert_eq!(names(&h).len(), 3);
 }
+
+// Exercise the same command dispatch used by the row widgets. None denotes the
+// header +, whose deliberate name-finishing behaviour is covered above.
+const MAP_LIST_COMMANDS: [(&str, Option<MapMenuAction>); 7] = [
+    ("Open", Some(MapMenuAction::Open(MapId(2)))),
+    (
+        "Compare with this map",
+        Some(MapMenuAction::Compare(MapId(2))),
+    ),
+    (
+        "Stop comparing",
+        Some(MapMenuAction::StopComparing(MapId(2))),
+    ),
+    ("Rename", Some(MapMenuAction::Rename(MapId(2)))),
+    ("Delete…", Some(MapMenuAction::Delete(MapId(2)))),
+    ("Add map", Some(MapMenuAction::Add)),
+    ("+", None),
+];
+
+fn map_menu_editor(root: &std::path::Path, action: Option<MapMenuAction>) -> Editor {
+    let mut editor = crate::shortcuts::tests::editor(root);
+    assert_eq!(editor.session.add_map("Court").unwrap(), MapId(2));
+    // Leave the first map saved, with a redo revision and a new, unfinished stroke.
+    editor.session.begin_stroke((0.5, 0.5));
+    assert!(editor.session.finish_stroke().unwrap());
+    assert!(editor.session.undo());
+    editor.session.save().unwrap();
+    if matches!(action, Some(MapMenuAction::StopComparing(_))) {
+        super::super::compare::choose(&mut editor, MapId(2));
+    }
+    editor.session.begin_stroke((4.5, 4.5));
+    editor.session.extend_stroke((5.5, 4.5));
+    assert_eq!(editor.session.stroke().unwrap().cells(), [(4, 4), (5, 4)]);
+    editor
+}
+
+fn run_map_list_command(ctx: &egui::Context, editor: &mut Editor, action: Option<MapMenuAction>) {
+    if let Some(action) = action {
+        action.apply(ctx, editor);
+    } else {
+        add_map_from_header(ctx, editor);
+    }
+}
+
+fn reference(editor: &Editor) -> Option<MapId> {
+    super::super::compare::reference(editor)
+}
+
+#[track_caller]
+fn no_paint_landed(editor: &Editor) {
+    let first = &editor.session.project().maps()[&MapId(1)];
+    assert!(first.dungeon().floors().is_empty());
+    assert_eq!(editor.session.map_revision(MapId(1)), 0);
+    assert!(!first.can_undo());
+    assert!(first.can_redo());
+}
+
+#[track_caller]
+fn accepted_map_list_command(editor: &Editor, action: Option<MapMenuAction>) {
+    assert!(editor.session.stroke().is_none(), "{action:?}");
+    no_paint_landed(editor);
+    let maps = editor.session.project().maps();
+    assert_eq!(maps[&MapId(1)].name, "Map 1");
+    assert_eq!(maps[&MapId(2)].name, "Court");
+    let added = matches!(action, None | Some(MapMenuAction::Add));
+    assert_eq!(maps.len(), if added { 3 } else { 2 });
+    assert_eq!(editor.session.unsaved(), added);
+    assert_eq!(
+        editor.session.map_id(),
+        match action {
+            Some(MapMenuAction::Open(id)) => id,
+            Some(MapMenuAction::Add) | None => MapId(3),
+            _ => MapId(1),
+        }
+    );
+    assert_eq!(
+        reference(editor),
+        match action {
+            Some(MapMenuAction::Compare(id)) => Some(id),
+            _ => None,
+        }
+    );
+    assert_eq!(
+        editor.renaming.as_ref().map(|rename| rename.id),
+        match action {
+            Some(MapMenuAction::Rename(id)) => Some(id),
+            Some(MapMenuAction::Add) | None => Some(MapId(3)),
+            _ => None,
+        }
+    );
+    if let Some(MapMenuAction::Delete(id)) = action {
+        assert!(matches!(editor.dialog, Some(Dialog::Delete(target)) if target == id));
+    } else {
+        assert!(editor.dialog.is_none());
+    }
+}
+
+#[test]
+fn map_list_commands_cancel_stroke_and_block_the_pass() {
+    for (_, action) in MAP_LIST_COMMANDS {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = map_menu_editor(root.path(), action);
+        let ctx = egui::Context::default();
+        run_map_list_command(&ctx, &mut editor, action);
+        accepted_map_list_command(&editor, action);
+        assert_eq!(
+            editor.canvas.blocked_map_press_pass,
+            Some(ctx.cumulative_pass_nr()),
+            "{action:?}"
+        );
+        // A later release cannot commit the discarded stroke.
+        assert!(!editor.session.finish_stroke().unwrap());
+        no_paint_landed(&editor);
+    }
+}
+
+#[test]
+fn map_list_commands_respect_other_input_owners_without_touching_the_stroke() {
+    for owner in [
+        "focus",
+        "dialog",
+        "rename",
+        "palette",
+        "blocked pass",
+        "outliner",
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = map_menu_editor(root.path(), None);
+        let ctx = egui::Context::default();
+        match owner {
+            "focus" => editor.was_focused = false,
+            "dialog" => editor.ask(Dialog::Delete(MapId(1))),
+            "rename" => {
+                editor.renaming = Some(Rename {
+                    id: MapId(1),
+                    text: "Unfinished name".into(),
+                    started: true,
+                });
+            }
+            "palette" => editor.canvas.request_palette(),
+            "blocked pass" => {
+                editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+            }
+            "outliner" => editor.inventory = Some(Inventory::default()),
+            _ => unreachable!(),
+        }
+        let prior_prompt = editor.prompt;
+        let prior_pass = editor.canvas.blocked_map_press_pass;
+        for (_, action) in MAP_LIST_COMMANDS {
+            // The header + explicitly finishes a typed name; the row menu must not.
+            if action.is_none() && owner == "rename" {
+                continue;
+            }
+            // Each command would be available but for the owning input above.
+            if matches!(action, Some(MapMenuAction::StopComparing(_))) {
+                super::super::compare::choose(&mut editor, MapId(2));
+            } else {
+                super::super::compare::stop(&mut editor);
+            }
+            let prior_reference = reference(&editor);
+            run_map_list_command(&ctx, &mut editor, action);
+
+            assert_eq!(editor.session.map_id(), MapId(1), "{owner}: {action:?}");
+            assert_eq!(editor.selected, MapId(1));
+            assert_eq!(editor.session.project().maps().len(), 2);
+            assert_eq!(editor.session.project().maps()[&MapId(1)].name, "Map 1");
+            assert_eq!(editor.session.project().maps()[&MapId(2)].name, "Court");
+            assert!(!editor.session.unsaved());
+            assert_eq!(reference(&editor), prior_reference);
+            assert_eq!(editor.prompt, prior_prompt);
+            assert_eq!(
+                editor
+                    .renaming
+                    .as_ref()
+                    .map(|r| (r.id, r.text.as_str(), r.started)),
+                (owner == "rename").then_some((MapId(1), "Unfinished name", true))
+            );
+            if owner == "dialog" {
+                assert!(matches!(editor.dialog, Some(Dialog::Delete(MapId(1)))));
+            } else {
+                assert!(editor.dialog.is_none());
+            }
+            assert_eq!(editor.was_focused, owner != "focus");
+            assert_eq!(editor.inventory.is_some(), owner == "outliner");
+            assert_eq!(editor.canvas.palette_open(), owner == "palette");
+            assert_eq!(editor.canvas.blocked_map_press_pass, prior_pass);
+            assert_eq!(
+                editor
+                    .session
+                    .stroke()
+                    .expect("refusal kept the stroke")
+                    .cells(),
+                [(4, 4), (5, 4)],
+                "{owner}: {action:?}"
+            );
+            no_paint_landed(&editor);
+        }
+    }
+}
+
+#[test]
+fn unavailable_map_menu_commands_do_not_claim_input() {
+    for action in [
+        MapMenuAction::Open(MapId(1)),
+        MapMenuAction::Open(MapId(99)),
+        MapMenuAction::Compare(MapId(1)),
+        MapMenuAction::Compare(MapId(99)),
+        MapMenuAction::StopComparing(MapId(99)),
+        MapMenuAction::Rename(MapId(99)),
+        MapMenuAction::Delete(MapId(99)),
+        MapMenuAction::Delete(MapId(1)),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = map_menu_editor(root.path(), None);
+        if matches!(action, MapMenuAction::Delete(MapId(1))) {
+            // The last map cannot be deleted.
+            assert!(editor.session.delete_map(MapId(2)));
+            editor.session.save().unwrap();
+        }
+        action.apply(&egui::Context::default(), &mut editor);
+        assert_eq!(editor.session.map_id(), MapId(1));
+        assert!(editor.renaming.is_none() && editor.dialog.is_none());
+        assert!(reference(&editor).is_none());
+        assert!(editor.canvas.blocked_map_press_pass.is_none(), "{action:?}");
+        assert!(editor.session.stroke().is_some(), "{action:?}");
+        assert!(!editor.session.unsaved());
+        no_paint_landed(&editor);
+    }
+}
+
+#[test]
+fn map_list_widgets_use_guarded_commands() {
+    for (label, action) in MAP_LIST_COMMANDS {
+        for allowed in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = Harness::builder()
+                .with_size(vec2(420., 360.))
+                .build_ui_state(
+                    |ui, editor| {
+                        let mut collapse = false;
+                        project_panel(ui, editor, &mut collapse);
+                    },
+                    map_menu_editor(root.path(), action),
+                );
+            // Draw the actual Project panel and menu while keeping the stroke
+            // observable, without unrelated canvas release or focus-loss handlers.
+            h.run();
+            if action.is_some() {
+                open_row_menu(&mut h, "2  Court");
+            }
+            let before = reference(h.state());
+            h.state_mut().was_focused = allowed;
+            let at = h.get_by_role_and_label(Role::Button, label).rect().center();
+            click(&mut h, at);
+            if allowed {
+                accepted_map_list_command(h.state(), action);
+            } else {
+                let editor = h.state();
+                assert_eq!(editor.session.map_id(), MapId(1), "{label}");
+                assert_eq!(names(&h).len(), 2, "{label}");
+                assert_eq!(reference(editor), before, "{label}");
+                assert!(
+                    editor.dialog.is_none() && editor.renaming.is_none(),
+                    "{label}"
+                );
+                assert!(editor.session.stroke().is_some(), "{label}");
+                assert!(editor.canvas.blocked_map_press_pass.is_none(), "{label}");
+                assert!(!editor.session.unsaved(), "{label}");
+                no_paint_landed(editor);
+            }
+        }
+    }
+}

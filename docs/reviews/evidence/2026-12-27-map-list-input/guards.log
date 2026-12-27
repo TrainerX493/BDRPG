@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized] target(s) in 3m 03s
+     Running unittests src/main.rs (target/debug/build/bdrpg-editor/9a795e8724509d24/out/bdrpg_editor-9a795e8724509d24)
+
+running 9 tests
+test workspace::tests::guards::map_list_commands_respect_other_input_owners_without_touching_the_stroke ... ok
+test workspace::tests::guards::map_list_commands_cancel_stroke_and_block_the_pass ... ok
+test workspace::tests::guards::unavailable_map_menu_commands_do_not_claim_input ... ok
+test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_adds_a_map ... ok
+test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu ... ok
+test workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_picks_a_brush ... ok
+test workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name ... ok
+test workspace::tests::guards::adding_a_map_while_naming_one_keeps_the_typed_name ... ok
+test workspace::tests::guards::map_list_widgets_use_guarded_commands ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 534 filtered out; finished in 0.32s
