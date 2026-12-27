@@ -408,6 +408,15 @@ def all_painted(plan: P.Plan) -> All(plan, M.tiles_of(plan)):
     case P.Plan{+tiles, +walls, +finishes, +reach, +steep}:
       all_of(tiles, tiles, walls, finishes, reach, steep, has_all(tiles))
 
+def looked(far: Bool, +plan: P.Plan, +s: P.Spot, +half: Nat, +wide: Nat, +west: Nat, +north: Nat, +low: Nat, +roof: Nat, +x: Nat, +z: Nat,
+    here: F.Yes(M.free_square(Nat.sub(wide, 1n), Nat.sub(wide, 1n), M.shape(plan, M.ramps(plan), s), half, P.height(plan, s), west, north, low, roof, x, z))) ->
+    F.Yes(M.free_tile(far, plan, M.ramps(plan), s, half, wide, west, north, low, roof, x, z)):
+  match far:
+    case True{}:
+      Unit{}
+    case False{}:
+      here
+
 def map_free(tiles: List<&2, P.Tile>, +plan: P.Plan, +x_axis: Bool, +a: Nat, +b: Nat, +half: Nat, +body: Nat, +g: Nat, +low: Nat, +roof: Nat, +fits: F.Le(1n+body, half), +end: F.Le(g, Nat.add(half, half)),
     +one: Lower(plan, x_axis, False{}, a, b, half, body, g, low), +two: Lower(plan, x_axis, True{}, a, b, half, body, g, low), all: All(plan, tiles)) -> F.Yes(M.free(tiles, plan, M.ramps(plan), half, body, low, roof, corner_x(x_axis, a, b, half, body, g), corner_z(x_axis, a, b, half, body, g))):
   match tiles:
@@ -420,9 +429,10 @@ def map_free(tiles: List<&2, P.Tile>, +plan: P.Plan, +x_axis: Bool, +a: Nat, +b:
       +x = corner_x(x_axis, a, b, half, body, g)
       +z = corner_z(x_axis, a, b, half, body, g)
       +far = M.far(Nat.mul(i, w), Nat.mul(j, w), w, x, z, wide)
-      +here = M.free_square(Nat.sub(wide, 1n), Nat.sub(wide, 1n), M.shape(plan, M.ramps(plan), P.Spot{i, j}), half, P.height(plan, P.Spot{i, j}), Nat.mul(i, Nat.add(half, half)), Nat.mul(j, Nat.add(half, half)), low, roof, x, z)
-      and_yes(far || here, M.free(rest, plan, M.ramps(plan), half, body, low, roof, x, z),
-        D.or_yes(far, here, Inr{tile_free(plan, x_axis, a, b, half, body, g, low, roof, fits, end, i, j, painted, one, two)}),
+      +west = Nat.mul(i, w)
+      +north = Nat.mul(j, w)
+      and_yes(M.free_tile(far, plan, M.ramps(plan), P.Spot{i, j}, half, wide, west, north, low, roof, x, z), M.free(rest, plan, M.ramps(plan), half, body, low, roof, x, z),
+        looked(far, plan, P.Spot{i, j}, half, wide, west, north, low, roof, x, z, tile_free(plan, x_axis, a, b, half, body, g, low, roof, fits, end, i, j, painted, one, two)),
         map_free(rest, plan, x_axis, a, b, half, body, g, low, roof, fits, end, one, two, more))
 
 # ---------------- Every place on the way ----------------

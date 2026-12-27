@@ -5,9 +5,10 @@ import ./subject.bend as M
 import ./statements.bend as L
 import ./proof.bend as Q
 
-# Fixed cases with hand-worked answers, for reading the two laws. One step is 250 mm, so a
-# default tile is 8 (`half` is 4) and the default 500 mm body reaches 1 each way.
-# A map height counts 150 mm. An answer is times 8, so it counts 18.75 mm.
+# Fixed cases with hand-worked answers, for reading the three laws. One step is 250 mm, so a
+# default tile is 8 (`half` is 4) and the default 500 mm body reaches 1 each way. A map height
+# counts 50 mm, so two joined tiles are at most 35 apart (0.7), a ramp rises at most 40 (a tile's
+# width) and the player is 36 tall (1800 mm). An answer is times 8, so it counts 6.25 mm.
 
 def on(x: Nat, z: Nat, h: Nat) -> P.Tile:
   P.Tile{P.Spot{x, z}, h, True{}}
@@ -15,68 +16,197 @@ def on(x: Nat, z: Nat, h: Nat) -> P.Tile:
 def off(x: Nat, z: Nat, h: Nat) -> P.Tile:
   P.Tile{P.Spot{x, z}, h, False{}}
 
-def map(tiles: List<&2, P.Tile>, walls: List<&2, P.Wall>) -> P.Plan:
-  P.Plan{tiles, walls, 9n, 13n}
+# The line east or south of a spot.
+def east(x: Nat, z: Nat) -> P.Line:
+  P.Line{P.Spot{x, z}, True{}}
 
-# ---------------- Heights ----------------
+def south(x: Nat, z: Nat) -> P.Line:
+  P.Line{P.Spot{x, z}, False{}}
+
+def ramp(at: P.Line) -> P.Finish:
+  P.Finish{at, True{}}
+
+def step(at: P.Line) -> P.Finish:
+  P.Finish{at, False{}}
+
+def map(tiles: List<&2, P.Tile>, walls: List<&2, P.Line>, finishes: List<&2, P.Finish>) -> P.Plan:
+  P.Plan{tiles, walls, finishes, 35n, 40n}
+
+def Yes(b: Bool) -> Type:
+  {b == True{} : Bool}
+
+def No(b: Bool) -> Type:
+  {b == False{} : Bool}
+
+# ---------------- Where ramps go ----------------
+
+def up_east(plan: P.Plan) -> Bool:
+  L.ramp(plan, P.Spot{0n, 0n}, P.East{})
+
+def up_south(plan: P.Plan) -> Bool:
+  L.ramp(plan, P.Spot{0n, 0n}, P.South{})
+
+def two(low: P.Tile, high: Nat, walls: List<&2, P.Line>, finishes: List<&2, P.Finish>) -> P.Plan:
+  map([low, off(1n, 0n, high)], walls, finishes)
+
+# A painted Ramp needs no Smooth uphill, and a painted Step wins over it. Unpainted, Smooth
+# uphill decides. If a list has two finishes for one line, the first one counts.
+def painted_decides() ->
+    Pair(Pair(Yes(up_east(two(off(0n, 0n, 0n), 15n, Nil{}, [ramp(east(0n, 0n))]))), No(up_east(two(on(0n, 0n, 0n), 15n, Nil{}, [step(east(0n, 0n))])))),
+      Pair(Pair(No(up_east(two(off(0n, 0n, 0n), 15n, Nil{}, Nil{}))), Yes(up_east(two(on(0n, 0n, 0n), 15n, Nil{}, Nil{})))),
+        No(up_east(two(off(0n, 0n, 0n), 15n, Nil{}, [step(east(0n, 0n)), ramp(east(0n, 0n))]))))):
+  (({==}, {==}), (({==}, {==}), {==}))
+
+# A painted Ramp makes no ramp between level tiles, through a wall, for more than 0.7, or for a
+# rise of more than a tile's width. That last one takes a bigger `reach` than the game's sizes.
+def painted_in_vain() ->
+    Pair(Pair(No(up_east(two(off(0n, 0n, 15n), 15n, Nil{}, [ramp(east(0n, 0n))]))), No(up_east(two(off(0n, 0n, 0n), 15n, [east(0n, 0n)], [ramp(east(0n, 0n))])))),
+      Pair(Pair(Yes(up_east(two(off(0n, 0n, 0n), 35n, Nil{}, [ramp(east(0n, 0n))]))), No(up_east(two(off(0n, 0n, 0n), 36n, Nil{}, [ramp(east(0n, 0n))])))),
+        Pair(Yes(up_east(P.Plan{[off(0n, 0n, 0n), off(1n, 0n, 40n)], Nil{}, [ramp(east(0n, 0n))], 50n, 40n})),
+          No(up_east(P.Plan{[off(0n, 0n, 0n), off(1n, 0n, 41n)], Nil{}, [ramp(east(0n, 0n))], 50n, 40n}))))):
+  (({==}, {==}), (({==}, {==}), ({==}, {==})))
+
+# With Smooth uphill, one way up is a ramp. Two ways up aren't, unless a wall shuts one of them.
+# A level neighbor is no way up, so it changes nothing.
+def fork(walls: List<&2, P.Line>, finishes: List<&2, P.Finish>) -> P.Plan:
+  map([on(0n, 0n, 0n), off(1n, 0n, 15n), off(0n, 1n, 5n)], walls, finishes)
+
+def one_way_up() ->
+    Pair(No(up_east(fork(Nil{}, Nil{}))),
+      Pair(Yes(up_east(fork([south(0n, 0n)], Nil{}))), Yes(up_east(map([on(0n, 0n, 0n), off(1n, 0n, 15n), off(0n, 1n, 0n)], Nil{}, Nil{}))))):
+  ({==}, ({==}, {==}))
+
+# A pair with a painted finish still counts as a way up. So a Step painted on one of the two
+# doesn't give the other one its ramp. Painting both as Ramp does, and then they both go up.
+def painted_still_counts() ->
+    Pair(No(up_east(fork(Nil{}, [step(south(0n, 0n))]))),
+      Pair(Yes(up_east(fork(Nil{}, [ramp(east(0n, 0n)), ramp(south(0n, 0n))]))), Yes(up_south(fork(Nil{}, [ramp(east(0n, 0n)), ramp(south(0n, 0n))]))))):
+  ({==}, ({==}, {==}))
+
+# Two ramps from Smooth uphill would meet at a corner on tile (1, 0), so neither is there. When
+# the tile at the far end of the other one, (1, 1), gets a second way up, that one goes and this
+# one is back.
+def corner(more: List<&2, P.Tile>, finishes: List<&2, P.Finish>) -> P.Plan:
+  map(on(0n, 0n, 0n) <> off(1n, 0n, 15n) <> on(1n, 1n, 5n) <> more, Nil{}, finishes)
+
+def across(plan: P.Plan) -> Bool:
+  L.ramp(plan, P.Spot{1n, 1n}, P.North{})
+
+def corners() ->
+    Pair(No(up_east(corner(Nil{}, Nil{}))), Yes(up_east(corner([off(2n, 1n, 10n)], Nil{})))):
+  ({==}, {==})
+
+# Painting over one of the two doesn't bring the other one back. Painting that one does, and
+# then the ramps turn the corner.
+def painted_corners() ->
+    Pair(No(up_east(corner(Nil{}, [step(south(1n, 0n))]))),
+      Pair(No(across(corner(Nil{}, [ramp(east(0n, 0n))]))),
+        Pair(Yes(up_east(corner(Nil{}, [ramp(east(0n, 0n)), ramp(south(1n, 0n))]))), Yes(across(corner(Nil{}, [ramp(east(0n, 0n)), ramp(south(1n, 0n))])))))):
+  ({==}, ({==}, ({==}, {==})))
+
+def west(walls: List<&2, P.Line>) -> P.Plan:
+  map([off(0n, 0n, 5n), on(1n, 0n, 0n), off(1n, 1n, 15n)], walls, Nil{})
+
+def north(walls: List<&2, P.Line>) -> P.Plan:
+  map([off(0n, 0n, 5n), on(0n, 1n, 0n), off(1n, 1n, 15n)], walls, Nil{})
+
+# With a wall to the west, and with one to the north: the other way up is a ramp.
+def walls_behind() ->
+    Pair(Pair(No(L.ramp(west(Nil{}), P.Spot{1n, 0n}, P.South{})), Yes(L.ramp(west([east(0n, 0n)]), P.Spot{1n, 0n}, P.South{}))),
+      Pair(No(L.ramp(north(Nil{}), P.Spot{0n, 1n}, P.East{})), Yes(L.ramp(north([south(0n, 0n)]), P.Spot{0n, 1n}, P.East{})))):
+  (({==}, {==}), ({==}, {==}))
+
+# ---------------- The floor ----------------
+
+def tall(plan: P.Plan, x: Nat, z: Nat, p: Nat, q: Nat) -> Nat:
+  L.floor(plan, P.Spot{x, z}, 4n, p, q)
+
+def Is(a: Nat, b: Nat) -> Type:
+  {a == b : Nat}
 
 # The run in docs/ARCHITECTURE.md: tiles 0, 150 and 300 mm high, Smooth uphill on.
 def run() -> P.Plan:
-  map([on(0n, 0n, 0n), on(1n, 0n, 1n), on(2n, 0n, 2n)], Nil{})
+  map([on(0n, 0n, 0n), on(1n, 0n, 3n), on(2n, 0n, 6n)], Nil{}, Nil{})
 
-def stands(plan: P.Plan, x: Nat, place: P.Place) -> Maybe<&2, Nat>:
-  M.player(plan, P.Spot{x, 0n}, place, 4n, 1n)
+# Halfway up the first ramp, at the edge between its two tiles, seen from both. The same all
+# along that edge, and at the center lines.
+def straight() ->
+    Pair(Pair(Is(tall(run(), 0n, 0n, 8n, 4n), 12n), Is(tall(run(), 1n, 0n, 0n, 4n), 12n)),
+      Pair(Pair(Is(tall(run(), 0n, 0n, 8n, 0n), 12n), Is(tall(run(), 1n, 0n, 0n, 8n), 12n)), Pair(Is(tall(run(), 0n, 0n, 4n, 8n), 0n), Is(tall(run(), 1n, 0n, 4n, 1n), 24n)))):
+  (({==}, {==}), (({==}, {==}), ({==}, {==})))
 
-# Standing at the three centers: 18.75, 168.75 and 300 mm, not 0, 150 and 300.
+# Two ramps turn at tile (0, 0): one up to 8 in the east, one up to 16 in the south. Tile (1, 1)
+# has no ramp, so it stays level at 20.
+def turn() -> P.Plan:
+  map([off(0n, 0n, 0n), off(1n, 0n, 8n), off(0n, 1n, 16n), off(1n, 1n, 20n)], Nil{}, [ramp(east(0n, 0n)), ramp(south(0n, 0n))])
+
+# At the corner where the four tiles meet, the ramps join the heights 0, 8 and 16. The floor is
+# halfway between the lowest and the highest: 8, or 64 in answers, on all three tiles.
+def turned_corner() ->
+    Pair(Pair(Is(tall(turn(), 0n, 0n, 8n, 8n), 64n), Is(tall(turn(), 1n, 0n, 0n, 8n), 64n)), Pair(Is(tall(turn(), 0n, 1n, 8n, 0n), 64n), Is(tall(turn(), 1n, 1n, 0n, 0n), 160n))):
+  (({==}, {==}), ({==}, {==}))
+
+# The other corners of the turning tile, its far side, and a place inside it: 3 steps east and 2
+# south of the center.
+def turned_floor() ->
+    Pair(Pair(Is(tall(turn(), 0n, 0n, 8n, 0n), 32n), Is(tall(turn(), 0n, 0n, 0n, 8n), 64n)), Pair(Is(tall(turn(), 0n, 0n, 0n, 0n), 0n), Is(tall(turn(), 0n, 0n, 7n, 6n), 40n))):
+  (({==}, {==}), ({==}, {==}))
+
+# Four ramps cross at tile (1, 1), at 10: down to 0 in the west and 5 in the north, up to 20 in
+# the east and 15 in the south. The corners are at 5, 12.5, 7.5 and 15.
+def cross() -> P.Plan:
+  map([off(1n, 1n, 10n), off(0n, 1n, 0n), off(2n, 1n, 20n), off(1n, 0n, 5n), off(1n, 2n, 15n)], Nil{},
+    [ramp(east(0n, 1n)), ramp(east(1n, 1n)), ramp(south(1n, 0n)), ramp(south(1n, 1n))])
+
+def crossed_corners() ->
+    Pair(Pair(Is(tall(cross(), 1n, 1n, 0n, 0n), 40n), Is(tall(cross(), 1n, 1n, 8n, 0n), 100n)), Pair(Is(tall(cross(), 1n, 1n, 0n, 8n), 60n), Is(tall(cross(), 1n, 1n, 8n, 8n), 120n))):
+  (({==}, {==}), ({==}, {==}))
+
+# ---------------- Heights ----------------
+
+def stands(plan: P.Plan, x: Nat, z: Nat, place: P.Place) -> Maybe<&2, Nat>:
+  M.player(plan, P.Spot{x, z}, place, 4n, 1n)
+
+def At(m: Maybe<&2, Nat>, y: Nat) -> Type:
+  {m == Some{y} : Maybe<&2, Nat>}
+
+# Standing at the three centers of the run: 18.75, 168.75 and 300 mm, not 0, 150 and 300.
 def run_centers() ->
-    Pair({stands(run(), 0n, P.Standing{}) == Some{1n} : Maybe<&2, Nat>},
-      Pair({stands(run(), 1n, P.Standing{}) == Some{9n} : Maybe<&2, Nat>},
-        {stands(run(), 2n, P.Standing{}) == Some{16n} : Maybe<&2, Nat>})):
+    Pair(At(stands(run(), 0n, 0n, P.Standing{}), 3n), Pair(At(stands(run(), 1n, 0n, P.Standing{}), 27n), At(stands(run(), 2n, 0n, P.Standing{}), 48n))):
   ({==}, ({==}, {==}))
 
-# Walking up, one step is one more on the ramp: the front edge leads by 1. The second row
-# is the same places walked from the other end.
+# Walking up, one step is 3 more on the ramp: the front edge leads by 1. The second row is the
+# same places walked from the other end.
 def run_ways() ->
     Pair(
-      Pair({stands(run(), 0n, P.Walking{P.East{}, 0n}) == Some{1n} : Maybe<&2, Nat>},
-        Pair({stands(run(), 0n, P.Walking{P.East{}, 5n}) == Some{6n} : Maybe<&2, Nat>},
-          {stands(run(), 0n, P.Walking{P.East{}, 8n}) == Some{9n} : Maybe<&2, Nat>})),
-      Pair({stands(run(), 1n, P.Walking{P.West{}, 8n}) == Some{1n} : Maybe<&2, Nat>},
-        Pair({stands(run(), 1n, P.Walking{P.West{}, 3n}) == Some{6n} : Maybe<&2, Nat>},
-          {stands(run(), 1n, P.Walking{P.West{}, 0n}) == Some{9n} : Maybe<&2, Nat>}))):
+      Pair(At(stands(run(), 0n, 0n, P.Walking{P.East{}, 0n}), 3n), Pair(At(stands(run(), 0n, 0n, P.Walking{P.East{}, 5n}), 18n), At(stands(run(), 0n, 0n, P.Walking{P.East{}, 8n}), 27n))),
+      Pair(At(stands(run(), 1n, 0n, P.Walking{P.West{}, 8n}), 3n), Pair(At(stands(run(), 1n, 0n, P.Walking{P.West{}, 3n}), 18n), At(stands(run(), 1n, 0n, P.Walking{P.West{}, 0n}), 27n)))):
   (({==}, ({==}, {==})), ({==}, ({==}, {==})))
 
-# The same run turned around, walked down. Now the back edge is the one that is held up, so
-# the body starts to come down one step after its center leaves the top.
-def down() -> P.Plan:
-  map([on(0n, 0n, 2n), on(1n, 0n, 1n), on(2n, 0n, 0n)], Nil{})
-
-def down_ways() ->
-    Pair({stands(down(), 0n, P.Walking{P.East{}, 1n}) == Some{16n} : Maybe<&2, Nat>},
-      Pair({stands(down(), 0n, P.Walking{P.East{}, 5n}) == Some{12n} : Maybe<&2, Nat>},
-        {stands(down(), 0n, P.Walking{P.East{}, 8n}) == Some{9n} : Maybe<&2, Nat>})):
+# At the turn the player stands on the corner of the ramps, one step out both ways. On the
+# crossing, on the ramp to the east.
+def turn_centers() ->
+    Pair(At(stands(turn(), 0n, 0n, P.Standing{}), 16n), Pair(At(stands(turn(), 1n, 0n, P.Standing{}), 64n), At(stands(cross(), 1n, 1n, P.Standing{}), 90n))):
   ({==}, ({==}, {==}))
 
 # There is no answer past the next center, on the way to nothing, and on an empty spot.
 def nowhere() ->
-    Pair({stands(run(), 0n, P.Walking{P.East{}, 9n}) == None{} : Maybe<&2, Nat>},
-      Pair({stands(run(), 2n, P.Walking{P.East{}, 0n}) == None{} : Maybe<&2, Nat>},
-        {stands(run(), 3n, P.Standing{}) == None{} : Maybe<&2, Nat>})):
+    Pair({stands(run(), 0n, 0n, P.Walking{P.East{}, 9n}) == None{} : Maybe<&2, Nat>},
+      Pair({stands(run(), 2n, 0n, P.Walking{P.East{}, 0n}) == None{} : Maybe<&2, Nat>}, {stands(run(), 3n, 0n, P.Standing{}) == None{} : Maybe<&2, Nat>})):
   ({==}, ({==}, {==}))
 
 # A plain step of 750 mm. The body is up as soon as its front edge is there, 3 steps on.
-def step() -> P.Plan:
-  map([off(0n, 0n, 0n), off(1n, 0n, 5n)], Nil{})
+def ledge() -> P.Plan:
+  map([off(0n, 0n, 0n), off(1n, 0n, 15n)], Nil{}, Nil{})
 
-def step_heights() ->
-    Pair({stands(step(), 0n, P.Walking{P.East{}, 2n}) == Some{0n} : Maybe<&2, Nat>},
-      {stands(step(), 0n, P.Walking{P.East{}, 3n}) == Some{40n} : Maybe<&2, Nat>}):
+def ledge_heights() ->
+    Pair(At(stands(ledge(), 0n, 0n, P.Walking{P.East{}, 2n}), 0n), At(stands(ledge(), 0n, 0n, P.Walking{P.East{}, 3n}), 120n)):
   ({==}, {==})
 
 # Why, in the words of the meaning. A place on the second tile's near edge is under the body
 # after 3 steps and not after 2, and one on the first tile's far edge still is after 5.
 def Reaches(gone: Nat, x: Nat, p: Nat) -> Type:
-  L.Under(step(), 4n, 1n, L.center(P.Spot{0n, 0n}, 4n, P.Walking{P.East{}, gone}), P.Spot{x, 0n}, p, 4n)
+  L.Under(ledge(), 4n, 1n, L.center(P.Spot{0n, 0n}, 4n, P.Walking{P.East{}, gone}), P.Spot{x, 0n}, p, 4n)
 
 def edges_count() -> Pair(Reaches(3n, 1n, 0n), Reaches(5n, 0n, 8n)):
   (({==}, (({==}, {==}), (({==}, {==}), ({==}, {==})))), ({==}, (({==}, {==}), (({==}, {==}), ({==}, {==})))))
@@ -89,102 +219,94 @@ def no_longer(under: Reaches(6n, 0n, 8n)) -> Empty:
   (_, (_, ((_, late), _))) = under
   O.false_not_true(late)
 
-# A ramp from the second tile to the south, across the way from the first one. It rises by
-# `rise` over the 8 steps between two centers. The body reaches 1 step up the ramp, so it
-# stands `rise` higher in these units.
-def beside(rise: Nat) -> P.Plan:
-  map([off(0n, 0n, 0n), on(1n, 0n, 0n), off(1n, 1n, rise)], Nil{})
+# ---------------- Lifts ----------------
 
-def beside_heights() ->
-    Pair({stands(beside(8n), 0n, P.Walking{P.East{}, 2n}) == Some{0n} : Maybe<&2, Nat>},
-      Pair({stands(beside(8n), 0n, P.Walking{P.East{}, 3n}) == Some{8n} : Maybe<&2, Nat>},
-        {stands(beside(8n), 1n, P.Standing{}) == Some{8n} : Maybe<&2, Nat>})):
+def lifts(plan: P.Plan, x: Nat, side: P.Side, gone: Nat) -> Maybe<&2, P.Lift>:
+  M.lift(plan, P.Spot{x, 0n}, side, gone, 4n, 1n)
+
+def Up(m: Maybe<&2, P.Lift>, low: Nat, high: Nat) -> Type:
+  {m == Some{P.Lift{low, high}} : Maybe<&2, P.Lift>}
+
+def Flat(m: Maybe<&2, P.Lift>) -> Type:
+  {m == None{} : Maybe<&2, P.Lift>}
+
+# The step of 750 mm: up 3 steps from the lower center, down 5 steps from the upper one, and
+# nowhere else.
+def ledge_lifts() ->
+    Pair(Pair(Up(lifts(ledge(), 0n, P.East{}, 3n), 0n, 120n), Up(lifts(ledge(), 1n, P.West{}, 5n), 0n, 120n)),
+      Pair(Pair(Flat(lifts(ledge(), 0n, P.East{}, 2n)), Flat(lifts(ledge(), 0n, P.East{}, 4n))), Pair(Flat(lifts(ledge(), 0n, P.East{}, 5n)), Flat(lifts(ledge(), 1n, P.West{}, 3n))))):
+  (({==}, {==}), (({==}, {==}), ({==}, {==})))
+
+# A ramp has no lift where its two tiles meet.
+def ramp_lifts() -> Pair(Flat(lifts(run(), 0n, P.East{}, 3n)), Flat(lifts(run(), 0n, P.East{}, 5n))):
+  ({==}, {==})
+
+# From a tile at 0 onto one at 250 mm, where a ramp goes up to 500 mm across the way. The body
+# is on the ramp too, so the lift is 281.25 mm and not 250.
+def beside() -> P.Plan:
+  map([off(0n, 0n, 0n), off(1n, 0n, 5n), off(1n, 1n, 10n)], Nil{}, [ramp(south(1n, 0n))])
+
+def beside_lift() -> Pair(Up(lifts(beside(), 0n, P.East{}, 3n), 0n, 45n), Up(lifts(beside(), 1n, P.West{}, 5n), 0n, 45n)):
+  ({==}, {==})
+
+# The highest lift there can be at these sizes. The way goes from a tile at 0 to one at 0.7. From
+# there ramps go on up to 1.4 and 2.1, around the corner. The lift is 2187.5 mm: 0.7 and a quarter
+# of 0.7 more, because the body is a quarter of a tile wide. Without the last ramp it's 1968.75 mm.
+def around(finishes: List<&2, P.Finish>) -> P.Plan:
+  map([off(0n, 0n, 0n), off(1n, 0n, 35n), off(1n, 1n, 70n), off(0n, 1n, 105n)], Nil{}, finishes)
+
+def highest() -> P.Plan:
+  around([ramp(south(1n, 0n)), ramp(east(0n, 1n))])
+
+def highest_lift() ->
+    Pair(Pair(Up(lifts(highest(), 0n, P.East{}, 3n), 0n, 350n), Up(lifts(highest(), 1n, P.West{}, 5n), 0n, 350n)), Up(lifts(around([ramp(south(1n, 0n))]), 0n, P.East{}, 3n), 0n, 315n)):
+  (({==}, {==}), {==})
+
+# ---------------- Open ways ----------------
+
+def open(plan: P.Plan, x: Nat, side: P.Side) -> Bool:
+  M.open(plan, P.Spot{x, 0n}, side, 4n, 1n, 36n)
+
+# Open: that highest lift both ways, the ramp, and the turn. Not open: through a wall, for more
+# than 0.7, and where there is no tile.
+def open_ways() ->
+    Pair(Pair(Yes(open(highest(), 0n, P.East{})), Yes(open(highest(), 1n, P.West{}))),
+      Pair(Pair(Yes(open(run(), 0n, P.East{})), Yes(open(turn(), 0n, P.South{}))),
+        Pair(No(open(two(off(0n, 0n, 0n), 15n, [east(0n, 0n)], Nil{}), 0n, P.East{})), Pair(No(open(two(off(0n, 0n, 0n), 36n, Nil{}, Nil{}), 0n, P.East{})), No(open(run(), 2n, P.East{})))))):
+  (({==}, {==}), (({==}, {==}), ({==}, ({==}, {==}))))
+
+# The model really looks. Four steps into the way over the step of 750 mm, the body is over both
+# tiles. From the upper floor at 120 up to its head there is no floor in the box above its square.
+# From just under that floor, or from the lower one, there is.
+def box(low: Nat) -> Bool:
+  M.free([off(0n, 0n, 0n), off(1n, 0n, 15n)], ledge(), M.ramps(ledge()), 4n, 1n, low, 400n, 7n, 3n)
+
+def model_looks() -> Pair(Yes(box(120n)), Pair(No(box(119n)), No(box(0n)))):
   ({==}, ({==}, {==}))
 
-# ---------------- Ramps ----------------
-
-def ramp_east(plan: P.Plan) -> Bool:
-  L.ramp(plan, P.Spot{0n, 0n}, P.East{})
-
-# One way up is a ramp. Two ways up aren't, unless a wall shuts one of them. A rise of more
-# than 13 is too steep, and one of more than 9 isn't even joined.
-def one_way_up() ->
-    Pair({ramp_east(map([on(0n, 0n, 0n), off(1n, 0n, 3n)], Nil{})) == True{} : Bool},
-      Pair({ramp_east(map([on(0n, 0n, 0n), off(1n, 0n, 3n), off(0n, 1n, 1n)], Nil{})) == False{} : Bool},
-        Pair({ramp_east(map([on(0n, 0n, 0n), off(1n, 0n, 3n), off(0n, 1n, 1n)], [P.Wall{P.Spot{0n, 0n}, False{}}])) == True{} : Bool},
-          Pair({ramp_east(P.Plan{[on(0n, 0n, 0n), off(1n, 0n, 14n)], Nil{}, 20n, 13n}) == False{} : Bool},
-            {ramp_east(map([on(0n, 0n, 0n), off(1n, 0n, 10n)], Nil{})) == False{} : Bool})))):
-  ({==}, ({==}, ({==}, ({==}, {==}))))
-
-# Without Smooth uphill there is no ramp. A level neighbor is no way up, so it changes nothing.
-def smooth_and_level() ->
-    Pair({ramp_east(map([off(0n, 0n, 0n), off(1n, 0n, 3n)], Nil{})) == False{} : Bool},
-      {ramp_east(map([on(0n, 0n, 0n), off(1n, 0n, 3n), off(0n, 1n, 0n)], Nil{})) == True{} : Bool}):
-  ({==}, {==})
-
-# The floor itself: halfway up a ramp to the east, at the edge between its two tiles, seen
-# from both. Then the same on a ramp to the south, all along that edge.
-def halfway() ->
-    Pair(Pair({L.floor(run(), P.Spot{0n, 0n}, 4n, 8n, 4n) == 4n : Nat}, {L.floor(run(), P.Spot{1n, 0n}, 4n, 0n, 4n) == 4n : Nat}),
-      Pair({L.floor(beside(6n), P.Spot{1n, 0n}, 4n, 0n, 8n) == 24n : Nat}, {L.floor(beside(6n), P.Spot{1n, 1n}, 4n, 8n, 0n) == 24n : Nat})):
-  (({==}, {==}), ({==}, {==}))
-
-# The same with a wall to the west, and with one to the north: the other way up is a ramp.
-def west(walls: List<&2, P.Wall>) -> Bool:
-  L.ramp(map([off(0n, 0n, 1n), on(1n, 0n, 0n), off(1n, 1n, 3n)], walls), P.Spot{1n, 0n}, P.South{})
-
-def north(walls: List<&2, P.Wall>) -> Bool:
-  L.ramp(map([off(0n, 0n, 1n), on(0n, 1n, 0n), off(1n, 1n, 3n)], walls), P.Spot{0n, 1n}, P.East{})
-
-def walls_behind() ->
-    Pair(Pair({west(Nil{}) == False{} : Bool}, {west([P.Wall{P.Spot{0n, 0n}, True{}}]) == True{} : Bool}),
-      Pair({north(Nil{}) == False{} : Bool}, {north([P.Wall{P.Spot{0n, 0n}, False{}}]) == True{} : Bool})):
-  (({==}, {==}), ({==}, {==}))
-
-# Two ramps would meet at a corner on tile (1, 0), so neither is there. When the tile at the
-# far end of the other one, (1, 1), gets a second way up, that one goes and this one is back.
-def corner(more: List<&2, P.Tile>) -> P.Plan:
-  map(on(0n, 0n, 0n) <> off(1n, 0n, 3n) <> on(1n, 1n, 1n) <> more, Nil{})
-
-def corners() ->
-    Pair({ramp_east(corner(Nil{})) == False{} : Bool},
-      {ramp_east(corner([off(2n, 1n, 2n)])) == True{} : Bool}):
-  ({==}, {==})
-
-# ---------------- Blocked ways ----------------
-
-def shut(plan: P.Plan, x: Nat, side: P.Side, step: Nat) -> Bool:
-  M.blocked(plan, P.Spot{x, 0n}, side, 4n, 1n, step)
-
-# Both tiles are painted at height 0, but the ramp across the second one lifts the body by 9.
-# That is over a limit of 1 (8 in these units), both ways. A lift of 8 is not.
-def side_steps() ->
-    Pair({shut(beside(9n), 0n, P.East{}, 1n) == True{} : Bool},
-      Pair({shut(beside(9n), 1n, P.West{}, 1n) == True{} : Bool},
-        Pair({shut(beside(8n), 0n, P.East{}, 1n) == False{} : Bool},
-          {shut(beside(9n), 0n, P.East{}, 2n) == False{} : Bool}))):
-  ({==}, ({==}, ({==}, {==})))
-
-# A plain step is never blocked, even with a limit of 0. Neither is a ramp from end to end.
-def plain_steps() ->
-    Pair({shut(step(), 0n, P.East{}, 0n) == False{} : Bool}, {shut(run(), 0n, P.East{}, 0n) == False{} : Bool}):
-  ({==}, {==})
+# And in the words of the meaning: with the feet at the lower tile's height there, the upper
+# floor would be in the way.
+def floor_in_the_way() -> L.InTheWay(ledge(), 4n, 1n, 36n, P.Spot{8n, 4n}, 0n):
+  (P.Spot{1n, 0n}, (0n, (4n, (({==}, (({==}, {==}), (({==}, {==}), ({==}, {==})))), ({==}, {==})))))
 
 # ---------------- In the words of the laws ----------------
 
 def Right(+plan: P.Plan, +x: Nat, +place: P.Place, answer: Maybe<&2, Nat>) -> Type:
   L.Stands(plan, P.Spot{x, 0n}, place, 4n, 1n, answer)
 
-def answer(+plan: P.Plan, +x: Nat, +place: P.Place, +y: Maybe<&2, Nat>, same: {stands(plan, x, place) == y : Maybe<&2, Nat>}) -> Right(plan, x, place, y):
-  Pair.fst({stands(plan, x, place) == y : Maybe<&2, Nat>} -> Right(plan, x, place, y), Right(plan, x, place, y) -> {stands(plan, x, place) == y : Maybe<&2, Nat>},
+def Model(+plan: P.Plan, +x: Nat, +place: P.Place, y: Maybe<&2, Nat>) -> Type:
+  {stands(plan, x, 0n, place) == y : Maybe<&2, Nat>}
+
+def answer(+plan: P.Plan, +x: Nat, +place: P.Place, +y: Maybe<&2, Nat>, same: Model(plan, x, place, y)) -> Right(plan, x, place, y):
+  Pair.fst(Model(plan, x, place, y) -> Right(plan, x, place, y), Right(plan, x, place, y) -> Model(plan, x, place, y),
     L.player_stands_on_the_highest_floor(plan, P.Spot{x, 0n}, place, 4n, 1n, {==}, y))(same)
 
-def model(+plan: P.Plan, +x: Nat, +place: P.Place, +y: Maybe<&2, Nat>, right: Right(plan, x, place, y)) -> {stands(plan, x, place) == y : Maybe<&2, Nat>}:
-  Pair.snd({stands(plan, x, place) == y : Maybe<&2, Nat>} -> Right(plan, x, place, y), Right(plan, x, place, y) -> {stands(plan, x, place) == y : Maybe<&2, Nat>},
+def model(+plan: P.Plan, +x: Nat, +place: P.Place, +y: Maybe<&2, Nat>, right: Right(plan, x, place, y)) -> Model(plan, x, place, y):
+  Pair.snd(Model(plan, x, place, y) -> Right(plan, x, place, y), Right(plan, x, place, y) -> Model(plan, x, place, y),
     L.player_stands_on_the_highest_floor(plan, P.Spot{x, 0n}, place, 4n, 1n, {==}, y))(right)
 
-def middle_of_the_run() -> Right(run(), 1n, P.Standing{}, Some{9n}):
-  answer(run(), 1n, P.Standing{}, Some{9n}, {==})
+def middle_of_the_run() -> Right(run(), 1n, P.Standing{}, Some{27n}):
+  answer(run(), 1n, P.Standing{}, Some{27n}, {==})
 
 def Same(want: Nat, y: Maybe<&2, Nat>) -> Type:
   match y:
@@ -194,115 +316,133 @@ def Same(want: Nat, y: Maybe<&2, Nat>) -> Type:
       {Nat.is_eq(want, h) == True{} : Bool}
 
 # Any other answer is refused: here the height it was painted at, a floating body, and none.
-def wrong(+plan: P.Plan, +x: Nat, +place: P.Place, -y: Nat, z: Maybe<&2, Nat>, no: Same(y, z) -> Empty, yes: Same(y, Some{y}),
-    same: {Some{y} == z : Maybe<&2, Nat>}) -> Empty:
+def wrong(+plan: P.Plan, +x: Nat, +place: P.Place, -y: Nat, z: Maybe<&2, Nat>, no: Same(y, z) -> Empty, yes: Same(y, Some{y}), same: {Some{y} == z : Maybe<&2, Nat>}) -> Empty:
   no(%same : Same(y, _)
     yes)
 
-def painted_height_is_refused(right: Right(run(), 1n, P.Standing{}, Some{8n})) -> Empty:
-  wrong(run(), 1n, P.Standing{}, 9n, Some{8n}, e => O.false_not_true(e), {==}, model(run(), 1n, P.Standing{}, Some{8n}, right))
+def painted_height_is_refused(right: Right(run(), 1n, P.Standing{}, Some{24n})) -> Empty:
+  wrong(run(), 1n, P.Standing{}, 27n, Some{24n}, e => O.false_not_true(e), {==}, model(run(), 1n, P.Standing{}, Some{24n}, right))
 
-def floating_is_refused(right: Right(run(), 1n, P.Standing{}, Some{10n})) -> Empty:
-  wrong(run(), 1n, P.Standing{}, 9n, Some{10n}, e => O.false_not_true(e), {==}, model(run(), 1n, P.Standing{}, Some{10n}, right))
+def floating_is_refused(right: Right(run(), 1n, P.Standing{}, Some{28n})) -> Empty:
+  wrong(run(), 1n, P.Standing{}, 27n, Some{28n}, e => O.false_not_true(e), {==}, model(run(), 1n, P.Standing{}, Some{28n}, right))
 
 def no_answer_is_refused(right: Right(run(), 1n, P.Standing{}, None{})) -> Empty:
-  wrong(run(), 1n, P.Standing{}, 9n, None{}, e => e, {==}, model(run(), 1n, P.Standing{}, None{}, right))
+  wrong(run(), 1n, P.Standing{}, 27n, None{}, e => e, {==}, model(run(), 1n, P.Standing{}, None{}, right))
 
 # The lower side of a step where the body already touches the upper one.
-def low_side_is_refused(right: Right(step(), 0n, P.Walking{P.East{}, 3n}, Some{0n})) -> Empty:
-  wrong(step(), 0n, P.Walking{P.East{}, 3n}, 40n, Some{0n}, e => O.false_not_true(e), {==}, model(step(), 0n, P.Walking{P.East{}, 3n}, Some{0n}, right))
+def low_side_is_refused(right: Right(ledge(), 0n, P.Walking{P.East{}, 3n}, Some{0n})) -> Empty:
+  wrong(ledge(), 0n, P.Walking{P.East{}, 3n}, 120n, Some{0n}, e => O.false_not_true(e), {==}, model(ledge(), 0n, P.Walking{P.East{}, 3n}, Some{0n}, right))
 
-def Shut(+plan: P.Plan, +x: Nat, +side: P.Side, +step: Nat) -> Type:
-  L.Blocked(plan, P.Spot{x, 0n}, side, 4n, 1n, step)
+def Joined(+plan: P.Plan) -> Type:
+  Yes(L.joined(plan, P.Spot{0n, 0n}, P.East{}))
 
-def verdict(+plan: P.Plan, +x: Nat, +side: P.Side, +step: Nat) -> L.Exactly({shut(plan, x, side, step) == True{} : Bool}, Shut(plan, x, side, step)):
-  L.way_is_blocked_by_a_high_step(plan, P.Spot{x, 0n}, side, 4n, 1n, {==}, step)
+def Opens(+plan: P.Plan) -> Type:
+  Yes(M.open(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, 36n))
 
-def blocked(+plan: P.Plan, +x: Nat, +side: P.Side, +step: Nat, yes: {shut(plan, x, side, step) == True{} : Bool}) -> Shut(plan, x, side, step):
-  Pair.fst({shut(plan, x, side, step) == True{} : Bool} -> Shut(plan, x, side, step), Shut(plan, x, side, step) -> {shut(plan, x, side, step) == True{} : Bool},
-    verdict(plan, x, side, step))(yes)
+def way(+plan: P.Plan) -> Pair(L.Exactly(Opens(plan), Joined(plan)), Joined(plan) -> L.Clear(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, 36n)):
+  L.joined_ways_are_open(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, {==}, 36n)
 
-def really_shut(+plan: P.Plan, +x: Nat, +side: P.Side, +step: Nat, yes: Shut(plan, x, side, step)) -> {shut(plan, x, side, step) == True{} : Bool}:
-  Pair.snd({shut(plan, x, side, step) == True{} : Bool} -> Shut(plan, x, side, step), Shut(plan, x, side, step) -> {shut(plan, x, side, step) == True{} : Bool},
-    verdict(plan, x, side, step))(yes)
+# On the way between two joined tiles no floor is ever in the way, on any map.
+def always_clear(+plan: P.Plan, joined: Joined(plan)) -> L.Clear(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, 36n):
+  Pair.snd(L.Exactly(Opens(plan), Joined(plan)), Joined(plan) -> L.Clear(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, 36n), way(plan))(joined)
 
-def side_step_is_blocked() -> Shut(beside(9n), 0n, P.East{}, 1n):
-  blocked(beside(9n), 0n, P.East{}, 1n, {==})
+def highest_is_joined() -> Joined(highest()):
+  {==}
 
-# Blocking at exactly the limit, a plain step, or an even ramp is refused.
-def limit_is_open(yes: Shut(beside(8n), 0n, P.East{}, 1n)) -> Empty:
-  O.false_not_true(really_shut(beside(8n), 0n, P.East{}, 1n, yes))
+def There(+plan: P.Plan, +low: Nat, +high: Nat) -> Type:
+  L.LiftAt(plan, P.Spot{0n, 0n}, P.East{}, 3n, 4n, 1n, P.Lift{low, high})
 
-def plain_is_open(yes: Shut(step(), 0n, P.East{}, 0n)) -> Empty:
-  O.false_not_true(really_shut(step(), 0n, P.East{}, 0n, yes))
+def Found(+plan: P.Plan, low: Nat, high: Nat) -> Type:
+  Up(lifts(plan, 0n, P.East{}, 3n), low, high)
 
-def ramp_is_open(yes: Shut(run(), 0n, P.East{}, 0n)) -> Empty:
-  O.false_not_true(really_shut(run(), 0n, P.East{}, 0n, yes))
+def After(+plan: P.Plan, +low: Nat, +high: Nat) -> Type:
+  Pair(L.Low(plan, 4n, 1n, P.Lift{low, high}),
+    No(L.on_ramp(plan, P.Spot{0n, 0n}) || L.on_ramp(plan, P.Spot{1n, 0n})) -> L.Plain(plan, P.Spot{0n, 0n}, P.East{}, 4n, P.Lift{low, high}))
+
+def both(+plan: P.Plan, +low: Nat, +high: Nat) -> Pair(L.Exactly(Found(plan, low, high), There(plan, low, high)), There(plan, low, high) -> After(plan, low, high)):
+  L.lifts_are_low(plan, P.Spot{0n, 0n}, P.East{}, 3n, 4n, 1n, {==}, P.Lift{low, high})
+
+def exactly(+plan: P.Plan, +low: Nat, +high: Nat) -> L.Exactly(Found(plan, low, high), There(plan, low, high)):
+  Pair.fst(L.Exactly(Found(plan, low, high), There(plan, low, high)), There(plan, low, high) -> After(plan, low, high), both(plan, low, high))
+
+def lifted(+plan: P.Plan, +low: Nat, +high: Nat, found: Found(plan, low, high)) -> There(plan, low, high):
+  Pair.fst(Found(plan, low, high) -> There(plan, low, high), There(plan, low, high) -> Found(plan, low, high), exactly(plan, low, high))(found)
+
+def found(+plan: P.Plan, +low: Nat, +high: Nat, there: There(plan, low, high)) -> Found(plan, low, high):
+  Pair.snd(Found(plan, low, high) -> There(plan, low, high), There(plan, low, high) -> Found(plan, low, high), exactly(plan, low, high))(there)
+
+# The highest lift is there in the words of the meaning too, and it's as high as the law allows:
+# one unit less is too little.
+def highest_is_there() -> There(highest(), 0n, 350n):
+  lifted(highest(), 0n, 350n, {==})
+
+def as_high_as_allowed() -> Pair(L.Low(highest(), 4n, 1n, P.Lift{0n, 350n}), L.Low(highest(), 4n, 1n, P.Lift{0n, 351n}) -> Empty):
+  ({==}, more => O.false_not_true(more))
+
+# With no ramp the lift is the difference of the two tiles.
+def plain_is_there() -> Pair(There(ledge(), 0n, 120n), L.Plain(ledge(), P.Spot{0n, 0n}, P.East{}, 4n, P.Lift{0n, 120n})):
+  (lifted(ledge(), 0n, 120n, {==}), ({==}, {==}))
+
+def higher(plain: L.Plain(beside(), P.Spot{0n, 0n}, P.East{}, 4n, P.Lift{0n, 45n})) -> Empty:
+  (_, high) = plain
+  O.false_not_true(%high : {Nat.is_eq(45n, _) == True{} : Bool}
+    {==})
+
+# Beside a ramp it isn't.
+def beside_is_more() -> Pair(There(beside(), 0n, 45n), L.Plain(beside(), P.Spot{0n, 0n}, P.East{}, 4n, P.Lift{0n, 45n}) -> Empty):
+  (lifted(beside(), 0n, 45n, {==}), plain => higher(plain))
+
+# Any other lift is refused: one from the painted heights, and one that starts too high.
+def High(want: Nat, m: Maybe<&2, P.Lift>) -> Type:
+  match m:
+    case Some{P.Lift{_, high}}:
+      {Nat.is_eq(want, high) == True{} : Bool}
+    case None{}:
+      Empty
+
+def Low(want: Nat, m: Maybe<&2, P.Lift>) -> Type:
+  match m:
+    case Some{P.Lift{low, _}}:
+      {Nat.is_eq(want, low) == True{} : Bool}
+    case None{}:
+      Empty
+
+def painted_lift_is_refused(there: There(beside(), 0n, 40n)) -> Empty:
+  O.false_not_true(%found(beside(), 0n, 40n, there) : High(45n, _)
+    {==})
+
+def late_lift_is_refused(there: There(beside(), 1n, 45n)) -> Empty:
+  O.false_not_true(%found(beside(), 1n, 45n, there) : Low(0n, _)
+    {==})
 
 # ---------------- Why the body has to be narrower than a tile ----------------
 
 # As wide as a tile, the body also touches tiles beside the way, and the game doesn't look
-# there. Both laws are then false. Here `half` and `body` are 1. The tile at height 10 isn't
-# joined to anything.
+# there. Here `half` and `body` are 1. The tile at height 36 isn't joined to anything, and it's
+# under the edge of the body all the same.
 def wide() -> P.Plan:
-  map([on(0n, 0n, 0n), off(1n, 0n, 1n), off(0n, 1n, 10n)], Nil{})
+  map([off(0n, 0n, 0n), off(1n, 0n, 1n), off(0n, 1n, 36n)], Nil{}, Nil{})
 
-def wide_height() -> {M.player(wide(), P.Spot{0n, 0n}, P.Standing{}, 1n, 1n) == Some{1n} : Maybe<&2, Nat>}:
+def wide_height() -> {M.player(wide(), P.Spot{0n, 0n}, P.Standing{}, 1n, 1n) == Some{0n} : Maybe<&2, Nat>}:
   {==}
 
-def wide_height_is_wrong(right: L.Stands(wide(), P.Spot{0n, 0n}, P.Standing{}, 1n, 1n, Some{1n})) -> Empty:
+def wide_height_is_wrong(right: L.Stands(wide(), P.Spot{0n, 0n}, P.Standing{}, 1n, 1n, Some{0n})) -> Empty:
   (_, (_, above)) = right
   O.false_not_true(above(P.Spot{0n, 1n}, 1n, 0n, ({==}, (({==}, {==}), (({==}, {==}), ({==}, {==}))))))
 
-def wide_verdict() -> {M.blocked(wide(), P.Spot{0n, 0n}, P.East{}, 1n, 1n, 0n) == False{} : Bool}:
+def wide_lift() -> {M.lift(wide(), P.Spot{0n, 0n}, P.East{}, 0n, 1n, 1n) == Some{P.Lift{0n, 2n}} : Maybe<&2, P.Lift>}:
   {==}
 
-def Lower(+u: P.Spot, +i: Nat, +j: Nat) -> Type:
-  L.AtMost((1n + L.floor(wide(), u, 1n, i, j) + 0n * 2n : Nat), 20n)
+def wide_lift_is_wrong(there: L.LiftAt(wide(), P.Spot{0n, 0n}, P.East{}, 0n, 1n, 1n, P.Lift{0n, 2n})) -> Empty:
+  (_, (_, (_, (_, (_, (_, above)))))) = there
+  O.false_not_true(above(P.Spot{0n, 1n}, 1n, 0n, ({==}, (({==}, {==}), (({==}, {==}), ({==}, {==}))))))
 
-def on_ramp(x: Nat, i: Nat, +j: Nat, one: {Nat.is_le(x, 1n) == True{} : Bool}, on: {Nat.is_le(i, 2n) == True{} : Bool}) -> Lower(P.Spot{x, 0n}, i, j):
-  match x i:
-    case 0n 0n:
-      {==}
-    case 0n 1n:
-      {==}
-    case 0n 2n:
-      {==}
-    case 1n 0n:
-      {==}
-    case 1n 1n:
-      {==}
-    case 1n 2n:
-      {==}
-    case 0n 3n+i:
-      Empty.absurd(Lower(P.Spot{0n, 0n}, 3n+i, j), O.false_not_true(on))
-    case 1n 3n+i:
-      Empty.absurd(Lower(P.Spot{1n, 0n}, 3n+i, j), O.false_not_true(on))
-    case 2n+x i:
-      Empty.absurd(Lower(P.Spot{2n+x, 0n}, i, j), O.false_not_true(one))
+# Wider than a tile, the body can't leave tile (0, 0) at all: the tile beside it is in the way.
+# So the two tiles are joined and the way isn't open.
+def wider_way() -> Pair(Yes(L.joined(wide(), P.Spot{0n, 0n}, P.East{})), No(M.open(wide(), P.Spot{0n, 0n}, P.East{}, 1n, 2n, 40n))):
+  ({==}, {==})
 
-def all_lower.at(u: P.Spot, +i: Nat, +j: Nat, other: {P.same_spot(u, P.Spot{0n, 1n}) == False{} : Bool}, painted: {P.painted(wide(), u) == True{} : Bool},
-    on: {Nat.is_le(i, 2n) == True{} : Bool}) -> Lower(u, i, j):
-  match u:
-    case P.Spot{0n, 0n}:
-      on_ramp(0n, i, j, {==}, on)
-    case P.Spot{1n, 0n}:
-      on_ramp(1n, i, j, {==}, on)
-    case P.Spot{0n, 1n}:
-      Empty.absurd(Lower(P.Spot{0n, 1n}, i, j), O.clash(True{}, other, {==}))
-    case P.Spot{0n, 2n+z}:
-      Empty.absurd(Lower(P.Spot{0n, 2n+z}, i, j), O.false_not_true(painted))
-    case P.Spot{1n, 1n+z}:
-      Empty.absurd(Lower(P.Spot{1n, 1n+z}, i, j), O.false_not_true(painted))
-    case P.Spot{2n+x, z}:
-      Empty.absurd(Lower(P.Spot{2n+x, z}, i, j), O.false_not_true(painted))
-
-def all_lower(u: P.Spot, +i: Nat, +j: Nat, other: {P.same_spot(u, P.Spot{0n, 1n}) == False{} : Bool}, under: L.Under(wide(), 1n, 1n, P.Spot{1n, 1n}, u, i, j)) -> Lower(u, i, j):
-  match u:
-    case P.Spot{+x, +z}:
-      (painted, ((on, _), _)) = under
-      all_lower.at(P.Spot{x, z}, i, j, other, painted, on)
-
-def wide_verdict_is_wrong() -> L.Blocked(wide(), P.Spot{0n, 0n}, P.East{}, 1n, 1n, 0n):
-  ({==}, (0n, (P.Spot{0n, 1n}, (1n, (0n, ({==}, ({==}, (({==}, (({==}, {==}), (({==}, {==}), ({==}, {==})))),
-    +u => +i => +j => other => under => all_lower(u, i, j, other, under)))))))))
+# The laws ask for no more than that, and every size in the game has it. Every case above does:
+# 1 + 1 is at most 4.
+def fits_above() -> L.AtMost(1n+1n, 4n):
+  {==}

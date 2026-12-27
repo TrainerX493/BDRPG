@@ -411,6 +411,14 @@ def far(+west: Nat, +north: Nat, +tile: Nat, +x: Nat, +z: Nat, +wide: Nat) -> Bo
   Nat.is_le(Nat.add(west, tile), x) || Nat.is_le(Nat.add(x, wide), west)
     || Nat.is_le(Nat.add(north, tile), z) || Nat.is_le(Nat.add(z, wide), north)
 
+# The same for one tile, which is only looked at when it isn't far.
+def free_tile(far: Bool, +plan: P.Plan, +ramps: List<&2, Ramp>, +s: P.Spot, +half: Nat, +wide: Nat, +west: Nat, +north: Nat, +low: Nat, +top: Nat, +x: Nat, +z: Nat) -> Bool:
+  match far:
+    case True{}:
+      True{}
+    case False{}:
+      free_square(Nat.sub(wide, 1n), Nat.sub(wide, 1n), shape(plan, ramps, s), half, P.height(plan, s), west, north, low, top, x, z)
+
 # No floor of the map is inside the box above the square of the body, from `low` to `top`. The
 # square starts at `x`, `z`. Its edges don't count, and neither do the box's bottom and top.
 def free(tiles: List<&2, P.Tile>, +plan: P.Plan, +ramps: List<&2, Ramp>, +half: Nat, +body: Nat, +low: Nat, +top: Nat, +x: Nat, +z: Nat) -> Bool:
@@ -422,8 +430,7 @@ def free(tiles: List<&2, P.Tile>, +plan: P.Plan, +ramps: List<&2, Ramp>, +half: 
       +wide = Nat.add(body, body)
       +west = Nat.mul(a, tile)
       +north = Nat.mul(b, tile)
-      (far(west, north, tile, x, z, wide)
-        || free_square(Nat.sub(wide, 1n), Nat.sub(wide, 1n), shape(plan, ramps, P.Spot{a, b}), half, P.height(plan, P.Spot{a, b}), west, north, low, top, x, z))
+      free_tile(far(west, north, tile, x, z, wide), plan, ramps, P.Spot{a, b}, half, wide, west, north, low, top, x, z)
         && free(rest, plan, ramps, half, body, low, top, x, z)
 
 def tiles_of(plan: P.Plan) -> List<&2, P.Tile>:
@@ -482,10 +489,16 @@ def lift.on(+plan: P.Plan, +ramps: List<&2, Ramp>, +s: P.Spot, +ahead: P.Side, +
     real(heights_at(first(plan, ramps, s, ahead, half, body), second(plan, ramps, s, ahead, half, body), half, body, past(ahead, half, gone))),
     None{})
 
+def open_way(linked: Bool, +plan: P.Plan, +ramps: List<&2, Ramp>, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +tall: Nat) -> Bool:
+  match linked:
+    case True{}:
+      sweep(Nat.add(half, half), plan, ramps, Bool.pick(P.Spot, forward(ahead), s, P.next(s, ahead)), along_x(ahead),
+        first(plan, ramps, s, ahead, half, body), second(plan, ramps, s, ahead, half, body), half, body, tall)
+    case False{}:
+      False{}
+
 def open.on(+plan: P.Plan, +ramps: List<&2, Ramp>, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +tall: Nat) -> Bool:
-  link(plan, s, ahead)
-    && sweep(Nat.add(half, half), plan, ramps, Bool.pick(P.Spot, forward(ahead), s, P.next(s, ahead)), along_x(ahead),
-      first(plan, ramps, s, ahead, half, body), second(plan, ramps, s, ahead, half, body), half, body, tall)
+  open_way(link(plan, s, ahead), plan, ramps, s, ahead, half, body, tall)
 
 # How high the player stands, or None when the player can't be there.
 def player(+plan: P.Plan, +s: P.Spot, place: P.Place, +half: Nat, +body: Nat) -> Maybe<&2, Nat>:

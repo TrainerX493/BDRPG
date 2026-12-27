@@ -28,16 +28,22 @@ def swept(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +ta
     F.Yes(M.sweep(w, plan, M.ramps(plan), V.tile_spot(x, False{}, a, b), x, K.tile_at(plan, V.tile_spot(x, False{}, a, b), x, 0n, half, body), K.tile_at(plan, _, x, w, half, body), half, body, tall))
   W.sweep(w, plan, x, a, b, half, body, tall, fits, A.refl(w))
 
+def linked(b: Bool, -plan: P.Plan, -s: P.Spot, -ahead: P.Side, -half: Nat, -body: Nat, -tall: Nat, open: B.Yes(M.open_way(b, plan, M.ramps(plan), s, ahead, half, body, tall))) -> B.Yes(b):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      open
+
 def open_joined(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +tall: Nat, open: B.Yes(M.open(plan, s, ahead, half, body, tall))) -> B.Yes(L.joined(plan, s, ahead)):
   %R.link(plan, s, ahead) : B.Yes(_)
-  B.and_left(M.link(plan, s, ahead), body_sweep(plan, s, ahead, half, body, tall), open)
+  linked(M.link(plan, s, ahead), plan, s, ahead, half, body, tall, open)
 
 def joined_open(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +tall: Nat, +fits: F.Le(1n+body, half), +joined: F.Yes(L.joined(plan, s, ahead))) -> B.Yes(M.open(plan, s, ahead, half, body, tall)):
   +inside = F.yes(P.inside(s, ahead), I.inside_of(plan, s, ahead, F.true(L.joined(plan, s, ahead), joined)))
-  B.and_both(M.link(plan, s, ahead), body_sweep(plan, s, ahead, half, body, tall),
-    %Equal.sym(Bool, M.link(plan, s, ahead), L.joined(plan, s, ahead), R.link(plan, s, ahead)) : B.Yes(_)
-      F.true(L.joined(plan, s, ahead), joined),
-    F.true(body_sweep(plan, s, ahead, half, body, tall), swept(plan, s, ahead, half, body, tall, fits, inside)))
+  %Equal.sym(Bool, M.link(plan, s, ahead), L.joined(plan, s, ahead), R.link(plan, s, ahead)) : B.Yes(M.open_way(_, plan, M.ramps(plan), s, ahead, half, body, tall))
+  %Equal.sym(Bool, L.joined(plan, s, ahead), True{}, F.true(L.joined(plan, s, ahead), joined)) : B.Yes(M.open_way(_, plan, M.ramps(plan), s, ahead, half, body, tall))
+  F.true(body_sweep(plan, s, ahead, half, body, tall), swept(plan, s, ahead, half, body, tall, fits, inside))
 
 # The second law.
 def ways(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +fits: F.Le(1n+body, half), +tall: Nat) ->
