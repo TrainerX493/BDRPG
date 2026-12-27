@@ -1,17 +1,27 @@
-# Height and blocked ways on a painted map (#162)
+# Height, open ways and step size on a painted map (#162)
 
-**Proposed. Not signed.** A Bend proof about a model of BDRPG's painted maps: the player always stands on the highest floor under them, and beside a ramp a way is blocked exactly when a step on it is over the step limit. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-game) on generated maps instead. [PM1](laws/PM1.md) has the exact statements, what they mean and what they leave out. Read that page first.
+**Proposed. Not signed.** A Bend proof about a model of BDRPG's painted maps, with their walls and their Step and Ramp finishes. The player always stands on the highest floor under them. The way between two joined tiles is always open, whatever is painted. And one step never lifts the player higher than a fixed limit, 2,187.5 mm at the default sizes. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-game) on generated maps instead. [PM1](laws/PM1.md) has the exact statements, what they mean and what they leave out. Read that page first.
 
-It carries [HS1](../highest-support-162/README.md) over from one row of given floor pieces to a whole map, where the tiles, walls and Smooth uphill choices decide what the floor is. It uses HS1's model and proof as they are, and changes no signed law.
+It carries [HS1](../highest-support-162/README.md) over from one row of given floor pieces to a whole map, where the tiles, walls, finishes and Smooth uphill choices decide what the floor is. It uses HS1's model and proof as they are, and changes no signed law.
 
 | File | Holds |
 | --- | --- |
-| [map.bend](map.bend) | What a painted map is: tiles, walls, neighbors |
-| [statements.bend](statements.bend) | What the laws mean, and the two laws |
-| [subject.bend](subject.bend) | The model: links, ramps, floor pieces, heights and verdicts, step by step like the Rust code |
-| [proof.bend](proof.bend) and `parts/` | The proofs of both laws |
-| [examples.bend](examples.bend) | Hand-worked cases: a ramp run up and down, a 750 mm step, a ramp across the way, corners, walls, blocked ways. Also wrong answers that the meaning refuses, and why the body has to be narrower than a tile |
-| [answers.bend](answers.bend), [maps.txt](maps.txt) | A program that runs the model on 303 generated maps, and its answers. It works out a map's ramps once, so it calls `player.on` and `blocked.on`, which `player` and `blocked` in the laws only pass on to |
+| [map.bend](map.bend) | What a painted map is: tiles, walls, finishes, neighbors |
+| [statements.bend](statements.bend) | What the laws mean, and the three laws |
+| [subject.bend](subject.bend) | The model: links, ramps, the shape of each tile, heights, lifts and the moving body, step by step like the Rust code |
+| [proof.bend](proof.bend) and `parts/` | The proofs of the three laws |
+| [examples.bend](examples.bend) | Hand-worked cases: where ramps go, turning and crossing ramps, heights, lifts and open ways. Also wrong answers that the meaning refuses, and why the body has to be narrower than a tile |
+| [answers.bend](answers.bend), [maps.txt](maps.txt) | A program that runs the model on 303 generated maps, and its answers. It works out a map's ramps once, so it calls `player.on`, `lift.on` and `open.on`, which `player`, `lift` and `open` in the laws only pass on to |
+
+## How the proof goes
+
+- **Ramps.** The model makes lists of ramps, strikes some out and puts others in. `ramps`, `listed`, `sides`, `meets`, `kept` and `paint` in `parts/` show that what is left on a side is what `ramp` in the meaning says there.
+- **The floor.** `corner` shows that following ramps around a corner gives the lowest and highest center of the meaning. `spot`, `strip`, `fan`, `turn`, `plain`, `top`, `lift` and `face` show that under the body a tile's straight pieces reach exactly as high as its eight triangles do, for a tile that is flat, straight or turning. The highest piece at a place is HS1's signed theorem.
+- **Height.** `way`, `walk` and `under` show that no tile but the two of a way is ever under the body. So the highest piece of those two is the highest floor of the map there.
+- **Lifts.** `jump`, `touch`, `ledge` and `rise` show that the model's height changes at once exactly where only an edge of the body is on a tile, from the height without it to the height with it. `near`, `group`, `cap` and `edge` add up how far ramps can climb around one corner, and `low` gets the limit from that.
+- **Open ways.** `clear` shows from the meaning alone that nothing is in the way. `surface`, `room`, `sweep` and `open` show that the model's look for floor inside the moving body finds nothing at any place it tries.
+
+Many steps need one inequality from others, about sums and products of heights and lengths. `linear.bend` proves a small checker for those. Each use names the numbers to multiply by. A script outside this folder found those numbers. Bend checks every use, so nothing rests on the script.
 
 ## Checks
 
@@ -19,155 +29,210 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 
 | Entry | `--verdict` | Emitted book | Kernel run on the book |
 | --- | --- | --- | --- |
-| `proof.bend` | ALL PROOFS CHECK | `d0b2b6efad8e90e614b28ef2fd326e95021515d332095aa26fd33afc031b5858` | ALL PROOFS CHECK |
-| `examples.bend` | ALL PROOFS CHECK | `444c3405511b04248ffd0693ab44d80c09fc3410f4f8fddb8fd0e8a53f8d2dba` | ALL PROOFS CHECK |
+| `proof.bend` | ALL PROOFS CHECK | `3399418c0e9713ccf6611506a1d95bd675e7f694c99c794cea6ca5fad77bc5f5` | ALL PROOFS CHECK |
+| `examples.bend` | ALL PROOFS CHECK | `8e96482add26a58b182ea223f30e3f1ba326efebedfeaa1c7c8204aa1a09b115` | ALL PROOFS CHECK |
 
-There is no `@unsafe` definition, foreign code or `?` placeholder. In two copies of the emitted book, one law's proof was damaged: half a tile and the body swapped in the first, the body given as the step limit in the second. The kernel refuses both at that law.
+There is no `@unsafe` definition, foreign code or `?` placeholder. In three copies of the emitted book, one law's proof was damaged: half a tile and the body swapped in the first, the body given as its own height in the second, half a tile given as the place in the third. The kernel refuses each at that law.
 
-The meaning was also worked out directly, by trying every whole place, and compared with the model: 393,472 questions on 600 random 3 by 3 maps, with no difference. That program isn't kept here, because the proof covers what it did. The counts "of 33,952" below come from it too, so they can't be repeated from this folder. The other columns can, except "seems so".
+The meaning was also worked out directly, by trying every whole place, and compared with the model: 947,371 questions on 2,000 random 3 by 3 maps, with no difference. They ask for the height and the lift at each place, and whether each way is open. That program isn't kept here, because the proof covers what it did. The counts "of 94,283" below come from it too, so they can't be repeated from this folder. The other columns can, except "seems so".
 
 `tools/verify.sh`, and so every GitHub run, checks the exact hashes of the four files a signature would cover, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes on PM1's page with those files and the toolchain lock, and refuses a `maps.txt` that wasn't made with this model. The rest of HS1, which the proof uses, has its own check. It doesn't replay Bend.
 
 ## Wrong versions
 
-Each change below was made alone, in a copy. The proof stayed as it is. "Refused at" names the definition where the proof stops, and the file in `parts/` it is in, or `proof.bend` when none is given. The examples were checked without the ones that use the two laws, because those can't pass without a proof.
+Each change below was made alone, in a copy. The proof stayed as it is. "Refused at" names the definition where the proof stops, and the file in `parts/` it is in, or `proof.bend` when none is given. The examples were checked without the ones that use the three laws, because those can't pass without a proof. So a change to a law itself shows nothing there.
 
 ### Wrong models
 
-Each makes a law false, and not only unproved: it gives a wrong answer to some of 33,952 questions on 50 random small maps, where the right model gives none. It also changes the recorded answers for some of the 303 maps.
+All but one make a law false, and not only unproved. They give a wrong answer to some of 94,283 questions on 200 random small maps, where the right model gives none, or to one worked out by hand. Nearly all change the recorded answers for some of the 303 maps too.
 
-| Change to `subject.bend` | Refused at | Maps changed, of 303 | Wrong answers, of 33,952 | Examples |
+| Change to `subject.bend` | Refused at | Maps changed, of 303 | Wrong answers, of 94,283 | Examples |
 | --- | --- | --- | --- | --- |
-| Links go through walls | `link` (ramps) | 151 | 1,252 | pass |
-| A step of exactly 0.7 isn't joined | `link` (ramps) | 81 | 561 | refused at `side_steps` |
-| A level neighbor counts as a way up | `rising` (ramps) | 278 | 795 | refused at `beside_heights` |
-| With several ways up, the first one wins | `ways_view` (ramps) | 299 | 366 | pass |
-| No steepness limit | `one_ramp` (ramps) | 22 | 285 | pass |
-| A ramp without Smooth uphill | `infer_sound` (listed) | 277 | 131 | refused at `step_heights` |
-| Crossing ramps: only the low end is checked | `kept_sound` (kept) | 220 | 275 | pass |
-| Crossing ramps: only the high end is checked | `kept_sound` (kept) | 103 | 53 | pass |
-| Crossing ramps stay | `kept_sound` (kept) | 220 | 320 | pass |
-| No lift from a ramp, standing or across the way | `high_back` (raise) | 301 | 206 | refused at `run_centers` |
-| The lift looks at one side only | `high_back` (raise) | 257 | 103 | pass |
-| No lift from a ramp across the way | `shape.on` (face) | 182 | 180 | refused at `beside_heights` |
-| A falling half measured from its high end | `front_half` (line) | 190 | 330 | refused at `down_ways` |
-| A way west or north isn't turned around | `right` | 267 | 850 | refused at `run_ways` |
-| The body reaches ahead only | `walk_is` (walk) | 298 | 210 | refused at `down_ways` |
-| An empty spot has a height | `right` | 291 | 372 | refused at `nowhere` |
-| A step of exactly the limit blocks | `up_is` (jump) | 54 | 322 | refused at `side_steps` |
-| Only a step up blocks | `up_is` (jump) | 227 | 66 | pass |
-| Leaving a tile isn't checked | `jumps_split` (blocked) | 227 | 66 | pass |
-| Plain steps count for the limit | `verdict` (blocked) | 245 | 376 | refused at `plain_steps` |
-| Only a ramp on the first tile counts | `verdict` (blocked) | 243 | 76 | refused at `side_steps` |
-| The step limit a little too big | `verdict` (blocked) | 6 | 6 | refused at `side_steps` |
-| A way is never blocked | `verdict` (blocked) | 243 | 154 | refused at `side_steps` |
-| A way is always blocked | `verdict` (blocked) | 303 | 12,646 | refused at `side_steps` |
-| The player can never be anywhere | `right` | 303 | 4,472 | refused at `run_centers` |
+| Ways go through walls | `link` (ramps) | 144 | 2,894 | refused at `painted_in_vain` |
+| A step of exactly 0.7 isn't joined | `link` (ramps) | 126 | 3,271 | refused at `painted_in_vain` |
+| A level neighbor counts as a way up | `rising` (ramps) | 212 | 884 | refused at `one_way_up` |
+| With several ways up, the first one wins | `ways_view` (ramps) | 219 | 785 | refused at `one_way_up` |
+| No steepness limit where nothing is painted | `one_ramp` (ramps) | 14 | 89 | refused at `too_steep` |
+| A ramp without Smooth uphill | `infer_sound` (listed) | 182 | 957 | refused at `painted_decides` |
+| Crossing ramps: only the low end is checked | `kept_sound` (kept) | 160 | 324 | refused at `corners` |
+| Crossing ramps: only the high end is checked | `kept_sound` (kept) | 49 | 143 | refused at `corner_below` |
+| Crossing ramps from Smooth uphill stay | `kept_sound` (kept) | 172 | 474 | refused at `corners` |
+| Painted ramps that cross are left out too | `ramps_is` (paint) | 214 | 3,175 | refused at `painted_still_counts` |
+| A neighbor behind a painted finish isn't a way up | `rising` (ramps) | 175 | 433 | refused at `painted_still_counts` |
+| A painted Step changes nothing | `finishes` (paint) | 109 | 295 | refused at `painted_decides` |
+| A painted Ramp only takes the old ramp away | `finishes` (paint) | 242 | 4,936 | refused at `painted_decides` |
+| No steepness limit for a painted Ramp | `painted_is` (paint) | 18 | 305 | refused at `painted_in_vain` |
+| A painted Ramp only goes up to the east or south | `painted_is` (paint) | 225 | 2,620 | refused at `painted_corners` |
+| The last of two finishes on one line counts, not the first | `finishes` (paint) | 0 | by hand: two finishes on one line | refused at `painted_decides` |
+| A corner follows ramps one way around only | `corner` (corner) | 211 | 1,790 | refused at `beside_lift` |
+| A corner follows two ramps at most | `around` (corner) | 40 | 75 | refused at `turn_centers` |
+| A corner counts the tile across it without a ramp to it | `around` (corner) | 242 | 1,649 | refused at `turn_centers` |
+| A corner is halfway between its own tile and the lowest | `with_p` (corner) | 232 | 1,434 | refused at `turn_centers` |
+| A tile where ramps turn is treated as straight, if nothing rises beside the way | `even` (plain) | 93 | 356 | refused at `corner_ways` |
+| The lines from the center to the corners are left out | `on_list` (turn) | 13 | 6 | pass |
+| The lines under the sides of the body are left out, near the center | `on_list` (turn) | 83 | 158 | pass |
+| The same, farther from the center | `on_list` (turn) | 140 | 260 | refused at `corner_ways` |
+| Only the left side of a turning tile is looked at | `on_list` (turn) | 118 | 576 | refused at `corner_ways` |
+| Standing on a turning tile, corners are left out | `tallest_is` (top) | 162 | 38 | refused at `turn_centers` |
+| No lift from a ramp, standing or across the way | `lifted_is` (lift) | 302 | 1,651 | refused at `run_centers` |
+| A way west or north isn't turned around | `way_is` (rise) | 287 | 4,686 | refused at `run_ways` |
+| The body reaches ahead only | `walk_is` (walk) | 290 | 3,154 | refused at `down_ways` |
+| An empty spot has a height | `right` | 282 | by hand: a spot without a tile | refused at `nowhere` |
+| No answer past the edge between the tiles | `right` | 303 | 6,478 | refused at `run_ways` |
+| Leaving a tile is no lift | `heights_are` (rise) | 217 | 612 | refused at `ledge_down` |
+| A lift is where the body's center meets the edge | `heights_are` (rise) | 214 | 1,608 | refused at `ledge_lifts` |
+| A lift is always the difference of the two tiles | `lift_is` (rise) | 260 | 1,194 | refused at `ramp_lifts` |
+| There are no lifts | `rose_lift` (jump) | 269 | 1,200 | refused at `ledge_lifts` |
+| The body is moved along a little too low | `fits.on` (sweep) | 96 | 1,246 | refused at `open_ways` |
+| The floor that the body stands on is in its way | `place_free` (sweep) | 96 | 1,408 | refused at `open_ways` |
+| The body is moved along at the painted heights | `joined_open` (open) | 96 | 822 | refused at `open_ways` |
+| No way is ever open | `open_joined` (open) | 96 | 2,730 | refused at `open_ways` |
+| The body is never held against the floor | `looked` (sweep) | 0 | none: the laws are **still true** | refused at `model_looks` |
+| The player can never be anywhere | `right` | 303 | 17,301 | refused at `run_centers` |
 
-The examples mostly check the meaning of a ramp, not the model's list of ramps, so they let most wrong ramp rules in the model pass. The proof and the 303 maps don't.
+The examples let two of the wrong ones pass, about lines under the body that no place in them depends on. The proof and the 303 maps don't.
+
+**One wrong model leaves the laws true:** the one that never holds the body against the floor. Law 2 says that nothing is ever in the way, so a model that doesn't look gives the same answers. Only `model_looks` in the examples, this proof and a reader of `subject.bend` tell the two apart. That is also why law 2 has its second half, which speaks about the floor itself and not about the model.
 
 ### Weakened meaning
 
-A law can also be hollowed out by a wrong definition. A number counts the answers that no longer fit the model, of the same 33,952. "False" without a number has a counterexample worked out by hand.
+A law can also be hollowed out by a wrong definition. A number counts the answers that no longer fit the model, of the same 94,283. "False" without a number has a counterexample worked out by hand.
 
-| Change to `statements.bend` | Refused at | The law is then | Examples |
+| Change to `statements.bend` | Refused at | The laws are then | Examples |
 | --- | --- | --- | --- |
-| `joined` ignores walls | `link` (ramps) | false, 1,252 differ | refused at `one_way_up` |
-| `joined` for any rise | `link` (ramps) | false, 505 differ | refused at `one_way_up` |
-| `uphill` counts level neighbors | `rising` (ramps) | false, 795 differ | refused at `smooth_and_level` |
-| `asks` with several ways up | `parts` (ramps) | false, 245 differ | refused at `corners` |
-| `asks` for steeper ramps | `parts` (ramps) | false, 285 differ | refused at `one_way_up` |
-| `asks` without Smooth uphill | `parts` (ramps) | false, 131 differ | refused at `smooth_and_level` |
-| `ramp` looks for crossings at one end only | `rule_joined` (meets) | false, 233 differ | refused at `corners` |
-| `wanted` only from the lower tile | `rule_joined` (meets) | false, 792 differ | refused at `halfway` |
-| `line` stays level past the center | `line_back` (line) | false, 437 differ | refused at `halfway` |
-| `floor` has no slope along z | `floor` (face) | false, 411 differ | refused at `halfway` |
-| `there` one step past the next center | `way_joined` | false | pass |
-| `there` without a joined tile | `way_joined` | false, 4,554 differ | pass |
-| `center` stays while walking | `center_is` (walk) | false, 1,595 differ | refused at `edges_count` |
-| `Near` reaches one way only | `high.on` (raise) | false, 301 differ | refused at `edges_count` |
-| `Under` counts empty ground, at height 0 | `put` (under) | **still true** | refused at `all_lower` |
+| `joined` ignores walls | `link` (ramps) | false, 2,894 differ | refused at `painted_in_vain` |
+| `joined` for any rise | `link` (ramps) | false, 6,749 differ | refused at `painted_in_vain` |
+| `uphill` counts level neighbors | `rising` (ramps) | false, 884 differ | refused at `one_way_up` |
+| `asks` with several ways up | `parts` (ramps) | false, 597 differ | refused at `corners` |
+| `asks` for steeper ramps | `parts` (ramps) | false, 89 differ | refused at `too_steep` |
+| `asks` without Smooth uphill | `parts` (ramps) | false, 957 differ | refused at `painted_decides` |
+| `wanted` only from the lower tile | `rule_joined` (meets) | false, 990 differ | refused at `corners` |
+| `smoothed` looks for crossings at one end only | `rule_joined` (meets) | false, 301 differ | refused at `corners` |
+| `smoothed` keeps crossing ramps | `rule_joined` (meets) | false, 474 differ | refused at `corners` |
+| `slopes` between level tiles | `slopes` (paint) | false, 358 differ | refused at `painted_in_vain` |
+| `slopes` for steeper ramps | `slopes` (paint) | false, 688 differ | refused at `painted_in_vain` |
+| `chosen`: a painted Step changes nothing | `step` (paint) | false, 295 differ | refused at `painted_decides` |
+| `chosen`: a painted Ramp changes nothing | `step` (paint) | false, 3,921 differ | refused at `painted_decides` |
+| `toward` stays level on a ramp | `heads` (face) | false, 3,353 differ | refused at `straight` |
+| `leads_beside` only straight there | `corner` (corner) | false, 75 differ | refused at `spiral_corner` |
+| `leads_across` one way around only | `corner` (corner) | false, 228 differ | refused at `spiral_corner` |
+| `triangle`: a corner is as high as the highest tile | `along_x` (face) | false, 5,160 differ | refused at `straight` |
+| `floor`: a corner is halfway to the highest tile only | `floor` (face) | false, 1,990 differ | refused at `straight` |
+| `floor` has no slope toward north and south | `floor` (face) | false, 12,416 differ | pass |
+| `there` one step past the next center | `facts_of` (rise) | false, 3,244 differ | pass |
+| `there` without a joined tile | `facts_of` (rise) | false, 20,680 differ | pass |
+| `center` stays while walking | `center_is` (walk) | false, 8,728 differ | refused at `edges_count` |
+| `Near` reaches one way only | `place_near` (turn) | false | refused at `edges_count` |
+| `Under` counts empty ground, at height 0 | `put` (under) | **still true** | pass |
 | `Highest`: no place has to be that high | `on_way.on` (way) | false | pass |
-| `Highest`: other places may be higher | `on_way.on` (way) | false | refused at `wide_height_is_wrong` |
-| `Stands`: "nowhere" is always right | `standing.no` | false | pass |
-| `touches` on the west edge only | `touched` (touch) | false, 108 differ | refused at `wide_verdict_is_wrong` |
-| `StepAt` without `touches` | `step_high` (high) | false, 1,246 differ | pass |
-| `StepAt` at exactly the limit | `step_high` (high) | false, 322 differ | refused at `wide_verdict_is_wrong` |
-| `StepAt` compares the tile with itself too | `step_high` (high) | false | refused at `wide_verdict_is_wrong` |
-| `Blocked` with a ramp on the first tile only | `verdict_to` (blocked) | false, 76 differ | pass |
-| `Blocked` for plain steps too | `verdict_to` (blocked) | false, 376 differ | pass |
-| `Blocked` between tiles that aren't joined | `verdict_to` (blocked) | false, 732 differ | pass |
-| `HighStep` past the next center | `step_high` (high) | false, 636 differ | pass |
+| `Highest`: other places may be higher | `on_way.on` (way) | false | refused at `painted_height_is_refused` |
+| `Stands`: "nowhere" is always right | `standing.no` | false | refused at `no_answer_is_refused` |
+| `touches` on the west edge only | `touched` (touch) | false, 908 differ | pass |
+| `Lifted` without `touches` | `lifted` (ledge) | false | pass |
+| `Lifted` where the two heights are the same | `lifted` (ledge) | false | pass |
+| `HighestBeside` counts the tile itself too | `lifted` (ledge) | false | pass |
+| `HighestBeside`: other places may be higher | `lifted` (ledge) | false | pass |
+| `LiftAt` where the player can't be | `lift_to.on` (rise) | false | pass |
+| `Inside` counts the edge of the body | `strict` (clear) | false | pass |
+| `Inside` counts empty ground, at height 0 | `in_of` (clear) | **still true** | pass |
+| `Feet` not on lifts | `blocked` (clear) | **still true** | pass |
+| `Feet` below a lift too | `blocked` (clear) | false | pass |
+| `InTheWay` only from two units above the feet | `not_in_way` (clear) | **still true** | pass |
+| `InTheWay` at the height of the feet too | `not_in_way` (clear) | false | pass |
+| `Low`: at most `reach`, no share | `low_as` (low) | false | pass |
+| `Low`: half the share | `low_as` (low) | false | pass |
+| `Low`: the share is always of `reach` | `low_as` (low) | **still true** | pass |
+| `Low`: `steep` in place of the whole `reach` | `low_as` (low) | false | pass |
+| `Plain`: only the lower height | `plain_as` (low) | **still true** | pass |
 | The height law without `fits` | `player_stands_on_the_highest_floor` | false | pass |
-| The blocked law without `fits` | `way_is_blocked_by_a_high_step` | false | pass |
-| Both laws for a body as wide as a tile | `player_stands_on_the_highest_floor` | false | pass |
-| `Exactly` only from the model to the meaning | `exactly_over` (jump) | **still true** | pass |
-| `Exactly` only from the meaning to the model | `exactly_over` (jump) | **still true** | pass |
-| `fits` asks for a narrower body | `player_stands_on_the_highest_floor` | **still true** | pass |
+| The law of open ways without `fits` | `joined_ways_are_open` | false | pass |
+| The law of lifts without `fits` | `lifts_are_low` | false | pass |
+| The height law for a body as wide as a tile | `player_stands_on_the_highest_floor` | false | pass |
+| The law of open ways for a body as wide as a tile | `joined_ways_are_open` | seems still true: no way differs on 800 maps | pass |
+| The law of lifts for a body as wide as a tile | `lifts_are_low` | false | pass |
+| `fits` asks for a narrower body, in the height law | `player_stands_on_the_highest_floor` | **still true** | pass |
+| The law of open ways without `Clear` | `joined_ways_are_open` | **still true** | pass |
+| A way is open only between level tiles | `joined_ways_are_open` | false | pass |
+| `Plain` with a ramp on the next tile too | `lifts_are_low` | false | pass |
+| `Exactly` only from the model to the meaning | `lifts` (low) | **still true** | pass |
+| `Exactly` only from the meaning to the model | `lifts` (low) | **still true** | pass |
 
-Four are still true, so a changed proof would pass:
+Ten are still true, so a changed proof would pass:
 
-- Empty ground at height 0 changes nothing, because only the two joined tiles of a way are ever under the body.
-- The other three make the laws say less. Only reading them and the pinned hashes protect against that.
+- Empty ground at height 0 changes nothing, under the body or inside it, because only the two joined tiles of a way are ever there.
+- The other eight make a law say less. Only reading them and the pinned hashes protect against that.
+
+One more seems true, the law of open ways for a body exactly as wide as a tile. The law doesn't promise it, and the game has no such body.
 
 ### The same mistake in both
 
-The proof can't see a mistake that is in the meaning and the model alike. These were made in both, or in `map.bend`, which both use. "Seems so" means that this proof no longer fits, but the 33,952 questions found nothing wrong, so a changed proof would probably pass. The last column is what [the comparison with the game](#the-model-and-the-game) would show after making the answers again.
+The proof can't see a mistake that is in the meaning and the model alike. These were made in both, or in `map.bend`, which both use. "Seems so" means that this proof no longer fits, but 94,283 questions (5,803 for `map.bend`) found nothing wrong, so a changed proof would probably pass. The last column is what [the comparison with the game](#the-model-and-the-game) would show after making the answers again.
 
 | Change | Refused at | The laws still hold | Examples | Maps changed, of 303 |
 | --- | --- | --- | --- | --- |
-| `map.bend`: no walls at all | nowhere | **yes, still proved** | refused at `one_way_up` | 151 |
-| `map.bend`: the wall to the west is looked up on the wrong tile | `walled_back` (sides) | false | refused at `walls_behind` | 131 |
-| `map.bend`: Smooth uphill is always on | nowhere | **yes, still proved** | refused at `step_heights` | 277 |
+| `map.bend`: no walls at all | nowhere | **yes, still proved** | refused at `painted_in_vain` | 144 |
+| `map.bend`: a line to the west is looked up on the wrong tile | `walled_back` (sides) | false | refused at `walls_behind` | 233 |
+| `map.bend`: Smooth uphill is always on | nowhere | **yes, still proved** | refused at `painted_decides` | 182 |
 | `map.bend`: the last of two tiles on one spot counts, not the first | `infer_complete` (listed) | seems so | pass | 0 |
 | `map.bend`: no west or north rim | `home` (logic) | false | pass | 303 |
-| `map.bend`: every height one lower | nowhere | **yes, still proved** | refused at `run_centers` | 303 |
-| A step of exactly 0.7 isn't joined | `link` (ramps) | seems so | refused at `side_steps` | 81 |
-| Links go through walls | `link` (ramps) | seems so | refused at `one_way_up` | 151 |
-| With several ways up, the first one wins | `ways_view` (ramps) | seems so | refused at `one_way_up` | 299 |
-| No steepness limit | `parts` (ramps) | seems so | refused at `one_way_up` | 22 |
-| A ramp without Smooth uphill | `parts` (ramps) | seems so | refused at `step_heights` | 277 |
-| Crossing ramps stay | `rule_joined` (meets) | seems so | refused at `corners` | 220 |
-| A step of exactly the limit blocks | `up_is` (jump) | seems so | refused at `side_steps` | 54 |
-| Plain steps count for the limit | `verdict_to` (blocked) | seems so | refused at `plain_steps` | 245 |
-| Only a ramp on the first tile counts | `verdict_to` (blocked) | seems so | refused at `side_steps` | 243 |
+| `map.bend`: every height one lower | nowhere | **yes, still proved** | refused at `painted_in_vain` | 303 |
+| `map.bend`: finishes are never found | `finishes` (paint) | false | refused at `painted_decides` | 0 |
+| `map.bend`: Step and Ramp are swapped | `finishes` (paint) | false | refused at `painted_decides` | 0 |
+| A step of exactly 0.7 isn't joined | `link` (ramps) | seems so | refused at `painted_in_vain` | 126 |
+| Ways go through walls | `link` (ramps) | seems so | refused at `painted_in_vain` | 144 |
+| A neighbor behind a painted finish isn't a way up | `rising` (ramps) | seems so | refused at `painted_still_counts` | 175 |
+| No steepness limit where nothing is painted | `parts` (ramps) | false | refused at `too_steep` | 14 |
+| No steepness limit for a painted Ramp | `slopes` (paint) | false | refused at `painted_in_vain` | 20 |
+| A ramp without Smooth uphill | `parts` (ramps) | seems so | refused at `painted_decides` | 182 |
+| Crossing ramps from Smooth uphill stay | `rule_joined` (meets) | seems so | refused at `corners` | 172 |
+| A painted Step changes nothing | `step` (paint) | seems so | refused at `painted_decides` | 109 |
+| A corner is as high as the highest tile | `corner` (corner) | false | refused at `straight` | 302 |
+| A corner follows two ramps at most | `around` (corner) | seems so | refused at `spiral_corner` | 40 |
 
-So against a mistake like these, the proof is no protection. The examples, the comparison with the game and a careful reader are. One gets past everything but the reader: which tile counts if a list has two on one spot. The game has no such map without stacked floors, which are left out.
+Three that are false break only the third law: with corners that high, or with steeper ramps, a lift can be higher than the law allows. The two about finishes in `map.bend` change only the meaning, because the model goes through the list of finishes itself.
+
+So against a mistake like the others, the proof is no protection. The examples, the comparison with the game and a careful reader are. One gets past everything but the reader: which tile counts if a list has two on one spot. The game has no such map without stacked floors, which are left out.
 
 ## The model and the game
 
-[`generated_painted_maps_match_the_bend_model`](../../tests/ordinary_painted_maps.rs) runs in the normal suite, in about a second in a debug build. It builds 303 maps of 6 by 6 tiles in the game and compares them with the model's answers in `maps.txt`:
+[`generated_painted_maps_match_the_bend_model`](../../tests/ordinary_painted_maps.rs) runs in the normal suite, in under two seconds in a debug build. It builds 303 maps of 6 by 6 tiles in the game and compares them with the model's answers in `maps.txt`:
 
 | Compared | How many |
 | --- | --- |
-| Which ramps there are, on every map | 1,624 ramps |
-| The height of a player at the center of every tile | 1,624 of them lifted by a ramp |
-| Whether each way is open, blocked by a step or not there | 23,668 open, 4,382 blocked |
-| of those, ways beside a ramp, and plain steps with no ramp | 12,220 and 12,266 |
-| No way there: more than 0.7 apart, or a wall | 1,232 and 1,672 |
-| The height at places along 1,356 ways, and no height on 159 that aren't there: where a step can be, just before and after, the ends and between | 9,392 |
+| Which ramps there are, on every map | 3,866 ramps, 3,125 of them painted |
+| The height of a player at the center of every tile | 3,123 of them lifted by a ramp |
+| of those tiles, ones where ramps turn, and ones with a ramp on all four sides | 1,427 and 138 |
+| Every way between joined tiles is open | 27,872 |
+| of those, ways where the model also moved the body along | 8,336 |
+| of those, ways beside a ramp, and plain steps with no ramp | 18,246 and 6,940 |
+| No way there: more than 0.7 apart, or a wall | 1,544 and 1,432 |
+| The height at places along ways: where a lift can be, just before and after, the ends and between | 11,284 |
+| Lifts at those places, with both their heights, and no lift at the others | 913 |
+| of those, lifts as high as the law allows | 39 |
 
-The test never works out where a ramp goes. That comes from the Bend side alone. In 22 pairs of maps, one tile that is next to neither end of a ramp decides whether the ramp is there, and in 21 pairs one wall does. 2,400 ways beside ramps have a body wider than nine tenths of a tile, up to 1 mm narrower than the tile. Those maps have walls only 1 mm thick, because the game blocks a body that doesn't fit between its walls, and PM1 leaves that out. Heights and map corners are also moved far up, down and out, because the model only counts from 0. The test fails if it stops reaching about this many of any kind.
+The test never works out where a ramp goes. That comes from the Bend side alone. In 29 pairs of maps, one tile or one wall that is next to neither end of a ramp decides whether the ramp is there. In 14 more, a finish painted over a crossing ramp doesn't bring the other one back. Ten ramps from Smooth uphill rise by exactly a tile's width. 3,692 ways beside ramps have a body wider than nine tenths of a tile, up to 1 mm narrower than the tile. Those maps have walls only 1 mm thick, because the game blocks a body that doesn't fit between its walls, and PM1 leaves that out. Heights and map corners are also moved far up, down and out, because the model only counts from 0. The test fails if it stops reaching about this many of any kind.
+
+The model tries every whole place, which takes long on maps with fine steps. So `answers.bend` moves the body only where there are few. Elsewhere it gives `joined` from the meaning, marked `j` and not `o`. By law 2 that is the same.
 
 No difference was found.
 
 ### Faults in the Rust code
 
-These 28 changes to the kernel, each made alone in a copy, all fail the test:
+These 61 changes to the kernel, each made alone in a copy, all fail the test:
 
-- **Ramp rule:** several ways up take the first one; no steepness limit; a rise of exactly one tile's width is too steep; a level neighbor counts as a way up.
-- **Crossing ramps:** all stay; only the low end is checked; only the high end is checked. The first two stop at the game's own check that no tile slopes both ways.
-- **Lift:** none when standing; one side only when standing; none across the way; one side only across the way; the falling side counts against it.
-- **Height:** a rising or a falling half measured under the center; a floor lost when the center leaves it; a ramp a tenth of a millimeter too high; a plain step not turned around going down.
-- **Step limit:** exactly the limit refused; twice the limit; only steps up; never; plain steps count too.
+- **Ramps from Smooth uphill:** several ways up take the first one; no steepness limit; a rise of exactly one tile's width is too steep; a level neighbor counts as a way up; the choice is ignored, or missed on some tiles; a neighbor behind any finish, or behind a Step, isn't a way up.
+- **Crossing ramps:** all stay; only the low end is checked; only the high end is checked; painted ramps that cross are left out too; a ramp that is painted over no longer crosses.
+- **Painted finishes:** Step changes nothing, or makes a ramp; Ramp changes nothing, goes through walls, joins level tiles, has no steepness limit, is too steep at exactly one tile's width, or goes up one way only.
+- **Corners:** as high as the highest tile, the lowest, the mean of all, or the tile itself; only next tiles count; one side of a ramp isn't joined; joined to the wrong corner.
+- **Height:** a ramp's high half stays level; ramps a tenth of a millimeter too high; standing at the painted height; standing without the corners, or without the sides; each of the four kinds of lines under a body on a turning tile left out; one of its sides left out; no lift across a ramp; a turning tile treated as straight; a rising or a falling half measured under the center; a floor lost when the center leaves it; the lowest floor in place of the highest; a line that counts for too long; a way back not turned around, on ramps and on a plain step; a plain step too late; a lift left out, or backwards.
 - **Wide bodies:** over 1,900 mm treated as 1,900; every body 1 mm too narrow.
-- **Walls:** one painted from the other tile ignored; ramps see through walls. HS1's test catches the other 26 of the 28, but not these two.
-- **Links:** 0.69 or 0.71 in place of 0.7.
+- **Contact:** a turning tile's corners swapped, or its floor too high, or the body too wide there; the parts of a route checked at full length; a ramp that slopes the other way.
+- **Links:** 0.69 or 0.71 in place of 0.7; ramps and ways go through walls, or through walls painted from the other tile.
 
-Two more pass, as expected:
+So do 194 of 250 random ones, each one word, number or sign in the code for ramps, heights and contact. The other 56 were read one by one:
 
-- The lower floor is named for a blocked way, not the higher one. PM1 leaves out which floor is named. HS1's test file catches this one.
-- No steepness limit for tiles of exactly 1,700 mm, a size that no generated map has. No test here can rule out a fault at a size or shape it doesn't try.
+- 31 are in the game's own check for contact, which then overlooks a floor or stays as it was. This test can't notice that, because on these maps nothing is ever in the way. Other tests of the game catch 19 of them.
+- 25 change what is drawn or reported, a rule for stacked floors, or nothing at all. One of them would take a ramp that rises 0.1 mm for flat, which no map here has. Other tests catch 10.
 
 This is agreement on those maps, not a proof about the Rust code. Doors, stacked floors, custom surfaces, portals and roofs aren't on them.
 
@@ -187,9 +252,4 @@ Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/ve
 
 ## Reviews
 
-| Round | Reviewed | Verdict |
-| --- | --- | --- |
-| R1 | `72986c58` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8051742061): no change to a file a signature would cover. One Medium: PM1's page didn't say that walls beside the way are left out. Six Low and one suggestion, on wording and evidence. All taken. The reviewer's own search on 5,100 maps found no difference from the model or the game. |
-| R1b | `6c932258` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8051824391): R1 corrected. Four Low on wording, all taken. |
-| R2 | `a3bf6b6a` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8052269164), from a fresh reviewer who tested the exact laws against what the owner picked: no change to a file a signature would cover. Two Medium on PM1's page: it didn't say plainly what the step limit is and where it counts, or state the ramp rule. Two Low. All taken. |
-| R2b | `37b33d43` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8052269361), on those changes: one Medium, that the step is measured at the body, four Low and two suggestions. All taken. The ramp rule on the page, written again as code, matched the game on 6,000 maps. |
+An earlier version of this package, up to `adf677cf`, was reviewed in [pull request 356](https://github.com/TrainerX493/BDRPG/pull/356). It described the ramps and the step limit that the game had before #358 and #360, and was never signed. This version replaces it, so those reviews don't cover it. It hasn't been reviewed yet.
