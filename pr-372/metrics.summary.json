@@ -1,0 +1,23 @@
+{
+  "title": "Routine instructions for #368",
+  "machine": "Linux, Git blobs at 18667a739c4dd1623d04c2a0c659d6ed99b11177 and 3d141bcef89b7eb64a1f3cd6f9c97d54977d3fdf",
+  "metrics": [
+    {
+      "name": "Routine instructions",
+      "unit": "bytes",
+      "better": "lower",
+      "command": "git show \"$rev:AGENTS.md\" \"$rev:docs/development/WORKFLOW.md\" | wc -c",
+      "before": [
+        36603.0
+      ],
+      "after": [
+        27099.0
+      ],
+      "beforeMedian": 36603.0,
+      "afterMedian": 27099.0,
+      "changePercent": -26.0,
+      "verdict": "better",
+      "chart": "charts/routine-instructions.svg"
+    }
+  ]
+}
