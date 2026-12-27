@@ -4,10 +4,10 @@
 
 ## In plain words
 
-A painted map is a set of tiles with a height each, the walls between them, the finish painted between two tiles (Step, Ramp or none), and the older Smooth uphill choice on each tile. The player is a square body on that map, standing at a tile's center or on the way between two joined tiles. Two neighboring tiles are **joined** when no wall is between them and they are at most 0.7 apart.
+A painted map is a set of tiles with a height each, the walls between them, the finish painted between two tiles (Step, Ramp or none), and the older Smooth uphill choice on each tile. The player is a square body on that map, standing at a tile's center or on the way between two joined tiles. Two neighboring tiles are **joined** when no wall is between them and they are at most 0.7 apart. An opening counts as no wall.
 
 1. **Height.** The player always stands on the highest floor under them: some painted floor under the body is that high, and none is higher. Off the painted tiles and the ways between joined ones, the answer is "nowhere". No other answer fits.
-2. **Open ways.** The way between two joined tiles is always open, and the way between two tiles that aren't joined never is. On an open way no floor ever gets in the way: at every place, and all through every lift, no floor is inside the player's space. So no choice of Step or Ramp closes a way, on these two tiles or on any others.
+2. **Open ways.** The way between two joined tiles is always open, and the way between two tiles that aren't joined never is. So in the model only a wall or a difference of more than 0.7 closes a way. No choice of Step or Ramp does, on these two tiles or on any others, and there is no other limit on a step. That is what this law adds. It also says that on an open way no floor is ever inside the player's space, at any place or during any lift. **That half follows from law 1 with one floor in each column:** nothing is above the highest floor, and during a lift the higher floor only touches the body's edge. It doesn't vouch for the game's own check for contact.
 3. **Step size.** Where the body comes to a higher tile or leaves one, it goes straight up or down at once. Such a lift is never higher than 0.7 and a share of one more 0.7 (or of a tile's width, if that is less). The share is the body's width divided by the tile's, a quarter at the default sizes: 1,750 mm + 437.5 mm = **2,187.5 mm**. If neither tile has a ramp, a lift is exactly the difference between the two tiles.
 
 All three hold for every painted map, tile size, body width and body height, with one condition: the body is narrower than a tile. The game refuses any other size, and [the examples](../examples.bend) show why it's needed.
@@ -26,7 +26,7 @@ The laws take this rule as given. The proof shows what follows from it, not that
 - **Step** makes none.
 - Ramps from paint may turn, meet and cross. Nothing takes them out.
 
-**Where none is painted**, the older rule holds:
+**Where none is painted**, the older rule holds. The editor no longer sets the Smooth uphill choice that this rule needs. The Inspector's box of that name now paints finishes. The choice comes only from older maps, the sample maps and copies of their tiles, so on a newly painted map this rule never makes a ramp:
 
 - **When a tile asks for a ramp.** Its own Smooth uphill is on, and exactly one of its four neighbors is a way up: joined and higher. A neighbor counts even if a finish is painted there. Neighbors that are level, lower, more than 0.7 higher or behind a wall don't count.
 - **Two ways up mean that it doesn't ask**, even when one of them would be too steep for a ramp. The rise is at most one tile's width here too.
@@ -153,7 +153,7 @@ The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](
 
 These are the definitions in `statements.bend`, in order. They mention no straight pieces, no candidates and no lists of ramps.
 
-- **Joined** (`joined`). Both tiles are painted, no wall is between them, and neither is more than `reach` higher than the other. In the game `reach` is 0.7.
+- **Joined** (`joined`). Both tiles are painted, no wall is between them, and neither is more than `reach` higher than the other. In the game `reach` is 0.7. The map here has no openings, because the game walks through one as if nothing were there. If a step has an opening on one floor and a wall on the other, the wall counts.
 - **Ramps from Smooth uphill** (`uphill`, `asks`, `wanted`, `crossed`, `smoothed`). The older rule above, looked up from the four sides of a tile. `steep` is the most a ramp can rise, one tile's width in the game.
 - **Ramp** (`slopes`, `chosen`, `ramp`). The painted finish decides, or else the older rule does.
 - **Painted floor** (`toward`, `leads_beside`, `leads_across`, `lowest`, `highest`, `triangle`, `floor`). The eight triangles above. `lowest` and `highest` look at the three other tiles around a corner and count each one that ramps lead to, one way around or the other.
@@ -174,13 +174,15 @@ These are the definitions in `statements.bend`, in order. They mention no straig
 - An edge of the body meets an edge of a tile only at a whole step, so no lift falls in between.
 - Half a tile is `half` steps, and the body reaches `body` steps to each side. Heights in the answers are times `half + half`, a whole tile, because a slope divides by that.
 
+**Between lifts.** No law says that the height changes gradually where there is no lift. It does, by an argument that isn't part of the proof either: the eight triangles of a tile meet without gaps, so the highest point of that tile under the body changes gradually as the body moves, and a tile only comes under the body or leaves it where an edge of the body meets an edge of the tile.
+
 ## What the meaning and the model share
 
 - **`map.bend`:** which tiles are painted, how high and with which choice, which walls and finishes there are, and which spot is next on a side. The laws take these as given. A mistake there would be in both, and the proof can miss it. It still passes, for example, if every wall is ignored. The examples and [the comparison with the game](../README.md#the-model-and-the-game) can catch it.
 - **The numbers** `reach`, `steep`, `half`, `body` and `tall`. The laws hold for all of them. They don't say that the game uses 0.7.
 - **Nothing else.** Joined tiles, ramps, corners, triangles, the body's square and lifts are written twice, in different ways. The model goes the way the Rust code does. It lists the ways up, makes a list of ramps, strikes out the crossing ones and puts the painted ones over them. It follows ramps around each corner. It turns the two tiles of a way into straight pieces under the body and takes the highest candidate, which is HS1's signed model. It compares the heights just before and just after a tile comes or goes. Then it moves the body along the way and looks for floor inside it. The proof shows that this gives what the meaning says.
 
-The model's look for floor in the way differs from the game's in one thing. The game cuts the moving box exactly against each triangle. The model tries every whole place inside the box, at every whole step. With small enough steps that sees the same.
+The model's look for floor in the way differs from the game's in one thing. The game cuts the moving box exactly against each triangle. The model tries every whole place inside the box, at every whole step. With small enough steps that sees the same. But nothing is ever in the way on such a map, so the laws would hold even for a model that never looks. Only the example `model_looks`, this proof and a reader of the model catch that.
 
 Both follow one rule for where ramps go. So the proof shows that the model carries out this rule, not that this is the right rule. That is for the owner to judge.
 

@@ -515,11 +515,13 @@ fn generate_maps() -> (Vec<Map>, Vec<Twin>) {
                 false => (high, side_to(high, low)),
             });
         } else if round % 12 == 4 {
-            // 0.7 is a tile's width here, or 1 mm more. Smooth uphill makes the ramp only there.
+            // 0.7 is a tile's width here, or 1 mm more. There are ramps only in the first case:
+            // one from Smooth uphill, and one that is painted around the corner from it.
             map.dims.elevation_mm = 250;
             map.dims.cell_mm = 1750 - (round % 24 / 12) as u32;
             let four = [(0, true), (70, false), (0, false), (0, false)];
-            corner(&mut random, &mut map, true, four);
+            let [_, high, beside, _] = corner(&mut random, &mut map, true, four);
+            map.finishes.insert(line_of(high, beside), true);
         }
         add_ways(&mut random, &mut map, first);
         maps.push(map);
@@ -531,7 +533,9 @@ fn generate_maps() -> (Vec<Map>, Vec<Twin>) {
 struct Seen {
     ramps: usize,
     painted: usize,
-    steepest: usize,
+    /// Exactly a tile's width up, from Smooth uphill and painted.
+    steepest: [usize; 2],
+    too_steep: usize,
     turning: usize,
     crossings: usize,
     raised: usize,
@@ -576,12 +580,26 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
     assert_eq!(game, model, "{map:?}");
     seen.ramps += ramps.len();
     let units = map.units();
+    // How much more than a tile's width the rise between two tiles is, in tenths of a millimeter.
+    let over = |a: Spot, b: Spot| {
+        let rise = i64::from((map.tiles[&a].0 - map.tiles[&b].0).abs());
+        rise * i64::from(map.dims.elevation_mm) - i64::from(map.dims.cell_mm) * 10
+    };
     for &(a, b) in &ramps {
         let painted = map.finishes.contains_key(&line_of(a, b));
-        let rise = i64::from(map.tiles[&b].0 - map.tiles[&a].0) * units.tick;
+        let steepest = usize::from(over(a, b) == 0);
         seen.painted += usize::from(painted);
-        seen.steepest += usize::from(!painted && rise == units.tile);
+        seen.steepest[usize::from(painted)] += steepest;
     }
+    // Two joined tiles with a painted Ramp that is 1 mm too steep, so there is none.
+    seen.too_steep += map
+        .finishes
+        .iter()
+        .filter(|(&[a, b], &ramp)| {
+            let apart = i64::from((map.tiles[&a].0 - map.tiles[&b].0).abs()) > REACH;
+            ramp && over(a, b) == 10 && !apart && !map.walls.contains_key(&[a, b])
+        })
+        .count();
 
     let whole = (2 * units.half * units.tick) as f64;
     let ticks = |y: &str| y.parse::<i64>().unwrap() as f64 / whole + f64::from(map.lowest());
@@ -727,7 +745,8 @@ fn generated_painted_maps_match_the_bend_model() {
     );
     assert!(maps.len() > 300 && far > 10 && wall > 10 && finish > 10);
     assert!(seen.ramps > 3_500 && seen.painted > 3_000, "{seen:?}");
-    assert!(seen.steepest > 5, "{seen:?}");
+    let [smooth, painted] = seen.steepest;
+    assert!(smooth > 5 && painted > 5 && seen.too_steep > 5, "{seen:?}");
     assert!(seen.turning > 1_300 && seen.crossings > 120, "{seen:?}");
     assert!(seen.raised > 3_000 && seen.wide > 3_500, "{seen:?}");
     assert!(seen.joined > 27_000 && seen.swept > 8_000, "{seen:?}");

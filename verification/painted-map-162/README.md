@@ -57,11 +57,11 @@ All but one make a law false, and not only unproved. They give a wrong answer to
 | Crossing ramps: only the low end is checked | `kept_sound` (kept) | 160 | 324 | refused at `corners` |
 | Crossing ramps: only the high end is checked | `kept_sound` (kept) | 49 | 143 | refused at `corner_below` |
 | Crossing ramps from Smooth uphill stay | `kept_sound` (kept) | 172 | 474 | refused at `corners` |
-| Painted ramps that cross are left out too | `ramps_is` (paint) | 214 | 3,175 | refused at `painted_still_counts` |
+| Painted ramps that cross are left out too | `ramps_is` (paint) | 216 | 3,175 | refused at `painted_still_counts` |
 | A neighbor behind a painted finish isn't a way up | `rising` (ramps) | 175 | 433 | refused at `painted_still_counts` |
 | A painted Step changes nothing | `finishes` (paint) | 109 | 295 | refused at `painted_decides` |
-| A painted Ramp only takes the old ramp away | `finishes` (paint) | 242 | 4,936 | refused at `painted_decides` |
-| No steepness limit for a painted Ramp | `painted_is` (paint) | 18 | 305 | refused at `painted_in_vain` |
+| A painted Ramp only takes the old ramp away | `finishes` (paint) | 244 | 4,936 | refused at `painted_decides` |
+| No steepness limit for a painted Ramp up to the east or south | `painted_is` (paint) | 21 | 305 | refused at `painted_in_vain` |
 | A painted Ramp only goes up to the east or south | `painted_is` (paint) | 225 | 2,620 | refused at `painted_corners` |
 | The last of two finishes on one line counts, not the first | `finishes` (paint) | 0 | by hand: two finishes on one line | refused at `painted_decides` |
 | A corner follows ramps one way around only | `corner` (corner) | 211 | 1,790 | refused at `beside_lift` |
@@ -82,7 +82,7 @@ All but one make a law false, and not only unproved. They give a wrong answer to
 | Leaving a tile is no lift | `heights_are` (rise) | 217 | 612 | refused at `ledge_down` |
 | A lift is where the body's center meets the edge | `heights_are` (rise) | 214 | 1,608 | refused at `ledge_lifts` |
 | A lift is always the difference of the two tiles | `lift_is` (rise) | 260 | 1,194 | refused at `ramp_lifts` |
-| There are no lifts | `rose_lift` (jump) | 269 | 1,200 | refused at `ledge_lifts` |
+| There are no lifts | `rose_lift` (jump) | 268 | 1,200 | refused at `ledge_lifts` |
 | The body is moved along a little too low | `fits.on` (sweep) | 96 | 1,246 | refused at `open_ways` |
 | The floor that the body stands on is in its way | `place_free` (sweep) | 96 | 1,408 | refused at `open_ways` |
 | The body is moved along at the painted heights | `joined_open` (open) | 96 | 822 | refused at `open_ways` |
@@ -92,7 +92,7 @@ All but one make a law false, and not only unproved. They give a wrong answer to
 
 The examples let two of the wrong ones pass, about lines under the body that no place in them depends on. The proof and the 303 maps don't.
 
-**One wrong model leaves the laws true:** the one that never holds the body against the floor. Law 2 says that nothing is ever in the way, so a model that doesn't look gives the same answers. Only `model_looks` in the examples, this proof and a reader of `subject.bend` tell the two apart. That is also why law 2 has its second half, which speaks about the floor itself and not about the model.
+**One wrong model leaves the laws true:** the one that never holds the body against the floor. Law 2 says that nothing is ever in the way, so a model that doesn't look gives the same answers. Only `model_looks` in the examples, this proof and a reader of `subject.bend` tell the two apart. That is also why law 2 has its second half, which speaks about the floor itself and not about the model. But that half follows from law 1 with one floor in each column, so it doesn't vouch for the game's check for contact.
 
 ### Weakened meaning
 
@@ -182,7 +182,7 @@ The proof can't see a mistake that is in the meaning and the model alike. These 
 | Ways go through walls | `link` (ramps) | seems so | refused at `painted_in_vain` | 144 |
 | A neighbor behind a painted finish isn't a way up | `rising` (ramps) | seems so | refused at `painted_still_counts` | 175 |
 | No steepness limit where nothing is painted | `parts` (ramps) | false | refused at `too_steep` | 14 |
-| No steepness limit for a painted Ramp | `slopes` (paint) | false | refused at `painted_in_vain` | 20 |
+| No steepness limit for a painted Ramp | `slopes` (paint) | false | refused at `painted_in_vain` | 28 |
 | A ramp without Smooth uphill | `parts` (ramps) | seems so | refused at `painted_decides` | 182 |
 | Crossing ramps from Smooth uphill stay | `rule_joined` (meets) | seems so | refused at `corners` | 172 |
 | A painted Step changes nothing | `step` (paint) | seems so | refused at `painted_decides` | 109 |
@@ -199,18 +199,18 @@ So against a mistake like the others, the proof is no protection. The examples, 
 
 | Compared | How many |
 | --- | --- |
-| Which ramps there are, on every map | 3,866 ramps, 3,125 of them painted |
-| The height of a player at the center of every tile | 3,123 of them lifted by a ramp |
-| of those tiles, ones where ramps turn, and ones with a ramp on all four sides | 1,427 and 138 |
+| Which ramps there are, on every map | 3,875 ramps, 3,134 of them painted |
+| The height of a player at the center of every tile | 3,132 of them lifted by a ramp |
+| of those tiles, ones where ramps turn, and ones with a ramp on all four sides | 1,436 and 138 |
 | Every way between joined tiles is open | 27,872 |
 | of those, ways where the model also moved the body along | 8,336 |
-| of those, ways beside a ramp, and plain steps with no ramp | 18,246 and 6,940 |
+| of those, ways beside a ramp, and plain steps with no ramp | 18,276 and 6,940 |
 | No way there: more than 0.7 apart, or a wall | 1,544 and 1,432 |
 | The height at places along ways: where a lift can be, just before and after, the ends and between | 11,284 |
 | Lifts at those places, with both their heights, and no lift at the others | 913 |
 | of those, lifts as high as the law allows | 39 |
 
-The test never works out where a ramp goes. That comes from the Bend side alone. In 29 pairs of maps, one tile or one wall that is next to neither end of a ramp decides whether the ramp is there. In 14 more, a finish painted over a crossing ramp doesn't bring the other one back. Ten ramps from Smooth uphill rise by exactly a tile's width. 3,692 ways beside ramps have a body wider than nine tenths of a tile, up to 1 mm narrower than the tile. Those maps have walls only 1 mm thick, because the game blocks a body that doesn't fit between its walls, and PM1 leaves that out. Heights and map corners are also moved far up, down and out, because the model only counts from 0. The test fails if it stops reaching about this many of any kind.
+The test never works out where a ramp goes. That comes from the Bend side alone. In 29 pairs of maps, one tile or one wall that is next to neither end of a ramp decides whether the ramp is there. In 14 more, a finish painted over a crossing ramp doesn't bring the other one back. Nine ramps from Smooth uphill and 15 painted ones rise by exactly a tile's width. On eight other maps it is 1 mm more, and neither Smooth uphill nor a painted Ramp makes a ramp there. 3,692 ways beside ramps have a body wider than nine tenths of a tile, up to 1 mm narrower than the tile. Those maps have walls only 1 mm thick, because the game blocks a body that doesn't fit between its walls, and PM1 leaves that out. Heights and map corners are also moved far up, down and out, because the model only counts from 0. The test fails if it stops reaching about this many of any kind.
 
 The model tries every whole place, which takes long on maps with fine steps. So `answers.bend` moves the body only where there are few. Elsewhere it gives `joined` from the meaning, marked `j` and not `o`. By law 2 that is the same.
 
@@ -218,11 +218,11 @@ No difference was found.
 
 ### Faults in the Rust code
 
-These 61 changes to the kernel, each made alone in a copy, all fail the test:
+These 63 changes to the kernel, each made alone in a copy, all fail the test:
 
-- **Ramps from Smooth uphill:** several ways up take the first one; no steepness limit; a rise of exactly one tile's width is too steep; a level neighbor counts as a way up; the choice is ignored, or missed on some tiles; a neighbor behind any finish, or behind a Step, isn't a way up.
+- **Ramps from Smooth uphill:** several ways up take the first one; no steepness limit; a limit 1 mm too high; a rise of exactly one tile's width is too steep; a level neighbor counts as a way up; the choice is ignored, or missed on some tiles; a neighbor behind any finish, or behind a Step, isn't a way up.
 - **Crossing ramps:** all stay; only the low end is checked; only the high end is checked; painted ramps that cross are left out too; a ramp that is painted over no longer crosses.
-- **Painted finishes:** Step changes nothing, or makes a ramp; Ramp changes nothing, goes through walls, joins level tiles, has no steepness limit, is too steep at exactly one tile's width, or goes up one way only.
+- **Painted finishes:** Step changes nothing, or makes a ramp; Ramp changes nothing, goes through walls, joins level tiles, has no steepness limit or one that is 1 mm too high, is too steep at exactly one tile's width, or goes up one way only.
 - **Corners:** as high as the highest tile, the lowest, the mean of all, or the tile itself; only next tiles count; one side of a ramp isn't joined; joined to the wrong corner.
 - **Height:** a ramp's high half stays level; ramps a tenth of a millimeter too high; standing at the painted height; standing without the corners, or without the sides; each of the four kinds of lines under a body on a turning tile left out; one of its sides left out; no lift across a ramp; a turning tile treated as straight; a rising or a falling half measured under the center; a floor lost when the center leaves it; the lowest floor in place of the highest; a line that counts for too long; a way back not turned around, on ramps and on a plain step; a plain step too late; a lift left out, or backwards.
 - **Wide bodies:** over 1,900 mm treated as 1,900; every body 1 mm too narrow.
@@ -234,7 +234,7 @@ So do 194 of 250 random ones, each one word, number or sign in the code for ramp
 - 31 are in the game's own check for contact, which then overlooks a floor or stays as it was. This test can't notice that, because on these maps nothing is ever in the way. Other tests of the game catch 19 of them.
 - 25 change what is drawn or reported, a rule for stacked floors, or nothing at all. One of them would take a ramp that rises 0.1 mm for flat, which no map here has. Other tests catch 10.
 
-This is agreement on those maps, not a proof about the Rust code. Doors, stacked floors, custom surfaces, portals and roofs aren't on them.
+This is agreement on those maps, not a proof about the Rust code. Doors, openings, stacked floors, custom surfaces, portals and roofs aren't on them. An opening counts as no wall: in a run that isn't kept, one on every face without a wall changed nothing on these maps.
 
 ### Making the answers again
 
@@ -252,4 +252,8 @@ Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/ve
 
 ## Reviews
 
-An earlier version of this package, up to `adf677cf`, was reviewed in [pull request 356](https://github.com/TrainerX493/BDRPG/pull/356). It described the ramps and the step limit that the game had before #358 and #360, and was never signed. This version replaces it, so those reviews don't cover it. It hasn't been reviewed yet.
+An earlier version of this package, up to `adf677cf`, was reviewed in [pull request 356](https://github.com/TrainerX493/BDRPG/pull/356). It described the ramps and the step limit that the game had before #358 and #360, and was never signed. This version replaces it, so those reviews don't cover it. These are the reviews of this version:
+
+| Round | Reviewed | Verdict |
+| --- | --- | --- |
+| R1 of the rewritten version | `cdd8ea76` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8132719529): two Low, that PM1's page didn't say what half of law 2 follows from, and that no generated map had a painted Ramp 1 mm too steep. Two suggestions for the page. All taken. No file that a signature would cover changed. |
