@@ -1,0 +1,124 @@
+{
+  "title": "Desktop test profile on 82046436",
+  "machine": "Omarchy Linux 7.3.10-6-omarchy, Intel i7-1185G7 (4 cores, 8 threads), 31 GiB RAM, Rust/Cargo 1.100.1, warm debug tests (3 rounds per side; preparation one observation per side)",
+  "metrics": [
+    {
+      "name": "Full default + remote pair wall",
+      "unit": "s",
+      "better": "lower",
+      "command": "cd desktop; cargo test --locked --offline --jobs 4; then --features remote (baseline); prototype adds the test profile in desktop/.cargo/config.toml",
+      "before": [
+        299.231,
+        295.589,
+        301.371
+      ],
+      "after": [
+        207.736,
+        207.866,
+        203.582
+      ],
+      "beforeMedian": 299.231,
+      "afterMedian": 207.736,
+      "changePercent": -30.6,
+      "verdict": "better",
+      "chart": "charts/full-default-remote-pair-wall.svg"
+    },
+    {
+      "name": "Pair CPU time",
+      "unit": "s",
+      "better": "lower",
+      "command": "same two commands, user+system CPU seconds from wait4 summed across both modes",
+      "before": [
+        2138.12,
+        2125.68,
+        2135.89
+      ],
+      "after": [
+        1489.15,
+        1490.75,
+        1470.54
+      ],
+      "beforeMedian": 2135.89,
+      "afterMedian": 1489.15,
+      "changePercent": -30.3,
+      "verdict": "better",
+      "chart": "charts/pair-cpu-time.svg"
+    },
+    {
+      "name": "Peak memory per pair",
+      "unit": "MiB",
+      "better": "lower",
+      "command": "same two commands, larger per-command scope peak including charged cache",
+      "before": [
+        214.45,
+        214.46,
+        215.07
+      ],
+      "after": [
+        218.52,
+        216.89,
+        215.82
+      ],
+      "beforeMedian": 214.46,
+      "afterMedian": 216.89,
+      "changePercent": 1.1,
+      "verdict": "worse",
+      "chart": "charts/peak-memory-per-pair.svg"
+    },
+    {
+      "name": "Completion tail after last unrelated test",
+      "unit": "s",
+      "better": "lower",
+      "command": "same two commands, monotonic time from last non-selection test completion to final completion, summed for both modes",
+      "before": [
+        16.201,
+        16.476,
+        17.674
+      ],
+      "after": [
+        9.909,
+        7.278,
+        7.66
+      ],
+      "beforeMedian": 16.476,
+      "afterMedian": 7.66,
+      "changePercent": -53.5,
+      "verdict": "better",
+      "chart": "charts/completion-tail-after-last-unrelated-test.svg"
+    },
+    {
+      "name": "Prepare both test modes from empty target",
+      "unit": "s",
+      "better": "lower",
+      "command": "cd desktop; cargo test --locked --offline --jobs 4 --no-run; then --features remote --no-run, with empty private target",
+      "before": [
+        277.875
+      ],
+      "after": [
+        313.414
+      ],
+      "beforeMedian": 277.875,
+      "afterMedian": 313.414,
+      "changePercent": 12.8,
+      "verdict": "worse",
+      "chart": "charts/prepare-both-test-modes-from-empty-target.svg"
+    },
+    {
+      "name": "Prepare both test modes after an editor build",
+      "unit": "s",
+      "better": "lower",
+      "command": "cd desktop; cargo build --locked; then cargo test --locked --offline --jobs 4 --no-run; then --features remote --no-run, per side",
+      "before": [
+        124.692
+      ],
+      "after": [
+        181.936
+      ],
+      "beforeMedian": 124.692,
+      "afterMedian": 181.936,
+      "changePercent": 45.9,
+      "verdict": "worse",
+      "chart": "charts/prepare-both-test-modes-after-an-editor-build.svg"
+    }
+  ]
+}
