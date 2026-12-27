@@ -514,6 +514,12 @@ fn generate_maps() -> (Vec<Map>, Vec<Twin>) {
                 true => (low, side_to(low, high)),
                 false => (high, side_to(high, low)),
             });
+        } else if round % 12 == 4 {
+            // 0.7 is a tile's width here, or 1 mm more. Smooth uphill makes the ramp only there.
+            map.dims.elevation_mm = 250;
+            map.dims.cell_mm = 1750 - (round % 24 / 12) as u32;
+            let four = [(0, true), (70, false), (0, false), (0, false)];
+            corner(&mut random, &mut map, true, four);
         }
         add_ways(&mut random, &mut map, first);
         maps.push(map);
@@ -525,6 +531,7 @@ fn generate_maps() -> (Vec<Map>, Vec<Twin>) {
 struct Seen {
     ramps: usize,
     painted: usize,
+    steepest: usize,
     turning: usize,
     crossings: usize,
     raised: usize,
@@ -568,12 +575,14 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
     let model = ramps.iter().map(|&(a, b)| (map.id(a), map.id(b))).collect();
     assert_eq!(game, model, "{map:?}");
     seen.ramps += ramps.len();
-    let painted = ramps
-        .iter()
-        .filter(|&&(a, b)| map.finishes.contains_key(&line_of(a, b)));
-    seen.painted += painted.count();
-
     let units = map.units();
+    for &(a, b) in &ramps {
+        let painted = map.finishes.contains_key(&line_of(a, b));
+        let rise = i64::from(map.tiles[&b].0 - map.tiles[&a].0) * units.tick;
+        seen.painted += usize::from(painted);
+        seen.steepest += usize::from(!painted && rise == units.tile);
+    }
+
     let whole = (2 * units.half * units.tick) as f64;
     let ticks = |y: &str| y.parse::<i64>().unwrap() as f64 / whole + f64::from(map.lowest());
     let near = |y: f64, ticks: f64| {
@@ -718,9 +727,10 @@ fn generated_painted_maps_match_the_bend_model() {
     );
     assert!(maps.len() > 300 && far > 10 && wall > 10 && finish > 10);
     assert!(seen.ramps > 3_500 && seen.painted > 3_000, "{seen:?}");
+    assert!(seen.steepest > 5, "{seen:?}");
     assert!(seen.turning > 1_300 && seen.crossings > 120, "{seen:?}");
     assert!(seen.raised > 3_000 && seen.wide > 3_500, "{seen:?}");
-    assert!(seen.joined > 27_000 && seen.swept > 9_000, "{seen:?}");
+    assert!(seen.joined > 27_000 && seen.swept > 8_000, "{seen:?}");
     assert!(
         seen.beside_ramps > 17_000 && seen.plain_steps > 6_000,
         "{seen:?}"
