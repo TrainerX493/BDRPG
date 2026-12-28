@@ -1053,7 +1053,12 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
 #[test]
 fn a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen() {
     use crate::compare::Band;
-    for escape in [false, true] {
+    for (escape, accesskit_reopen, case) in [
+        (false, false, "Layers toggle"),
+        (true, false, "Esc then pointer"),
+        (true, true, "Esc then accessibility activation"),
+    ] {
+        let pointer_escape = escape && !accesskit_reopen;
         let root = tempfile::tempdir().unwrap();
         let mut editor = editor(root.path());
         let mut comparison = crate::compare::Settings::new(REFERENCE);
@@ -1090,7 +1095,7 @@ fn a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen() {
             h.run();
             let field = h.get_by_label("Band elevation");
             assert!(field.is_focused());
-            assert_eq!(field.value().as_deref(), Some("-1"), "escape={escape}");
+            assert_eq!(field.value().as_deref(), Some("-1"), "{case}");
             h.ctx.memory(|memory| memory.focused()).unwrap()
         };
         let pending = |h: &mut Harness<'_, Editor>| {
@@ -1102,9 +1107,25 @@ fn a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen() {
             assert_eq!(field.value().as_deref(), Some("1"));
             assert_eq!(band(h), Band::Fixed(-1));
         };
-        let reopen = |h: &mut Harness<'_, Editor>, old_owner: Option<egui::Id>| {
-            let pass = h.ctx.cumulative_pass_nr();
+        let pointer_layers = |h: &mut Harness<'_, Editor>| {
             let layers = h.get_by_label("Layers").rect().center();
+            for pressed in [true, false] {
+                elevation_button(h, layers, pressed);
+            }
+        };
+        let reopen = |h: &mut Harness<'_, Editor>, old_owner: Option<egui::Id>, stage: &str| {
+            let pass = h.ctx.cumulative_pass_nr();
+            let (old_node, _) = h.get_by_label("Band elevation").accesskit_node().locate();
+            let old_field = h
+                .state()
+                .number_fields
+                .iter()
+                .copied()
+                .find(|id| id.accesskit_id() == old_node)
+                .unwrap();
+            if let Some(owner) = old_owner {
+                assert_eq!(owner, old_field, "{case}: {stage}");
+            }
             if escape {
                 for pressed in [true, false] {
                     h.input_mut().events.push(egui::Event::Key {
@@ -1116,36 +1137,82 @@ fn a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen() {
                     });
                 }
             } else {
-                for pressed in [true, false] {
-                    elevation_button(h, layers, pressed);
-                }
+                pointer_layers(h);
             }
             h.step();
-            assert_eq!(h.ctx.cumulative_pass_nr(), pass + 1);
-            assert!(!egui::Popup::is_any_open(&h.ctx), "escape={escape}");
+            assert_eq!(h.ctx.cumulative_pass_nr(), pass + 1, "{case}: {stage}");
+            assert!(!egui::Popup::is_any_open(&h.ctx), "{case}: {stage}");
             if let Some(owner) = old_owner {
-                assert!(!h.ctx.memory(|memory| memory.has_focus(owner)));
+                assert!(
+                    !h.ctx.memory(|memory| memory.has_focus(owner)),
+                    "{case}: {stage}"
+                );
             }
-            assert_eq!(band(h), Band::Fixed(-1));
+            assert_eq!(band(h), Band::Fixed(-1), "{case}: {stage}");
+            let closed_fields = h.state().number_fields.clone();
 
             // Reopen in the immediately following pass, not after h.run()
             // has let the focus-loss history expire. Check the committed
             // band before IDs so a stale-draft control fails on behavior.
-            for pressed in [true, false] {
-                elevation_button(h, layers, pressed);
+            if accesskit_reopen {
+                h.get_by_label("Layers").click_accesskit();
+            } else {
+                pointer_layers(h);
             }
             h.step();
-            assert_eq!(h.ctx.cumulative_pass_nr(), pass + 2);
-            assert!(egui::Popup::is_any_open(&h.ctx), "escape={escape}");
-            assert_eq!(band(h), Band::Fixed(-1), "escape={escape}");
+            assert_eq!(h.ctx.cumulative_pass_nr(), pass + 2, "{case}: {stage}");
+            assert_eq!(band(h), Band::Fixed(-1), "{case}: {stage}");
             let reopened_fields = h.state().number_fields.clone();
-            if let Some(owner) = old_owner {
-                assert!(!reopened_fields.contains(&owner), "escape={escape}");
-            }
+            assert!(!reopened_fields.contains(&old_field), "{case}: {stage}");
             assert_eq!(snapshot(h), before);
             assert_eq!(files(&directory), saved);
             assert!(h.state().session.stroke().is_none());
-            reopened_fields
+
+            if pointer_escape {
+                // The pinned egui popup draws its content before closing on
+                // Esc. A physical Layers click on the very next pass opens,
+                // renders and closes again as an outside click, because the
+                // old Area response still exists. Even that transient render
+                // must not accept the canceled integer.
+                assert!(!egui::Popup::is_any_open(&h.ctx), "{case}: {stage}");
+                assert!(closed_fields.contains(&old_field), "{case}: {stage}");
+                let added: Vec<_> = reopened_fields
+                    .iter()
+                    .copied()
+                    .filter(|id| !closed_fields.contains(id))
+                    .collect();
+                assert_eq!(added.len(), 1, "{case}: {stage}");
+                assert_eq!(
+                    reopened_fields.len(),
+                    closed_fields.len(),
+                    "{case}: {stage}"
+                );
+
+                // Let that stock Area response expire in one explicit pass,
+                // then open with a fresh click. The first bounded slot may
+                // now be reused: its own lost-focus window has passed.
+                h.step();
+                assert_eq!(h.ctx.cumulative_pass_nr(), pass + 3, "{case}: {stage}");
+                assert!(!egui::Popup::is_any_open(&h.ctx), "{case}: {stage}");
+                assert!(
+                    !h.state().number_fields.contains(&added[0]),
+                    "{case}: {stage}"
+                );
+                pointer_layers(h);
+                h.step();
+                assert_eq!(h.ctx.cumulative_pass_nr(), pass + 4, "{case}: {stage}");
+                assert!(egui::Popup::is_any_open(&h.ctx), "{case}: {stage}");
+                assert_eq!(band(h), Band::Fixed(-1), "{case}: {stage}");
+                assert_eq!(snapshot(h), before);
+                assert_eq!(files(&directory), saved);
+                assert!(h.state().session.stroke().is_none());
+                let fields = h.state().number_fields.clone();
+                assert!(fields.contains(&old_field), "{case}: {stage}");
+                fields
+            } else {
+                assert!(egui::Popup::is_any_open(&h.ctx), "{case}: {stage}");
+                reopened_fields
+            }
         };
         h.get_by_label("Layers").click();
         h.run();
@@ -1157,36 +1224,36 @@ fn a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen() {
         // run a separate frame for each queued click/key event.
         h.ctx
             .options_mut(|options| options.max_passes = 1.try_into().unwrap());
-        let fresh_fields = reopen(&mut h, Some(owner));
+        let fresh_fields = reopen(&mut h, Some(owner), "first cancellation");
         h.run();
         let field = h.get_by_label("Band elevation");
         let (node, _) = field.accesskit_node().locate();
         assert!(fresh_fields.iter().any(|id| id.accesskit_id() == node));
         assert!(!field.is_focused());
 
-        // Reopen once without even focusing the alternate slot. The first
-        // slot may still contain its private, canceled draft, although its
-        // focus-loss window has expired. A fresh accessibility focus must
-        // restore the committed value even when that exact slot is reused.
-        let reused_fields = reopen(&mut h, None);
-        assert!(reused_fields.contains(&owner), "escape={escape}");
+        // Reopen once without editing the menu. The first slot may still
+        // contain its private, canceled draft, although its focus-loss
+        // window has expired. A fresh accessibility focus must restore the
+        // committed value even when that exact slot is reused.
+        let reused_fields = reopen(&mut h, None, "untouched menu");
+        assert!(reused_fields.contains(&owner), "{case}");
         h.run();
-        assert_eq!(focus(&mut h, true), owner, "escape={escape}");
+        assert_eq!(focus(&mut h, true), owner, "{case}");
         h.key_press(egui::Key::Enter);
         h.run();
-        assert_eq!(band(&h), Band::Fixed(-1), "escape={escape}");
+        assert_eq!(band(&h), Band::Fixed(-1), "{case}");
 
         // Repeated cancellation in the same session history and deliberate
         // editing afterwards must work too; no old text can revive.
         assert_eq!(focus(&mut h, false), owner);
         pending(&mut h);
-        let reopened_fields = reopen(&mut h, Some(owner));
+        let reopened_fields = reopen(&mut h, Some(owner), "second cancellation");
         h.run();
         let new_owner = focus(&mut h, false);
-        assert_ne!(new_owner, owner, "escape={escape}");
-        // The actual new field was registered in the immediate reopen
-        // pass, not only created by settling its layout.
-        assert!(reopened_fields.contains(&new_owner), "escape={escape}");
+        assert_eq!(new_owner == owner, pointer_escape, "{case}");
+        // The field was registered in the accepted reopen pass, not only
+        // created by settling its layout.
+        assert!(reopened_fields.contains(&new_owner), "{case}");
         h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
         h.get_by_label("Band elevation").type_text("0");
         h.key_press(egui::Key::Enter);
