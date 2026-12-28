@@ -271,7 +271,7 @@ impl Desk {
                     crate::settle(ui.ctx(), editor, false);
                     crate::workspace::show(ui, editor);
                     swap(editor);
-                    crate::dialogs::show(ui.ctx(), editor, None);
+                    crate::dialogs::show(ui.ctx(), editor, None, false);
                     swap(editor);
                 },
                 editor,
