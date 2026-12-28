@@ -37,7 +37,7 @@ There is no `@unsafe` definition, foreign code or `?` placeholder. In three copi
 
 The meaning was also worked out directly, by trying every whole place, and compared with the model: 947,371 questions on 2,000 random 3 by 3 maps, with no difference. They ask for the height and the lift at each place, and whether each way is open. That program isn't kept here, because the proof covers what it did. The counts "of 94,283" below come from it too, so they can't be repeated from this folder. The other columns can, except "seems so".
 
-`tools/verify.sh`, and so every GitHub run, checks the exact hashes of the first four files that the signature covers, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes on PM1's page with those files and the toolchain lock, and refuses a `maps.txt` that wasn't made with this model. The rest of HS1, which the proof uses, has its own check. It doesn't replay Bend.
+`tools/verify.sh`, and so every GitHub run, checks the exact hashes of the first four files that the signature covers, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes on PM1's page with those files and the toolchain lock, and refuses a `maps.txt` that changed, or that names other model files as its source. It doesn't make the answers again. The rest of HS1, which the proof uses, has its own check. It doesn't replay Bend.
 
 ## Wrong versions
 
@@ -210,7 +210,7 @@ So against a mistake like the others, the proof is no protection. The examples, 
 
 The test never works out where a ramp goes. That comes from the Bend side alone. In 29 pairs of maps, one tile or one wall that is next to neither end of a ramp decides whether the ramp is there. In 14 more, a finish painted over a crossing ramp doesn't bring the other one back. Nine ramps from Smooth uphill and 15 painted ones rise by exactly a tile's width. On eight other maps it is 1 mm more, and neither Smooth uphill nor a painted Ramp makes a ramp there. 3,692 ways beside ramps have a body wider than nine tenths of a tile, up to 1 mm narrower than the tile. Those maps have walls only 1 mm thick, because the game blocks a body that doesn't fit between its walls, and PM1 leaves that out. Heights and map corners are also moved far up, down and out, because the model only counts from 0. The test fails if it stops reaching about this many of any kind.
 
-The model tries every whole place, which takes long on maps with fine steps. So `answers.bend` moves the body only where there are few. Elsewhere it gives `joined` from the meaning, marked `j` and not `o`. By law 2 that is the same.
+The model tries every whole place, which takes long on maps with fine steps. So `answers.bend` moves the body only where there are few. Elsewhere it gives the model's own `link`, marked `j` and not `o`. `ramps` proves that `link` is the same as `joined` in the meaning, and by law 2 that is the same as open.
 
 No difference was found.
 
@@ -268,3 +268,4 @@ An earlier version of this package, up to `adf677cf`, was reviewed in [pull requ
 | R1 of the rewritten version | `cdd8ea76` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8132719529): two Low, that PM1's page didn't say what half of law 2 follows from, and that no generated map had a painted Ramp 1 mm too steep. Two suggestions for the page. All taken. No file that a signature would cover changed. |
 | R2 | `47b2ea7b` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8134480741): three Low, all about wording on PM1's page, and a recommendation to drop the second half of law 2. That half said that no floor is ever in the way between two joined tiles. It was true by the meaning of its words, whatever the floor is, so it promised nothing. All taken, so `statements.bend` changed. |
 | R3 | `507d8aa7` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8134815174): one Low, that this table left out R2. Taken. No file that a signature would cover changed. |
+| Codex | `687a9799` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8135142684), read from the source after the signature: one Low, that this page named the wrong source for the answers marked `j`. Fixed. |
