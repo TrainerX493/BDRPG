@@ -1,0 +1,545 @@
+
+offset SHA256 60b817d93b3ddddfa0a64df2a522b8d8626a4b41d3a8460679c2ab1cd01392c2
+desktop/src/elevation.rs -16,12 +16,5
+dialogs::wall_height::accessibility_steps_to_next_tenth_and_accepts_hundredths clean ok mutant FAILED
+thread 'dialogs::wall_height::accessibility_steps_to_next_tenth_and_accepts_hundredths' (1930143) panicked at src/dialogs/wall_height.rs:1383:5:
+assertion `left == right` failed
+  left: "1.45"
+ right: "1.4"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::nudges_and_drags_follow_the_floor_field clean ok mutant FAILED
+thread 'dialogs::wall_height::nudges_and_drags_follow_the_floor_field' (1930144) panicked at src/dialogs/wall_height.rs:1215:5:
+assertion `left == right` failed
+  left: Some(125)
+ right: Some(130)
+dialogs::wall_height::the_arrows_step_the_height_and_stop_at_the_range clean ok mutant FAILED
+thread 'dialogs::wall_height::the_arrows_step_the_height_and_stop_at_the_range' (1930145) panicked at src/dialogs/wall_height.rs:1322:5:
+assertion `left == right` failed
+  left: "1.35"
+ right: "1.3"
+dialogs::wall_height::up_and_down_adjust_the_typed_height_by_a_tenth clean ok mutant FAILED
+thread 'dialogs::wall_height::up_and_down_adjust_the_typed_height_by_a_tenth' (1930146) panicked at src/dialogs/wall_height.rs:1299:9:
+assertion `left == right` failed: 1.35 [ArrowUp]
+  left: "1.45"
+ right: "1.4"
+workspace::elevation::tests::brush_accepts_hundredths_and_steps_to_whole_tenths clean ok mutant FAILED
+thread 'workspace::elevation::tests::brush_accepts_hundredths_and_steps_to_whole_tenths' (1930147) panicked at src/workspace/elevation.rs:514:13:
+assertion `left == right` failed: 25
+  left: 35
+ right: 30
+workspace::elevation::tests::paint_elevation_accessibility_actions_use_the_same_display_units clean ok mutant FAILED
+thread 'workspace::elevation::tests::paint_elevation_accessibility_actions_use_the_same_display_units' (1930148) panicked at src/workspace/elevation.rs:645:17:
+assertion `left == right` failed: false: Increment
+  left: 9
+ right: 0
+workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick clean ok mutant FAILED
+thread 'workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick' (1930149) panicked at src/workspace/elevation.rs:892:17:
+assertion `left == right` failed
+  left: -109
+ right: -110
+workspace::tests::elevation_stepper_buttons_use_exact_tenths_and_clamp_at_limits clean ok mutant FAILED
+thread 'workspace::tests::elevation_stepper_buttons_use_exact_tenths_and_clamp_at_limits' (1930150) panicked at src/workspace.rs:4570:17:
+assertion `left == right` failed: 1× 0.03
+  left: 13
+ right: 10
+workspace::tests::elevation_stepper_uses_valid_draft_and_never_steps_from_invalid_text clean ok mutant FAILED
+thread 'workspace::tests::elevation_stepper_uses_valid_draft_and_never_steps_from_invalid_text' (1930151) panicked at src/workspace.rs:4674:9:
+assertion `left == right` failed
+  left: 13
+ right: 10
+workspace::tests::paint_elevation_blur_fills_only_at_the_new_height clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_blur_fills_only_at_the_new_height' (1930152) panicked at src/workspace.rs:2091:13:
+1x
+workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes' (1930153) panicked at src/workspace.rs:2781:17:
+assertion `left == right` failed: 1× Some("0.91") → 110 ticks, split=false, delayed=false, fill=false
+  left: Elevation(101)
+ right: Elevation(110)
+workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets' (1930154) panicked at src/workspace.rs:2781:17:
+assertion `left == right` failed: 1× Some("1.01") → 110 ticks, split=false, delayed=false, fill=false
+  left: Elevation(11)
+ right: Elevation(110)
+workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone' (1930156) panicked at src/workspace.rs:4268:9:
+assertion `left == right` failed
+  left: 66
+ right: 60
+workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke' (1930157) panicked at src/workspace.rs:4186:17:
+assertion `left == right` failed: 1×: 0.56 [ArrowUp]
+  left: 66
+ right: 60
+workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type' (1930158) panicked at src/workspace.rs:4161:9:
+assertion `left == right` failed
+  left: -23
+ right: -20
+workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits' (1930159) panicked at src/workspace.rs:2685:17:
+assertion `left == right` failed: 1× split=true, initial settled=true
+  left: 101
+ right: 110
+workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits' (1930160) panicked at src/workspace.rs:2781:17:
+assertion `left == right` failed: 1× Some("0.31") → 40 ticks, split=false, delayed=false, fill=false
+  left: Elevation(41)
+ right: Elevation(40)
+workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab' (1930161) panicked at src/workspace.rs:2781:17:
+assertion `left == right` failed: 1× Some("0.31") → 40 ticks, split=false, delayed=false, fill=false
+  left: Elevation(41)
+ right: Elevation(40)
+workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill' (1930163) panicked at src/workspace.rs:2781:17:
+assertion `left == right` failed: 1× Some("0.31") → 40 ticks, split=false, delayed=false, fill=false
+  left: Elevation(41)
+ right: Elevation(40)
+workspace::tests::pending::native_fill_uses_the_tab_prefix_on_press_and_commits_only_once clean ok mutant FAILED
+thread 'workspace::tests::pending::native_fill_uses_the_tab_prefix_on_press_and_commits_only_once' (1930164) panicked at src/workspace/tests/pending.rs:132:9:
+assertion `left == right` failed
+  left: None
+ right: Some(NodeId(5))
+workspace::tests::pending::native_map_press_uses_the_owned_tab_prefix_or_refuses_the_edit clean ok mutant FAILED
+thread 'workspace::tests::pending::native_map_press_uses_the_owned_tab_prefix_or_refuses_the_edit' (1930165) panicked at src/workspace/tests/pending.rs:75:17:
+assertion `left == right` failed: 1× 0.31+ up=true pointer_first=true bundled_release=false
+  left: Some(41)
+ right: Some(40)
+
+clip SHA256 137c3bf38b194ea3c13bcd96eb19f1de6a58ebd9b3df836406d3ddad3cc71dfd
+desktop/src/dialogs/wall_height.rs -146,7 +146,7
+dialogs::wall_height::nudges_and_drags_follow_the_floor_field clean ok mutant FAILED
+thread 'dialogs::wall_height::nudges_and_drags_follow_the_floor_field' (1930394) panicked at src/dialogs/wall_height.rs:1217:5:
+assertion `left == right` failed
+  left: Some(89)
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::the_arrows_step_the_height_and_stop_at_the_range clean ok mutant FAILED
+thread 'dialogs::wall_height::the_arrows_step_the_height_and_stop_at_the_range' (1930395) panicked at src/dialogs/wall_height.rs:1344:5:
+assertion failed: down.accesskit_node().is_disabled()
+dialogs::wall_height::up_and_down_adjust_the_typed_height_by_a_tenth clean ok mutant FAILED
+thread 'dialogs::wall_height::up_and_down_adjust_the_typed_height_by_a_tenth' (1930396) panicked at src/dialogs/wall_height.rs:1299:9:
+assertion `left == right` failed: 0.9 [ArrowDown]
+  left: "0.89"
+ right: "0.9"
+
+drag SHA256 696abbc3d7484505357d32b974420be1c38a7f4ccb9d2c147046cb4ca6447d24
+desktop/src/dialogs/wall_height.rs -304,7 +304,7
+desktop/src/workspace/elevation.rs -368,7 +368,7
+dialogs::wall_height::dragging_the_height_stays_a_draft_until_apply clean ok mutant FAILED
+thread 'dialogs::wall_height::dragging_the_height_stays_a_draft_until_apply' (1930605) panicked at src/dialogs/wall_height.rs:1449:33:
+drag must reach a fine wall height
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+workspace::tests::brush_drag_and_arrows_show_the_resulting_height clean ok mutant FAILED
+thread 'workspace::tests::brush_drag_and_arrows_show_the_resulting_height' (1930606) panicked at src/workspace.rs:4329:36:
+drag must reach a positive fine height
+
+coarse SHA256 b32a6ba88e58544170a1561bf8d3ea8e7a7e9153c16c040fe3bd50e03a46dc41
+desktop/src/dialogs/wall_height.rs -91,7 +91,7
+desktop/src/workspace/elevation.rs -60,7 +60,7
+dialogs::wall_height::a_new_project_still_accepts_a_fine_wall_height clean ok mutant FAILED
+thread 'dialogs::wall_height::a_new_project_still_accepts_a_fine_wall_height' (1930880) panicked at src/dialogs/wall_height.rs:1195:5:
+assertion failed: !h.get_by_label("Apply").accesskit_node().is_disabled()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::accessibility_steps_to_next_tenth_and_accepts_hundredths clean ok mutant FAILED
+thread 'dialogs::wall_height::accessibility_steps_to_next_tenth_and_accepts_hundredths' (1930881) panicked at src/dialogs/wall_height.rs:1380:5:
+assertion `left == right` failed
+  left: "1.3"
+ right: "1.35"
+dialogs::wall_height::fine_brush_and_wall_heights_are_independent clean ok mutant FAILED
+thread 'dialogs::wall_height::fine_brush_and_wall_heights_are_independent' (1930882) panicked at src/dialogs/wall_height.rs:1165:5:
+assertion failed: !h.get_by_label("Apply").accesskit_node().is_disabled()
+dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding' (1930883) panicked at src/dialogs/wall_height.rs:1085:5:
+assertion failed: !h.get_by_label("Apply").accesskit_node().is_disabled()
+dialogs::wall_height::wall_heights_accept_exact_representable_hundredths clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_heights_accept_exact_representable_hundredths' (1930884) panicked at src/dialogs/wall_height.rs:544:9:
+assertion `left == right` failed: 1.35
+  left: None
+ right: Some(3375)
+workspace::tests::brush_focus_exit_commits_only_valid_drafts_without_a_mode clean ok mutant FAILED
+thread 'workspace::tests::brush_focus_exit_commits_only_valid_drafts_without_a_mode' (1930885) panicked at src/workspace.rs:4384:13:
+assertion `left == right` failed: 0.65
+  left: 0
+ right: 65
+workspace::tests::brush_types_fine_text_before_first_paint_without_a_mode clean ok mutant FAILED
+thread 'workspace::tests::brush_types_fine_text_before_first_paint_without_a_mode' (1930886) panicked at src/workspace.rs:4284:9:
+assertion `left == right` failed
+  left: 0
+ right: -6
+workspace::tests::paint_elevation_takes_exact_hundredths_and_one_tenth_per_arrow clean ok mutant FAILED
+thread 'workspace::tests::paint_elevation_takes_exact_hundredths_and_one_tenth_per_arrow' (1930887) panicked at src/workspace.rs:4519:13:
+assertion `left == right` failed: 0.01
+  left: 10
+ right: 1
+workspace::tests::selection::number_fields_keep_a_key_or_paste_sent_with_their_opening_click clean ok mutant FAILED
+thread 'workspace::tests::selection::number_fields_keep_a_key_or_paste_sent_with_their_opening_click' (1930888) panicked at src/workspace/tests/selection.rs:844:17:
+assertion `left == right` failed: field 0, fine true, wait false, paste false
+  left: 0
+ right: -12
+workspace::tests::selection::number_fields_type_keys_sent_while_held_and_a_drag_drops_them clean ok mutant FAILED
+thread 'workspace::tests::selection::number_fields_type_keys_sent_while_held_and_a_drag_drops_them' (1930889) panicked at src/workspace/tests/selection.rs:908:25:
+assertion `left == right` failed: field 0, fine true, Delete, batched, drag false
+  left: 0
+ right: -12
+
+toggle SHA256 3bb91168a5a8a242e66388c094ef47f205487a633dfa0195cd423695e2813973
+desktop/src/workspace.rs -804,6 +804,7
+desktop/src/dialogs/wall_height.rs -480,6 +480,7
+dialogs::wall_height::a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace clean ok mutant FAILED
+thread 'dialogs::wall_height::a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace' (1931148) panicked at src/dialogs/wall_height.rs:1809:17:
+click, [Key { key: ArrowUp, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]: Tab reaches the enabled successor
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::a_wall_between_hundredths_waits_for_a_new_height clean ok mutant FAILED
+thread 'dialogs::wall_height::a_wall_between_hundredths_waits_for_a_new_height' (1931149) panicked at src/dialogs/wall_height.rs:1131:5:
+assertion failed: h.query_by_label("Exact height").is_none()
+dialogs::wall_height::arrow_after_tab_keeps_the_wall_focus_target clean ok mutant FAILED
+thread 'dialogs::wall_height::arrow_after_tab_keeps_the_wall_focus_target' (1931150) panicked at src/dialogs/wall_height.rs:3391:21:
+settled=true, reverse=false, combined=false: Apply
+dialogs::wall_height::forward_tab_skips_disabled_apply_for_invalid_or_unchanged_wall_drafts clean ok mutant FAILED
+thread 'dialogs::wall_height::forward_tab_skips_disabled_apply_for_invalid_or_unchanged_wall_drafts' (1931151) panicked at src/dialogs/wall_height.rs:3445:13:
+1.355, settled=false
+dialogs::wall_height::keys_after_tab_or_enter_in_one_batch_leave_the_field_alone clean ok mutant FAILED
+thread 'dialogs::wall_height::keys_after_tab_or_enter_in_one_batch_leave_the_field_alone' (1931152) panicked at src/dialogs/wall_height.rs:1671:13:
+[Key { key: Tab, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Space, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]: unchanged draft skips disabled Apply and reaches Cancel
+dialogs::wall_height::raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus clean ok mutant FAILED
+thread 'dialogs::wall_height::raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus' (1931153) panicked at src/dialogs/wall_height.rs:3478:13:
+assertion failed: h.get_by_label("Apply").is_focused()
+dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding' (1931162) panicked at src/dialogs/wall_height.rs:1080:15:
+Found two or more nodes matching the query: 
+By {
+    label: "Exact height",
+}
+
+First node:
+Node {
+    id: NodeId(
+        TreeIndex(
+            0,
+        ),
+        #13101828725513119515,
+    ),
+    role: CheckBox,
+    label: "Exact height",
+    focused: false,
+    hidden: false,
+    disabled: false,
+    toggled: False,
+    children: [],
+}
+
+Second node: Node {
+    id: NodeId(
+        TreeIndex(
+            0,
+        ),
+        #8859574232981784703,
+    ),
+    role: CheckBox,
+    label: "Exact height",
+    focused: false,
+    hidden: false,
+    disabled: false,
+    toggled: False,
+    children: [],
+}
+
+If you were expecting multiple nodes, use query_all instead of query.
+dialogs::wall_height::wall_focused_caret_ime_submit_and_navigation_have_native_successors clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_focused_caret_ime_submit_and_navigation_have_native_successors' (1931163) panicked at src/dialogs/wall_height.rs:2929:21:
+assertion failed: h.get_by_label("Apply").is_focused()
+workspace::tests::brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer clean ok mutant FAILED
+thread 'workspace::tests::brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer' (1931164) panicked at src/workspace.rs:4431:9:
+assertion failed: h.query_by_label("Exact height").is_none()
+workspace::tests::brushes_have_no_height_toggle_and_clear_title_in_narrowest_column clean ok mutant FAILED
+thread 'workspace::tests::brushes_have_no_height_toggle_and_clear_title_in_narrowest_column' (1931165) panicked at src/workspace.rs:5795:9:
+assertion failed: h.query_by_label("Exact height").is_none()
+
+guard SHA256 ac1d319651f4ca3f8e87cedc6874f7517a30f2648fb3ab0f770c849a9704d33e
+desktop/src/dialogs/wall_height.rs -495,7 +495,7
+desktop/src/dialogs/wall_height.rs -498,7 +498,7
+dialogs::wall_height::a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace clean ok mutant FAILED
+thread 'dialogs::wall_height::a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace' (1931342) panicked at src/dialogs/wall_height.rs:1271:14:
+the wall height dialog must stay open
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::wall_focused_caret_ime_submit_and_navigation_have_native_successors clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_focused_caret_ime_submit_and_navigation_have_native_successors' (1931343) panicked at src/dialogs/wall_height.rs:1271:14:
+the wall height dialog must stay open
+
+stale SHA256 4aedd35533ac6c22131c27cbb7e05e0c5f6c6db582daf24f0b9725fa31c17213
+desktop/src/dialogs/wall_height.rs -496,7 +496,7
+dialogs::wall_height::forward_tab_skips_disabled_apply_for_invalid_or_unchanged_wall_drafts clean ok mutant FAILED
+thread 'dialogs::wall_height::forward_tab_skips_disabled_apply_for_invalid_or_unchanged_wall_drafts' (1931559) panicked at src/dialogs/wall_height.rs:3440:13:
+1.2, settled=false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::keys_after_tab_or_enter_in_one_batch_leave_the_field_alone clean ok mutant ok
+survived
+dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding' (1931562) panicked at src/dialogs/wall_height.rs:1106:5:
+assertion failed: h.get_by_label("Apply").accesskit_node().is_disabled()
+
+reset SHA256 02460763da850aada26206ca993531bb52d1f3fa9448637c7baf19113f1b8dc5
+desktop/src/dialogs/wall_height.rs -479,6 +479,7
+dialogs::wall_height::mismatched_stock_modal_release_preserves_draft_and_prompt clean ok mutant FAILED
+thread 'dialogs::wall_height::mismatched_stock_modal_release_preserves_draft_and_prompt' (1931858) panicked at src/dialogs/wall_height.rs:3828:9:
+assertion `left == right` failed: Increase height: no arrow or stale IME edit
+  left: "1.2"
+ right: "1.5"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+apply SHA256 c872a68447766efc6457036e22b2c134ab9571e2f74b7aec2eaa78edc7e63bb0
+desktop/src/dialogs/wall_height.rs -500,7 +500,7
+dialogs::wall_height::a_new_project_still_accepts_a_fine_wall_height clean ok mutant FAILED
+thread 'dialogs::wall_height::a_new_project_still_accepts_a_fine_wall_height' (1932040) panicked at src/dialogs/wall_height.rs:1195:16:
+No nodes found matching the query:
+By {
+    label: "Apply",
+}
+
+On node:
+Node {
+    id: NodeId(
+        TreeIndex(
+            0,
+        ),
+        #15724808912885210504,
+    ),
+    role: Window,
+    focused: true,
+    hidden: false,
+    disabled: false,
+    children: [
+        Node {
+            id: NodeId(
+                TreeIndex(
+                    0,
+                ),
+                #7192588363813172873,
+            ),
+            role: GenericContainer,
+            focused: false,
+            hidden: false,
+            disabled: false,
+            children: [
+                Node {
+                    id: NodeId(
+                        TreeIndex(
+                            0,
+                        ),
+                        #1240862254419432763,
+                    ),
+                    role: GenericContainer,
+                    focused: false,
+                    hidden: false,
+                    disabled: false,
+                    children: [
+                        Node {
+                            id: NodeId(
+                ... see full log
+dialogs::wall_height::dragging_the_height_stays_a_draft_until_apply clean ok mutant FAILED
+thread 'dialogs::wall_height::dragging_the_height_stays_a_draft_until_apply' (1932041) panicked at src/dialogs/wall_height.rs:1271:14:
+the wall height dialog must stay open
+dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding' (1932042) panicked at src/dialogs/wall_height.rs:1271:14:
+the wall height dialog must stay open
+
+offgrid SHA256 1eab397ac7fa6b00a0273b2d955aef309521e5e4886180d9f5d1f17a20a0f610
+desktop/src/dialogs/wall_height.rs -26,7 +26,7
+dialogs::wall_height::a_wall_between_hundredths_waits_for_a_new_height clean ok mutant FAILED
+thread 'dialogs::wall_height::a_wall_between_hundredths_waits_for_a_new_height' (1932331) panicked at src/dialogs/wall_height.rs:1127:5:
+assertion failed: h.query_by_label("Type a new height to apply.").is_some()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::wall_heights_accept_exact_representable_hundredths clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_heights_accept_exact_representable_hundredths' (1932332) panicked at src/dialogs/wall_height.rs:559:5:
+assertion `left == right` failed
+  left: "1.54"
+ right: ""
+
+reopen SHA256 a875009a91a14b6fe7575f9367c7c5ca3fea1bc5c2939ec9232be419d43489f9
+desktop/src/dialogs/wall_height.rs -27,7 +27,7
+dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding' (1932490) panicked at src/dialogs/wall_height.rs:1105:5:
+assertion `left == right` failed
+  left: "1.3"
+ right: "1.35"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+invalid-open SHA256 89998d3a496dc27eaeb6a3e0b5115f20028d045a5c1c91900d9aea5fdb085d8d
+desktop/src/dialogs/wall_height.rs -345,7 +345,7
+dialogs::wall_height::opening_wall_click_preserves_the_caret_across_the_next_text_batch clean ok mutant FAILED
+thread 'dialogs::wall_height::opening_wall_click_preserves_the_caret_across_the_next_text_batch' (1947975) panicked at src/dialogs/wall_height.rs:2100:13:
+assertion `left == right` failed: "1.355" split=false
+  left: "1.3551."
+ right: "1."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+arrow-live SHA256 558a944b9229aa900c81c543db729c36b9d861ad6ac3866aa11ee8f86bb2c6b1
+desktop/src/dialogs/wall_height.rs -415,7 +415,7
+desktop/src/dialogs/wall_height.rs -416,7 +416,7
+dialogs::wall_height::wall_external_press_quarantines_late_ime_until_release clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_external_press_quarantines_late_ime_until_release' (1948216) panicked at src/dialogs/wall_height.rs:3085:17:
+assertion `left == right` failed: Increase height, state=0, split=false
+  left: "1.4"
+ right: "1.3"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::wall_native_and_deferred_commit_before_new_preedit_and_pointer_preserves_latest_draft clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_native_and_deferred_commit_before_new_preedit_and_pointer_preserves_latest_draft' (1948217) panicked at src/dialogs/wall_height.rs:3190:17:
+assertion `left == right` failed: deferred=false, split=false, Increase height
+  left: "1.6"
+ right: "1.5"
+dialogs::wall_height::wall_pointer_blur_preserves_closed_prefix_before_live_preedit clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_pointer_blur_preserves_closed_prefix_before_live_preedit' (1948218) panicked at src/dialogs/wall_height.rs:2437:13:
+assertion `left == right` failed: split=false, native=false
+  left: "1.6"
+ right: "1.5"
+
+invalid-apply SHA256 78aee51b77b37c50fc7a4c1961b4dd859caf3b87a854aaeb0337389b41f90db6
+desktop/src/dialogs/wall_height.rs -496,7 +496,7
+dialogs::wall_height::forward_tab_skips_disabled_apply_for_invalid_or_unchanged_wall_drafts clean ok mutant FAILED
+thread 'dialogs::wall_height::forward_tab_skips_disabled_apply_for_invalid_or_unchanged_wall_drafts' (1948395) panicked at src/dialogs/wall_height.rs:3440:13:
+1.355, settled=false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+apply-mm SHA256 8f9f6842e5bdf290459aa81ef2dcd67122ad30dfb9fdddc472c781b82b36373f
+desktop/src/dialogs/wall_height.rs -507,7 +507,7
+dialogs::wall_height::a_new_project_still_accepts_a_fine_wall_height clean ok mutant FAILED
+thread 'dialogs::wall_height::a_new_project_still_accepts_a_fine_wall_height' (1948608) panicked at src/dialogs/wall_height.rs:1199:5:
+assertion `left == right` failed
+  left: 3250
+ right: 3375
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::a_wall_between_hundredths_waits_for_a_new_height clean ok mutant FAILED
+thread 'dialogs::wall_height::a_wall_between_hundredths_waits_for_a_new_height' (1948609) panicked at src/dialogs/wall_height.rs:1149:5:
+assertion `left == right` failed
+  left: 3750
+ right: 3875
+dialogs::wall_height::dragging_the_height_stays_a_draft_until_apply clean ok mutant FAILED
+thread 'dialogs::wall_height::dragging_the_height_stays_a_draft_until_apply' (1948610) panicked at src/dialogs/wall_height.rs:1475:9:
+assertion `left == right` failed: 1×
+  left: 3250
+ right: 3300
+dialogs::wall_height::fine_brush_and_wall_heights_are_independent clean ok mutant FAILED
+thread 'dialogs::wall_height::fine_brush_and_wall_heights_are_independent' (1948611) panicked at src/dialogs/wall_height.rs:1170:5:
+assertion `left == right` failed
+  left: 3250
+ right: 3375
+dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding' (1948612) panicked at src/dialogs/wall_height.rs:1100:5:
+assertion `left == right` failed
+  left: 3250
+ right: 3375
+
+no-apply SHA256 b16edf3069e545ca7f15e736d53869820da1646e961d15fd9da19aff38b8eacf
+desktop/src/dialogs/wall_height.rs -500,7 +500,7
+dialogs::wall_height::a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace clean ok mutant FAILED
+thread 'dialogs::wall_height::a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace' (1948773) panicked at src/dialogs/wall_height.rs:1830:13:
+click, [Key { key: ArrowUp, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Tab, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }, Key { key: Space, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]: deliberate Apply
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+dialogs::wall_height::arrow_after_tab_keeps_the_wall_focus_target clean ok mutant FAILED
+thread 'dialogs::wall_height::arrow_after_tab_keeps_the_wall_focus_target' (1948774) panicked at src/dialogs/wall_height.rs:3400:17:
+settled=true, reverse=false, combined=false: deliberate Apply
+dialogs::wall_height::raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus clean ok mutant FAILED
+thread 'dialogs::wall_height::raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus' (1948775) panicked at src/dialogs/wall_height.rs:3489:9:
+assertion failed: h.state().dialog.is_none()
+dialogs::wall_height::wall_focused_caret_ime_submit_and_navigation_have_native_successors clean ok mutant FAILED
+thread 'dialogs::wall_height::wall_focused_caret_ime_submit_and_navigation_have_native_successors' (1948784) panicked at src/dialogs/wall_height.rs:2935:13:
+split=false: deliberate Apply
+
+fresh-apply SHA256 832ad4f7882010b5f682d7bfdfc5fdda66632bb132e9dcecdfab69ab74897f46
+desktop/src/dialogs/wall_height.rs -500,7 +500,7
+dialogs::wall_height::mismatched_stock_modal_release_preserves_draft_and_prompt clean ok mutant FAILED
+thread 'dialogs::wall_height::mismatched_stock_modal_release_preserves_draft_and_prompt' (1949011) panicked at src/dialogs/wall_height.rs:3881:9:
+assertion failed: editor.dialog.is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+Test inventory and coverage
+desktop/src/dialogs/wall_height.rs:523 new/renamed wall_heights_accept_exact_representable_hundredths coarse,offgrid
+desktop/src/dialogs/wall_height.rs:1073 new/renamed wall_accepts_hundredths_and_reopens_without_rounding coarse,toggle,stale,apply,reopen,apply-mm
+desktop/src/dialogs/wall_height.rs:1112 changed a_wall_between_hundredths_waits_for_a_new_height toggle,offgrid,apply-mm
+desktop/src/dialogs/wall_height.rs:1153 new/renamed fine_brush_and_wall_heights_are_independent coarse,apply-mm
+desktop/src/dialogs/wall_height.rs:1182 new/renamed a_new_project_still_accepts_a_fine_wall_height coarse,apply,apply-mm
+desktop/src/dialogs/wall_height.rs:1212 changed nudges_and_drags_follow_the_floor_field offset,clip
+desktop/src/dialogs/wall_height.rs:1276 changed up_and_down_adjust_the_typed_height_by_a_tenth offset,clip
+desktop/src/dialogs/wall_height.rs:1314 changed the_arrows_step_the_height_and_stop_at_the_range offset,clip
+desktop/src/dialogs/wall_height.rs:1356 new/renamed accessibility_steps_to_next_tenth_and_accepts_hundredths offset,coarse
+desktop/src/dialogs/wall_height.rs:1402 new/renamed dragging_the_height_stays_a_draft_until_apply drag,apply,apply-mm
+desktop/src/dialogs/wall_height.rs:1496 changed typing_tab_and_nudges_in_one_batch_apply_in_order adapted setup only
+desktop/src/dialogs/wall_height.rs:1547 changed tab_or_a_click_then_typing_in_one_batch_types_into_the_field adapted setup only
+desktop/src/dialogs/wall_height.rs:1585 changed undo_steps_back_through_a_nudge adapted setup only
+desktop/src/dialogs/wall_height.rs:1614 changed keys_after_tab_or_enter_in_one_batch_leave_the_field_alone toggle
+desktop/src/dialogs/wall_height.rs:1681 changed shift_tab_back_into_the_field_selects_the_number adapted setup only
+desktop/src/dialogs/wall_height.rs:1706 changed a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace toggle,guard,no-apply
+desktop/src/dialogs/wall_height.rs:1869 changed wall_numeric_draft_orders_ime_commits_nudges_and_tab_in_the_workspace adapted setup only
+desktop/src/dialogs/wall_height.rs:1967 changed wall_live_preedit_stays_a_draft_and_cannot_escape_its_prompt adapted setup only
+desktop/src/dialogs/wall_height.rs:2020 changed opening_shift_tab_with_keys_reaches_the_split_workspace_predecessor adapted setup only
+desktop/src/dialogs/wall_height.rs:2067 changed opening_wall_click_preserves_the_caret_across_the_next_text_batch invalid-open
+desktop/src/dialogs/wall_height.rs:2121 changed wall_new_preedit_after_native_commit_preserves_the_latest_draft_on_exit adapted setup only
+desktop/src/dialogs/wall_height.rs:2160 changed wall_native_composition_undo_never_recovers_a_long_lived_preedit_candidate adapted setup only
+desktop/src/dialogs/wall_height.rs:2188 changed opening_reverse_tab_forwards_space_to_the_native_cancel_control adapted setup only
+desktop/src/dialogs/wall_height.rs:2235 changed wall_opening_reverse_tab_suffix_is_not_replayed_into_a_replaced_prompt adapted setup only
+desktop/src/dialogs/wall_height.rs:2270 changed wall_uncommitted_preedit_enter_then_commit_does_not_enable_apply adapted setup only
+desktop/src/dialogs/wall_height.rs:2301 changed wall_same_field_pointer_interrupts_preedit_without_applying_candidate adapted setup only
+desktop/src/dialogs/wall_height.rs:2373 changed wall_pointer_blur_preserves_closed_prefix_before_live_preedit arrow-live
+desktop/src/dialogs/wall_height.rs:2456 changed wall_interrupted_preedit_releases_the_terminal_guard_in_order adapted setup only
+desktop/src/dialogs/wall_height.rs:2536 changed wall_fresh_ime_after_an_ordinary_caret_click_is_not_an_interruption adapted setup only
+desktop/src/dialogs/wall_height.rs:2602 changed wall_interrupted_preedit_does_not_poison_a_new_edit_session adapted setup only
+desktop/src/dialogs/wall_height.rs:2655 changed replacing_pending_wall_reverse_tab_with_other_or_no_modal_purges_old_focus adapted setup only
+desktop/src/dialogs/wall_height.rs:2702 changed wall_held_selection_drag_interrupts_an_active_preedit_before_terminal adapted setup only
+desktop/src/dialogs/wall_height.rs:2800 changed wall_fresh_owned_press_accepts_direct_and_deferred_ime_before_release adapted setup only
+desktop/src/dialogs/wall_height.rs:2867 changed wall_focused_caret_ime_submit_and_navigation_have_native_successors toggle,guard,no-apply
+desktop/src/dialogs/wall_height.rs:2954 changed wall_native_and_deferred_same_field_interruption_uses_single_terminal_rule adapted setup only
+desktop/src/dialogs/wall_height.rs:3030 changed wall_external_press_quarantines_late_ime_until_release arrow-live
+desktop/src/dialogs/wall_height.rs:3116 changed wall_native_and_deferred_commit_before_new_preedit_and_pointer_preserves_latest_draft arrow-live
+desktop/src/dialogs/wall_height.rs:3223 changed raw_window_ime_and_nudge_order_reaches_wall_apply adapted setup only
+desktop/src/dialogs/wall_height.rs:3341 changed arrow_after_tab_keeps_the_wall_focus_target toggle,no-apply
+desktop/src/dialogs/wall_height.rs:3414 new/renamed forward_tab_skips_disabled_apply_for_invalid_or_unchanged_wall_drafts toggle,stale,invalid-apply
+desktop/src/dialogs/wall_height.rs:3451 changed raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus toggle,no-apply
+desktop/src/dialogs/wall_height.rs:3507 changed raw_window_wall_terminal_and_caret_match_ordered_oracle adapted setup only
+desktop/src/dialogs/wall_height.rs:3615 changed raw_window_wall_completed_prefix_new_preedit_and_external_hold adapted setup only
+desktop/src/dialogs/wall_height.rs:3711 changed raw_window_wall_opening_click_only_owns_later_keys adapted setup only
+desktop/src/dialogs/wall_height.rs:3780 new/renamed mismatched_stock_modal_release_preserves_draft_and_prompt reset,fresh-apply
+desktop/src/dialogs/wall_height.rs:1194 removed/renamed the_dialog_locks_on_the_wall_not_on_a_fine_brush old mode or previous name
+desktop/src/dialogs/wall_height.rs:548 removed/renamed wall_heights_use_the_floor_scale_in_tenths_unless_exact old mode or previous name
+desktop/src/dialogs/wall_height.rs:1102 removed/renamed exact_height_in_the_dialog_matches_the_brush old mode or previous name
+desktop/src/dialogs/wall_height.rs:3653 removed/renamed mismatched_stock_modal_release_preserves_draft_precision_and_prompt old mode or previous name
+desktop/src/dialogs/wall_height.rs:1409 removed/renamed dragging_the_height_snaps_to_tenths_until_apply old mode or previous name
+desktop/src/dialogs/wall_height.rs:1372 removed/renamed accessibility_steps_use_a_tenth_and_refuse_finer_values old mode or previous name
+desktop/src/dialogs/wall_height.rs:1225 removed/renamed exact_height_resets_when_another_project_opens old mode or previous name
+desktop/src/workspace.rs:1785 changed toolbar_alignment_after_a_sidebar_resize_never_turns_a_fill_into_an_erase adapted setup only
+desktop/src/workspace.rs:2058 changed paint_elevation_blur_fills_only_at_the_new_height offset
+desktop/src/workspace.rs:2665 changed paint_elevation_ordered_partial_edit_observes_the_nudged_digits offset
+desktop/src/workspace.rs:2836 changed paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes offset
+desktop/src/workspace.rs:2855 changed paint_elevation_nudge_preserves_start_and_place_value_carets offset
+desktop/src/workspace.rs:2922 changed paint_elevation_tab_commits_only_the_preceding_edits offset
+desktop/src/workspace.rs:3088 changed paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill offset
+desktop/src/workspace.rs:4075 changed paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab offset
+desktop/src/workspace.rs:4144 changed paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type offset
+desktop/src/workspace.rs:4166 changed paint_elevation_nudges_the_typed_number_before_the_first_stroke offset
+desktop/src/workspace.rs:4244 changed paint_elevation_nudges_leave_map_wheel_and_other_focus_alone offset
+desktop/src/workspace.rs:4278 new/renamed brush_types_fine_text_before_first_paint_without_a_mode coarse
+desktop/src/workspace.rs:4302 new/renamed brush_drag_and_arrows_show_the_resulting_height drag
+desktop/src/workspace.rs:4375 new/renamed brush_focus_exit_commits_only_valid_drafts_without_a_mode coarse
+desktop/src/workspace.rs:4398 changed brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer toggle
+desktop/src/workspace.rs:4457 changed brush_precision_fill_at_a_tenth_preserves_a_fine_floor_in_its_band adapted setup only
+desktop/src/workspace.rs:4495 changed paint_elevation_takes_exact_hundredths_and_one_tenth_per_arrow coarse
+desktop/src/workspace.rs:4538 changed elevation_stepper_buttons_use_exact_tenths_and_clamp_at_limits offset
+desktop/src/workspace.rs:4666 changed elevation_stepper_uses_valid_draft_and_never_steps_from_invalid_text offset
+desktop/src/workspace.rs:4846 changed view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush adapted setup only
+desktop/src/workspace.rs:5786 new/renamed brushes_have_no_height_toggle_and_clear_title_in_narrowest_column toggle
+desktop/src/workspace.rs:4391 removed/renamed brush_precision_switch_commits_only_valid_drafts_in_the_old_mode old mode or previous name
+desktop/src/workspace.rs:4358 removed/renamed brush_precision_drag_and_arrows_keep_one_displayed_decimal old mode or previous name
+desktop/src/workspace.rs:5811 removed/renamed exact_height_keeps_clear_of_the_brushes_title_in_the_narrowest_column old mode or previous name
+desktop/src/workspace.rs:4334 removed/renamed brush_precision_rejects_fine_text_before_placing_at_a_tenth old mode or previous name
+desktop/src/workspace/elevation.rs:485 new/renamed brush_accepts_hundredths_and_steps_to_whole_tenths offset
+desktop/src/workspace/elevation.rs:557 changed denied_elevation_accessibility_actions_never_change_or_advertise_a_height adapted setup only
+desktop/src/workspace/elevation.rs:601 changed paint_elevation_accessibility_actions_use_the_same_display_units offset
+desktop/src/workspace/elevation.rs:651 changed paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on adapted setup only
+desktop/src/workspace/elevation.rs:728 changed opening_tab_suffix_reaches_its_native_neighbor_and_never_a_later_click adapted setup only
+desktop/src/workspace/elevation.rs:869 changed paint_elevation_nudge_preserves_selection_edges_for_every_tick offset
+desktop/src/workspace/elevation.rs:555 removed/renamed brush_precision_uses_tenths_without_rounding_fine_heights old mode or previous name
+desktop/src/workspace/tests/pending.rs:15 changed native_map_press_uses_the_owned_tab_prefix_or_refuses_the_edit offset
+desktop/src/workspace/tests/pending.rs:104 changed native_fill_uses_the_tab_prefix_on_press_and_commits_only_once offset
+desktop/src/workspace/tests/pending.rs:1039 changed a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release adapted setup only
+desktop/src/workspace/tests/selection.rs:784 changed number_fields_keep_a_key_or_paste_sent_with_their_opening_click coarse
+desktop/src/workspace/tests/selection.rs:852 changed number_fields_type_keys_sent_while_held_and_a_drag_drops_them coarse

@@ -1,0 +1,22 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -91,7 +91,7 @@
+ 
+ /// The wall height a typed value gives, exactly representable in millimeters.
+ fn entered(dims: Dimensions, text: &str) -> Option<u32> {
+-    let step = step(dims);
++    let step = 10;
+     parse(text)
+         .filter(|hundredths| hundredths % step == 0)
+         .and_then(|hundredths| millimeters(dims, hundredths))
+--- a/desktop/src/workspace/elevation.rs
++++ b/desktop/src/workspace/elevation.rs
+@@ -60,7 +60,7 @@
+         .ok()?
+         .checked_mul(TICKS_PER_UNIT)?
+         .checked_add(fraction)?;
+-    Elevation::from_tenths(sign * ticks).filter(|&level| editable_elevation(level))
++    Elevation::from_tenths(sign * ticks).filter(|&level| editable_elevation(level) && level.whole_level().is_some())
+ }
+ 
+ pub(super) fn band_label(level: Elevation) -> String {

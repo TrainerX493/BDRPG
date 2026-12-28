@@ -1,0 +1,13 @@
+{
+  "status": "failed",
+  "step": "Open existing 1.35, reject invalid and unchanged, check fine minimum",
+  "reason": "AssertionError: ",
+  "editor_sha256": "453ced4c6f69d8f1c3d25d4b807239acd8b7d0b292cfd4108a702fba87761d5b",
+  "project_sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a",
+  "size": "1280x720",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [],
+  "steps_sha256": "a1613f83af4a4947ff1f5dfd77d1a59553c83b78bdec996448249cb631f95c04",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

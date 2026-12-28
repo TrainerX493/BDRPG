@@ -1,0 +1,56 @@
+{"ms": 226938453, "event": "capture", "name": "0-start", "sha256": "8ad86ff917d39f321e7fcdb5e85d3f7e3fc59ad874aa90ee4f618b40e3e37d82"}
+{"ms": 226938471, "event": "click", "at": [1146, 245], "button": "left"}
+{"ms": 226939040, "event": "move", "at": [840, 680]}
+{"ms": 226939180, "event": "click", "at": [564, 388], "button": "left"}
+{"ms": 226939570, "event": "key", "key": "Ctrl+A"}
+{"ms": 226939749, "event": "key", "key": "1"}
+{"ms": 226939992, "event": "key", "key": "."}
+{"ms": 226940236, "event": "key", "key": "3"}
+{"ms": 226940479, "event": "key", "key": "5"}
+{"ms": 226940723, "event": "click", "at": [430, 426], "button": "left"}
+{"ms": 226941134, "event": "capture", "name": "seed", "sha256": "3803b2a131f8ff51ef4e4f45f2eb9e8e16b3dd12cdea2f493637478b0e1ab033"}
+{"ms": 226941134, "event": "key", "key": "Ctrl+S"}
+{"ms": 226941306, "event": "model", "name": "seed", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226941306, "event": "click", "at": [1146, 245], "button": "left"}
+{"ms": 226941862, "event": "move", "at": [840, 680]}
+{"ms": 226942038, "event": "capture", "name": "reopened", "sha256": "2f9f3144a255e9ec7522873a00e4e6292f0b4e931dd7dfcfcc7f8b129aa2d537"}
+{"ms": 226942038, "event": "click", "at": [564, 388], "button": "left"}
+{"ms": 226942550, "event": "key", "key": "Ctrl+A"}
+{"ms": 226942728, "event": "key", "key": "0"}
+{"ms": 226942973, "event": "key", "key": "."}
+{"ms": 226943216, "event": "key", "key": "9"}
+{"ms": 226943458, "event": "key", "key": "Down"}
+{"ms": 226943675, "event": "capture", "name": "down", "sha256": "de92d990dad026b2daf86b86d4003de90e83b7465f616c94aa1592e346b2a143"}
+{"ms": 226943675, "event": "click", "at": [564, 388], "button": "left"}
+{"ms": 226943993, "event": "key", "key": "Ctrl+A"}
+{"ms": 226944236, "event": "key", "key": "0"}
+{"ms": 226944480, "event": "key", "key": "."}
+{"ms": 226944723, "event": "key", "key": "8"}
+{"ms": 226944967, "event": "key", "key": "9"}
+{"ms": 226945210, "event": "move", "at": [840, 680]}
+{"ms": 226945397, "event": "capture", "name": "typed", "sha256": "8c4e4e321d9efbba46559a86b5d111b91da68b9a80283cc99925774927377eb9"}
+{"ms": 226945397, "event": "key", "key": "Tab"}
+{"ms": 226945655, "event": "capture", "name": "after-tab", "sha256": "7131ae96c866c2f436fb4061e2843544976ebd918f92c560676e963cb7fe04d6"}
+{"ms": 226945656, "event": "model", "name": "tab", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226945656, "event": "key", "key": "Up"}
+{"ms": 226945859, "event": "capture", "name": "after-up", "sha256": "b2c69495fd5289191cd55137c7f2af0839a14aefd97ba7b643a81551d10183ff"}
+{"ms": 226945860, "event": "model", "name": "up", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226945860, "event": "key", "key": "Enter"}
+{"ms": 226946063, "event": "capture", "name": "after-enter", "sha256": "b2c69495fd5289191cd55137c7f2af0839a14aefd97ba7b643a81551d10183ff"}
+{"ms": 226946063, "event": "key", "key": "Ctrl+S"}
+{"ms": 226946230, "event": "model", "name": "enter", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226946231, "event": "key", "key": "Tab"}
+{"ms": 226946449, "event": "capture", "name": "next-tab", "sha256": "6f43e7fe1d7ac20cc468ea727e4023a485b6597457eadbcc9f4eac88e7ce9276"}
+{"ms": 226946449, "event": "model", "name": "next-tab", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226946449, "event": "click", "at": [430, 426], "button": "left"}
+{"ms": 226946912, "event": "capture", "name": "clicked", "sha256": "a3fb0cb514706cad469c4ef0c2efeed6565f4af59d216c0cf250bfd6717118d1"}
+{"ms": 226946912, "event": "key", "key": "Ctrl+S"}
+{"ms": 226947083, "event": "model", "name": "clicked", "sha256": "ac3f2362b2490c4199c3ab2a3cea86f8a02fdcffc0cb5f0adfee5e866e2abf8a", "mm": 2225, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226947083, "event": "key", "key": "Ctrl+Z"}
+{"ms": 226947291, "event": "capture", "name": "undo", "sha256": "0869765a8a54c93086a6073e662b2d348e9cb864e770d13229e4303918c6fc9c"}
+{"ms": 226947291, "event": "key", "key": "Ctrl+S"}
+{"ms": 226947463, "event": "model", "name": "undo", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226947463, "event": "key", "key": "Ctrl+Y"}
+{"ms": 226947671, "event": "capture", "name": "redo", "sha256": "a3fb0cb514706cad469c4ef0c2efeed6565f4af59d216c0cf250bfd6717118d1"}
+{"ms": 226947671, "event": "key", "key": "Ctrl+S"}
+{"ms": 226947843, "event": "model", "name": "redo", "sha256": "ac3f2362b2490c4199c3ab2a3cea86f8a02fdcffc0cb5f0adfee5e866e2abf8a", "mm": 2225, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}

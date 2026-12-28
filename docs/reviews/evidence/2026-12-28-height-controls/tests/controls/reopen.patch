@@ -1,0 +1,11 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -27,7 +27,7 @@
+ impl Draft {
+     pub(super) fn new(map: MapId, dims: Dimensions) -> Self {
+         let text = hundredths(dims, dims.wall_height_mm)
+-            .map(format)
++            .map(|h| format(h / 10 * 10))
+             .unwrap_or_default();
+         Self { map, text }
+     }
