@@ -653,11 +653,14 @@ pub(crate) fn claim_click_text(ctx: &egui::Context, owner: FieldOwner) -> bool {
                     let keys = vec![input.events[end].clone()];
                     input
                         .events
-                        .extract_if(start..end, numeric_edit)
+                        .extract_if(start..end, |event| numeric_edit(event))
                         .for_each(drop);
                     keys
                 } else {
-                    input.events.extract_if(start.., numeric_edit).collect()
+                    input
+                        .events
+                        .extract_if(start.., |event| numeric_edit(event))
+                        .collect()
                 };
                 Some((escape.is_some(), keys))
             });
@@ -791,9 +794,11 @@ fn resume(ctx: &egui::Context, owner: FieldOwner, gesture: Gesture) -> Option<Re
     if !safe_resume(ctx, gesture, text.is_some()) || gesture.caret() {
         if let Some(p) = text {
             // A terminal before a subsequent pointer edge still completes
-            // the deferred composition's own prefix. Later events must
-            // belong to the new verified caret or be abandoned.
-            let closed_before_caret = gesture != Gesture::None
+            // the deferred composition's own prefix, even if another
+            // unfinished preedit begins afterwards. The ordered editor
+            // will preserve that closed prefix and abandon only its live
+            // tail before admitting the new caret.
+            let completed_prefix_before_caret = gesture != Gesture::None
                 && gesture != Gesture::Release
                 && ctx.memory(|mem| mem.has_focus(p.field))
                 && ctx.input(|input| {
@@ -804,10 +809,11 @@ fn resume(ctx: &egui::Context, owner: FieldOwner, gesture: Gesture) -> Option<Re
                     at.is_some_and(|at| {
                         let mut prior = p.keys.clone();
                         prior.extend_from_slice(&input.events[..at]);
-                        !prior.iter().any(draft_boundary) && closed_composition(false, &prior)
+                        !prior.iter().any(draft_boundary)
+                            && live_preedit_start(false, &prior).is_none_or(|start| start > 0)
                     })
                 });
-            if closed_before_caret {
+            if completed_prefix_before_caret {
                 return Some(Replay {
                     keys: p.keys,
                     before_caret: true,

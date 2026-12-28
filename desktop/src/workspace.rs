@@ -3441,6 +3441,82 @@ mod tests {
     }
 
     #[test]
+    fn floor_same_caret_batch_rejects_old_terminal_and_accepts_fresh_submit() {
+        use egui::ImeEvent;
+        for deferred in [false, true] {
+            for recover in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                let rect = h.get_by_role(Role::SpinButton).rect();
+                let pos = egui::pos2(rect.right() - 2., rect.center().y);
+                if deferred {
+                    h.ctx
+                        .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                    h.event(egui::Event::PointerMoved(pos));
+                    h.run();
+                    elevation_button(&mut h, pos, true);
+                    elevation_button(&mut h, pos, false);
+                    h.input_mut().events.push(egui::Event::Text("0.3".into()));
+                } else {
+                    begin_elevation_input(&mut h, "0.3");
+                    h.run();
+                }
+                elevation_select_all(&mut h);
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(ImeEvent::Preedit {
+                        text: "0.5".into(),
+                        active_range_chars: None,
+                    }));
+                h.step();
+                if !deferred {
+                    h.run();
+                }
+
+                // Both the ambiguous terminal and, when requested, the
+                // distinct committed edit and Enter are in the same caret
+                // batch. Without overwrite, a real first stroke proves the
+                // earlier valid 0.3 draft survived the rejected terminal.
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(ImeEvent::Commit("0.8".into())));
+                if recover {
+                    elevation_select_all(&mut h);
+                    h.input_mut()
+                        .events
+                        .push(egui::Event::Ime(ImeEvent::Commit("0.35".into())));
+                    elevation_keys(&mut h, &[Key::Enter]);
+                }
+                h.step();
+                h.run();
+                let level = Elevation::from_tenths(if recover { 35 } else { 30 }).unwrap();
+                let case = format!("deferred={deferred}, recover={recover}");
+                if recover {
+                    assert_eq!(h.state().session.elevation, level, "{case}");
+                }
+                assert_eq!(h.state().session.revision(), 0, "{case}");
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                assert_eq!(h.state().session.elevation, level, "{case}");
+                assert!(
+                    h.state()
+                        .session
+                        .map()
+                        .dungeon()
+                        .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                        .is_some(),
+                    "{case}"
+                );
+                assert_eq!(h.state().session.revision(), 1, "{case}");
+            }
+        }
+    }
+
+    #[test]
     fn floor_focused_press_accepts_ime_before_matching_release() {
         use egui::ImeEvent;
         for schedule in 0..3 {
