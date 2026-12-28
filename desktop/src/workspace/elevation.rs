@@ -423,6 +423,21 @@ pub(super) fn field(
             interactive,
         );
         draft.edited |= widget.changed();
+        if let Some(batch) = numeric_draft::take_caret_keys(ui, &widget, owner) {
+            let opened = batch.apply(
+                ui,
+                &widget,
+                DraftEdit {
+                    text: &mut draft.text,
+                    edited: &mut draft.edited,
+                    undo_adjustment: false,
+                },
+                &mut |request, text, edited| {
+                    adjust_draft(ui, height, precision, request, text, edited)
+                },
+            );
+            resolved = opened.resolved.or(resolved);
+        }
         ui.ctx()
             .accesskit_node_builder(id, |node| node.clear_label());
         widget
@@ -497,9 +512,16 @@ pub(super) fn field(
         && pending_preedit
         && numeric_draft::cancel_composition(ui, id, owner, &mut draft.text);
     let interrupted_preedit = numeric_draft::interrupted_composition(ui, id, owner);
+    let blocked_gesture = numeric_draft::blocked_preedit_gesture(
+        ui,
+        &widget,
+        owner,
+        interrupted_preedit || abandoned_preedit,
+    );
     let cancelled = opening_cancelled
         || finish && escape
         || abandoned_preedit
+        || blocked_gesture
         || interrupted_preedit && (finish || map_press || !interactive || !widget.has_focus());
     if interactive && !cancelled && !ambiguous_map_tab && finish && draft.edited {
         if let Some(level) = precision.parse(&draft.text) {
@@ -533,12 +555,10 @@ pub(super) fn field(
         && !ambiguous_map_tab
         && ui.memory(|mem| mem.has_focus(id))
     {
-        if draft.edited {
-            preview = if pending_preedit {
-                None
-            } else {
-                precision.parse(&draft.text)
-            };
+        if pending_preedit || numeric_draft::deferred_preedit(ui, id, owner) {
+            preview = None;
+        } else if draft.edited {
+            preview = precision.parse(&draft.text);
         }
         draft.base = *height;
         draft.pass = pass;

@@ -609,6 +609,9 @@ fn without_shift(editor: &Editor, key: KeyboardShortcut) -> Option<KeyboardShort
 }
 
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
+    let wall_owner = matches!(editor.dialog, Some(dialogs::Dialog::WallHeight(_)))
+        .then(|| crate::numeric_draft::FieldOwner::Wall(editor.session.map_id(), editor.prompt));
+    crate::numeric_draft::discard_replaced_wall_prompt(ctx, wall_owner);
     deliver_opening_keys(ctx, editor);
     editor.focus_pressed_find(ctx);
     let input_allowed = editor.was_focused && editor.dialog.is_none() && editor.renaming.is_none();

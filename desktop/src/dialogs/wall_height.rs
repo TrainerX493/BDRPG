@@ -351,6 +351,18 @@ fn height_field(
     .on_hover_text(HELP);
 
     let mut opening_ends = false;
+    if let Some(batch) = numeric_draft::take_caret_keys(ui, &widget, owner) {
+        batch.apply(
+            ui,
+            &widget,
+            DraftEdit {
+                text: &mut *text,
+                edited: &mut edited,
+                undo_adjustment: true,
+            },
+            &mut |action, text, _| adjust_draft(dims, exact, action, text),
+        );
+    }
     if let Some(batch) =
         opening.filter(|_| widget.clicked_by(egui::PointerButton::Primary) && widget.has_focus())
     {
@@ -386,15 +398,15 @@ fn height_field(
         ui.input_mut(|input| input.events.extend(events));
     }
     let pending_preedit = numeric_draft::composing(ui, id, owner);
-    if pending_preedit
+    let abandoned_preedit = pending_preedit
         && (!widget.has_focus()
             || widget.lost_focus()
             || leaving_by_tab
             || opening_ends
             || !interactive)
-    {
-        numeric_draft::cancel_composition(ui, id, owner, text);
-    }
+        && numeric_draft::cancel_composition(ui, id, owner, text);
+    let interrupted = numeric_draft::interrupted_composition(ui, id, owner) || abandoned_preedit;
+    let blocked_gesture = numeric_draft::blocked_preedit_gesture(ui, &widget, owner, interrupted);
     numeric_draft::remember_field(ui, id, owner);
     ui.ctx().accesskit_node_builder(id, |node| {
         node.set_label(FIELD);
@@ -406,7 +418,10 @@ fn height_field(
     });
     (
         widget,
-        pending_preedit || numeric_draft::interrupted_composition(ui, id, owner),
+        pending_preedit
+            || numeric_draft::deferred_preedit(ui, id, owner)
+            || interrupted
+            || blocked_gesture,
     )
 }
 
@@ -2385,4 +2400,311 @@ fn wall_pointer_blur_preserves_closed_prefix_before_live_preedit() {
             assert_eq!(h.state().session.revision(), 1);
         }
     }
+}
+
+#[test]
+fn wall_interrupted_preedit_releases_the_terminal_guard_in_order() {
+    use egui::{accesskit::Role, ImeEvent, PointerButton};
+    use egui_kittest::kittest::Queryable;
+    for terminal in [
+        ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None,
+        },
+        ImeEvent::Commit(String::new()),
+        ImeEvent::Commit("3".into()),
+    ] {
+        for schedule in 0..3 {
+            let (_tmp, mut h) = full_numeric_harness(true);
+            h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+            h.run();
+            h.event(Event::Text("1.3".into()));
+            h.run();
+            h.key_press_modifiers(Modifiers::COMMAND, Key::A);
+            h.run();
+            h.event(Event::Ime(ImeEvent::Preedit {
+                text: "2".into(),
+                active_range_chars: None,
+            }));
+            h.run();
+            assert_eq!(draft_text(&h), "2");
+            let rect = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
+            let pos = egui::pos2(rect.right() - 2.0, rect.center().y);
+            h.event(Event::PointerMoved(pos));
+            h.run();
+            for pressed in [true, false] {
+                h.input_mut().events.push(Event::PointerButton {
+                    pos,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                });
+                if schedule == 2 {
+                    h.step();
+                }
+            }
+            h.input_mut().events.push(Event::Ime(terminal.clone()));
+            // 0: terminal and subsequent distinct Commit share the click
+            // batch; 1: terminal shares click then next Commit is delayed;
+            // 2: press, release, terminal and next Commit are all split.
+            if schedule != 0 {
+                h.step();
+                h.run();
+                assert_eq!(draft_text(&h), "1.3", "{terminal:?}, schedule={schedule}");
+            }
+            h.input_mut().events.extend([
+                Event::Key {
+                    key: Key::A,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: Modifiers::COMMAND | Modifiers::CTRL,
+                },
+                Event::Ime(ImeEvent::Commit("1.5".into())),
+            ]);
+            h.step();
+            h.run();
+            assert_eq!(draft_text(&h), "1.5", "{terminal:?}, schedule={schedule}");
+            assert_eq!(h.state().session.revision(), 0);
+            h.get_by_label("Apply").click();
+            h.run();
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                3750
+            );
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+}
+
+#[test]
+fn wall_fresh_ime_after_an_ordinary_caret_click_is_not_an_interruption() {
+    use egui::{accesskit::Role, ImeEvent, PointerButton};
+    use egui_kittest::kittest::Queryable;
+    for split in [false, true] {
+        for preedit in [false, true] {
+            let (_tmp, mut h) = full_numeric_harness(true);
+            h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+            h.run();
+            h.event(Event::Text("1.3".into()));
+            h.run();
+            let rect = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
+            let pos = egui::pos2(rect.right() - 2.0, rect.center().y);
+            h.event(Event::PointerMoved(pos));
+            h.run();
+            for pressed in [true, false] {
+                h.input_mut().events.push(Event::PointerButton {
+                    pos,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                });
+                if split {
+                    h.step();
+                }
+            }
+            // Empty integration noise does not invent a live composition.
+            let mut events = vec![Event::Ime(ImeEvent::Preedit {
+                text: String::new(),
+                active_range_chars: None,
+            })];
+            if preedit {
+                events.push(Event::Ime(ImeEvent::Preedit {
+                    text: "7".into(),
+                    active_range_chars: None,
+                }));
+            }
+            events.push(Event::Ime(ImeEvent::Commit("5".into())));
+            for event in events {
+                h.input_mut().events.push(event);
+                if split {
+                    h.step();
+                }
+            }
+            if !split {
+                h.step();
+            }
+            h.run();
+            assert_eq!(draft_text(&h), "1.35", "split={split}, preedit={preedit}");
+            assert_eq!(h.state().session.revision(), 0);
+            h.get_by_label("Apply").click();
+            h.run();
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                3375
+            );
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+}
+
+#[test]
+fn wall_interrupted_preedit_does_not_poison_a_new_edit_session() {
+    use egui::{accesskit::Role, ImeEvent, PointerButton};
+    use egui_kittest::kittest::Queryable;
+    for new_prompt in [false, true] {
+        let (_tmp, mut h) = full_numeric_harness(true);
+        h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+        h.run();
+        h.event(Event::Ime(ImeEvent::Preedit {
+            text: "2".into(),
+            active_range_chars: None,
+        }));
+        h.run();
+        let rect = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
+        let pos = egui::pos2(rect.right() - 2.0, rect.center().y);
+        h.event(Event::PointerMoved(pos));
+        h.run();
+        for pressed in [true, false] {
+            h.input_mut().events.push(Event::PointerButton {
+                pos,
+                button: PointerButton::Primary,
+                pressed,
+                modifiers: Modifiers::NONE,
+            });
+        }
+        h.step();
+        h.run();
+        assert_eq!(draft_text(&h), "1.2");
+        // No terminal was observed before leaving this prompt. The new
+        // verified editing owner is not entitled to the old session's guard.
+        if new_prompt {
+            h.key_press(Key::Escape);
+            h.run();
+            assert!(h.state().dialog.is_none());
+            let map = h.state().session.map_id();
+            super::ask_wall_height(h.state_mut(), map);
+            h.run();
+        } else {
+            h.key_press(Key::Tab);
+            h.run();
+            assert!(!h
+                .get_by_role_and_label(Role::SpinButton, FIELD)
+                .is_focused());
+        }
+        h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+        h.run();
+        h.event(Event::Ime(ImeEvent::Commit("1.5".into())));
+        h.run();
+        assert_eq!(draft_text(&h), "1.5");
+        assert_eq!(h.state().session.revision(), 0);
+    }
+}
+
+#[test]
+fn replacing_pending_wall_reverse_tab_with_other_or_no_modal_purges_old_focus() {
+    use egui::{accesskit::Role, PointerButton};
+    use egui_kittest::kittest::Queryable;
+    for replacement in [false, true] {
+        let (_tmp, mut h) = full_numeric_harness(false);
+        h.ctx
+            .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+        let pos = h
+            .get_by_role_and_label(Role::SpinButton, FIELD)
+            .rect()
+            .center();
+        h.event(Event::PointerMoved(pos));
+        h.run();
+        for pressed in [true, false] {
+            h.input_mut().events.push(Event::PointerButton {
+                pos,
+                button: PointerButton::Primary,
+                pressed,
+                modifiers: Modifiers::NONE,
+            });
+        }
+        h.input_mut()
+            .events
+            .extend([Event::Text("1.5".into()), shift_tab(), press(Key::Space)]);
+        h.step();
+        assert_eq!(draft_text(&h), "1.5");
+        if replacement {
+            h.state_mut().ask(Dialog::Warning {
+                saved: false,
+                note: "Replacement warning".into(),
+                then: None,
+            });
+        } else {
+            h.state_mut().dialog = None;
+        }
+        h.run_steps(4);
+        if replacement {
+            assert!(matches!(h.state().dialog, Some(Dialog::Warning { .. })));
+            assert!(h.get_by_label("Replacement warning").rect().is_positive());
+        } else {
+            assert!(h.state().dialog.is_none());
+        }
+        assert_eq!(h.state().session.revision(), 0);
+    }
+}
+
+#[test]
+fn wall_held_selection_drag_interrupts_an_active_preedit_before_terminal() {
+    use egui::{accesskit::Role, ImeEvent, PointerButton};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    let (_tmp, mut h) = full_numeric_harness(true);
+    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+    h.run();
+    h.event(Event::Text("1.3".into()));
+    h.run();
+    let rect = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
+    let start = egui::pos2(rect.right() - 2.0, rect.center().y);
+    let end = egui::pos2(rect.left() + 2.0, rect.center().y);
+    h.event(Event::PointerMoved(start));
+    h.run();
+    h.input_mut().events.push(Event::PointerButton {
+        pos: start,
+        button: PointerButton::Primary,
+        pressed: true,
+        modifiers: Modifiers::NONE,
+    });
+    h.step();
+    assert!(h.ctx.input(|i| i.pointer.primary_down()));
+    h.input_mut().events.push(Event::Ime(ImeEvent::Preedit {
+        text: "2".into(),
+        active_range_chars: None,
+    }));
+    h.step();
+    assert_eq!(draft_text(&h), "1.32");
+    assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
+    // This pass has only motion, not a new press or release. Native egui
+    // changes its selection while the already-held field is being dragged.
+    h.input_mut().events.push(Event::PointerMoved(end));
+    h.step();
+    assert!(h.ctx.input(|i| i.pointer.primary_down()));
+    assert!(h.ctx.interaction_snapshot(|hit| hit.dragged.is_some()));
+    assert_eq!(draft_text(&h), "1.3");
+    h.input_mut().events.push(Event::PointerButton {
+        pos: end,
+        button: PointerButton::Primary,
+        pressed: false,
+        modifiers: Modifiers::NONE,
+    });
+    h.step();
+    h.event(Event::Ime(ImeEvent::Commit("4".into())));
+    h.run();
+    assert_eq!(draft_text(&h), "1.3");
+    assert_eq!(h.state().session.revision(), 0);
+    h.get_by_label("Apply").click();
+    h.run();
+    assert_eq!(
+        h.state()
+            .session
+            .map()
+            .dungeon()
+            .dimensions()
+            .wall_height_mm,
+        3250
+    );
+    assert_eq!(h.state().session.revision(), 1);
 }
