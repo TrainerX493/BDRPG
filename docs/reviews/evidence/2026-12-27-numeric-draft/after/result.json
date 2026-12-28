@@ -2,7 +2,7 @@
   "status": "passed",
   "step": "Apply and check saved map, then Undo and Redo",
   "reason": null,
-  "editor_sha256": "75893c6c8575f7730061037734268c11a795b5539a44ceebb1cffbdc87e12800",
+  "editor_sha256": "ca3614591ee802759a8568e69e17892a01ac0965fe3ef266dd4f840d3a7d7c2d",
   "project_sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a",
   "size": "1280x720",
   "scale": 1,
