@@ -1404,26 +1404,49 @@ fn dragging_the_height_stays_a_draft_until_apply() {
     use egui::{Event, Modifiers, PointerButton};
     use egui_kittest::kittest::{NodeT, Queryable};
 
-    {
+    for scale in [1., 1.5] {
         let (_temp, mut h) = field_harness("1.2");
+        h.set_size(egui::vec2(1366., 768.) / scale);
+        h.set_pixels_per_point(scale);
+        h.run();
         let start = h
             .get_by_role_and_label(Role::SpinButton, FIELD)
             .rect()
             .center();
         h.event(Event::PointerMoved(start));
+        h.run();
         h.event(Event::PointerButton {
             pos: start,
             button: PointerButton::Primary,
             pressed: true,
             modifiers: Modifiers::NONE,
         });
-        h.run();
-        let mut pos = start;
-        for _ in 0..13 {
-            pos.x += 3.0;
+        h.step();
+
+        // Start a real drag; sample small increments to distinguish fine
+        // precision from DragValue's smart aim choosing a whole tenth.
+        let mut fine = None;
+        for offset in (12..=45).step_by(3) {
+            let pos = start + egui::vec2(offset as f32, 0.);
             h.event(Event::PointerMoved(pos));
-            h.run();
+            h.step();
+            let ticks = parse(&draft_text(&h)).unwrap();
+            assert_eq!(h.state().session.revision(), 0, "{scale}×");
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                3000
+            );
+            if ticks > 120 && ticks % 10 != 0 {
+                fine = Some((pos, ticks));
+                break;
+            }
         }
+        let (pos, ticks) = fine.expect("drag must reach a fine wall height");
         h.event(Event::PointerButton {
             pos,
             button: PointerButton::Primary,
@@ -1431,8 +1454,8 @@ fn dragging_the_height_stays_a_draft_until_apply() {
             modifiers: Modifiers::NONE,
         });
         h.run();
-        let dragged = parse(&draft_text(&h)).unwrap();
-        assert!(dragged > 120, "{dragged}");
+        assert_eq!(parse(&draft_text(&h)), Some(ticks), "{scale}×");
+        assert_eq!(h.state().session.revision(), 0);
         assert_eq!(
             h.state()
                 .session
@@ -1440,10 +1463,21 @@ fn dragging_the_height_stays_a_draft_until_apply() {
                 .dungeon()
                 .dimensions()
                 .wall_height_mm,
-            3000,
-            "a drag is only a draft"
+            3000
         );
         assert!(!h.get_by_label("Apply").accesskit_node().is_disabled());
+
+        h.get_by_label("Apply").click();
+        h.run();
+        assert!(h.state().dialog.is_none());
+        // At the default 250 mm elevation scale, every hundredth is 25 mm.
+        let session = &h.state().session;
+        assert_eq!(
+            session.map().dungeon().dimensions().wall_height_mm,
+            ticks * 25,
+            "{scale}×"
+        );
+        assert_eq!(session.revision(), 1);
     }
 }
 
@@ -3310,7 +3344,80 @@ fn arrow_after_tab_keeps_the_wall_focus_target() {
 
     for settled in [true, false] {
         for reverse in [true, false] {
-            let (_tmp, mut h) = full_numeric_harness();
+            for combined in [false, true] {
+                let (_tmp, mut h) = full_numeric_harness();
+                let pos = h
+                    .get_by_role_and_label(Role::SpinButton, FIELD)
+                    .rect()
+                    .center();
+                h.event(Event::PointerMoved(pos));
+                h.run();
+                wall_pointer(&mut h, pos, true);
+                wall_pointer(&mut h, pos, false);
+                h.step();
+                if settled {
+                    h.run();
+                }
+                h.input_mut().events.extend([
+                    Event::Ime(egui::ImeEvent::Commit("1.5".into())),
+                    if reverse {
+                        shift_tab()
+                    } else {
+                        press(Key::Tab)
+                    },
+                    press(Key::ArrowUp),
+                ]);
+                if combined {
+                    h.input_mut().events.push(press(Key::Space));
+                }
+                h.step();
+                h.run();
+                let case = format!("settled={settled}, reverse={reverse}, combined={combined}");
+                if !combined || reverse {
+                    assert_eq!(draft_text(&h), "1.5", "{case}");
+                    assert_eq!(h.state().session.revision(), 0, "{case}");
+                    assert_eq!(
+                        h.state()
+                            .session
+                            .map()
+                            .dungeon()
+                            .dimensions()
+                            .wall_height_mm,
+                        3000,
+                        "{case}"
+                    );
+                    let target = if reverse { "Cancel" } else { "Apply" };
+                    assert!(h.get_by_label(target).is_focused(), "{case}: {target}");
+                    if reverse {
+                        // Shift+Tab reaches the previous widget on the next
+                        // pass; same-pass Space did not cancel or author.
+                        h.get_by_label("Apply").click();
+                    } else {
+                        h.key_press(if settled { Key::Space } else { Key::Enter });
+                    }
+                    h.run();
+                }
+                assert!(h.state().dialog.is_none(), "{case}: deliberate Apply");
+                let session = &h.state().session;
+                assert_eq!(
+                    session.map().dungeon().dimensions().wall_height_mm,
+                    3750,
+                    "{case}"
+                );
+                assert_eq!(session.revision(), 1, "{case}");
+            }
+        }
+    }
+}
+
+#[test]
+fn forward_tab_skips_disabled_apply_for_invalid_or_unchanged_wall_drafts() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::{NodeT, Queryable};
+
+    for draft in ["1.355", "0.8", "1.2"] {
+        for settled in [false, true] {
+            let (_temp, mut h) = full_numeric_harness();
             let pos = h
                 .get_by_role_and_label(Role::SpinButton, FIELD)
                 .rect()
@@ -3323,34 +3430,19 @@ fn arrow_after_tab_keeps_the_wall_focus_target() {
             if settled {
                 h.run();
             }
-            h.input_mut().events.extend([
-                Event::Ime(egui::ImeEvent::Commit("1.5".into())),
-                if reverse {
-                    shift_tab()
-                } else {
-                    press(Key::Tab)
-                },
-                press(Key::ArrowUp),
-            ]);
+            h.input_mut()
+                .events
+                .extend([wall_commit(draft), press(Key::Tab)]);
             h.step();
             h.run();
-            assert_eq!(draft_text(&h), "1.5");
-            assert_eq!(h.state().session.revision(), 0);
-            let target = if reverse { "Cancel" } else { "Apply" };
+            let case = format!("{draft}, settled={settled}");
+            assert_eq!(draft_text(&h), draft, "{case}");
             assert!(
-                h.get_by_label(target).is_focused(),
-                "{target}, settled={settled}"
+                h.get_by_label("Apply").accesskit_node().is_disabled(),
+                "{case}"
             );
-            if reverse {
-                h.get_by_label("Apply").click();
-            } else {
-                h.key_press(if settled { Key::Space } else { Key::Enter });
-            }
-            h.run();
-            assert!(h.state().dialog.is_none(), "{target}: deliberate Apply");
-            let session = &h.state().session;
-            assert_eq!(session.map().dungeon().dimensions().wall_height_mm, 3750);
-            assert_eq!(session.revision(), 1);
+            assert!(h.get_by_label("Cancel").is_focused(), "{case}");
+            assert_eq!(h.state().session.revision(), 0, "{case}");
         }
     }
 }

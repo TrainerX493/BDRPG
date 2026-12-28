@@ -4300,35 +4300,75 @@ mod tests {
 
     #[test]
     fn brush_drag_and_arrows_show_the_resulting_height() {
-        let root = tempfile::tempdir().unwrap();
-        let mut h = elevation_harness(root.path(), 1.5);
-        let field = h.get_by_role(Role::SpinButton);
-        assert_eq!(field.accesskit_node().value().as_deref(), Some("0.0"));
-        let from = field.rect().center();
-        elevation_button(&mut h, from, true);
-        h.step();
-        let to = from + vec2(32., 0.);
-        h.input_mut().events.push(egui::Event::PointerMoved(to));
-        h.step();
-        elevation_button(&mut h, to, false);
-        h.run();
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), scale);
+            let field = h.get_by_role(Role::SpinButton);
+            assert_eq!(field.accesskit_node().value().as_deref(), Some("0.0"));
+            let from = field.rect().center();
+            h.event(egui::Event::PointerMoved(from));
+            h.run();
+            elevation_button(&mut h, from, true);
+            h.step();
 
-        let ticks = h.state().session.elevation.tenths();
-        assert!((10..=120).contains(&ticks), "dragged to {ticks}");
-        h.get_by_role_and_label(Role::Button, "Decrease elevation")
-            .click();
-        h.run();
-        let down = ((ticks - 1).div_euclid(10)) * 10;
-        let expected = format!("{:.1}", f64::from(down) / 100.);
-        assert_eq!(h.state().session.elevation.tenths(), down);
-        assert_eq!(
-            h.get_by_role(Role::SpinButton)
+            // Cross the drag threshold, then move by small increments.
+            // DragValue's smart aim can favor a nearby tenth, so require
+            // an actual positive hundredth away from that grid before release.
+            let mut fine = None;
+            for offset in (12..=45).step_by(3) {
+                let to = from + vec2(offset as f32, 0.);
+                h.event(egui::Event::PointerMoved(to));
+                h.step();
+                let ticks = h.state().session.elevation.tenths();
+                assert_eq!(h.state().session.revision(), 0, "{scale}×");
+                if ticks > 0 && ticks % 10 != 0 {
+                    fine = Some((to, ticks));
+                    break;
+                }
+            }
+            let (to, ticks) = fine.expect("drag must reach a positive fine height");
+            elevation_button(&mut h, to, false);
+            h.run();
+            assert_eq!(h.state().session.elevation.tenths(), ticks, "{scale}×");
+            let shown = h
+                .get_by_role(Role::SpinButton)
                 .accesskit_node()
                 .value()
-                .as_deref(),
-            Some(expected.as_str())
-        );
-        assert!(!h.state().session.unsaved());
+                .unwrap();
+            assert_eq!(elevation::parse(&shown).unwrap().tenths(), ticks);
+            assert!(!h.state().session.unsaved());
+            assert_eq!(h.state().session.revision(), 0);
+
+            h.get_by_role_and_label(Role::Button, "Decrease elevation")
+                .click();
+            h.run();
+            let down = ticks / 10 * 10;
+            let expected = format!("{:.1}", f64::from(down) / 100.);
+            assert_eq!(h.state().session.elevation.tenths(), down, "{scale}×");
+            assert_eq!(
+                h.get_by_role(Role::SpinButton)
+                    .accesskit_node()
+                    .value()
+                    .as_deref(),
+                Some(expected.as_str())
+            );
+            assert_eq!(h.state().session.revision(), 0);
+            assert!(!h.state().session.unsaved());
+            let at = tile_center(&h, 0, 0);
+            elevation_button(&mut h, at, true);
+            h.step();
+            elevation_button(&mut h, at, false);
+            h.run();
+            let session = &h.state().session;
+            assert_eq!(session.revision(), 1);
+            let floors = session.map().dungeon().floors();
+            assert_eq!(floors.len(), 1);
+            assert_eq!(
+                floors.values().next().unwrap().level.tenths(),
+                down,
+                "{scale}×"
+            );
+        }
     }
 
     #[test]

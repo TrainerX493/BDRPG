@@ -16,8 +16,8 @@ fn native_map_press_uses_the_owned_tab_prefix_or_refuses_the_edit() {
     for scale in [1., 1.5] {
         for (initial, suffix, up, replace, want) in [
             ("0.1", "", true, false, Some(20)),
-            ("0.31", "", true, false, Some(41)),
-            ("-0.1", "5", true, false, Some(-5)),
+            ("0.31", "", true, false, Some(40)),
+            ("-0.1", "5", true, false, Some(-10)),
             ("0.31", "9", false, false, None),
             ("0.31", "99", false, true, None),
         ] {
@@ -105,7 +105,7 @@ fn native_fill_uses_the_tab_prefix_on_press_and_commits_only_once() {
     for scale in [1., 1.5] {
         let root = tempfile::tempdir().unwrap();
         let mut h = elevation_harness(root.path(), scale);
-        let target = Elevation::from_tenths(41).unwrap();
+        let target = Elevation::from_tenths(40).unwrap();
         let s = &mut h.state_mut().session;
         s.elevation = target;
         for point in [(-0.5, 0.5), (1.5, 0.5), (0.5, -0.5), (0.5, 1.5)] {
@@ -1051,7 +1051,7 @@ fn a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release() {
     let mut editor = crate::shortcuts::tests::editor(root.path());
     editor.session = crate::authored_fixture::open(&path, &stack);
     editor.session.elevation = Elevation::from_level(5);
-    let mut h = paint_height_harness_for_editor(editor, 1.0, false);
+    let mut h = paint_height_harness_for_editor(editor, 1.0);
     let (start, stacked) = (tile_center(&h, 1, 0), tile_center(&h, 0, 0));
     h.hover_at(stacked);
     h.run();
