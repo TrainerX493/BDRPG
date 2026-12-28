@@ -1,0 +1,27 @@
+    Finished `test` profile [unoptimized] target(s) in 7.85s
+     Running unittests src/main.rs ($R/probe/target/debug/build/bdrpg-editor/433d32f600861f60/out/bdrpg_editor-433d32f600861f60)
+
+running 2 tests
+test workspace::tests::guards::review_224_stale_comparison_and_active_delete ... ok
+accepted Open, prior_stroke=false
+accepted Open, prior_stroke=true
+accepted Compare with this map, prior_stroke=false
+accepted Compare with this map, prior_stroke=true
+accepted Stop comparing, prior_stroke=false
+accepted Stop comparing, prior_stroke=true
+
+thread 'workspace::tests::guards::review_224_full_workspace' [pid] panicked at src/workspace/tests/guards.rs:523:52:
+assertion `left == right` failed
+  left: None
+ right: Some(MapId(2))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test workspace::tests::guards::review_224_full_workspace ... FAILED
+
+failures:
+
+failures:
+    workspace::tests::guards::review_224_full_workspace
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 543 filtered out; finished in 0.59s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

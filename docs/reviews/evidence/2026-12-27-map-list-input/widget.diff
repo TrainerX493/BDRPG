@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -697,7 +697,7 @@
+                         "This map is open. Open another map to compare with it.",
+                     );
+                 if inventory::clicked(&item) {
+-                    MapMenuAction::Compare(id).apply(ui.ctx(), editor);
++                    compare::choose(editor, id);
+                 }
+             }
+             if inventory::clicked(&ui.button("Rename")) {
