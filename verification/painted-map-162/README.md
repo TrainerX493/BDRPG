@@ -1,6 +1,6 @@
 # Height, open ways and step size on a painted map (#162)
 
-**Proposed. Not signed.** A Bend proof about a model of BDRPG's painted maps, with their walls and their Step and Ramp finishes. The player always stands on the highest floor under them. The way between two joined tiles is always open, whatever is painted. And one lift is never higher than a fixed limit, 2,187.5 mm at the default sizes. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-game) on generated maps instead. [PM1](laws/PM1.md) has the exact statements, what they mean and what they leave out. Read that page first.
+**Signed by the owner on 2026-12-27** ([comment](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8134960319)). A Bend proof about a model of BDRPG's painted maps, with their walls and their Step and Ramp finishes. The player always stands on the highest floor under them. The way between two joined tiles is always open, whatever is painted. And one lift is never higher than a fixed limit, 2,187.5 mm at the default sizes. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-game) on generated maps instead. [PM1](laws/PM1.md) has the exact statements, what they mean and what they leave out. Read that page first.
 
 It carries [HS1](../highest-support-162/README.md) over from one row of given floor pieces to a whole map, where the tiles, walls, finishes and Smooth uphill choices decide what the floor is. It uses HS1's model and proof as they are, and changes no signed law.
 
@@ -37,7 +37,7 @@ There is no `@unsafe` definition, foreign code or `?` placeholder. In three copi
 
 The meaning was also worked out directly, by trying every whole place, and compared with the model: 947,371 questions on 2,000 random 3 by 3 maps, with no difference. They ask for the height and the lift at each place, and whether each way is open. That program isn't kept here, because the proof covers what it did. The counts "of 94,283" below come from it too, so they can't be repeated from this folder. The other columns can, except "seems so".
 
-`tools/verify.sh`, and so every GitHub run, checks the exact hashes of the four files a signature would cover, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes on PM1's page with those files and the toolchain lock, and refuses a `maps.txt` that wasn't made with this model. The rest of HS1, which the proof uses, has its own check. It doesn't replay Bend.
+`tools/verify.sh`, and so every GitHub run, checks the exact hashes of the first four files that the signature covers, and through `SOURCES.sha256` every other file here but this page. No file can be added or left out. It also compares the hashes on PM1's page with those files and the toolchain lock, and refuses a `maps.txt` that wasn't made with this model. The rest of HS1, which the proof uses, has its own check. It doesn't replay Bend.
 
 ## Wrong versions
 

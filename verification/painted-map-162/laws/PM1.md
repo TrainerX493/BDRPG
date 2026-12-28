@@ -1,6 +1,6 @@
 # PM1: height, open ways and step size on a painted map
 
-**Proposed. Not signed.** This is a draft for the owner to read, for the Bend model. Nothing here has been approved.
+**Signed by the owner on 2026-12-27** ([comment](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8134960319)), for the Bend model.
 
 ## In plain words
 
@@ -20,9 +20,9 @@ All three hold for every painted map, tile size, body width and body height, wit
 
 **There is no other limit on a step.** The map's own step size, 250 mm by default, is saved but doesn't matter for walking, beside a ramp or not. PM1 has no such number.
 
-## The ramp rule you would be agreeing to
+## The ramp rule the laws rest on
 
-The laws take this rule as given. The proof shows what follows from it, not that it's a good rule. The laws hold for any values of the numbers, so signing doesn't settle that 0.7 or one tile's width is right.
+The laws take this rule as given. The proof shows what follows from it, not that it's a good rule. The laws hold for any values of the numbers, so the signature doesn't settle that 0.7 or one tile's width is right.
 
 **Where a finish is painted between two tiles**, it decides:
 
@@ -141,7 +141,7 @@ def Plain(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, lift: P.Lift) -
   Pair({low == (Nat.min(h, k) * (half + half) : Nat) : Nat}, {high == (Nat.max(h, k) * (half + half) : Nat) : Nat})
 ```
 
-A signature would cover exactly these files:
+The signature covers exactly these files:
 
 | File | SHA-256 | Holds |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 //! Ramps, standing heights, heights and lifts on the way, and open ways on whole painted
 //! maps (#162).
 //!
-//! The expected answers were made by the Bend model behind the proposed law PM1, from the
+//! The expected answers were made by the Bend model behind the signed law PM1, from the
 //! same painted map: tiles, walls, finishes, Smooth uphill and sizes. This test never works
 //! out where a ramp goes. Bounded generated evidence, not a proof.
 //!

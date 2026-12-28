@@ -271,9 +271,10 @@ ROOTS
     diff <(sha256sum answers.bend subject.bend) <(head -n 2 histories.txt)
 )
 
-# PM1 (#162), proposed and not signed. The first four are the files a signature would cover;
-# the last of them is HS1's signed model. A changed model needs new answers in maps.txt (see
-# the package README). The proof also uses the rest of HS1, which has its own check above.
+# PM1 (#162). The first four are exact files the owner signed; the last of them is HS1's
+# signed model. A change to them needs a new signature, and a changed model needs new answers
+# in maps.txt (see the package README). The proof also uses the rest of HS1, which has its own
+# check above.
 check_painted_map() (
     cd verification/painted-map-162 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
@@ -281,7 +282,7 @@ check_painted_map() (
 b6d32ac76931fa678cda25f3c27142c67cf4561f0213b9e432e6cf0b3b16c364  map.bend
 8fb4b197dd8f8980efa3f97ddda1f1015bfc5c979d18ed7775c5b0f7ac2a0574  subject.bend
 ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
-9e2b8939e92edb528fedfa099331355791713fe05a9540f2bc6e089e187d31d0  SOURCES.sha256
+a0c9f0e199fd6f3fc2f2f8e8e4786cb8211ad2f7204fbdd8fcaadc2fd34bef2f  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
@@ -289,7 +290,7 @@ ROOTS
     # All in git, so that a clean checkout has them too.
     cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
     sha256sum --strict --check SOURCES.sha256 || exit 1
-    # The page that explains the laws gives the hashes a signature would cover, and maps.txt
+    # The page that explains the laws gives the hashes the signature covers, and maps.txt
     # begins with those of the files that gave its answers.
     diff <(sha256sum statements.bend map.bend subject.bend ../highest-support-162/subject.bend | cut -c -64 &&
         sed -n 's/^  "base_sha256": "\(.*\)",$/\1/p' ../toolchains/bend-2.0.41/evidence.json) \
