@@ -1,0 +1,398 @@
+{
+  "url": "https://bdrpg-radial-brush-lab-332.energeticeft2048.chatgpt.site/",
+  "observations": [
+    {
+      "name": "live prototype loaded",
+      "ok": true,
+      "detail": "BDRPG · Radial Brush Lab"
+    },
+    {
+      "name": "a blur interruption drops pending hold and preserves paste",
+      "ok": true,
+      "detail": {
+        "interruption": "blur",
+        "held": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "end": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "fresh": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release · rotated copy 90° · 72 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "a pointercancel interruption drops pending hold and preserves paste",
+      "ok": true,
+      "detail": {
+        "interruption": "pointercancel",
+        "held": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "end": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "fresh": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release · rotated copy 90° · 73 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "a lostpointercapture interruption drops pending hold and preserves paste",
+      "ok": true,
+      "detail": {
+        "interruption": "lostpointercapture",
+        "held": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "end": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "fresh": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release · rotated copy 90° · 72 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "b blur interruption drops pending hold and preserves paste",
+      "ok": true,
+      "detail": {
+        "interruption": "blur",
+        "held": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "end": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "fresh": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release · rotated copy 90° · 72 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "b pointercancel interruption drops pending hold and preserves paste",
+      "ok": true,
+      "detail": {
+        "interruption": "pointercancel",
+        "held": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "end": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "fresh": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release · rotated copy 90° · 72 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "b lostpointercapture interruption drops pending hold and preserves paste",
+      "ok": true,
+      "detail": {
+        "interruption": "lostpointercapture",
+        "held": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "end": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "fresh": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release · rotated copy 90° · 72 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "application runtime errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [],
+  "runtimeErrors": [],
+  "pass": 8,
+  "fail": 0,
+  "browser": {
+    "title": "BDRPG · Radial Brush Lab",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "origin": "https://bdrpg-radial-brush-lab-332.energeticeft2048.chatgpt.site",
+    "appScriptSHA256": "c45463cdd6d6f2539b1b41122fb59e4a537cdb6a82023bdd11cf678b30951248",
+    "styleSHA256": "cde6daee5eaf878b416fca6553d1e36fd54f96d208f18758d2c93ef446426038"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "public_url": "https://bdrpg-radial-brush-lab-332.energeticeft2048.chatgpt.site",
+  "base_bdrpg": "533f1ee102af6ef7c04439da8d497510886a0e62",
+  "fixture": "synthetic dense cardinal rooms v1; seed label 332; deterministic 29x16 schematic, not a sampled RNG or project file",
+  "versions": [
+    {
+      "number": 1,
+      "source_commit": "780b62af92be2701ecaaf5599f8810d7351fa6fd",
+      "archive_hash": "sha256:384af097fda4030fcbbc56003d1a2025752e92bae900598e9ac18e328951350c",
+      "application_sha256": "add0ab4502e8e99ecd0c6f0e49686f3ffd2ddea4a932da664e6b4d66d83214c6"
+    },
+    {
+      "number": 2,
+      "source_commit": "8a788b82648b2e802f93959b84849e982d53740d",
+      "archive_hash": "sha256:0deff64f28af1dcf54548f8c8270c5f0b0f7ad1fe04d5163c6c84d6656f18af2",
+      "application_sha256": "460ad2f5098c40ab974a7e1e5bc9d728490b7f1147377d4631681367a1d10485"
+    }
+  ],
+  "unchanged_css_sha256": "cde6daee5eaf878b416fca6553d1e36fd54f96d208f18758d2c93ef446426038",
+  "owner_pick": "https://github.com/TrainerX493/BDRPG/issues/332#issuecomment-8025542913"
+}

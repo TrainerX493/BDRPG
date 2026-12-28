@@ -1,0 +1,2282 @@
+{
+  "url": "https://bdrpg-radial-brush-lab-332.energeticeft2048.chatgpt.site/",
+  "observations": [
+    {
+      "name": "live prototype loaded",
+      "ok": true,
+      "detail": "BDRPG · Radial Brush Lab"
+    },
+    {
+      "name": "1280x720-s1-a center before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "1280x720-s1-a center opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 532.5,
+          "cy": 383,
+          "ox": 532.5,
+          "oy": 383,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 8,
+        "blankCount": 1,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "1280x720-s1-a center target release",
+      "ok": true,
+      "detail": {
+        "highlight": 2,
+        "expected": "Wall",
+        "end": {
+          "brush": "Wall",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Wall · no paint / no undo",
+            "Released after 439 ms",
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "1280x720-s1-a edge before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "1280x720-s1-a edge opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 944,
+          "cy": 575,
+          "ox": 1049,
+          "oy": 680,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · shifted inward at edge · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 8,
+        "blankCount": 1,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "1280x720-s1-a edge target release",
+      "ok": true,
+      "detail": {
+        "highlight": 5,
+        "expected": "Door",
+        "end": {
+          "brush": "Door",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Door · no paint / no undo",
+            "Released after 437 ms",
+            "Menu opened · shifted inward at edge · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "1280x720-s1-b center before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "1280x720-s1-b center opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 532.5,
+          "cy": 383,
+          "ox": 532.5,
+          "oy": 383,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 7,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "1280x720-s1-b center target release",
+      "ok": true,
+      "detail": {
+        "highlight": 2,
+        "expected": "Wall",
+        "end": {
+          "brush": "Wall",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Wall · no paint / no undo",
+            "Released after 438 ms",
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "1280x720-s1-b edge before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "1280x720-s1-b edge opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 944,
+          "cy": 575,
+          "ox": 1049,
+          "oy": 680,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · shifted inward at edge · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 7,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "1280x720-s1-b edge target release",
+      "ok": true,
+      "detail": {
+        "highlight": 5,
+        "expected": "Door",
+        "end": {
+          "brush": "Door",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Door · no paint / no undo",
+            "Released after 438 ms",
+            "Menu opened · shifted inward at edge · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "1280x720-s1.5-a center before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+      }
+    },
+    {
+      "name": "1280x720-s1.5-a center opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 478.75,
+          "cy": 394.5,
+          "ox": 478.75,
+          "oy": 394.5,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 8,
+        "blankCount": 1,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+      }
+    },
+    {
+      "name": "1280x720-s1.5-a center target release",
+      "ok": true,
+      "detail": {
+        "highlight": 2,
+        "expected": "Wall",
+        "end": {
+          "brush": "Wall",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Wall · no paint / no undo",
+            "Released after 438 ms",
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+        }
+      }
+    },
+    {
+      "name": "1280x720-s1.5-a edge before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+      }
+    },
+    {
+      "name": "1280x720-s1.5-a edge opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 776,
+          "cy": 502.5,
+          "ox": 933.5,
+          "oy": 660,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · shifted inward at edge · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 8,
+        "blankCount": 1,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+      }
+    },
+    {
+      "name": "1280x720-s1.5-a edge target release",
+      "ok": true,
+      "detail": {
+        "highlight": 5,
+        "expected": "Door",
+        "end": {
+          "brush": "Door",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Door · no paint / no undo",
+            "Released after 439 ms",
+            "Menu opened · shifted inward at edge · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+        }
+      }
+    },
+    {
+      "name": "1280x720-s1.5-b center before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+      }
+    },
+    {
+      "name": "1280x720-s1.5-b center opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 478.75,
+          "cy": 394.5,
+          "ox": 478.75,
+          "oy": 394.5,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 7,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+      }
+    },
+    {
+      "name": "1280x720-s1.5-b center target release",
+      "ok": true,
+      "detail": {
+        "highlight": 2,
+        "expected": "Wall",
+        "end": {
+          "brush": "Wall",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Wall · no paint / no undo",
+            "Released after 438 ms",
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+        }
+      }
+    },
+    {
+      "name": "1280x720-s1.5-b edge before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+      }
+    },
+    {
+      "name": "1280x720-s1.5-b edge opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 776,
+          "cy": 502.5,
+          "ox": 933.5,
+          "oy": 660,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · shifted inward at edge · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 7,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+      }
+    },
+    {
+      "name": "1280x720-s1.5-b edge target release",
+      "ok": true,
+      "detail": {
+        "highlight": 5,
+        "expected": "Door",
+        "end": {
+          "brush": "Door",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Door · no paint / no undo",
+            "Released after 438 ms",
+            "Menu opened · shifted inward at edge · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "43841341e0079e7bd4fd49ab811db791a7035daf573570960d875062bc150f1d"
+        }
+      }
+    },
+    {
+      "name": "1366x768-s1-a center before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+      }
+    },
+    {
+      "name": "1366x768-s1-a center opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 575.5000267364234,
+          "cy": 407.0000111076554,
+          "ox": 575.5000267364234,
+          "oy": 407.0000111076554,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 8,
+        "blankCount": 1,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+      }
+    },
+    {
+      "name": "1366x768-s1-a center target release",
+      "ok": true,
+      "detail": {
+        "highlight": 2,
+        "expected": "Wall",
+        "end": {
+          "brush": "Wall",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Wall · no paint / no undo",
+            "Released after 439 ms",
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1366 768",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+        }
+      }
+    },
+    {
+      "name": "1366x768-s1-a edge before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+      }
+    },
+    {
+      "name": "1366x768-s1-a edge opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 1030,
+          "cy": 623,
+          "ox": 1134.999971897482,
+          "oy": 727.9999777846892,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · shifted inward at edge · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 8,
+        "blankCount": 1,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+      }
+    },
+    {
+      "name": "1366x768-s1-a edge target release",
+      "ok": true,
+      "detail": {
+        "highlight": 5,
+        "expected": "Door",
+        "end": {
+          "brush": "Door",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Door · no paint / no undo",
+            "Released after 438 ms",
+            "Menu opened · shifted inward at edge · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1366 768",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+        }
+      }
+    },
+    {
+      "name": "1366x768-s1-b center before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+      }
+    },
+    {
+      "name": "1366x768-s1-b center opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 575.5000267364234,
+          "cy": 407.0000111076554,
+          "ox": 575.5000267364234,
+          "oy": 407.0000111076554,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 7,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+      }
+    },
+    {
+      "name": "1366x768-s1-b center target release",
+      "ok": true,
+      "detail": {
+        "highlight": 2,
+        "expected": "Wall",
+        "end": {
+          "brush": "Wall",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Wall · no paint / no undo",
+            "Released after 437 ms",
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1366 768",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+        }
+      }
+    },
+    {
+      "name": "1366x768-s1-b edge before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+      }
+    },
+    {
+      "name": "1366x768-s1-b edge opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 1030,
+          "cy": 623,
+          "ox": 1134.999971897482,
+          "oy": 727.9999777846892,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · shifted inward at edge · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 7,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+      }
+    },
+    {
+      "name": "1366x768-s1-b edge target release",
+      "ok": true,
+      "detail": {
+        "highlight": 5,
+        "expected": "Door",
+        "end": {
+          "brush": "Door",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Door · no paint / no undo",
+            "Released after 438 ms",
+            "Menu opened · shifted inward at edge · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1366 768",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "beec4435c90ab99be3d17daf3218277f37e2c3a1f92833a584b3b1ff97e2f78c"
+        }
+      }
+    },
+    {
+      "name": "1366x768-s1.5-a center before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+      }
+    },
+    {
+      "name": "1366x768-s1.5-a center opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 521.749973458733,
+          "cy": 418.5,
+          "ox": 521.749973458733,
+          "oy": 418.5,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 8,
+        "blankCount": 1,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+      }
+    },
+    {
+      "name": "1366x768-s1.5-a center target release",
+      "ok": true,
+      "detail": {
+        "highlight": 2,
+        "expected": "Wall",
+        "end": {
+          "brush": "Wall",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Wall · no paint / no undo",
+            "Released after 439 ms",
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1366 768",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+        }
+      }
+    },
+    {
+      "name": "1366x768-s1.5-a edge before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+      }
+    },
+    {
+      "name": "1366x768-s1.5-a edge opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 862,
+          "cy": 550.5,
+          "ox": 1019.500024492125,
+          "oy": 708,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · shifted inward at edge · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 8,
+        "blankCount": 1,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+      }
+    },
+    {
+      "name": "1366x768-s1.5-a edge target release",
+      "ok": true,
+      "detail": {
+        "highlight": 5,
+        "expected": "Door",
+        "end": {
+          "brush": "Door",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Door · no paint / no undo",
+            "Released after 438 ms",
+            "Menu opened · shifted inward at edge · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1366 768",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+        }
+      }
+    },
+    {
+      "name": "1366x768-s1.5-b center before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+      }
+    },
+    {
+      "name": "1366x768-s1.5-b center opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 521.749973458733,
+          "cy": 418.5,
+          "ox": 521.749973458733,
+          "oy": 418.5,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 7,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+      }
+    },
+    {
+      "name": "1366x768-s1.5-b center target release",
+      "ok": true,
+      "detail": {
+        "highlight": 2,
+        "expected": "Wall",
+        "end": {
+          "brush": "Wall",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Wall · no paint / no undo",
+            "Released after 438 ms",
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1366 768",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+        }
+      }
+    },
+    {
+      "name": "1366x768-s1.5-b edge before 250ms",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": true,
+        "log": [
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+      }
+    },
+    {
+      "name": "1366x768-s1.5-b edge opens and fits",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": {
+          "cx": 862,
+          "cy": 550.5,
+          "ox": 1019.500024492125,
+          "oy": 708,
+          "hot": null,
+          "demo": false
+        },
+        "press": true,
+        "log": [
+          "Menu opened · shifted inward at edge · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1366 768",
+        "wedgeCount": 7,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+      }
+    },
+    {
+      "name": "1366x768-s1.5-b edge target release",
+      "ok": true,
+      "detail": {
+        "highlight": 5,
+        "expected": "Door",
+        "end": {
+          "brush": "Door",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": false,
+          "log": [
+            "Activated Door · no paint / no undo",
+            "Released after 439 ms",
+            "Menu opened · shifted inward at edge · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1366 768",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "9b8bbf29767344765bb4b84a77682b8e33ec71b5bd751d3a6985bfd51da145a6"
+        }
+      }
+    },
+    {
+      "name": "a sector 0 chooses Floor",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Floor · no paint / no undo",
+          "Released after 379 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a sector 1 chooses Erase",
+      "ok": true,
+      "detail": {
+        "brush": "Erase",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Erase · no paint / no undo",
+          "Released after 377 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Erase\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a sector 2 chooses Wall",
+      "ok": true,
+      "detail": {
+        "brush": "Wall",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Wall · no paint / no undo",
+          "Released after 378 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a sector 3 chooses Fill",
+      "ok": true,
+      "detail": {
+        "brush": "Fill",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Fill · no paint / no undo",
+          "Released after 378 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Fill\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a sector 4 chooses Select",
+      "ok": true,
+      "detail": {
+        "brush": "Select",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Select · no paint / no undo",
+          "Released after 378 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Select\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a sector 5 chooses Door",
+      "ok": true,
+      "detail": {
+        "brush": "Door",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Door · no paint / no undo",
+          "Released after 379 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a sector 6 chooses Clear",
+      "ok": true,
+      "detail": {
+        "brush": "Clear",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Clear · no paint / no undo",
+          "Released after 378 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Clear\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a sector 7 chooses Cancel",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Cancelled · geometry unchanged",
+          "Released after 379 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a short select",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": {
+          "c": 14,
+          "r": 8
+        },
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Short click 78 ms · selected Tile 14, 8",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: Tile 14, 8\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a center release cancellation",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": {
+          "c": 14,
+          "r": 8
+        },
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Cancelled · geometry unchanged",
+          "Released after 333 ms",
+          "Menu opened · no undo",
+          "Short click 78 ms · selected Tile 14, 8",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: Tile 14, 8\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a Esc menu cancellation",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": {
+          "c": 14,
+          "r": 8
+        },
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Cancelled · geometry unchanged",
+          "Menu opened · no undo",
+          "Cancelled · geometry unchanged",
+          "Released after 333 ms",
+          "Menu opened · no undo"
+        ],
+        "status": "Active: Floor\nSelected: Tile 14, 8\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a 350ms alternative",
+      "ok": true,
+      "detail": {
+        "early": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": true,
+          "log": [
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "late": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": {
+            "cx": 532.5,
+            "cy": 383,
+            "ox": 532.5,
+            "oy": 383,
+            "hot": null,
+            "demo": false
+          },
+          "press": true,
+          "log": [
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 8,
+          "blankCount": 1,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "a paste quick rotation",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": true,
+        "rotation": 90,
+        "open": null,
+        "press": false,
+        "log": [
+          "Right release · rotated copy 90° · 83 ms",
+          "Paste preview · right-click rotates",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a paste >=1200ms cancel",
+      "ok": false,
+      "detail": {
+        "during": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": true,
+          "log": [
+            "Right release · rotated copy 90° · 83 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "after": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 180,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release · rotated copy 180° · 1331 ms",
+            "Right release · rotated copy 90° · 83 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "a paste Esc cancel",
+      "ok": false,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": true,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Paste preview · right-click rotates",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a Esc during held paste, release ignored",
+      "ok": false,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": true,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Paste preview · right-click rotates",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a fresh right click after cancellation selects",
+      "ok": false,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": true,
+        "rotation": 90,
+        "open": null,
+        "press": false,
+        "log": [
+          "Right release · rotated copy 90° · 62 ms",
+          "Paste preview · right-click rotates",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b sector 0 chooses Floor",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Floor · no paint / no undo",
+          "Released after 378 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b sector 1 chooses Erase",
+      "ok": true,
+      "detail": {
+        "brush": "Erase",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Erase · no paint / no undo",
+          "Released after 378 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Erase\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b sector 2 chooses Wall",
+      "ok": true,
+      "detail": {
+        "brush": "Wall",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Wall · no paint / no undo",
+          "Released after 377 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Wall\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b sector 3 chooses Fill",
+      "ok": true,
+      "detail": {
+        "brush": "Fill",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Fill · no paint / no undo",
+          "Released after 379 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Fill\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b sector 4 chooses Select",
+      "ok": true,
+      "detail": {
+        "brush": "Select",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Select · no paint / no undo",
+          "Released after 378 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Select\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b sector 5 chooses Door",
+      "ok": true,
+      "detail": {
+        "brush": "Door",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Door · no paint / no undo",
+          "Released after 378 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Door\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b sector 6 chooses Clear",
+      "ok": true,
+      "detail": {
+        "brush": "Clear",
+        "selection": null,
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Activated Clear · no paint / no undo",
+          "Released after 378 ms",
+          "Menu opened · no undo",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Clear\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b short select",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": {
+          "c": 14,
+          "r": 8
+        },
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Short click 77 ms · selected Tile 14, 8",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: Tile 14, 8\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b center release cancellation",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": {
+          "c": 14,
+          "r": 8
+        },
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Cancelled · geometry unchanged",
+          "Released after 333 ms",
+          "Menu opened · no undo",
+          "Short click 77 ms · selected Tile 14, 8",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: Tile 14, 8\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b Esc menu cancellation",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": {
+          "c": 14,
+          "r": 8
+        },
+        "paste": false,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Cancelled · geometry unchanged",
+          "Menu opened · no undo",
+          "Cancelled · geometry unchanged",
+          "Released after 333 ms",
+          "Menu opened · no undo"
+        ],
+        "status": "Active: Floor\nSelected: Tile 14, 8\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b 350ms alternative",
+      "ok": true,
+      "detail": {
+        "early": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": null,
+          "press": true,
+          "log": [
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "late": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": false,
+          "rotation": 0,
+          "open": {
+            "cx": 532.5,
+            "cy": 383,
+            "ox": 532.5,
+            "oy": 383,
+            "hot": null,
+            "demo": false
+          },
+          "press": true,
+          "log": [
+            "Menu opened · no undo",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 7,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "b paste quick rotation",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": true,
+        "rotation": 90,
+        "open": null,
+        "press": false,
+        "log": [
+          "Right release · rotated copy 90° · 82 ms",
+          "Paste preview · right-click rotates",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b paste >=1200ms cancel",
+      "ok": false,
+      "detail": {
+        "during": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": true,
+          "log": [
+            "Right release · rotated copy 90° · 82 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        },
+        "after": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 180,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release · rotated copy 180° · 1331 ms",
+            "Right release · rotated copy 90° · 82 ms",
+            "Paste preview · right-click rotates",
+            "Reset · fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "b paste Esc cancel",
+      "ok": false,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": true,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Paste preview · right-click rotates",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b Esc during held paste, release ignored",
+      "ok": false,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": true,
+        "rotation": 0,
+        "open": null,
+        "press": false,
+        "log": [
+          "Paste preview · right-click rotates",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b fresh right click after cancellation selects",
+      "ok": false,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": true,
+        "rotation": 90,
+        "open": null,
+        "press": false,
+        "log": [
+          "Right release · rotated copy 90° · 62 ms",
+          "Paste preview · right-click rotates",
+          "Reset · fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  ·  Revision 0  ·  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "375px review no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "innerWidth": 375,
+        "scrollWidth": 375,
+        "boards": [
+          {
+            "width": 355,
+            "hidden": false
+          },
+          {
+            "width": 355,
+            "hidden": false
+          }
+        ],
+        "heading": "Radial brush lab"
+      }
+    },
+    {
+      "name": "application runtime errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "1280x720-s1-a-center-demo.png",
+      "sha256": "f8b12e4ae4ee8873d48da5f0666faf135441519df7718e8784f32779e1bb546c"
+    },
+    {
+      "file": "1280x720-s1-a-edge-demo.png",
+      "sha256": "0b1ed3e0c1fd242fd8db1c01cfdc4804e7eadef1f25454fc8548c01d13410fc2"
+    },
+    {
+      "file": "1280x720-s1-b-center-demo.png",
+      "sha256": "5f69dc2764954b69871b27513f59008972fc781e438b5a0f845fd510456424bc"
+    },
+    {
+      "file": "1280x720-s1-b-edge-demo.png",
+      "sha256": "c076c273b3a7f17375788e81dcf447520466459a6ec6e2a4235a8cfb0656affb"
+    },
+    {
+      "file": "1280x720-s1.5-a-center-demo.png",
+      "sha256": "86d0f26f9c0cd2bdb7f3b097f286eea54dc6b1d3a2bbda658d519c3b37973013"
+    },
+    {
+      "file": "1280x720-s1.5-a-edge-demo.png",
+      "sha256": "c4ee4e06f1d6ecaa0632f2cb8581567a391604dde5d860abcd65f2aa610f8bf2"
+    },
+    {
+      "file": "1280x720-s1.5-b-center-demo.png",
+      "sha256": "f507d73340e52ab1c13b63062b3369646142523b8ef172ab8d8a1a81eb7a97a5"
+    },
+    {
+      "file": "1280x720-s1.5-b-edge-demo.png",
+      "sha256": "f321566e95c843d873c7ba71c45c0e8d328d4b0c2210dd3a5859db6462615924"
+    },
+    {
+      "file": "1366x768-s1-a-center-demo.png",
+      "sha256": "a42086cfd40641909ac6aea05be4497e91dbececdb0dd1525c05324be834bc8f"
+    },
+    {
+      "file": "1366x768-s1-a-edge-demo.png",
+      "sha256": "346624bfbaefa208382b061b4970531b2de20d20e4e231514467fe589768bf79"
+    },
+    {
+      "file": "1366x768-s1-b-center-demo.png",
+      "sha256": "d133cdc465f9c692147d7a04458fe83570f24fc5c100927f950b47f618b954cb"
+    },
+    {
+      "file": "1366x768-s1-b-edge-demo.png",
+      "sha256": "f4890d1e170ace16d1c61f396d84b302d0aa07070a544431b984a7c50605c14a"
+    },
+    {
+      "file": "1366x768-s1.5-a-center-demo.png",
+      "sha256": "3bf85343f39550b540a55717caf937d593e8da8a65469243604510a65a749fc7"
+    },
+    {
+      "file": "1366x768-s1.5-a-edge-demo.png",
+      "sha256": "05b287f1ac115981bbd9f0eadfbb9a7b957f85e5b3c49e6206b4f86989ccedfc"
+    },
+    {
+      "file": "1366x768-s1.5-b-center-demo.png",
+      "sha256": "278c0d5f25abd6d418ad1461418490407d2b124f081749df276faba1cea83b4c"
+    },
+    {
+      "file": "1366x768-s1.5-b-edge-demo.png",
+      "sha256": "571e768b0bd8aaab563740e2837879abfe4d449b6e28bcf18b4ea983090aea07"
+    },
+    {
+      "file": "a-paste-quick-rotation.png",
+      "sha256": "8e3f585d9f7b6af25f51fd7d81d6442bbba4e3d08f9ce86670abd962f2d9424f"
+    },
+    {
+      "file": "a-paste-after-long-hold.png",
+      "sha256": "30eb7e594c8380ac7f068196aaeba0aa20ea0b50007924c64816d7d29891c5b3"
+    },
+    {
+      "file": "a-paste-after-esc.png",
+      "sha256": "26a66fed28a6d3fc1c10351c7df581ab10808ef8a0ee01cf18aafc8fe7e2f41d"
+    },
+    {
+      "file": "b-paste-quick-rotation.png",
+      "sha256": "8e3f585d9f7b6af25f51fd7d81d6442bbba4e3d08f9ce86670abd962f2d9424f"
+    },
+    {
+      "file": "b-paste-after-long-hold.png",
+      "sha256": "30eb7e594c8380ac7f068196aaeba0aa20ea0b50007924c64816d7d29891c5b3"
+    },
+    {
+      "file": "b-paste-after-esc.png",
+      "sha256": "26a66fed28a6d3fc1c10351c7df581ab10808ef8a0ee01cf18aafc8fe7e2f41d"
+    },
+    {
+      "file": "overview-dark.png",
+      "sha256": "5f0aab363b8bc16167b2b51e7279d7ae835e4b49c79b4df84ce51881ad4f789c"
+    },
+    {
+      "file": "overview-light.png",
+      "sha256": "499e48490a1daa4470991f31287b5dd93fa8f805c1524012ae14d948d85b5e4f"
+    },
+    {
+      "file": "phone-375.png",
+      "sha256": "9504ffa0ae02275f188c471cee2298567b623f5b8b8da169de7e4121cf098e0e"
+    }
+  ],
+  "runtimeErrors": [],
+  "pass": 76,
+  "fail": 8,
+  "browser": {
+    "title": "BDRPG · Radial Brush Lab",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "origin": "https://bdrpg-radial-brush-lab-332.energeticeft2048.chatgpt.site",
+    "appScriptSHA256": "c45463cdd6d6f2539b1b41122fb59e4a537cdb6a82023bdd11cf678b30951248",
+    "styleSHA256": "cde6daee5eaf878b416fca6553d1e36fd54f96d208f18758d2c93ef446426038"
+  }
+}

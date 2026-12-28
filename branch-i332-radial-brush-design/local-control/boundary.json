@@ -1,0 +1,228 @@
+{
+  "url": "local reviewed candidate (same v2 application bytes, not live site)",
+  "observations": [
+    {
+      "name": "live prototype loaded",
+      "ok": true,
+      "detail": "BDRPG \u00b7 Radial Brush Lab"
+    },
+    {
+      "name": "a subthreshold near 1200ms rotates",
+      "ok": true,
+      "detail": {
+        "actualReleaseMs": 1153,
+        "radialThreshold": 250,
+        "state": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release \u00b7 rotated copy 90\u00b0 \u00b7 1153 ms",
+            "Paste preview \u00b7 quick right-click rotates; hold 1200 ms or Esc cancels",
+            "Reset \u00b7 fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  \u00b7  Revision 0  \u00b7  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "a paste still active at ~1140ms",
+      "ok": true,
+      "detail": {
+        "elapsed": 1140,
+        "paste": true,
+        "rotation": 90,
+        "open": false,
+        "press": true
+      }
+    },
+    {
+      "name": "a actual timer cancels at >=1200ms while still held",
+      "ok": true,
+      "detail": {
+        "elapsed": 1209.2000000178814,
+        "paste": false,
+        "rotation": 90,
+        "open": false,
+        "press": false
+      }
+    },
+    {
+      "name": "a long hold release does not rotate/select",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 90,
+        "open": null,
+        "press": false,
+        "log": [
+          "Paste cancelled after 1200 ms \u00b7 geometry unchanged",
+          "Right release \u00b7 rotated copy 90\u00b0 \u00b7 1153 ms",
+          "Paste preview \u00b7 quick right-click rotates; hold 1200 ms or Esc cancels",
+          "Reset \u00b7 fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  \u00b7  Revision 0  \u00b7  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "a fresh click after long hold selects",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": {
+          "c": 14,
+          "r": 8
+        },
+        "paste": false,
+        "rotation": 90,
+        "open": null,
+        "press": false,
+        "log": [
+          "Short click 63 ms \u00b7 selected Tile 14, 8",
+          "Paste cancelled after 1200 ms \u00b7 geometry unchanged",
+          "Right release \u00b7 rotated copy 90\u00b0 \u00b7 1153 ms",
+          "Paste preview \u00b7 quick right-click rotates; hold 1200 ms or Esc cancels",
+          "Reset \u00b7 fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: Tile 14, 8\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  \u00b7  Revision 0  \u00b7  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b subthreshold near 1200ms rotates",
+      "ok": true,
+      "detail": {
+        "actualReleaseMs": 1154,
+        "radialThreshold": 350,
+        "state": {
+          "brush": "Floor",
+          "selection": null,
+          "paste": true,
+          "rotation": 90,
+          "open": null,
+          "press": false,
+          "log": [
+            "Right release \u00b7 rotated copy 90\u00b0 \u00b7 1154 ms",
+            "Paste preview \u00b7 quick right-click rotates; hold 1200 ms or Esc cancels",
+            "Reset \u00b7 fixture unchanged"
+          ],
+          "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+          "viewBox": "0 0 1280 720",
+          "wedgeCount": 0,
+          "blankCount": 0,
+          "geometryText": "Undo entries: 0 / Map 1  \u00b7  Revision 0  \u00b7  Geometry unchanged",
+          "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+        }
+      }
+    },
+    {
+      "name": "b paste still active at ~1140ms",
+      "ok": true,
+      "detail": {
+        "elapsed": 1139.5999999940395,
+        "paste": true,
+        "rotation": 90,
+        "open": false,
+        "press": true
+      }
+    },
+    {
+      "name": "b actual timer cancels at >=1200ms while still held",
+      "ok": true,
+      "detail": {
+        "elapsed": 1208.4000000059605,
+        "paste": false,
+        "rotation": 90,
+        "open": false,
+        "press": false
+      }
+    },
+    {
+      "name": "b long hold release does not rotate/select",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": null,
+        "paste": false,
+        "rotation": 90,
+        "open": null,
+        "press": false,
+        "log": [
+          "Paste cancelled after 1200 ms \u00b7 geometry unchanged",
+          "Right release \u00b7 rotated copy 90\u00b0 \u00b7 1154 ms",
+          "Paste preview \u00b7 quick right-click rotates; hold 1200 ms or Esc cancels",
+          "Reset \u00b7 fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: none\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  \u00b7  Revision 0  \u00b7  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "b fresh click after long hold selects",
+      "ok": true,
+      "detail": {
+        "brush": "Floor",
+        "selection": {
+          "c": 14,
+          "r": 8
+        },
+        "paste": false,
+        "rotation": 90,
+        "open": null,
+        "press": false,
+        "log": [
+          "Short click 63 ms \u00b7 selected Tile 14, 8",
+          "Paste cancelled after 1200 ms \u00b7 geometry unchanged",
+          "Right release \u00b7 rotated copy 90\u00b0 \u00b7 1154 ms",
+          "Paste preview \u00b7 quick right-click rotates; hold 1200 ms or Esc cancels",
+          "Reset \u00b7 fixture unchanged"
+        ],
+        "status": "Active: Floor\nSelected: Tile 14, 8\nUndo: 0\nMap revision: 0",
+        "viewBox": "0 0 1280 720",
+        "wedgeCount": 0,
+        "blankCount": 0,
+        "geometryText": "Undo entries: 0 / Map 1  \u00b7  Revision 0  \u00b7  Geometry unchanged",
+        "fixtureSHA256": "b65fff3f55c6935d3c2e9ab829ac9804856aefb0c56b73859becc00f8c9ef5fc"
+      }
+    },
+    {
+      "name": "application runtime errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [],
+  "runtimeErrors": [],
+  "pass": 12,
+  "fail": 0,
+  "browser": {
+    "title": "BDRPG \u00b7 Radial Brush Lab",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "origin": "file://",
+    "appScriptSHA256": "02e04919cbc3cdf557ff69ce24b7f3686c9f141d87286758527e6cba83c93bca",
+    "styleSHA256": "cde6daee5eaf878b416fca6553d1e36fd54f96d208f18758d2c93ef446426038"
+  }
+}
