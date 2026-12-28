@@ -1080,74 +1080,113 @@ fn a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen() {
         };
         let before = snapshot(&h);
         let band = |h: &Harness<'_, Editor>| h.state().canvas.comparisons.get(ACTIVE).unwrap().band;
+        let focus = |h: &mut Harness<'_, Editor>, accesskit| {
+            let node = h.get_by_label("Band elevation");
+            if accesskit {
+                node.focus();
+            } else {
+                node.click();
+            }
+            h.run();
+            let field = h.get_by_label("Band elevation");
+            assert!(field.is_focused());
+            assert_eq!(field.value().as_deref(), Some("-1"), "escape={escape}");
+            h.ctx.memory(|memory| memory.focused()).unwrap()
+        };
+        let pending = |h: &mut Harness<'_, Editor>| {
+            h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+            h.get_by_label("Band elevation").type_text("1");
+            h.run();
+            let field = h.get_by_label("Band elevation");
+            assert!(field.is_focused());
+            assert_eq!(field.value().as_deref(), Some("1"));
+            assert_eq!(band(h), Band::Fixed(-1));
+        };
+        let reopen = |h: &mut Harness<'_, Editor>, old_owner: Option<egui::Id>| {
+            let pass = h.ctx.cumulative_pass_nr();
+            let layers = h.get_by_label("Layers").rect().center();
+            if escape {
+                for pressed in [true, false] {
+                    h.input_mut().events.push(egui::Event::Key {
+                        key: egui::Key::Escape,
+                        physical_key: Some(egui::Key::Escape),
+                        pressed,
+                        repeat: false,
+                        modifiers: egui::Modifiers::NONE,
+                    });
+                }
+            } else {
+                for pressed in [true, false] {
+                    elevation_button(h, layers, pressed);
+                }
+            }
+            h.step();
+            assert_eq!(h.ctx.cumulative_pass_nr(), pass + 1);
+            assert!(!egui::Popup::is_any_open(&h.ctx), "escape={escape}");
+            if let Some(owner) = old_owner {
+                assert!(!h.ctx.memory(|memory| memory.has_focus(owner)));
+            }
+            assert_eq!(band(h), Band::Fixed(-1));
+
+            // Reopen in the immediately following pass, not after h.run()
+            // has let the focus-loss history expire. Check the committed
+            // band before IDs so a stale-draft control fails on behavior.
+            for pressed in [true, false] {
+                elevation_button(h, layers, pressed);
+            }
+            h.step();
+            assert_eq!(h.ctx.cumulative_pass_nr(), pass + 2);
+            assert!(egui::Popup::is_any_open(&h.ctx), "escape={escape}");
+            assert_eq!(band(h), Band::Fixed(-1), "escape={escape}");
+            let reopened_fields = h.state().number_fields.clone();
+            if let Some(owner) = old_owner {
+                assert!(!reopened_fields.contains(&owner), "escape={escape}");
+            }
+            assert_eq!(snapshot(h), before);
+            assert_eq!(files(&directory), saved);
+            assert!(h.state().session.stroke().is_none());
+            reopened_fields
+        };
         h.get_by_label("Layers").click();
         h.run();
-        h.get_by_label("Band elevation").click();
-        h.run();
-        h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
-        h.get_by_label("Band elevation").type_text("1");
-        h.run();
-        let field = h.get_by_label("Band elevation");
-        assert!(field.is_focused());
-        assert_eq!(field.value().as_deref(), Some("1"));
-        assert_eq!(band(&h), Band::Fixed(-1));
-        let owner = h.ctx.memory(|memory| memory.focused()).unwrap();
+        let owner = focus(&mut h, false);
+        pending(&mut h);
 
         // Exercise egui's two-pass focus-loss window. Use one UI pass per
         // frame and inject raw batched events: Harness::step would otherwise
         // run a separate frame for each queued click/key event.
         h.ctx
             .options_mut(|options| options.max_passes = 1.try_into().unwrap());
-        let pass = h.ctx.cumulative_pass_nr();
-        let layers = h.get_by_label("Layers").rect().center();
-        if escape {
-            for pressed in [true, false] {
-                h.input_mut().events.push(egui::Event::Key {
-                    key: egui::Key::Escape,
-                    physical_key: Some(egui::Key::Escape),
-                    pressed,
-                    repeat: false,
-                    modifiers: egui::Modifiers::NONE,
-                });
-            }
-        } else {
-            for pressed in [true, false] {
-                elevation_button(&mut h, layers, pressed);
-            }
-        }
-        h.step();
-        assert_eq!(h.ctx.cumulative_pass_nr(), pass + 1);
-        assert!(!egui::Popup::is_any_open(&h.ctx), "escape={escape}");
-        assert!(!h.ctx.memory(|memory| memory.has_focus(owner)));
-        assert_eq!(band(&h), Band::Fixed(-1));
+        let fresh_fields = reopen(&mut h, Some(owner));
+        h.run();
+        let field = h.get_by_label("Band elevation");
+        let (node, _) = field.accesskit_node().locate();
+        assert!(fresh_fields.iter().any(|id| id.accesskit_id() == node));
+        assert!(!field.is_focused());
 
-        // Reopen in the immediately following pass, not after h.run() has
-        // let the focus-loss history expire. Check the committed band before
-        // inspecting widget IDs, so a stale-draft control fails on behavior.
-        for pressed in [true, false] {
-            elevation_button(&mut h, layers, pressed);
-        }
-        h.step();
-        assert_eq!(h.ctx.cumulative_pass_nr(), pass + 2);
-        assert!(egui::Popup::is_any_open(&h.ctx), "escape={escape}");
+        // Reopen once without even focusing the alternate slot. The first
+        // slot may still contain its private, canceled draft, although its
+        // focus-loss window has expired. A fresh accessibility focus must
+        // restore the committed value even when that exact slot is reused.
+        let reused_fields = reopen(&mut h, None);
+        assert!(reused_fields.contains(&owner), "escape={escape}");
+        h.run();
+        assert_eq!(focus(&mut h, true), owner, "escape={escape}");
+        h.key_press(egui::Key::Enter);
+        h.run();
         assert_eq!(band(&h), Band::Fixed(-1), "escape={escape}");
-        let reopened_fields = h.state().number_fields.clone();
-        assert!(!reopened_fields.contains(&owner), "escape={escape}");
-        assert_eq!(snapshot(&h), before);
-        assert_eq!(files(&directory), saved);
-        assert!(h.state().session.stroke().is_none());
 
+        // Repeated cancellation in the same session history and deliberate
+        // editing afterwards must work too; no old text can revive.
+        assert_eq!(focus(&mut h, false), owner);
+        pending(&mut h);
+        let reopened_fields = reopen(&mut h, Some(owner));
         h.run();
-        h.get_by_label("Band elevation").click();
-        h.run();
-        let restored = h.get_by_label("Band elevation");
-        assert!(restored.is_focused());
-        let new_owner = h.ctx.memory(|memory| memory.focused()).unwrap();
+        let new_owner = focus(&mut h, false);
         assert_ne!(new_owner, owner, "escape={escape}");
-        // The field used after settling is the one actually registered in
-        // the immediate reopen pass, not a field created by a later repaint.
+        // The actual new field was registered in the immediate reopen
+        // pass, not only created by settling its layout.
         assert!(reopened_fields.contains(&new_owner), "escape={escape}");
-        assert_eq!(restored.value().as_deref(), Some("-1"), "escape={escape}");
         h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
         h.get_by_label("Band elevation").type_text("0");
         h.key_press(egui::Key::Enter);
