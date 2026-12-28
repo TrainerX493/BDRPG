@@ -1,0 +1,82 @@
+{
+  "title": "BDRPG #262 native height controls",
+  "base": "4a167538c425274906be98bd36478ec684fa7748",
+  "after": "4ff75a9f8224a6b0d350d4871659b96c8a5bad66",
+  "createdAt": "2026-12-28T22:10:22.869356+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "brushes-small",
+      "name": "Brushes small",
+      "note": "The trial removes Exact height and keeps the title clear. 1280\u00d7720 at 1.0 display and UI scale. Clean release trees. Cardinal/Archive v2 fixture ea436be3, no seed. Dark, opening camera, default grid and generated walls, no elevation colors or simulation. Private Sway gles2, Vulkan Intel Iris Xe TGL GT2, Mesa 26.3.1-arch1.3.",
+      "before": "before/brushes-small.png",
+      "after": "after/brushes-small.png",
+      "beforeSHA256": "727ae2d05ecb7569ece432ab7d665131656000f8d7aef3794eb88899dad43dc1",
+      "afterSHA256": "02dd4aa424f87bfbec67b289f7e78a0c95d62ef3e84b84f5467dc6a3bdb1094f",
+      "identical": false,
+      "changedPercent": 1.06,
+      "diff": "diff/brushes-small.png"
+    },
+    {
+      "id": "wall-opening-small",
+      "name": "Wall opening small",
+      "note": "The trial shows hundredths and the 0.89 minimum with no checkbox. 1280\u00d7720 at 1.0 display and UI scale. Clean release trees. Cardinal/Archive v2 fixture ea436be3, no seed. Dark, opening camera, default grid and generated walls, no elevation colors or simulation. Private Sway gles2, Vulkan Intel Iris Xe TGL GT2, Mesa 26.3.1-arch1.3.",
+      "before": "before/wall-opening-small.png",
+      "after": "after/wall-opening-small.png",
+      "beforeSHA256": "d95dd7a61db08f17948ccfb7ecd20783843d5e145961236b3aac9f773dd555f0",
+      "afterSHA256": "76418133ba3f69b53e77a2fe9f9803ffd06462c96c77f17f700b7ccdb9fb2ba0",
+      "identical": false,
+      "changedPercent": 2.66,
+      "diff": "diff/wall-opening-small.png"
+    },
+    {
+      "id": "floor-0-25-small",
+      "name": "Floor 0.25 small",
+      "note": "Enter keeps 0.25 and shows Band 0.3. With Exact off the baseline returns to 0.0 and displays the tenths hint. 1280\u00d7720 at 1.0 display and UI scale. Clean release trees. Cardinal/Archive v2 fixture ea436be3, no seed. Dark, opening camera, default grid and generated walls, no elevation colors or simulation. Private Sway gles2, Vulkan Intel Iris Xe TGL GT2, Mesa 26.3.1-arch1.3.",
+      "before": "before/floor-0-25-small.png",
+      "after": "after/floor-0-25-small.png",
+      "beforeSHA256": "e347dfb1d7107f77be86a69110cf6f3d12845e1bad45733c903c6d26d0b88901",
+      "afterSHA256": "4641f6cd6f42d28c67acd6fb5ce579f15c0c42377948fe26301655283a8bf59b",
+      "identical": false,
+      "changedPercent": 1.53,
+      "diff": "diff/floor-0-25-small.png"
+    },
+    {
+      "id": "brushes-large",
+      "name": "Brushes large",
+      "note": "The trial removes Exact height and keeps the title clear. 1366\u00d7768 at 1.5 display and UI scale. Clean release trees. Cardinal/Archive v2 fixture ea436be3, no seed. Dark, opening camera, default grid and generated walls, no elevation colors or simulation. Private Sway gles2, Vulkan Intel Iris Xe TGL GT2, Mesa 26.3.1-arch1.3.",
+      "before": "before/brushes-large.png",
+      "after": "after/brushes-large.png",
+      "beforeSHA256": "899ea8dde8b2ec6de9e55b3e824e17ac556c614ee88fc4b9e842d17d177fb511",
+      "afterSHA256": "475e4815ee8743333b68b4cd9577049abb11084a965150cbcd9cf532d6097b4d",
+      "identical": false,
+      "changedPercent": 2.11,
+      "diff": "diff/brushes-large.png"
+    },
+    {
+      "id": "wall-opening-large",
+      "name": "Wall opening large",
+      "note": "The trial shows hundredths and the 0.89 minimum with no checkbox. 1366\u00d7768 at 1.5 display and UI scale. Clean release trees. Cardinal/Archive v2 fixture ea436be3, no seed. Dark, opening camera, default grid and generated walls, no elevation colors or simulation. Private Sway gles2, Vulkan Intel Iris Xe TGL GT2, Mesa 26.3.1-arch1.3.",
+      "before": "before/wall-opening-large.png",
+      "after": "after/wall-opening-large.png",
+      "beforeSHA256": "1a114723af6ea950ff041620f327266b73461d8f8271a4bda5f6599fac3f5b67",
+      "afterSHA256": "51f48203d262e709758c83047c62e97ee97df16a52813b2c15362e2cf06be6dc",
+      "identical": false,
+      "changedPercent": 5.19,
+      "diff": "diff/wall-opening-large.png"
+    },
+    {
+      "id": "floor-0-25-large",
+      "name": "Floor 0.25 large",
+      "note": "Enter keeps 0.25 and shows Band 0.3. With Exact off the baseline returns to 0.0 and displays the tenths hint. 1366\u00d7768 at 1.5 display and UI scale. Clean release trees. Cardinal/Archive v2 fixture ea436be3, no seed. Dark, opening camera, default grid and generated walls, no elevation colors or simulation. Private Sway gles2, Vulkan Intel Iris Xe TGL GT2, Mesa 26.3.1-arch1.3.",
+      "before": "before/floor-0-25-large.png",
+      "after": "after/floor-0-25-large.png",
+      "beforeSHA256": "5f993ab9eb35567936c5ba449e1dec24f17e694f5d4e3bba5ad1e73fb03532b5",
+      "afterSHA256": "2ab1ad4cc7ae499c7a41ce67d24a44ea84daf9dd608589c5a4835d98349f49b6",
+      "identical": false,
+      "changedPercent": 2.62,
+      "diff": "diff/floor-0-25-large.png"
+    }
+  ]
+}
