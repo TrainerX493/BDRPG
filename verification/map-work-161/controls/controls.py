@@ -549,7 +549,7 @@ def main():
                             good, out = check(bend, at, entry)
                             if not good:
                                 where.append(said.format(place(out)))
-                    if not where and file == "statements":
+                    if file == "statements" and not any("is false" in line for line in where):
                         for case in CASES:
                             if not check(bend, put(scratch / f"less{number}", case, broken[case], weak), case)[0]:
                                 where.append(f"The law no longer refuses {case}.")
