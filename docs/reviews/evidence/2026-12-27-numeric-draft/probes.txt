@@ -1,0 +1,34 @@
+running 7 tests
+test dialogs::wall_height::reviewer_r1m::interrupted_caret_exact_following_commit ... ok
+test dialogs::wall_height::reviewer_r1m::lateral_during_live_composition ... ok
+test dialogs::wall_height::reviewer_r1m::opening_raw_tab_and_down ... ok
+test dialogs::wall_height::reviewer_r1m::reviewer_r1n_ordinary_caret_after_commit ... ok
+test dialogs::wall_height::reviewer_r1m::reviewer_r1n_swapping_composition_and_live_caret ... ok
+test input::reviewer_r1m_raw_floor_exact_first_press ... ok
+test input::reviewer_r1n_early_arrows ... wall=false warm=true preedit=false ArrowUp kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=60 rev=1
+wall=false warm=true preedit=false ArrowRight kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=50 rev=1
+wall=false warm=true preedit=false ArrowDown kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=40 rev=1
+wall=false warm=true preedit=true ArrowUp kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=60 rev=1
+wall=false warm=true preedit=true ArrowRight kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=60 rev=1
+wall=false warm=true preedit=true ArrowDown kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=60 rev=1
+wall=false warm=false preedit=false ArrowUp kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=60 rev=1
+wall=false warm=false preedit=false ArrowRight kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=50 rev=1
+wall=false warm=false preedit=false ArrowDown kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=40 rev=1
+wall=false warm=false preedit=true ArrowUp kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=60 rev=1
+wall=false warm=false preedit=true ArrowRight kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=60 rev=1
+wall=false warm=false preedit=true ArrowDown kept_focus=true target=Some((SpinButton, None)) wall_mm=3000 elevation=60 rev=1
+wall=true warm=true preedit=false ArrowUp kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=4000 elevation=0 rev=1
+wall=true warm=true preedit=false ArrowRight kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=3750 elevation=0 rev=1
+wall=true warm=true preedit=false ArrowDown kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=3500 elevation=0 rev=1
+wall=true warm=true preedit=true ArrowUp kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=4000 elevation=0 rev=1
+wall=true warm=true preedit=true ArrowRight kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=4000 elevation=0 rev=1
+wall=true warm=true preedit=true ArrowDown kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=4000 elevation=0 rev=1
+wall=true warm=false preedit=false ArrowUp kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=4000 elevation=0 rev=1
+wall=true warm=false preedit=false ArrowRight kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=3750 elevation=0 rev=1
+wall=true warm=false preedit=false ArrowDown kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=3500 elevation=0 rev=1
+wall=true warm=false preedit=true ArrowUp kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=4000 elevation=0 rev=1
+wall=true warm=false preedit=true ArrowRight kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=4000 elevation=0 rev=1
+wall=true warm=false preedit=true ArrowDown kept_focus=true target=Some((SpinButton, Some("Height (floor scale)"))) wall_mm=4000 elevation=0 rev=1
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 601 filtered out; finished in 3.63s

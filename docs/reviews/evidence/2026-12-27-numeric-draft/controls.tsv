@@ -1,0 +1,57 @@
+test	control	failed at	failure (first 150 characters)
+dialogs::wall_height::a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace	nudge	src/dialogs/wall_height.rs:1766:9	assertion `left == right` failed: click, [Ime(Commit("5")), Key { key: ArrowUp, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers
+dialogs::wall_height::mismatched_stock_modal_release_preserves_draft_precision_and_prompt	mismatch	src/dialogs/wall_height.rs:3645:9	Increase height
+dialogs::wall_height::moving_the_caret_during_preedit_cannot_leave_a_candidate_in_wall_height	d0fe4103	src/dialogs/wall_height.rs:3261:13	assertion `left == right` failed: split=true, deferred=false, nudge=false
+dialogs::wall_height::opening_reverse_tab_forwards_space_to_the_native_cancel_control	reverse	src/dialogs/wall_height.rs:2171:9	split=false: Space reaches Cancel
+dialogs::wall_height::opening_shift_tab_with_keys_reaches_the_split_workspace_predecessor	reverse	src/dialogs/wall_height.rs:1994:9	split=false
+dialogs::wall_height::opening_wall_click_preserves_the_caret_across_the_next_text_batch	caret	src/dialogs/wall_height.rs:2048:13	assertion `left == right` failed: "1.2" split=false
+dialogs::wall_height::raw_window_ime_and_nudge_order_reaches_wall_apply	late_ime	src/dialogs/wall_height.rs:3189:9	assertion `left == right` failed: reverse=false
+dialogs::wall_height::raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus	late_ime	src/dialogs/wall_height.rs:3300:5	assertion `left == right` failed
+dialogs::wall_height::raw_window_wall_completed_prefix_new_preedit_and_external_hold	late_ime	src/dialogs/wall_height.rs:3505:13	assertion `left == right` failed: deferred=false, external=false
+dialogs::wall_height::raw_window_wall_opening_click_only_owns_later_keys	late_ime	src/dialogs/wall_height.rs:3596:9	assertion `left == right` failed: click_first=true
+dialogs::wall_height::raw_window_wall_terminal_and_caret_match_ordered_oracle	late_ime	src/dialogs/wall_height.rs:3423:17	assertion `left == right` failed: deferred=false, click_first=false, empty=false: raw vs ordered egui
+dialogs::wall_height::replacing_pending_wall_reverse_tab_with_other_or_no_modal_purges_old_focus	replacement	accesskit_consumer/src/tree.rs:71:13	Focused ID #10106357367306743497 is not in the node list
+dialogs::wall_height::wall_external_press_quarantines_late_ime_until_release	pointer	src/dialogs/wall_height.rs:1288:14	the wall height dialog must stay open
+dialogs::wall_height::wall_focused_caret_ime_submit_and_navigation_have_native_successors	reverse	src/dialogs/wall_height.rs:2860:17	split=false: reverse successor Cancel
+dialogs::wall_height::wall_fresh_ime_after_an_ordinary_caret_click_is_not_an_interruption	misclassify	src/dialogs/wall_height.rs:2530:13	assertion `left == right` failed: split=false, preedit=false
+dialogs::wall_height::wall_fresh_owned_press_accepts_direct_and_deferred_ime_before_release	press	src/dialogs/wall_height.rs:2791:13	assertion `left == right` failed: schedule=1, preedit=false
+dialogs::wall_height::wall_held_selection_drag_interrupts_an_active_preedit_before_terminal	drag	src/dialogs/wall_height.rs:2683:5	assertion `left == right` failed
+dialogs::wall_height::wall_interrupted_preedit_does_not_poison_a_new_edit_session	new_session	src/dialogs/wall_height.rs:2596:9	assertion `left == right` failed
+dialogs::wall_height::wall_interrupted_preedit_releases_the_terminal_guard_in_order	terminal	src/dialogs/wall_height.rs:2450:17	assertion `left == right` failed: Commit("3"), schedule=1
+dialogs::wall_height::wall_live_preedit_stays_a_draft_and_cannot_escape_its_prompt	snapshot	src/dialogs/wall_height.rs:1952:5	assertion `left == right` failed
+dialogs::wall_height::wall_native_and_deferred_commit_before_new_preedit_and_pointer_preserves_latest_draft	prefix	src/dialogs/wall_height.rs:3129:17	assertion `left == right` failed: deferred=true, split=false, Height (floor scale)
+dialogs::wall_height::wall_native_and_deferred_same_field_interruption_uses_single_terminal_rule	terminal	src/dialogs/wall_height.rs:2938:21	assertion `left == right` failed: deferred=false, split=false
+dialogs::wall_height::wall_native_composition_undo_never_recovers_a_long_lived_preedit_candidate	undo	src/dialogs/wall_height.rs:2123:5	assertion `left == right` failed
+dialogs::wall_height::wall_new_preedit_after_native_commit_preserves_the_latest_draft_on_exit	live	src/dialogs/wall_height.rs:2098:13	assertion `left == right` failed: split=true, Tab
+dialogs::wall_height::wall_numeric_draft_orders_ime_commits_nudges_and_tab_in_the_workspace	nudge	src/dialogs/wall_height.rs:1879:13	assertion `left == right` failed: split=false, [Ime(Commit("5")), Key { key: ArrowUp, physical_key: None, pressed: true, repeat: false, modifiers: Mod
+dialogs::wall_height::wall_opening_reverse_tab_suffix_is_not_replayed_into_a_replaced_prompt	replacement	accesskit_consumer/src/tree.rs:71:13	Focused ID #10106357367306743497 is not in the node list
+dialogs::wall_height::wall_pointer_blur_preserves_closed_prefix_before_live_preedit	pointer	src/dialogs/wall_height.rs:2383:13	assertion `left == right` failed: split=false, native=false
+dialogs::wall_height::wall_same_field_pointer_interrupts_preedit_without_applying_candidate	terminal	src/dialogs/wall_height.rs:2300:13	assertion `left == right` failed: split=false, Commit("3")
+dialogs::wall_height::wall_uncommitted_preedit_enter_then_commit_does_not_enable_apply	cancel	src/dialogs/wall_height.rs:2240:9	assertion `left == right` failed: split=true
+input::mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint	mismatch	src/input.rs:1937:5	assertion failed: h.world().resource::<FrameStart>().interrupted()
+input::pointer_contract_matches_nonfinite_stock_sentinels_without_relabeling	nan	src/input.rs:1698:5	assertion failed: contract.verify(&raw, &good).is_ok()
+input::pointer_contract_rejects_entire_mismatched_sequence	mismatch	src/input.rs:1774:9	[PointerMoved([10.0 20.0]), PointerButton { pos: [10.0 20.0], button: Secondary, pressed: true, modifiers: Modifiers::NONE }, PointerButton { pos: [10
+input::window_input_ime_order_does_not_change_pointer_modifiers_or_focus_loss	late_ime	src/input.rs:1431:5	assertion `left == right` failed
+input::window_input_interleaves_validated_stock_slots_for_all_pointer_buttons	late_ime	src/input.rs:1485:5	assertion `left == right` failed
+input::window_input_interleaving_preserves_held_hover_prefix_and_second_press	late_ime	src/input.rs:1552:5	assertion `left == right` failed
+input::window_input_keeps_ime_preedit_commit_and_keys_in_order_once	late_ime	src/input.rs:1279:5	assertion `left == right` failed
+input::window_input_pointer_bridge_respects_foreign_unsupported_and_writer_gates	late_ime	src/input.rs:1649:9	assertion `left == right` failed: gate=0, [PointerMoved([40.0 60.0]), PointerButton { pos: [40.0 60.0], button: Primary, pressed: true, modifiers: Mod
+input::window_input_respects_global_context_and_mapping_ime_gates	ime_gate	src/input.rs:1367:9	assertion `left == right` failed: gate=0: [Ime(Preedit { text: "7", active_range_chars: None }), Ime(Commit("8")), Key { key: ArrowUp, physical_key: S
+workspace::tests::caret_keys_during_preedit_cannot_change_the_first_painted_height	d0fe4103	src/workspace.rs:3339:17	assertion failed: h.get_by_role(Role::SpinButton).is_focused()
+workspace::tests::floor_focused_caret_ime_tab_activates_the_native_successor	forward	src/workspace.rs:3956:13	assertion `left == right` failed: split=false
+workspace::tests::floor_focused_press_accepts_ime_before_matching_release	prior-caret	src/workspace.rs:3908:13	assertion `left == right` failed: schedule=0
+workspace::tests::floor_fresh_ime_after_an_ordinary_caret_click_uses_that_caret	misclassify	src/workspace.rs:2429:17	assertion `left == right` failed: split=false, preedit=false
+workspace::tests::floor_native_and_deferred_same_field_single_terminal_then_fresh_paint	stale	src/workspace.rs:3772:21	assertion `left == right` failed: deferred=false, split=false, new=true
+workspace::tests::floor_same_caret_batch_rejects_old_terminal_and_accepts_fresh_submit	terminal	src/workspace.rs:3854:17	assertion `left == right` failed: deferred=false, recover=false
+workspace::tests::floor_same_field_pointer_interrupts_preedit_before_paint	terminal	src/workspace.rs:3686:17	assertion `left == right` failed: split=false, Commit("0.7")
+workspace::tests::native_floor_preedit_external_press_and_held_terminal_leave_map_unchanged	external	src/workspace.rs:3992:13	assertion `left == right` failed: split=false
+workspace::tests::opening_deferred_preedit_blocks_the_immediately_following_map_press	external	src/workspace.rs:4053:13	assertion `left == right` failed: prefix=false
+workspace::tests::opening_floor_live_preedit_does_not_discard_the_closed_prefix_before_tab	opening	src/workspace.rs:3606:13	assertion `left == right` failed: split=false
+workspace::tests::paint_elevation_live_preedit_never_becomes_an_authored_height	external	src/workspace.rs:3634:9	assertion `left == right` failed
+workspace::tests::paint_elevation_new_preedit_retains_the_prior_native_commit	live	src/workspace.rs:3551:17	assertion `left == right` failed: split=true Tab
+workspace::tests::paint_elevation_orders_ime_commits_nudges_and_tab_before_the_first_stroke	nudge	src/workspace.rs:3498:17	assertion `left == right` failed: split=false, [Ime(Commit("0.5")), Key { key: ArrowUp, physical_key: None, pressed: true, repeat: false, modifiers: M
+workspace::tests::raw_window_floor_terminal_and_first_paint_match_ordered_oracle	late_ime	src/workspace.rs:3262:21	assertion `left == right` failed: deferred=false, click_first=false, empty=false: raw vs ordered egui
+workspace::tests::raw_window_ime_and_nudge_order_reaches_first_floor_paint	late_ime	src/workspace.rs:3305:13	assertion `left == right` failed: reverse=false
+workspace::tests::raw_window_ime_tab_space_reaches_floor_successor_and_first_paint	late_ime	src/workspace.rs:3390:9	assertion `left == right` failed
+workspace::tests::unfinished_preedit_blocks_fill_until_a_fresh_gesture	external	src/workspace.rs:2499:17	assertion `left == right` failed: split=false, deferred=false
+workspace::tests::unfinished_preedit_blocks_inspector_press_and_matching_release	pointer	src/workspace.rs:2355:21	assertion `left == right` failed: Set start here, split=true, deferred=false
