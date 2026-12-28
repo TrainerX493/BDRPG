@@ -3214,6 +3214,58 @@ fn raw_window_ime_and_nudge_order_reaches_wall_apply() {
 }
 
 #[test]
+fn moving_the_caret_during_preedit_cannot_leave_a_candidate_in_wall_height() {
+    use crate::input::{delivered_window_frames, raw_commit, raw_key, raw_preedit};
+    use bevy::input::keyboard::{Key as NativeKey, KeyCode};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    for split in [false, true] {
+        for nudge in [false, true] {
+            let (_tmp, mut h) = full_numeric_harness(true);
+            h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+            h.run();
+            let frames = delivered_window_frames(|w| {
+                let mut first = vec![
+                    raw_preedit(w, "2"),
+                    raw_key(w, KeyCode::ArrowRight, NativeKey::ArrowRight),
+                ];
+                let mut last = vec![raw_preedit(w, ""), raw_commit(w, "1.5")];
+                if nudge {
+                    last.push(raw_key(w, KeyCode::ArrowUp, NativeKey::ArrowUp));
+                }
+                if split {
+                    vec![first, last]
+                } else {
+                    first.extend(last);
+                    vec![first]
+                }
+            });
+            for frame in frames {
+                h.input_mut().events.extend(frame);
+                h.step();
+            }
+            h.run();
+            let (expected, mm) = if nudge { ("1.6", 4000) } else { ("1.5", 3750) };
+            assert_eq!(draft_text(&h), expected, "split={split}, nudge={nudge}");
+            assert_eq!(h.state().session.revision(), 0);
+            h.get_by_label("Apply").click();
+            h.run();
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                mm
+            );
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+}
+
+#[test]
 fn raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus() {
     use crate::input::{delivered_window_events, raw_commit, raw_key};
     use bevy::input::keyboard::{Key as NativeKey, KeyCode};

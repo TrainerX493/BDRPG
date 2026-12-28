@@ -1230,6 +1230,15 @@ pub(crate) fn start_text(ui: &Ui, id: Id, text: &str) {
     state.store(ui.ctx(), id);
 }
 
+// Both editors use the selection to replace provisional text on the next IME event.
+fn disturbs_preedit(event: &Event, id: Id) -> bool {
+    keyboard_edit(event) && !draft_boundary(event)
+        || adjustment(event, id).is_some()
+        || matches!(event, Event::AccessKitActionRequest(request)
+            if request.target_node == id.accesskit_id()
+                && request.action == accesskit::Action::SetTextSelection)
+}
+
 fn composition_after(mut active: bool, events: &[Event]) -> bool {
     for event in events {
         match event {
@@ -1336,7 +1345,7 @@ pub(crate) fn text_widget(
                 if !submitted {
                     active = composition_after(active, std::slice::from_ref(event));
                 }
-                !active || !matches!(adjustment(event, id), Some(Adjustment::Nudge(_)))
+                !active || !disturbs_preedit(event, id)
             });
             active
         });
@@ -1637,13 +1646,11 @@ fn apply_edits(
     };
 
     for (taken, event) in consumed.iter_mut().zip(edits) {
+        if active && disturbs_preedit(event, id) {
+            continue;
+        }
         let before = text.clone();
         if let Some(request) = adjustment(event, id) {
-            // A live preedit is not a numeric value. A key handled by the
-            // input method cannot nudge a height before its Commit event.
-            if active {
-                continue;
-            }
             match adjust(request, text, *edited) {
                 Adjusted::Text(adjusted) => {
                     if undo_adjustment {

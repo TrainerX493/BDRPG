@@ -3317,6 +3317,48 @@ mod tests {
     }
 
     #[test]
+    fn caret_keys_during_preedit_cannot_change_the_first_painted_height() {
+        for split in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            h.get_by_role(Role::SpinButton).click();
+            h.run();
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(egui::ImeEvent::Preedit {
+                    text: "1".into(),
+                    active_range_chars: None,
+                }));
+            elevation_keys(&mut h, &[Key::Home]);
+            if split {
+                h.step();
+            }
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(egui::ImeEvent::Commit("0.5".into())));
+            elevation_keys(&mut h, &[Key::ArrowUp]);
+            h.step();
+            h.run();
+            assert_eq!(h.state().session.revision(), 0);
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            let level = Elevation::from_tenths(60).unwrap();
+            assert!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                    .is_some(),
+                "split={split}"
+            );
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+
+    #[test]
     fn raw_window_ime_tab_space_reaches_floor_successor_and_first_paint() {
         use crate::input::{delivered_window_events, raw_commit, raw_key};
         use bevy::input::keyboard::{Key as NativeKey, KeyCode};
