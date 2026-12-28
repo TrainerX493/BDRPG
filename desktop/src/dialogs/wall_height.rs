@@ -3142,3 +3142,109 @@ fn wall_native_and_deferred_commit_before_new_preedit_and_pointer_preserves_late
         }
     }
 }
+
+// The adapter tests use the ordered Bevy WindowEvent stream and real
+// EguiInput consumer; this extends the field-level tests to that boundary.
+#[test]
+fn raw_window_ime_and_nudge_order_reaches_wall_apply() {
+    use crate::input::{delivered_window_events, raw_commit, raw_key};
+    use bevy::input::keyboard::{Key as NativeKey, KeyCode};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    for reverse in [false, true] {
+        let (_tmp, mut h) = full_numeric_harness(true);
+        h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+        h.run();
+        let events = delivered_window_events(|window| {
+            let commit = raw_commit(window, "1.5");
+            let up = raw_key(window, KeyCode::ArrowUp, NativeKey::ArrowUp);
+            if reverse {
+                vec![up, commit]
+            } else {
+                vec![commit, up]
+            }
+        });
+        h.input_mut().events.extend(events);
+        h.step();
+        h.run();
+        let (text, mm) = if reverse {
+            ("1.5", 3750)
+        } else {
+            ("1.6", 4000)
+        };
+        assert_eq!(draft_text(&h), text, "reverse={reverse}");
+        assert_eq!(h.state().session.revision(), 0, "reverse={reverse}");
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            3000
+        );
+        h.get_by_label("Apply").click();
+        h.run();
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .dimensions()
+                .wall_height_mm,
+            mm,
+            "reverse={reverse}"
+        );
+        assert_eq!(h.state().session.revision(), 1);
+    }
+}
+
+#[test]
+fn raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus() {
+    use crate::input::{delivered_window_events, raw_commit, raw_key};
+    use bevy::input::keyboard::{Key as NativeKey, KeyCode};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    let (_tmp, mut h) = full_numeric_harness(false);
+    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+    h.run();
+    let events = delivered_window_events(|window| {
+        vec![
+            raw_commit(window, "1.5"),
+            raw_key(window, KeyCode::Tab, NativeKey::Tab),
+            raw_commit(window, "9"),
+            raw_key(window, KeyCode::Space, NativeKey::Space),
+        ]
+    });
+    h.input_mut().events.extend(events);
+    h.step();
+    h.run();
+    assert_eq!(draft_text(&h), "1.5");
+    assert!(h.get_by_label(EXACT_LABEL).is_focused());
+    assert!(
+        h.state().exact_paint_height,
+        "Space reaches the successor checkbox"
+    );
+    assert_eq!(h.state().session.revision(), 0);
+    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+    h.run();
+    assert_eq!(
+        draft_text(&h),
+        "1.5",
+        "the suffix is not replayed on refocus"
+    );
+    h.get_by_label("Apply").click();
+    h.run();
+    assert_eq!(
+        h.state()
+            .session
+            .map()
+            .dungeon()
+            .dimensions()
+            .wall_height_mm,
+        3750
+    );
+    assert_eq!(h.state().session.revision(), 1);
+}

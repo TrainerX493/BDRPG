@@ -3065,6 +3065,99 @@ mod tests {
     }
 
     #[test]
+    fn raw_window_ime_and_nudge_order_reaches_first_floor_paint() {
+        use crate::input::{delivered_window_events, raw_commit, raw_key};
+        use bevy::input::keyboard::{Key as NativeKey, KeyCode};
+
+        for reverse in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            h.get_by_role(Role::SpinButton).click();
+            h.run();
+            let events = delivered_window_events(|window| {
+                let commit = raw_commit(window, "0.5");
+                let up = raw_key(window, KeyCode::ArrowUp, NativeKey::ArrowUp);
+                if reverse {
+                    vec![up, commit]
+                } else {
+                    vec![commit, up]
+                }
+            });
+            h.input_mut().events.extend(events);
+            h.step();
+            h.run();
+            assert_eq!(h.state().session.revision(), 0, "reverse={reverse}");
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            let level = Elevation::from_tenths(if reverse { 50 } else { 60 }).unwrap();
+            assert_eq!(h.state().session.elevation, level, "reverse={reverse}");
+            assert!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                    .is_some(),
+                "reverse={reverse}"
+            );
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+
+    #[test]
+    fn raw_window_ime_tab_space_reaches_floor_successor_and_first_paint() {
+        use crate::input::{delivered_window_events, raw_commit, raw_key};
+        use bevy::input::keyboard::{Key as NativeKey, KeyCode};
+
+        let root = tempfile::tempdir().unwrap();
+        let mut h = elevation_harness(root.path(), 1.);
+        h.get_by_role(Role::SpinButton).click();
+        h.run();
+        let before = h.state().session.map().dungeon().exterior_walls();
+        let events = delivered_window_events(|window| {
+            vec![
+                raw_commit(window, "0.5"),
+                raw_key(window, KeyCode::Tab, NativeKey::Tab),
+                raw_commit(window, "0.9"),
+                raw_key(window, KeyCode::Space, NativeKey::Space),
+            ]
+        });
+        h.input_mut().events.extend(events);
+        h.step();
+        h.run();
+        let level = Elevation::from_tenths(50).unwrap();
+        assert!(h.get_by_label("Auto Wall").is_focused());
+        assert_eq!(h.state().session.map().dungeon().exterior_walls(), !before);
+        assert_eq!(h.state().session.elevation, level);
+        assert_eq!(
+            h.state().session.revision(),
+            1,
+            "only the Auto Wall action authored"
+        );
+        h.get_by_role(Role::SpinButton).click();
+        h.run();
+        let pos = tile_center(&h, 0, 0);
+        elevation_button(&mut h, pos, true);
+        elevation_button(&mut h, pos, false);
+        h.run();
+        assert_eq!(
+            h.state().session.elevation,
+            level,
+            "no stale suffix on refocus"
+        );
+        assert!(h
+            .state()
+            .session
+            .map()
+            .dungeon()
+            .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+            .is_some());
+        assert_eq!(h.state().session.revision(), 2);
+    }
+
+    #[test]
     fn paint_elevation_orders_ime_commits_nudges_and_tab_before_the_first_stroke() {
         use egui::ImeEvent;
         let ime = |s: &str| egui::Event::Ime(ImeEvent::Commit(s.into()));

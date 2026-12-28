@@ -5,26 +5,35 @@ use bevy::input::{
     ButtonState,
 };
 use bevy::prelude::{
-    App, Entity, IntoScheduleConfigs, Local, MessageReader, PreUpdate, ResMut, Resource, Single,
-    With,
+    App, Entity, IntoScheduleConfigs, Local, MessageReader, PreUpdate, Res, ResMut, Resource,
+    Single, With,
 };
-use bevy::window::{PrimaryWindow, RequestRedraw, WindowEvent};
+use bevy::window::{Ime, PrimaryWindow, RequestRedraw, WindowEvent};
 use bevy_egui::egui::{self, Event, Modifiers, PointerButton};
 use bevy_egui::helpers::{bevy_to_egui_key, bevy_to_egui_physical_key};
 use bevy_egui::input::{
     write_pointer_moved_and_button_messages_system, write_window_touch_messages_system,
-    EguiInputEvent,
+    EguiInputEvent, WindowToEguiContextMap,
 };
-use bevy_egui::{EguiClipboard, EguiGlobalSettings, EguiInput, EguiInputSet, PrimaryEguiContext};
+use bevy_egui::{
+    EguiClipboard, EguiContextSettings, EguiGlobalSettings, EguiInput, EguiInputSet,
+    PrimaryEguiContext,
+};
 use std::collections::HashMap;
 use std::time::Instant;
 
-/// bevy_egui stamps every press with the frame's final modifier state.
+/// Keep the editor's primary-window keyboard and IME input in WindowEvent
+/// order. The stock keyboard writer also uses the frame's final modifiers.
 pub fn plugin(app: &mut App) {
-    app.world_mut()
-        .resource_mut::<EguiGlobalSettings>()
-        .input_system_settings
-        .run_write_keyboard_input_messages_system = false;
+    {
+        let mut settings = app.world_mut().resource_mut::<EguiGlobalSettings>();
+        settings
+            .input_system_settings
+            .run_write_keyboard_input_messages_system = false;
+        // WindowEvent already carries the same IME events as the typed Ime
+        // reader. Disable only that input writer, not IME/output processing.
+        settings.input_system_settings.run_write_ime_messages_system = false;
+    }
     app.init_resource::<FrameStart>()
         .init_resource::<HeldKeys>()
         .add_systems(
@@ -129,16 +138,32 @@ fn hold_motion_after_release(
     start.held_motion = held;
 }
 
+#[allow(clippy::too_many_arguments)] // ECS resources include the two IME enable gates and mapping.
 fn preserve_press_modifiers(
     mut events: MessageReader<WindowEvent>,
     mut output: ResMut<Messages<EguiInputEvent>>,
     mut start: ResMut<FrameStart>,
     window: Single<Entity, With<PrimaryWindow>>,
-    context: Single<Entity, With<PrimaryEguiContext>>,
+    context: Single<(Entity, &EguiContextSettings), With<PrimaryEguiContext>>,
+    egui_settings: Res<EguiGlobalSettings>,
+    context_map: Res<WindowToEguiContextMap>,
     mut keys: ResMut<HeldKeys>,
     mut clipboard: Option<ResMut<EguiClipboard>>,
 ) {
-    let mut keyboard = Vec::new();
+    let (context, context_settings) = *context;
+    // The desktop editor has one primary window and one primary egui
+    // context (the same pair as our custom keyboard writer). Do not route
+    // another window's IME into it, or bypass the context's input gate.
+    let ime_enabled = egui_settings.enable_ime
+        && context_settings.enable_ime
+        && context_settings
+            .input_system_settings
+            .run_write_ime_messages_system
+        && context_map
+            .window_to_contexts
+            .get(&*window)
+            .is_some_and(|contexts| contexts.contains(&context));
+    let mut ordered_input = Vec::new();
     let mut presses =
         start
             .cursor
@@ -149,7 +174,7 @@ fn preserve_press_modifiers(
                     pressed: true,
                     modifiers,
                     ..
-                } if message.context == *context => Some(modifiers),
+                } if message.context == context => Some(modifiers),
                 _ => None,
             });
 
@@ -161,13 +186,30 @@ fn preserve_press_modifiers(
                         key,
                         &mut keys,
                         || clipboard.as_mut()?.get_text(),
-                        &mut keyboard,
+                        &mut ordered_input,
                     );
                 }
             }
-            WindowEvent::KeyboardFocusLost(_) => keys.blur(&mut keyboard),
+            WindowEvent::Ime(Ime::Preedit {
+                window: source,
+                value,
+                cursor,
+            }) if ime_enabled && *source == *window => {
+                ordered_input.push(Event::Ime(egui::ImeEvent::Preedit {
+                    text: value.clone(),
+                    active_range_chars: cursor.map(|(start, end)| start..end),
+                }));
+            }
+            WindowEvent::Ime(Ime::Commit {
+                window: source,
+                value,
+            }) if ime_enabled && *source == *window => {
+                ordered_input.push(Event::Ime(egui::ImeEvent::Commit(value.clone())));
+            }
+            // As in bevy_egui, Enabled/Disabled have no egui input event.
+            WindowEvent::KeyboardFocusLost(_) => keys.blur(&mut ordered_input),
             WindowEvent::WindowFocused(focus) if focus.window == *window && !focus.focused => {
-                keys.blur(&mut keyboard);
+                keys.blur(&mut ordered_input);
             }
             WindowEvent::MouseButtonInput(button)
                 if button.window == *window
@@ -181,10 +223,11 @@ fn preserve_press_modifiers(
             _ => {}
         }
     }
-    output.write_batch(keyboard.into_iter().map(|event| EguiInputEvent {
-        context: *context,
-        event,
-    }));
+    output.write_batch(
+        ordered_input
+            .into_iter()
+            .map(|event| EguiInputEvent { context, event }),
+    );
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -391,6 +434,8 @@ fn batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection() {
     world.init_resource::<Messages<EguiInputEvent>>();
     world.init_resource::<FrameStart>();
     world.init_resource::<HeldKeys>();
+    world.init_resource::<EguiGlobalSettings>();
+    world.init_resource::<WindowToEguiContextMap>();
     let window = world.spawn(PrimaryWindow).id();
     world.spawn(PrimaryEguiContext);
     for (key_code, logical_key, state) in [
@@ -475,6 +520,8 @@ fn motion_after_a_release_waits_for_the_next_frame() {
     world.init_resource::<Messages<RequestRedraw>>();
     world.init_resource::<FrameStart>();
     world.init_resource::<HeldKeys>();
+    world.init_resource::<EguiGlobalSettings>();
+    world.init_resource::<WindowToEguiContextMap>();
     let window = world.spawn(PrimaryWindow).id();
     let context = world.spawn(PrimaryEguiContext).id();
     // The press pass reads ahead looking for a press per window press, so give it one too many.
@@ -713,4 +760,353 @@ fn a_long_hold_keeps_each_modifier_state_once_with_the_current_one_last() {
     }
     press(&mut keys, KeyCode::ArrowUp, Key::ArrowUp, Released);
     assert_eq!(keys.held_through(egui::Key::ArrowUp), None);
+}
+
+#[cfg(test)]
+struct WindowInputHarness {
+    app: App,
+    window: Entity,
+    context: Entity,
+}
+
+#[cfg(test)]
+impl WindowInputHarness {
+    fn new() -> Self {
+        use bevy::input::{keyboard::KeyboardFocusLost, touch::TouchInput};
+        use bevy::prelude::{Camera, Real, Time, Window};
+        use bevy_egui::input::{
+            write_egui_input_system, write_ime_messages_system, write_modifiers_keys_state_system,
+            EguiFileDragAndDropMessage, ModifierKeysState,
+        };
+
+        let mut app = App::new();
+        app.add_message::<WindowEvent>()
+            .add_message::<Ime>()
+            .add_message::<KeyboardInput>()
+            .add_message::<KeyboardFocusLost>()
+            .add_message::<TouchInput>()
+            .add_message::<RequestRedraw>()
+            .add_message::<EguiInputEvent>()
+            .add_message::<EguiFileDragAndDropMessage>()
+            .init_resource::<EguiGlobalSettings>()
+            .init_resource::<WindowToEguiContextMap>()
+            .init_resource::<ModifierKeysState>()
+            .init_resource::<Time<Real>>()
+            .add_plugins(plugin)
+            .configure_sets(
+                PreUpdate,
+                (
+                    EguiInputSet::InitReading,
+                    EguiInputSet::FocusContext,
+                    EguiInputSet::ReadBevyMessages,
+                    EguiInputSet::WriteEguiEvents,
+                )
+                    .chain(),
+            )
+            .add_systems(
+                PreUpdate,
+                (
+                    write_modifiers_keys_state_system.in_set(EguiInputSet::InitReading),
+                    write_pointer_moved_and_button_messages_system
+                        .in_set(EguiInputSet::FocusContext),
+                    write_window_touch_messages_system.in_set(EguiInputSet::FocusContext),
+                    // The actual stock writer, with the same two run gates
+                    // as pinned bevy_egui. If our plugin fails to disable it,
+                    // the typed Ime messages below deliver duplicate input.
+                    write_ime_messages_system
+                        .run_if(|s: Res<EguiGlobalSettings>| {
+                            s.input_system_settings.run_write_ime_messages_system && s.enable_ime
+                        })
+                        .in_set(EguiInputSet::ReadBevyMessages),
+                    write_egui_input_system.in_set(EguiInputSet::WriteEguiEvents),
+                ),
+            );
+        let world = app.world_mut();
+        let window = world
+            .spawn((
+                PrimaryWindow,
+                Window {
+                    focused: true,
+                    ..Default::default()
+                },
+            ))
+            .id();
+        let context = world.spawn((PrimaryEguiContext, Camera::default())).id();
+        let mut map = world.resource_mut::<WindowToEguiContextMap>();
+        map.window_to_contexts
+            .entry(window)
+            .or_default()
+            .insert(context);
+        map.context_to_window.insert(context, window);
+        Self {
+            app,
+            window,
+            context,
+        }
+    }
+
+    fn frame(&mut self, events: Vec<WindowEvent>) -> Vec<Event> {
+        use bevy::prelude::Window;
+        let world = self.app.world_mut();
+        for event in events {
+            // Winit publishes both the ordered aggregate WindowEvent and
+            // each corresponding typed message. Exercise both producers
+            // and the real EguiInput consumer, not an already sorted Vec.
+            match &event {
+                WindowEvent::Ime(ime) => {
+                    world.write_message(ime.clone());
+                }
+                WindowEvent::KeyboardInput(key) => {
+                    world.write_message(key.clone());
+                }
+                WindowEvent::KeyboardFocusLost(lost) => {
+                    world.write_message(lost.clone());
+                }
+                WindowEvent::WindowFocused(focus) => {
+                    if let Some(mut window) = world.get_mut::<Window>(focus.window) {
+                        window.focused = focus.focused;
+                    }
+                }
+                _ => {}
+            }
+            world.write_message(event);
+        }
+        self.app.update();
+        std::mem::take(
+            &mut self
+                .app
+                .world_mut()
+                .get_mut::<EguiInput>(self.context)
+                .unwrap()
+                .events,
+        )
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn delivered_window_events(
+    events: impl FnOnce(Entity) -> Vec<WindowEvent>,
+) -> Vec<Event> {
+    let mut h = WindowInputHarness::new();
+    h.frame(events(h.window))
+}
+
+#[cfg(test)]
+pub(crate) fn raw_key(window: Entity, key_code: KeyCode, logical_key: Key) -> WindowEvent {
+    WindowEvent::KeyboardInput(KeyboardInput {
+        key_code,
+        logical_key,
+        state: ButtonState::Pressed,
+        window,
+        repeat: false,
+        text: None,
+    })
+}
+
+#[cfg(test)]
+pub(crate) fn raw_commit(window: Entity, text: &str) -> WindowEvent {
+    WindowEvent::Ime(Ime::Commit {
+        window,
+        value: text.into(),
+    })
+}
+
+#[test]
+fn window_input_keeps_ime_preedit_commit_and_keys_in_order_once() {
+    use egui::{ImeEvent, Key as EguiKey};
+    let mut h = WindowInputHarness::new();
+    let settings = h.app.world().resource::<EguiGlobalSettings>();
+    assert!(settings.enable_ime, "output IME remains enabled");
+    assert!(!settings.input_system_settings.run_write_ime_messages_system);
+    assert!(
+        !settings
+            .input_system_settings
+            .run_write_keyboard_input_messages_system
+    );
+    let window = h.window;
+    let foreign = h
+        .app
+        .world_mut()
+        .spawn(bevy::prelude::Window::default())
+        .id();
+    let preedit = WindowEvent::Ime(Ime::Preedit {
+        window,
+        value: "0.5".into(),
+        cursor: Some((1, 2)),
+    });
+    let events = h.frame(vec![
+        WindowEvent::Ime(Ime::Enabled { window }),
+        preedit,
+        raw_key(window, KeyCode::ArrowUp, Key::ArrowUp),
+        raw_commit(window, "0.5"),
+        raw_key(window, KeyCode::ArrowDown, Key::ArrowDown),
+        WindowEvent::Ime(Ime::Preedit {
+            window,
+            value: String::new(),
+            cursor: None,
+        }),
+        WindowEvent::Ime(Ime::Disabled { window }),
+        raw_commit(foreign, "foreign"),
+    ]);
+    assert_eq!(events.len(), 5, "{events:?}");
+    assert_eq!(
+        events[0],
+        Event::Ime(ImeEvent::Preedit {
+            text: "0.5".into(),
+            active_range_chars: Some(1..2),
+        })
+    );
+    assert!(matches!(
+        &events[1],
+        Event::Key {
+            key: EguiKey::ArrowUp,
+            pressed: true,
+            ..
+        }
+    ));
+    assert_eq!(events[2], Event::Ime(ImeEvent::Commit("0.5".into())));
+    assert!(matches!(
+        &events[3],
+        Event::Key {
+            key: EguiKey::ArrowDown,
+            pressed: true,
+            ..
+        }
+    ));
+    assert_eq!(
+        events[4],
+        Event::Ime(ImeEvent::Preedit {
+            text: String::new(),
+            active_range_chars: None
+        })
+    );
+    assert!(h.frame(vec![]).is_empty(), "no second-frame IME replay");
+
+    // The opposite raw order must also remain distinct.
+    let events = h.frame(vec![
+        raw_commit(foreign, "not this window"),
+        raw_commit(window, "0.6"),
+        raw_key(window, KeyCode::Tab, Key::Tab),
+    ]);
+    assert_eq!(events.len(), 2, "{events:?}");
+    assert_eq!(events[0], Event::Ime(ImeEvent::Commit("0.6".into())));
+    assert!(matches!(
+        &events[1],
+        Event::Key {
+            key: EguiKey::Tab,
+            pressed: true,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn window_input_respects_global_context_and_mapping_ime_gates() {
+    for gate in 0..4 {
+        let mut h = WindowInputHarness::new();
+        let world = h.app.world_mut();
+        match gate {
+            0 => world.resource_mut::<EguiGlobalSettings>().enable_ime = false,
+            1 => {
+                world
+                    .get_mut::<EguiContextSettings>(h.context)
+                    .unwrap()
+                    .enable_ime = false
+            }
+            2 => {
+                world
+                    .get_mut::<EguiContextSettings>(h.context)
+                    .unwrap()
+                    .input_system_settings
+                    .run_write_ime_messages_system = false;
+            }
+            3 => {
+                world
+                    .resource_mut::<WindowToEguiContextMap>()
+                    .window_to_contexts
+                    .remove(&h.window);
+            }
+            _ => unreachable!(),
+        }
+        let events = h.frame(vec![
+            WindowEvent::Ime(Ime::Preedit {
+                window: h.window,
+                value: "7".into(),
+                cursor: None,
+            }),
+            raw_commit(h.window, "8"),
+            raw_key(h.window, KeyCode::ArrowUp, Key::ArrowUp),
+        ]);
+        assert_eq!(events.len(), 1, "gate={gate}: {events:?}");
+        assert!(matches!(
+            &events[0],
+            Event::Key {
+                key: egui::Key::ArrowUp,
+                ..
+            }
+        ));
+    }
+}
+
+#[test]
+fn window_input_ime_order_does_not_change_pointer_modifiers_or_focus_loss() {
+    use bevy::input::mouse::MouseButtonInput;
+    use bevy::window::{CursorMoved, WindowFocused};
+    use egui::ImeEvent;
+
+    let mut h = WindowInputHarness::new();
+    let window = h.window;
+    let button = |state| {
+        WindowEvent::MouseButtonInput(MouseButtonInput {
+            button: MouseButton::Left,
+            state,
+            window,
+        })
+    };
+    let events = h.frame(vec![
+        WindowEvent::CursorMoved(CursorMoved {
+            window,
+            position: bevy::math::Vec2::new(24., 36.),
+            delta: None,
+        }),
+        raw_key(window, KeyCode::ShiftLeft, Key::Shift),
+        button(ButtonState::Pressed),
+        WindowEvent::KeyboardInput(KeyboardInput {
+            key_code: KeyCode::ShiftLeft,
+            logical_key: Key::Shift,
+            state: ButtonState::Released,
+            window,
+            repeat: false,
+            text: None,
+        }),
+        raw_commit(window, "1.5"),
+        raw_key(window, KeyCode::ArrowUp, Key::ArrowUp),
+        button(ButtonState::Released),
+        WindowEvent::WindowFocused(WindowFocused {
+            window,
+            focused: false,
+        }),
+    ]);
+    let pressed = events
+        .iter()
+        .find(|e| matches!(e, Event::PointerButton { pressed: true, .. }));
+    assert!(matches!(pressed, Some(Event::PointerButton { modifiers, .. }) if modifiers.shift));
+    let keyboard_order: Vec<_> = events
+        .iter()
+        .filter(|e| {
+            matches!(
+                e,
+                Event::Ime(_) | Event::Key { .. } | Event::WindowFocused(_)
+            )
+        })
+        .collect();
+    assert_eq!(keyboard_order.len(), 3, "{events:?}");
+    assert_eq!(
+        keyboard_order[0],
+        &Event::Ime(ImeEvent::Commit("1.5".into()))
+    );
+    assert!(
+        matches!(keyboard_order[1], Event::Key { key: egui::Key::ArrowUp, modifiers, .. } if !modifiers.shift)
+    );
+    assert_eq!(keyboard_order[2], &Event::WindowFocused(false));
 }
