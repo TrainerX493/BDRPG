@@ -259,7 +259,7 @@ fn height_field(
     // Read the old owner before egui registers the forward focus transfer.
     let owned = interactive && ui.memory(|mem| mem.has_focus(id));
     let editing = interactive
-        && opening.is_none()
+        && opening.as_ref().is_none_or(|batch| !batch.fresh())
         && (owned
             || ui.memory_mut(|mem| {
                 mem.interested_in_focus(id, ui.layer_id());
@@ -277,7 +277,7 @@ fn height_field(
             numeric_draft::start_text(ui, id, text);
         }
         tab_suffix = owned
-            .then(|| numeric_draft::take_tab_suffix(ui, false))
+            .then(|| numeric_draft::take_tab_suffix(ui, id, owner, false))
             .flatten();
         numeric_draft::discard_abandoned_ime_suffix(ui, id, owner, &mut tab_suffix);
         numeric_draft::ordered_prefix(
@@ -351,25 +351,11 @@ fn height_field(
     .on_hover_text(HELP);
 
     let mut opening_ends = false;
-    if let Some(batch) = numeric_draft::take_caret_keys(ui, &widget, owner) {
-        batch.apply(
-            ui,
-            &widget,
-            DraftEdit {
-                text: &mut *text,
-                edited: &mut edited,
-                undo_adjustment: true,
-            },
-            &mut |action, text, _| adjust_draft(dims, exact, action, text),
-        );
-    }
-    if let Some(batch) =
-        opening.filter(|_| widget.clicked_by(egui::PointerButton::Primary) && widget.has_focus())
-    {
+    if let Some(batch) = opening.filter(|batch| batch.verified(&widget)) {
         // When invalid text is drawn as a real TextEdit, its opening click
         // moves a caret. The first focused pass would select the full old
         // draft; do the same before consuming reserved same-frame typing.
-        if valid.is_none() {
+        if batch.fresh() && valid.is_none() {
             numeric_draft::start_text(ui, id, text);
         }
         let opened = batch.apply(
@@ -405,9 +391,9 @@ fn height_field(
             || opening_ends
             || !interactive)
         && numeric_draft::cancel_composition(ui, id, owner, text);
-    let interrupted = numeric_draft::interrupted_composition(ui, id, owner) || abandoned_preedit;
+    let interrupted = numeric_draft::external_interruption(ui, id, owner) || abandoned_preedit;
     let blocked_gesture = numeric_draft::blocked_preedit_gesture(ui, &widget, owner, interrupted);
-    numeric_draft::remember_field(ui, id, owner);
+    numeric_draft::remember_field(ui, &widget, owner);
     ui.ctx().accesskit_node_builder(id, |node| {
         node.set_label(FIELD);
         if let Some((low, high)) = limits(dims, exact) {
@@ -485,9 +471,7 @@ pub(super) fn show(
         return;
     }
     let owner = FieldOwner::Wall(draft.map, editor.prompt);
-    if !numeric_draft::claim_click_text(ctx, owner) {
-        numeric_draft::resume(ctx, owner);
-    }
+    numeric_draft::claim_click_text(ctx, owner);
     let map = editor.session.map();
     let name = map.name.clone();
     let dims = map.dungeon().dimensions();
@@ -2707,4 +2691,340 @@ fn wall_held_selection_drag_interrupts_an_active_preedit_before_terminal() {
         3250
     );
     assert_eq!(h.state().session.revision(), 1);
+}
+
+#[cfg(test)]
+fn wall_pointer(h: &mut egui_kittest::Harness<'_, Editor>, pos: egui::Pos2, pressed: bool) {
+    h.input_mut().events.extend([
+        Event::PointerMoved(pos),
+        Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        },
+    ]);
+}
+
+#[cfg(test)]
+fn wall_preedit(s: &str) -> Event {
+    Event::Ime(egui::ImeEvent::Preedit {
+        text: s.into(),
+        active_range_chars: None,
+    })
+}
+
+#[cfg(test)]
+fn wall_commit(s: &str) -> Event {
+    Event::Ime(egui::ImeEvent::Commit(s.into()))
+}
+
+#[cfg(test)]
+fn wall_select_all() -> Event {
+    Event::Key {
+        key: Key::A,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Modifiers::COMMAND | Modifiers::CTRL,
+    }
+}
+
+#[test]
+fn wall_fresh_owned_press_accepts_direct_and_deferred_ime_before_release() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+    for schedule in 0..3 {
+        for preedit in [false, true] {
+            let (_tmp, mut h) = full_numeric_harness(true);
+            h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+            h.run();
+            h.event(Event::Text("1.3".into()));
+            h.run();
+            let rect = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
+            let pos = egui::pos2(rect.right() - 2., rect.center().y);
+            h.event(Event::PointerMoved(pos));
+            h.run();
+            wall_pointer(&mut h, pos, true);
+            if schedule == 2 {
+                h.step();
+            }
+            h.input_mut().events.push(if preedit {
+                wall_preedit("7")
+            } else {
+                wall_commit("5")
+            });
+            if schedule != 0 {
+                h.step();
+            }
+            wall_pointer(&mut h, pos, false);
+            if schedule == 2 {
+                h.step();
+            }
+            if preedit {
+                h.input_mut().events.push(wall_commit("5"));
+            }
+            h.step();
+            h.run();
+            assert_eq!(
+                draft_text(&h),
+                "1.35",
+                "schedule={schedule}, preedit={preedit}"
+            );
+            assert_eq!(h.state().session.revision(), 0);
+            h.get_by_label("Apply").click();
+            h.run();
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                3375
+            );
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+}
+
+#[test]
+fn wall_focused_caret_ime_submit_and_navigation_have_native_successors() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+    for split in [false, true] {
+        for boundary in [press(Key::Enter), press(Key::Tab), shift_tab()] {
+            let reverse = matches!(&boundary, Event::Key { key: Key::Tab, modifiers, .. } if modifiers.shift_only());
+            let tab = matches!(&boundary, Event::Key { key: Key::Tab, .. });
+            let (_tmp, mut h) = full_numeric_harness(false);
+            h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+            h.run();
+            let rect = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
+            let pos = egui::pos2(rect.right() - 2., rect.center().y);
+            h.event(Event::PointerMoved(pos));
+            h.run();
+            wall_pointer(&mut h, pos, true);
+            wall_pointer(&mut h, pos, false);
+            if split {
+                h.step();
+                h.run();
+            }
+            h.input_mut()
+                .events
+                .extend([wall_select_all(), wall_commit("1.5")]);
+            if split {
+                h.step();
+            }
+            h.input_mut().events.push(boundary.clone());
+            if split {
+                h.step();
+                h.run();
+                assert_eq!(draft_text(&h), "1.5");
+                assert!(!h
+                    .get_by_role_and_label(Role::SpinButton, FIELD)
+                    .is_focused());
+                if reverse {
+                    assert!(h.get_by_label("Cancel").is_focused());
+                } else if tab {
+                    assert!(h.get_by_label(EXACT_LABEL).is_focused());
+                }
+            }
+            if tab {
+                h.input_mut().events.push(press(Key::Space));
+            }
+            h.step();
+            h.run();
+            if reverse {
+                assert!(
+                    h.state().dialog.is_none(),
+                    "split={split}: reverse successor Cancel"
+                );
+                assert_eq!(h.state().session.revision(), 0);
+                continue;
+            }
+            assert_eq!(draft_text(&h), "1.5", "split={split}, {boundary:?}");
+            assert!(!h
+                .get_by_role_and_label(Role::SpinButton, FIELD)
+                .is_focused());
+            if tab {
+                assert!(h.get_by_label(EXACT_LABEL).is_focused());
+                assert!(h.state().exact_paint_height, "Space reaches Exact height");
+            }
+            assert_eq!(h.state().session.revision(), 0);
+            h.get_by_label("Apply").click();
+            h.run();
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                3750
+            );
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+}
+
+#[test]
+fn wall_native_and_deferred_same_field_interruption_uses_single_terminal_rule() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+    for deferred in [false, true] {
+        for split in [false, true] {
+            for new_preedit in [false, true] {
+                let (_tmp, mut h) = full_numeric_harness(true);
+                let rect = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
+                let pos = egui::pos2(rect.right() - 2., rect.center().y);
+                if deferred {
+                    h.ctx
+                        .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                    h.event(Event::PointerMoved(pos));
+                    h.run();
+                    wall_pointer(&mut h, pos, true);
+                    wall_pointer(&mut h, pos, false);
+                    h.input_mut().events.push(wall_preedit("2"));
+                    h.step(); // live tail not yet rendered
+                } else {
+                    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+                    h.run();
+                    h.event(wall_preedit("2"));
+                    h.run();
+                    assert_eq!(draft_text(&h), "2");
+                }
+                // The immediately following caret gesture interrupts the
+                // existing owner even when its Preedit was only deferred.
+                wall_pointer(&mut h, pos, true);
+                if split {
+                    h.step();
+                }
+                wall_pointer(&mut h, pos, false);
+                if split {
+                    h.step();
+                }
+                if new_preedit {
+                    h.input_mut().events.extend([
+                        wall_select_all(),
+                        wall_preedit("7"),
+                        wall_commit("1.5"),
+                    ]);
+                } else {
+                    h.input_mut().events.push(wall_commit("3")); // one ambiguous terminal
+                    h.step();
+                    h.run();
+                    assert_eq!(draft_text(&h), "1.2", "deferred={deferred}, split={split}");
+                    h.input_mut()
+                        .events
+                        .extend([wall_select_all(), wall_commit("1.5")]);
+                }
+                h.step();
+                h.run();
+                assert_eq!(
+                    draft_text(&h),
+                    "1.5",
+                    "deferred={deferred}, split={split}, new={new_preedit}"
+                );
+                assert_eq!(h.state().session.revision(), 0);
+                h.get_by_label("Apply").click();
+                h.run();
+                assert_eq!(
+                    h.state()
+                        .session
+                        .map()
+                        .dungeon()
+                        .dimensions()
+                        .wall_height_mm,
+                    3750
+                );
+                assert_eq!(h.state().session.revision(), 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn wall_external_press_quarantines_late_ime_until_release() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+    for state in 0..3 {
+        let deferred = state == 2;
+        for split in [false, true] {
+            for target in ["Apply", EXACT_LABEL] {
+                let (_tmp, mut h) = full_numeric_harness(true);
+                if deferred {
+                    h.ctx
+                        .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                    let pos = h
+                        .get_by_role_and_label(Role::SpinButton, FIELD)
+                        .rect()
+                        .center();
+                    h.event(Event::PointerMoved(pos));
+                    h.run();
+                    wall_pointer(&mut h, pos, true);
+                    wall_pointer(&mut h, pos, false);
+                    h.input_mut().events.extend([
+                        Event::Text("1.3".into()),
+                        wall_select_all(),
+                        wall_preedit("2"),
+                    ]);
+                    h.step();
+                } else {
+                    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+                    h.run();
+                    h.event(Event::Text("1.3".into()));
+                    h.run();
+                    // Apply was enabled in the last rendered pass. Deliver
+                    // preedit and the external press together to exercise
+                    // the previous hit target as well as the held terminal.
+                    h.input_mut()
+                        .events
+                        .extend([wall_select_all(), wall_preedit("2")]);
+                    if state == 1 {
+                        h.step();
+                        h.run();
+                        assert_eq!(draft_text(&h), "2");
+                    }
+                }
+                let pos = h.get_by_label(target).rect().center();
+                wall_pointer(&mut h, pos, true);
+                if split {
+                    h.step();
+                }
+                h.input_mut().events.push(wall_commit("5"));
+                if split {
+                    h.step();
+                    assert_eq!(draft_text(&h), "1.3");
+                }
+                wall_pointer(&mut h, pos, false);
+                h.run();
+                let case = format!("{target}, state={state}, split={split}");
+                assert_eq!(draft_text(&h), "1.3", "{case}");
+                assert_eq!(h.state().session.revision(), 0, "{case}");
+                assert_eq!(
+                    h.state()
+                        .session
+                        .map()
+                        .dungeon()
+                        .dimensions()
+                        .wall_height_mm,
+                    3000,
+                    "{case}"
+                );
+                h.get_by_label("Apply").click();
+                h.run();
+                assert_eq!(
+                    h.state()
+                        .session
+                        .map()
+                        .dungeon()
+                        .dimensions()
+                        .wall_height_mm,
+                    3250,
+                    "{case}"
+                );
+                assert_eq!(h.state().session.revision(), 1, "{case}");
+            }
+        }
+    }
 }

@@ -253,16 +253,8 @@ fn adjust_unfocused(
     resolved
 }
 
-pub(super) fn remember_field(ui: &Ui, id: Id, map: MapId) {
-    numeric_draft::remember_field(ui, id, FieldOwner::Floor(map));
-}
-
 pub(crate) fn claim_elevation_click_text(ctx: &egui::Context, map: MapId) -> bool {
     numeric_draft::claim_click_text(ctx, FieldOwner::Floor(map))
-}
-
-pub(crate) fn resume_elevation_tab(ctx: &egui::Context, map: MapId) {
-    numeric_draft::resume(ctx, FieldOwner::Floor(map));
 }
 
 pub(super) use crate::numeric_draft::restore_opening_click_focus_policy;
@@ -331,7 +323,7 @@ pub(super) fn field(
             prior
         })
         .filter(|draft| {
-            opening.is_none()
+            opening.as_ref().is_none_or(|batch| !batch.fresh())
                 && draft.map == map
                 && draft.base == *height
                 && draft.precision == precision
@@ -350,7 +342,7 @@ pub(super) fn field(
     let before = *height;
     let owns_draft = interactive && !fresh && ui.memory(|mem| mem.has_focus(id));
     let mut tab_suffix = owns_draft
-        .then(|| numeric_draft::take_tab_suffix(ui, map_press))
+        .then(|| numeric_draft::take_tab_suffix(ui, id, owner, map_press))
         .flatten();
     numeric_draft::discard_abandoned_ime_suffix(ui, id, owner, &mut tab_suffix);
     let leaving_by_tab = tab_suffix.is_some();
@@ -423,21 +415,6 @@ pub(super) fn field(
             interactive,
         );
         draft.edited |= widget.changed();
-        if let Some(batch) = numeric_draft::take_caret_keys(ui, &widget, owner) {
-            let opened = batch.apply(
-                ui,
-                &widget,
-                DraftEdit {
-                    text: &mut draft.text,
-                    edited: &mut draft.edited,
-                    undo_adjustment: false,
-                },
-                &mut |request, text, edited| {
-                    adjust_draft(ui, height, precision, request, text, edited)
-                },
-            );
-            resolved = opened.resolved.or(resolved);
-        }
         ui.ctx()
             .accesskit_node_builder(id, |node| node.clear_label());
         widget
@@ -469,29 +446,25 @@ pub(super) fn field(
                 resolved = Some(true);
             }
         }
-        if let Some(batch) =
-            opening.filter(|_| widget.clicked_by(PointerButton::Primary) && widget.has_focus())
-        {
-            let opened = batch.apply(
-                ui,
-                &widget,
-                DraftEdit {
-                    text: &mut draft.text,
-                    edited: &mut draft.edited,
-                    undo_adjustment: false,
-                },
-                &mut |request, text, edited| {
-                    adjust_draft(ui, height, precision, request, text, edited)
-                },
-            );
-            opening_ends = opened.ends;
-            opening_cancelled = opened.cancelled;
-            resolved = opened.resolved.or(resolved);
-            forward_keys = opened.forward;
-        }
         widget
     }
     .on_hover_text(HELP);
+    if let Some(batch) = opening.filter(|batch| batch.verified(&widget)) {
+        let opened = batch.apply(
+            ui,
+            &widget,
+            DraftEdit {
+                text: &mut draft.text,
+                edited: &mut draft.edited,
+                undo_adjustment: false,
+            },
+            &mut |request, text, edited| adjust_draft(ui, height, precision, request, text, edited),
+        );
+        opening_ends = opened.ends;
+        opening_cancelled = opened.cancelled;
+        resolved = opened.resolved.or(resolved);
+        forward_keys = opened.forward;
+    }
     ui.ctx().accesskit_node_builder(id, |node| {
         let range = editable_display_range();
         node.set_min_numeric_value(*range.start());
@@ -511,7 +484,7 @@ pub(super) fn field(
     let abandoned_preedit = (finish || map_press || !interactive || !widget.has_focus())
         && pending_preedit
         && numeric_draft::cancel_composition(ui, id, owner, &mut draft.text);
-    let interrupted_preedit = numeric_draft::interrupted_composition(ui, id, owner);
+    let interrupted_preedit = numeric_draft::external_interruption(ui, id, owner);
     let blocked_gesture = numeric_draft::blocked_preedit_gesture(
         ui,
         &widget,
@@ -564,6 +537,7 @@ pub(super) fn field(
         draft.pass = pass;
         ui.data_mut(|data| data.insert_temp(draft_id, draft));
     }
+    numeric_draft::remember_field(ui, &widget, owner);
     if let Some(keys) = forward_keys {
         numeric_draft::forward_from_opening_click(ui, id, keys);
     }
@@ -859,13 +833,9 @@ mod tests {
                     .with_pixels_per_point(scale)
                     .build_ui_state(
                         |ui, (before, level, msg, after)| {
-                            if !claim_elevation_click_text(ui.ctx(), map) {
-                                resume_elevation_tab(ui.ctx(), map);
-                            }
+                            claim_elevation_click_text(ui.ctx(), map);
                             ui.add(egui::TextEdit::singleline(before).id(left));
-                            let id = ui.next_auto_id();
                             field(ui, level, msg, MapId(1), false, Precision::Exact, false);
-                            remember_field(ui, id, map);
                             ui.memory_mut(|mem| mem.interested_in_focus(right, ui.layer_id()));
                             ui.add(egui::TextEdit::singleline(after).id(right));
                             restore_opening_click_focus_policy(ui.ctx());

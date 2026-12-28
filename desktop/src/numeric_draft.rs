@@ -351,11 +351,59 @@ impl FieldOwner {
 }
 
 #[derive(Clone)]
+struct ShownField {
+    id: Id,
+    owner: FieldOwner,
+    pass: u64,
+    rect: egui::Rect,
+    layer: egui::LayerId,
+    enabled: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Gesture {
+    None,
+    Press,
+    Click,
+    Release,
+    Drag,
+    External,
+}
+
+impl Gesture {
+    fn same_field(self) -> bool {
+        matches!(self, Self::Press | Self::Click | Self::Release | Self::Drag)
+    }
+    fn caret(self) -> bool {
+        matches!(self, Self::Press | Self::Click | Self::Drag)
+    }
+}
+
+#[derive(Clone)]
+struct FieldPress {
+    id: Id,
+    owner: FieldOwner,
+    pass: u64,
+    editing: bool,
+}
+
+#[derive(Clone)]
+struct PointerPlan {
+    id: Id,
+    owner: FieldOwner,
+    pass: u64,
+    gesture: Gesture,
+    claimed: bool,
+}
+
+#[derive(Clone)]
 pub(crate) struct Opening {
     id: Id,
     owner: FieldOwner,
     pass: u64,
     keys: Vec<Event>,
+    fresh: bool,
+    gesture: Gesture,
 }
 
 #[derive(Clone)]
@@ -374,29 +422,6 @@ struct OpeningKeys {
     keys: Vec<Event>,
 }
 
-#[derive(Clone)]
-struct CaretKeys(Opening);
-
-// The already-focused field's verified same-field click must place its
-// native caret before subsequent fresh IME/typing is interpreted.
-pub(crate) fn take_caret_keys(ui: &Ui, widget: &Response, owner: FieldOwner) -> Option<Opening> {
-    let key = widget.id.with("numeric_caret_keys");
-    let pass = ui.ctx().cumulative_pass_nr();
-    let pending = ui
-        .data_mut(|data| {
-            let pending = data.get_temp::<CaretKeys>(key);
-            data.remove::<CaretKeys>(key);
-            pending
-        })?
-        .0;
-    (pending.owner == owner
-        && pending.pass == pass
-        && pending.id == widget.id
-        && widget.clicked_by(PointerButton::Primary)
-        && widget.has_focus())
-    .then_some(pending)
-}
-
 pub(crate) fn deferred_preedit(ui: &Ui, id: Id, owner: FieldOwner) -> bool {
     let pass = ui.ctx().cumulative_pass_nr();
     ui.data(|data| data.get_temp::<OpeningKeys>(owner.slot()))
@@ -406,106 +431,300 @@ pub(crate) fn deferred_preedit(ui: &Ui, id: Id, owner: FieldOwner) -> bool {
 #[derive(Clone)]
 struct ClickSurrender(egui::SurrenderFocusOn);
 
-pub(crate) fn remember_field(ui: &Ui, id: Id, owner: FieldOwner) {
-    let shown = Opening {
-        id,
+pub(crate) fn remember_field(ui: &Ui, widget: &Response, owner: FieldOwner) {
+    let pass = ui.ctx().cumulative_pass_nr();
+    let held = ui.input(|input| input.pointer.primary_down())
+        && (widget.is_pointer_button_down_on() || widget.dragged_by(PointerButton::Primary));
+    let editing = widget.has_focus();
+    let shown = ShownField {
+        id: widget.id,
         owner,
-        pass: ui.ctx().cumulative_pass_nr(),
-        keys: Vec::new(),
+        pass,
+        rect: widget.interact_rect,
+        layer: widget.layer_id,
+        enabled: widget.enabled(),
     };
-    ui.data_mut(|data| data.insert_temp(owner.slot(), shown));
+    ui.data_mut(|data| {
+        data.insert_temp(owner.slot(), shown);
+        if held {
+            data.insert_temp(
+                owner.slot(),
+                FieldPress {
+                    id: widget.id,
+                    owner,
+                    pass,
+                    editing,
+                },
+            );
+        } else {
+            data.remove::<FieldPress>(owner.slot());
+        }
+    });
 }
 
-fn shown_field(ctx: &egui::Context, owner: FieldOwner) -> Option<Opening> {
-    ctx.data(|data| data.get_temp::<Opening>(owner.slot()))
+fn shown_field(ctx: &egui::Context, owner: FieldOwner) -> Option<ShownField> {
+    ctx.data(|data| data.get_temp::<ShownField>(owner.slot()))
         .filter(|shown| {
             shown.owner == owner && shown.pass.checked_add(1) == Some(ctx.cumulative_pass_nr())
         })
 }
 
-// Reserve the verified opening click's keys before any other widget sees them.
-// The spinner takes the keys only if its ID and pass match egui's click.
-// Return true when the batch still belongs to editing, not after Escape.
-pub(crate) fn claim_click_text(ctx: &egui::Context, owner: FieldOwner) -> bool {
-    let Some(mut shown) = shown_field(ctx, owner) else {
-        return false;
-    };
-    if !shown.keys.is_empty() {
-        // The workspace router may already have reserved the modal click.
-        return !shown.keys.iter().any(escape_press);
-    }
-    if ctx.memory(|mem| mem.has_focus(shown.id))
-        || !ctx.interaction_snapshot(|hit| hit.clicked == Some(shown.id))
-    {
-        return false;
-    }
-    let Some(start) = ctx.read_response(shown.id).and_then(|widget| {
-        ctx.memory(|mem| mem.allows_interaction(widget.layer_id))
-            .then(|| click_start(&widget, true))
-            .flatten()
-    }) else {
-        return false;
-    };
-    let cancelled = ctx.input_mut(|input| {
-        let end = input.events[start..]
-            .iter()
-            .position(draft_boundary)
-            .map(|at| start + at)
-            .filter(|&at| escape_press(&input.events[at]));
-        if let Some(end) = end {
-            // Tell the spinner that its click was cancelled. Leave Escape and
-            // subsequent keys in place so ordinary shortcuts can see them.
-            shown.keys.push(input.events[end].clone());
-            input
-                .events
-                .extract_if(start..end, |event| numeric_edit(event))
-                .for_each(drop);
-        } else {
-            shown.keys = input
-                .events
-                .extract_if(start.., |event| numeric_edit(event))
-                .collect();
-        }
-        end.is_some()
+fn plan(ctx: &egui::Context, id: Id, owner: FieldOwner) -> Gesture {
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data(|data| data.get_temp::<PointerPlan>(owner.slot()))
+        .filter(|p| p.id == id && p.owner == owner && p.pass == pass)
+        .map_or(Gesture::None, |p| p.gesture)
+}
+
+fn point_in_field(ctx: &egui::Context, shown: &ShownField, pos: egui::Pos2) -> bool {
+    shown.enabled
+        && ctx.memory(|mem| mem.allows_interaction(shown.layer))
+        && ctx.layer_id_at(pos) == Some(shown.layer)
+        && shown.rect.contains(
+            ctx.layer_transform_from_global(shown.layer)
+                .map_or(pos, |t| t * pos),
+        )
+}
+
+// Classify the original raw gesture once, before prepending a deferred
+// composition or extracting its owned suffix. A release of a tracked
+// ordinary press does not move the caret a second time.
+fn classify_pointer(ctx: &egui::Context, shown: &ShownField) -> (Gesture, Option<usize>) {
+    let pass = ctx.cumulative_pass_nr();
+    let held = ctx
+        .data(|data| data.get_temp::<FieldPress>(shown.owner.slot()))
+        .filter(|p| {
+            p.owner == shown.owner && p.id == shown.id && p.pass.checked_add(1) == Some(pass)
+        });
+    let (primary, press_pos, double, dragging) = ctx.input(|input| {
+        let primary = single_primary_gesture(&input.events);
+        let pos = primary
+            .as_ref()
+            .and_then(|p| p.press)
+            .and_then(|at| match input.events[at] {
+                Event::PointerButton { pos, .. } => Some(pos),
+                _ => None,
+            });
+        (
+            primary,
+            pos,
+            input.pointer.button_double_clicked(PointerButton::Primary)
+                || input.pointer.button_triple_clicked(PointerButton::Primary),
+            input.pointer.primary_down(),
+        )
     });
-    if !cancelled {
-        crate::shortcuts::normalize_text_keys(&mut shown.keys);
-        // Egui already read navigation keys in begin_pass. Don't let that
-        // request depart the old owner before the spinner has its click.
-        ctx.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
+    let (clicked, dragged, stopped) = ctx.interaction_snapshot(|hit| {
+        (
+            hit.clicked == Some(shown.id),
+            hit.dragged == Some(shown.id),
+            hit.drag_stopped == Some(shown.id),
+        )
+    });
+    let Some(primary) = primary else {
+        return (Gesture::External, None);
+    };
+    if let Some(at) = primary.press {
+        if !press_pos.is_some_and(|pos| point_in_field(ctx, shown, pos)) {
+            return (Gesture::External, None);
+        }
+        if let Some(release) = primary.release {
+            if clicked {
+                return (
+                    Gesture::Click,
+                    Some(if double { release + 1 } else { at + 1 }),
+                );
+            }
+            return (Gesture::Drag, None);
+        }
+        return (Gesture::Press, Some(at + 1));
     }
-    ctx.data_mut(|data| data.insert_temp(owner.slot(), shown));
-    !cancelled
+    if let Some(at) = primary.release {
+        if held.as_ref().is_some_and(|p| p.editing) && !double && !stopped {
+            return (Gesture::Release, None);
+        }
+        if clicked {
+            return (Gesture::Click, Some(at + 1));
+        }
+        return (
+            if held.is_some() || stopped {
+                Gesture::Drag
+            } else {
+                Gesture::External
+            },
+            None,
+        );
+    }
+    if dragged && dragging {
+        return (Gesture::Drag, None);
+    }
+    (Gesture::None, None)
+}
+
+// Owner-specific early routing. A reserved suffix belongs to the verified
+// native caret, not to the widget egui may already be about to focus on Tab.
+// Both the workspace router and a standalone dialog harness may call this;
+// the second call in the same pass must not reclassify modified events.
+pub(crate) fn claim_click_text(ctx: &egui::Context, owner: FieldOwner) -> bool {
+    let pass = ctx.cumulative_pass_nr();
+    if let Some(p) = ctx
+        .data(|data| data.get_temp::<PointerPlan>(owner.slot()))
+        .filter(|p| p.owner == owner && p.pass == pass)
+    {
+        return p.claimed;
+    }
+    let Some(shown) = shown_field(ctx, owner) else {
+        // A replaced map/prompt cannot have a deferred owner. Egui may
+        // already have installed its immediately queued predecessor.
+        let stale_navigation = ctx.data_mut(|data| {
+            let tab = data.get_temp::<OpeningTab>(owner.slot());
+            data.remove::<OpeningTab>(owner.slot());
+            data.remove::<OpeningKeys>(owner.slot());
+            tab.is_some_and(|p| p.pass.checked_add(1) == Some(pass))
+        });
+        if stale_navigation {
+            ctx.memory_mut(|mem| {
+                if let Some(id) = mem.focused() {
+                    mem.surrender_focus(id);
+                }
+            });
+        }
+        return false;
+    };
+    // Reading a response can surrender focus. Capture the editing owner first.
+    let focused = ctx.memory(|mem| mem.has_focus(shown.id));
+    let (gesture, start) = classify_pointer(ctx, &shown);
+    let mut routed = PointerPlan {
+        id: shown.id,
+        owner,
+        pass,
+        gesture,
+        claimed: false,
+    };
+    // Consume deferred owner state before claiming new input. Ordinary
+    // release is not a new caret edge and may carry the deferred Commit.
+    let replay = resume(ctx, owner, gesture);
+    advance_external_gesture(ctx, shown.id, owner);
+    if let Some(start) = start.filter(|_| replay.as_ref().is_none_or(|p| p.before_caret)) {
+        let eligible = if focused {
+            gesture.caret()
+                && ctx.input(|input| {
+                    input.focused && !input.events.contains(&Event::WindowFocused(false))
+                })
+        } else {
+            gesture == Gesture::Click
+                && ctx
+                    .read_response(shown.id)
+                    .is_some_and(|widget| click_start(&widget, true).is_some())
+        };
+        if eligible {
+            // For a true opening click, preserve the old click-only rule;
+            // its text starts after release. Focused ordinary presses have
+            // already selected their caret at press, not release.
+            let start = if focused {
+                start
+            } else {
+                ctx.input(|input| {
+                    single_primary_gesture(&input.events)
+                        .and_then(|primary| primary.release)
+                        .map(|at| at + 1)
+                })
+                .unwrap_or(start)
+            };
+            let cancelled = ctx.input_mut(|input| {
+                if start > input.events.len() {
+                    return None;
+                }
+                let tail = &input.events[start..];
+                if !tail.iter().any(numeric_edit) {
+                    return None;
+                }
+                // Do not reroute ordinary caret gestures that contain no
+                // IME and no navigation. Existing native selection handles
+                // those. An actual opening still captures all text keys.
+                if focused && !tail.iter().any(|e| matches!(e, Event::Ime(_))) {
+                    return None;
+                }
+                let escape = tail
+                    .iter()
+                    .position(draft_boundary)
+                    .map(|at| start + at)
+                    .filter(|&at| escape_press(&input.events[at]));
+                let keys = if let Some(end) = escape {
+                    let keys = vec![input.events[end].clone()];
+                    input
+                        .events
+                        .extract_if(start..end, numeric_edit)
+                        .for_each(drop);
+                    keys
+                } else {
+                    input.events.extract_if(start.., numeric_edit).collect()
+                };
+                Some((escape.is_some(), keys))
+            });
+            if let Some((cancelled, mut keys)) = cancelled {
+                if !cancelled {
+                    crate::shortcuts::normalize_text_keys(&mut keys);
+                    ctx.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
+                }
+                ctx.data_mut(|data| {
+                    data.insert_temp(
+                        owner.slot(),
+                        Opening {
+                            id: shown.id,
+                            owner,
+                            pass,
+                            keys,
+                            fresh: !focused,
+                            gesture,
+                        },
+                    )
+                });
+                routed.claimed = !cancelled;
+            }
+        }
+    }
+    // The original raw suffix was partitioned before prepending deferred
+    // keys, so its press/release indices cannot be shifted by replay.
+    if let Some(replay) = replay {
+        ctx.input_mut(|input| {
+            let mut keys = replay.keys;
+            keys.append(&mut input.events);
+            input.events = keys;
+        });
+    }
+    let claimed = routed.claimed;
+    ctx.data_mut(|data| data.insert_temp(owner.slot(), routed));
+    claimed
 }
 
 pub(crate) fn take_click_text_claim(ui: &Ui, id: Id, owner: FieldOwner) -> Option<Opening> {
     let pass = ui.ctx().cumulative_pass_nr();
     ui.data_mut(|data| {
-        let shown = data.get_temp::<Opening>(owner.slot())?;
-        if shown.owner != owner
-            || shown.id != id
-            || shown.pass.checked_add(1) != Some(pass)
-            || shown.keys.is_empty()
-        {
+        let batch = data.get_temp::<Opening>(owner.slot())?;
+        if batch.owner != owner || batch.id != id || batch.pass != pass || batch.keys.is_empty() {
             return None;
         }
         data.remove::<Opening>(owner.slot());
-        Some(shown)
+        Some(batch)
     })
-    .inspect(|_| fresh_edit_session(ui, id))
+    .inspect(|batch| {
+        if batch.fresh {
+            fresh_edit_session(ui, id);
+        }
+    })
 }
 
-fn safe_resume(ctx: &egui::Context) -> bool {
+fn safe_resume(ctx: &egui::Context, gesture: Gesture, allow_tab: bool) -> bool {
     ctx.input(|input| {
         numeric_keyboard_batch(input)
             && !input.events.iter().any(|event| {
                 matches!(
                     event,
-                    Event::PointerButton { .. }
-                        | Event::PointerGone
-                        | Event::Touch { .. }
-                        | Event::AccessKitActionRequest(_)
-                ) || tab_press(event)
+                    Event::PointerButton { .. } if gesture != Gesture::Release
+                ) || matches!(
+                    event,
+                    Event::PointerGone | Event::Touch { .. } | Event::AccessKitActionRequest(_)
+                ) || !allow_tab && tab_press(event)
             })
     })
 }
@@ -538,9 +757,15 @@ pub(crate) fn discard_replaced_wall_prompt(ctx: &egui::Context, owner: Option<Fi
     }
 }
 
-// Shift-Tab installs the native predecessor on the following pass. An
-// unfinished IME opening similarly waits for its own focused text editor.
-pub(crate) fn resume(ctx: &egui::Context, owner: FieldOwner) {
+struct Replay {
+    keys: Vec<Event>,
+    before_caret: bool,
+}
+
+// Decide deferred ownership from the original events before reserving a
+// new caret suffix. The caller prepends the approved keys only after that
+// partition (or never, on cancellation).
+fn resume(ctx: &egui::Context, owner: FieldOwner, gesture: Gesture) -> Option<Replay> {
     if matches!(owner, FieldOwner::Wall(..)) {
         discard_replaced_wall_prompt(ctx, Some(owner));
     }
@@ -557,23 +782,40 @@ pub(crate) fn resume(ctx: &egui::Context, owner: FieldOwner) {
         .as_ref()
         .is_some_and(|p| p.owner != owner && p.pass.checked_add(1) == Some(pass))
     {
-        // Egui installs the old prompt's queued predecessor at begin_pass.
-        // Its widget IDs no longer exist. Do not leave Accessibility or the
-        // new prompt with a focus target from the previous prompt.
         ctx.memory_mut(|mem| {
             if let Some(id) = mem.focused() {
                 mem.surrender_focus(id);
             }
         });
     }
-    if !safe_resume(ctx) {
+    if !safe_resume(ctx, gesture, text.is_some()) || gesture.caret() {
         if let Some(p) = text {
-            // A deferred opening preedit was never delivered. Its cancellation
-            // must still block this pass's map press or Apply, just as an
-            // already-visible native preedit would.
-            discard_deferred_preedit(ctx, p.field, owner);
+            // A terminal before a subsequent pointer edge still completes
+            // the deferred composition's own prefix. Later events must
+            // belong to the new verified caret or be abandoned.
+            let closed_before_caret = gesture != Gesture::None
+                && gesture != Gesture::Release
+                && ctx.memory(|mem| mem.has_focus(p.field))
+                && ctx.input(|input| {
+                    let at = input.events.iter().position(|event| {
+                        pointer_boundary(event)
+                            || gesture == Gesture::Drag && matches!(event, Event::PointerMoved(_))
+                    });
+                    at.is_some_and(|at| {
+                        let mut prior = p.keys.clone();
+                        prior.extend_from_slice(&input.events[..at]);
+                        !prior.iter().any(draft_boundary) && closed_composition(false, &prior)
+                    })
+                });
+            if closed_before_caret {
+                return Some(Replay {
+                    keys: p.keys,
+                    before_caret: true,
+                });
+            }
+            discard_deferred_preedit(ctx, p.field, owner, gesture);
         }
-        return;
+        return None;
     }
     let keys = if let Some(p) = tab.filter(|p| {
         p.owner == owner
@@ -585,18 +827,17 @@ pub(crate) fn resume(ctx: &egui::Context, owner: FieldOwner) {
         p.keys
     } else if let Some(p) = text {
         if !ctx.memory(|mem| mem.has_focus(p.field)) {
-            discard_deferred_preedit(ctx, p.field, owner);
-            return;
+            discard_deferred_preedit(ctx, p.field, owner, gesture);
+            return None;
         }
         p.keys
     } else {
-        return;
+        return None;
     };
-    ctx.input_mut(|input| {
-        let mut keys = keys;
-        keys.append(&mut input.events);
-        input.events = keys;
-    });
+    Some(Replay {
+        keys,
+        before_caret: false,
+    })
 }
 
 pub(crate) fn forward_from_opening_click(ui: &Ui, id: Id, keys: Vec<Event>) {
@@ -631,7 +872,13 @@ pub(crate) fn restore_opening_click_focus_policy(ctx: &egui::Context) {
 // events out of this field only, so neither the old nor the deferred focus can
 // read that suffix as edits. Native input delivers a single canvas gesture
 // before or after the keyboard prefix; a canvas press doesn't own that text.
-pub(crate) fn take_tab_suffix(ui: &Ui, map_press: bool) -> Option<Vec<Event>> {
+pub(crate) fn take_tab_suffix(
+    ui: &Ui,
+    id: Id,
+    owner: FieldOwner,
+    map_press: bool,
+) -> Option<Vec<Event>> {
+    let release_only = plan(ui.ctx(), id, owner) == Gesture::Release;
     ui.input_mut(|input| {
         if !numeric_keyboard_batch(input) {
             return None;
@@ -646,9 +893,10 @@ pub(crate) fn take_tab_suffix(ui: &Ui, map_press: bool) -> Option<Vec<Event>> {
         }
         if map_press {
             single_primary_gesture(&input.events)?.press?;
-        } else if before
-            .iter()
-            .any(|e| matches!(e, Event::PointerButton { .. }))
+        } else if !release_only
+            && before
+                .iter()
+                .any(|e| matches!(e, Event::PointerButton { .. }))
             || suffix
                 .iter()
                 .any(|e| matches!(e, Event::PointerButton { pressed: true, .. }))
@@ -722,11 +970,9 @@ struct InterruptedComposition {
     owner: FieldOwner,
     pass: u64,
     terminal: Terminal,
+    external: bool,
 }
 
-// A real interrupted preedit owns at most its first terminal event. A new
-// nonempty Preedit establishes a fresh session; a second distinct Commit
-// after a clear belongs to ordinary editing again.
 fn retain_after_interruption(terminal: &mut Terminal, event: &Event) -> bool {
     if *terminal == Terminal::Closed {
         return true;
@@ -745,10 +991,16 @@ fn retain_after_interruption(terminal: &mut Terminal, event: &Event) -> bool {
     }
 }
 
-// Only an actual abandoned composition gets a terminal guard. In the
-// absence of an explicit clear or fresh session, the first standalone
-// Commit is indistinguishable from the old composition's terminal.
-fn interrupt_composition(ctx: &egui::Context, id: Id, owner: FieldOwner, terminal: Terminal) {
+// A same-field caret interruption owns at most one ambiguous terminal.
+// External gestures block authoring and old IME through their release,
+// but do not poison a later independent editing session.
+fn interrupt_composition(
+    ctx: &egui::Context,
+    id: Id,
+    owner: FieldOwner,
+    terminal: Terminal,
+    same_field: bool,
+) {
     let pass = ctx.cumulative_pass_nr();
     ctx.data_mut(|data| {
         data.insert_temp(
@@ -756,26 +1008,34 @@ fn interrupt_composition(ctx: &egui::Context, id: Id, owner: FieldOwner, termina
             InterruptedComposition {
                 owner,
                 pass,
-                terminal,
+                terminal: if same_field {
+                    terminal
+                } else {
+                    Terminal::Closed
+                },
+                external: !same_field,
             },
         );
     });
     ctx.memory_mut(|mem| mem.interrupt_ime());
 }
 
-fn discard_deferred_preedit(ctx: &egui::Context, field: Id, owner: FieldOwner) {
-    // The owner has not received its deferred Preedit, and this pass
-    // failed the replay guard. No IME belongs to that replay.
-    ctx.input_mut(|input| input.events.retain(|event| !matches!(event, Event::Ime(_))));
-    interrupt_composition(ctx, field, owner, Terminal::Closed);
+fn discard_deferred_preedit(ctx: &egui::Context, field: Id, owner: FieldOwner, gesture: Gesture) {
+    // The same classifier controls native and deferred live compositions.
+    // Leave same-field suffix events untouched until the claim is partitioned
+    // and the native caret is verified. An external gesture has no text owner.
+    interrupt_composition(ctx, field, owner, Terminal::Awaiting, gesture.same_field());
+    if !gesture.same_field() {
+        ctx.input_mut(|input| input.events.retain(|event| !matches!(event, Event::Ime(_))));
+    }
 }
 
-pub(crate) fn interrupted_composition(ui: &Ui, id: Id, owner: FieldOwner) -> bool {
+pub(crate) fn external_interruption(ui: &Ui, id: Id, owner: FieldOwner) -> bool {
     ui.data(|data| data.get_temp::<InterruptedComposition>(id.with("numeric_ime_interrupted")))
-        .is_some_and(|p| p.owner == owner && p.pass == ui.ctx().cumulative_pass_nr())
+        .is_some_and(|p| p.owner == owner && p.pass == ui.ctx().cumulative_pass_nr() && p.external)
 }
 
-fn filter_interrupted_ime(ui: &Ui, id: Id, owner: FieldOwner) {
+fn update_interruption(ui: &Ui, id: Id, owner: FieldOwner, filter: impl FnOnce(&mut Terminal)) {
     let key = id.with("numeric_ime_interrupted");
     let Some(mut pending) = ui.data(|data| data.get_temp::<InterruptedComposition>(key)) else {
         return;
@@ -785,12 +1045,24 @@ fn filter_interrupted_ime(ui: &Ui, id: Id, owner: FieldOwner) {
         ui.data_mut(|data| data.remove::<InterruptedComposition>(key));
         return;
     }
-    ui.input_mut(|input| {
-        input
-            .events
-            .retain(|event| retain_after_interruption(&mut pending.terminal, event));
-    });
+    filter(&mut pending.terminal);
     ui.data_mut(|data| data.insert_temp(key, pending));
+}
+
+fn filter_interrupted_ime(ui: &Ui, id: Id, owner: FieldOwner) {
+    update_interruption(ui, id, owner, |terminal| {
+        ui.input_mut(|input| {
+            input
+                .events
+                .retain(|event| retain_after_interruption(terminal, event))
+        });
+    });
+}
+
+fn filter_interrupted_events(ui: &Ui, id: Id, owner: FieldOwner, events: &mut Vec<Event>) {
+    update_interruption(ui, id, owner, |terminal| {
+        events.retain(|event| retain_after_interruption(terminal, event));
+    });
 }
 
 fn fresh_edit_session(ui: &Ui, id: Id) {
@@ -810,31 +1082,16 @@ fn fresh_edit_session(ui: &Ui, id: Id) {
 struct BlockedPreeditGesture {
     owner: FieldOwner,
     pass: u64,
+    held: bool,
 }
 
-// An external press that interrupted preedit cannot later become a release-
-// activated Inspector edit. Keep the guard for that concrete primary
-// gesture only (no new press, same owner, contiguous passes until release).
-pub(crate) fn blocked_preedit_gesture(
-    ui: &Ui,
-    widget: &egui::Response,
-    owner: FieldOwner,
-    interrupted: bool,
-) -> bool {
-    let key = widget.id.with("blocked_preedit_gesture");
-    let pass = ui.ctx().cumulative_pass_nr();
-    let prior = ui.data_mut(|data| {
-        let prior = data.get_temp::<BlockedPreeditGesture>(key);
-        data.remove::<BlockedPreeditGesture>(key);
-        prior
-    });
-    let (new_press, outside, release, held, focused) = ui.input(|input| {
+fn primary_edges(ctx: &egui::Context) -> (bool, bool, bool, bool, bool) {
+    ctx.input(|input| {
         let mut press = false;
-        let mut outside = false;
         let mut release = false;
+        let mut release_before_press = false;
         for event in &input.events {
             if let Event::PointerButton {
-                pos,
                 button: PointerButton::Primary,
                 pressed,
                 ..
@@ -842,29 +1099,83 @@ pub(crate) fn blocked_preedit_gesture(
             {
                 if *pressed {
                     press = true;
-                    outside = !widget.interact_rect.contains(*pos);
-                    release = false;
                 } else {
                     release = true;
+                    release_before_press |= !press;
                 }
             }
         }
         (
             press,
-            outside,
             release,
+            release_before_press,
             input.pointer.primary_down(),
             input.focused,
         )
+    })
+}
+
+// Read the existing concrete press before TextEdit processes this pass.
+// A release followed by another press in the same aggregate still belongs
+// in part to the abandoned gesture; reject the aggregate, never the next one.
+fn advance_external_gesture(ctx: &egui::Context, id: Id, owner: FieldOwner) {
+    let key = id.with("blocked_preedit_gesture");
+    let pass = ctx.cumulative_pass_nr();
+    let prior = ctx.data_mut(|data| {
+        let prior = data.get_temp::<BlockedPreeditGesture>(key);
+        data.remove::<BlockedPreeditGesture>(key);
+        prior
     });
-    let continuing = !new_press
-        && prior.is_some_and(|p| p.owner == owner && p.pass.checked_add(1) == Some(pass))
-        && (held || release);
-    let blocked = focused && (interrupted && new_press && outside || continuing);
-    if blocked && held && !release {
-        ui.data_mut(|data| data.insert_temp(key, BlockedPreeditGesture { owner, pass }));
+    let (press, release, release_before_press, held, focused) = primary_edges(ctx);
+    let continuing = prior
+        .is_some_and(|p| p.owner == owner && p.held && p.pass.checked_add(1) == Some(pass))
+        && focused
+        && (release_before_press || !press && (held || release));
+    if continuing {
+        ctx.input_mut(|input| input.events.retain(|event| !matches!(event, Event::Ime(_))));
+        ctx.data_mut(|data| {
+            data.insert_temp(
+                key,
+                BlockedPreeditGesture {
+                    owner,
+                    pass,
+                    held: held && !release && !press,
+                },
+            )
+        });
     }
-    blocked
+}
+
+// A press canceled by the field and its matched release are both unsafe.
+// This is separate from same-field terminal ambiguity: a restored draft
+// followed by a fresh committed edit and Enter must still resolve normally.
+pub(crate) fn blocked_preedit_gesture(
+    ui: &Ui,
+    widget: &Response,
+    owner: FieldOwner,
+    interrupted: bool,
+) -> bool {
+    let key = widget.id.with("blocked_preedit_gesture");
+    let pass = ui.ctx().cumulative_pass_nr();
+    let continuing = ui
+        .data(|data| data.get_temp::<BlockedPreeditGesture>(key))
+        .is_some_and(|p| p.owner == owner && p.pass == pass);
+    let (press, release, _, held, focused) = primary_edges(ui.ctx());
+    let external_press =
+        interrupted && press && plan(ui.ctx(), widget.id, owner) == Gesture::External;
+    if focused && external_press {
+        ui.data_mut(|data| {
+            data.insert_temp(
+                key,
+                BlockedPreeditGesture {
+                    owner,
+                    pass,
+                    held: held && !release,
+                },
+            )
+        });
+    }
+    continuing || focused && external_press
 }
 
 fn pointer_boundary(event: &Event) -> bool {
@@ -1086,7 +1397,6 @@ pub(crate) fn text_widget(
 
 struct PointerSuffix {
     boundary: usize,
-    replay_from: Option<usize>,
     interrupted: bool,
     same_field: bool,
 }
@@ -1104,13 +1414,7 @@ pub(crate) fn ordered_prefix(
 ) -> Option<bool> {
     filter_interrupted_ime(ui, id, owner);
     let composing_before = composing(ui, id, owner);
-    let known_field = shown_field(ui.ctx(), owner).is_some_and(|shown| shown.id == id);
-    let same_click = known_field && ui.ctx().interaction_snapshot(|hit| hit.clicked == Some(id));
-    let caret_drag = known_field && ui.ctx().interaction_snapshot(|hit| hit.dragged == Some(id));
-    let field_hovered = known_field
-        && ui
-            .ctx()
-            .interaction_snapshot(|hit| hit.hovered.contains(&id));
+    let gesture = plan(ui.ctx(), id, owner);
     let (count, abandoned_end, pointer) = ui.input(|input| {
         if !numeric_keyboard_batch(input) || !leaving_by_tab && input.key_pressed(Key::Tab) {
             return None;
@@ -1118,55 +1422,33 @@ pub(crate) fn ordered_prefix(
         let submitting = input.events.iter().position(submit);
         let end = submitting.unwrap_or(input.events.len());
         let events = &input.events[..end];
-        if let Some(pointer) = events
-            .iter()
-            .position(|event| {
-                pointer_boundary(event)
-                    || caret_drag
-                        && input.pointer.primary_down()
-                        && matches!(event, Event::PointerMoved(_))
-            })
-            .or((caret_drag && input.pointer.primary_down()).then_some(0))
-        {
-            // TextEdit applies its pointer caret after keyboard events. A
-            // live candidate must never survive that caret resetting the
-            // native cursor purpose. Resolve the unambiguous closed prefix,
-            // then hand a fresh suffix to its verified same-field click.
-            let before = &events[..pointer];
-            let live = live_preedit_start(composing_before, before);
-            let suffix_ime = events[pointer..].iter().any(|e| matches!(e, Event::Ime(_)));
-            if composing_before
-                || live.is_some()
-                || suffix_ime
-                || before.iter().any(|e| matches!(e, Event::Ime(_)))
-            {
-                let replay_from = same_click
-                    .then(|| single_primary_gesture(events)?.release.map(|at| at + 1))
-                    .flatten()
-                    .filter(|&at| !input.events[at..].iter().any(draft_boundary));
-                return Some((
-                    live.unwrap_or(pointer),
-                    live.map(|_| pointer),
-                    Some(PointerSuffix {
-                        boundary: pointer,
-                        replay_from,
-                        interrupted: live.is_some(),
-                        // A press can precede the eventual click/release.
-                        // Only a genuine same-field caret gesture can keep
-                        // the owner's single ambiguous-terminal guard.
-                        same_field: same_click
-                            || caret_drag
-                            || field_hovered
-                                && matches!(
-                                    events.get(pointer),
-                                    Some(Event::PointerButton {
-                                        button: PointerButton::Primary,
-                                        pressed: true,
-                                        ..
-                                    })
-                                ),
-                    }),
-                ));
+        if gesture != Gesture::Release && gesture != Gesture::None {
+            let boundary = events
+                .iter()
+                .position(|event| {
+                    pointer_boundary(event)
+                        || gesture == Gesture::Drag && matches!(event, Event::PointerMoved(_))
+                })
+                .or((gesture == Gesture::Drag && input.pointer.primary_down()).then_some(0));
+            if let Some(pointer) = boundary {
+                let before = &events[..pointer];
+                let live = live_preedit_start(composing_before, before);
+                let suffix_ime = events[pointer..].iter().any(|e| matches!(e, Event::Ime(_)));
+                if composing_before
+                    || live.is_some()
+                    || suffix_ime
+                    || before.iter().any(|e| matches!(e, Event::Ime(_)))
+                {
+                    return Some((
+                        live.unwrap_or(pointer),
+                        live.map(|_| pointer),
+                        Some(PointerSuffix {
+                            boundary: pointer,
+                            interrupted: live.is_some(),
+                            same_field: gesture.same_field(),
+                        }),
+                    ));
+                }
             }
         }
         let live_start = live_preedit_start(composing_before, events);
@@ -1175,9 +1457,10 @@ pub(crate) fn ordered_prefix(
             // abandon only the unfinished composition before forwarding Tab.
             Some((live_start.unwrap_or(end), live_start.map(|_| end), None))
         } else if let Some(start) = live_start.filter(|_| {
-            !events
-                .iter()
-                .any(|event| matches!(event, Event::PointerButton { .. }))
+            gesture == Gesture::Release
+                || !events
+                    .iter()
+                    .any(|event| matches!(event, Event::PointerButton { .. }))
         }) {
             // A previously live native Preedit can Commit here, before
             // another one starts. Interpret that closed prefix so TextEdit
@@ -1200,9 +1483,10 @@ pub(crate) fn ordered_prefix(
                     // A native Commit that precedes a pointer gesture can
                     // resolve for that press. A later one may belong to a
                     // different control; don't interpret it here.
-                    events[..*end]
-                        .iter()
-                        .all(|event| !matches!(event, Event::PointerButton { .. }))
+                    gesture == Gesture::Release
+                        || events[..*end]
+                            .iter()
+                            .all(|event| !matches!(event, Event::PointerButton { .. }))
                 });
             adjustment_end.max(native_end).map(|end| (end, None, None))
         }
@@ -1239,7 +1523,6 @@ pub(crate) fn ordered_prefix(
     } else {
         Terminal::Closed
     };
-    let mut caret_keys = Vec::new();
     ui.input_mut(|input| {
         let mut at = 0;
         input.events.retain(|event| {
@@ -1247,20 +1530,11 @@ pub(crate) fn ordered_prefix(
                 !consumed[at]
             } else if abandoned_end.is_some_and(|end| at < end) {
                 !numeric_edit(event)
-            } else if let Some(pointer) = pointer.as_ref().filter(|p| at >= p.boundary) {
-                // Terminal closure is consumed in order, even if a fresh
-                // Commit/preedit follows in the same batch. Only the real
-                // same-field click can hand that fresh suffix to its caret.
-                if !retain_after_interruption(&mut terminal, event) {
-                    false
-                } else if pointer.replay_from.is_some_and(|start| at >= start)
-                    && numeric_edit(event)
-                {
-                    caret_keys.push(event.clone());
-                    false
-                } else {
-                    !matches!(event, Event::Ime(_))
-                }
+            } else if pointer.as_ref().is_some_and(|p| at >= p.boundary) {
+                // Verified same-field suffixes were already claimed before
+                // drawing; this remainder has no verified editing caret.
+                retain_after_interruption(&mut terminal, event);
+                !matches!(event, Event::Ime(_))
             } else {
                 // The live tail ended at Enter or Tab. A later IME Commit
                 // still belonging to it must not reach another owner.
@@ -1271,30 +1545,7 @@ pub(crate) fn ordered_prefix(
         });
     });
     if let Some(pointer) = pointer.filter(|p| p.interrupted) {
-        interrupt_composition(
-            ui.ctx(),
-            id,
-            owner,
-            if pointer.same_field {
-                terminal
-            } else {
-                Terminal::Closed
-            },
-        );
-    }
-    if !caret_keys.is_empty() {
-        let pass = ui.ctx().cumulative_pass_nr();
-        ui.data_mut(|data| {
-            data.insert_temp(
-                id.with("numeric_caret_keys"),
-                CaretKeys(Opening {
-                    id,
-                    owner,
-                    pass,
-                    keys: caret_keys,
-                }),
-            )
-        });
+        interrupt_composition(ui.ctx(), id, owner, terminal, pointer.same_field);
     }
     resolved
 }
@@ -1435,6 +1686,19 @@ pub(crate) struct Opened {
 }
 
 impl Opening {
+    pub(crate) fn fresh(&self) -> bool {
+        self.fresh
+    }
+
+    pub(crate) fn verified(&self, widget: &Response) -> bool {
+        widget.has_focus()
+            && match self.gesture {
+                Gesture::Press => widget.is_pointer_button_down_on(),
+                Gesture::Click => widget.clicked_by(PointerButton::Primary),
+                _ => false,
+            }
+    }
+
     fn tab(&self) -> Option<(usize, bool)> {
         let (at, tab) = self
             .keys
@@ -1453,13 +1717,15 @@ impl Opening {
                 mem.request_focus(id);
                 mem.move_focus(egui::FocusDirection::Previous);
                 mem.interested_in_focus(id, ui.layer_id());
-                mem.surrender_focus(id);
+                if self.fresh {
+                    mem.surrender_focus(id);
+                }
             });
         }
     }
 
     pub(crate) fn apply(
-        self,
+        mut self,
         ui: &Ui,
         widget: &Response,
         draft: DraftEdit<'_>,
@@ -1467,6 +1733,7 @@ impl Opening {
     ) -> Opened {
         let id = widget.id;
         let pass = ui.ctx().cumulative_pass_nr();
+        filter_interrupted_events(ui, id, self.owner, &mut self.keys);
         let end = self.keys.iter().position(draft_boundary);
         let ends = end.is_some();
         let cancelled = end.is_some_and(|at| escape_press(&self.keys[at]));
