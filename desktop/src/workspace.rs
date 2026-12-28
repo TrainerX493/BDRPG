@@ -3321,17 +3321,22 @@ mod tests {
         for split in [false, true] {
             let root = tempfile::tempdir().unwrap();
             let mut h = elevation_harness(root.path(), 1.);
-            h.get_by_role(Role::SpinButton).click();
+            let field = h.get_by_role(Role::SpinButton).rect().center();
+            h.event(egui::Event::PointerMoved(field));
             h.run();
+            elevation_button(&mut h, field, true);
+            elevation_button(&mut h, field, false);
+            h.step();
             h.input_mut()
                 .events
                 .push(egui::Event::Ime(egui::ImeEvent::Preedit {
                     text: "1".into(),
                     active_range_chars: None,
                 }));
-            elevation_keys(&mut h, &[Key::Home]);
+            elevation_keys(&mut h, &[Key::ArrowRight]);
             if split {
                 h.step();
+                assert!(h.get_by_role(Role::SpinButton).is_focused());
             }
             h.input_mut()
                 .events

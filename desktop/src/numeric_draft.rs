@@ -592,6 +592,20 @@ pub(crate) fn claim_click_text(ctx: &egui::Context, owner: FieldOwner) -> bool {
     };
     // Reading a response can surrender focus. Capture the editing owner first.
     let focused = ctx.memory(|mem| mem.has_focus(shown.id));
+    // Egui queues arrow navigation before the newly opened TextEdit installs its focus filter.
+    if focused
+        && ctx.input(|input| {
+            let arrows = [
+                Key::ArrowUp,
+                Key::ArrowDown,
+                Key::ArrowLeft,
+                Key::ArrowRight,
+            ];
+            !input.key_pressed(Key::Tab) && arrows.into_iter().any(|key| input.key_pressed(key))
+        })
+    {
+        ctx.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
+    }
     let (gesture, start) = classify_pointer(ctx, &shown);
     let mut routed = PointerPlan {
         id: shown.id,
