@@ -1,0 +1,22 @@
+{
+  "title": "Wall height \u00b7 Tab after a click and a nudge",
+  "base": "b8399256c9d0b4574a2957fcdd0e5f58b307c5eb",
+  "after": "d0fe4103602e022db4ec618be5e53a2aeef26ec9",
+  "createdAt": "2026-12-28T05:18:02.097006+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "wall-tab",
+      "name": "wall-tab",
+      "note": "After the opening click, 1.5, Up and Tab, Space checks Exact height. Both drafts show 1.6 and the map still has 3 m walls. Clean release builds, Cardinal, no seed, 1280\u00d7720 at 1\u00d7, dark theme, opening view, default overlays, no simulation. Private Sway gles2, Vulkan, Intel Iris Xe, Mesa 26.3.1-arch1.3.",
+      "before": "before/wall-tab.png",
+      "after": "after/wall-tab.png",
+      "beforeSHA256": "da7333d435326e697b53e504568f3fc3d06ddd03e05489c30f8937d330d81fde",
+      "afterSHA256": "66cdea2fe6ee0d2d65ac5c62b4e61ead715b6d007037e70030ab1a69314b79b2",
+      "identical": false,
+      "changedPercent": 0.4,
+      "diff": "diff/wall-tab.png"
+    }
+  ]
+}
