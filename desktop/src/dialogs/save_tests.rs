@@ -31,7 +31,7 @@ fn harness(editor: Editor) -> Harness<'static, Editor> {
             |ui, editor| {
                 crate::shortcuts::route(ui.ctx(), editor);
                 crate::workspace::show(ui, editor);
-                show(ui.ctx(), editor, None);
+                show(ui.ctx(), editor, None, false);
             },
             editor,
         );
@@ -783,7 +783,10 @@ fn folder_question(root: &Path, target: &Path) -> Harness<'static, Editor> {
     let mut h = Harness::builder()
         .with_size(egui::vec2(1366., 768.))
         .with_step_dt(1. / 60.)
-        .build_ui_state(|ui, editor| show(ui.ctx(), editor, None), editor(root));
+        .build_ui_state(
+            |ui, editor| show(ui.ctx(), editor, None, false),
+            editor(root),
+        );
     ask_folder_path(&mut h, target);
     h
 }

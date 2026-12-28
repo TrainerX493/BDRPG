@@ -65,7 +65,7 @@ fn with_dialogs(editor: Editor) -> Harness<'static, Editor> {
             |ui, editor| {
                 crate::shortcuts::route(ui.ctx(), editor);
                 crate::workspace::show(ui, editor);
-                crate::dialogs::show(ui.ctx(), editor, None);
+                crate::dialogs::show(ui.ctx(), editor, None, false);
             },
             editor,
         );

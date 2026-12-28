@@ -496,7 +496,12 @@ pub fn ask_wall_height(editor: &mut Editor, map: MapId) {
 }
 
 /// Escape or a click outside a dialog cancels it.
-pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleWrapper>) {
+pub fn show(
+    ctx: &egui::Context,
+    editor: &mut Editor,
+    parent: Option<&RawHandleWrapper>,
+    adapter_interrupted: bool,
+) {
     let drawn = editor.prompt_drawn.take();
     let held = editor.prompt_press;
     track_press(ctx, editor, drawn);
@@ -507,7 +512,16 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     editor.prompt_drawn = Some(prompt);
     let guard = Guard { prompt, held };
     // A new prompt gets new widget IDs, so a press held on the last one can't click it.
-    let modal = egui::Modal::new(egui::Id::new(("dialog", prompt)));
+    let id = egui::Id::new(("dialog", prompt));
+    let modal = if adapter_interrupted {
+        // An already-held release can still reach a modal widget, even
+        // when raw input reports lost focus. Draw the same prompt and let
+        // its field cancel any live composition, but disable its entire
+        // area (including the backdrop) on this rejected adapter pass.
+        egui::Modal::new(id).area(egui::Modal::default_area(id).enabled(false))
+    } else {
+        egui::Modal::new(id)
+    };
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
         Dialog::Warning { saved, note, then } => {

@@ -624,8 +624,10 @@ fn only_explicit_apply_changes_the_named_map() {
     };
     draft.text = "1.5".into();
 
-    let mut h =
-        Harness::builder().build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
+    let mut h = Harness::builder().build_ui_state(
+        |ui, editor| super::show(ui.ctx(), editor, None, false),
+        editor,
+    );
     h.run();
     h.get_by_role_and_label(Role::SpinButton, FIELD).click();
     h.run();
@@ -691,7 +693,7 @@ fn explicit_wall_height_apply_survives_an_unrelated_pointer_press() {
                         .borrow_mut()
                         .push((input.events.clone(), input.pointer.any_click()));
                 });
-                super::show(ui.ctx(), editor, None);
+                super::show(ui.ctx(), editor, None, false);
             },
             editor,
         );
@@ -787,7 +789,7 @@ fn inspector_button_opens_named_wall_height_dialog_and_applies_one_revision() {
                 |ui, editor| {
                     crate::shortcuts::route(ui.ctx(), editor);
                     crate::workspace::show(ui, editor);
-                    super::show(ui.ctx(), editor, None);
+                    super::show(ui.ctx(), editor, None, false);
                 },
                 editor,
             );
@@ -948,7 +950,7 @@ fn wall_height_history(after_undo: AfterUndo) {
                     observed.borrow_mut().push((active, redo));
                 }
                 crate::workspace::show(ui, editor);
-                super::show(ui.ctx(), editor, None);
+                super::show(ui.ctx(), editor, None, false);
             },
             editor,
         );
@@ -1108,8 +1110,10 @@ fn exact_height_in_the_dialog_matches_the_brush() {
     };
     assert_eq!(draft.text, "1.2");
     draft.text = "1.35".into();
-    let mut h =
-        Harness::builder().build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
+    let mut h = Harness::builder().build_ui_state(
+        |ui, editor| super::show(ui.ctx(), editor, None, false),
+        editor,
+    );
     h.run();
     assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
     assert!(h.query_by_label(TENTHS_HINT).is_some());
@@ -1156,8 +1160,10 @@ fn a_wall_between_hundredths_waits_for_a_new_height() {
     let map = editor.session.map_id();
     assert!(editor.session.set_wall_height(map, 3860).unwrap());
     super::ask_wall_height(&mut editor, map);
-    let mut h =
-        Harness::builder().build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
+    let mut h = Harness::builder().build_ui_state(
+        |ui, editor| super::show(ui.ctx(), editor, None, false),
+        editor,
+    );
     h.run();
     assert!(h.query_by_label("Type a new height to apply.").is_some());
     assert!(h.query_by_label(EXACT_HINT).is_none());
@@ -1193,8 +1199,10 @@ fn the_dialog_locks_on_the_wall_not_on_a_fine_brush() {
     editor.session.elevation = Elevation::from_tenths(5).unwrap();
     let map = editor.session.map_id();
     super::ask_wall_height(&mut editor, map);
-    let mut h =
-        Harness::builder().build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
+    let mut h = Harness::builder().build_ui_state(
+        |ui, editor| super::show(ui.ctx(), editor, None, false),
+        editor,
+    );
     h.run();
     // The 0.05 brush keeps Brushes on Exact height; the 1.2 wall leaves the dialog free.
     let option = h.get_by_label(EXACT_LABEL);
@@ -1262,8 +1270,10 @@ fn field_harness(
         panic!("expected the wall height dialog");
     };
     draft.text = text.into();
-    let mut h = egui_kittest::Harness::builder()
-        .build_ui_state(|ui, editor| super::show(ui.ctx(), editor, None), editor);
+    let mut h = egui_kittest::Harness::builder().build_ui_state(
+        |ui, editor| super::show(ui.ctx(), editor, None, false),
+        editor,
+    );
     h.run();
     (temp, h)
 }
@@ -1717,7 +1727,7 @@ fn a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace() {
                 |ui, editor| {
                     crate::shortcuts::route(ui.ctx(), editor);
                     crate::workspace::show(ui, editor);
-                    super::show(ui.ctx(), editor, None);
+                    super::show(ui.ctx(), editor, None, false);
                 },
                 editor,
             );
@@ -1789,7 +1799,7 @@ fn full_numeric_harness(
             |ui, editor| {
                 crate::shortcuts::route(ui.ctx(), editor);
                 crate::workspace::show(ui, editor);
-                super::show(ui.ctx(), editor, None);
+                super::show(ui.ctx(), editor, None, false);
             },
             editor,
         );
@@ -3521,5 +3531,120 @@ fn raw_window_wall_opening_click_only_owns_later_keys() {
         if click_first {
             assert_eq!(outcomes[0], ("1.6".into(), true, 0));
         }
+    }
+}
+
+#[test]
+fn mismatched_stock_modal_release_preserves_draft_precision_and_prompt() {
+    use crate::input::{raw_commit, raw_move, raw_primary, EditorInputHarness};
+
+    for target in ["Increase height", EXACT_LABEL, "backdrop"] {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        let map = editor.session.map_id();
+        super::ask_wall_height(&mut editor, map);
+        let mut h = EditorInputHarness::new(editor);
+        h.step(vec![]);
+        h.step(vec![]);
+        let window = h.window();
+        let field = h.position(FIELD);
+        h.step(vec![
+            raw_move(window, field),
+            raw_primary(window, true),
+            raw_primary(window, false),
+            raw_commit(window, "1.5"),
+        ]);
+        h.step(vec![]);
+        let editor = h.world().resource::<Editor>();
+        let prompt = editor.prompt;
+        let Some(Dialog::WallHeight(draft)) = &editor.dialog else {
+            panic!("wall prompt must be open: {target}");
+        };
+        assert_eq!(draft.text, "1.5", "{target}");
+        assert!(!editor.exact_paint_height);
+        assert_eq!(editor.session.revision(), 0);
+        let at = if target == "backdrop" {
+            egui::pos2(10., 10.)
+        } else {
+            h.position(target)
+        };
+
+        // The original press is delivered and drawn on the actual modal.
+        // Corrupt the following real release, with a productive IME event
+        // in that update, so the adapter rejects it at the verified bridge.
+        h.step(vec![raw_move(window, at), raw_primary(window, true)]);
+        assert_eq!(h.world().resource::<Editor>().prompt, prompt);
+        h.corrupt_release();
+        h.produce(vec![raw_commit(window, "9"), raw_primary(window, false)]);
+        assert!(h.interrupted(), "{target}");
+        h.finish();
+        let editor = h.world().resource::<Editor>();
+        let Some(Dialog::WallHeight(draft)) = &editor.dialog else {
+            panic!("rejected release dismissed the modal: {target}");
+        };
+        assert_eq!(editor.prompt, prompt, "{target}");
+        assert_eq!(draft.text, "1.5", "{target}: no arrow or stale IME edit");
+        assert!(!editor.exact_paint_height, "{target}: no precision change");
+        assert_eq!(
+            editor.session.map().dungeon().dimensions().wall_height_mm,
+            3000
+        );
+        assert_eq!(editor.session.revision(), 0, "{target}");
+
+        // A normal redraw restores the enabled area. The very same control
+        // must work on a fresh deliberate gesture, not remain disabled.
+        h.step(vec![]);
+        assert!(!h.interrupted());
+        let at = if target == "backdrop" {
+            egui::pos2(10., 10.)
+        } else {
+            h.position(target)
+        };
+        h.step(vec![
+            raw_move(window, at),
+            raw_primary(window, true),
+            raw_primary(window, false),
+        ]);
+        h.step(vec![]);
+        let editor = h.world().resource::<Editor>();
+        if target == "backdrop" {
+            assert!(editor.dialog.is_none(), "fresh backdrop dismisses");
+            assert_eq!(
+                editor.session.map().dungeon().dimensions().wall_height_mm,
+                3000
+            );
+            assert_eq!(editor.session.revision(), 0);
+            continue;
+        }
+        let Some(Dialog::WallHeight(draft)) = &editor.dialog else {
+            panic!("fresh control must keep the wall prompt open: {target}");
+        };
+        let (expected, exact, mm) = if target == EXACT_LABEL {
+            ("1.5", true, 3750)
+        } else {
+            ("1.6", false, 4000)
+        };
+        assert_eq!(draft.text, expected, "{target}: fresh control effect");
+        assert_eq!(editor.exact_paint_height, exact);
+        assert_eq!(editor.session.revision(), 0);
+        let apply = h.position("Apply");
+        h.step(vec![
+            raw_move(window, apply),
+            raw_primary(window, true),
+            raw_primary(window, false),
+        ]);
+        h.step(vec![]);
+        let editor = h.world().resource::<Editor>();
+        assert!(editor.dialog.is_none());
+        assert_eq!(
+            editor.session.map().dungeon().dimensions().wall_height_mm,
+            mm,
+            "{target}"
+        );
+        assert_eq!(
+            editor.session.revision(),
+            1,
+            "{target}: one deliberate Apply"
+        );
     }
 }

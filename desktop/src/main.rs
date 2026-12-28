@@ -698,7 +698,7 @@ fn ui(
     );
     workspace::show(&mut root, editor);
     editor.play.set_native_mouse_held(None);
-    dialogs::show(&ctx, editor, parent);
+    dialogs::show(&ctx, editor, parent, adapter_interrupted);
     if editor.quit {
         exit.write(AppExit::Success);
     }

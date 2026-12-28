@@ -1705,94 +1705,167 @@ fn pointer_contract_rejects_entire_mismatched_sequence() {
     }
 }
 
-#[test]
-fn mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint() {
-    use crate::Editor;
-    use bevy_egui::{run_egui_context_pass_loop_system, EguiPrimaryContextPass, EguiUserTextures};
+#[cfg(test)]
+#[derive(Resource, Default)]
+struct CorruptNext(bool);
 
-    #[derive(Resource, Default)]
-    struct CorruptNext(bool);
-
-    // Deliberately corrupt a primary-release position AFTER the actual
-    // stock writer, before the production bridge's complete validation.
-    fn corrupt_next(
-        mut corrupt: ResMut<CorruptNext>,
-        start: Res<FrameStart>,
-        mut output: ResMut<Messages<EguiInputEvent>>,
-    ) {
-        if std::mem::take(&mut corrupt.0) {
-            let mut cursor = start.cursor.clone();
-            for message in cursor.read_mut(&mut output) {
-                if let Event::PointerButton {
-                    pressed: false,
-                    pos,
-                    ..
-                } = &mut message.event
-                {
-                    pos.x += 1.;
-                    return;
-                }
+// Inject a bad release after the actual stock writer, not an artificial
+// already-ordered egui event.
+#[cfg(test)]
+fn corrupt_next(
+    mut corrupt: ResMut<CorruptNext>,
+    start: Res<FrameStart>,
+    mut output: ResMut<Messages<EguiInputEvent>>,
+) {
+    if std::mem::take(&mut corrupt.0) {
+        let mut cursor = start.cursor.clone();
+        for message in cursor.read_mut(&mut output) {
+            if let Event::PointerButton {
+                pressed: false,
+                pos,
+                ..
+            } = &mut message.event
+            {
+                pos.x += 1.;
+                return;
             }
-            panic!("expected stock release");
+        }
+        panic!("expected stock release");
+    }
+}
+
+#[cfg(test)]
+pub(crate) struct EditorInputHarness {
+    input: WindowInputHarness,
+    nodes: Vec<(egui::accesskit::NodeId, egui::accesskit::Node)>,
+}
+
+#[cfg(test)]
+impl EditorInputHarness {
+    pub(crate) fn new(editor: crate::Editor) -> Self {
+        use bevy_egui::{EguiContext, EguiPrimaryContextPass, EguiUserTextures};
+        let mut input = WindowInputHarness::new();
+        input
+            .app
+            .init_resource::<EguiUserTextures>()
+            .init_resource::<CorruptNext>()
+            .insert_resource(editor)
+            .add_systems(EguiPrimaryContextPass, crate::ui)
+            .add_systems(
+                PreUpdate,
+                corrupt_next
+                    .in_set(EguiInputSet::FocusContext)
+                    .after(write_pointer_moved_and_button_messages_system)
+                    .before(preserve_press_modifiers),
+            );
+        input
+            .app
+            .world_mut()
+            .get_mut::<EguiContext>(input.context)
+            .unwrap()
+            .get_mut()
+            .enable_accesskit();
+        Self {
+            input,
+            nodes: Vec::new(),
         }
     }
 
-    let root = tempfile::tempdir().unwrap();
-    let mut h = WindowInputHarness::new();
-    h.app
-        .init_resource::<EguiUserTextures>()
-        .init_resource::<CorruptNext>()
-        .insert_resource(crate::shortcuts::tests::editor(root.path()))
-        .add_systems(EguiPrimaryContextPass, crate::ui)
-        .add_systems(
-            PreUpdate,
-            corrupt_next
-                .in_set(EguiInputSet::FocusContext)
-                .after(write_pointer_moved_and_button_messages_system)
-                .before(preserve_press_modifiers),
-        );
-    let draw = |h: &mut WindowInputHarness, events: Vec<WindowEvent>| {
-        h.produce(events);
-        h.app
-            .world_mut()
-            .get_mut::<EguiInput>(h.context)
+    pub(crate) fn window(&self) -> Entity {
+        self.input.window
+    }
+
+    fn context(&self) -> Entity {
+        self.input.context
+    }
+
+    pub(crate) fn world(&self) -> &bevy::prelude::World {
+        self.input.app.world()
+    }
+
+    pub(crate) fn world_mut(&mut self) -> &mut bevy::prelude::World {
+        self.input.app.world_mut()
+    }
+
+    pub(crate) fn corrupt_release(&mut self) {
+        self.world_mut().resource_mut::<CorruptNext>().0 = true;
+    }
+
+    pub(crate) fn interrupted(&self) -> bool {
+        self.world().resource::<FrameStart>().interrupted()
+    }
+
+    pub(crate) fn produce(&mut self, events: Vec<WindowEvent>) {
+        self.input.produce(events);
+        let context = self.context();
+        self.world_mut()
+            .get_mut::<EguiInput>(context)
             .unwrap()
             .screen_rect = Some(egui::Rect::from_min_size(
             egui::Pos2::ZERO,
             egui::vec2(1280., 720.),
         ));
-    };
-    let finish = |h: &mut WindowInputHarness| {
-        run_egui_context_pass_loop_system(h.app.world_mut()).unwrap();
-    };
-    draw(&mut h, vec![]);
-    finish(&mut h);
-    let (frame, view) = h.app.world().resource::<Editor>().canvas.drawn.unwrap();
+    }
+
+    pub(crate) fn finish(&mut self) {
+        use bevy_egui::{run_egui_context_pass_loop_system, EguiFullOutput};
+        let context = self.context();
+        run_egui_context_pass_loop_system(self.world_mut()).unwrap();
+        let mut output = self
+            .world_mut()
+            .get_mut::<EguiFullOutput>(context)
+            .unwrap()
+            .0
+            .take()
+            .unwrap();
+        if let Some(update) = output.platform_output.accesskit_update.take() {
+            self.nodes = update.nodes;
+        }
+        // Like the other headless native tests, each rendered pass must
+        // consume its texture deltas before the next FullOutput replaces it.
+        output.drop_without_applying_deltas();
+    }
+
+    pub(crate) fn step(&mut self, events: Vec<WindowEvent>) {
+        self.produce(events);
+        self.finish();
+    }
+
+    pub(crate) fn position(&self, label: &str) -> egui::Pos2 {
+        let bounds = self
+            .nodes
+            .iter()
+            .find(|(_, node)| node.label() == Some(label))
+            .and_then(|(_, node)| node.bounds())
+            .unwrap_or_else(|| panic!("missing actual accessible widget {label:?}"));
+        egui::pos2(
+            ((bounds.x0 + bounds.x1) / 2.) as f32,
+            ((bounds.y0 + bounds.y1) / 2.) as f32,
+        )
+    }
+}
+
+#[test]
+fn mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint() {
+    use crate::Editor;
+    let root = tempfile::tempdir().unwrap();
+    let mut h = EditorInputHarness::new(crate::shortcuts::tests::editor(root.path()));
+    h.produce(vec![]);
+    h.finish();
+    let (frame, view) = h.world().resource::<Editor>().canvas.drawn.unwrap();
     let pos = view.to_screen(frame, egui::pos2(0.5, 0.5));
-    let window = h.window;
-    draw(
-        &mut h,
-        vec![raw_move(window, pos), raw_primary(window, true)],
-    );
-    finish(&mut h);
-    assert!(h
-        .app
-        .world()
-        .resource::<Editor>()
-        .session
-        .stroke()
-        .is_some());
-    h.app.world_mut().resource_mut::<CorruptNext>().0 = true;
-    draw(
-        &mut h,
-        vec![
-            raw_commit(window, "0.5"),
-            raw_primary(window, false),
-            raw_primary(window, true),
-        ],
-    );
-    assert!(h.app.world().resource::<FrameStart>().interrupted());
-    let input = h.app.world().get::<EguiInput>(h.context).unwrap();
+    let window = h.window();
+    h.produce(vec![raw_move(window, pos), raw_primary(window, true)]);
+    h.finish();
+    assert!(h.world().resource::<Editor>().session.stroke().is_some());
+    h.corrupt_release();
+    h.produce(vec![
+        raw_commit(window, "0.5"),
+        raw_primary(window, false),
+        raw_primary(window, true),
+    ]);
+    assert!(h.world().resource::<FrameStart>().interrupted());
+    let input = h.world().get::<EguiInput>(h.context()).unwrap();
     assert!(!input.focused);
     assert!(
         input
@@ -1806,27 +1879,24 @@ fn mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint() {
         "{:?}",
         input.events
     );
-    finish(&mut h);
-    let editor = h.app.world().resource::<Editor>();
+    h.finish();
+    let editor = h.world().resource::<Editor>();
     assert!(editor.session.stroke().is_none());
     assert_eq!(editor.session.revision(), 0);
     assert!(editor.session.map().dungeon().floors().is_empty());
 
     // A release from the refused new press and then a deliberate fresh
     // full gesture must not inherit the failed frame or stale IME value.
-    draw(&mut h, vec![raw_primary(window, false)]);
-    finish(&mut h);
-    assert!(!h.app.world().resource::<FrameStart>().interrupted());
-    draw(
-        &mut h,
-        vec![
-            raw_move(window, pos),
-            raw_primary(window, true),
-            raw_primary(window, false),
-        ],
-    );
-    finish(&mut h);
-    let editor = h.app.world().resource::<Editor>();
+    h.produce(vec![raw_primary(window, false)]);
+    h.finish();
+    assert!(!h.world().resource::<FrameStart>().interrupted());
+    h.produce(vec![
+        raw_move(window, pos),
+        raw_primary(window, true),
+        raw_primary(window, false),
+    ]);
+    h.finish();
+    let editor = h.world().resource::<Editor>();
     assert_eq!(editor.session.revision(), 1);
     assert!(editor
         .session
