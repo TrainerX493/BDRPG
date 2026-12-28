@@ -10,7 +10,7 @@ Open a project and do whatever you like in it, for as long as you like. This is 
 2. **Only the map on the screen can change.** Every other map keeps what is on it, and everything that Undo and Redo can bring back.
 3. **A change makes the map what the tool drew.** That goes for every kind of change: painting, erasing, Steps and Ramps, walls, doors, a fill, a paste, a removal, a setting. It is one step for Undo, which keeps the last 50, and nothing is left to redo.
 4. **A change that is refused, or that gives what is there already, does nothing.** What Redo can bring back stays too.
-5. **A drag changes the map only when you let go.** After Escape, after opening another map, after Undo or Redo, and after any other change, letting go does nothing. Undo and Redo during a drag only end the drag.
+5. **A drag changes the map only when you let go.** After Escape, a question, another map, Undo, Redo or any other change, letting go does nothing. Undo and Redo during a drag only end the drag.
 6. **Yes does what the question said,** as long as its map is open and nothing has changed that map since. If something did change it, Yes does so only when the map holds exactly what it held then. Otherwise it does nothing. After No, or without a question, Yes does nothing.
 7. **Undo brings back exactly what was there before the last change,** and Redo exactly what Undo took away.
 8. **Everything else changes no map:** opening one, starting a drag, Escape, No, and the question itself.

@@ -1,11 +1,12 @@
-"""Make each change of breaks.json in the game's code, alone, and say what the test with the model of
-MH1 finds.
+"""Make each change of a breaks file in the game's code, alone, and say what notices it: the test with
+the model of MH1, or for breaks-desktop.json the desktop test of the removal question.
 
 usage, from the root of a disposable copy: python3 -I breaks.py breaks.json RESULTS.txt [NAME...]
 Each line is `POINT | NAME | WHAT WAS SAID`. The point is the one on the law page. The comparison with
 the model comes first in each step, before the test's own reference is heard, so `model:` is what the
-model's answers alone notice, and `reference:` what only the other checks do. Finished names in
-RESULTS.txt are skipped. RUN can hold a command to put before cargo."""
+model's answers alone notice, and `reference:` what only the other checks do. For the desktop there is
+no model, and `test:` is what the test says. Finished names in RESULTS.txt are skipped. RUN can hold a
+command to put before cargo."""
 import json
 import os
 import re
@@ -13,6 +14,7 @@ import subprocess
 import sys
 
 TEST = "cargo test --locked --offline -p editor-model --test mixed_map_histories every_map_keeps".split()
+DESKTOP = "cargo test --locked --offline no_escape_and_a_click_outside".split()
 MODEL = re.compile("by the model$|^Undo and Redo on map|the open map$|: (an Undo|a Redo) (is missing|too many)$")
 spec, results, *only = sys.argv[1:]
 done = set()
@@ -30,8 +32,9 @@ for change in json.load(open(spec)):
     try:
         for path, text in after.items():
             open(path, "w").write(text)
-        run = subprocess.run(os.environ.get("RUN", "").split() + TEST, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, text=True, timeout=1800)
+        desktop = all(path.startswith("desktop/") for path in before)
+        run = subprocess.run(os.environ.get("RUN", "").split() + (DESKTOP if desktop else TEST),
+            cwd="desktop" if desktop else ".", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=1800)
     finally:
         for path, text in before.items():
             open(path, "w").write(text)
@@ -49,7 +52,7 @@ for change in json.load(open(spec)):
     if model:
         line = f"model: {first[1]}{where}"
     elif run.returncode:
-        line = f"reference: {first[1][:160] or out[-300:]}{where}"
+        line = f"test: {first[1]}" if desktop else f"reference: {first[1][:160] or out[-300:]}{where}"
     else:
         line = "nothing"
     with open(results, "a") as file:

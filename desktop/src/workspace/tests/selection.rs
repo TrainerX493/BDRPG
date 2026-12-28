@@ -500,8 +500,9 @@ fn no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo() {
                 }
                 "Escape" => key(&mut h, Modifiers::NONE, egui::Key::Escape),
                 _ => {
-                    // On an empty tile, where a brush would paint.
-                    let at = tile_center(&h, 9, 0);
+                    // On an empty tile below the question. There a click on the map would clear
+                    // the selection.
+                    let at = tile_center(&h, 9, 7);
                     click(&mut h, at, PointerButton::Primary);
                 }
             }
