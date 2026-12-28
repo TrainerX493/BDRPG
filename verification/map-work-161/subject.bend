@@ -10,7 +10,7 @@ type Step is Data:
   Edit{result: Maybe<&2, Nat>}      # happens at once: a fill, a paste, a setting, Apply in a dialog
   Grab{}                            # a drag begins
   Release{result: Maybe<&2, Nat>}   # the drag ends, and this is what it drew
-  Ask{result: Maybe<&2, Nat>}       # "Remove 3 floors?", and what a Yes would give
+  Ask{result: Maybe<&2, Nat>}       # "Delete more than the selection?", and what a Yes would give
   Yes{}
   Cancel{}                          # Escape or No: ends the drag or closes the question
   Undo{}

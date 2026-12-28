@@ -71,7 +71,7 @@ def open(+start: List<&2, Nat>, history: List<&2, M.Step>) -> Nat:
       open(start, before)
 
 # Whether a drag goes on. It ends with the button, with Escape, and with anything else that the
-# user does but opening the map that is open.
+# user does, except a Yes and opening a map that is open already or isn't there.
 def dragging(+start: List<&2, Nat>, history: List<&2, M.Step>) -> Bool:
   match history:
     case Nil{}:
