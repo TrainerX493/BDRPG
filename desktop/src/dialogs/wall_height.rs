@@ -536,7 +536,7 @@ pub(super) fn show(
             editor.message = Some(error.to_string());
             editor.dialog = Some(Dialog::WallHeight(draft));
         }
-    } else if !cancel && !response.should_close() {
+    } else if !cancel && !guard.should_close(&response) {
         editor.dialog = Some(Dialog::WallHeight(draft));
     }
 }

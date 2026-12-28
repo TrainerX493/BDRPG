@@ -1405,7 +1405,7 @@ impl ShortcutDialog {
             })
             .inner
         });
-        !response.inner && !response.should_close()
+        !response.inner && !guard.should_close(&response)
     }
 }
 
