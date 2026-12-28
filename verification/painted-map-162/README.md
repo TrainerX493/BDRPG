@@ -261,8 +261,10 @@ Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/ve
 
 ## Reviews
 
-An earlier version of this package, up to `adf677cf`, was reviewed in [pull request 356](https://github.com/TrainerX493/BDRPG/pull/356). It described the ramps and the step limit that the game had before #358 and #360, and was never signed. This version replaces it, so those reviews don't cover it. R1 is the first review of this version. It read a law 2 with a second half that isn't there any more. Law 2 as it is now, `keep.bend` and the test with doors still need theirs.
+An earlier version of this package, up to `adf677cf`, was reviewed in [pull request 356](https://github.com/TrainerX493/BDRPG/pull/356). It described the ramps and the step limit that the game had before #358 and #360, and was never signed. This version replaces it, so those reviews don't cover it. These are the reviews of this version. R1 and R2 read a law 2 with a second half that isn't there any more. R3 read law 2 as it is now, `keep.bend` and the test with doors:
 
 | Round | Reviewed | Verdict |
 | --- | --- | --- |
 | R1 of the rewritten version | `cdd8ea76` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8132719529): two Low, that PM1's page didn't say what half of law 2 follows from, and that no generated map had a painted Ramp 1 mm too steep. Two suggestions for the page. All taken. No file that a signature would cover changed. |
+| R2 | `47b2ea7b` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8134480741): three Low, all about wording on PM1's page, and a recommendation to drop the second half of law 2. That half said that no floor is ever in the way between two joined tiles. It was true by the meaning of its words, whatever the floor is, so it promised nothing. All taken, so `statements.bend` changed. |
+| R3 | `507d8aa7` | [PASS WITH FOLLOW-UPS](https://github.com/TrainerX493/BDRPG/pull/356#issuecomment-8134815174): one Low, that this table left out R2. Taken. No file that a signature would cover changed. |
