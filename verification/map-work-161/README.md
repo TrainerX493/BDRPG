@@ -120,16 +120,18 @@ Left out, because the model has them otherwise or not at all:
 
 A setting during a drag is in, in the way of the editor, which ends the drag first. A `Session` alone would let it go on.
 
-**The code changes:** the test fails. [BREAKS](../../docs/reviews/evidence/2026-12-28-i161-map-work/README.md). **The model changes:** the pinned hashes fail, and this test too, until `histories.txt` is made again.
+- **The code changes:** [43 faults in the editor's code](../../docs/reviews/evidence/2026-12-28-i161-map-work/README.md), each made alone, all fail it, and the model's answers alone notice each. Every point of the law has some.
+- **The model changes:** the pinned hashes fail, and this test too, until `histories.txt` is made again.
 
-It found no bug. This is agreement on those histories, not a proof about the Rust code. The editor's own dialog isn't part of it: [a desktop test](../../desktop/src/workspace/tests/selection.rs), `no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo`, shows that each way to say No changes no map and keeps Redo.
+It found no bug, also not in [1,000 more histories](../../docs/reviews/evidence/2026-12-28-i161-map-work/README.md#a-larger-run). This is agreement on those histories, not a proof about the Rust code. The editor's own dialog isn't part of it: [a desktop test](../../desktop/src/workspace/tests/selection.rs), `no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo`, shows that each way to say No changes no map and keeps Redo.
 
-To make `histories.txt` again, with the pinned Bend, from the repository root:
+To make `histories.txt` again, with the pinned Bend, from the repository root (in parts, because Bend runs out of stack on much more than these 24 at once):
 
 ```sh
 cargo test --locked -p editor-model --test mixed_map_histories write_histories -- --ignored
+rm -rf target/tmp/histories && mkdir target/tmp/histories && split -l 8 target/tmp/map-work-histories.txt target/tmp/histories/
 cd verification/map-work-161
-bend answers.bend ../../target/tmp/map-work-histories.txt > ../../target/tmp/answers.txt
+for part in ../../target/tmp/histories/*; do bend answers.bend "$part" || break; done > ../../target/tmp/answers.txt
 { sha256sum answers.bend statements.bend subject.bend; cat ../../target/tmp/answers.txt; } > histories.txt
 ```
 
