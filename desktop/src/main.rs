@@ -11,6 +11,7 @@ mod focus_keys;
 mod folder_picker;
 mod input;
 mod inspect;
+mod numeric_draft;
 mod palette;
 mod preview;
 mod remote;

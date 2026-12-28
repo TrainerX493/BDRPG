@@ -620,6 +620,12 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         editor.lost_press = ctx.input(|i| i.pointer.press_start_time());
     }
     hold_pressed_keys(ctx, editor, number.as_ref());
+    if editor.was_focused && matches!(editor.dialog, Some(dialogs::Dialog::WallHeight(_))) {
+        let owner = crate::numeric_draft::FieldOwner::Wall(editor.session.map_id(), editor.prompt);
+        if !crate::numeric_draft::claim_click_text(ctx, owner) {
+            crate::numeric_draft::resume(ctx, owner);
+        }
+    }
     let can_open_elevation = input_allowed
         && !editor.canvas.palette_open()
         && editor.session.stroke().is_none()

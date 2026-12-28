@@ -1,16 +1,15 @@
 use super::{Dialog, MapId};
-use crate::workspace::elevation::{
-    arrow_buttons, edit_before_adjustment, stable_keyboard_batch, submit, tab_press,
-    take_tab_suffix, write_adjusted_text,
+use crate::numeric_draft::{
+    self, arrow_buttons, write_adjusted_text, Adjusted, Adjustment, DraftEdit, FieldOwner,
 };
 use crate::Editor;
 use bdrpg::metrics::{Dimensions, MAX_DIMENSION_MM};
 use bevy_egui::egui::{
-    self, accesskit,
-    text::{CCursor, CCursorRange},
-    text_edit::TextEditState,
-    Context, Event, Id, Key, Modal, Modifiers, Response, TextEdit, Ui,
+    self, accesskit, text_edit::TextEditState, Context, Event, Id, Modal, Response, Ui,
 };
+
+#[cfg(test)]
+use egui::{Key, Modifiers};
 
 const TENTHS_HINT: &str =
     "Use a height in tenths in the range above, or turn on Exact height for hundredths.";
@@ -227,150 +226,47 @@ fn take_accesskit_adjustments(ui: &Ui, id: Id, dims: Dimensions, exact: bool, te
     }
 }
 
-/// Apply a focused field's typing and nudges one by one, through the last nudge before
-/// Enter, as the floor field's ordered edits do. The text field takes the rest as usual.
-fn apply_in_order(ui: &Ui, id: Id, dims: Dimensions, exact: bool, text: &mut String) {
-    let Some(count) = ui.input(|input| {
-        if !stable_keyboard_batch(input) {
-            return None;
+fn adjust_draft(dims: Dimensions, exact: bool, action: Adjustment, text: &str) -> Adjusted {
+    let next = match action {
+        Adjustment::Nudge(delta) => nudged(dims, text, exact, i64::from(delta)),
+        Adjustment::Value(value) => {
+            let typed = value.to_string();
+            entered(dims, &typed, exact).and_then(|_| parse(&typed))
         }
-        let end = input
-            .events
-            .iter()
-            .position(submit)
-            .unwrap_or(input.events.len());
-        input.events[..end]
-            .iter()
-            .rposition(|event| nudge(event).is_some())
-            .map(|last| last + 1)
-    }) else {
-        return;
     };
-    apply_events(ui, id, dims, exact, text, 0..count);
+    next.map_or(Adjusted::Unchanged, |next| Adjusted::Text(format(next)))
 }
 
-/// Apply these events to the field's text one by one and take them out of the input.
-fn apply_events(
-    ui: &Ui,
-    id: Id,
+/// The dialog keeps its text (including refused values) until Apply. The
+/// shared numeric editor owns its input order, click handover and caret.
+fn height_field(
+    ui: &mut Ui,
     dims: Dimensions,
     exact: bool,
     text: &mut String,
-    range: std::ops::Range<usize>,
-) {
-    let events = ui.input(|input| input.events[range.clone()].to_vec());
-    let font = ui.style().drag_value_text_style.resolve(ui.style());
-    let layout = |text: &str| {
-        ui.fonts_mut(|f| f.layout_no_wrap(text.into(), font.clone(), ui.visuals().text_color()))
-    };
-    let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
-    let mut galley = layout(text);
-    let mut cursor = state
-        .cursor
-        .range(&galley)
-        .unwrap_or_else(|| CCursorRange::select_all(&galley));
-    let now = ui.input(|input| input.time);
-    let mut undoer = state.undoer();
-    undoer.feed_state(now, &(cursor, text.clone()));
-    let mut consumed = vec![true; events.len()];
-    for (taken, event) in consumed.iter_mut().zip(&events) {
-        let before = text.clone();
-        match nudge(event) {
-            Some(delta) => {
-                if let Some(next) = nudged(dims, text, exact, delta) {
-                    // Keep the text as typed, so Undo returns to it.
-                    undoer.add_undo(&(cursor, text.clone()));
-                    write_adjusted_text(text, &mut cursor, format(next));
-                }
-            }
-            None => {
-                *taken =
-                    edit_before_adjustment(ui, id, &galley, text, &mut cursor, &mut undoer, event);
-            }
-        }
-        if *text != before {
-            galley = layout(text);
-            state.cursor.set_char_range(Some(cursor));
-            cursor = state.cursor.range(&galley).unwrap_or(cursor);
-        }
-    }
-    undoer.feed_state(now, &(cursor, text.clone()));
-    state.set_undoer(undoer);
-    state.cursor.set_char_range(Some(cursor));
-    state.store(ui.ctx(), id);
-    ui.input_mut(|input| {
-        let mut at = 0;
-        input.events.retain(|_| {
-            let keep = !range.contains(&at) || !consumed[at - range.start];
-            at += 1;
-            keep
-        });
-    });
-}
-
-/// The keys between a click on this field and a Tab later in the same batch.
-fn click_then_tab(ui: &Ui, id: Id) -> Option<std::ops::Range<usize>> {
-    let rect = ui.ctx().read_response(id)?.rect;
-    ui.input(|input| {
-        if !stable_keyboard_batch(input) {
-            return None;
-        }
-        let after = input.events.iter().rposition(
-            |event| matches!(event, Event::PointerButton { pos, .. } if rect.contains(*pos)),
-        )? + 1;
-        let tab = after + input.events[after..].iter().position(tab_press)?;
-        (after < tab).then_some(after..tab)
-    })
-}
-
-/// Up (+1) or Down (−1) with no command modifier, as the floor field reads them.
-fn nudge(event: &Event) -> Option<i64> {
-    match event {
-        Event::Key {
-            key: key @ (Key::ArrowUp | Key::ArrowDown),
-            pressed: true,
-            modifiers,
-            ..
-        } if modifiers.matches_logically(Modifiers::NONE) => {
-            Some(if *key == Key::ArrowUp { 1 } else { -1 })
-        }
-        _ => None,
-    }
-}
-
-/// Input the text field itself acts on.
-fn text_edit(event: &Event) -> bool {
-    match event {
-        Event::Text(_) | Event::Paste(_) | Event::Cut | Event::Ime(_) => true,
-        Event::Key { pressed: true, .. } => nudge(event).is_none(),
-        _ => false,
-    }
-}
-
-/// The height field, like the floor elevation field: drag it or click to type, and while
-/// typing Up and Down adjust the height by 0.1. A refused height stays as typed text.
-fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -> Response {
+    owner: FieldOwner,
+) -> (Response, bool) {
     let id = ui.next_auto_id();
-    let deferred_id = id.with("deferred");
-    // Owned before egui hands focus on for a Tab in this batch, so typing before the Tab lands.
-    let owned = ui.memory(|mem| mem.has_focus(id));
-    if let Some(mut events) = ui.data_mut(|data| data.remove_temp::<Vec<Event>>(deferred_id)) {
-        if owned {
-            ui.input_mut(|input| {
-                events.append(&mut input.events);
-                input.events = events;
-            });
-        }
+    let interactive = ui.is_enabled()
+        && ui.input(|input| input.focused && !input.events.contains(&Event::WindowFocused(false)))
+        && ui.memory(|mem| mem.allows_interaction(ui.layer_id()));
+    let opening = interactive
+        .then(|| numeric_draft::take_click_text_claim(ui, id, owner))
+        .flatten();
+    if let Some(opening) = &opening {
+        opening.prepare(ui, id);
     }
-    take_accesskit_adjustments(ui, id, dims, exact, text);
-    // The text field registers its own interest when it already has focus.
-    let editing = ui.is_enabled()
+    // Read the old owner before egui registers the forward focus transfer.
+    let owned = interactive && ui.memory(|mem| mem.has_focus(id));
+    let editing = interactive
+        && opening.is_none()
         && (owned
             || ui.memory_mut(|mem| {
                 mem.interested_in_focus(id, ui.layer_id());
                 mem.has_focus(id)
             }));
     let mut tab_suffix = None;
+    let mut edited = true;
     if editing {
         let started = ui.data_mut(|data| {
             let was = data.get_temp::<bool>(id.with("editing")).is_some();
@@ -378,36 +274,49 @@ fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -
             !was
         });
         if started {
-            // Tab, Shift+Tab or a click on the dragged value starts typing with the number selected.
-            let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
-            state.cursor.set_char_range(Some(CCursorRange::two(
-                CCursor::new(0),
-                CCursor::new(text.chars().count()),
-            )));
-            state.store(ui.ctx(), id);
+            numeric_draft::start_text(ui, id, text);
         }
-        if owned {
-            // As in the floor field: what follows a Tab belongs to the next control, and
-            // typing and nudges before it apply in the order they came.
-            tab_suffix = take_tab_suffix(ui, false);
-            apply_in_order(ui, id, dims, exact, text);
-        } else if let Some(keys) = click_then_tab(ui, id) {
-            // A click on the field, keys and a Tab in one batch: egui's Tab focused the
-            // field, so the keys between the click and the Tab apply here, in order.
-            apply_events(ui, id, dims, exact, text, keys);
-        }
-        // Up and Down never move the caret here; any left over came after Enter or IME.
-        ui.input_mut(|input| input.events.retain(|event| nudge(event).is_none()));
+        tab_suffix = owned
+            .then(|| numeric_draft::take_tab_suffix(ui, false))
+            .flatten();
+        numeric_draft::discard_abandoned_ime_suffix(ui, id, owner, &mut tab_suffix);
+        numeric_draft::ordered_prefix(
+            ui,
+            id,
+            owner,
+            DraftEdit {
+                text: &mut *text,
+                edited: &mut edited,
+                undo_adjustment: true,
+            },
+            tab_suffix.is_some(),
+            &mut |action, text, _| adjust_draft(dims, exact, action, text),
+        );
+        // Any leftover nudges follow Enter or belong to an uncommitted IME
+        // composition; neither is a numeric edit.
+        ui.input_mut(|input| {
+            input.events.retain(|event| {
+                !matches!(
+                    numeric_draft::adjustment(event, id),
+                    Some(Adjustment::Nudge(_))
+                )
+            })
+        });
     } else {
         ui.data_mut(|data| data.remove::<bool>(id.with("editing")));
+        if interactive && opening.is_none() && !numeric_draft::composing(ui, id, owner) {
+            take_accesskit_adjustments(ui, id, dims, exact, text);
+        }
     }
+
     let valid = entered(dims, text, exact).and_then(|_| parse(text));
     let widget = match valid.filter(|_| !editing) {
         Some(hundredths) => {
             let mut value = f64::from(hundredths) / 100.0;
             let (low, high) = limits(dims, exact).unwrap_or((hundredths, hundredths));
             let decimals = if step(dims, exact) == 10 { 1 } else { 2 };
-            let widget = ui.add(
+            let widget = ui.add_enabled(
+                interactive,
                 egui::DragValue::new(&mut value)
                     .speed(0.01)
                     .fixed_decimals(decimals)
@@ -415,82 +324,66 @@ fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -
                     .custom_formatter(|value, _| format((value * 100.0).round() as u32))
                     .custom_parser(|text| parse(text).map(|h| f64::from(h) / 100.0)),
             );
-            if value != f64::from(hundredths) / 100.0 {
+            if interactive && value != f64::from(hundredths) / 100.0 {
                 if let Some(next) = dragged(dims, exact, value) {
                     *text = format(next);
                 }
             } else if widget.clicked() {
-                // Type over the number as shown, such as 1.2 for a typed 1.20.
                 *text = format(hundredths);
-                // Keys typed after the click in the same batch go to the field: before a Tab
-                // now, as the floor field's opening click does; otherwise once it opens.
-                let (after, tab, len, stable) = ui.input(|input| {
-                    let after = input
-                        .events
-                        .iter()
-                        .rposition(|event| matches!(event, Event::PointerButton { .. }))
-                        .map_or(0, |at| at + 1);
-                    let tab = input.events[after..]
-                        .iter()
-                        .position(tab_press)
-                        .map(|at| after + at);
-                    (after, tab, input.events.len(), stable_keyboard_batch(input))
-                });
-                let wanted = ui.input(|input| {
-                    input.events[after..tab.unwrap_or(len)]
-                        .iter()
-                        .any(|event| text_edit(event) || nudge(event).is_some())
-                });
-                let later = match tab {
-                    Some(tab) if wanted && stable => {
-                        apply_events(ui, id, dims, exact, text, after..tab);
-                        None
-                    }
-                    None if wanted => ui.input_mut(|input| Some(input.events.split_off(after))),
-                    _ => None,
-                };
-                if later.is_some() {
-                    // An arrow key in this batch must not move focus off the field just clicked.
-                    ui.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
-                }
-                if let Some(later) = later {
-                    ui.data_mut(|data| data.insert_temp(deferred_id, later));
-                }
             }
             widget
         }
-        None => {
-            let widget = ui.add(
-                TextEdit::singleline(text)
-                    .id(id)
-                    .margin(ui.spacing().button_padding)
-                    .min_size(ui.spacing().interact_size)
-                    .desired_width(
-                        ui.spacing().interact_size.x - 2.0 * ui.spacing().button_padding.x,
-                    )
-                    .font(ui.style().drag_value_text_style.clone()),
-            );
-            let shown = parse(text)
-                .or_else(|| hundredths(dims, dims.wall_height_mm))
-                .unwrap_or(0);
-            widget.widget_info(|| {
-                egui::WidgetInfo::drag_value(ui.is_enabled(), f64::from(shown) / 100.0)
-            });
-            ui.ctx().accesskit_node_builder(id, |node| {
-                node.add_action(accesskit::Action::SetValue);
-                node.add_action(accesskit::Action::Increment);
-                node.add_action(accesskit::Action::Decrement);
-            });
-            widget
-        }
+        None => numeric_draft::text_widget(
+            ui,
+            id,
+            owner,
+            text,
+            |text| {
+                let shown = parse(text)
+                    .or_else(|| hundredths(dims, dims.wall_height_mm))
+                    .unwrap_or(0);
+                f64::from(shown) / 100.0
+            },
+            false,
+            interactive,
+        ),
     }
     .on_hover_text(HELP);
+
+    let mut opening_ends = false;
+    if let Some(batch) =
+        opening.filter(|_| widget.clicked_by(egui::PointerButton::Primary) && widget.has_focus())
+    {
+        let opened = batch.apply(
+            ui,
+            &widget,
+            DraftEdit {
+                text: &mut *text,
+                edited: &mut edited,
+                undo_adjustment: true,
+            },
+            &mut |action, text, _| adjust_draft(dims, exact, action, text),
+        );
+        opening_ends = opened.ends;
+        if let Some(keys) = opened.forward {
+            numeric_draft::forward_from_opening_click(ui, id, keys);
+        }
+    }
+    let leaving_by_tab = tab_suffix.is_some();
     if let Some(events) = tab_suffix {
         ui.input_mut(|input| input.events.extend(events));
     }
-    if ui.data(|data| data.get_temp::<Vec<Event>>(deferred_id).is_some()) {
-        ui.ctx().request_repaint();
+    let pending_preedit = numeric_draft::composing(ui, id, owner);
+    if pending_preedit
+        && (!widget.has_focus()
+            || widget.lost_focus()
+            || leaving_by_tab
+            || opening_ends
+            || !interactive)
+    {
+        numeric_draft::cancel_composition(ui, id, owner, text);
     }
+    numeric_draft::remember_field(ui, id, owner);
     ui.ctx().accesskit_node_builder(id, |node| {
         node.set_label(FIELD);
         if let Some((low, high)) = limits(dims, exact) {
@@ -499,22 +392,32 @@ fn height_field(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) -
         }
         node.set_numeric_value_step(NUDGE as f64 / 100.0);
     });
-    widget
+    (widget, pending_preedit)
 }
 
 /// The field and its arrows, which step the typed height by 0.1 within range.
-fn height_row(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) {
+fn height_row(
+    ui: &mut Ui,
+    dims: Dimensions,
+    exact: bool,
+    text: &mut String,
+    owner: FieldOwner,
+) -> bool {
     ui.horizontal(|ui| {
         ui.label(FIELD);
         ui.spacing_mut().interact_size.x = 72.0;
-        let field = height_field(ui, dims, exact, text).id;
+        let (field, pending_preedit) = height_field(ui, dims, exact, text, owner);
+        let field = field.id;
         let current = parse(text);
         let can = |delta| nudged(dims, text, exact, delta).filter(|&h| Some(h) != current);
         let (up, down) = (can(1), can(-1));
         let chosen = match arrow_buttons(
             ui,
             ["Increase height", "Decrease height"],
-            [up.is_some(), down.is_some()],
+            [
+                !pending_preedit && up.is_some(),
+                !pending_preedit && down.is_some(),
+            ],
         ) {
             Some(1) => up,
             Some(_) => down,
@@ -523,7 +426,9 @@ fn height_row(ui: &mut Ui, dims: Dimensions, exact: bool, text: &mut String) {
         if let Some(next) = chosen {
             set_text(ui, field, text, next);
         }
-    });
+        pending_preedit
+    })
+    .inner
 }
 
 fn meters(mm: u32) -> String {
@@ -548,6 +453,10 @@ pub(super) fn show(
 ) {
     if draft.map != editor.session.map_id() {
         return;
+    }
+    let owner = FieldOwner::Wall(draft.map, editor.prompt);
+    if !numeric_draft::claim_click_text(ctx, owner) {
+        numeric_draft::resume(ctx, owner);
     }
     let map = editor.session.map();
     let name = map.name.clone();
@@ -575,18 +484,19 @@ pub(super) fn show(
                 meters(dims.wall_height_mm)
             ));
         }
-        height_row(ui, dims, exact, &mut draft.text);
+        let pending_preedit = height_row(ui, dims, exact, &mut draft.text, owner);
         let choice = ui
             .add_enabled(!fine, egui::Checkbox::new(&mut exact, EXACT_LABEL))
             .on_disabled_hover_text(LOCKED);
         if choice.changed() {
             editor.exact_paint_height = exact;
         }
-        let valid = entered(dims, &draft.text, exact);
+        let valid = (!pending_preedit).then(|| entered(dims, &draft.text, exact)).flatten();
         match valid {
             Some(mm) => {
                 ui.label(format!("= {}", meters(mm)));
             }
+            None if pending_preedit => { ui.label("Finish typing the height."); }
             // A wall between hundredths opens with an empty field: nothing is wrong yet.
             None if draft.text.trim().is_empty() => {
                 ui.label("Type a new height to apply.");
@@ -605,6 +515,7 @@ pub(super) fn show(
         })
         .inner
     });
+    numeric_draft::restore_opening_click_focus_policy(ctx);
     let (mm, cancel) = response.inner;
     if let Some(mm) = mm {
         if let Err(error) = editor.session.set_wall_height(draft.map, mm) {
@@ -1746,8 +1657,22 @@ fn a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace() {
         (vec![press(Key::ArrowDown)], "1.1", Some(true)),
         (vec![text("5"), press(Key::ArrowDown)], "4.9", Some(true)),
         (vec![text("5")], "5", Some(true)),
-        (vec![press(Key::ArrowUp), press(Key::Tab)], "1.3", None),
-        (vec![text("5"), press(Key::Tab)], "5", None),
+        (
+            vec![press(Key::ArrowUp), press(Key::Tab)],
+            "1.3",
+            Some(false),
+        ),
+        (vec![text("5"), press(Key::Tab)], "5", Some(false)),
+        (vec![press(Key::Tab)], "1.2", Some(false)),
+        (
+            vec![
+                Event::Ime(egui::ImeEvent::Commit("5".into())),
+                press(Key::ArrowUp),
+                press(Key::Tab),
+            ],
+            "5.1",
+            Some(false),
+        ),
     ] {
         let temp = tempfile::tempdir().unwrap();
         let mut editor = crate::shortcuts::tests::editor(temp.path());
@@ -1784,7 +1709,7 @@ fn a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace() {
         h.step();
         h.run();
         assert_eq!(draft_text(&h), expected, "click, {shown}");
-        // With a Tab in the batch egui decides where focus lands; the text is what matters.
+        // The opening click owns the edit prefix; Tab must actually leave the field.
         if let Some(focused) = focused {
             assert_eq!(
                 h.get_by_role_and_label(Role::SpinButton, FIELD)
@@ -1792,6 +1717,209 @@ fn a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace() {
                 focused,
                 "click, {shown}"
             );
+            if !focused {
+                assert!(
+                    h.get_by_label(EXACT_LABEL).is_focused(),
+                    "click, {shown}: Tab reaches the same exact-height control"
+                );
+            }
         }
     }
+}
+
+#[cfg(test)]
+fn full_numeric_harness(
+    exact: bool,
+) -> (tempfile::TempDir, egui_kittest::Harness<'static, Editor>) {
+    let temp = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(temp.path());
+    editor.exact_paint_height = exact;
+    let map = editor.session.map_id();
+    super::ask_wall_height(&mut editor, map);
+    let mut h = egui_kittest::Harness::builder()
+        .with_size(egui::vec2(1280., 720.))
+        .build_ui_state(
+            |ui, editor| {
+                crate::shortcuts::route(ui.ctx(), editor);
+                crate::workspace::show(ui, editor);
+                super::show(ui.ctx(), editor, None);
+            },
+            editor,
+        );
+    h.run();
+    (temp, h)
+}
+
+#[test]
+fn wall_numeric_draft_orders_ime_commits_nudges_and_tab_in_the_workspace() {
+    use egui::{accesskit::Role, ImeEvent};
+    use egui_kittest::kittest::Queryable;
+
+    let ime = |text: &str| Event::Ime(ImeEvent::Commit(text.into()));
+    let preedit = |text: &str| {
+        Event::Ime(ImeEvent::Preedit {
+            text: text.into(),
+            active_range_chars: None,
+        })
+    };
+    for (events, expected, leaving) in [
+        (vec![ime("5"), press(Key::ArrowUp)], "5.1", false),
+        (
+            vec![Event::Text("5".into()), press(Key::ArrowUp), ime("6")],
+            "5.16",
+            false,
+        ),
+        (
+            vec![press(Key::ArrowUp), press(Key::Tab), ime("5")],
+            "1.3",
+            true,
+        ),
+        (
+            vec![preedit("5"), ime("5"), press(Key::ArrowUp)],
+            "5.1",
+            false,
+        ),
+        (vec![ime(""), press(Key::ArrowUp)], "1.3", false),
+    ] {
+        for split in [false, true] {
+            let (_tmp, mut h) = full_numeric_harness(true);
+            h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+            h.run();
+            let case = format!("split={split}, {events:?}");
+            for event in events.iter().cloned() {
+                h.input_mut().events.push(event);
+                if split {
+                    h.step();
+                }
+            }
+            if !split {
+                h.step();
+            }
+            h.run();
+            assert_eq!(draft_text(&h), expected, "{case}");
+            assert_eq!(
+                h.get_by_role_and_label(Role::SpinButton, FIELD)
+                    .is_focused(),
+                !leaving,
+                "{case}"
+            );
+            let session = &h.state().session;
+            assert_eq!(
+                session.map().dungeon().dimensions().wall_height_mm,
+                3000,
+                "{case}"
+            );
+            assert_eq!(session.revision(), 0, "{case}");
+            assert!(!session.unsaved(), "{case}");
+            h.get_by_role_and_label(Role::Button, "Apply").click();
+            h.run();
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                entered(Dimensions::default(), expected, true).unwrap(),
+                "{case}"
+            );
+            assert_eq!(h.state().session.revision(), 1, "{case}");
+        }
+    }
+}
+
+#[test]
+fn wall_live_preedit_stays_a_draft_and_cannot_escape_its_prompt() {
+    use egui::{accesskit::Role, ImeEvent};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    let (_tmp, mut h) = full_numeric_harness(true);
+    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+    h.run();
+    // A committed edit, selection, then native preedit in one pass. Leaving
+    // that composition must preserve the committed draft, not its candidate.
+    h.input_mut().events.extend([
+        Event::Text("1.3".into()),
+        Event::Key {
+            key: Key::A,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::COMMAND | Modifiers::CTRL,
+        },
+        Event::Ime(ImeEvent::Preedit {
+            text: "5".into(),
+            active_range_chars: None,
+        }),
+    ]);
+    h.step();
+    h.run();
+    assert_eq!(draft_text(&h), "5");
+    assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
+    assert_eq!(
+        h.state()
+            .session
+            .map()
+            .dungeon()
+            .dimensions()
+            .wall_height_mm,
+        3000
+    );
+    h.input_mut()
+        .events
+        .extend([press(Key::Tab), Event::Ime(ImeEvent::Commit("5".into()))]);
+    h.step();
+    h.run();
+    assert_eq!(draft_text(&h), "1.3");
+    assert_eq!(h.state().session.revision(), 0);
+    h.key_press(Key::Escape);
+    h.run();
+    assert!(h.state().dialog.is_none());
+    let map = h.state().session.map_id();
+    super::ask_wall_height(h.state_mut(), map);
+    h.run();
+    assert_eq!(draft_text(&h), "1.2");
+    assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
+}
+
+#[test]
+fn opening_shift_tab_with_keys_reaches_the_split_workspace_predecessor() {
+    use egui::{accesskit::Role, PointerButton};
+    use egui_kittest::kittest::Queryable;
+
+    let mut outcomes = Vec::new();
+    for split in [true, false] {
+        let (_tmp, mut h) = full_numeric_harness(false);
+        let field = h.get_by_role_and_label(Role::SpinButton, FIELD);
+        let pos = field.rect().center();
+        h.event(Event::PointerMoved(pos));
+        h.run();
+        for pressed in [true, false] {
+            h.input_mut().events.push(Event::PointerButton {
+                pos,
+                button: PointerButton::Primary,
+                pressed,
+                modifiers: Modifiers::NONE,
+            });
+        }
+        if split {
+            h.step();
+            h.run();
+        }
+        h.input_mut()
+            .events
+            .extend([press(Key::ArrowUp), shift_tab()]);
+        h.step();
+        h.run();
+        assert_eq!(draft_text(&h), "1.3", "split={split}");
+        assert!(
+            !h.get_by_role_and_label(Role::SpinButton, FIELD)
+                .is_focused(),
+            "split={split}"
+        );
+        outcomes.push(h.ctx.memory(|mem| mem.focused()));
+    }
+    assert_eq!(
+        outcomes[0], outcomes[1],
+        "opening Shift-Tab uses the native predecessor"
+    );
 }
