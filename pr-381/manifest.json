@@ -1,8 +1,8 @@
 {
   "title": "Wall height \u00b7 Tab after a click and a nudge",
   "base": "b8399256c9d0b4574a2957fcdd0e5f58b307c5eb",
-  "after": "2e36d43e805dcfecc5860c29550437991df9f0c6",
-  "createdAt": "2026-12-28T05:28:31.037194+00:00",
+  "after": "efa631911ccd42bb367962908283fdbc49dd5c54",
+  "createdAt": "2026-12-28T16:41:56.263334+00:00",
   "diffThreshold": 24,
   "embedded": true,
   "pairs": [
