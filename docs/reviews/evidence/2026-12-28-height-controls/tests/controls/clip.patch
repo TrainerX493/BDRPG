@@ -1,0 +1,11 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -146,7 +146,7 @@
+     entered(dims, text)?;
+     let (low, high) = limits(dims)?;
+     let next = u32::try_from(step_tenths(i64::from(parse(text)?), delta)).ok()?;
+-    (low..=high).contains(&next).then_some(next)
++    Some(next.clamp(low, high))
+ }
+ 
+ /// A dragged value on the floor scale, snapped to the representable step and kept in range.

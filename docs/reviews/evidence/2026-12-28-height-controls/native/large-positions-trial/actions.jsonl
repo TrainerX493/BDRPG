@@ -1,0 +1,5 @@
+{"ms": 227042162, "event": "capture", "name": "0-start", "sha256": "161dc4f0b51eec864844053fd703b1019020870930586639045d6241d4404b16"}
+{"ms": 227042177, "event": "click", "at": [1168, 367], "button": "left"}
+{"ms": 227042781, "event": "move", "at": [1000, 715]}
+{"ms": 227043047, "event": "capture", "name": "wall", "sha256": "51f48203d262e709758c83047c62e97ee97df16a52813b2c15362e2cf06be6dc"}
+{"ms": 227043047, "event": "model", "name": "opening", "sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a", "mm": 3000, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}

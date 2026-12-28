@@ -1,0 +1,122 @@
+{
+  "nudge": [
+    "numeric_draft.rs",
+    "if active && disturbs_preedit(event, id) {",
+    "if active && disturbs_preedit(event, id) || true && adjustment(event, id).is_some() && edits.iter().any(|e| matches!(e, Event::Ime(_))) {"
+  ],
+  "caret": [
+    "dialogs/wall_height.rs",
+    "if !opened.ends && !opened.cancelled {",
+    "if !true && !opened.ends && !opened.cancelled {"
+  ],
+  "reverse": [
+    "numeric_draft.rs",
+    "mem.move_focus(egui::FocusDirection::Previous);",
+    "mem.move_focus(if true {egui::FocusDirection::Next} else {egui::FocusDirection::Previous});"
+  ],
+  "replacement": [
+    "numeric_draft.rs",
+    "if stale_focus {",
+    "if stale_focus && !true {"
+  ],
+  "undo": [
+    "numeric_draft.rs",
+    "undoer.add_undo(&(cursor, pending.original));",
+    "undoer.add_undo(&(cursor, if true {text.clone()} else {pending.original}));"
+  ],
+  "prefix": [
+    "numeric_draft.rs",
+    "if completed_prefix_before_caret {",
+    "if completed_prefix_before_caret && !true {"
+  ],
+  "snapshot": [
+    "numeric_draft.rs",
+    "(start != 0).then_some((start, None, None))",
+    "(start != 0 && !true).then_some((start, None, None))"
+  ],
+  "terminal": [
+    "numeric_draft.rs",
+    "*terminal = Terminal::Closed;\n            false",
+    "*terminal = Terminal::Closed;\n            true"
+  ],
+  "new_session": [
+    "numeric_draft.rs",
+    "fn fresh_edit_session(ui: &Ui, id: Id) {",
+    "fn fresh_edit_session(ui: &Ui, id: Id) { if true {return;}"
+  ],
+  "drag": [
+    "numeric_draft.rs",
+    "if dragged && dragging {",
+    "if !true && dragged && dragging {"
+  ],
+  "press": [
+    "numeric_draft.rs",
+    "Gesture::Press => widget.is_pointer_button_down_on(),",
+    "Gesture::Press => !true && widget.is_pointer_button_down_on(),"
+  ],
+  "misclassify": [
+    "numeric_draft.rs",
+    "if !press_pos.is_some_and(|pos| point_in_field(ctx, shown, pos)) {",
+    "if true && ctx.memory(|m|m.has_focus(shown.id)) || !press_pos.is_some_and(|pos| point_in_field(ctx, shown, pos)) {"
+  ],
+  "pointer": [
+    "numeric_draft.rs",
+    "if gesture != Gesture::Release && gesture != Gesture::None {",
+    "if !true && gesture != Gesture::Release && gesture != Gesture::None {"
+  ],
+  "external": [
+    "numeric_draft.rs",
+    "external: !same_field,",
+    "external: !true && !same_field,"
+  ],
+  "forward": [
+    "numeric_draft.rs",
+    "ui.input_mut(|input| input.events.extend(keys));",
+    "if !true {ui.input_mut(|input| input.events.extend(keys));}"
+  ],
+  "opening": [
+    "numeric_draft.rs",
+    "let closed = &prefix[..live_start.unwrap_or(prefix.len())];",
+    "let closed = if true {prefix} else {&prefix[..live_start.unwrap_or(prefix.len())]};"
+  ],
+  "late_ime": [
+    "input.rs",
+    "let mut ordered = ordered_input.into_iter();",
+    "if true {ordered_input.sort_by_key(|e|matches!(e,Event::Ime(_)));} let mut ordered = ordered_input.into_iter();"
+  ],
+  "ime_gate": [
+    "input.rs",
+    "let ime_enabled = egui_settings.enable_ime",
+    "let ime_enabled = true || egui_settings.enable_ime"
+  ],
+  "nan": [
+    "input.rs",
+    "a.to_bits() == b.to_bits()",
+    "!true && a.to_bits() == b.to_bits()"
+  ],
+  "mismatch": [
+    "input.rs",
+    "if !valid {",
+    "if !true && !valid {"
+  ],
+  "cancel": [
+    "numeric_draft.rs",
+    "*text = pending.original;",
+    "if !true {*text = pending.original;}"
+  ],
+  "live": [
+    "numeric_draft.rs",
+    "let snapshot = if active && prior.is_none() {",
+    "let snapshot = if !true && active && prior.is_none() {"
+  ],
+  "stale": [
+    "numeric_draft.rs",
+    "if *terminal == Terminal::Closed {",
+    "if !true && *terminal == Terminal::Closed {"
+  ],
+  "prior-caret": [
+    "numeric_draft.rs",
+    "let eligible = if focused {",
+    "let eligible = if focused && !true {"
+  ]
+}

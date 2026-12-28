@@ -609,6 +609,9 @@ fn without_shift(editor: &Editor, key: KeyboardShortcut) -> Option<KeyboardShort
 }
 
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
+    let wall_owner = matches!(editor.dialog, Some(dialogs::Dialog::WallHeight(_)))
+        .then(|| crate::numeric_draft::FieldOwner::Wall(editor.session.map_id(), editor.prompt));
+    crate::numeric_draft::discard_replaced_wall_prompt(ctx, wall_owner);
     deliver_opening_keys(ctx, editor);
     editor.focus_pressed_find(ctx);
     let input_allowed = editor.was_focused && editor.dialog.is_none() && editor.renaming.is_none();
@@ -620,15 +623,16 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         editor.lost_press = ctx.input(|i| i.pointer.press_start_time());
     }
     hold_pressed_keys(ctx, editor, number.as_ref());
+    if editor.was_focused && matches!(editor.dialog, Some(dialogs::Dialog::WallHeight(_))) {
+        let owner = crate::numeric_draft::FieldOwner::Wall(editor.session.map_id(), editor.prompt);
+        crate::numeric_draft::claim_click_text(ctx, owner);
+    }
     let can_open_elevation = input_allowed
         && !editor.canvas.palette_open()
         && editor.session.stroke().is_none()
         && !egui::Popup::is_any_open(ctx);
     let elevation_click = can_open_elevation
         && crate::workspace::claim_elevation_click_text(ctx, editor.session.map_id());
-    if can_open_elevation && !elevation_click {
-        crate::workspace::resume_elevation_tab(ctx, editor.session.map_id());
-    }
     if !input_allowed || elevation_click || ctx.egui_wants_keyboard_input() {
         editor.play.hold(&editor.session, None);
         if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))
@@ -1401,7 +1405,7 @@ impl ShortcutDialog {
             })
             .inner
         });
-        !response.inner && !response.should_close()
+        !response.inner && !guard.should_close(&response)
     }
 }
 

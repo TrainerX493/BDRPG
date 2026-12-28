@@ -1,0 +1,33 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+running 13 tests
+test dialogs::wall_height::arrow_after_tab_keeps_the_wall_focus_target ... ok
+test dialogs::wall_height::reviewer_r1m::interrupted_caret_exact_following_commit ... ok
+test dialogs::wall_height::reviewer_r1m::lateral_during_live_composition ... ok
+test dialogs::wall_height::reviewer_r1m::opening_raw_tab_and_down ... ok
+test dialogs::wall_height::reviewer_r1m::reviewer_r1n_ordinary_caret_after_commit ... ok
+test dialogs::wall_height::reviewer_r1m::reviewer_r1n_swapping_composition_and_live_caret ... ok
+test input::rejected_input_cannot_toggle_grid_on_release ... ok
+test input::reviewer_r1m_raw_floor_exact_first_press ... ok
+test input::reviewer_r1n_early_arrows ...
+ok
+test input::reviewer_r1q_raw_tab_then_arrow ... wall=false settled=false reverse=false ArrowRight first=Some("Auto Wall") settled_focus=Some("Auto Wall")
+wall=false settled=false reverse=false ArrowDown first=Some("Auto Wall") settled_focus=Some("Auto Wall")
+wall=false settled=false reverse=true ArrowRight first=Some("unlabelled") settled_focus=Some("Zoom out")
+wall=false settled=false reverse=true ArrowDown first=Some("unlabelled") settled_focus=Some("Zoom out")
+wall=false settled=true reverse=false ArrowRight first=Some("Auto Wall") settled_focus=Some("Auto Wall")
+wall=false settled=true reverse=false ArrowDown first=Some("Auto Wall") settled_focus=Some("Auto Wall")
+wall=false settled=true reverse=true ArrowRight first=Some("unlabelled") settled_focus=Some("Zoom out")
+wall=false settled=true reverse=true ArrowDown first=Some("unlabelled") settled_focus=Some("Zoom out")
+wall=true settled=false reverse=false ArrowRight first=Some("Exact height (same switch as Brushes)") settled_focus=Some("Exact height (same switch as Brushes)")
+wall=true settled=false reverse=false ArrowDown first=Some("Exact height (same switch as Brushes)") settled_focus=Some("Exact height (same switch as Brushes)")
+wall=true settled=false reverse=true ArrowRight first=Some("Height (floor scale)") settled_focus=Some("Cancel")
+wall=true settled=false reverse=true ArrowDown first=Some("Height (floor scale)") settled_focus=Some("Cancel")
+wall=true settled=true reverse=false ArrowRight first=Some("Exact height (same switch as Brushes)") settled_focus=Some("Exact height (same switch as Brushes)")
+wall=true settled=true reverse=false ArrowDown first=Some("Exact height (same switch as Brushes)") settled_focus=Some("Exact height (same switch as Brushes)")
+wall=true settled=true reverse=true ArrowRight first=Some("Height (floor scale)") settled_focus=Some("Cancel")
+wall=true settled=true reverse=true ArrowDown first=Some("Height (floor scale)") settled_focus=Some("Cancel")
+ok
+test input::reviewer_r1q_rejected_tab_does_not_redirect_focus ... ok
+test preview::panel::reviewer_r1q_rejected_free_look_release_cannot_save ... ok
+test workspace::tests::arrow_after_tab_keeps_the_elevation_focus_target ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 601 filtered out; finished in 5.84s

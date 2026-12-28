@@ -1,0 +1,18 @@
+running 1 test
+test workspace::tests::auto_wall_activation_cancels_held_stroke_and_blocks_new_press_in_the_pass ... FAILED
+
+failures:
+
+---- workspace::tests::auto_wall_activation_cancels_held_stroke_and_blocks_new_press_in_the_pass stdout ----
+
+thread 'workspace::tests::auto_wall_activation_cancels_held_stroke_and_blocks_new_press_in_the_pass' (1464416) panicked at src/workspace.rs:2875:17:
+1×: batch_release=true, new_press=true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::auto_wall_activation_cancels_held_stroke_and_blocks_new_press_in_the_pass
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 545 filtered out; finished in 0.24s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

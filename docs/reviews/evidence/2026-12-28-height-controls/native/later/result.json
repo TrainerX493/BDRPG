@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "step": "Settled Tab then a separate Up before Enter",
+  "reason": null,
+  "editor_sha256": "453ced4c6f69d8f1c3d25d4b807239acd8b7d0b292cfd4108a702fba87761d5b",
+  "project_sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a",
+  "size": "1280x720",
+  "scale": 1,
+  "renderer": "gles2",
+  "editor_args": [],
+  "steps_sha256": "cc5fc749057914dddbdbd3cfab3500491839876be52cadcc04f4c50c83429b12",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

@@ -1,0 +1,164 @@
+--- a/desktop/src/input.rs
++++ b/desktop/src/input.rs
+@@ -2084,3 +2084,118 @@
+     }
+     assert_eq!(failures,0);
+ }
++
++#[test]
++fn reviewer_r1q_raw_tab_then_arrow() {
++    use crate::Editor;
++    use bevy_egui::{egui::accesskit::Role, EguiContext};
++    for wall in [false, true] {
++        for settled in [false, true] {
++            for reverse in [false, true] {
++                for (code, key) in [(KeyCode::ArrowRight, Key::ArrowRight), (KeyCode::ArrowDown, Key::ArrowDown)] {
++                    let root = tempfile::tempdir().unwrap();
++                    let mut editor = crate::shortcuts::tests::editor(root.path());
++                    if wall {
++                        let map = editor.session.map_id();
++                        crate::dialogs::ask_wall_height(&mut editor, map);
++                    }
++                    let before = editor.session.map().dungeon().exterior_walls();
++                    let mut h = EditorInputHarness::new(editor);
++                    let w = h.window();
++                    h.step(vec![]);
++                    h.step(vec![]);
++                    let pos = if wall { h.position("Height (floor scale)") } else {
++                        let b = h.nodes.iter().find(|(_, n)| n.role() == Role::SpinButton).unwrap().1.bounds().unwrap();
++                        egui::pos2(((b.x0+b.x1)/2.) as f32, ((b.y0+b.y1)/2.) as f32)
++                    };
++                    h.step(vec![raw_move(w,pos), raw_primary(w,true), raw_primary(w,false)]);
++                    if settled { h.step(vec![]); }
++                    let mut events = vec![raw_commit(w,if wall {"1.7"} else {"-0.4"})];
++                    if reverse { events.push(raw_key(w,KeyCode::ShiftLeft,Key::Shift)); }
++                    events.push(raw_key(w,KeyCode::Tab,Key::Tab));
++                    if reverse {
++                        let mut release = raw_key(w,KeyCode::ShiftLeft,Key::Shift);
++                        if let WindowEvent::KeyboardInput(k) = &mut release { k.state=ButtonState::Released; }
++                        events.push(release);
++                    }
++                    events.extend([raw_key(w,code,key),raw_key(w,KeyCode::Space,Key::Space)]);
++                    h.step(events);
++                    assert!(!h.interrupted());
++                    let context = h.context();
++                    let focus = |h: &mut EditorInputHarness| {
++                        let id = h.world_mut().get_mut::<EguiContext>(context).unwrap().get_mut().memory(|m|m.focused())?;
++                        h.nodes.iter().find(|(node,_)| *node==id.accesskit_id())?.1.label().or(Some("unlabelled")).map(str::to_owned)
++                    };
++                    let first = focus(&mut h);
++                    let target = match (wall, reverse) {
++                        (true,false) => "Exact height (same switch as Brushes)",
++                        (true,true) => "Cancel",
++                        (false,false) => "Auto Wall",
++                        (false,true) => "Zoom out",
++                    };
++                    let context = format!("wall={wall} settled={settled} reverse={reverse} {code:?} first={first:?}");
++                    if !reverse { assert_eq!(first.as_deref(), Some(target), "{context}"); }
++                    h.step(vec![]);
++                    let after = focus(&mut h);
++                    eprintln!("{context} settled_focus={after:?}");
++                    assert_eq!(after.as_deref(), Some(target), "{context}");
++                    let editor = h.world().resource::<Editor>();
++                    assert_eq!(editor.session.revision(), u64::from(!wall && !reverse), "{context}");
++                    assert_eq!(editor.exact_paint_height, wall && !reverse, "{context}");
++                    assert_eq!(editor.session.map().dungeon().exterior_walls(), before ^ (!wall && !reverse), "{context}");
++                    let at = if wall {
++                        assert_eq!(editor.session.map().dungeon().dimensions().wall_height_mm,3000);
++                        h.position("Apply")
++                    } else {
++                        assert_eq!(editor.session.elevation.tenths(),-40);
++                        let (frame,view) = editor.canvas.drawn.unwrap();
++                        view.to_screen(frame, egui::pos2(0.5,0.5))
++                    };
++                    h.step(vec![raw_move(w,at),raw_primary(w,true),raw_primary(w,false)]);
++                    let s = &h.world().resource::<Editor>().session;
++                    assert_eq!(s.revision(), 1+u64::from(!wall && !reverse), "{context}");
++                    if wall {
++                        assert_eq!(s.map().dungeon().dimensions().wall_height_mm,4250, "{context}");
++                    } else {
++                        let level=bdrpg::spatial::Elevation::from_tenths(-40).unwrap();
++                        assert!(s.map().dungeon().at(bdrpg::spatial::Cell{x:0,z:0,level}).is_some(), "{context}");
++                    }
++                }
++            }
++        }
++    }
++}
++
++#[test]
++fn reviewer_r1q_rejected_tab_does_not_redirect_focus() {
++    use crate::numeric_draft::{take_tab_suffix,FieldOwner};
++    use egui::accesskit::{ActionRequest, Action, TreeId};
++    let id = egui::Id::new("source");
++    let other = egui::Id::new("next");
++    let key=|key| Event::Key{key,physical_key:None,pressed:true,repeat:false,modifiers:Modifiers::NONE};
++    let press=Event::PointerButton{pos:egui::pos2(5.,5.),button:PointerButton::Primary,pressed:true,modifiers:Modifiers::NONE};
++    let focus=Event::AccessKitActionRequest(ActionRequest{action:Action::Focus,target_node:other.accesskit_id(),target_tree:TreeId::ROOT,data:None});
++    for (extra,before,map_press) in [
++        (vec![key(egui::Key::Escape)],false,false),
++        (vec![focus],false,false),
++        (vec![press.clone()],true,false),
++        (vec![press.clone()],false,false),
++        (vec![press.clone(),press],true,true),
++        (vec![Event::WindowFocused(false)],false,false),
++    ] {
++        let mut events=vec![key(egui::Key::Tab),key(egui::Key::ArrowRight)];
++        if before { events.splice(..0,extra); } else { events.extend(extra); }
++        egui::Context::default().run_ui(egui::RawInput::default(),|ui|{
++            ui.input_mut(|i|i.events=events.clone());
++            ui.memory_mut(|m|m.request_focus(id));
++            let suffix=take_tab_suffix(ui,id,FieldOwner::Floor(bdrpg::project::MapId(1)),map_press);
++            assert!(suffix.is_none());
++            ui.input(|i|assert_eq!(i.events,events));
++            ui.memory_mut(|m|{
++                m.interested_in_focus(id,egui::LayerId::background());
++                m.interested_in_focus(other,egui::LayerId::background());
++                assert_eq!(m.focused(),Some(id));
++            });
++        }).drop_without_applying_deltas();
++    }
++}
+--- a/desktop/src/preview/panel.rs
++++ b/desktop/src/preview/panel.rs
+@@ -1321,2 +1321,40 @@
+ #[cfg(test)]
+ mod camera_checks;
++
++#[test]
++fn reviewer_r1q_rejected_free_look_release_cannot_save() {
++    use crate::input::{raw_commit,raw_move,raw_primary,EditorInputHarness};
++    use crate::Editor;
++    let tmp = tempfile::tempdir().unwrap();
++    let file = tmp.path().join("settings/preview-look.conf");
++    let mut editor = crate::shortcuts::tests::editor(tmp.path());
++    editor.play.look_preferences=LookPreferences::from_path(file.clone(),editor.session.directory()).unwrap();
++    let mut h = EditorInputHarness::new(editor);
++    let w = h.window();
++    h.step(vec![]);
++    h.step(vec![]);
++    for reject in [true,false] {
++        h.step(vec![raw_move(w,h.position("View"))]);
++        h.step(vec![raw_primary(w,true),raw_primary(w,false)]);
++        h.step(vec![]);
++        h.step(vec![raw_move(w,h.position("Preview free-look · Limited ±60° ⏵"))]);
++        h.step(vec![]);
++        h.step(vec![raw_move(w,h.position("Full 360°"))]);
++        h.step(vec![]);
++        h.step(vec![raw_primary(w,true)]);
++        if reject { h.corrupt_release(); }
++        h.step(vec![raw_commit(w,"7"),raw_primary(w,false)]);
++        assert_eq!(h.interrupted(),reject);
++        h.step(vec![]);
++        let editor=h.world().resource::<Editor>();
++        let mode=editor.play.look_preferences.settings.mode;
++        assert_eq!(editor.session.revision(),0);
++        if reject {
++            assert_eq!(mode,LookMode::Limited);
++            assert!(!file.exists());
++        } else {
++            assert_eq!(mode,LookMode::Full);
++            assert_eq!(std::fs::read_to_string(&file).unwrap(),"full\n");
++        }
++    }
++}

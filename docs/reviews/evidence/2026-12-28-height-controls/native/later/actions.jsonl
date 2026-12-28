@@ -1,0 +1,41 @@
+{"ms": 226911755, "event": "capture", "name": "0-start", "sha256": "8ad86ff917d39f321e7fcdb5e85d3f7e3fc59ad874aa90ee4f618b40e3e37d82"}
+{"ms": 226911775, "event": "click", "at": [1146, 245], "button": "left"}
+{"ms": 226912346, "event": "move", "at": [840, 680]}
+{"ms": 226912485, "event": "click", "at": [564, 388], "button": "left"}
+{"ms": 226912876, "event": "key", "key": "Ctrl+A"}
+{"ms": 226913054, "event": "key", "key": "1"}
+{"ms": 226913299, "event": "key", "key": "."}
+{"ms": 226913541, "event": "key", "key": "3"}
+{"ms": 226913784, "event": "key", "key": "5"}
+{"ms": 226914028, "event": "click", "at": [430, 426], "button": "left"}
+{"ms": 226914438, "event": "capture", "name": "seed", "sha256": "3803b2a131f8ff51ef4e4f45f2eb9e8e16b3dd12cdea2f493637478b0e1ab033"}
+{"ms": 226914438, "event": "key", "key": "Ctrl+S"}
+{"ms": 226914611, "event": "model", "name": "seed", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226914611, "event": "click", "at": [1146, 245], "button": "left"}
+{"ms": 226915168, "event": "move", "at": [840, 680]}
+{"ms": 226915345, "event": "capture", "name": "reopened", "sha256": "ae7402feb3f236443f4eb2dc3d3d0091a71ff62c37cd18ef06cab0e23500c09b"}
+{"ms": 226915345, "event": "click", "at": [564, 388], "button": "left"}
+{"ms": 226915856, "event": "key", "key": "Ctrl+A"}
+{"ms": 226916035, "event": "key", "key": "0"}
+{"ms": 226916278, "event": "key", "key": "."}
+{"ms": 226916522, "event": "key", "key": "9"}
+{"ms": 226916765, "event": "key", "key": "Down"}
+{"ms": 226916983, "event": "capture", "name": "down", "sha256": "43c26102101c24d2f5362373a295b9eeac6b0072a0abfa3b50ed1f7594e2ca1d"}
+{"ms": 226916983, "event": "click", "at": [564, 388], "button": "left"}
+{"ms": 226917301, "event": "key", "key": "Ctrl+A"}
+{"ms": 226917544, "event": "key", "key": "0"}
+{"ms": 226917788, "event": "key", "key": "."}
+{"ms": 226918031, "event": "key", "key": "8"}
+{"ms": 226918277, "event": "key", "key": "9"}
+{"ms": 226918517, "event": "move", "at": [840, 680]}
+{"ms": 226918702, "event": "capture", "name": "typed", "sha256": "3e59249ddaff3f61b6ca2090181573688cb58c9145de7a8a4a752f5c0a417333"}
+{"ms": 226918702, "event": "key", "key": "Tab"}
+{"ms": 226918962, "event": "capture", "name": "after-tab", "sha256": "600e2d6efa76897f8a4f863f74d835b61005cda68f9c2f6db47790ac98ec1ec7"}
+{"ms": 226918962, "event": "model", "name": "tab", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226918962, "event": "key", "key": "Up"}
+{"ms": 226919165, "event": "capture", "name": "after-up", "sha256": "ea8ae78e07bd9bb6fd0612e9fca5be6ef4a040876fcaec74d32221aa98a4db3d"}
+{"ms": 226919166, "event": "model", "name": "up", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}
+{"ms": 226919166, "event": "key", "key": "Enter"}
+{"ms": 226919369, "event": "capture", "name": "after-enter", "sha256": "ea8ae78e07bd9bb6fd0612e9fca5be6ef4a040876fcaec74d32221aa98a4db3d"}
+{"ms": 226919370, "event": "key", "key": "Ctrl+S"}
+{"ms": 226919537, "event": "model", "name": "enter", "sha256": "0f07cbf42baeea71ecc0cc39b304fbf4eebdf5e952ea9c203795044b8a9700d1", "mm": 3375, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "whole_model_match": true}

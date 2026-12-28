@@ -1,0 +1,22 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -495,7 +495,7 @@
+             }
+         }
+         ui.horizontal(|ui| {
+-            let applied = guard.clicked(&ui.add_enabled(
++            let applied = ui.add_enabled(
+                 valid.is_some_and(|mm| mm != dims.wall_height_mm),
+                 egui::Button::new("Apply"),
+             ));
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -498,7 +498,7 @@
+             let applied = ui.add_enabled(
+                 valid.is_some_and(|mm| mm != dims.wall_height_mm),
+                 egui::Button::new("Apply"),
+-            ));
++            ).clicked();
+             let cancel = guard.button(ui, "Cancel");
+             (valid.filter(|_| applied), cancel)
+         })

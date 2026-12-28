@@ -11,6 +11,7 @@ mod focus_keys;
 mod folder_picker;
 mod input;
 mod inspect;
+mod numeric_draft;
 mod palette;
 mod preview;
 mod remote;
@@ -281,7 +282,6 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
 #[derive(Resource)]
 struct Editor {
     session: Session,
-    exact_paint_height: bool,
     canvas: Canvas,
     tabs: workspace::MapTabs,
     message: Option<String>,
@@ -344,7 +344,6 @@ impl Editor {
             inventory: None,
             keymap,
             session,
-            exact_paint_height: false,
             canvas: Canvas::new(view),
             message,
             was_focused: true,
@@ -374,7 +373,6 @@ impl Editor {
         self.inventory = None;
         self.play.reset_for_project();
         self.session = session;
-        self.exact_paint_height = false;
         self.canvas = Canvas::new(None);
         self.renaming = None;
         self.dialog = None;
@@ -610,11 +608,13 @@ fn guard_close(
     };
 }
 
+#[allow(clippy::too_many_arguments)] // Includes the optional input-integrity state.
 fn ui(
     mut contexts: EguiContexts,
     mut editor: ResMut<Editor>,
     window: Single<(Entity, &Window, Option<&RawHandleWrapper>), With<PrimaryWindow>>,
     keys: Option<Res<input::HeldKeys>>,
+    input_frame: Option<Res<input::FrameStart>>,
     mouse: Option<Res<ButtonInput<MouseButton>>>,
     mut window_events: MessageReader<WindowEvent>,
     mut exit: MessageWriter<AppExit>,
@@ -650,11 +650,22 @@ fn ui(
         }
         ctx.request_repaint();
     }
-    editor.was_focused = window.focused;
+    let adapter_interrupted = input_frame.is_some_and(|frame| frame.interrupted());
+    editor.was_focused = window.focused && !adapter_interrupted;
+    if adapter_interrupted {
+        // The adapter already kept only safe releases/hover. Stale deferred
+        // keys or a remembered dialog press cannot own this failed pass.
+        editor.opening_keys = None;
+        editor.pressed_keys = None;
+        editor.prompt_press = None;
+        // Popup areas stay enabled when the root is disabled and can act on a retained release.
+        egui::Popup::close_all(&ctx);
+    }
 
     // A window can lose and regain focus before Bevy draws the next frame.
-    let interrupted =
-        !window.focused || ctx.input(|i| i.events.contains(&egui::Event::WindowFocused(false)));
+    let interrupted = adapter_interrupted
+        || !window.focused
+        || ctx.input(|i| i.events.contains(&egui::Event::WindowFocused(false)));
     // Let Undo cancel the active gesture instead of undoing an earlier edit.
     shortcuts::route_native(&ctx, editor, keys.as_deref());
     if editor.quit {
@@ -671,10 +682,12 @@ fn ui(
             .layer_id(egui::LayerId::background())
             .max_rect(ctx.viewport_rect()),
     );
-    if matches!(
-        editor.dialog,
-        Some(Dialog::ChooseFolder(_) | Dialog::Picking { .. })
-    ) {
+    if adapter_interrupted
+        || matches!(
+            editor.dialog,
+            Some(Dialog::ChooseFolder(_) | Dialog::Picking { .. })
+        )
+    {
         root.disable();
     }
     editor.play.set_native_mouse_held(
@@ -684,7 +697,7 @@ fn ui(
     );
     workspace::show(&mut root, editor);
     editor.play.set_native_mouse_held(None);
-    dialogs::show(&ctx, editor, parent);
+    dialogs::show(&ctx, editor, parent, adapter_interrupted);
     if editor.quit {
         exit.write(AppExit::Success);
     }

@@ -1,0 +1,181 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -518,6 +518,119 @@
+ 
+ #[cfg(test)]
+ mod routed;
++
++#[test]
++fn independent_exact_wall_grid_and_limits() {
++    for unit in [1, 5, 8, 10, 250, 255, 300, 333, 999, 100000] {
++        let dims = Dimensions { elevation_mm: unit, ..Dimensions::default() };
++        let grid: Vec<u32> = (1..=1_000_000 / unit)
++            .filter(|h| h * unit > 22_000 && h * unit % 10 == 0)
++            .collect();
++        assert_eq!(limits(dims), grid.first().copied().zip(grid.last().copied()));
++        for h in 1..=(1_000_000 / unit + 2) {
++            let text = format!("{}.{:02}", h/100, h%100);
++            let valid = grid.binary_search(&h).is_ok();
++            assert_eq!(entered(dims, &text), valid.then_some(h*unit/10), "{unit} {text}");
++            if !valid {
++                assert_eq!(nudged(dims, &text, 1), None);
++                assert_eq!(nudged(dims, &text, -1), None);
++                continue;
++            }
++            let up = (h / 10 + 1) * 10;
++            let down = (h - 1) / 10 * 10;
++            assert_eq!(nudged(dims,&text,1), grid.binary_search(&up).ok().map(|_| up));
++            assert_eq!(nudged(dims,&text,-1), grid.binary_search(&down).ok().map(|_| down));
++        }
++        println!("unit={unit} grid={} limits={:?}", grid.len(),limits(dims));
++    }
++}
++
++#[test]
++fn independent_wall_prompt_changed_dimensions_and_tab() {
++    use egui_kittest::kittest::{NodeT,Queryable};
++    use egui::accesskit::Role;
++    use bdrpg::dungeon::{Dungeon,Edit};
++    for (unit,invalid,valid,mm) in [(250,"0.88","0.89",2225),(255,"1.01","1.02",2601),(333,"1.35","1.4",4662),(300,"33.34","33.33",99990)] {
++        let tmp = tempfile::tempdir().unwrap();
++        let dims = Dimensions {elevation_mm:unit,..Dimensions::default()};
++        let dungeon = Dungeon::default().edited(&[Edit::SetDimensions(dims)]).unwrap();
++        let mut editor = crate::shortcuts::tests::editor(tmp.path());
++        let path=tmp.path().join("probe");
++        std::fs::create_dir(&path).unwrap();
++        editor.session=crate::authored_fixture::open(&path,&dungeon);
++        let map=editor.session.map_id();
++        super::ask_wall_height(&mut editor,map);
++        let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1280.,720.)).build_ui_state(
++            |ui,editor| {crate::shortcuts::route(ui.ctx(),editor);crate::workspace::show(ui,editor);super::show(ui.ctx(),editor,None,false)},editor);
++        h.run();
++        for text in [valid,invalid,valid] {
++            h.get_by_role_and_label(Role::SpinButton,FIELD).click();
++            h.run();
++            h.key_press_modifiers(Modifiers::COMMAND,Key::A);
++            h.run();
++            h.event(Event::Text(text.into()));
++            h.run();
++            assert_eq!(draft_text(&h), text);
++            assert_eq!(h.get_by_label("Apply").accesskit_node().is_disabled(),text==invalid);
++            assert_eq!(h.state().session.revision(),0);
++            if text==invalid{
++                h.key_press(Key::ArrowUp);
++                h.run();
++                assert_eq!(draft_text(&h),invalid);
++                h.key_press(Key::Tab);
++                h.run();
++                assert!(h.get_by_label("Cancel").is_focused());
++                assert_eq!(h.state().session.revision(),0);
++            } else {
++                h.key_press(Key::Enter);
++                h.run();
++            }
++        }
++        h.get_by_role_and_label(Role::SpinButton,FIELD).click();
++        h.run();
++        h.key_press(Key::Tab);
++        h.run();
++        assert!(h.get_by_label("Apply").is_focused());
++        assert_eq!(h.state().session.revision(),0);
++        h.key_press(Key::Space);
++        h.run();
++        let session=&mut h.state_mut().session;
++        assert_eq!(session.revision(),1);
++        assert_eq!(session.map().dungeon().dimensions().wall_height_mm,mm);
++        assert!(session.undo());
++        assert_eq!(session.map().dungeon().dimensions().wall_height_mm,3000);
++        assert!(!session.undo());
++        assert!(session.redo());
++        assert_eq!(session.map().dungeon().dimensions().wall_height_mm,mm);
++        println!("unit={unit} invalid={invalid} valid={valid} mm={mm} undo/redo");
++    }
++}
++
++#[test]
++fn independent_wall_same_update_field_guard_and_focus() {
++    use egui_kittest::kittest::Queryable;
++    use egui::accesskit::Role;
++    for key in [Key::Space, Key::Enter] {
++        let (_tmp, mut h) = full_numeric_harness();
++        let at=h.get_by_role_and_label(Role::SpinButton,FIELD).rect().center();
++        h.event(Event::PointerMoved(at));
++        h.run();
++        wall_pointer(&mut h,at,true);
++        wall_pointer(&mut h,at,false);
++        h.input_mut().events.extend([Event::Text("1.35".into()), press(Key::Tab),press(key)]);
++        h.step();
++        h.run();
++        assert_eq!(h.state().session.revision(),0);
++        assert_eq!(draft_text(&h),"1.35");
++        assert!(h.get_by_label("Apply").is_focused());
++        h.key_press(key);
++        h.run();
++        assert_eq!(h.state().session.revision(),1);
++        assert_eq!(h.state().session.map().dungeon().dimensions().wall_height_mm,3375);
++        println!("mixed click+Tab+{key:?} held, subsequent activation once");
++    }
++}
++
+ 
+ #[test]
+ fn wall_heights_accept_exact_representable_hundredths() {
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -1514,6 +1514,56 @@
+         let (rect, view) = h.state().canvas.drawn.unwrap();
+         view.to_screen(rect, egui::pos2(x as f32 + 0.5, z as f32 + 0.5))
+     }
++
++    
++#[test]
++fn independent_floor_signed_routes_and_readonly() {
++    use egui::accesskit::Role;
++    use egui_kittest::kittest::{NodeT,Queryable};
++    for scale in [1.,1.5] {
++        for (raw,up,down) in [("0.25",30,20),("0.3",40,20),("-0.25",-20,-30),("-0.3",-20,-40),("-0.01",0,-10),("0.01",10,0)] {
++            for (key,arrow,target) in [(Key::ArrowUp,"Increase elevation",up),(Key::ArrowDown,"Decrease elevation",down)] {
++                let tmp=tempfile::tempdir().unwrap();
++                let mut h=elevation_harness(tmp.path(),scale);
++                begin_elevation_input(&mut h,raw);
++                h.run();
++                h.key_press(key);
++                h.run();
++                assert_eq!(h.state().session.elevation.tenths(),target);
++                h.key_press(Key::Enter);
++                h.run();
++                begin_elevation_input(&mut h,raw);
++                h.run();
++                h.get_by_role_and_label(Role::Button,arrow).click();
++                h.run();
++                assert_eq!(h.state().session.elevation.tenths(),target);
++                assert_eq!(h.state().session.revision(),0);
++                let at=tile_center(&h,0,0);
++                elevation_button(&mut h,at,true);
++                h.step();
++                elevation_button(&mut h,at,false);
++                h.run();
++                let session=&h.state().session;
++                assert_eq!(session.revision(),1);
++                assert_eq!(session.map().dungeon().floors().values().next().unwrap().level.tenths(),target);
++                println!("{scale} {raw} {key:?} -> {target} keyboard+arrow+paint");
++            }
++        }
++        for ticks in [-121,121,-327680,327670] {
++            let tmp=tempfile::tempdir().unwrap();
++            let mut editor=crate::shortcuts::tests::editor(tmp.path());
++            editor.session.elevation=Elevation::from_tenths(ticks).unwrap();
++            let mut h=paint_height_harness_for_editor(editor,scale);
++            h.run();
++            let spin=h.get_by_role(Role::SpinButton);
++            let shown=spin.accesskit_node().value().unwrap().replace('−',"-");
++            assert_eq!(shown.parse::<f64>().unwrap(),ticks as f64/100.);
++            assert_eq!(h.state().session.elevation.tenths(),ticks);
++            assert_eq!(h.state().session.revision(),0);
++            println!("scale={scale} read-only {shown}");
++        }
++    }
++}
+ 
+     fn elevation_button(h: &mut Harness<'_, Editor>, pos: egui::Pos2, pressed: bool) {
+         h.input_mut().events.extend([

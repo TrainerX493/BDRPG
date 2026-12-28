@@ -21,7 +21,7 @@ fn harness(root: &Path) -> (Harness<'static, Editor>, MapId) {
             |ui, editor| {
                 crate::shortcuts::route(ui.ctx(), editor);
                 crate::workspace::show(ui, editor);
-                show(ui.ctx(), editor, None);
+                show(ui.ctx(), editor, None, false);
             },
             editor,
         );

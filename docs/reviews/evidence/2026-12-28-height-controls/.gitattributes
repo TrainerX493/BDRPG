@@ -1,0 +1,7 @@
+# These archived reviewer artifacts must retain byte-exact whitespace for their
+# recorded digests (patch context includes whitespace-only lines).
+/tests/controls/*.patch -whitespace
+/tests/independent.patch -whitespace
+/tests/controls.txt -whitespace
+/tests/probe.log -whitespace
+/native/*.py -whitespace

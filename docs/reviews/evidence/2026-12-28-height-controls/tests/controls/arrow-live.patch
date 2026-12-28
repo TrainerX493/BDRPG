@@ -1,0 +1,22 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -415,7 +415,7 @@
+             ui,
+             ["Increase height", "Decrease height"],
+             [
+-                !pending_preedit && up.is_some(),
++                up.is_some(),
+                 !pending_preedit && down.is_some(),
+             ],
+         ) {
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -416,7 +416,7 @@
+             ["Increase height", "Decrease height"],
+             [
+                 up.is_some(),
+-                !pending_preedit && down.is_some(),
++                down.is_some(),
+             ],
+         ) {
+             Some(1) => up,

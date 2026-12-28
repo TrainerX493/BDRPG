@@ -1,0 +1,10 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -479,6 +479,7 @@
+                 meters(dims.wall_height_mm)
+             ));
+         }
++        if !ui.is_enabled() { draft = Draft::new(draft.map, dims); }
+         let pending_preedit = height_row(ui, dims, &mut draft.text, owner);
+         let valid = (!pending_preedit).then(|| entered(dims, &draft.text)).flatten();
+         match valid {
