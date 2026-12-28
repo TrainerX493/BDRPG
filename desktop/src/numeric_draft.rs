@@ -831,14 +831,13 @@ fn resume(ctx: &egui::Context, owner: FieldOwner, gesture: Gesture) -> Option<Re
             })
     }) {
         p.keys
-    } else if let Some(p) = text {
+    } else {
+        let p = text?;
         if !ctx.memory(|mem| mem.has_focus(p.field)) {
             discard_deferred_preedit(ctx, p.field, owner, gesture);
             return None;
         }
         p.keys
-    } else {
-        return None;
     };
     Some(Replay {
         keys,
