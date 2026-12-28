@@ -10,7 +10,7 @@ import re
 import subprocess
 import sys
 
-NEW = re.compile("bend_histories|mixed_edits_on_several|a_batch_equals|wall_height::routed")
+NEW = re.compile("bend_histories|mixed_edits_on_several|a_batch_|wall_height::routed")
 spec, results, *only = sys.argv[1:]
 done = set()
 if os.path.exists(results):

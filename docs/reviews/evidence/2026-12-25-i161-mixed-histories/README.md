@@ -2,7 +2,7 @@
 
 What [the comparison with the signed models](../../../../verification/production-161/README.md) and [the coverage record](../../I161-PRODUCTION-COVERAGE.md#generated-histories) rely on. Unless it says otherwise, everything here is from 2026-12-26 and 27, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41, Node 22.24 and clang 18.
 
-Most results are with the tests of `7895e66`. The third review then changed two of the tests a little, up to `93013ea`. With those are the 8 new breaks, the 18 older ones that only these two tests notice, and the larger runs of both. Every count that the two tests print stayed the same. The game's code is that of master `dc7fcf5` in both, and master `ac21817`, merged in between, changes none of it. What comes after `93013ea` changes documents only.
+Most results are with the tests of `7895e66`. The third review then changed two of the tests a little, up to `93013ea`. With those are the 8 new breaks, the 18 older ones that only these two tests notice, and the larger runs of both. Every count that the two tests print stayed the same. The game's code is that of master `dc7fcf5` in both, and master `ac21817`, merged in between, changes none of it. The fourth review added a test of one group by hand, for `group-skips-a-start-on-a-floor-it-erased`: the generated groups come to that mistake only at number 12,141, and the suite makes 8,000. That result, from 2026-12-28, is with the new test and master `b7d9c57`, which changes nothing in the kernel or the editor model.
 
 | File | Shows |
 | --- | --- |
@@ -29,18 +29,17 @@ In the order of the lists:
 | --- | --- |
 | The signed models | 27 of the 131 |
 | Every kind of edit | 97 of the 131 |
-| A group of edits | 43 of the 131 |
+| A group of edits | 44 of the 131 |
 | The editor's own routing | 26 of the 27 in the desktop editor |
 
-Together they notice 151 of the 158. The others:
+Together they notice 152 of the 158. The others:
 
 - **`same-start-turns-north`:** only an older test notices. The kernel would turn the Start north when it is set again on its own floor. The editor never asks that.
 - **`move-to-the-same-level-is-refused`:** only an older test notices. The test of a group takes the kernel's word for each edit alone, and no history of the editor asks for this move.
 - **`refusal-names-the-map-only`:** only two older tests notice. The test for every kind of edit checks that a refusal is shown, not which place it names.
-- **`group-skips-a-start-on-a-floor-it-erased`:** no test notices. The test of a group would with more groups: it fails first at number 12,141, and the suite makes 8,000. It does notice the same mistake for a side, a finish, a portal and a second erase.
 - **`redo-forgets-ids`, `deleted-map-stays-unsaved`, `dialog-for-the-row`:** no test notices. By reading, none of the three changes what the editor does. A used ID is never lower after Undo, so Redo has nothing to keep. Deleting a map already marks the project as unsaved. Nothing opens another map while the Wall Height dialog is up.
 
-32 of the 151 are noticed by no older test: `erased-id-again-in-a-batch`, `equal-but-for-ids-is-unchanged`, `removal-any-map`, `cut-replans-nothing`, `open-keeps-the-height`, `height-refused-late`, `delete-opens-the-last-map`, `paste-keeps-the-drag`, `smooth-on-read-only-floors`, `late-floor-id-not-claimed`, `late-side-id-not-claimed`, `late-portal-id-not-claimed`, `late-surface-id-not-claimed`, `late-anchor-id-not-claimed`, `side-id-again-in-a-group`, `release-without-a-drag-hides-the-refusal`, `read-only-fill-keeps-the-drag`, `smooth-uphill-goes-down-too`, `menu-redo-is-undo`, `dialog-starts-from-the-first-map`, `menu-undo-always-on`, `redo-at-the-end-undoes`, `apply-shows-the-first-map`, `undo-at-the-start-redoes`, `menu-redo-always-on`, `save-key-only-on-the-shown-map`, `apply-goes-back-to-an-older-height-by-undo`, `finishes-reach-71`, `group-skips-a-finish-on-a-floor-it-erased`, `group-skips-a-portal-to-a-floor-it-erased`, `group-skips-a-side-on-a-floor-it-erased` and `group-skips-erasing-a-floor-twice`.
+33 of the 152 are noticed by no older test: `erased-id-again-in-a-batch`, `equal-but-for-ids-is-unchanged`, `removal-any-map`, `cut-replans-nothing`, `open-keeps-the-height`, `height-refused-late`, `delete-opens-the-last-map`, `paste-keeps-the-drag`, `smooth-on-read-only-floors`, `late-floor-id-not-claimed`, `late-side-id-not-claimed`, `late-portal-id-not-claimed`, `late-surface-id-not-claimed`, `late-anchor-id-not-claimed`, `side-id-again-in-a-group`, `release-without-a-drag-hides-the-refusal`, `read-only-fill-keeps-the-drag`, `smooth-uphill-goes-down-too`, `menu-redo-is-undo`, `dialog-starts-from-the-first-map`, `menu-undo-always-on`, `redo-at-the-end-undoes`, `apply-shows-the-first-map`, `undo-at-the-start-redoes`, `menu-redo-always-on`, `save-key-only-on-the-shown-map`, `apply-goes-back-to-an-older-height-by-undo`, `finishes-reach-71`, `group-skips-a-finish-on-a-floor-it-erased`, `group-skips-a-portal-to-a-floor-it-erased`, `group-skips-a-side-on-a-floor-it-erased`, `group-skips-erasing-a-floor-twice` and `group-skips-a-start-on-a-floor-it-erased`.
 
 The histories of two checks run side by side. So when a break fails several of them, the one that `breaks.txt` and `breaks-desktop.txt` name first can differ from run to run.
 

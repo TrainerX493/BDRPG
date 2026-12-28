@@ -56,7 +56,7 @@ fn any_of<T: Copy>(r: &mut Random, there: &[T], missing: T) -> T {
 /// Mostly possible on `map`, sometimes not. `gaps` is for [`number`].
 fn any_edit(r: &mut Random, map: &Dungeon, gaps: bool) -> Edit {
     let floors: Vec<_> = map.floors().keys().copied().collect();
-    // For an edit of a floor that isn't there: one that was erased, maybe by this very group.
+    // For an edit of a floor that isn't there: often one that this very group has erased.
     let mut gone = (1..map.next_node_id().unwrap().0).rev().map(NodeId);
     let gone = gone.find(|id| !floors.contains(id)).unwrap_or(NodeId(99));
     let floor = |r: &mut Random| any_of(r, &floors, gone);
@@ -444,4 +444,34 @@ fn a_batch_equals_its_edits_in_order_or_changes_nothing() {
         let least = if name == "any-late" { 500 } else { 10 };
         assert!(times >= least, "{name}: only {times} times");
     }
+}
+
+/// The generated batches come to this case only after some 12,000.
+#[test]
+fn a_batch_cannot_start_on_a_floor_that_it_erased() {
+    let place = |x| Cell {
+        x,
+        z: 0,
+        level: Elevation::from_tenths(0).unwrap(),
+    };
+    let floors = [NodeId(1), NodeId(2)];
+    let paint = [
+        Edit::Paint(floors[0], place(0)),
+        Edit::Paint(floors[1], place(1)),
+    ];
+    let start = Dungeon::default().edited(&paint).unwrap();
+    let mut project = Project::default();
+    let id = project.add_map("Map".into(), start.clone()).unwrap();
+    let toggle = Edit::SetExteriorWalls(!start.exterior_walls());
+    project.edit_map(id, &[toggle]).unwrap();
+    assert!(project.undo_map(id));
+
+    let batch = [Edit::Erase(floors[1]), Edit::SetStart(Some(floors[1]))];
+    let refused = EditError::MissingNode(floors[1]);
+    assert_eq!(start.edited(&batch), Err(refused));
+    let outcome = project.edit_map_with_outcome(id, &batch);
+    assert_eq!(outcome, Err(MapEditError::Edit(refused)));
+    let after = &project.maps()[&id];
+    assert_eq!(after.dungeon(), &start);
+    assert_eq!((after.retained_undo_depth(), after.can_redo()), (0, true));
 }
