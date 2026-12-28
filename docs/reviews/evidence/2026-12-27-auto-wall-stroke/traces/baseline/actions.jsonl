@@ -1,0 +1,32 @@
+{"ms": 157342198, "event": "capture", "name": "0-start", "sha256": "1f76de67c0c66e3f49eb2824ee111946b31a582fdf27ff20109b49d910f1b2dd"}
+{"ms": 157342243, "event": "capture", "name": "01-original", "sha256": "727ae2d05ecb7569ece432ab7d665131656000f8d7aef3794eb88899dad43dc1"}
+{"ms": 157342243, "event": "saved-model", "name": "01-original", "sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a", "auto_wall": false, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "allocations": {"nodes": 40, "boundaries": 1, "transitions": null}}
+{"ms": 157342243, "event": "click", "at": [384, 34], "button": "left"}
+{"ms": 157342629, "event": "key", "key": "Ctrl+A"}
+{"ms": 157342807, "event": "key", "key": "0"}
+{"ms": 157343087, "event": "capture", "name": "02-elevation", "sha256": "2c56ebe0dce024124cfcadf28d7f6ba7599552e4097a713ec8aab82b890eeb4b"}
+{"ms": 157343087, "event": "key", "key": "Tab"}
+{"ms": 157343353, "event": "capture", "name": "03-focused", "sha256": "e4d2e506c92f4c0a389e73a2be8e773af4d245a0c890a79b0e2f1e53115d07ed"}
+{"ms": 157343354, "event": "move", "at": [670, 395]}
+{"ms": 157343502, "event": "button", "button": "left", "down": true}
+{"ms": 157343750, "event": "move", "at": [696, 395]}
+{"ms": 157344022, "event": "capture", "name": "04-held", "sha256": "32b2f0258f351d13225a08e50599c7b00be40d24fb82692cdbfe92e37bb9d4c3"}
+{"ms": 157344022, "event": "key", "key": "Space"}
+{"ms": 157344252, "event": "capture", "name": "05-space", "sha256": "cff63682459421fb52074e4a513909714648383ac1715b6b60f2f16fc39c73ad"}
+{"ms": 157344252, "event": "button", "button": "left", "down": false}
+{"ms": 157344483, "event": "move", "at": [880, 690]}
+{"ms": 157344682, "event": "capture", "name": "06-released", "sha256": "02f4c5b7fa620edf987f18f2bce155eaea53cd2fc073abd79248e8a42c95e722"}
+{"ms": 157344682, "event": "key", "key": "Escape"}
+{"ms": 157344888, "event": "capture", "name": "06-unfocused", "sha256": "17999704fedd5a5557ffc54542f13268ead3c521762795c333d676236956d264"}
+{"ms": 157344888, "event": "key", "key": "Ctrl+S"}
+{"ms": 157345245, "event": "capture", "name": "07-saved", "sha256": "18a6e735c9b1cdd386918f5caa3e03e0eb0c0340cae9a25997aa7eee846a3672"}
+{"ms": 157345245, "event": "saved-model", "name": "07-saved", "sha256": "3f60dc312ac7daf445de22708e0dfa5522aed95274377c59ca23548bf3c5aac5", "auto_wall": true, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}], [41, {"x": 4, "z": 0, "level_tenths": 0}], [42, {"x": 5, "z": 0, "level_tenths": 0}]], "allocations": {"nodes": 42, "boundaries": 1, "transitions": null}}
+{"ms": 157345245, "event": "key", "key": "Ctrl+Z"}
+{"ms": 157345417, "event": "key", "key": "Ctrl+S"}
+{"ms": 157345779, "event": "capture", "name": "08-undo", "sha256": "090500751885d73fed67b529245e0c6d03ac4d453b2f2785bf3c2585dbd542e3"}
+{"ms": 157345779, "event": "saved-model", "name": "08-undo", "sha256": "b52286312d73f02477e25baa48f4c7f47d06c009d66645835f5d668cda534ef5", "auto_wall": true, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "allocations": {"nodes": 42, "boundaries": 1, "transitions": null}}
+{"ms": 157345779, "event": "key", "key": "Ctrl+Z"}
+{"ms": 157345950, "event": "key", "key": "Ctrl+S"}
+{"ms": 157346329, "event": "capture", "name": "09-second-undo", "sha256": "4ee0b6b0e9e92951862475d1e51ef0b4ccb9b41f48e3b88f8f58a17d232296cc"}
+{"ms": 157346330, "event": "saved-model", "name": "09-second-undo", "sha256": "a0505ad1359e7d51d03dce20636c06f1be6ecbecf6b64add4813de5bd538835a", "auto_wall": false, "floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]], "allocations": {"nodes": 42, "boundaries": 1, "transitions": null}}
+{"ms": 157346330, "event": "extra-paint", "one_undo_is_setting_only": false, "two_undo_floors": [[10, {"x": -1, "z": 0, "level_tenths": 0}], [20, {"x": 0, "z": 0, "level_tenths": 0}], [30, {"x": 1, "z": 0, "level_tenths": 0}], [40, {"x": 1, "z": -1, "level_tenths": 0}]]}

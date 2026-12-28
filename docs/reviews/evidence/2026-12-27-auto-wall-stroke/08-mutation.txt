@@ -1,0 +1,16 @@
+--- head
++++ mutant
+@@ -1187,10 +1187,6 @@
+                 let before = controls;
+                 controls.show(ui, &mut editor.number_fields);
+                 if controls.exterior != before.exterior {
+-                    // A focused checkbox also takes Space during a held paint gesture.
+-                    // Its accepted edit owns this pass, not the unfinished stroke.
+-                    session.cancel_stroke();
+-                    editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+                     editor.message = session
+                         .set_exterior_walls(controls.exterior)
+                         .err()
+
+b3704bf7b267e48bf08146d27c7a4616556076a87ddbf9a413e8f20095f8329a b568fa4840eb233468ff473d96265a13742880b610d8a82593593a43d079ec79
+75caba5c0d6eedc5b00cc287009f4451a4d716dbf820c064f1f3d75d39f0e5fe b568fa4840eb233468ff473d96265a13742880b610d8a82593593a43d079ec79
