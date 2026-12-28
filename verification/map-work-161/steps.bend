@@ -75,12 +75,16 @@ def made(map: Maybe<&2, M.Sheet>, last: Nat, effect: Effect) -> Maybe<&2, M.Shee
     case Turned{forwards}:
       M.turn(map, forwards)
 
-def last_after(map: Maybe<&2, M.Sheet>, +last: Nat, effect: Effect) -> Nat:
+# Only a change uses up a number.
+def changed(map: Maybe<&2, M.Sheet>, last: Nat, effect: Effect) -> Maybe<&2, M.Sheet>:
   match effect:
     case Made{result}:
-      M.used(M.change(map, result, 1n+last), last)
+      M.change(map, result, 1n+last)
     case _:
-      last
+      None{}
+
+def last_after(map: Maybe<&2, M.Sheet>, +last: Nat, effect: Effect) -> Nat:
+  M.used(changed(map, last, effect), last)
 
 def put_if(maps: List<&2, M.Sheet>, open: Nat, new: Maybe<&2, M.Sheet>) -> List<&2, M.Sheet>:
   match new:

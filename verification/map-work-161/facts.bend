@@ -24,6 +24,27 @@ def never(e: {False{} == True{} : Bool}) -> Empty:
 def clash(-b: Bool, no: False_(b), yes: True_(b)) -> Empty:
   never(Equal.trans(Bool, False{}, b, True{}, Equal.sym(Bool, b, False{}, no), yes))
 
+def both(a: Bool, -b: Bool, x: True_(a), y: True_(b)) -> True_(Bool.and(a, b)):
+  match a:
+    case True{}:
+      y
+    case False{}:
+      Empty.absurd(True_(False{}), never(x))
+
+def first(a: Bool, -b: Bool, h: True_(Bool.and(a, b))) -> True_(a):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def second(a: Bool, -b: Bool, h: True_(Bool.and(a, b))) -> True_(b):
+  match a:
+    case True{}:
+      h
+    case False{}:
+      Empty.absurd(True_(b), never(h))
+
 def eq_refl(n: Nat) -> True_(Nat.is_eq(n, n)):
   match n:
     case 0n:
@@ -43,6 +64,13 @@ def eq_true(a: Nat, b: Nat, h: True_(Nat.is_eq(a, b))) -> {a == b : Nat}:
       Equal.cong(Nat, Nat, x => 1n+x, p, q, eq_true(p, q, h))
 
 # A number that is below or at `last` is so for the next one too, and the next one isn't.
+
+def le_zero(n: Nat) -> True_(Nat.is_le(0n, n)):
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
 
 def le_refl(n: Nat) -> True_(Nat.is_le(n, n)):
   match n:
