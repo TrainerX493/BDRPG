@@ -1,11 +1,11 @@
 //! Controls for the read-only reference overlay. Each one changes only the editor's display
 //! settings for the open map: never the project, its history or its saved state.
 use crate::compare::{self, Band, Offset, MAX_HEIGHT_TENTHS, MAX_OFFSET_CELLS};
+use crate::elevation::{band_at_ticks, editable_bands, view_band, TICKS_PER_UNIT};
 use crate::Editor;
 use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{self, Button, RichText, Ui};
-use editor_model::EDITABLE_ELEVATIONS;
 
 fn label(editor: &Editor, id: MapId) -> String {
     let name = editor
@@ -86,7 +86,7 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) ->
     let Some(settings) = editor.canvas.comparisons.get(active).copied() else {
         return false;
     };
-    let band = level.unwrap_or(editor.session.elevation).rounded_level();
+    let band = view_band(level.unwrap_or(editor.session.elevation));
     // Settings for a reference in other units would change nothing drawn, so they wait.
     let unsupported = editor
         .session
@@ -245,8 +245,7 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) ->
                 }
                 let fixed = match next.band {
                     Band::Fixed(fixed) => fixed,
-                    Band::Follow => Elevation::from_tenths(band_tenths(follow))
-                        .map_or(0, Elevation::rounded_level),
+                    Band::Follow => initial_fixed_band(follow),
                 };
                 ui.horizontal(|ui| {
                     if ui
@@ -263,13 +262,13 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) ->
                         .add_enabled(
                             matches!(next.band, Band::Fixed(_)),
                             egui::DragValue::new(&mut value)
-                                .range(EDITABLE_ELEVATIONS)
+                                .range(editable_bands())
                                 .speed(1.)
-                                .custom_formatter(|value, _| {
-                                    compare::display_ticks((value * 10.).round() as i32)
-                                        .trim_start_matches('+').to_owned()
-                                })
-                                .custom_parser(|text| compare::parse_tenths(text.trim()).map(f64::from)),
+                                .fixed_decimals(0)
+                                // Parse the whole draft on exit, not its integer
+                                // prefix while the user types a rejected decimal.
+                                .update_while_editing(false)
+                                .custom_parser(|text| text.trim().parse::<i16>().ok().map(f64::from)),
                         )
                         .labelled_by(band_label)
                         .changed()
@@ -302,13 +301,35 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) ->
     layers_open
 }
 
-/// The reference height a following filter centres on, for a fixed band's first value.
-fn band_tenths(filter: compare::Filter) -> i32 {
-    match filter {
+/// The reference band at the center of the following filter, constrained to
+/// the editable band range even when an offset places that center far away.
+fn initial_fixed_band(filter: compare::Filter) -> i16 {
+    let band = match filter {
         compare::Filter::Lands {
             active_band,
             height_tenths,
-        } => i32::from(active_band) * 10 - height_tenths,
-        compare::Filter::Fixed(band) => i32::from(band) * 10,
-    }
+        } => band_at_ticks(
+            i64::from(active_band) * i64::from(TICKS_PER_UNIT) - i64::from(height_tenths),
+        ),
+        compare::Filter::Fixed(band) => i64::from(band),
+    };
+    band.clamp(
+        i64::from(*editable_bands().start()),
+        i64::from(*editable_bands().end()),
+    ) as i16
+}
+
+#[test]
+fn switching_to_fixed_uses_the_signed_reference_band_and_editable_clamp() {
+    let following = |active_band, height_tenths| compare::Filter::Lands {
+        active_band,
+        height_tenths,
+    };
+    assert_eq!(initial_fixed_band(following(1, 50)), 0);
+    assert_eq!(initial_fixed_band(following(1, 49)), 1);
+    assert_eq!(initial_fixed_band(following(0, 50)), -1);
+    assert_eq!(initial_fixed_band(following(0, 49)), 0);
+    assert_eq!(initial_fixed_band(following(0, MAX_HEIGHT_TENTHS)), -1);
+    assert_eq!(initial_fixed_band(following(0, -MAX_HEIGHT_TENTHS)), 1);
+    assert_eq!(initial_fixed_band(compare::Filter::Fixed(0)), 0);
 }

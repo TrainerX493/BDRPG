@@ -1,4 +1,4 @@
-use crate::elevation::display_elevation;
+use crate::elevation::{display_elevation, view_band};
 use crate::inspect::{self, Target};
 use crate::palette::Outcome;
 use bdrpg::dungeon::{BoundaryKind, Dungeon, EditError};
@@ -207,7 +207,7 @@ impl Plan {
         color_elevations: bool,
         show_generated: bool,
     ) {
-        let frame_band = session.elevation.rounded_level();
+        let frame_band = view_band(session.elevation);
         let key = (
             session.map_id(),
             session.revision(),
@@ -220,7 +220,7 @@ impl Plan {
             return;
         }
         self.key = Some(key);
-        let band = level.rounded_level();
+        let band = view_band(level);
         let cells = &mut self.columns;
         cells.clear();
         cells.extend(
@@ -229,7 +229,7 @@ impl Plan {
                 .dungeon()
                 .floors()
                 .values()
-                .filter(|cell| color_elevations || cell.level.rounded_level().abs_diff(band) <= 1)
+                .filter(|cell| color_elevations || view_band(cell.level).abs_diff(band) <= 1)
                 .copied(),
         );
         cells.sort_unstable_by_key(|c| (c.z, c.x, inspect::view_rank(level, c.level)));
@@ -245,7 +245,7 @@ impl Plan {
                 pos2(first.x as f32, first.z as f32),
                 pos2(last.x as f32 + 1.0, first.z as f32 + 1.0),
             );
-            if first.level.rounded_level() == band {
+            if view_band(first.level) == band {
                 self.floors.push((rect, first.level));
             } else {
                 let color = if color_elevations {
@@ -270,7 +270,7 @@ impl Plan {
                 .dungeon()
                 .floors()
                 .values()
-                .filter(|c| c.level.rounded_level() == frame_band)
+                .filter(|c| view_band(c.level) == frame_band)
                 .map(|c| Rect::from_min_size(pos2(c.x as f32, c.z as f32), Vec2::splat(1.)))
                 .reduce(Rect::union)
         };
@@ -282,7 +282,7 @@ impl Plan {
                 compiled
                     .generated_walls()
                     .keys()
-                    .filter(|edge| edge.level().rounded_level() == band)
+                    .filter(|edge| view_band(edge.level()) == band)
                     .map(|&edge| (edge, None)),
             );
         }
@@ -290,7 +290,7 @@ impl Plan {
             compiled
                 .boundaries()
                 .iter()
-                .filter(|b| b.edge.level().rounded_level() == band)
+                .filter(|b| view_band(b.edge.level()) == band)
                 .map(|b| (b.edge, Some(b.boundary.kind))),
         );
         self.walls.sort_unstable_by_key(|(edge, _)| {
@@ -362,7 +362,7 @@ impl Plan {
             .binary_search_by_key(&column, |c| (c.z, c.x))
             .ok()
             .map(|i| self.columns[i])
-            .filter(|cell| cell.level.rounded_level() == brush.rounded_level());
+            .filter(|cell| view_band(cell.level) == view_band(brush));
         if let Some(cell) = cell {
             let id = map.at(cell)?.0;
             if cell.level != brush {
@@ -393,7 +393,7 @@ fn segment(edge: Edge, color: Color32, style: Style) -> Segment {
 
 fn elevation_color(level: Elevation) -> Color32 {
     // The golden angle gives consecutive heights distinct hues without a short repeating palette.
-    let hue = (0.1 + f32::from(level.rounded_level()) * 0.381_966).rem_euclid(1.);
+    let hue = (0.1 + f32::from(view_band(level)) * 0.381_966).rem_euclid(1.);
     egui::ecolor::Hsva::new(hue, 0.72, 0.16, 1.).into()
 }
 
@@ -1446,7 +1446,7 @@ fn stacked_row(path: &std::path::Path) -> Session {
         columns.into_iter().enumerate().flat_map(|(x, levels)| {
             levels
                 .iter()
-                .map(move |&level| (x as i32, Elevation::from_level(level)))
+                .map(move |&band| (x as i32, Elevation::from_level(10 * band)))
         }),
     );
     session.elevation = Elevation::from_level(0);
@@ -1603,7 +1603,15 @@ fn paint_hover_says_when_the_whole_click_is_refused() {
 #[test]
 fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
     let root = tempfile::tempdir().unwrap();
-    let cells = [(0, -5), (1, 5), (2, 5), (2, -5), (3, -4), (4, 10), (5, -11)];
+    let cells = [
+        (0, -50),
+        (1, 51),
+        (2, 51),
+        (2, -50),
+        (3, -49),
+        (4, 150),
+        (5, -149),
+    ];
     let mut session = authored_row(
         root.path(),
         cells.map(|(x, ticks)| (x, Elevation::from_tenths(ticks).unwrap())),
@@ -1627,8 +1635,18 @@ fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
 fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
     for sign in [-1, 1] {
         let root = tempfile::tempdir().unwrap();
-        let height = |n: i32| Elevation::from_tenths(sign * n).unwrap();
-        let cells = [(0, 4), (1, 5), (2, 14), (2, 4), (3, 15), (4, 24), (5, 25)];
+        // Mirror integer ticks about the half-tick to preserve the upper-
+        // inclusive convention on both sides: 0.51 -> -0.50, 1.50 -> -1.49.
+        let height = |n: i32| Elevation::from_tenths(if sign == 1 { n } else { 1 - n }).unwrap();
+        let cells = [
+            (0, 50),
+            (1, 51),
+            (2, 150),
+            (2, 50),
+            (3, 151),
+            (4, 250),
+            (5, 251),
+        ];
         let mut session = authored_row(root.path(), cells.map(|(x, n)| (x, height(n))));
         let mut canvas = Canvas::new(None);
         let (low, high) = if sign == 1 {
@@ -1636,7 +1654,7 @@ fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
         } else {
             (ABOVE, BELOW)
         };
-        session.elevation = height(5);
+        session.elevation = height(51);
         let row = floor_row(&mut canvas, &mut session);
         assert_eq!(row, [low, FLOOR, FLOOR, high, high, BACKGROUND]);
         assert_eq!(canvas.drawn.unwrap().1.center, vec2(2., 0.5));
@@ -1655,12 +1673,12 @@ fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
         canvas.color_elevations = true;
         canvas.frame_map();
         let colored = floor_row(&mut canvas, &mut session);
-        assert_eq!(colored[1], elevation_color(height(5)));
+        assert_eq!(colored[1], elevation_color(height(51)));
         assert_eq!(colored[2], colored[1]);
         assert_ne!(colored[5], BACKGROUND);
         assert_eq!(canvas.drawn.unwrap().1.center, vec2(2., 0.5));
 
-        session.elevation = height(15);
+        session.elevation = height(151);
         canvas.frame_map();
         canvas.color_elevations = false;
         assert_eq!(
@@ -1677,10 +1695,10 @@ fn view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides()
     use bdrpg::dungeon::{Boundary, BoundaryId, Edit, NodeId};
     let mut edits = vec![Edit::SetExteriorWalls(true)];
     for (i, (ticks, kind)) in [
-        (4, Some(BoundaryKind::Door)),
-        (5, Some(BoundaryKind::Opening)),
-        (14, Some(BoundaryKind::Wall)),
-        (10, None),
+        (50, Some(BoundaryKind::Door)),
+        (51, Some(BoundaryKind::Opening)),
+        (150, Some(BoundaryKind::Wall)),
+        (101, None),
     ]
     .into_iter()
     .enumerate()
@@ -1709,12 +1727,12 @@ fn view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides()
     canvas.show_grid = false;
     let revision = session.revision();
     for (ticks, show_generated, expected) in [
-        (6, true, OPENING),
-        (10, true, GENERATED_WALL),
-        (10, false, WALL),
-        (10, true, GENERATED_WALL),
-        (4, true, DOOR),
-        (15, true, BELOW),
+        (60, true, OPENING),
+        (101, true, GENERATED_WALL),
+        (101, false, WALL),
+        (101, true, GENERATED_WALL),
+        (50, true, DOOR),
+        (151, true, BELOW),
     ] {
         session.elevation = Elevation::from_tenths(ticks).unwrap();
         canvas.show_generated = show_generated;
@@ -1736,7 +1754,7 @@ fn view_band_extreme_neighbors_do_not_wrap_or_round_into_editability() {
     let root = tempfile::tempdir().unwrap();
     let min = Elevation::MIN_TENTHS;
     let max = Elevation::MAX_TENTHS;
-    let edits: Vec<_> = [min, min + 5, min + 15, max - 15, max - 5, max]
+    let edits: Vec<_> = [min, min + 30, min + 31, max - 20, max - 19, max]
         .into_iter()
         .enumerate()
         .map(|(x, ticks)| {

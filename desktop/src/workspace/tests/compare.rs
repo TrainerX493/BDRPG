@@ -363,10 +363,29 @@ fn comparison_settings_never_touch_revisions_history_or_saved_files() {
     );
     // The legend names the maps and heights; the bar already shows the offset and opacity.
     assert!(
-        legend(&h).contains(&"No reference floors landing in band 0".to_owned()),
+        legend(&h).contains(&"Reference 0 at 0.15 (landing in band 0)".to_owned()),
         "{:?}",
         legend(&h)
     );
+    // The Height offset still uses hundredths: the inclusive upper edge
+    // stays in band 0, and one more hundredth moves it out.
+    for (text, expected) in [
+        ("0.50", "Reference 0 at 0.5 (landing in band 0)"),
+        ("0.51", "No reference floors landing in band 0"),
+    ] {
+        h.get_by_label("Height").click();
+        h.run();
+        h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+        h.get_by_label("Height").type_text(text);
+        h.key_press(egui::Key::Enter);
+        h.run();
+        assert!(
+            legend(&h).contains(&expected.to_owned()),
+            "{:?}",
+            legend(&h)
+        );
+        unchanged(&h, text);
+    }
     assert!(!legend(&h).iter().any(|row| row.starts_with("Offset")));
     // The brush keeps its own elevation.
     assert_eq!(h.state().session.elevation, Elevation::from_level(0));
@@ -580,7 +599,7 @@ fn strata_lines_up_on_the_landing_and_refuses_the_annex_units() {
     let shown = h.state().canvas.comparisons.shown.clone().unwrap();
     assert_eq!(shown.heights, [0]);
     assert_eq!(shown.unsupported, None);
-    assert!(legend(&h).contains(&"Reference 0 at 0.4 (landing in band 0.4)".to_owned()));
+    assert!(legend(&h).contains(&"Reference 0 at 0.4 (landing in band 0)".to_owned()));
     // Viewing B2F's own floor, nothing of B1F lands there until a band is fixed.
     h.state_mut().session.elevation = Elevation::from_level(strata::B2F_BASE);
     h.run();
@@ -706,7 +725,7 @@ fn a_fixed_band_stays_within_the_editable_levels() {
     h.run();
     assert_eq!(
         h.state().canvas.comparisons.get(ACTIVE).unwrap().band,
-        crate::compare::Band::Fixed(*editor_model::EDITABLE_ELEVATIONS.end())
+        crate::compare::Band::Fixed(1)
     );
 }
 
@@ -957,12 +976,25 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
     h.get_by_label("Band elevation").click();
     h.run();
     h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
-    h.get_by_label("Band elevation").type_text("0.3");
+    h.get_by_label("Band elevation").type_text("-1");
     h.key_press(egui::Key::Enter);
     h.run();
-    assert_eq!(settings(&h).unwrap().band, crate::compare::Band::Fixed(3));
+    assert_eq!(settings(&h).unwrap().band, crate::compare::Band::Fixed(-1));
     assert!(h.query_by_label("Band elevation").is_some());
     unchanged(&h, "type fixed band");
+    // No fractional band IDs: a decimal is invalid, not rounded to 0 or 1.
+    h.get_by_label("Band elevation").click();
+    h.run();
+    h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+    h.input_mut().events.push(egui::Event::Text("0".into()));
+    h.run();
+    assert_eq!(settings(&h).unwrap().band, crate::compare::Band::Fixed(-1));
+    h.input_mut().events.push(egui::Event::Text(".5".into()));
+    h.run();
+    h.key_press(egui::Key::Enter);
+    h.run();
+    assert_eq!(settings(&h).unwrap().band, crate::compare::Band::Fixed(-1));
+    unchanged(&h, "reject fractional band");
     h.key_press(egui::Key::Escape);
     h.run();
     assert!(h.query_by_label("Band elevation").is_none());

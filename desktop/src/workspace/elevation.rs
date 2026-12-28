@@ -64,10 +64,7 @@ pub(super) fn parse(value: &str) -> Option<Elevation> {
 }
 
 pub(super) fn band_label(level: Elevation) -> String {
-    format!(
-        "Band {}",
-        number(Elevation::from_level(level.rounded_level()))
-    )
+    format!("Band {}", crate::elevation::view_band(level))
 }
 
 /// The widest number the Elevation field is sized for (owner, 2026-12-20):

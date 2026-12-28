@@ -182,7 +182,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
                     n => compare::Band::Fixed(
                         n.parse()
                             .ok()
-                            .filter(|n| editor_model::EDITABLE_ELEVATIONS.contains(n))
+                            .filter(|n| elevation::editable_bands().contains(n))
                             .ok_or(bad("--compare-band"))?,
                     ),
                 };

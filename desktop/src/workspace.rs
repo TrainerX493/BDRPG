@@ -4715,7 +4715,7 @@ mod tests {
                 )));
             }
 
-            begin_elevation_input(&mut h, "0.14");
+            begin_elevation_input(&mut h, "0.64");
             h.run();
             assert!(h.query_by_label("Ramps").is_none());
             let freehand = h.get_by_label("Freehand").rect();
@@ -4725,8 +4725,8 @@ mod tests {
             assert!(h.query_by_label("Steps").is_none());
             assert_eq!(h.get_by_label("Freehand").rect(), freehand);
             assert!(h.get_by_label("Ramps").accesskit_node().toggled() == Some(Toggled::True));
-            h.get_by_label("Band 0.1");
-            assert_eq!(h.state().session.elevation.tenths(), 14);
+            h.get_by_label("Band 1");
+            assert_eq!(h.state().session.elevation.tenths(), 64);
             brush(&h, "Erase").click();
             h.run();
             assert!(h.query_by_label("Steps").is_none() && h.query_by_label("Ramps").is_none());
@@ -4755,7 +4755,7 @@ mod tests {
             h.run();
             h.get_by_role_and_label(Role::Button, "1 · Map 1").click();
             h.run();
-            assert_eq!(h.state().session.elevation.tenths(), 14);
+            assert_eq!(h.state().session.elevation.tenths(), 64);
             assert!(!checked(&h));
             let s = &h.state().session;
             assert!(!s.unsaved() && !s.can_undo());
@@ -4851,7 +4851,7 @@ mod tests {
         for scale in [1., 1.5] {
             let root = tempfile::tempdir().unwrap();
             let mut edits = vec![Edit::SetExteriorWalls(true)];
-            for (i, (ticks, kind)) in [(4, BoundaryKind::Door), (14, BoundaryKind::Wall)]
+            for (i, (ticks, kind)) in [(50, BoundaryKind::Door), (60, BoundaryKind::Wall)]
                 .into_iter()
                 .enumerate()
             {
@@ -4888,15 +4888,15 @@ mod tests {
             };
             let (door, wall) = (side(1), side(2));
             let revision = session.revision();
-            session.elevation = "0.5".parse().unwrap();
+            session.elevation = "5.1".parse().unwrap();
             session.tool = Tool::Erase;
             h.run();
             let center = tile_center(&h, 0, 0);
             h.hover_at(center);
             h.run();
             assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
-                egui::Shape::Text(text) if text.galley.text().contains("#2 at 0.14")
-                    && text.galley.text().contains("Empty at 0.05")
+                egui::Shape::Text(text) if text.galley.text().contains("#2 at 0.6")
+                    && text.galley.text().contains("Empty at 0.51")
                     && shape.clip_rect.contains_rect(text.visual_bounding_rect())
             )));
             for tool in [Tool::Erase, Tool::Fill, Tool::Clear] {
@@ -4908,7 +4908,7 @@ mod tests {
                     h.hover_at(at);
                     h.run();
                     assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
-                        egui::Shape::Text(text) if text.galley.text() == "Wall #2 at 0.14 · Brush 0.05"
+                        egui::Shape::Text(text) if text.galley.text() == "Wall #2 at 0.6 · Brush 0.51"
                     )));
                 }
                 elevation_button(&mut h, at, true);
@@ -4919,7 +4919,7 @@ mod tests {
 
             h.get_by_label("Outliner").click();
             h.run();
-            h.get_by_label("Band 0.1");
+            h.get_by_label("Band 1");
             let lower = Tile(NodeId(1));
             let upper = Tile(NodeId(2));
             for (offset, expected) in [
@@ -4942,12 +4942,12 @@ mod tests {
                     editor.canvas.inspection.current(&editor.session),
                     Some(expected)
                 );
-                assert_eq!(editor.session.elevation.tenths(), 5);
+                assert_eq!(editor.session.elevation.tenths(), 51);
                 assert_eq!(editor.session.revision(), revision);
             }
             assert!(h.query_by_label("Frame selection").is_none());
             assert!(h.query_by_label("Frame").is_none());
-            h.get_by_label("Wall #2 · Elev. 0.14").click_secondary();
+            h.get_by_label("Wall #2 · Elev. 0.6").click_secondary();
             h.run();
             h.get_by_label("Frame selection").click();
             h.run();
@@ -4957,7 +4957,7 @@ mod tests {
                 editor.canvas.inspection.current(&editor.session),
                 Some(wall)
             );
-            assert_eq!(editor.session.elevation.tenths(), 5);
+            assert_eq!(editor.session.elevation.tenths(), 51);
             assert_eq!(editor.session.revision(), revision);
         }
     }
@@ -5096,7 +5096,7 @@ mod tests {
         editor.session.save().unwrap();
         let view = View::new(vec2(5.0, 6.0), 24.);
         editor.canvas.set_view(view);
-        editor.session.elevation = "3.1".parse().unwrap();
+        editor.session.elevation = "6.1".parse().unwrap();
         harness.run();
         let single = harness.state().canvas.drawn.unwrap().0;
 
@@ -5113,7 +5113,7 @@ mod tests {
         assert!(editor.session.compiled().floors().is_empty());
         let other = View::new(vec2(-10., 30.), 55.);
         editor.canvas.set_view(other);
-        editor.session.elevation = "-4.5".parse().unwrap();
+        editor.session.elevation = "-5".parse().unwrap();
         harness
             .get_by_role_and_label(Role::Button, "3  Keep")
             .click();
@@ -5128,8 +5128,8 @@ mod tests {
         harness.run();
         let editor = harness.state();
         assert_eq!((editor.session.map_id(), editor.selected), (first, first));
-        assert_eq!(editor.session.elevation, "3.1".parse().unwrap());
-        harness.get_by_label("Band 0.3");
+        assert_eq!(editor.session.elevation, "6.1".parse().unwrap());
+        harness.get_by_label("Band 1");
         let (rect, restored) = editor.canvas.drawn.unwrap();
         assert!(rect.top() > single.top());
         assert_eq!((restored.center, restored.zoom), (view.center, view.zoom));
@@ -5144,8 +5144,8 @@ mod tests {
         harness.run();
         let editor = harness.state();
         assert_eq!((editor.session.map_id(), editor.selected), (quay, keep));
-        assert_eq!(editor.session.elevation, "-4.5".parse().unwrap());
-        harness.get_by_label("Band -0.5");
+        assert_eq!(editor.session.elevation, "-5".parse().unwrap());
+        harness.get_by_label("Band -1");
         let (_, restored) = editor.canvas.drawn.unwrap();
         assert_eq!((restored.center, restored.zoom), (other.center, other.zoom));
         harness.get_by_role_and_label(Role::Button, "×").click();
