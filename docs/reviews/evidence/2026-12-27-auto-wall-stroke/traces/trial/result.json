@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "step": "fresh Floor click and one Undo",
+  "reason": null,
+  "editor_sha256": "4c15f6c304d03f3bf700b63252e337c1fcbf646549950a7b146d7ef8fc034b02",
+  "project_sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a",
+  "size": "1280x720",
+  "scale": 1,
+  "renderer": "gles2",
+  "editor_args": [],
+  "steps_sha256": "84a70dc0c03470dbfe09f9c8712cb4ab82dba89ef2f530b7a377c38488310d9c",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

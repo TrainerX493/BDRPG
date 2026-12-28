@@ -1,0 +1,34 @@
+{
+  "title": "Auto Wall during a held Floor stroke",
+  "base": "5036d6f1aefe94d89c854373721807df0f683a5b",
+  "after": "4bb29baef8d13b33a086bcaea7559905c91cb8fa",
+  "createdAt": "2026-12-28T02:46:47.536521+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "space-while-held",
+      "name": "Space while held",
+      "note": "The two-cell preview clears as Auto Wall turns on.",
+      "before": "before/space-while-held.png",
+      "after": "after/space-while-held.png",
+      "beforeSHA256": "cff63682459421fb52074e4a513909714648383ac1715b6b60f2f16fc39c73ad",
+      "afterSHA256": "cf9f0a5221b57731178a01b20d0a8fb469d2bf42d7a43bed3b0c4db7b8146225",
+      "identical": false,
+      "changedPercent": 0.2,
+      "diff": "diff/space-while-held.png"
+    },
+    {
+      "id": "after-release",
+      "name": "After release",
+      "note": "Cardinal keeps four floors at revision 1. The base commits two more at revision 2.",
+      "before": "before/after-release.png",
+      "after": "after/after-release.png",
+      "beforeSHA256": "02f4c5b7fa620edf987f18f2bce155eaea53cd2fc073abd79248e8a42c95e722",
+      "afterSHA256": "6a63c2597872457466c65d49e1efaaa572bb00bb24d0939d713d6e2a483f9090",
+      "identical": false,
+      "changedPercent": 0.18,
+      "diff": "diff/after-release.png"
+    }
+  ]
+}
