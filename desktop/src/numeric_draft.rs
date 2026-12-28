@@ -898,7 +898,7 @@ pub(crate) fn take_tab_suffix(
     map_press: bool,
 ) -> Option<Vec<Event>> {
     let release_only = plan(ui.ctx(), id, owner) == Gesture::Release;
-    ui.input_mut(|input| {
+    let suffix = ui.input_mut(|input| {
         if !numeric_keyboard_batch(input) {
             return None;
         }
@@ -944,7 +944,17 @@ pub(crate) fn take_tab_suffix(
             }
         });
         Some(suffix)
-    })
+    })?;
+    // Before TextEdit installs its arrow filter, a later arrow can replace egui's queued Tab.
+    if let Some(Event::Key { modifiers, .. }) = suffix.iter().rfind(|e| tab_press(e)) {
+        let direction = if modifiers.shift {
+            egui::FocusDirection::Previous
+        } else {
+            egui::FocusDirection::Next
+        };
+        ui.memory_mut(|mem| mem.move_focus(direction));
+    }
+    Some(suffix)
 }
 
 /// The caller supplies the adjustment policy. Only an accepted adjustment

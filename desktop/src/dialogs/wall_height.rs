@@ -3277,6 +3277,55 @@ fn moving_the_caret_during_preedit_cannot_leave_a_candidate_in_wall_height() {
 }
 
 #[test]
+fn arrow_after_tab_keeps_the_wall_focus_target() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    for settled in [true, false] {
+        for reverse in [true, false] {
+            let (_tmp, mut h) = full_numeric_harness(false);
+            let pos = h
+                .get_by_role_and_label(Role::SpinButton, FIELD)
+                .rect()
+                .center();
+            h.event(Event::PointerMoved(pos));
+            h.run();
+            wall_pointer(&mut h, pos, true);
+            wall_pointer(&mut h, pos, false);
+            h.step();
+            if settled {
+                h.run();
+            }
+            h.input_mut().events.extend([
+                Event::Ime(egui::ImeEvent::Commit("1.5".into())),
+                if reverse {
+                    shift_tab()
+                } else {
+                    press(Key::Tab)
+                },
+                press(Key::ArrowUp),
+                press(Key::Space),
+            ]);
+            h.step();
+            h.run();
+            assert_eq!(draft_text(&h), "1.5");
+            assert_eq!(h.state().session.revision(), 0);
+            let target = if reverse { "Cancel" } else { EXACT_LABEL };
+            assert!(
+                h.get_by_label(target).is_focused(),
+                "{target}, settled={settled}"
+            );
+            assert_eq!(h.state().exact_paint_height, !reverse);
+            h.get_by_label("Apply").click();
+            h.run();
+            let session = &h.state().session;
+            assert_eq!(session.map().dungeon().dimensions().wall_height_mm, 3750);
+            assert_eq!(session.revision(), 1);
+        }
+    }
+}
+
+#[test]
 fn raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus() {
     use crate::input::{delivered_window_events, raw_commit, raw_key};
     use bevy::input::keyboard::{Key as NativeKey, KeyCode};

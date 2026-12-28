@@ -1916,6 +1916,37 @@ impl EditorInputHarness {
 }
 
 #[test]
+fn rejected_input_cannot_toggle_grid_on_release() {
+    use crate::Editor;
+    let root = tempfile::tempdir().unwrap();
+    let mut h = EditorInputHarness::new(crate::shortcuts::tests::editor(root.path()));
+    let w = h.window();
+    h.step(vec![]);
+    h.step(vec![]);
+    let open_menu = |h: &mut EditorInputHarness| {
+        h.step(vec![raw_move(w, h.position("View"))]);
+        h.step(vec![raw_primary(w, true), raw_primary(w, false)]);
+        h.step(vec![]);
+        h.position("Grid")
+    };
+    let grid = open_menu(&mut h);
+    let before = h.world().resource::<Editor>().canvas.show_grid;
+    h.step(vec![raw_move(w, grid), raw_primary(w, true)]);
+    h.corrupt_release();
+    h.step(vec![raw_commit(w, "1"), raw_primary(w, false)]);
+    assert!(h.interrupted());
+    assert_eq!(h.world().resource::<Editor>().canvas.show_grid, before);
+
+    let grid = open_menu(&mut h);
+    h.step(vec![
+        raw_move(w, grid),
+        raw_primary(w, true),
+        raw_primary(w, false),
+    ]);
+    assert_ne!(h.world().resource::<Editor>().canvas.show_grid, before);
+}
+
+#[test]
 fn mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint() {
     use crate::Editor;
     let root = tempfile::tempdir().unwrap();

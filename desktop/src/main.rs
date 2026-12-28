@@ -661,6 +661,8 @@ fn ui(
         editor.opening_keys = None;
         editor.pressed_keys = None;
         editor.prompt_press = None;
+        // Popup areas stay enabled when the root is disabled and can act on a retained release.
+        egui::Popup::close_all(&ctx);
     }
 
     // A window can lose and regain focus before Bevy draws the next frame.

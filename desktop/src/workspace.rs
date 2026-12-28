@@ -3364,6 +3364,62 @@ mod tests {
     }
 
     #[test]
+    fn arrow_after_tab_keeps_the_elevation_focus_target() {
+        for settled in [true, false] {
+            for reverse in [true, false] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                let field = h.get_by_role(Role::SpinButton).rect().center();
+                h.event(egui::Event::PointerMoved(field));
+                h.run();
+                elevation_button(&mut h, field, true);
+                elevation_button(&mut h, field, false);
+                h.step();
+                if settled {
+                    h.run();
+                }
+                let before = h.state().session.map().dungeon().exterior_walls();
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(egui::ImeEvent::Commit("0.5".into())));
+                let mods = if reverse {
+                    egui::Modifiers::SHIFT
+                } else {
+                    egui::Modifiers::NONE
+                };
+                elevation_modified_key(&mut h, Key::Tab, mods);
+                elevation_keys(&mut h, &[Key::ArrowUp, Key::Space]);
+                h.step();
+                h.run();
+                let target = if reverse { "Zoom out" } else { "Auto Wall" };
+                assert!(
+                    h.get_by_label(target).is_focused(),
+                    "{target}, settled={settled}"
+                );
+                let session = &h.state().session;
+                assert_eq!(
+                    session.map().dungeon().exterior_walls(),
+                    if reverse { before } else { !before }
+                );
+                assert_eq!(session.revision(), u64::from(!reverse));
+                let level = Elevation::from_tenths(50).unwrap();
+                assert_eq!(session.elevation, level);
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                assert!(h
+                    .state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                    .is_some());
+            }
+        }
+    }
+
+    #[test]
     fn raw_window_ime_tab_space_reaches_floor_successor_and_first_paint() {
         use crate::input::{delivered_window_events, raw_commit, raw_key};
         use bevy::input::keyboard::{Key as NativeKey, KeyCode};
