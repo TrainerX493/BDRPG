@@ -611,11 +611,13 @@ fn guard_close(
     };
 }
 
+#[allow(clippy::too_many_arguments)] // Includes the optional input-integrity state.
 fn ui(
     mut contexts: EguiContexts,
     mut editor: ResMut<Editor>,
     window: Single<(Entity, &Window, Option<&RawHandleWrapper>), With<PrimaryWindow>>,
     keys: Option<Res<input::HeldKeys>>,
+    input_frame: Option<Res<input::FrameStart>>,
     mouse: Option<Res<ButtonInput<MouseButton>>>,
     mut window_events: MessageReader<WindowEvent>,
     mut exit: MessageWriter<AppExit>,
@@ -651,11 +653,20 @@ fn ui(
         }
         ctx.request_repaint();
     }
-    editor.was_focused = window.focused;
+    let adapter_interrupted = input_frame.is_some_and(|frame| frame.interrupted());
+    editor.was_focused = window.focused && !adapter_interrupted;
+    if adapter_interrupted {
+        // The adapter already kept only safe releases/hover. Stale deferred
+        // keys or a remembered dialog press cannot own this failed pass.
+        editor.opening_keys = None;
+        editor.pressed_keys = None;
+        editor.prompt_press = None;
+    }
 
     // A window can lose and regain focus before Bevy draws the next frame.
-    let interrupted =
-        !window.focused || ctx.input(|i| i.events.contains(&egui::Event::WindowFocused(false)));
+    let interrupted = adapter_interrupted
+        || !window.focused
+        || ctx.input(|i| i.events.contains(&egui::Event::WindowFocused(false)));
     // Let Undo cancel the active gesture instead of undoing an earlier edit.
     shortcuts::route_native(&ctx, editor, keys.as_deref());
     if editor.quit {
@@ -672,10 +683,12 @@ fn ui(
             .layer_id(egui::LayerId::background())
             .max_rect(ctx.viewport_rect()),
     );
-    if matches!(
-        editor.dialog,
-        Some(Dialog::ChooseFolder(_) | Dialog::Picking { .. })
-    ) {
+    if adapter_interrupted
+        || matches!(
+            editor.dialog,
+            Some(Dialog::ChooseFolder(_) | Dialog::Picking { .. })
+        )
+    {
         root.disable();
     }
     editor.play.set_native_mouse_held(

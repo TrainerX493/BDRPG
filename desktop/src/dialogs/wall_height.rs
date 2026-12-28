@@ -3248,3 +3248,278 @@ fn raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus() {
     );
     assert_eq!(h.state().session.revision(), 1);
 }
+
+// Exercise both raw orders against the already-ordered egui oracle. An
+// empty Preedit is a real terminal event, not an invented click boundary.
+#[test]
+fn raw_window_wall_terminal_and_caret_match_ordered_oracle() {
+    use crate::input::{delivered_window_events, raw_commit, raw_move, raw_preedit, raw_primary};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    for deferred in [false, true] {
+        for click_first in [false, true] {
+            for empty in [false, true] {
+                let mut outcomes = Vec::new();
+                for raw in [false, true] {
+                    let (_tmp, mut h) = full_numeric_harness(true);
+                    let rect = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
+                    let pos = egui::pos2(rect.right() - 2., rect.center().y);
+                    if deferred {
+                        h.ctx
+                            .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                        h.event(Event::PointerMoved(pos));
+                        h.run();
+                        wall_pointer(&mut h, pos, true);
+                        wall_pointer(&mut h, pos, false);
+                        h.input_mut().events.push(wall_preedit("2"));
+                        h.step();
+                    } else {
+                        h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+                        h.run();
+                        h.event(wall_preedit("2"));
+                        h.run();
+                        assert_eq!(draft_text(&h), "2");
+                    }
+                    let events = if raw {
+                        delivered_window_events(|window| {
+                            let mut events = vec![raw_move(window, pos)];
+                            let click = [raw_primary(window, true), raw_primary(window, false)];
+                            let mut terminal = Vec::new();
+                            if empty {
+                                terminal.push(raw_preedit(window, ""));
+                            }
+                            terminal.push(raw_commit(window, "1.5"));
+                            if click_first {
+                                events.extend(click);
+                                events.extend(terminal);
+                            } else {
+                                events.extend(terminal);
+                                events.extend(click);
+                            }
+                            events
+                        })
+                    } else {
+                        let mut events = vec![Event::PointerMoved(pos)];
+                        let click = [true, false].map(|pressed| Event::PointerButton {
+                            pos,
+                            button: egui::PointerButton::Primary,
+                            pressed,
+                            modifiers: Modifiers::NONE,
+                        });
+                        let mut terminal = Vec::new();
+                        if empty {
+                            terminal.push(wall_preedit(""));
+                        }
+                        terminal.push(wall_commit("1.5"));
+                        if click_first {
+                            events.extend(click);
+                            events.extend(terminal);
+                        } else {
+                            events.extend(terminal);
+                            events.extend(click);
+                        }
+                        events
+                    };
+                    h.input_mut().events.extend(events);
+                    h.step();
+                    h.run();
+                    let text = draft_text(&h);
+                    let focused = h
+                        .get_by_role_and_label(Role::SpinButton, FIELD)
+                        .is_focused();
+                    assert_eq!(h.state().session.revision(), 0);
+                    h.get_by_label("Apply").click();
+                    h.run();
+                    outcomes.push((
+                        text,
+                        focused,
+                        h.state()
+                            .session
+                            .map()
+                            .dungeon()
+                            .dimensions()
+                            .wall_height_mm,
+                        h.state().session.revision(),
+                    ));
+                }
+                let case = format!("deferred={deferred}, click_first={click_first}, empty={empty}");
+                assert_eq!(outcomes[1], outcomes[0], "{case}: raw vs ordered egui");
+                if !click_first {
+                    assert_eq!(outcomes[0], ("1.5".into(), true, 3750, 1), "{case}");
+                } else if !empty {
+                    assert_eq!(
+                        outcomes[0],
+                        ("1.2".into(), true, 3000, 0),
+                        "{case}: owner A"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn raw_window_wall_completed_prefix_new_preedit_and_external_hold() {
+    use crate::input::{delivered_window_frames, raw_commit, raw_move, raw_preedit, raw_primary};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    for deferred in [false, true] {
+        for external in [false, true] {
+            let (_tmp, mut h) = full_numeric_harness(true);
+            let field = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
+            let pos = egui::pos2(field.right() - 2., field.center().y);
+            if deferred {
+                h.ctx
+                    .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                h.event(Event::PointerMoved(pos));
+                h.run();
+                wall_pointer(&mut h, pos, true);
+                wall_pointer(&mut h, pos, false);
+                h.input_mut().events.extend([
+                    Event::Text("1.3".into()),
+                    wall_select_all(),
+                    wall_preedit("2"),
+                ]);
+                h.step();
+            } else {
+                h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+                h.run();
+                h.event(Event::Text("1.3".into()));
+                h.run();
+                h.input_mut()
+                    .events
+                    .extend([wall_select_all(), wall_preedit("2")]);
+                h.step();
+                h.run();
+            }
+            let at = if external {
+                h.get_by_label("Apply").rect().center()
+            } else {
+                pos
+            };
+            let frames = delivered_window_frames(|window| {
+                let prefix = vec![
+                    raw_move(window, at),
+                    raw_commit(window, "1.5"),
+                    raw_preedit(window, "7"),
+                    raw_primary(window, true),
+                ];
+                if external {
+                    vec![
+                        prefix,
+                        vec![raw_commit(window, "9")],
+                        vec![raw_primary(window, false)],
+                    ]
+                } else {
+                    vec![
+                        prefix,
+                        vec![raw_primary(window, false)],
+                        vec![raw_commit(window, "9")],
+                    ]
+                }
+            });
+            for events in frames {
+                h.input_mut().events.extend(events);
+                h.step();
+            }
+            h.run();
+            let case = format!("deferred={deferred}, external={external}");
+            assert_eq!(draft_text(&h), "1.5", "{case}");
+            assert_eq!(h.state().session.revision(), 0, "{case}");
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                3000,
+                "{case}"
+            );
+            h.get_by_label("Apply").click();
+            h.run();
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                3750,
+                "{case}"
+            );
+            assert_eq!(h.state().session.revision(), 1, "{case}");
+        }
+    }
+}
+
+#[test]
+fn raw_window_wall_opening_click_only_owns_later_keys() {
+    use crate::input::{delivered_window_events, raw_commit, raw_key, raw_move, raw_primary};
+    use bevy::input::keyboard::{Key as NativeKey, KeyCode};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::Queryable;
+
+    for click_first in [false, true] {
+        let mut outcomes = Vec::new();
+        for raw in [false, true] {
+            let (_tmp, mut h) = full_numeric_harness(false);
+            let pos = h
+                .get_by_role_and_label(Role::SpinButton, FIELD)
+                .rect()
+                .center();
+            h.event(Event::PointerMoved(pos));
+            h.run();
+            let events = if raw {
+                delivered_window_events(|window| {
+                    let click = [raw_primary(window, true), raw_primary(window, false)];
+                    let keys = [
+                        raw_commit(window, "1.5"),
+                        raw_key(window, KeyCode::ArrowUp, NativeKey::ArrowUp),
+                    ];
+                    let mut events = vec![raw_move(window, pos)];
+                    if click_first {
+                        events.extend(click);
+                        events.extend(keys);
+                    } else {
+                        events.extend(keys);
+                        events.extend(click);
+                    }
+                    events
+                })
+            } else {
+                let mut events = vec![Event::PointerMoved(pos)];
+                let click = [true, false].map(|pressed| Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                });
+                let keys = [wall_commit("1.5"), press(Key::ArrowUp)];
+                if click_first {
+                    events.extend(click);
+                    events.extend(keys);
+                } else {
+                    events.extend(keys);
+                    events.extend(click);
+                }
+                events
+            };
+            h.input_mut().events.extend(events);
+            h.step();
+            h.run();
+            outcomes.push((
+                draft_text(&h),
+                h.get_by_role_and_label(Role::SpinButton, FIELD)
+                    .is_focused(),
+                h.state().session.revision(),
+            ));
+        }
+        assert_eq!(outcomes[1], outcomes[0], "click_first={click_first}");
+        if click_first {
+            assert_eq!(outcomes[0], ("1.6".into(), true, 0));
+        }
+    }
+}

@@ -3065,6 +3065,120 @@ mod tests {
     }
 
     #[test]
+    fn raw_window_floor_terminal_and_first_paint_match_ordered_oracle() {
+        use crate::input::{
+            delivered_window_events, raw_commit, raw_move, raw_preedit, raw_primary,
+        };
+        use egui::ImeEvent;
+
+        for deferred in [false, true] {
+            for click_first in [false, true] {
+                for empty in [false, true] {
+                    let mut outcomes = Vec::new();
+                    for raw in [false, true] {
+                        let root = tempfile::tempdir().unwrap();
+                        let mut h = elevation_harness(root.path(), 1.);
+                        if deferred {
+                            h.ctx
+                                .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                            let pos = h.get_by_role(Role::SpinButton).rect().center();
+                            h.event(egui::Event::PointerMoved(pos));
+                            h.run();
+                            elevation_button(&mut h, pos, true);
+                            elevation_button(&mut h, pos, false);
+                            h.input_mut().events.push(egui::Event::Text("0.3".into()));
+                        } else {
+                            begin_elevation_input(&mut h, "0.3");
+                            h.run();
+                        }
+                        elevation_select_all(&mut h);
+                        h.input_mut()
+                            .events
+                            .push(egui::Event::Ime(ImeEvent::Preedit {
+                                text: "0.7".into(),
+                                active_range_chars: None,
+                            }));
+                        h.step();
+                        if !deferred {
+                            h.run();
+                        }
+                        let pos = tile_center(&h, 0, 0);
+                        let events = if raw {
+                            delivered_window_events(|window| {
+                                let mut events = vec![raw_move(window, pos)];
+                                let click = [raw_primary(window, true), raw_primary(window, false)];
+                                let mut terminal = Vec::new();
+                                if empty {
+                                    terminal.push(raw_preedit(window, ""));
+                                }
+                                terminal.push(raw_commit(window, "0.5"));
+                                if click_first {
+                                    events.extend(click);
+                                    events.extend(terminal);
+                                } else {
+                                    events.extend(terminal);
+                                    events.extend(click);
+                                }
+                                events
+                            })
+                        } else {
+                            let mut events = vec![egui::Event::PointerMoved(pos)];
+                            let click = [true, false].map(|pressed| egui::Event::PointerButton {
+                                pos,
+                                button: egui::PointerButton::Primary,
+                                pressed,
+                                modifiers: egui::Modifiers::NONE,
+                            });
+                            let mut terminal = Vec::new();
+                            if empty {
+                                terminal.push(egui::Event::Ime(ImeEvent::Preedit {
+                                    text: String::new(),
+                                    active_range_chars: None,
+                                }));
+                            }
+                            terminal.push(egui::Event::Ime(ImeEvent::Commit("0.5".into())));
+                            if click_first {
+                                events.extend(click);
+                                events.extend(terminal);
+                            } else {
+                                events.extend(terminal);
+                                events.extend(click);
+                            }
+                            events
+                        };
+                        h.input_mut().events.extend(events);
+                        h.step();
+                        h.run();
+                        let session = &h.state().session;
+                        let level = Elevation::from_tenths(50).unwrap();
+                        outcomes.push((
+                            session.elevation.tenths(),
+                            session.revision(),
+                            session
+                                .map()
+                                .dungeon()
+                                .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                                .is_some(),
+                        ));
+                    }
+                    let case =
+                        format!("deferred={deferred}, click_first={click_first}, empty={empty}");
+                    assert_eq!(outcomes[1], outcomes[0], "{case}: raw vs ordered egui");
+                    if !click_first {
+                        assert_eq!(outcomes[0], (50, 1, true), "{case}");
+                    } else {
+                        assert_eq!(
+                            outcomes[0],
+                            (0, 0, false),
+                            "{case}: no authored interrupted candidate"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn raw_window_ime_and_nudge_order_reaches_first_floor_paint() {
         use crate::input::{delivered_window_events, raw_commit, raw_key};
         use bevy::input::keyboard::{Key as NativeKey, KeyCode};

@@ -5,25 +5,26 @@ use bevy::input::{
     ButtonState,
 };
 use bevy::prelude::{
-    App, Entity, IntoScheduleConfigs, Local, MessageReader, PreUpdate, Res, ResMut, Resource,
-    Single, With,
+    App, Entity, IntoScheduleConfigs, Local, MessageReader, PreUpdate, Query, Res, ResMut,
+    Resource, Single, With,
 };
 use bevy::window::{Ime, PrimaryWindow, RequestRedraw, WindowEvent};
 use bevy_egui::egui::{self, Event, Modifiers, PointerButton};
-use bevy_egui::helpers::{bevy_to_egui_key, bevy_to_egui_physical_key};
+use bevy_egui::helpers::{bevy_to_egui_key, bevy_to_egui_physical_key, vec2_into_egui_pos2};
 use bevy_egui::input::{
     write_pointer_moved_and_button_messages_system, write_window_touch_messages_system,
-    EguiInputEvent, WindowToEguiContextMap,
+    EguiContextPointerPosition, EguiInputEvent, HoveredNonWindowEguiContext,
+    WindowToEguiContextMap,
 };
 use bevy_egui::{
     EguiClipboard, EguiContextSettings, EguiGlobalSettings, EguiInput, EguiInputSet,
-    PrimaryEguiContext,
+    EguiZoomFactor, PrimaryEguiContext,
 };
 use std::collections::HashMap;
 use std::time::Instant;
 
-/// Keep the editor's primary-window keyboard and IME input in WindowEvent
-/// order. The stock keyboard writer also uses the frame's final modifiers.
+/// Keep the editor's primary-window pointer, keyboard and IME input in
+/// WindowEvent order. The stock keyboard writer uses the frame's final modifiers.
 pub fn plugin(app: &mut App) {
     {
         let mut settings = app.world_mut().resource_mut::<EguiGlobalSettings>();
@@ -58,8 +59,16 @@ pub fn plugin(app: &mut App) {
 // After idle, Bevy's previous render timestamp can make a short click look like a long press.
 fn stamp_input_time(
     mut input: Single<&mut EguiInput, With<PrimaryEguiContext>>,
+    frame: Res<FrameStart>,
     mut start: Local<Option<Instant>>,
 ) {
+    if frame.interrupted() {
+        // A verified mismatch is exceptional. Prevent later stock input
+        // producers (touch etc.) from adding a new actionable press to
+        // this interrupted pass, but deliver their real releases.
+        input.events.retain(safe_interrupted_event);
+        input.focused = false;
+    }
     input.time = Some(
         start
             .get_or_insert_with(Instant::now)
@@ -68,26 +77,40 @@ fn stamp_input_time(
     );
 }
 
-// Message buffers swap only after a fixed tick, so they can't tell which presses this frame wrote.
-// Touch taps arrive later as primary presses, so read from the frame's start and before touch runs.
+// Message buffers swap only after a fixed tick, so use exact cursors around
+// this frame's stock pointer output. Touch taps arrive after our bridge.
 #[derive(Resource, Default)]
-struct FrameStart {
+pub(crate) struct FrameStart {
     cursor: MessageCursor<EguiInputEvent>,
-    // A second reader from the frame's start: the press pass above stops wherever its last match is.
+    // Includes the synthetic hover held over from the preceding release.
     motion: MessageCursor<EguiInputEvent>,
-    // Where the pointer went after a release that shared its update, replayed the next frame.
     held_motion: Option<(Entity, egui::Pos2)>,
+    pointer_origin: Option<egui::Pos2>,
+    interrupted: bool,
 }
 
-fn mark_frame_start(mut output: ResMut<Messages<EguiInputEvent>>, mut start: ResMut<FrameStart>) {
-    start.cursor = output.get_cursor_current();
-    start.motion = start.cursor.clone();
+impl FrameStart {
+    pub(crate) fn interrupted(&self) -> bool {
+        self.interrupted
+    }
+}
+
+fn mark_frame_start(
+    mut output: ResMut<Messages<EguiInputEvent>>,
+    mut start: ResMut<FrameStart>,
+    pointer: Query<&EguiContextPointerPosition, With<PrimaryEguiContext>>,
+) {
+    start.interrupted = false;
+    start.pointer_origin = pointer.single().ok().map(|p| p.position);
+    start.motion = output.get_cursor_current();
     if let Some((context, pos)) = start.held_motion.take() {
         output.write(EguiInputEvent {
             context,
             event: Event::PointerMoved(pos),
         });
     }
+    // A held hover is not an output of the stock raw WindowEvent writer.
+    start.cursor = output.get_cursor_current();
 }
 
 // egui judges a click by where the pointer ends the frame, so a release followed by motion in one
@@ -138,50 +161,232 @@ fn hold_motion_after_release(
     start.held_motion = held;
 }
 
+// These descriptions validate the stock writer's output, not replace its
+// conversions. In particular, actual positions, modifiers and other input
+// fields come from the existing bevy_egui events.
+#[derive(Clone, Copy)]
+enum PointerSlot {
+    Move(egui::Pos2),
+    Button(PointerButton, bool),
+}
+
+struct PointerContract {
+    window: Entity,
+    mapped: bool,
+    moves: bool,
+    buttons: bool,
+    zoom: f32,
+    origin: Option<egui::Pos2>,
+    non_window_override: bool,
+}
+
+impl PointerContract {
+    fn slot(&self, event: &WindowEvent) -> Option<PointerSlot> {
+        if !self.mapped {
+            return None;
+        }
+        match event {
+            WindowEvent::CursorMoved(moved) if self.moves && moved.window == self.window => Some(
+                PointerSlot::Move(vec2_into_egui_pos2(moved.position / self.zoom)),
+            ),
+            WindowEvent::MouseButtonInput(button)
+                if self.buttons && button.window == self.window =>
+            {
+                let kind = match button.button {
+                    MouseButton::Left => PointerButton::Primary,
+                    MouseButton::Right => PointerButton::Secondary,
+                    MouseButton::Middle => PointerButton::Middle,
+                    MouseButton::Back => PointerButton::Extra1,
+                    MouseButton::Forward => PointerButton::Extra2,
+                    _ => return None,
+                };
+                Some(PointerSlot::Button(kind, button.state.is_pressed()))
+            }
+            _ => None,
+        }
+    }
+
+    // Validate the COMPLETE sequence before any output slot is rewritten.
+    // The one-primary editor has no hovered non-window routing override.
+    fn verify(
+        &self,
+        raw: &[&WindowEvent],
+        stock: &[Event],
+    ) -> Result<Vec<Option<Event>>, &'static str> {
+        let mut position = self.origin;
+        let mut actual = stock.iter();
+        let mut slots = Vec::with_capacity(raw.len());
+        for event in raw {
+            if self.non_window_override && matches!(event, WindowEvent::MouseButtonInput(_)) {
+                return Err("unexpected non-window pointer routing");
+            }
+            let Some(expected) = self.slot(event) else {
+                slots.push(None);
+                continue;
+            };
+            let Some(event) = actual.next() else {
+                return Err("missing stock pointer output");
+            };
+            let valid = match (expected, event) {
+                (PointerSlot::Move(wanted), Event::PointerMoved(pos)) => {
+                    position = Some(wanted);
+                    *pos == wanted
+                }
+                (
+                    PointerSlot::Button(wanted, down),
+                    Event::PointerButton {
+                        pos,
+                        button,
+                        pressed,
+                        ..
+                    },
+                ) => *button == wanted && *pressed == down && position.is_some_and(|at| at == *pos),
+                _ => false,
+            };
+            if !valid {
+                return Err("stock pointer type, button, state or position disagrees");
+            }
+            slots.push(Some(event.clone()));
+        }
+        if actual.next().is_some() {
+            return Err("unexpected stock pointer output");
+        }
+        Ok(slots)
+    }
+}
+
+fn safe_interrupted_event(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::PointerMoved(_)
+            | Event::PointerGone
+            | Event::PointerButton { pressed: false, .. }
+            | Event::Key { pressed: false, .. }
+            | Event::ModifiersChanged(_)
+            | Event::WindowFocused(_)
+            | Event::Touch {
+                phase: egui::TouchPhase::End | egui::TouchPhase::Cancel,
+                ..
+            }
+    )
+}
+
+fn productive_raw(event: &WindowEvent, window: Entity, ime_enabled: bool) -> bool {
+    match event {
+        WindowEvent::KeyboardInput(key) if key.window == window && key.state.is_pressed() => {
+            !matches!(
+                key.logical_key,
+                Key::Shift | Key::Control | Key::Alt | Key::AltGraph | Key::Super | Key::Meta
+            )
+        }
+        WindowEvent::Ime(
+            Ime::Preedit { window: source, .. } | Ime::Commit { window: source, .. },
+        ) => ime_enabled && *source == window,
+        _ => false,
+    }
+}
+
 #[allow(clippy::too_many_arguments)] // ECS resources include the two IME enable gates and mapping.
 fn preserve_press_modifiers(
     mut events: MessageReader<WindowEvent>,
     mut output: ResMut<Messages<EguiInputEvent>>,
     mut start: ResMut<FrameStart>,
     window: Single<Entity, With<PrimaryWindow>>,
-    context: Single<(Entity, &EguiContextSettings), With<PrimaryEguiContext>>,
+    context: Single<(Entity, &EguiContextSettings, &EguiZoomFactor), With<PrimaryEguiContext>>,
     egui_settings: Res<EguiGlobalSettings>,
     context_map: Res<WindowToEguiContextMap>,
+    hovered_non_window: Option<Res<HoveredNonWindowEguiContext>>,
     mut keys: ResMut<HeldKeys>,
     mut clipboard: Option<ResMut<EguiClipboard>>,
 ) {
-    let (context, context_settings) = *context;
+    let (context, context_settings, zoom) = *context;
     // The desktop editor has one primary window and one primary egui
-    // context (the same pair as our custom keyboard writer). Do not route
-    // another window's IME into it, or bypass the context's input gate.
+    // context (the same pair as our custom keyboard writer).
+    let mapped = context_map
+        .window_to_contexts
+        .get(&*window)
+        .is_some_and(|contexts| contexts.contains(&context));
     let ime_enabled = egui_settings.enable_ime
         && context_settings.enable_ime
         && context_settings
             .input_system_settings
             .run_write_ime_messages_system
-        && context_map
-            .window_to_contexts
-            .get(&*window)
-            .is_some_and(|contexts| contexts.contains(&context));
+        && mapped;
+    let contract = PointerContract {
+        window: *window,
+        mapped,
+        moves: egui_settings
+            .input_system_settings
+            .run_write_window_pointer_moved_messages
+            && context_settings
+                .input_system_settings
+                .run_write_window_pointer_moved_messages,
+        buttons: egui_settings
+            .input_system_settings
+            .run_write_pointer_button_messages
+            && context_settings
+                .input_system_settings
+                .run_write_pointer_button_messages,
+        zoom: zoom.zoom_factor,
+        origin: start.pointer_origin,
+        non_window_override: hovered_non_window.is_some(),
+    };
+    let raw: Vec<_> = events.read().collect();
+    let stock: Vec<_> = start
+        .cursor
+        .clone()
+        .read(&output)
+        .filter(|message| message.context == context)
+        .map(|message| message.event.clone())
+        .collect();
+    let bridge = contract.verify(&raw, &stock);
+    let productive = raw
+        .iter()
+        .any(|event| productive_raw(event, *window, ime_enabled))
+        || stock.iter().any(|event| {
+            matches!(
+                event,
+                Event::Key { pressed: true, .. }
+                    | Event::Text(_)
+                    | Event::Paste(_)
+                    | Event::Copy
+                    | Event::Cut
+                    | Event::Ime(_)
+                    | Event::AccessKitActionRequest(_)
+            )
+        });
+    let mixed =
+        productive && (!stock.is_empty() || raw.iter().any(|event| contract.slot(event).is_some()));
+    let interrupted = bridge.is_err() && mixed;
+    if let Err(reason) = &bridge {
+        if mixed {
+            start.interrupted = true;
+            bevy::log::warn!("BDRPG input adapter discarded an ambiguous mixed-input frame: {reason}; {} raw events, {} stock slots. Release held input and try again.",
+                raw.len(), stock.len());
+        }
+    }
     let mut ordered_input = Vec::new();
-    let mut presses =
-        start
-            .cursor
-            .read_mut(&mut output)
-            .filter_map(|message| match &mut message.event {
-                Event::PointerButton {
-                    button: PointerButton::Primary,
-                    pressed: true,
-                    modifiers,
-                    ..
-                } if message.context == context => Some(modifiers),
-                _ => None,
-            });
+    let mut fallback_modifiers = Vec::new();
+    let mut slots = bridge.ok().map(Vec::into_iter);
+    let verified = slots.is_some();
 
-    for event in events.read() {
+    for event in raw {
+        if let Some(mut pointer) = slots.as_mut().and_then(Iterator::next).flatten() {
+            if let Event::PointerButton {
+                button: PointerButton::Primary,
+                pressed: true,
+                modifiers,
+                ..
+            } = &mut pointer
+            {
+                *modifiers = keys.modifiers();
+            }
+            ordered_input.push(pointer);
+        }
+
         match event {
             WindowEvent::KeyboardInput(key) if key.window == *window => {
-                if !keys.update(key) {
+                if !keys.update(key) && (!interrupted || !key.state.is_pressed()) {
                     keyboard_events(
                         key,
                         &mut keys,
@@ -194,7 +399,7 @@ fn preserve_press_modifiers(
                 window: source,
                 value,
                 cursor,
-            }) if ime_enabled && *source == *window => {
+            }) if !interrupted && ime_enabled && *source == *window => {
                 ordered_input.push(Event::Ime(egui::ImeEvent::Preedit {
                     text: value.clone(),
                     active_range_chars: cursor.map(|(start, end)| start..end),
@@ -203,7 +408,7 @@ fn preserve_press_modifiers(
             WindowEvent::Ime(Ime::Commit {
                 window: source,
                 value,
-            }) if ime_enabled && *source == *window => {
+            }) if !interrupted && ime_enabled && *source == *window => {
                 ordered_input.push(Event::Ime(egui::ImeEvent::Commit(value.clone())));
             }
             // As in bevy_egui, Enabled/Disabled have no egui input event.
@@ -214,20 +419,72 @@ fn preserve_press_modifiers(
             WindowEvent::MouseButtonInput(button)
                 if button.window == *window
                     && button.button == MouseButton::Left
-                    && button.state == ButtonState::Pressed =>
+                    && button.state == ButtonState::Pressed
+                    && !verified =>
             {
-                if let Some(modifiers) = presses.next() {
-                    *modifiers = keys.modifiers();
-                }
+                fallback_modifiers.push(keys.modifiers());
             }
             _ => {}
         }
     }
-    output.write_batch(
-        ordered_input
-            .into_iter()
-            .map(|event| EguiInputEvent { context, event }),
-    );
+    if verified {
+        // All primary stock slots have been validated. Reuse exactly those
+        // slots, from after the previous frame's synthetic hover, and append
+        // the remainder of the ordered primary input. Other contexts and
+        // the later stock input writers are not touched.
+        let mut ordered = ordered_input.into_iter();
+        for message in start
+            .cursor
+            .clone()
+            .read_mut(&mut output)
+            .filter(|m| m.context == context)
+        {
+            message.event = ordered.next().expect("verified stock input slot");
+        }
+        output.write_batch(ordered.map(|event| EguiInputEvent { context, event }));
+    } else {
+        // Pointer-only synthetic fixtures and an unmatched nonproductive
+        // update retain the old primary-press stamping, without reordering.
+        // On an interrupted mixed frame keep actual releases and hover but
+        // do not publish presses or editable keys/IME from uncertain slots.
+        let mut modifiers = fallback_modifiers.into_iter();
+        for message in start
+            .cursor
+            .clone()
+            .read_mut(&mut output)
+            .filter(|m| m.context == context)
+        {
+            if interrupted {
+                if let Event::PointerButton {
+                    pressed: true, pos, ..
+                } = message.event
+                {
+                    message.event = Event::PointerMoved(pos);
+                } else if !safe_interrupted_event(&message.event) {
+                    message.event = Event::PointerGone;
+                }
+            } else if let Event::PointerButton {
+                button: PointerButton::Primary,
+                pressed: true,
+                modifiers: old,
+                ..
+            } = &mut message.event
+            {
+                if let Some(next) = modifiers.next() {
+                    *old = next;
+                }
+            }
+        }
+        if interrupted {
+            keys.uninterrupted = None;
+            ordered_input.retain(safe_interrupted_event);
+        }
+        output.write_batch(
+            ordered_input
+                .into_iter()
+                .map(|event| EguiInputEvent { context, event }),
+        );
+    }
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -845,7 +1102,7 @@ impl WindowInputHarness {
         }
     }
 
-    fn frame(&mut self, events: Vec<WindowEvent>) -> Vec<Event> {
+    fn produce(&mut self, events: Vec<WindowEvent>) {
         use bevy::prelude::Window;
         let world = self.app.world_mut();
         for event in events {
@@ -872,6 +1129,10 @@ impl WindowInputHarness {
             world.write_message(event);
         }
         self.app.update();
+    }
+
+    fn frame(&mut self, events: Vec<WindowEvent>) -> Vec<Event> {
+        self.produce(events);
         std::mem::take(
             &mut self
                 .app
@@ -889,6 +1150,53 @@ pub(crate) fn delivered_window_events(
 ) -> Vec<Event> {
     let mut h = WindowInputHarness::new();
     h.frame(events(h.window))
+}
+
+#[cfg(test)]
+pub(crate) fn delivered_window_frames(
+    frames: impl FnOnce(Entity) -> Vec<Vec<WindowEvent>>,
+) -> Vec<Vec<Event>> {
+    let mut h = WindowInputHarness::new();
+    frames(h.window)
+        .into_iter()
+        .map(|frame| h.frame(frame))
+        .collect()
+}
+
+#[cfg(test)]
+pub(crate) fn raw_move(window: Entity, pos: egui::Pos2) -> WindowEvent {
+    WindowEvent::CursorMoved(bevy::window::CursorMoved {
+        window,
+        position: bevy::math::Vec2::new(pos.x, pos.y),
+        delta: None,
+    })
+}
+
+#[cfg(test)]
+fn raw_button(window: Entity, button: MouseButton, pressed: bool) -> WindowEvent {
+    WindowEvent::MouseButtonInput(bevy::input::mouse::MouseButtonInput {
+        window,
+        button,
+        state: if pressed {
+            ButtonState::Pressed
+        } else {
+            ButtonState::Released
+        },
+    })
+}
+
+#[cfg(test)]
+pub(crate) fn raw_primary(window: Entity, pressed: bool) -> WindowEvent {
+    raw_button(window, MouseButton::Left, pressed)
+}
+
+#[cfg(test)]
+pub(crate) fn raw_preedit(window: Entity, text: &str) -> WindowEvent {
+    WindowEvent::Ime(Ime::Preedit {
+        window,
+        value: text.into(),
+        cursor: None,
+    })
 }
 
 #[cfg(test)]
@@ -1109,4 +1417,421 @@ fn window_input_ime_order_does_not_change_pointer_modifiers_or_focus_loss() {
         matches!(keyboard_order[1], Event::Key { key: egui::Key::ArrowUp, modifiers, .. } if !modifiers.shift)
     );
     assert_eq!(keyboard_order[2], &Event::WindowFocused(false));
+}
+
+#[test]
+fn window_input_interleaves_validated_stock_slots_for_all_pointer_buttons() {
+    use egui::{ImeEvent, Key as EguiKey};
+    let mut h = WindowInputHarness::new();
+    h.app
+        .world_mut()
+        .get_mut::<EguiZoomFactor>(h.context)
+        .unwrap()
+        .zoom_factor = 2.;
+    let window = h.window;
+    let pos = egui::pos2(23., 45.);
+    let mut raw = vec![
+        raw_move(window, egui::pos2(46., 90.)),
+        raw_key(window, KeyCode::ShiftLeft, Key::Shift),
+        raw_commit(window, "before"),
+        raw_primary(window, true),
+        WindowEvent::KeyboardInput(KeyboardInput {
+            key_code: KeyCode::ShiftLeft,
+            logical_key: Key::Shift,
+            state: ButtonState::Released,
+            window,
+            repeat: false,
+            text: None,
+        }),
+        raw_key(window, KeyCode::ArrowUp, Key::ArrowUp),
+        raw_primary(window, false),
+    ];
+    let buttons = [
+        (MouseButton::Right, PointerButton::Secondary),
+        (MouseButton::Middle, PointerButton::Middle),
+        (MouseButton::Back, PointerButton::Extra1),
+        (MouseButton::Forward, PointerButton::Extra2),
+    ];
+    for (button, _) in buttons {
+        raw.extend([
+            raw_button(window, button, true),
+            raw_commit(window, "between"),
+            raw_button(window, button, false),
+        ]);
+    }
+    let events = h.frame(raw);
+    assert!(!h.app.world().resource::<FrameStart>().interrupted());
+    assert_eq!(events.len(), 5 + buttons.len() * 3, "{events:?}");
+    assert_eq!(events[0], Event::PointerMoved(pos));
+    assert_eq!(events[1], Event::Ime(ImeEvent::Commit("before".into())));
+    assert!(
+        matches!(&events[2], Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers } if *at == pos && modifiers.shift)
+    );
+    assert!(
+        matches!(&events[3], Event::Key { key: EguiKey::ArrowUp, pressed: true, modifiers, .. } if !modifiers.shift)
+    );
+    assert_eq!(
+        events[4],
+        Event::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed: false,
+            modifiers: Modifiers::NONE,
+        }
+    );
+    for (index, (_, button)) in buttons.into_iter().enumerate() {
+        let at = 5 + index * 3;
+        for (offset, pressed) in [(0, true), (2, false)] {
+            assert_eq!(
+                events[at + offset],
+                Event::PointerButton {
+                    pos,
+                    button,
+                    pressed,
+                    modifiers: Modifiers::NONE
+                },
+            );
+        }
+        assert_eq!(
+            events[at + 1],
+            Event::Ime(ImeEvent::Commit("between".into()))
+        );
+    }
+    assert!(h.frame(vec![]).is_empty(), "no duplicate or replay");
+}
+
+#[test]
+fn window_input_interleaving_preserves_held_hover_prefix_and_second_press() {
+    use egui::ImeEvent;
+    let mut h = WindowInputHarness::new();
+    let window = h.window;
+    let first = egui::pos2(40., 60.);
+    let next = egui::pos2(80., 100.);
+    let events = h.frame(vec![
+        raw_move(window, first),
+        raw_primary(window, true),
+        raw_primary(window, false),
+        raw_move(window, next),
+        raw_commit(window, "after release"),
+    ]);
+    assert!(matches!(events[2], Event::PointerButton { pos, pressed: false, .. } if pos == first));
+    assert_eq!(events[3], Event::PointerMoved(first));
+    assert_eq!(
+        events[4],
+        Event::Ime(ImeEvent::Commit("after release".into()))
+    );
+    let events = h.frame(vec![
+        raw_commit(window, "next frame"),
+        raw_primary(window, true),
+        raw_primary(window, false),
+    ]);
+    assert_eq!(
+        events[0],
+        Event::PointerMoved(next),
+        "synthetic hover is a separate prefix"
+    );
+    assert_eq!(events[1], Event::Ime(ImeEvent::Commit("next frame".into())));
+    assert!(matches!(events[2], Event::PointerButton { pos, pressed: true, .. } if pos == next));
+    let events = h.frame(vec![
+        raw_move(window, first),
+        raw_primary(window, true),
+        raw_primary(window, false),
+        raw_move(window, next),
+        raw_commit(window, "before second press"),
+        raw_primary(window, true),
+        raw_primary(window, false),
+    ]);
+    assert_eq!(
+        events[4],
+        Event::Ime(ImeEvent::Commit("before second press".into()))
+    );
+    assert!(matches!(events[5], Event::PointerButton { pos, pressed: true, .. } if pos == next));
+    assert!(
+        h.frame(vec![]).is_empty(),
+        "second press consumes held motion"
+    );
+}
+
+#[test]
+fn window_input_pointer_bridge_respects_foreign_unsupported_and_writer_gates() {
+    use egui::ImeEvent;
+    // 0: both supported; 1/2: global move/button disabled;
+    // 3/4: context move/button disabled; 5: no mapping (zero output).
+    for gate in 0..6 {
+        let mut h = WindowInputHarness::new();
+        let world = h.app.world_mut();
+        let foreign = world.spawn(bevy::prelude::Window::default()).id();
+        match gate {
+            1 => {
+                world
+                    .resource_mut::<EguiGlobalSettings>()
+                    .input_system_settings
+                    .run_write_window_pointer_moved_messages = false
+            }
+            2 => {
+                world
+                    .resource_mut::<EguiGlobalSettings>()
+                    .input_system_settings
+                    .run_write_pointer_button_messages = false
+            }
+            3 => {
+                world
+                    .get_mut::<EguiContextSettings>(h.context)
+                    .unwrap()
+                    .input_system_settings
+                    .run_write_window_pointer_moved_messages = false
+            }
+            4 => {
+                world
+                    .get_mut::<EguiContextSettings>(h.context)
+                    .unwrap()
+                    .input_system_settings
+                    .run_write_pointer_button_messages = false
+            }
+            5 => {
+                world
+                    .resource_mut::<WindowToEguiContextMap>()
+                    .window_to_contexts
+                    .remove(&h.window);
+            }
+            _ => {}
+        }
+        let at = egui::pos2(40., 60.);
+        let events = h.frame(vec![
+            raw_move(foreign, egui::pos2(900., 900.)),
+            raw_primary(foreign, true),
+            raw_move(h.window, at),
+            raw_button(h.window, MouseButton::Other(7), true),
+            raw_commit(h.window, "typed"),
+            raw_primary(h.window, true),
+            raw_primary(h.window, false),
+            raw_key(h.window, KeyCode::ArrowUp, Key::ArrowUp),
+        ]);
+        let moves = !matches!(gate, 1 | 3 | 5);
+        let buttons = !matches!(gate, 2 | 4 | 5);
+        let mut expected = Vec::new();
+        if moves {
+            expected.push(Event::PointerMoved(at));
+        }
+        if gate != 5 {
+            expected.push(Event::Ime(ImeEvent::Commit("typed".into())));
+        }
+        if buttons {
+            let pos = if moves { at } else { egui::Pos2::ZERO };
+            for pressed in [true, false] {
+                expected.push(Event::PointerButton {
+                    pos,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                });
+            }
+        }
+        assert_eq!(
+            &events[..events.len() - 1],
+            expected.as_slice(),
+            "gate={gate}, {events:?}"
+        );
+        assert!(matches!(
+            events.last(),
+            Some(Event::Key {
+                key: egui::Key::ArrowUp,
+                ..
+            })
+        ));
+        assert!(
+            !h.app.world().resource::<FrameStart>().interrupted(),
+            "valid zero-output gate={gate}"
+        );
+    }
+}
+
+#[test]
+fn pointer_contract_rejects_entire_mismatched_sequence() {
+    let window = Entity::PLACEHOLDER;
+    let pos = egui::pos2(10., 20.);
+    let raw = [
+        raw_move(window, pos),
+        raw_primary(window, true),
+        raw_primary(window, false),
+    ];
+    let raw: Vec<_> = raw.iter().collect();
+    let contract = PointerContract {
+        window,
+        mapped: true,
+        moves: true,
+        buttons: true,
+        zoom: 1.,
+        origin: Some(egui::Pos2::ZERO),
+        non_window_override: false,
+    };
+    let button = |pos, button, pressed| Event::PointerButton {
+        pos,
+        button,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    let good = vec![
+        Event::PointerMoved(pos),
+        button(pos, PointerButton::Primary, true),
+        button(pos, PointerButton::Primary, false),
+    ];
+    assert!(contract.verify(&raw, &good).is_ok());
+    for bad in [
+        vec![good[0].clone(), good[2].clone()],
+        [good.clone(), vec![Event::PointerGone]].concat(),
+        vec![
+            good[0].clone(),
+            button(pos, PointerButton::Secondary, true),
+            good[2].clone(),
+        ],
+        vec![
+            good[0].clone(),
+            button(pos, PointerButton::Primary, false),
+            good[2].clone(),
+        ],
+        vec![
+            good[0].clone(),
+            good[1].clone(),
+            button(egui::Pos2::ZERO, PointerButton::Primary, false),
+        ],
+        vec![
+            Event::PointerMoved(egui::Pos2::ZERO),
+            good[1].clone(),
+            good[2].clone(),
+        ],
+    ] {
+        assert!(contract.verify(&raw, &bad).is_err(), "{bad:?}");
+    }
+}
+
+#[test]
+fn mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint() {
+    use crate::Editor;
+    use bevy_egui::{run_egui_context_pass_loop_system, EguiPrimaryContextPass, EguiUserTextures};
+
+    #[derive(Resource, Default)]
+    struct CorruptNext(bool);
+
+    // Deliberately corrupt a primary-release position AFTER the actual
+    // stock writer, before the production bridge's complete validation.
+    fn corrupt_next(
+        mut corrupt: ResMut<CorruptNext>,
+        start: Res<FrameStart>,
+        mut output: ResMut<Messages<EguiInputEvent>>,
+    ) {
+        if std::mem::take(&mut corrupt.0) {
+            let mut cursor = start.cursor.clone();
+            for message in cursor.read_mut(&mut output) {
+                if let Event::PointerButton {
+                    pressed: false,
+                    pos,
+                    ..
+                } = &mut message.event
+                {
+                    pos.x += 1.;
+                    return;
+                }
+            }
+            panic!("expected stock release");
+        }
+    }
+
+    let root = tempfile::tempdir().unwrap();
+    let mut h = WindowInputHarness::new();
+    h.app
+        .init_resource::<EguiUserTextures>()
+        .init_resource::<CorruptNext>()
+        .insert_resource(crate::shortcuts::tests::editor(root.path()))
+        .add_systems(EguiPrimaryContextPass, crate::ui)
+        .add_systems(
+            PreUpdate,
+            corrupt_next
+                .in_set(EguiInputSet::FocusContext)
+                .after(write_pointer_moved_and_button_messages_system)
+                .before(preserve_press_modifiers),
+        );
+    let draw = |h: &mut WindowInputHarness, events: Vec<WindowEvent>| {
+        h.produce(events);
+        h.app
+            .world_mut()
+            .get_mut::<EguiInput>(h.context)
+            .unwrap()
+            .screen_rect = Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1280., 720.),
+        ));
+    };
+    let finish = |h: &mut WindowInputHarness| {
+        run_egui_context_pass_loop_system(h.app.world_mut()).unwrap();
+    };
+    draw(&mut h, vec![]);
+    finish(&mut h);
+    let (frame, view) = h.app.world().resource::<Editor>().canvas.drawn.unwrap();
+    let pos = view.to_screen(frame, egui::pos2(0.5, 0.5));
+    let window = h.window;
+    draw(
+        &mut h,
+        vec![raw_move(window, pos), raw_primary(window, true)],
+    );
+    finish(&mut h);
+    assert!(h
+        .app
+        .world()
+        .resource::<Editor>()
+        .session
+        .stroke()
+        .is_some());
+    h.app.world_mut().resource_mut::<CorruptNext>().0 = true;
+    draw(
+        &mut h,
+        vec![
+            raw_commit(window, "0.5"),
+            raw_primary(window, false),
+            raw_primary(window, true),
+        ],
+    );
+    assert!(h.app.world().resource::<FrameStart>().interrupted());
+    let input = h.app.world().get::<EguiInput>(h.context).unwrap();
+    assert!(!input.focused);
+    assert!(
+        input
+            .events
+            .iter()
+            .any(|e| matches!(e, Event::PointerButton { pressed: false, .. })),
+        "release clears held input"
+    );
+    assert!(
+        input.events.iter().all(safe_interrupted_event),
+        "{:?}",
+        input.events
+    );
+    finish(&mut h);
+    let editor = h.app.world().resource::<Editor>();
+    assert!(editor.session.stroke().is_none());
+    assert_eq!(editor.session.revision(), 0);
+    assert!(editor.session.map().dungeon().floors().is_empty());
+
+    // A release from the refused new press and then a deliberate fresh
+    // full gesture must not inherit the failed frame or stale IME value.
+    draw(&mut h, vec![raw_primary(window, false)]);
+    finish(&mut h);
+    assert!(!h.app.world().resource::<FrameStart>().interrupted());
+    draw(
+        &mut h,
+        vec![
+            raw_move(window, pos),
+            raw_primary(window, true),
+            raw_primary(window, false),
+        ],
+    );
+    finish(&mut h);
+    let editor = h.app.world().resource::<Editor>();
+    assert_eq!(editor.session.revision(), 1);
+    assert!(editor
+        .session
+        .map()
+        .dungeon()
+        .at(bdrpg::spatial::Cell::new(0, 0, 0))
+        .is_some());
 }
