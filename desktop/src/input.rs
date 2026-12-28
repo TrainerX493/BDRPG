@@ -180,6 +180,21 @@ struct PointerContract {
     non_window_override: bool,
 }
 
+// Preview can use a non-finite pointer coordinate to signal leaving the
+// window. Pos2's equality debug-panics on NaN. Compare the stock position
+// without changing its coordinates: keep ordinary component equality
+// (including signed zero), but require exact NaN sentinel bits.
+fn same_stock_position(a: egui::Pos2, b: egui::Pos2) -> bool {
+    let same = |a: f32, b: f32| {
+        if a.is_nan() || b.is_nan() {
+            a.to_bits() == b.to_bits()
+        } else {
+            a == b
+        }
+    };
+    same(a.x, b.x) && same(a.y, b.y)
+}
+
 impl PointerContract {
     fn slot(&self, event: &WindowEvent) -> Option<PointerSlot> {
         if !self.mapped {
@@ -230,7 +245,7 @@ impl PointerContract {
             let valid = match (expected, event) {
                 (PointerSlot::Move(wanted), Event::PointerMoved(pos)) => {
                     position = Some(wanted);
-                    *pos == wanted
+                    same_stock_position(*pos, wanted)
                 }
                 (
                     PointerSlot::Button(wanted, down),
@@ -240,7 +255,11 @@ impl PointerContract {
                         pressed,
                         ..
                     },
-                ) => *button == wanted && *pressed == down && position.is_some_and(|at| at == *pos),
+                ) => {
+                    *button == wanted
+                        && *pressed == down
+                        && position.is_some_and(|at| same_stock_position(at, *pos))
+                }
                 _ => false,
             };
             if !valid {
@@ -1644,6 +1663,57 @@ fn window_input_pointer_bridge_respects_foreign_unsupported_and_writer_gates() {
             "valid zero-output gate={gate}"
         );
     }
+}
+
+#[test]
+fn pointer_contract_matches_nonfinite_stock_sentinels_without_relabeling() {
+    let window = Entity::PLACEHOLDER;
+    let sentinel = f32::from_bits(0x7fc0_1234);
+    let raw_pos = egui::pos2(10., sentinel);
+    let raw = [raw_move(window, raw_pos), raw_primary(window, true)];
+    let raw: Vec<_> = raw.iter().collect();
+    let contract = PointerContract {
+        window,
+        mapped: true,
+        moves: true,
+        buttons: true,
+        zoom: 1.,
+        origin: Some(egui::Pos2::ZERO),
+        non_window_override: false,
+    };
+    let WindowEvent::CursorMoved(moved) = raw[0] else {
+        panic!("expected raw cursor move");
+    };
+    // This is the exact pinned stock conversion, including any arithmetic
+    // handling of the incoming NaN. Require identity of the converted sentinel.
+    let converted = vec2_into_egui_pos2(moved.position / contract.zoom);
+    assert!(converted.y.is_nan());
+    let button = |pos| Event::PointerButton {
+        pos,
+        button: PointerButton::Primary,
+        pressed: true,
+        modifiers: Modifiers::NONE,
+    };
+    let good = [Event::PointerMoved(converted), button(converted)];
+    assert!(contract.verify(&raw, &good).is_ok());
+    let different_payload = egui::pos2(converted.x, f32::from_bits(converted.y.to_bits() ^ 1));
+    let different_finite = egui::pos2(converted.x + 1., converted.y);
+    for bad in [different_payload, different_finite, egui::pos2(10., 0.)] {
+        assert!(contract
+            .verify(&raw, &[Event::PointerMoved(bad), good[1].clone()])
+            .is_err());
+        assert!(contract
+            .verify(&raw, &[good[0].clone(), button(bad)])
+            .is_err());
+    }
+    assert!(same_stock_position(
+        egui::pos2(-0., f32::INFINITY),
+        egui::pos2(0., f32::INFINITY)
+    ));
+    assert!(!same_stock_position(
+        egui::pos2(0., f32::INFINITY),
+        egui::pos2(0., f32::NEG_INFINITY)
+    ));
 }
 
 #[test]
