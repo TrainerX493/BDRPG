@@ -100,7 +100,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
 
     let mut open = editor.left_open;
     let mut toggle = false;
-    let requested_exact = egui::Panel::show_switched(
+    egui::Panel::show_switched(
         root,
         &mut open,
         egui::Panel::left("left_collapsed")
@@ -115,11 +115,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
                 left_column(ui, editor, &mut toggle)
             } else {
                 toggle = collapsed_strip(ui, "\u{25b6}", "Show Project and Brushes");
-                None
             }
         },
-    )
-    .inner;
+    );
     editor.left_open = open != toggle;
 
     let remaining = root.available_width();
@@ -171,7 +169,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         let (controls, layers_menu) = egui::Panel::top("tool_options")
             .show(ui, |ui| {
                 tabs::show(ui, editor);
-                let controls = tool_options(ui, editor, requested_exact);
+                let controls = tool_options(ui, editor);
                 let layers_menu = compare::bar(ui, editor, controls.elevation);
                 (controls, layers_menu)
             })
@@ -359,7 +357,7 @@ fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &s
     }
 }
 
-fn left_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) -> Option<bool> {
+fn left_column(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
     let max = (ui.available_height() - 190.0).max(90.0);
     egui::Panel::top("project")
         .frame(egui::Frame::new())
@@ -804,29 +802,8 @@ fn finish_rename(editor: &mut Editor) -> bool {
     true
 }
 
-fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) -> Option<bool> {
-    let mut requested_exact = None;
+fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
     header(ui, "Brushes", |_| {});
-    // Its own row, so a narrow left column never draws it over the title.
-    egui::Frame::new()
-        .inner_margin(egui::Margin::symmetric(6, 2))
-        .show(ui, |ui| {
-            let fine = editor.session.elevation.whole_level().is_none();
-            let mut exact = editor.exact_paint_height || fine;
-            let enabled = !fine
-                && editor.session.stroke().is_none()
-                && editor.dialog.is_none()
-                && editor.renaming.is_none()
-                && !editor.canvas.palette_open();
-            let choice = ui
-                .add_enabled(enabled, egui::Checkbox::new(&mut exact, "Exact height"))
-                .on_hover_text("Off: paint in tenths. On: type or drag in hundredths.");
-            if fine {
-                choice.on_disabled_hover_text("Choose a tenth before turning off Exact height.");
-            } else if choice.changed() {
-                requested_exact = Some(exact);
-            }
-        });
     egui::ScrollArea::vertical()
         .auto_shrink(false)
         .show(ui, |ui| {
@@ -858,7 +835,6 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) -> Option<bool> {
                 }
             }
         });
-    requested_exact
 }
 
 fn right_column(
@@ -1041,11 +1017,7 @@ fn add_map_button_width(ui: &egui::Ui) -> f32 {
     ui.fonts_mut(|fonts| fonts.glyph_width(&font, '+')) + 2. * ui.spacing().button_padding.x
 }
 
-fn tool_options(
-    ui: &mut egui::Ui,
-    editor: &mut Editor,
-    requested_exact: Option<bool>,
-) -> MapViewControls {
+fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
     let navigation_enabled = editor.was_focused
         && editor.dialog.is_none()
         && !editor.canvas.palette_open()
@@ -1104,9 +1076,6 @@ fn tool_options(
                 spinner.spacing_mut().interact_size.x = field;
                 let id = spinner.next_auto_id();
                 editor.number_fields.push(id);
-                let precision =
-                    elevation::Precision::for_brush(session.elevation, editor.exact_paint_height);
-                let requested_exact = requested_exact.filter(|_| navigation_enabled && !map_press);
                 let map = session.map_id();
                 let level = elevation::field(
                     &mut spinner,
@@ -1114,19 +1083,7 @@ fn tool_options(
                     &mut editor.message,
                     map,
                     map_press,
-                    precision,
-                    requested_exact.is_some(),
                 );
-                // Finish a pending height using its old precision before changing modes.
-                if let Some(exact) = requested_exact {
-                    if exact || session.elevation.whole_level().is_some() {
-                        editor.exact_paint_height = exact;
-                        if exact && precision == elevation::Precision::Tenths {
-                            elevation::refresh_hint_for_exact_height(&mut editor.message);
-                        }
-                    }
-                    ui.ctx().request_repaint();
-                }
                 let stepper_enabled =
                     navigation_enabled && !map_press && session.stroke().is_none();
                 let preview = elevation::stepper(
@@ -1526,23 +1483,10 @@ mod tests {
     }
 
     fn elevation_harness(root: &std::path::Path, scale: f32) -> Harness<'static, Editor> {
-        paint_height_harness(root, scale, true)
+        paint_height_harness_for_editor(crate::shortcuts::tests::editor(root), scale)
     }
 
-    fn paint_height_harness(
-        root: &std::path::Path,
-        scale: f32,
-        exact: bool,
-    ) -> Harness<'static, Editor> {
-        paint_height_harness_for_editor(crate::shortcuts::tests::editor(root), scale, exact)
-    }
-
-    fn paint_height_harness_for_editor(
-        mut editor: Editor,
-        scale: f32,
-        exact: bool,
-    ) -> Harness<'static, Editor> {
-        editor.exact_paint_height = exact;
+    fn paint_height_harness_for_editor(mut editor: Editor, scale: f32) -> Harness<'static, Editor> {
         editor
             .canvas
             .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 40.0));
@@ -1854,8 +1798,6 @@ mod tests {
                 ] {
                     let root = tempfile::tempdir().unwrap();
                     let mut editor = crate::shortcuts::tests::editor(root.path());
-                    // The fine −1.17 target needs Exact height.
-                    editor.exact_paint_height = old == 0;
                     editor
                         .canvas
                         .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 12.));
@@ -2118,7 +2060,7 @@ mod tests {
         for (scale, nudge) in [(1., false), (1., true), (1.5, false), (1.5, true)] {
             let root = tempfile::tempdir().unwrap();
             let mut h = elevation_harness(root.path(), scale);
-            let lower = "-0.6".parse().unwrap();
+            let lower = (if nudge { "-1" } else { "-0.6" }).parse().unwrap();
             let session = &mut h.state_mut().session;
             session.elevation = lower;
             for z in -1..=1 {
@@ -2129,7 +2071,7 @@ mod tests {
                     }
                 }
             }
-            // A visible floor in the same band is still an empty seed at -0.06.
+            // A visible floor in the same band is still an empty seed at the brush height.
             session.elevation = "-1.4".parse().unwrap();
             session.begin_stroke((0.5, 0.5));
             assert!(session.finish_stroke().unwrap());
@@ -2137,7 +2079,7 @@ mod tests {
             session.elevation = Elevation::from_level(0);
             session.tool = Tool::Fill;
             h.run();
-            begin_elevation_input(&mut h, if nudge { "0.04" } else { "-0.06" });
+            begin_elevation_input(&mut h, "-0.06");
             if nudge {
                 elevation_keys(&mut h, &[Key::ArrowDown]);
             }
@@ -2733,7 +2675,7 @@ mod tests {
                 ordered_draft(&mut h, split, |h| elevation_keys(h, &[Key::ArrowUp]));
                 ordered_draft(&mut h, split, |h| elevation_keys(h, &[Key::Backspace]));
                 ordered_draft(&mut h, split, |h| {
-                    h.input_mut().events.push(egui::Event::Text("4".into()));
+                    h.input_mut().events.push(egui::Event::Text("1".into()));
                 });
                 let pos = tile_center(&h, 0, 0);
                 elevation_button(&mut h, pos, true);
@@ -2742,7 +2684,7 @@ mod tests {
                 let s = &h.state().session;
                 assert_eq!(
                     s.elevation.tenths(),
-                    104,
+                    110,
                     "{scale}× split={split}, initial settled={initial_settled}"
                 );
                 assert_eq!(s.revision(), 1);
@@ -2892,17 +2834,19 @@ mod tests {
 
     #[test]
     fn paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes() {
-        for (initial, key, expected) in [
-            ("0.91", Key::ArrowUp, 104),
-            ("0.0", Key::ArrowDown, -40),
-            ("−0.91", Key::ArrowDown, -104),
-            ("1.01", Key::ArrowDown, 94),
-            ("−0.1", Key::ArrowUp, 40),
+        for (initial, key, replacement, expected) in [
+            ("0.91", Key::ArrowUp, "1", 110),
+            ("0.0", Key::ArrowDown, "4", -40),
+            ("−0.91", Key::ArrowDown, "1", -110),
+            ("1.01", Key::ArrowDown, "2", 120),
+            ("−0.1", Key::ArrowUp, "4", 40),
         ] {
             expect_resized_elevation(Some(initial), expected, false, |h, split| {
                 ordered_draft(h, split, |h| elevation_keys(h, &[key]));
                 ordered_draft(h, split, |h| elevation_keys(h, &[Key::Backspace]));
-                h.input_mut().events.push(egui::Event::Text("4".into()));
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Text(replacement.into()));
             });
         }
     }
@@ -2924,16 +2868,16 @@ mod tests {
                 Key::ArrowUp,
                 &[Key::ArrowLeft][..],
                 Key::Delete,
-                "4",
-                104,
+                "1",
+                101,
             ),
             (
                 "1.01",
                 Key::ArrowDown,
                 &[Key::ArrowLeft][..],
                 Key::Backspace,
-                "4",
-                41,
+                "1",
+                110,
             ),
         ] {
             expect_resized_elevation(Some(initial), expected, false, |h, split| {
@@ -2978,7 +2922,7 @@ mod tests {
     fn paint_elevation_tab_commits_only_the_preceding_edits() {
         for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {
             for (up, replacement, after, ticks) in [
-                (true, None, false, 41),
+                (true, None, false, 40),
                 (true, Some("0.60"), false, 60),
                 (false, Some("0.6"), false, 60),
                 (false, None, true, 31),
@@ -3143,7 +3087,7 @@ mod tests {
     #[test]
     fn paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill() {
         for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {
-            for (replacement, ticks) in [(None, 41), (Some("0.6"), 60), (Some("-0.06"), -6)] {
+            for (replacement, ticks) in [(None, 40), (Some("0.6"), 60), (Some("-0.06"), -6)] {
                 expect_resized_elevation(Some("0.31"), ticks, ticks == -6, |h, split| {
                     if let Some(text) = replacement {
                         ordered_draft(h, split, elevation_select_all);
@@ -4130,7 +4074,7 @@ mod tests {
     #[test]
     fn paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab() {
         for mods in [egui::Modifiers::NONE, egui::Modifiers::SHIFT] {
-            expect_resized_elevation(Some("0.31"), 41, false, |h, split| {
+            expect_resized_elevation(Some("0.31"), 40, false, |h, split| {
                 ordered_draft(h, split, |h| elevation_keys(h, &[Key::ArrowUp]));
                 ordered_draft(h, split, |h| elevation_modified_key(h, Key::Tab, mods));
                 elevation_modified_key(h, Key::Tab, mods);
@@ -4214,7 +4158,7 @@ mod tests {
         begin_elevation_input(&mut h, "−0.13");
         elevation_keys(&mut h, &[Key::ArrowDown]);
         h.run();
-        assert_eq!(h.state().session.elevation.tenths(), -23);
+        assert_eq!(h.state().session.elevation.tenths(), -20);
         assert!(!h.state().session.unsaved());
     }
 
@@ -4222,8 +4166,8 @@ mod tests {
     fn paint_elevation_nudges_the_typed_number_before_the_first_stroke() {
         for scale in [1., 1.5] {
             for (draft, keys, ticks, split) in [
-                ("0.56", &[Key::ArrowUp][..], 66, true),
-                ("−0.13", &[Key::ArrowDown][..], -23, true),
+                ("0.56", &[Key::ArrowUp][..], 60, true),
+                ("−0.13", &[Key::ArrowDown][..], -20, true),
                 ("0.1", &[Key::ArrowDown][..], 0, false),
                 ("-0.2", &[Key::ArrowUp; 3][..], 10, false),
                 ("1.19", &[Key::ArrowUp; 3][..], 120, true),
@@ -4321,43 +4265,43 @@ mod tests {
 
         elevation_keys(&mut h, &[Key::ArrowUp]);
         h.run();
-        assert_eq!(h.state().session.elevation.tenths(), 66);
+        assert_eq!(h.state().session.elevation.tenths(), 60);
         elevation_keys(&mut h, &[Key::Escape]);
         h.run();
         elevation_keys(&mut h, &[Key::ArrowDown]);
         h.run();
-        assert_eq!(h.state().session.elevation.tenths(), 66);
+        assert_eq!(h.state().session.elevation.tenths(), 60);
         assert!(!h.state().session.unsaved());
     }
 
     #[test]
-    fn brush_precision_rejects_fine_text_before_placing_at_a_tenth() {
-        use bdrpg::spatial::Cell;
-
+    fn brush_types_fine_text_before_first_paint_without_a_mode() {
         let root = tempfile::tempdir().unwrap();
-        let mut h = paint_height_harness(root.path(), 1.0, false);
-        assert_eq!(
-            h.get_by_label("Exact height").accesskit_node().toggled(),
-            Some(Toggled::False)
-        );
+        let mut h = elevation_harness(root.path(), 1.0);
+        assert!(h.query_by_label("Exact height").is_none());
         click_through_elevation(&mut h, "−0.06", egui::Vec2::ZERO, true);
         let session = &h.state().session;
-        assert_eq!(session.elevation, Elevation::from_level(0));
-        assert_eq!(session.revision(), 0);
-        assert!(session.map().dungeon().floors().is_empty());
-
-        click_through_elevation(&mut h, "−0.1", egui::Vec2::ZERO, true);
-        let session = &h.state().session;
-        assert_eq!(session.elevation.tenths(), -10);
-        assert!(session.map().dungeon().at(Cell::new(0, 0, -1)).is_some());
-        assert_eq!(session.map().dungeon().floors().len(), 1);
+        assert_eq!(session.elevation.tenths(), -6);
         assert_eq!(session.revision(), 1);
+        assert_eq!(session.map().dungeon().floors().len(), 1);
+        assert_eq!(
+            session
+                .map()
+                .dungeon()
+                .floors()
+                .values()
+                .next()
+                .unwrap()
+                .level
+                .tenths(),
+            -6
+        );
     }
 
     #[test]
-    fn brush_precision_drag_and_arrows_keep_one_displayed_decimal() {
+    fn brush_drag_and_arrows_show_the_resulting_height() {
         let root = tempfile::tempdir().unwrap();
-        let mut h = paint_height_harness(root.path(), 1.5, false);
+        let mut h = elevation_harness(root.path(), 1.5);
         let field = h.get_by_role(Role::SpinButton);
         assert_eq!(field.accesskit_node().value().as_deref(), Some("0.0"));
         let from = field.rect().center();
@@ -4371,12 +4315,12 @@ mod tests {
 
         let ticks = h.state().session.elevation.tenths();
         assert!((10..=120).contains(&ticks), "dragged to {ticks}");
-        assert_eq!(ticks % 10, 0);
         h.get_by_role_and_label(Role::Button, "Decrease elevation")
             .click();
         h.run();
-        let expected = format!("{:.1}", f64::from(ticks - 10) / 100.);
-        assert_eq!(h.state().session.elevation.tenths(), ticks - 10);
+        let down = ((ticks - 1).div_euclid(10)) * 10;
+        let expected = format!("{:.1}", f64::from(down) / 100.);
+        assert_eq!(h.state().session.elevation.tenths(), down);
         assert_eq!(
             h.get_by_role(Role::SpinButton)
                 .accesskit_node()
@@ -4388,31 +4332,22 @@ mod tests {
     }
 
     #[test]
-    fn brush_precision_switch_commits_only_valid_drafts_in_the_old_mode() {
-        for (exact, text, ticks, exact_after) in [
-            (false, "0.6", 60, true),
-            (false, "0.65", 0, true),
-            (true, "0.65", 65, true),
-            (true, "0.6", 60, false),
-        ] {
+    fn brush_focus_exit_commits_only_valid_drafts_without_a_mode() {
+        for (text, ticks) in [("0.6", 60), ("0.65", 65), ("0.655", 0), ("1.21", 0)] {
             let root = tempfile::tempdir().unwrap();
-            let mut h = paint_height_harness(root.path(), 1.0, exact);
+            let mut h = elevation_harness(root.path(), 1.0);
             begin_elevation_input(&mut h, text);
             h.run();
             assert_eq!(h.state().session.elevation.tenths(), 0);
-            h.get_by_label("Exact height").click();
+            elevation_keys(&mut h, &[Key::Tab]);
             h.run();
-            assert_eq!(
-                h.state().session.elevation.tenths(),
-                ticks,
-                "{exact} {text}"
-            );
-            assert_eq!(h.state().exact_paint_height, exact_after, "{exact} {text}");
-            if !exact && ticks == 0 {
-                assert_eq!(
-                    h.state().message.as_deref(),
-                    Some("Height not applied. Enter the height again.")
-                );
+            assert_eq!(h.state().session.elevation.tenths(), ticks, "{text}");
+            if ticks == 0 {
+                assert!(h
+                    .state()
+                    .message
+                    .as_deref()
+                    .is_some_and(|s| s.contains("Enter an elevation")));
             }
             assert_eq!(h.state().session.revision(), 0);
             assert!(h.state().session.map().dungeon().floors().is_empty());
@@ -4444,18 +4379,22 @@ mod tests {
         let mut editor = crate::shortcuts::tests::editor(root.path());
         editor.session = crate::authored_fixture::open(&path, &stack);
         editor.session.elevation = fine.level;
-        let mut h = paint_height_harness_for_editor(editor, 1.0, false);
+        let mut h = paint_height_harness_for_editor(editor, 1.0);
         assert!(h.state().session.map().dungeon().at(ordinary).is_some());
         assert!(h.state().session.map().dungeon().at(fine).is_some());
         let baseline = h.state().session.revision();
 
-        // A map or tab can restore the fine brush even when Exact height was not chosen.
-        h.state_mut().exact_paint_height = false;
+        // A map or tab can restore a fine brush without rounding it.
         h.run();
         assert_eq!(h.state().session.elevation, fine.level);
-        let option = h.get_by_label("Exact height");
-        assert_eq!(option.accesskit_node().toggled(), Some(Toggled::True));
-        assert!(option.accesskit_node().is_disabled());
+        assert!(h.query_by_label("Exact height").is_none());
+        assert_eq!(
+            h.get_by_role(Role::SpinButton)
+                .accesskit_node()
+                .value()
+                .as_deref(),
+            Some("0.05")
+        );
 
         brush(&h, "Erase").click();
         h.run();
@@ -4471,9 +4410,7 @@ mod tests {
         h.run();
         assert_eq!(h.state().session.elevation, ordinary.level);
         assert_eq!(h.state().session.revision(), baseline + 1);
-        let option = h.get_by_label("Exact height");
-        assert_eq!(option.accesskit_node().toggled(), Some(Toggled::False));
-        assert!(!option.accesskit_node().is_disabled());
+        assert!(h.query_by_label("Exact height").is_none());
     }
 
     #[test]
@@ -4481,7 +4418,7 @@ mod tests {
         use bdrpg::spatial::Cell;
 
         let root = tempfile::tempdir().unwrap();
-        let mut h = paint_height_harness(root.path(), 1.0, false);
+        let mut h = elevation_harness(root.path(), 1.0);
         let ordinary = Cell::new(0, 0, 1);
         let fine = Cell {
             level: Elevation::from_tenths(5).unwrap(),
@@ -4519,9 +4456,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let mut h = harness(root.path());
         h.run();
-        h.get_by_label("Exact height").click();
-        h.run();
-        assert!(h.state().exact_paint_height);
+        assert!(h.query_by_label("Exact height").is_none());
         let enter = |h: &mut Harness<'_, Editor>, text| {
             h.get_by_role(Role::SpinButton).click();
             h.run();
@@ -4565,8 +4500,8 @@ mod tests {
             let root = tempfile::tempdir().unwrap();
             let mut h = elevation_harness(root.path(), scale);
             for (input, action, expected) in [
-                ("0.03", "Increase elevation", 13),
-                ("0.03", "Decrease elevation", -7),
+                ("0.03", "Increase elevation", 10),
+                ("0.03", "Decrease elevation", 0),
                 ("1.17", "Increase elevation", 120),
                 ("-1.17", "Decrease elevation", -120),
                 ("1.2", "Increase elevation", 120),
@@ -4696,13 +4631,13 @@ mod tests {
         h.get_by_role_and_label(Role::Button, "Increase elevation")
             .click();
         h.run();
-        assert_eq!(h.state().session.elevation.tenths(), 13);
+        assert_eq!(h.state().session.elevation.tenths(), 10);
         begin_elevation_input(&mut h, "0.121");
         h.run();
         h.get_by_role_and_label(Role::Button, "Decrease elevation")
             .click();
         h.run();
-        assert_eq!(h.state().session.elevation.tenths(), 13);
+        assert_eq!(h.state().session.elevation.tenths(), 10);
         assert!(!h.state().session.unsaved());
         assert!(h.state().session.map().dungeon().floors().is_empty());
     }
@@ -4903,7 +4838,7 @@ mod tests {
             std::fs::create_dir(&path).unwrap();
             let mut editor = crate::shortcuts::tests::editor(root.path());
             editor.session = crate::authored_fixture::open(&path, &dungeon);
-            let mut h = paint_height_harness_for_editor(editor, scale, true);
+            let mut h = paint_height_harness_for_editor(editor, scale);
             let session = &mut h.state_mut().session;
             let side = |id| {
                 Boundary(
@@ -5808,22 +5743,21 @@ mod tests {
     }
 
     #[test]
-    fn exact_height_keeps_clear_of_the_brushes_title_in_the_narrowest_column() {
+    fn brushes_have_no_height_toggle_and_clear_title_in_narrowest_column() {
         let root = tempfile::tempdir().unwrap();
         let mut h = Harness::builder()
             .with_size(vec2(150., 300.))
             .build_ui_state(
-                |ui, editor| {
-                    brushes_panel(ui, editor);
-                },
+                |ui, editor| brushes_panel(ui, editor),
                 crate::shortcuts::tests::editor(root.path()),
             );
         h.run();
         let title = h.get_by_label("Brushes").rect();
-        let option = h.get_by_label("Exact height").rect();
+        let floor = brush(&h, "Floor").rect();
+        assert!(h.query_by_label("Exact height").is_none());
         assert!(
-            !title.intersects(option),
-            "title {title:?} overlaps Exact height {option:?}"
+            !title.intersects(floor),
+            "title {title:?} overlaps Floor {floor:?}"
         );
     }
 

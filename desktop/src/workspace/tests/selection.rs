@@ -782,14 +782,12 @@ fn keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map() {
 
 #[test]
 fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
-    // The brush (field 0) runs in its default tenths and with Exact height; the range takes hundredths.
-    for (field, exact) in [(0, false), (0, true), (1, false), (2, false)] {
-        let fine = field != 0 || exact;
+    // The brush runs with both whole tenths and hundredths; the range still takes hundredths.
+    for (field, fine) in [(0, false), (0, true), (1, true), (2, true)] {
         for wait in [false, true] {
             for paste in [false, true] {
                 let root = tempfile::tempdir().unwrap();
                 let (mut h, _, _) = workspace(root.path());
-                h.state_mut().exact_paint_height = exact;
                 select_hall(&mut h);
                 key(&mut h, Modifiers::COMMAND, egui::Key::C);
                 let at = field_center(&mut h, field);
@@ -836,7 +834,7 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
                 let editor = h.state();
                 let (lo, hi) = editor.canvas.selecting.range.unwrap();
                 let value = [editor.session.elevation, lo, hi][field].tenths();
-                let case = format!("field {field}, exact {exact}, wait {wait}, paste {paste}");
+                let case = format!("field {field}, fine {fine}, wait {wait}, paste {paste}");
                 let expected = match (paste, fine) {
                     (true, true) => 57,
                     (true, false) => 50,
@@ -852,9 +850,8 @@ fn number_fields_keep_a_key_or_paste_sent_with_their_opening_click() {
 
 #[test]
 fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
-    // The brush (field 0) runs in its default tenths and with Exact height; the range takes hundredths.
-    for (field, exact) in [(0, false), (0, true), (1, false), (2, false)] {
-        let fine = field != 0 || exact;
+    // The brush runs with both whole tenths and hundredths; the range still takes hundredths.
+    for (field, fine) in [(0, false), (0, true), (1, true), (2, true)] {
         for shortcut in [egui::Key::Delete, egui::Key::X] {
             for timing in [
                 "batched",
@@ -866,7 +863,6 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
                 for drag in [false, true] {
                     let root = tempfile::tempdir().unwrap();
                     let (mut h, _, _) = workspace(root.path());
-                    h.state_mut().exact_paint_height = exact;
                     select_hall(&mut h);
                     let at = field_center(&mut h, field);
                     h.hover_at(at);
@@ -900,9 +896,8 @@ fn number_fields_type_keys_sent_while_held_and_a_drag_drops_them() {
                     }
                     elevation_button(&mut h, if drag { far } else { at }, false);
                     h.run();
-                    let case = format!(
-                        "field {field}, exact {exact}, {shortcut:?}, {timing}, drag {drag}"
-                    );
+                    let case =
+                        format!("field {field}, fine {fine}, {shortcut:?}, {timing}, drag {drag}");
                     let s = &h.state().session;
                     assert_eq!(s.map().dungeon(), &before, "{case}");
                     assert!(!s.can_undo() && s.clipboard().is_none(), "{case}");
