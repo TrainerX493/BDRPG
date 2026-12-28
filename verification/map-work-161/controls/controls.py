@@ -44,6 +44,9 @@ GO = "      World{maps, map, last, no_drag(waiting)}"
 DRAWN = "      edit(maps, open, result, last, Nothing{})\n    case waiting:\n      World{maps, open, last, waiting}"
 SAID = "      edit(maps, open, result, last, Nothing{})\n    case False{}:\n      World{maps, open, last, Nothing{}}"
 NO_UNDO = "    case Drag{}:\n      World{maps, open, last, Nothing{}}\n    case waiting:\n      keep("
+REDO = "      undo(maps, open, last, waiting, True{})"
+FORWARD = "      Some{Sheet{newer, now <> past, future}}"
+GRAB = "Grab{}:\n      World{maps, open, last, Drag{}}"
 # And the headings before which they add a definition.
 CHANGE, KEEPS, COMMIT = "\ndef change(", "\n# The world with this new state", "\ndef commit.if("
 UNDO, GOES, YES, STEP = ("\n# Undo and Redo during a drag only", "\n# Only for a map that is there.",
@@ -155,6 +158,9 @@ CASES = {
         [("      keep(maps, open, turn(at(Sheet, maps, open), forwards), last, waiting)",
           "      show(keep(maps, 0n, turn(at(Sheet, maps, 0n), forwards), last, waiting), open)"), before(UNDO, SHOW)],
         "M.Edit{Some{11n}}, M.Open{1n}", "M.Undo{}", 0, row(10, "", "11n"), row(11, "10n"), None),
+    "redo_goes_to_map_0": (2, "Redo goes to map 0",
+        [(REDO, "      show(undo(maps, 0n, last, waiting, True{}), open)"), before(STEP, SHOW)],
+        "M.Edit{Some{11n}}, M.Undo{}, M.Open{1n}", "M.Redo{}", 0, row(11, "10n"), row(10, "", "11n"), None),
     "drag_goes_to_the_next_map": (2, "a drag goes on after another map is opened",
         [(GO, "      World{maps, map, last, waiting}")],
         "M.Grab{}, M.Open{1n}", "M.Release{Some{21n}}", 1, row(21, "20n"), row(20), None),
@@ -213,6 +219,11 @@ CASES = {
     "undo_leaves_the_drag_on": (5, "a drag goes on after Undo",
         [(NO_UNDO, NO_UNDO.replace("Nothing{}", "Drag{}"))],
         "M.Grab{}, M.Undo{}", "M.Release{Some{11n}}", 0, row(11, "10n"), row(10), None),
+    "redo_during_a_drag": (5, "Redo during a drag also redoes", [(REDO, REDO.replace("waiting", "no_drag(waiting)"))],
+        "M.Edit{Some{11n}}, M.Undo{}, M.Grab{}", "M.Redo{}", 0, row(11, "10n"), row(10, "", "11n"), None),
+    "redo_leaves_the_drag_on": (5, "a drag goes on after Redo",
+        [before(STEP, AGAIN), (REDO, "      again(undo(maps, open, last, waiting, True{}), waiting)")],
+        "M.Grab{}, M.Redo{}", "M.Release{Some{11n}}", 0, row(11, "10n"), row(10), None),
     "a_refused_drag_goes_on": (5, "a drag that drew nothing allowed goes on",
         [("    case Drag{}:\n      edit(maps, open, result, last, Nothing{})", "    case Drag{}:\n      drew(maps, open, result, last)"),
          before(RELEASE, DREW)],
@@ -227,6 +238,10 @@ CASES = {
     "a_number_comes_again_after_undo": (6, "a number comes again after Undo",
         [("change(at(Sheet, maps, open), result, 1n+last)", "change(at(Sheet, maps, open), result, 1n+number(at(Sheet, maps, open)))")],
         "M.Edit{Some{12n}}, M.Ask{Some{13n}}, M.Undo{}, M.Edit{Some{14n}}", "M.Yes{}", 0, row(13, "14n, 10n"), row(14, "10n"), "content"),
+    "a_late_yes_clears_redo": (6, "a Yes that comes too late clears Redo",
+        [(SAID, SAID.replace("World{maps, open, last, Nothing{}}", "keep(maps, open, sweep(at(Sheet, maps, open)), last, Nothing{})")),
+         before(YES, SWEEP)],
+        "M.Edit{Some{12n}}, M.Ask{Some{13n}}, M.Undo{}", "M.Yes{}", 0, row(10), row(10, "", "12n"), "content"),
     "yes_after_a_no": (6, "No leaves the question open", [(CANCEL, CANCEL.replace("Nothing{}", "waiting"))],
         "M.Ask{Some{11n}}, M.Cancel{}", "M.Yes{}", 0, row(11, "10n"), row(10), None),
     "one_question_two_yeses": (6, "Yes leaves the question open",
@@ -250,6 +265,12 @@ CASES = {
     "redo_comes_back_in_the_wrong_order": (7, "Redo comes back in the wrong order",
         [("now <> future}}", "List.append(&2, Version, future, [now])}}")],
         "M.Edit{Some{11n}}, M.Edit{Some{12n}}, M.Undo{}", "M.Undo{}", 0, row(10, "", "12n, 11n"), row(10, "", "11n, 12n"), None),
+    "redo_does_nothing": (7, "Redo does nothing", [(FORWARD, "      None{}")],
+        "M.Edit{Some{11n}}, M.Undo{}", "M.Redo{}", 0, row(10, "", "11n"), row(11, "10n"), None),
+    "redo_forgets_the_rest": (7, "Redo leaves nothing more to redo", [(FORWARD, FORWARD.replace("future", "Nil{}"))],
+        "M.Edit{Some{11n}}, M.Edit{Some{12n}}, M.Undo{}, M.Undo{}", "M.Redo{}", 0, row(11, "10n"), row(11, "10n", "12n"), None),
+    "redo_cant_be_undone": (7, "Redo leaves nothing to undo", [(FORWARD, FORWARD.replace("now <> past", "past"))],
+        "M.Edit{Some{11n}}, M.Undo{}", "M.Redo{}", 0, row(11), row(11, "10n"), None),
 
     "cancel_clears_redo": (8, "Escape or No clears Redo",
         [before(STEP, SWEEP), (CANCEL, CANCEL.replace("World{maps, open, last, Nothing{}}", "keep(maps, open, sweep(at(Sheet, maps, open)), last, Nothing{})"))],
@@ -257,6 +278,12 @@ CASES = {
     "cancel_undoes": (8, "Escape or No undoes the last change",
         [(CANCEL, CANCEL.replace("World{maps, open, last, Nothing{}}", "undo(maps, open, last, Nothing{}, False{})"))],
         "M.Edit{Some{11n}}", "M.Cancel{}", 0, row(10, "", "11n"), row(11, "10n"), None),
+    "a_new_drag_clears_redo": (8, "a new drag clears Redo",
+        [before(STEP, SWEEP), (GRAB, "Grab{}:\n      keep(maps, open, sweep(at(Sheet, maps, open)), last, Drag{})")],
+        "M.Edit{Some{11n}}, M.Undo{}", "M.Grab{}", 0, row(10), row(10, "", "11n"), None),
+    "the_question_does_it": (8, "the question itself makes the change",
+        [("World{maps, open, last, Question{open, number(at(Sheet, maps, open)), result}}", "edit(maps, open, result, last, Nothing{})")],
+        "", "M.Ask{Some{11n}}", 0, row(11, "10n"), row(10), None),
 }
 
 # The refutations. `got` is the row in the broken model and `law` the one by the law.

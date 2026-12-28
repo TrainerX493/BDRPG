@@ -11,11 +11,11 @@ Open a project and do whatever you like in it, for as long as you like. This is 
 3. **A change makes the map what the tool drew.** That goes for every kind of change: painting, erasing, Steps and Ramps, walls, doors, a fill, a paste, a removal, a setting. It is one step for Undo, which keeps the last 50, and nothing is left to redo.
 4. **A change that is refused, or that gives what is there already, does nothing.** What Redo can bring back stays too.
 5. **A drag changes the map only when you let go.** After Escape, a question, another map, Undo, Redo or any other change, letting go does nothing. Undo and Redo during a drag only end the drag.
-6. **Yes does what the question said,** as long as its map is open and nothing has changed that map since. If something did change it, Yes does so only when the map holds exactly what it held then. Otherwise it does nothing. After No, or without a question, Yes does nothing.
+6. **Yes does what the question said,** as long as its map is open and nothing has changed that map since. If something did change it, Yes does so only when the map holds exactly what it held then. Otherwise it does nothing. After No or a new drag, or without a question, Yes does nothing.
 7. **Undo brings back exactly what was there before the last change,** and Redo exactly what Undo took away.
 8. **Everything else changes no map:** opening one, starting a drag, Escape, No, and the question itself.
 
-"The question" is the one that comes before a Cut or Delete that takes more than you picked: "Delete more than the selection?"
+"The question" is the one that comes before a Cut or Delete that takes more than you picked, or, along with floors, a wall, door or opening of a floor that you keep: "Delete more than the selection?" or "Delete part of a floor you keep?", and the same two with "Cut".
 
 ## The exact law
 
@@ -65,6 +65,6 @@ Every project, with any number of maps and anything on them, every list of steps
 
 ## What it would catch
 
-An edit, an Undo or a drag that lands on another map. Escape or No that undoes something or loses Redo. A Yes to an old question. A stroke that changes nothing and costs you Redo. Undo that keeps 49 steps or 51. Three faults of these kinds were in the editor's code before, by [the summary on #161](https://github.com/TrainerX493/BDRPG/issues/161#issuecomment-7854428138): a canceled drag that undid an earlier edit, an empty change that counted as one, and leftovers past the limit of 50. The [package](../README.md) has 39 broken models. The law is proved false for each.
+An edit, an Undo or a drag that lands on another map. Escape or No that undoes something or loses Redo. A Yes to an old question. A stroke that changes nothing and costs you Redo. Undo that keeps 49 steps or 51. Two faults of these kinds were in the editor's code before, by [the summary on #161](https://github.com/TrainerX493/BDRPG/issues/161#issuecomment-7854428138): a canceled drag that undid an earlier edit, and an empty change that counted as one. The [package](../README.md) has 48 broken models. The law is proved false for each.
 
 What it can't notice is a mistake in what the law leaves out, or one in the Rust code that no test comes to.

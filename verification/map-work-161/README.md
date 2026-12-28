@@ -12,7 +12,7 @@
 | [yes.bend](yes.bend) | What a Yes does |
 | [proof.bend](proof.bend) | The law, from these |
 | [examples.bend](examples.bend) | Short stories with outcomes worked out by hand, and the law applied to a late Yes |
-| [controls/](controls/controls.py) | 39 broken models, each with a history that makes the law false, and weakened definitions |
+| [controls/](controls/controls.py) | 48 broken models, each with a history that makes the law false, and weakened definitions |
 | [replay.py](replay.py) | Runs the kernel directly on the pinned books, and on two wrong proofs |
 | [answers.bend](answers.bend), [histories.txt](histories.txt) | A program that runs the model on histories, and its answers |
 
@@ -22,7 +22,7 @@
 | --- | --- |
 | The start | `Session::open`: what the project's file has on each map |
 | `Open` | `Session::open_map` |
-| `Edit` | `fill`, `paste`, `set_wall_height`, `set_exterior_walls`, `set_start`, `set_start_facing`, `set_smooth_uphill`, and a Cut or Delete that takes nothing more than was picked (`cut`, `remove`). In the editor each ends a drag first, itself or by `cancel_stroke` |
+| `Edit` | `fill`, `paste`, `set_wall_height`, `set_exterior_walls`, `set_start`, `set_start_facing`, `set_smooth_uphill`, and a Cut or Delete that takes nothing more than was picked, and along with floors no side of a floor that stays (`cut`, `remove`). In the editor each ends a drag first, itself or by `cancel_stroke` |
 | `Grab`, `Release` | `begin_stroke` and `finish_stroke` with a brush |
 | `Ask`, `Yes` | `Session::removal` with losses, which opens `Dialog::RemoveSelection`, and its button: `finish_removal` in `desktop/src/selection.rs` |
 | `Cancel` | Escape during a drag: `cancel_stroke`. With a question up, "Cancel", Escape and a click outside: the dialog goes, and nothing is called |
@@ -54,6 +54,7 @@ For each of these, `controls/` changes the model and proves the law itself false
 | 1 | A map opens with something to undo | nothing | the project opens |
 | 2 | A change goes to map 0 | Open 1 | Edit 21 |
 | 2 | Undo goes to map 0 | Edit 11, Open 1 | Undo |
+| 2 | Redo goes to map 0 | Edit 11, Undo, Open 1 | Redo |
 | 2 | A drag goes on after another map is opened | Grab, Open 1 | Release 21 |
 | 2 | A Yes goes to whatever map is open | Ask 11, Open 1 | Yes |
 | 2 | A Yes changes its map while another one is open | Ask 11, Open 1 | Yes |
@@ -72,11 +73,14 @@ For each of these, `controls/` changes the model and proves the law itself false
 | 5 | A drag goes on after Escape | Grab, Cancel | Release 11 |
 | 5 | Undo during a drag also undoes | Edit 11, Grab | Undo |
 | 5 | A drag goes on after Undo | Grab, Undo | Release 11 |
+| 5 | Redo during a drag also redoes | Edit 11, Undo, Grab | Redo |
+| 5 | A drag goes on after Redo | Grab, Redo | Release 11 |
 | 5 | A drag that drew nothing allowed goes on | Grab, Release refused | Release 11 |
 | 6 | A Yes does nothing | Ask 11 | Yes |
 | 6 | A Yes counts though the map has changed | Ask 11, Edit 12 | Yes |
 | 6 | Every change has the same number | Edit 12, Ask 13, Edit 14 | Yes |
 | 6 | A number comes again after Undo | Edit 12, Ask 13, Undo, Edit 14 | Yes |
+| 6 | A Yes that comes too late clears Redo | Edit 12, Ask 13, Undo | Yes |
 | 6 | No leaves the question open | Ask 11, Cancel | Yes |
 | 6 | Yes leaves the question open | Ask 11, Yes, Undo | Yes |
 | 6 | A Yes throws the steps for Undo away | Edit 12, Ask 11 | Yes |
@@ -85,8 +89,13 @@ For each of these, `controls/` changes the model and proves the law itself false
 | 6 | Opening another map closes the question | Ask 11, Open 1, Open 0 | Yes |
 | 7 | Undo leaves nothing to redo | Edit 11 | Undo |
 | 7 | Redo comes back in the wrong order | Edit 11, Edit 12, Undo | Undo |
+| 7 | Redo does nothing | Edit 11, Undo | Redo |
+| 7 | Redo leaves nothing more to redo | Edit 11, Edit 12, Undo, Undo | Redo |
+| 7 | Redo leaves nothing to undo | Edit 11, Undo | Redo |
 | 8 | Escape or No clears Redo | Edit 11, Undo | Cancel |
 | 8 | Escape or No undoes the last change | Edit 11 | Cancel |
+| 8 | A new drag clears Redo | Edit 11, Undo | Grab |
+| 8 | The question itself makes the change | nothing | Ask 11 |
 
 ### Weakened definitions
 

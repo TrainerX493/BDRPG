@@ -304,7 +304,7 @@ check_map_work() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 2c96175b7c0722455efd7e63633719bfa8a0086d16e97ab3b21e68df21196680  statements.bend
 59da66060bc22d3fbaf84e29f94688caaf22bb7803934c5140a53871bd37a9dd  subject.bend
-f99df253ce0cc8fddddc322955de0bda8e93eee0f4f8c9e4c934aabd77241374  SOURCES.sha256
+46931218f8c91cb1dfa7562186d578c24c0e412c8f33b622e3e5a4ab82db341d  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
