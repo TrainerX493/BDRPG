@@ -1051,6 +1051,109 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
 }
 
 #[test]
+fn a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen() {
+    use crate::compare::Band;
+    for escape in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = editor(root.path());
+        let mut comparison = crate::compare::Settings::new(REFERENCE);
+        comparison.band = Band::Fixed(-1);
+        editor
+            .canvas
+            .comparisons
+            .start(&editor.session, comparison)
+            .unwrap();
+        let mut h = harness_for(editor);
+        let directory = h.state().session.directory().to_path_buf();
+        let saved = files(&directory);
+        let snapshot = |h: &Harness<'_, Editor>| {
+            let s = &h.state().session;
+            (
+                records(s, ACTIVE),
+                records(s, REFERENCE),
+                s.revision(),
+                s.map_revision(REFERENCE),
+                s.can_undo(),
+                s.can_redo(),
+                s.unsaved(),
+            )
+        };
+        let before = snapshot(&h);
+        let band = |h: &Harness<'_, Editor>| h.state().canvas.comparisons.get(ACTIVE).unwrap().band;
+        h.get_by_label("Layers").click();
+        h.run();
+        h.get_by_label("Band elevation").click();
+        h.run();
+        h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+        h.get_by_label("Band elevation").type_text("1");
+        h.run();
+        let field = h.get_by_label("Band elevation");
+        assert!(field.is_focused());
+        assert_eq!(field.value().as_deref(), Some("1"));
+        assert_eq!(band(&h), Band::Fixed(-1));
+        let owner = h.ctx.memory(|memory| memory.focused()).unwrap();
+
+        // Exercise egui's two-pass focus-loss window. Use one UI pass per
+        // frame and inject raw batched events: Harness::step would otherwise
+        // run a separate frame for each queued click/key event.
+        h.ctx
+            .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+        let pass = h.ctx.cumulative_pass_nr();
+        let layers = h.get_by_label("Layers").rect().center();
+        if escape {
+            for pressed in [true, false] {
+                h.input_mut().events.push(egui::Event::Key {
+                    key: egui::Key::Escape,
+                    physical_key: Some(egui::Key::Escape),
+                    pressed,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                });
+            }
+        } else {
+            for pressed in [true, false] {
+                elevation_button(&mut h, layers, pressed);
+            }
+        }
+        h.step();
+        assert_eq!(h.ctx.cumulative_pass_nr(), pass + 1);
+        assert!(!egui::Popup::is_any_open(&h.ctx), "escape={escape}");
+        assert!(!h.ctx.memory(|memory| memory.has_focus(owner)));
+        assert_eq!(band(&h), Band::Fixed(-1));
+
+        // Reopen in the immediately following pass, not after h.run() has
+        // let the focus-loss history expire. Confirm the very same number
+        // field actually ran in the reopened menu in this pass.
+        for pressed in [true, false] {
+            elevation_button(&mut h, layers, pressed);
+        }
+        h.step();
+        assert_eq!(h.ctx.cumulative_pass_nr(), pass + 2);
+        assert!(egui::Popup::is_any_open(&h.ctx), "escape={escape}");
+        assert!(h.state().number_fields.contains(&owner), "escape={escape}");
+        assert_eq!(band(&h), Band::Fixed(-1), "escape={escape}");
+        assert_eq!(snapshot(&h), before);
+        assert_eq!(files(&directory), saved);
+        assert!(h.state().session.stroke().is_none());
+
+        h.run();
+        h.get_by_label("Band elevation").click();
+        h.run();
+        let restored = h.get_by_label("Band elevation");
+        assert!(restored.is_focused());
+        assert_eq!(restored.value().as_deref(), Some("-1"), "escape={escape}");
+        h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+        h.get_by_label("Band elevation").type_text("0");
+        h.key_press(egui::Key::Enter);
+        h.run();
+        assert_eq!(band(&h), Band::Fixed(0));
+        h.state_mut().session.save().unwrap();
+        assert_eq!(snapshot(&h), before);
+        assert_eq!(files(&directory), saved);
+    }
+}
+
+#[test]
 fn the_click_that_closes_layers_leaves_the_map_alone() {
     use egui::PointerButton::{Primary, Secondary};
     let root = tempfile::tempdir().unwrap();
