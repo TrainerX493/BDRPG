@@ -407,7 +407,7 @@ fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
                 .on_hover_text("Add map")
                 .on_disabled_hover_text("Switch to Map List to add a map");
             if inventory::clicked(&add) {
-                add_map(editor);
+                add_map_from_header(ui.ctx(), editor);
             }
         });
     });
@@ -431,6 +431,23 @@ pub(super) fn project_caption(directory: &std::path::Path) -> (String, String) {
         |n| n.to_string_lossy().into(),
     );
     (folder, full.display().to_string())
+}
+
+/// Once a Map List command owns the input, an unfinished paint stroke must not
+/// commit behind it, and the same pass must not start another gesture.
+fn claim_map_list_action(ctx: &egui::Context, editor: &mut Editor) {
+    editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+    editor.session.cancel_stroke();
+}
+
+fn add_map_from_header(ctx: &egui::Context, editor: &mut Editor) {
+    // Unlike the row menu, + deliberately keeps the name being typed (#152).
+    // It is drawn before the field can process the click's loss of focus.
+    if editor.inventory.is_some() || !inventory::can_track_press(ctx, editor) {
+        return;
+    }
+    claim_map_list_action(ctx, editor);
+    add_map(editor);
 }
 
 fn add_map(editor: &mut Editor) {
@@ -557,6 +574,58 @@ impl MapListClicks {
     }
 }
 
+#[derive(Clone, Copy, Debug)]
+enum MapMenuAction {
+    Open(MapId),
+    Compare(MapId),
+    StopComparing(MapId),
+    Rename(MapId),
+    Delete(MapId),
+    Add,
+}
+
+impl MapMenuAction {
+    fn apply(self, ctx: &egui::Context, editor: &mut Editor) {
+        if editor.inventory.is_some() || !inventory::allowed(ctx, editor) {
+            return;
+        }
+
+        // Recheck the command against the current map list before ending a stroke.
+        let maps = editor.session.project().maps();
+        let active = editor.session.map_id();
+        let valid = match self {
+            Self::Open(id) => id != active && maps.contains_key(&id),
+            Self::Compare(id) => {
+                id != active && maps.contains_key(&id) && compare::reference(editor) != Some(id)
+            }
+            Self::StopComparing(id) => {
+                maps.contains_key(&id) && compare::reference(editor) == Some(id)
+            }
+            Self::Rename(id) => maps.contains_key(&id),
+            Self::Delete(id) => maps.len() > 1 && maps.contains_key(&id),
+            Self::Add => true,
+        };
+        if !valid {
+            return;
+        }
+        claim_map_list_action(ctx, editor);
+        match self {
+            Self::Open(id) => editor.open_from_list(id),
+            Self::Compare(id) => compare::choose(editor, id),
+            Self::StopComparing(_) => compare::stop(editor),
+            Self::Rename(id) => {
+                editor.renaming = Some(Rename {
+                    id,
+                    text: editor.session.project().maps()[&id].name.clone(),
+                    started: false,
+                });
+            }
+            Self::Delete(id) => editor.ask(Dialog::Delete(id)),
+            Self::Add => add_map(editor),
+        }
+    }
+}
+
 fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
     let ctx = ui.ctx().clone();
     let enabled = ui.is_enabled();
@@ -612,15 +681,13 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
             }
         }
         row.context_menu(|ui| {
-            if inventory::clicked(&ui.add_enabled(!open, Button::new("Open")))
-                && inventory::allowed(ui.ctx(), editor)
-            {
-                editor.open_from_list(id);
+            if inventory::clicked(&ui.add_enabled(!open, Button::new("Open"))) {
+                MapMenuAction::Open(id).apply(ui.ctx(), editor);
             }
             let compared = compare::reference(editor) == Some(id);
             if compared {
                 if inventory::clicked(&ui.button("Stop comparing")) {
-                    compare::stop(editor);
+                    MapMenuAction::StopComparing(id).apply(ui.ctx(), editor);
                 }
             } else {
                 let item = ui
@@ -630,28 +697,21 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
                         "This map is open. Open another map to compare with it.",
                     );
                 if inventory::clicked(&item) {
-                    compare::choose(editor, id);
+                    MapMenuAction::Compare(id).apply(ui.ctx(), editor);
                 }
             }
             if inventory::clicked(&ui.button("Rename")) {
-                // Defensive: the field normally loses focus, and keeps its name, before
-                // this menu opens. No test reaches this with the field still focused.
-                finish_rename(editor);
-                editor.renaming = Some(Rename {
-                    id,
-                    text: name.clone(),
-                    started: false,
-                });
+                MapMenuAction::Rename(id).apply(ui.ctx(), editor);
             }
             let delete = ui
                 .add_enabled(deletable, Button::new("Delete\u{2026}"))
                 .on_disabled_hover_text("A project keeps at least one map");
             if inventory::clicked(&delete) {
-                editor.ask(Dialog::Delete(id));
+                MapMenuAction::Delete(id).apply(ui.ctx(), editor);
             }
             ui.separator();
             if inventory::clicked(&ui.button("Add map")) {
-                add_map(editor);
+                MapMenuAction::Add.apply(ui.ctx(), editor);
             }
         });
     }

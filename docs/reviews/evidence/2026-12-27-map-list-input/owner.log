@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized] target(s) in 3m 00s
+     Running unittests src/main.rs ($R/owner/target/debug/build/bdrpg-editor/0b330f08fb5255ab/out/bdrpg_editor-0b330f08fb5255ab)
+
+running 1 test
+
+thread 'workspace::tests::guards::map_list_commands_respect_other_input_owners_without_touching_the_stroke' [pid] panicked at src/workspace/tests/guards.rs:369:13:
+assertion `left == right` failed: focus: Some(Open(MapId(2)))
+  left: MapId(2)
+ right: MapId(1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test workspace::tests::guards::map_list_commands_respect_other_input_owners_without_touching_the_stroke ... FAILED
+
+failures:
+
+failures:
+    workspace::tests::guards::map_list_commands_respect_other_input_owners_without_touching_the_stroke
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 542 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

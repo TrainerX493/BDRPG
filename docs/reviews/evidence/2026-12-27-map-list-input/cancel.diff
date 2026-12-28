@@ -1,0 +1,10 @@
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -437,7 +437,6 @@
+ /// commit behind it, and the same pass must not start another gesture.
+ fn claim_map_list_action(ctx: &egui::Context, editor: &mut Editor) {
+     editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+-    editor.session.cancel_stroke();
+ }
+
+ fn add_map_from_header(ctx: &egui::Context, editor: &mut Editor) {

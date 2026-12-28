@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized] target(s) in 3m 02s
+     Running unittests src/main.rs ($R/probe/target/debug/build/bdrpg-editor/433d32f600861f60/out/bdrpg_editor-433d32f600861f60)
+
+running 2 tests
+test workspace::tests::guards::review_224_stale_comparison_and_active_delete ... ok
+accepted Open, held=false
+
+thread 'workspace::tests::guards::review_224_full_workspace' [pid] panicked at src/workspace/tests/guards.rs:502:15:
+No nodes found matching the query:
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test workspace::tests::guards::review_224_full_workspace ... FAILED
+
+failures:
+
+failures:
+    workspace::tests::guards::review_224_full_workspace
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 543 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

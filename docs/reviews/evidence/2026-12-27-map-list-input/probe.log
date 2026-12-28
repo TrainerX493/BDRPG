@@ -1,0 +1,22 @@
+    Finished `test` profile [unoptimized] target(s) in 7.65s
+     Running unittests src/main.rs ($R/probe/target/debug/build/bdrpg-editor/433d32f600861f60/out/bdrpg_editor-433d32f600861f60)
+
+running 2 tests
+test workspace::tests::guards::review_224_stale_comparison_and_active_delete ... ok
+accepted Open, prior_stroke=false
+accepted Open, prior_stroke=true
+accepted Compare with this map, prior_stroke=false
+accepted Compare with this map, prior_stroke=true
+accepted Stop comparing, prior_stroke=false
+accepted Stop comparing, prior_stroke=true
+accepted Rename, prior_stroke=false
+accepted Rename, prior_stroke=true
+accepted Delete…, prior_stroke=false
+accepted Delete…, prior_stroke=true
+accepted Add map, prior_stroke=false
+accepted Add map, prior_stroke=true
+accepted +, prior_stroke=false
+accepted +, prior_stroke=true
+test workspace::tests::guards::review_224_full_workspace ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 543 filtered out; finished in 1.11s

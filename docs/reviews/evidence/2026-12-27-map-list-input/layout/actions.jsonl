@@ -1,0 +1,15 @@
+{"ms": 144744426, "event": "capture", "name": "0-start", "sha256": "1f76de67c0c66e3f49eb2824ee111946b31a582fdf27ff20109b49d910f1b2dd"}
+{"ms": 144744427, "event": "click", "at": [85, 126], "button": "right"}
+{"ms": 144745035, "event": "capture", "name": "menu", "sha256": "3aaf8a94ed1b2c6ea8d8f75311fa45e68f33c5bdce851da818c7e58ab56cfeb1"}
+{"ms": 144745035, "event": "project", "name": "menu", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144745035, "event": "key", "key": "Escape"}
+{"ms": 144745204, "event": "click", "at": [195, 76], "button": "left"}
+{"ms": 144745542, "event": "capture", "name": "plus", "sha256": "1f76de67c0c66e3f49eb2824ee111946b31a582fdf27ff20109b49d910f1b2dd"}
+{"ms": 144745542, "event": "project", "name": "plus", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144745542, "event": "key", "key": "Escape"}
+{"ms": 144745710, "event": "key", "key": "P"}
+{"ms": 144746113, "event": "capture", "name": "palette", "sha256": "14e40cb0cd81d81d7c8d6be4350b3c7256c87f5aa2bf17adfd25a3c60314ceae"}
+{"ms": 144746113, "event": "project", "name": "palette", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}
+{"ms": 144746113, "event": "click", "at": [195, 76], "button": "left"}
+{"ms": 144746453, "event": "capture", "name": "palette-click", "sha256": "1f76de67c0c66e3f49eb2824ee111946b31a582fdf27ff20109b49d910f1b2dd"}
+{"ms": 144746453, "event": "project", "name": "palette-click", "maps": ["Cardinal", "Archive"], "floors": [4, 5]}

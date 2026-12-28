@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized] target(s) in 3m 06s
+     Running unittests src/main.rs ($R/widget/target/debug/build/bdrpg-editor/44d3deda7deb9287/out/bdrpg_editor-44d3deda7deb9287)
+
+running 1 test
+
+thread 'workspace::tests::guards::map_list_widgets_use_guarded_commands' [pid] panicked at src/workspace/tests/guards.rs:467:17:
+assertion `left == right` failed: Compare with this map
+  left: Some(MapId(2))
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test workspace::tests::guards::map_list_widgets_use_guarded_commands ... FAILED
+
+failures:
+
+failures:
+    workspace::tests::guards::map_list_widgets_use_guarded_commands
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 542 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

@@ -616,6 +616,9 @@ pub(super) fn show(
     }
 }
 
+#[cfg(test)]
+mod routed;
+
 #[test]
 fn wall_heights_use_the_floor_scale_in_tenths_unless_exact() {
     let dims = Dimensions::default();

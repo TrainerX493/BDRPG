@@ -6,6 +6,8 @@ mod fill;
 mod stroke;
 
 #[cfg(test)]
+mod bend_histories;
+#[cfg(test)]
 mod height_cursor_readback_probe;
 #[cfg(test)]
 mod map_local_tile_allocation;

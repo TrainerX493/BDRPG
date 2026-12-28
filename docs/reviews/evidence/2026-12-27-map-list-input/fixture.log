@@ -1,0 +1,3 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.83s
+     Running `target/debug/examples/walk create $R/fixture`
+Created $R/fixture with maps 1 (Cardinal) and 2 (Archive)
