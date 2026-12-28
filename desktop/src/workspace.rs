@@ -5787,10 +5787,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let mut h = Harness::builder()
             .with_size(vec2(150., 300.))
-            .build_ui_state(
-                |ui, editor| brushes_panel(ui, editor),
-                crate::shortcuts::tests::editor(root.path()),
-            );
+            .build_ui_state(brushes_panel, crate::shortcuts::tests::editor(root.path()));
         h.run();
         let title = h.get_by_label("Brushes").rect();
         let floor = brush(&h, "Floor").rect();

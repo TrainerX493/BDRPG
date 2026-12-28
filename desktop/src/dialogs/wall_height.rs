@@ -1441,7 +1441,7 @@ fn dragging_the_height_stays_a_draft_until_apply() {
                     .wall_height_mm,
                 3000
             );
-            if ticks > 120 && ticks % 10 != 0 {
+            if ticks > 120 && !ticks.is_multiple_of(10) {
                 fine = Some((pos, ticks));
                 break;
             }
