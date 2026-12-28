@@ -1,0 +1,11 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -500,7 +500,7 @@
+                 egui::Button::new("Apply"),
+             ));
+             let cancel = guard.button(ui, "Cancel");
+-            (valid.filter(|_| applied), cancel)
++            (valid.filter(|_| applied && !ui.input(|i| i.pointer.any_click())), cancel)
+         })
+         .inner
+     });

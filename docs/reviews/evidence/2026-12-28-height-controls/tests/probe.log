@@ -1,0 +1,60 @@
+Running as unit: run-p1928127-i1920102.scope; invocation ID: cf4f8d6c26ed4336b2a58894d1c61cbf
+    Finished `test` profile [unoptimized] target(s) in 0.19s
+     Running unittests src/main.rs (review-artifacts/independent/target/debug/build/bdrpg-editor/bd3c5f9b420165d5/out/bdrpg_editor-bd3c5f9b420165d5)
+
+running 4 tests
+mixed click+Tab+Space held, subsequent activation once
+1 0.25 ArrowUp -> 30 keyboard+arrow+paint
+unit=250 invalid=0.88 valid=0.89 mm=2225 undo/redo
+mixed click+Tab+Enter held, subsequent activation once
+test dialogs::wall_height::independent_wall_same_update_field_guard_and_focus ... ok
+1 0.25 ArrowDown -> 20 keyboard+arrow+paint
+1 0.3 ArrowUp -> 40 keyboard+arrow+paint
+unit=255 invalid=1.01 valid=1.02 mm=2601 undo/redo
+1 0.3 ArrowDown -> 20 keyboard+arrow+paint
+unit=333 invalid=1.35 valid=1.4 mm=4662 undo/redo
+1 -0.25 ArrowUp -> -20 keyboard+arrow+paint
+1 -0.25 ArrowDown -> -30 keyboard+arrow+paint
+unit=300 invalid=33.34 valid=33.33 mm=99990 undo/redo
+test dialogs::wall_height::independent_wall_prompt_changed_dimensions_and_tab ... ok
+1 -0.3 ArrowUp -> -20 keyboard+arrow+paint
+1 -0.3 ArrowDown -> -40 keyboard+arrow+paint
+1 -0.01 ArrowUp -> 0 keyboard+arrow+paint
+1 -0.01 ArrowDown -> -10 keyboard+arrow+paint
+1 0.01 ArrowUp -> 10 keyboard+arrow+paint
+1 0.01 ArrowDown -> 0 keyboard+arrow+paint
+scale=1 read-only -1.21
+scale=1 read-only 1.21
+scale=1 read-only -3276.8
+scale=1 read-only 3276.7
+1.5 0.25 ArrowUp -> 30 keyboard+arrow+paint
+1.5 0.25 ArrowDown -> 20 keyboard+arrow+paint
+unit=1 grid=97800 limits=Some((22010, 1000000))
+1.5 0.3 ArrowUp -> 40 keyboard+arrow+paint
+1.5 0.3 ArrowDown -> 20 keyboard+arrow+paint
+1.5 -0.25 ArrowUp -> -20 keyboard+arrow+paint
+1.5 -0.25 ArrowDown -> -30 keyboard+arrow+paint
+unit=5 grid=97800 limits=Some((4402, 200000))
+1.5 -0.3 ArrowUp -> -20 keyboard+arrow+paint
+1.5 -0.3 ArrowDown -> -40 keyboard+arrow+paint
+unit=8 grid=24450 limits=Some((2755, 125000))
+1.5 -0.01 ArrowUp -> 0 keyboard+arrow+paint
+1.5 -0.01 ArrowDown -> -10 keyboard+arrow+paint
+unit=10 grid=97800 limits=Some((2201, 100000))
+unit=250 grid=3912 limits=Some((89, 4000))
+unit=255 grid=1917 limits=Some((88, 3920))
+unit=300 grid=3260 limits=Some((74, 3333))
+unit=333 grid=294 limits=Some((70, 3000))
+unit=999 grid=98 limits=Some((30, 1000))
+unit=100000 grid=10 limits=Some((1, 10))
+test dialogs::wall_height::independent_exact_wall_grid_and_limits ... ok
+1.5 0.01 ArrowUp -> 10 keyboard+arrow+paint
+1.5 0.01 ArrowDown -> 0 keyboard+arrow+paint
+scale=1.5 read-only -1.21
+scale=1.5 read-only 1.21
+scale=1.5 read-only -3276.8
+scale=1.5 read-only 3276.7
+test workspace::tests::independent_floor_signed_routes_and_readonly ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 605 filtered out; finished in 3.34s
+

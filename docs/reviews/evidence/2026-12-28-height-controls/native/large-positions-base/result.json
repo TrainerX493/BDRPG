@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "step": "Measure modal positions at display scale 1.5",
+  "reason": null,
+  "editor_sha256": "c7fe4f7818b485a8dfef03939b99bb0a55d31229d83f5d9d7c6d27186da823ee",
+  "project_sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a",
+  "size": "1366x768",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [],
+  "steps_sha256": "437fc4bb05bfba1bfe5e9682f4a75cd306e5528db95ad3db09f6148f241725ea",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

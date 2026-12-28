@@ -1,0 +1,477 @@
+base result True
+base fixture True
+base steps True
+base/0-start.png True
+size 0-start.png True
+base/exact.png True
+size exact.png True
+base/typed.png True
+size typed.png True
+base/checkbox.png True
+size checkbox.png True
+base/after-tab.png True
+size after-tab.png True
+base/tab.json True
+whole model tab.json True
+base/after-up.png True
+size after-up.png True
+base/up.json True
+whole model up.json True
+base/after-enter.png True
+size after-enter.png True
+base/enter.json True
+whole model enter.json True
+base/next-tab.png True
+size next-tab.png True
+base/next-tab.json True
+whole model next-tab.json True
+base/clicked.png True
+size clicked.png True
+base/clicked.json True
+base-recover result True
+base-recover fixture True
+base-recover steps True
+base-recover/0-start.png True
+size 0-start.png True
+base-recover/exact.png True
+size exact.png True
+base-recover/typed.png True
+size typed.png True
+base-recover/checkbox.png True
+size checkbox.png True
+base-recover/after-tab.png True
+size after-tab.png True
+base-recover/tab.json True
+whole model tab.json True
+base-recover/after-up.png True
+size after-up.png True
+base-recover/up.json True
+whole model up.json True
+base-recover/after-enter.png True
+size after-enter.png True
+base-recover/enter.json True
+whole model enter.json True
+base-recover/next-tab.png True
+size next-tab.png True
+base-recover/next-tab.json True
+whole model next-tab.json True
+base-recover/enabled-again.png True
+size enabled-again.png True
+base-recover/clicked.png True
+size clicked.png True
+base-recover/clicked.json True
+whole model clicked.json True
+base-recover/undo.png True
+size undo.png True
+base-recover/undo.json True
+whole model undo.json True
+base-recover/redo.png True
+size redo.png True
+base-recover/redo.json True
+whole model redo.json True
+batch result True
+batch fixture True
+batch steps True
+batch/0-start.png True
+size 0-start.png True
+batch/seed.png True
+size seed.png True
+batch/seed.json True
+whole model seed.json True
+batch/reopened.png True
+size reopened.png True
+batch/down.png True
+size down.png True
+batch/typed.png True
+size typed.png True
+batch/focus.png True
+size focus.png True
+batch/before-activation.json True
+whole model before-activation.json True
+batch/activated.png True
+size activated.png True
+batch/applied.json True
+whole model applied.json True
+batch/undo.png True
+size undo.png True
+batch/undo.json True
+whole model undo.json True
+batch/redo.png True
+size redo.png True
+batch/redo.json True
+whole model redo.json True
+batch/reopen-min.png True
+size reopen-min.png True
+batch/closed.json True
+whole model closed.json True
+direct result True
+direct fixture True
+direct steps True
+direct/0-start.png True
+size 0-start.png True
+direct/seed.png True
+size seed.png True
+direct/seed.json True
+whole model seed.json True
+direct/reopened.png True
+size reopened.png True
+direct/down.png True
+size down.png True
+direct/typed.png True
+size typed.png True
+direct/focus.png True
+size focus.png True
+direct/before-activation.json True
+whole model before-activation.json True
+direct/activated.png True
+size activated.png True
+direct/applied.json True
+whole model applied.json True
+direct/undo.png True
+size undo.png True
+direct/undo.json True
+whole model undo.json True
+direct/redo.png True
+size redo.png True
+direct/redo.json True
+whole model redo.json True
+direct/reopen-min.png True
+size reopen-min.png True
+direct/closed.json True
+whole model closed.json True
+drag-author result True
+drag-author fixture True
+drag-author steps True
+drag-author/0-start.png True
+size 0-start.png True
+drag-author/floor-drag.png True
+size floor-drag.png True
+drag-author/floor-draft.json True
+whole model floor-draft.json True
+drag-author/paint.png True
+size paint.png True
+drag-author/paint.json True
+whole model paint.json True
+drag-author/undo.png True
+size undo.png True
+drag-author/undo.json True
+whole model undo.json True
+drag-author/redo.png True
+size redo.png True
+drag-author/redo.json True
+whole model redo.json True
+drag-author/wall-drag.png True
+size wall-drag.png True
+drag-author/wall-draft.json True
+whole model wall-draft.json True
+drag-author/applied.png True
+size applied.png True
+drag-author/applied.json True
+whole model applied.json True
+drag-author/wall-undo.png True
+size wall-undo.png True
+drag-author/wall-undo.json True
+whole model wall-undo.json True
+drag-author/wall-redo.png True
+size wall-redo.png True
+drag-author/wall-redo.json True
+whole model wall-redo.json True
+drag-author/reopen.png True
+size reopen.png True
+drag-author/minimum.png True
+size minimum.png True
+drag-author/minimum.json True
+whole model minimum.json True
+drag-author/canceled.json True
+whole model canceled.json True
+drag-author/floor-min.png True
+size floor-min.png True
+drag-author/floor-min.json True
+whole model floor-min.json True
+large-base result True
+large-base fixture True
+large-base steps True
+large-base/0-start.png True
+size 0-start.png True
+large-base/brushes.png True
+size brushes.png True
+large-base/wall.png True
+size wall.png True
+large-base/closed.json True
+whole model closed.json True
+large-base/floor-typed.png True
+size floor-typed.png True
+large-base/floor-enter.png True
+size floor-enter.png True
+large-base/floor.json True
+whole model floor.json True
+large-base/wall-typed.png True
+size wall-typed.png True
+large-base/draft.json True
+whole model draft.json True
+large-base/wall-tab.png True
+size wall-tab.png True
+large-base/canceled.json True
+whole model canceled.json True
+large-positions-base result True
+large-positions-base fixture True
+large-positions-base steps True
+large-positions-base/0-start.png True
+size 0-start.png True
+large-positions-base/wall.png True
+size wall.png True
+large-positions-base/opening.json True
+whole model opening.json True
+large-positions-trial result True
+large-positions-trial fixture True
+large-positions-trial steps True
+large-positions-trial/0-start.png True
+size 0-start.png True
+large-positions-trial/wall.png True
+size wall.png True
+large-positions-trial/opening.json True
+whole model opening.json True
+large-trial result True
+large-trial fixture True
+large-trial steps True
+large-trial/0-start.png True
+size 0-start.png True
+large-trial/brushes.png True
+size brushes.png True
+large-trial/wall.png True
+size wall.png True
+large-trial/closed.json True
+whole model closed.json True
+large-trial/floor-typed.png True
+size floor-typed.png True
+large-trial/floor-enter.png True
+size floor-enter.png True
+large-trial/floor.json True
+whole model floor.json True
+large-trial/wall-typed.png True
+size wall-typed.png True
+large-trial/draft.json True
+whole model draft.json True
+large-trial/wall-tab.png True
+size wall-tab.png True
+large-trial/applied.png True
+size applied.png True
+large-trial/applied.json True
+whole model applied.json True
+later result True
+later fixture True
+later steps True
+later/0-start.png True
+size 0-start.png True
+later/seed.png True
+size seed.png True
+later/seed.json True
+whole model seed.json True
+later/reopened.png True
+size reopened.png True
+later/down.png True
+size down.png True
+later/typed.png True
+size typed.png True
+later/after-tab.png True
+size after-tab.png True
+later/tab.json True
+whole model tab.json True
+later/after-up.png True
+size after-up.png True
+later/up.json True
+whole model up.json True
+later/after-enter.png True
+size after-enter.png True
+later/enter.json True
+whole model enter.json True
+recover result True
+recover fixture True
+recover steps True
+recover/0-start.png True
+size 0-start.png True
+recover/seed.png True
+size seed.png True
+recover/seed.json True
+whole model seed.json True
+recover/reopened.png True
+size reopened.png True
+recover/down.png True
+size down.png True
+recover/typed.png True
+size typed.png True
+recover/after-tab.png True
+size after-tab.png True
+recover/tab.json True
+whole model tab.json True
+recover/after-up.png True
+size after-up.png True
+recover/up.json True
+whole model up.json True
+recover/after-enter.png True
+size after-enter.png True
+recover/enter.json True
+whole model enter.json True
+recover/next-tab.png True
+size next-tab.png True
+recover/next-tab.json True
+whole model next-tab.json True
+recover/clicked.png True
+size clicked.png True
+recover/clicked.json True
+whole model clicked.json True
+recover/undo.png True
+size undo.png True
+recover/undo.json True
+whole model undo.json True
+recover/redo.png True
+size redo.png True
+recover/redo.json True
+whole model redo.json True
+samples result True
+samples fixture True
+samples steps True
+samples/0-start.png True
+size 0-start.png True
+samples/floor-23.png True
+size floor-23.png True
+samples/floor-23.json True
+whole model floor-23.json True
+samples/floor-34.png True
+size floor-34.png True
+samples/floor-34.json True
+whole model floor-34.json True
+samples/floor-49.png True
+size floor-49.png True
+samples/floor-49.json True
+whole model floor-49.json True
+samples/wall-23.png True
+size wall-23.png True
+samples/wall-23.json True
+whole model wall-23.json True
+samples/cancel-23.json True
+whole model cancel-23.json True
+samples/wall-34.png True
+size wall-34.png True
+samples/wall-34.json True
+whole model wall-34.json True
+samples/cancel-34.json True
+whole model cancel-34.json True
+samples/wall-49.png True
+size wall-49.png True
+samples/wall-49.json True
+whole model wall-49.json True
+samples/cancel-49.json True
+whole model cancel-49.json True
+samples/wall-min.png True
+size wall-min.png True
+samples/wall-min-draft.json True
+whole model wall-min-draft.json True
+samples/cancel-min.json True
+whole model cancel-min.json True
+small-base result True
+small-base fixture True
+small-base steps True
+small-base/0-start.png True
+size 0-start.png True
+small-base/brushes.png True
+size brushes.png True
+small-base/wall.png True
+size wall.png True
+small-base/closed.json True
+whole model closed.json True
+small-base/floor-typed.png True
+size floor-typed.png True
+small-base/floor-enter.png True
+size floor-enter.png True
+small-base/floor.json True
+whole model floor.json True
+small-base/wall-typed.png True
+size wall-typed.png True
+small-base/draft.json True
+whole model draft.json True
+small-base/wall-tab.png True
+size wall-tab.png True
+small-base/canceled.json True
+whole model canceled.json True
+small-trial result True
+small-trial fixture True
+small-trial steps True
+small-trial/0-start.png True
+size 0-start.png True
+small-trial/brushes.png True
+size brushes.png True
+small-trial/wall.png True
+size wall.png True
+small-trial/closed.json True
+whole model closed.json True
+small-trial/floor-typed.png True
+size floor-typed.png True
+small-trial/floor-enter.png True
+size floor-enter.png True
+small-trial/floor.json True
+whole model floor.json True
+small-trial/wall-typed.png True
+size wall-typed.png True
+small-trial/draft.json True
+whole model draft.json True
+small-trial/wall-tab.png True
+size wall-tab.png True
+small-trial/applied.png True
+size applied.png True
+small-trial/applied.json True
+whole model applied.json True
+standard result True
+standard fixture True
+standard/0-start.png True
+size 0-start.png True
+standard/1-empty.png True
+size 1-empty.png True
+standard/1-paint.png True
+size 1-paint.png True
+standard/3-pan.png True
+size 3-pan.png True
+standard/4-zoom.png True
+size 4-zoom.png True
+later only Apply pixels change True
+later enter identical True
+later/after-tab direct/focus (403, 278, 877, 442) True
+later/after-up ../review-i262-f81f0447-full/behavior-trial/14-minimum-valid (403, 278, 877, 442) True
+later saved model identical True
+recover only Apply pixels change True
+recover enter identical True
+recover/after-tab direct/focus (403, 278, 877, 442) True
+recover/after-up ../review-i262-f81f0447-full/behavior-trial/14-minimum-valid (403, 278, 877, 442) True
+recover saved model identical True
+batch/focus direct/focus (403, 278, 877, 442) True
+samples/wall-23 drag-author/wall-drag (403, 278, 877, 442) True
+samples/floor-23 drag-author/floor-drag (362, 25, 429, 43) True
+direct exact one-step undo True
+direct exact redo True
+batch exact one-step undo True
+batch exact redo True
+recover exact one-step undo True
+recover exact redo True
+drag wall redo and cancel True
+drag prior floor model True
+base failed because disabled True
+prior failed run retained True
+prior failed trace retained True
+Brushes small True
+before/brushes-small.png True
+after/brushes-small.png True
+Wall opening small True
+before/wall-opening-small.png True
+after/wall-opening-small.png True
+Floor 0.25 small True
+before/floor-0-25-small.png True
+after/floor-0-25-small.png True
+Brushes large True
+before/brushes-large.png True
+after/brushes-large.png True
+Wall opening large True
+before/wall-opening-large.png True
+after/wall-opening-large.png True
+Floor 0.25 large True
+before/floor-0-25-large.png True
+after/floor-0-25-large.png True

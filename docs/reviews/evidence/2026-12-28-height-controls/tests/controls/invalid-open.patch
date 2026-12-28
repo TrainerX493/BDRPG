@@ -1,0 +1,11 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -345,7 +345,7 @@
+         // When invalid text is drawn as a real TextEdit, its opening click
+         // moves a caret. The first focused pass would select the full old
+         // draft; do the same before consuming reserved same-frame typing.
+-        if batch.fresh() && valid.is_none() {
++        if batch.fresh() && valid.is_some() {
+             numeric_draft::start_text(ui, id, text);
+         }
+         let opened = batch.apply(

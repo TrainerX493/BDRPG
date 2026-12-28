@@ -1,0 +1,11 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -507,7 +507,7 @@
+     numeric_draft::restore_opening_click_focus_policy(ctx);
+     let (mm, cancel) = response.inner;
+     if let Some(mm) = mm {
+-        if let Err(error) = editor.session.set_wall_height(draft.map, mm) {
++        if let Err(error) = editor.session.set_wall_height(draft.map, mm / 250 * 250) {
+             editor.message = Some(error.to_string());
+             editor.dialog = Some(Dialog::WallHeight(draft));
+         }

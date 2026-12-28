@@ -1,0 +1,20 @@
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -804,6 +804,7 @@
+ 
+ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
+     header(ui, "Brushes", |_| {});
++    ui.checkbox(&mut false, "Exact height");
+     egui::ScrollArea::vertical()
+         .auto_shrink(false)
+         .show(ui, |ui| {
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -480,6 +480,7 @@
+             ));
+         }
+         let pending_preedit = height_row(ui, dims, &mut draft.text, owner);
++        ui.checkbox(&mut false, "Exact height");
+         let valid = (!pending_preedit).then(|| entered(dims, &draft.text)).flatten();
+         match valid {
+             Some(mm) => {

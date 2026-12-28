@@ -1,0 +1,195 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 2,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Cardinal",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3375,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 41,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            10,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            20,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            30,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            40,
+            {
+              "x": 1,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            41,
+            {
+              "x": 6,
+              "z": 0,
+              "level_tenths": 25
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 30,
+            "side": "east",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 10,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Archive",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 5,
+          "boundaries": 1,
+          "transitions": 1
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            4,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            5,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 1,
+            "side": "east",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "id": 1,
+            "from": 5,
+            "to": 1,
+            "kind": "portal"
+          }
+        ],
+        "start": {
+          "floor": 1,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

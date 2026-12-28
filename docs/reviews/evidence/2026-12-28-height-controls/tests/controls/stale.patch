@@ -1,0 +1,11 @@
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -496,7 +496,7 @@
+         }
+         ui.horizontal(|ui| {
+             let applied = guard.clicked(&ui.add_enabled(
+-                valid.is_some_and(|mm| mm != dims.wall_height_mm),
++                valid.is_some(),
+                 egui::Button::new("Apply"),
+             ));
+             let cancel = guard.button(ui, "Cancel");
