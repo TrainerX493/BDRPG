@@ -1188,6 +1188,10 @@ fn tool_options(
                 let before = controls;
                 controls.show(ui, &mut editor.number_fields);
                 if controls.exterior != before.exterior {
+                    // A focused checkbox also takes Space during a held paint gesture.
+                    // Its accepted edit owns this pass, not the unfinished stroke.
+                    session.cancel_stroke();
+                    editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
                     editor.message = session
                         .set_exterior_walls(controls.exterior)
                         .err()
@@ -3040,6 +3044,98 @@ mod tests {
                         assert_eq!(s.map().dungeon().exterior_walls(), walls ^ after, "{case}");
                     }
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn auto_wall_activation_cancels_held_stroke_and_blocks_new_press_in_the_pass() {
+        use bdrpg::spatial::Cell;
+
+        for scale in [1., 1.5] {
+            for (batch_release, new_press) in [(false, false), (true, false), (true, true)] {
+                let case =
+                    format!("{scale}×: batch_release={batch_release}, new_press={new_press}");
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), scale);
+                let exterior = h.state().session.map().dungeon().exterior_walls();
+                begin_elevation_input(&mut h, "0");
+                h.run();
+                elevation_keys(&mut h, &[Key::Tab]);
+                h.run();
+                assert!(h.get_by_label("Auto Wall").is_focused(), "{case}");
+                assert_eq!(h.state().session.revision(), 0, "{case}");
+
+                let start = tile_center(&h, 0, 0);
+                let end = tile_center(&h, 1, 0);
+                let next = tile_center(&h, 2, 0);
+                elevation_button(&mut h, start, true);
+                h.step();
+                h.input_mut().events.push(egui::Event::PointerMoved(end));
+                h.step();
+                assert!(h.ctx.input(|i| i.pointer.primary_down()), "{case}");
+                assert!(h.get_by_label("Auto Wall").is_focused(), "{case}");
+                let s = &h.state().session;
+                assert_eq!(s.stroke().unwrap().cells(), [(0, 0), (1, 0)], "{case}");
+                assert!(s.map().dungeon().floors().is_empty(), "{case}");
+                assert_eq!(s.revision(), 0, "{case}");
+
+                h.input_mut().events.push(egui::Event::Text(" ".into()));
+                elevation_keys(&mut h, &[Key::Space]);
+                if batch_release {
+                    elevation_button(&mut h, end, false);
+                }
+                if new_press {
+                    // Even a later real press in this same pass belongs to the
+                    // input before the accepted setting change.
+                    elevation_button(&mut h, next, true);
+                }
+                h.step();
+                let s = &h.state().session;
+                assert_eq!(s.map().dungeon().exterior_walls(), !exterior, "{case}");
+                assert!(s.stroke().is_none(), "{case}");
+                assert!(s.map().dungeon().floors().is_empty(), "{case}");
+                assert_eq!(s.revision(), 1, "{case}");
+
+                if !batch_release || new_press {
+                    elevation_button(&mut h, if new_press { next } else { end }, false);
+                }
+                h.run();
+                {
+                    let s = &mut h.state_mut().session;
+                    assert_eq!(s.map().dungeon().exterior_walls(), !exterior, "{case}");
+                    assert!(s.stroke().is_none(), "{case}");
+                    assert!(s.map().dungeon().floors().is_empty(), "{case}");
+                    assert_eq!(s.revision(), 1, "{case}");
+                    assert_eq!(s.map().retained_undo_depth(), 1, "{case}");
+                    assert!(s.undo(), "{case}");
+                    assert_eq!(s.map().dungeon().exterior_walls(), exterior, "{case}");
+                    assert!(s.map().dungeon().floors().is_empty(), "{case}");
+                    assert_eq!(s.revision(), 0, "{case}");
+                    assert!(!s.can_undo(), "{case}");
+                    assert!(s.redo(), "{case}");
+                    assert_eq!(s.map().dungeon().exterior_walls(), !exterior, "{case}");
+                    assert!(s.map().dungeon().floors().is_empty(), "{case}");
+                    assert_eq!(s.revision(), 1, "{case}");
+                    assert!(!s.can_redo(), "{case}");
+                }
+
+                // A genuinely new click uses the changed setting and commits once.
+                h.run();
+                let next = tile_center(&h, 2, 0);
+                elevation_button(&mut h, next, true);
+                elevation_button(&mut h, next, false);
+                h.run();
+                let s = &mut h.state_mut().session;
+                assert!(s.map().dungeon().at(Cell::new(2, 0, 0)).is_some(), "{case}");
+                assert_eq!(s.map().dungeon().floors().len(), 1, "{case}");
+                assert_eq!(s.map().dungeon().exterior_walls(), !exterior, "{case}");
+                assert_eq!(s.revision(), 2, "{case}");
+                assert_eq!(s.map().retained_undo_depth(), 2, "{case}");
+                assert!(s.undo(), "{case}");
+                assert!(s.map().dungeon().floors().is_empty(), "{case}");
+                assert_eq!(s.map().dungeon().exterior_walls(), !exterior, "{case}");
+                assert_eq!(s.revision(), 1, "{case}");
             }
         }
     }

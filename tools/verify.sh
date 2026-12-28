@@ -271,6 +271,33 @@ ROOTS
     diff <(sha256sum answers.bend subject.bend) <(head -n 2 histories.txt)
 )
 
+# PM1 (#162). The first four are exact files the owner signed; the last of them is HS1's
+# signed model. A change to them needs a new signature, and a changed model needs new answers
+# in maps.txt (see the package README). The proof also uses the rest of HS1, which has its own
+# check above.
+check_painted_map() (
+    cd verification/painted-map-162 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+8ca98746a63769651db7f2834d8589b338feefb9ea77c559a9d5fca7452de707  statements.bend
+b6d32ac76931fa678cda25f3c27142c67cf4561f0213b9e432e6cf0b3b16c364  map.bend
+8fb4b197dd8f8980efa3f97ddda1f1015bfc5c979d18ed7775c5b0f7ac2a0574  subject.bend
+ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
+a0c9f0e199fd6f3fc2f2f8e8e4786cb8211ad2f7204fbdd8fcaadc2fd34bef2f  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    # All in git, so that a clean checkout has them too.
+    cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
+    sha256sum --strict --check SOURCES.sha256 || exit 1
+    # The page that explains the laws gives the hashes the signature covers, and maps.txt
+    # begins with those of the files that gave its answers.
+    diff <(sha256sum statements.bend map.bend subject.bend ../highest-support-162/subject.bend | cut -c -64 &&
+        sed -n 's/^  "base_sha256": "\(.*\)",$/\1/p' ../toolchains/bend-2.0.41/evidence.json) \
+        <(sed -n 's/^| .* | `\([0-9a-f]\{64\}\)` | .*/\1/p' laws/PM1.md) || exit 1
+    diff <(sha256sum answers.bend map.bend subject.bend ../highest-support-162/subject.bend) <(head -n 4 maps.txt)
+)
+
 # The signed models' own answers for the game's tests (#97). The contact model is a copy of the
 # signed one; the plan and heading models are checked above.
 check_production_answers() (
@@ -279,6 +306,16 @@ check_production_answers() (
 257d4186e5e0aefa11db6615072d8c213da07754e2acd36d95ed8235930d62d5  ../wall-grazing-162/model/approved_contact/contact.bend
 134c3d814cf91537fd8fcdc33f3dca0e5b7d3f3840765e9b861c1a04893dbf69  SOURCES.sha256
 ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    sha256sum --strict --check SOURCES.sha256
+)
+
+# The same for histories (#161). Their models are checked above, with the proofs.
+check_history_answers() (
+    cd verification/production-161 || exit 1
+    echo '6fcca9554dfc6ad14eea7319fab2a112e5087b19f6677ef7fd459d80ba194099  SOURCES.sha256' | sha256sum --strict --check - || exit 1
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
         <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
@@ -317,7 +354,9 @@ step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/c
     56941676a9205d2bdb8a2b270b6da242a37c708e26fd2a71cb58a46f0009f064
 step "Bend highest support proof sources" check_highest_support
 step "Bend saving proof sources" check_unseen_work
+step "Bend painted map proof sources" check_painted_map
 step "Bend answers for the game" check_production_answers
+step "Bend answers for the editor's histories" check_history_answers
 step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings

@@ -1,0 +1,13 @@
+{
+  "status": "failed",
+  "step": "inspect extra paint on release",
+  "reason": "AssertionError: release changed more than the Auto Wall setting",
+  "editor_sha256": "4ac7712e8d1a5586b10c03aad059671c271664ee78efcbddfdf2f777a785805e",
+  "project_sha256": "ea436be3da3a3dced420f3652386f9c16656edd982969c6b3fee7d207979273a",
+  "size": "1280x720",
+  "scale": 1,
+  "renderer": "gles2",
+  "editor_args": [],
+  "steps_sha256": "84a70dc0c03470dbfe09f9c8712cb4ab82dba89ef2f530b7a377c38488310d9c",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

@@ -5,7 +5,9 @@
 This records what is signed in Bend and what was separately observed in
 in-memory Rust Session and kernel checks. It includes the [D2 Shared18][d2-public]
 and [D2 Disjoint][d2-disjoint] comparisons and three checks that pair
-revision labels with stored snapshots. These finite observations do not
+revision labels with stored snapshots. Since 2026-12-25 it also has four
+checks of [generated histories](#generated-histories), one of which asks the
+signed models themselves. These finite observations do not
 establish [production refinement][boundary].
 
 ## Signed model scope
@@ -80,6 +82,43 @@ These are separate fixtures. None combines eviction with an inactive peer.
 The tests compare Rust values to earlier observations of the same Session.
 They do not derive every field independently from a Bend model.
 
+### Generated histories
+
+Since 2026-12-25. Everything above this is histories written by hand, except
+#193's 24 episodes. These four checks make their histories from fixed seeds.
+Three run in the normal suite and the last in the desktop tests. A group of
+edits is compared once, at its end. The other three compare after every step.
+Each test lists the steps, results and refusals that it tells apart, and fails
+when one of them never comes up.
+
+| Check | Histories | Compared with |
+|---|---|---|
+| [The signed models][g-models] | 2,524 of Open, Wall Height, Undo and Redo, 1,000 of them also with Start and facing. 1 to 4 maps, up to 200 steps. The 24 long ones all go past the 50 steps that Undo keeps | The [pinned answers][g-answers] of #183, R2 and #196: what each step did, everything on every map, its revision, and at the end every kept Undo and Redo step |
+| [Every kind of edit][g-mixed] | 30 of 300 steps on 1 to 5 maps, 3 at the start: brushes dragged over a rectangle, fills, moved floors, [Steps and Ramps](PR358-shared-finishes.md) painted on new, moved and existing floors, Smooth uphill, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers | A reference written in Rust that never calls the kernel to edit. It takes only the IDs of new records from the editor, and checks that they are the next free ones. Compared are all records and IDs of every map, the Step or Ramp of each painted pair of floors, the map's revision, whether it has Undo and Redo, used IDs, and Unsaved. At the end every kept Undo and Redo step is taken and compared. Not checked: the preview while a brush is dragged, and the slope that Preview makes of a Ramp |
+| [A group of edits][g-batches] | 8,000 groups of up to 8 edits of every kind that the kernel has, right and wrong ones | The same edits one at a time: the same map, or the same refusal and nothing changed. The one difference is that new IDs in a group may come in any order. One that comes after a higher one has to do what the next free ID does alone. 757 of the groups have such an ID. When the group takes that record away again, its ID stays used |
+| [The editor's own routing][g-routed] | 12 of 50 steps on two maps: clicks, keys and menus for Open, tabs, the Wall Height dialog, Apply, Cancel, Undo, Redo and Save | An expectation written in Rust, with its own table of heights: both maps and their revisions, the open and the shown map, the height in the Inspector, Unsaved, and the dialog with its text. Of the buttons, whether Apply and "Change wall height…" are on, and Undo and Redo in the Edit menu when a step opens it. A control sends chosen steps to the other map and fails at the first of them. Not checked: which of its earlier texts the height field goes back to on its own Undo or Redo |
+
+They found no bug in the editor. [The evidence][g-evidence] has the deliberate
+breaks that each one notices. They are samples: a rarer mistake can still slip
+through. The second and the fourth are only as right as their references, which
+nobody has signed. No proof says what painting, erasing, walls or the other
+edits do.
+
+#### Reviews
+
+Of [PR #363][g-pr], which added the generated histories.
+
+| Round | Reviewed | Verdict | Fixed |
+|---|---|---|---|
+| R1 | `e4896071` | [CHANGES REQUIRED][g-r1]: one Medium, five Low, one suggestion | The Medium: a group whose new IDs come out of order was accepted without a look at the map. Now it is compared whole. The other six are fixed too |
+| R1b | `c8939a30` | [PASS WITH FOLLOW-UPS][g-r1b]: one Low, two suggestions | The Low: a group never asked for a late ID whose record it had taken away again. Now it does, for all five kinds of ID. Both suggestions are taken: twice as many histories with the editor's edits and routing, and the routing test says that it also takes the revisions from the editor |
+| R1c | `58d71ed2` | [PASS WITH FOLLOW-UPS][g-r1c]: one Low, three suggestions | The Low: the test of every kind of edit didn't see a finish whose two floors are stored the wrong way round. Now it does. The suggestions are taken: floors 0.71 apart, groups that name a floor which they have erased themselves, and a clearer count in the evidence |
+| R1d, by Codex, from the source and the evidence | `3e7f14c4` | [PASS WITH FOLLOW-UPS][g-r1d]: one suggestion | Taken: a clearer comment, and a test of a group that sets the Start on a floor it has erased, which 8,000 generated groups don't come to |
+
+R1c covers the fixes after R1b, and the painted Steps and Ramps of #358 in the
+reference and in the groups. R1d covers the fixes after R1c. Nothing was
+deferred. The last fix, after R1d, has had no review of its own.
+
 ## Open correspondence boundary
 
 The two D2 comparisons match Rust against finite public projections of
@@ -87,7 +126,8 @@ the signed model: exact typed results, the open map, both maps' current
 authored records and history availability, and the active revision's
 map-qualified identity. They do not compare private retained frames,
 inactive revision labels, or dispatch receipts, and do not establish
-correspondence for other tapes.
+correspondence for other tapes. The [generated histories](#generated-histories)
+compare the first two for many more tapes, still not for all.
 
 The Shared18 tape contains no Wall Height call. The Disjoint tape uses
 only valid typed heights and supplies the checked open map explicitly.
@@ -100,9 +140,25 @@ The paired checks cover three typed histories. [#217][atomic-pr] checks
 the result of replaying Redo in a separate Project fixture. In five logged runs,
 the [native Apply pilot][native] observed a commit before the first
 frame without the dialog. These runs do not show how the editor routes
-later history commands or handles delayed or invalidated requests.
-Arbitrary input histories and persistence remain open.
+later history commands or handles delayed or invalidated requests. The
+generated mixes through the editor's routing show the first in memory, for
+Wall Height only: not for brushes, the clipboard or other dialogs, and
+without the running editor's window and frame order. Late answers to a
+removal are checked below the UI. Arbitrary input histories and persistence
+remain open. [UW1][uw1] covers which version a save may replace.
 
+[g-models]: ../../crates/editor-model/src/bend_histories.rs
+[g-answers]: ../../verification/production-161/README.md
+[g-mixed]: ../../crates/editor-model/tests/mixed_map_histories.rs
+[g-batches]: ../../tests/edit_batches.rs
+[g-routed]: ../../desktop/src/dialogs/wall_height/routed.rs
+[g-evidence]: evidence/2026-12-25-i161-mixed-histories/README.md
+[g-pr]: https://github.com/TrainerX493/BDRPG/pull/363
+[g-r1]: https://github.com/TrainerX493/BDRPG/pull/363#issuecomment-8079192403
+[g-r1b]: https://github.com/TrainerX493/BDRPG/pull/363#issuecomment-8083987385
+[g-r1c]: https://github.com/TrainerX493/BDRPG/pull/363#issuecomment-8133186224
+[g-r1d]: https://github.com/TrainerX493/BDRPG/pull/363#issuecomment-8133865295
+[uw1]: ../../verification/unseen-work-163/README.md
 [issue]: https://github.com/TrainerX493/BDRPG/issues/161
 [baseline]: https://github.com/TrainerX493/BDRPG/commit/910936460a51d194a8cf1108bee6488c4b5063ac
 [boundary]: ../adr/0012-formal-verification-boundaries.md

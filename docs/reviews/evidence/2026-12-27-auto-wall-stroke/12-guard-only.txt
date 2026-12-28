@@ -1,0 +1,12 @@
+--- head
++++ guard-only
+@@ -1190,7 +1190,6 @@
+                     // A focused checkbox also takes Space during a held paint gesture.
+                     // Its accepted edit owns this pass, not the unfinished stroke.
+                     session.cancel_stroke();
+-                    editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+                     editor.message = session
+                         .set_exterior_walls(controls.exterior)
+                         .err()
+
+75c8993b8c1748b5877945f292adb64006a2c5811ade0b94c10b0fa6d22b8f11
