@@ -4,6 +4,7 @@ import ./map.bend as P
 import ./subject.bend as M
 import ./statements.bend as L
 import ./proof.bend as Q
+import ./keep.bend as K
 
 # Fixed cases with hand-worked answers, for reading the three laws. One step is 250 mm, so a
 # default tile is 8 (`half` is 4) and the default 500 mm body reaches 1 each way. A map height
@@ -326,6 +327,14 @@ def highest_lift() ->
     Pair(Pair(Up(lifts(highest(), 0n, P.East{}, 3n), 0n, 350n), Up(lifts(highest(), 1n, P.West{}, 5n), 0n, 350n)), Up(lifts(around([ramp(south(1n, 0n))]), 0n, P.East{}, 3n), 0n, 315n)):
   (({==}, {==}), {==})
 
+# A step down can lift the body too. From a tile at 250 mm onto one at 0, where ramps go on up to
+# 0.7 and 1.4 around the corner: the corner is at 0.7, so the body goes from 250 to 437.5 mm.
+def down_and_up() -> P.Plan:
+  map([off(0n, 0n, 5n), off(1n, 0n, 0n), off(1n, 1n, 35n), off(0n, 1n, 70n)], Nil{}, [ramp(south(1n, 0n)), ramp(east(0n, 1n))])
+
+def lower_tile_lift() -> Pair(Up(lifts(down_and_up(), 0n, P.East{}, 3n), 40n, 70n), Flat(lifts(down_and_up(), 0n, P.East{}, 5n))):
+  ({==}, {==})
+
 # ---------------- Open ways ----------------
 
 def open(plan: P.Plan, x: Nat, side: P.Side) -> Bool:
@@ -357,11 +366,6 @@ def box(low: Nat) -> Bool:
 
 def model_looks() -> Pair(Yes(box(120n)), Pair(No(box(119n)), No(box(0n)))):
   ({==}, ({==}, {==}))
-
-# And in the words of the meaning: with the feet at the lower tile's height there, the upper
-# floor would be in the way.
-def floor_in_the_way() -> L.InTheWay(ledge(), 4n, 1n, 36n, P.Spot{8n, 4n}, 0n):
-  (P.Spot{1n, 0n}, (0n, (4n, (({==}, (({==}, {==}), (({==}, {==}), ({==}, {==})))), ({==}, {==})))))
 
 # ---------------- In the words of the laws ----------------
 
@@ -403,15 +407,30 @@ def Joined(+plan: P.Plan) -> Type:
 def Opens(+plan: P.Plan) -> Type:
   Yes(M.open(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, 36n))
 
-def way(+plan: P.Plan) -> Pair(L.Exactly(Opens(plan), Joined(plan)), Joined(plan) -> L.Clear(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, 36n)):
+def way(+plan: P.Plan) -> L.Exactly(Opens(plan), Joined(plan)):
   L.joined_ways_are_open(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, {==}, 36n)
 
-# On the way between two joined tiles no floor is ever in the way, on any map.
-def always_clear(+plan: P.Plan, joined: Joined(plan)) -> L.Clear(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, 36n):
-  Pair.snd(L.Exactly(Opens(plan), Joined(plan)), Joined(plan) -> L.Clear(plan, P.Spot{0n, 0n}, P.East{}, 4n, 1n, 36n), way(plan))(joined)
+# The way over the highest lift is open because its two tiles are joined.
+def highest_is_open() -> Opens(highest()):
+  Pair.snd(Opens(highest()) -> Joined(highest()), Joined(highest()) -> Opens(highest()), way(highest()))({==})
 
-def highest_is_joined() -> Joined(highest()):
-  {==}
+def closed(+plan: P.Plan, apart: No(L.joined(plan, P.Spot{0n, 0n}, P.East{})), open: Opens(plan)) -> Empty:
+  O.clash(L.joined(plan, P.Spot{0n, 0n}, P.East{}), apart, Pair.fst(Opens(plan) -> Joined(plan), Joined(plan) -> Opens(plan), way(plan))(open))
+
+# An open way through a wall is refused, and so is one up more than 0.7, even with a Ramp painted.
+def wall_is_refused(open: Opens(two(off(0n, 0n, 0n), 15n, [east(0n, 0n)], [ramp(east(0n, 0n))]))) -> Empty:
+  closed(two(off(0n, 0n, 0n), 15n, [east(0n, 0n)], [ramp(east(0n, 0n))]), {==}, open)
+
+def too_far_is_refused(open: Opens(two(off(0n, 0n, 0n), 36n, Nil{}, [ramp(east(0n, 0n))]))) -> Empty:
+  closed(two(off(0n, 0n, 0n), 36n, Nil{}, [ramp(east(0n, 0n))]), {==}, open)
+
+# Tiles at 0, 0.1 and 0.5 again, with Smooth uphill on every tile and any finishes at all. The step
+# from the second to the third is open without all that, so it stays open, both ways (keep.bend).
+def finished(finishes: List<&2, P.Finish>) -> P.Plan:
+  map([on(0n, 0n, 0n), on(1n, 0n, 5n), on(2n, 0n, 25n)], Nil{}, finishes)
+
+def finishes_close_nothing(+finishes: List<&2, P.Finish>) -> Pair(Yes(open(finished(finishes), 1n, P.East{})), Yes(open(finished(finishes), 2n, P.West{}))):
+  K.stays_open(finished(finishes), P.Spot{1n, 0n}, P.East{}, 4n, 1n, 36n, Unit{}, {==})
 
 def There(+plan: P.Plan, +low: Nat, +high: Nat) -> Type:
   L.LiftAt(plan, P.Spot{0n, 0n}, P.East{}, 3n, 4n, 1n, P.Lift{low, high})

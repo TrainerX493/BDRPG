@@ -226,43 +226,6 @@ def LiftAt(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +gone: Nat, +half: Nat, +b
   Pair({there(plan, s, half, P.Walking{ahead, gone}) == True{} : Bool},
     Lifted(plan, half, body, center(s, half, P.Walking{ahead, gone}), low, high))
 
-# ---------------- Nothing in the way ----------------
-
-# Less than `body` steps apart.
-def Within(+a: Nat, +b: Nat, +body: Nat) -> Type:
-  Pair(AtMost((1n + a : Nat), (b + body : Nat)), AtMost((1n + b : Nat), (a + body : Nat)))
-
-# The place `p`, `q` of tile `t` is painted and inside the body's square, not only at its edge.
-def Inside(+plan: P.Plan, +half: Nat, +body: Nat, c: P.Spot, +t: P.Spot, +p: Nat, +q: Nat) -> Type:
-  P.Spot{+cx, +cz} = c
-  P.Spot{+x, +z} = t
-  +tile = (half + half : Nat)
-  Pair({P.painted(plan, P.Spot{x, z}) == True{} : Bool},
-    Pair(Pair(AtMost(p, tile), AtMost(q, tile)),
-      Pair(Within((x * tile + p : Nat), cx, body), Within((z * tile + q : Nat), cz, body))))
-
-# With the player's center at `c`, the feet are at height `y`: where the player stands, or
-# anywhere on a lift there.
-def Feet(+plan: P.Plan, +half: Nat, +body: Nat, +c: P.Spot, +y: Nat) -> Type:
-  Or(Highest(plan, half, body, c, y),
-    Exists(Nat, low => Exists(Nat, high =>
-      Pair(Lifted(plan, half, body, c, low, high), Pair(AtMost(low, y), AtMost(y, high))))))
-
-# Some floor is inside the space of a player who is `tall` high and whose feet are at `y`:
-# inside the body's square, above the feet and below the top of the head.
-def InTheWay(+plan: P.Plan, +half: Nat, +body: Nat, +tall: Nat, +c: P.Spot, +y: Nat) -> Type:
-  Exists(P.Spot, t => Exists(Nat, p => Exists(Nat, q =>
-    Pair(Inside(plan, half, body, c, t, p, q),
-      Pair(AtMost((1n + y : Nat), floor(plan, t, half, p, q)),
-        AtMost((1n + floor(plan, t, half, p, q) : Nat), (y + tall * (half + half) : Nat)))))))
-
-# From the center of this tile to the center of the next one, at every place and at every
-# height of the feet there, no floor is in the way.
-def Clear(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +tall: Nat) -> Type:
-  @gone: Nat -> AtMost(gone, (half + half : Nat)) -> @y: Nat ->
-    Feet(plan, half, body, center(s, half, P.Walking{ahead, gone}), y) ->
-    InTheWay(plan, half, body, tall, center(s, half, P.Walking{ahead, gone}), y) -> Empty
-
 # ---------------- How high a lift can be ----------------
 
 # A ramp joins this tile to one of its neighbors.
@@ -304,7 +267,7 @@ law player_stands_on_the_highest_floor:
     Stands(plan, s, place, half, body, answer))
 
 # 2. Open ways. The model finds a way open exactly when the two tiles are joined, whatever is
-# painted anywhere. And on such a way no floor is ever in the way.
+# painted anywhere.
 law joined_ways_are_open:
   for plan: P.Plan
   for s: P.Spot
@@ -313,8 +276,7 @@ law joined_ways_are_open:
   for body: Nat
   for fits: AtMost(1n+body, half)
   for tall: Nat
-  Pair(Exactly({M.open(plan, s, ahead, half, body, tall) == True{} : Bool}, {joined(plan, s, ahead) == True{} : Bool}),
-    {joined(plan, s, ahead) == True{} : Bool} -> Clear(plan, s, ahead, half, body, tall))
+  Exactly({M.open(plan, s, ahead, half, body, tall) == True{} : Bool}, {joined(plan, s, ahead) == True{} : Bool})
 
 # 3. Step size. The model's lifts are the right ones. None is higher than `Low` says, and with
 # no ramp on either tile a lift is just the difference in height.

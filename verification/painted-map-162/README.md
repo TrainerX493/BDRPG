@@ -1,6 +1,6 @@
 # Height, open ways and step size on a painted map (#162)
 
-**Proposed. Not signed.** A Bend proof about a model of BDRPG's painted maps, with their walls and their Step and Ramp finishes. The player always stands on the highest floor under them. The way between two joined tiles is always open, whatever is painted. And one step never lifts the player higher than a fixed limit, 2,187.5 mm at the default sizes. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-game) on generated maps instead. [PM1](laws/PM1.md) has the exact statements, what they mean and what they leave out. Read that page first.
+**Proposed. Not signed.** A Bend proof about a model of BDRPG's painted maps, with their walls and their Step and Ramp finishes. The player always stands on the highest floor under them. The way between two joined tiles is always open, whatever is painted. And one lift is never higher than a fixed limit, 2,187.5 mm at the default sizes. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-game) on generated maps instead. [PM1](laws/PM1.md) has the exact statements, what they mean and what they leave out. Read that page first.
 
 It carries [HS1](../highest-support-162/README.md) over from one row of given floor pieces to a whole map, where the tiles, walls, finishes and Smooth uphill choices decide what the floor is. It uses HS1's model and proof as they are, and changes no signed law.
 
@@ -10,6 +10,7 @@ It carries [HS1](../highest-support-162/README.md) over from one row of given fl
 | [statements.bend](statements.bend) | What the laws mean, and the three laws |
 | [subject.bend](subject.bend) | The model: links, ramps, the shape of each tile, heights, lifts and the moving body, step by step like the Rust code |
 | [proof.bend](proof.bend) and `parts/` | The proofs of the three laws |
+| [keep.bend](keep.bend) | What follows from the law of open ways: a way that is open with no finish and no Smooth uphill anywhere stays open with any of them, there and back. It is checked with the examples, which use it |
 | [examples.bend](examples.bend) | Hand-worked cases: where ramps go, turning and crossing ramps, heights, lifts and open ways. Also wrong answers that the meaning refuses, and why the body has to be narrower than a tile |
 | [answers.bend](answers.bend), [maps.txt](maps.txt) | A program that runs the model on 303 generated maps, and its answers. It works out a map's ramps once, so it calls `player.on`, `lift.on` and `open.on`, which `player`, `lift` and `open` in the laws only pass on to |
 
@@ -19,7 +20,7 @@ It carries [HS1](../highest-support-162/README.md) over from one row of given fl
 - **The floor.** `corner` shows that following ramps around a corner gives the lowest and highest center of the meaning. `spot`, `strip`, `fan`, `turn`, `plain`, `top`, `lift` and `face` show that under the body a tile's straight pieces reach exactly as high as its eight triangles do, for a tile that is flat, straight or turning. The highest piece at a place is HS1's signed theorem.
 - **Height.** `way`, `walk` and `under` show that no tile but the two of a way is ever under the body. So the highest piece of those two is the highest floor of the map there.
 - **Lifts.** `jump`, `touch`, `ledge` and `rise` show that the model's height changes at once exactly where only an edge of the body is on a tile, from the height without it to the height with it. `near`, `group`, `cap` and `edge` add up how far ramps can climb around one corner, and `low` gets the limit from that.
-- **Open ways.** `clear` shows from the meaning alone that nothing is in the way. `surface`, `room`, `sweep` and `open` show that the model's look for floor inside the moving body finds nothing at any place it tries.
+- **Open ways.** `inside`, `surface`, `room`, `sweep` and `open` show that between two joined tiles the model's look for floor inside the moving body finds nothing at any place it tries. So a way is open exactly when its two tiles are joined.
 
 Many steps need one inequality from others, about sums and products of heights and lengths. `linear.bend` proves a small checker for those. Each use names the numbers to multiply by. A script outside this folder found those numbers. Bend checks every use, so nothing rests on the script.
 
@@ -29,8 +30,8 @@ With the pinned [Bend 2.0.41 and Lean 4.34.0](../toolchains/bend-2.0.41/README.m
 
 | Entry | `--verdict` | Emitted book | Kernel run on the book |
 | --- | --- | --- | --- |
-| `proof.bend` | ALL PROOFS CHECK | `3399418c0e9713ccf6611506a1d95bd675e7f694c99c794cea6ca5fad77bc5f5` | ALL PROOFS CHECK |
-| `examples.bend` | ALL PROOFS CHECK | `8e96482add26a58b182ea223f30e3f1ba326efebedfeaa1c7c8204aa1a09b115` | ALL PROOFS CHECK |
+| `proof.bend` | ALL PROOFS CHECK | `80da6e9b877068b8a8d71f75f47c28277c44042598f7354877de746e4a917ad4` | ALL PROOFS CHECK |
+| `examples.bend` | ALL PROOFS CHECK | `b6129fe8f25a5e85350a15c6412404d92b5689548192503c4332d18d39fe8f83` | ALL PROOFS CHECK |
 
 There is no `@unsafe` definition, foreign code or `?` placeholder. In three copies of the emitted book, one law's proof was damaged: half a tile and the body swapped in the first, the body given as its own height in the second, half a tile given as the place in the third. The kernel refuses each at that law.
 
@@ -87,12 +88,16 @@ All but one make a law false, and not only unproved. They give a wrong answer to
 | The floor that the body stands on is in its way | `place_free` (sweep) | 96 | 1,408 | refused at `open_ways` |
 | The body is moved along at the painted heights | `joined_open` (open) | 96 | 822 | refused at `open_ways` |
 | No way is ever open | `open_joined` (open) | 96 | 2,730 | refused at `open_ways` |
+| A step of more than 250 mm beside a ramp is closed | `open_joined` (open) | 79 | 464 | refused at `open_ways` |
+| Every step without a ramp is closed | `open_joined` (open) | 81 | 1,078 | refused at `open_ways` |
 | The body is never held against the floor | `looked` (sweep) | 0 | none: the laws are **still true** | refused at `model_looks` |
 | The player can never be anywhere | `right` | 303 | 17,301 | refused at `run_centers` |
 
 The examples let two of the wrong ones pass, about lines under the body that no place in them depends on. The proof and the 303 maps don't.
 
-**One wrong model leaves the laws true:** the one that never holds the body against the floor. Law 2 says that nothing is ever in the way, so a model that doesn't look gives the same answers. Only `model_looks` in the examples, this proof and a reader of `subject.bend` tell the two apart. That is also why law 2 has its second half, which speaks about the floor itself and not about the model. But that half follows from law 1 with one floor in each column, so it doesn't vouch for the game's check for contact.
+**One wrong model leaves the laws true:** the one that never holds the body against the floor. On these maps nothing is ever in the way between two joined tiles, so a model that doesn't look gives the same answers. Only `model_looks` in the examples, this proof and a reader of `subject.bend` tell the two apart. No law here says anything about the game's own check for contact.
+
+**Law 2 itself refuses the two that close steps,** and not only this proof. For the tiles at 0, 0.1 and 0.5 in the examples, its words say that the step of 0.4 after the ramp is open, both ways. Bend checked in a copy of each that they contradict that model.
 
 ### Weakened meaning
 
@@ -133,12 +138,6 @@ A law can also be hollowed out by a wrong definition. A number counts the answer
 | `HighestBeside` counts the tile itself too | `lifted` (ledge) | false | pass |
 | `HighestBeside`: other places may be higher | `lifted` (ledge) | false | pass |
 | `LiftAt` where the player can't be | `lift_to.on` (rise) | false | pass |
-| `Inside` counts the edge of the body | `strict` (clear) | false | pass |
-| `Inside` counts empty ground, at height 0 | `in_of` (clear) | **still true** | pass |
-| `Feet` not on lifts | `blocked` (clear) | **still true** | pass |
-| `Feet` below a lift too | `blocked` (clear) | false | pass |
-| `InTheWay` only from two units above the feet | `not_in_way` (clear) | **still true** | pass |
-| `InTheWay` at the height of the feet too | `not_in_way` (clear) | false | pass |
 | `Low`: at most `reach`, no share | `low_as` (low) | false | pass |
 | `Low`: half the share | `low_as` (low) | false | pass |
 | `Low`: the share is always of `reach` | `low_as` (low) | **still true** | pass |
@@ -151,16 +150,15 @@ A law can also be hollowed out by a wrong definition. A number counts the answer
 | The law of open ways for a body as wide as a tile | `joined_ways_are_open` | seems still true: no way differs on 800 maps | pass |
 | The law of lifts for a body as wide as a tile | `lifts_are_low` | false | pass |
 | `fits` asks for a narrower body, in the height law | `player_stands_on_the_highest_floor` | **still true** | pass |
-| The law of open ways without `Clear` | `joined_ways_are_open` | **still true** | pass |
 | A way is open only between level tiles | `joined_ways_are_open` | false | pass |
 | `Plain` with a ramp on the next tile too | `lifts_are_low` | false | pass |
 | `Exactly` only from the model to the meaning | `lifts` (low) | **still true** | pass |
 | `Exactly` only from the meaning to the model | `lifts` (low) | **still true** | pass |
 
-Ten are still true, so a changed proof would pass:
+Six are still true, so a changed proof would pass:
 
-- Empty ground at height 0 changes nothing, under the body or inside it, because only the two joined tiles of a way are ever there.
-- The other eight make a law say less. Only reading them and the pinned hashes protect against that.
+- Empty ground at height 0 under the body changes nothing, because only the two joined tiles of a way are ever there.
+- The other five make a law say less. Only reading them and the pinned hashes protect against that.
 
 One more seems true, the law of open ways for a body exactly as wide as a tile. The law doesn't promise it, and the game has no such body.
 
@@ -195,7 +193,7 @@ So against a mistake like the others, the proof is no protection. The examples, 
 
 ## The model and the game
 
-[`generated_painted_maps_match_the_bend_model`](../../tests/ordinary_painted_maps.rs) runs in the normal suite, in under two seconds in a debug build. It builds 303 maps of 6 by 6 tiles in the game and compares them with the model's answers in `maps.txt`:
+[`generated_painted_maps_match_the_bend_model`](../../tests/ordinary_painted_maps.rs) runs in the normal suite. It builds 303 maps of 6 by 6 tiles in the game and compares them with the model's answers in `maps.txt`:
 
 | Compared | How many |
 | --- | --- |
@@ -216,9 +214,19 @@ The model tries every whole place, which takes long on maps with fine steps. So 
 
 No difference was found.
 
+PM1 leaves out maps with doors. The second test there, `doors_change_no_ramp_height_or_lift`, puts doors into 61 of the 303 maps, in about half of the places where two tiles meet without a wall. The model's answers for those maps without the doors still fit:
+
+| Compared, on the 61 maps with doors | How many |
+| --- | --- |
+| Which ramps there are | 723, 362 of them through a door |
+| The height at the center of every tile, and at places along ways | 580 centers lifted by a ramp, and 2,266 places |
+| Lifts at those places | 183, 85 of them through a door |
+
+It doesn't compare whether a way through a door is open, because a door blocks some bodies. No law covers these maps. Both tests together take about two seconds in a debug build.
+
 ### Faults in the Rust code
 
-These 63 changes to the kernel, each made alone in a copy, all fail the test:
+These 71 changes to the kernel, each made alone in a copy, all fail the tests:
 
 - **Ramps from Smooth uphill:** several ways up take the first one; no steepness limit; a limit 1 mm too high; a rise of exactly one tile's width is too steep; a level neighbor counts as a way up; the choice is ignored, or missed on some tiles; a neighbor behind any finish, or behind a Step, isn't a way up.
 - **Crossing ramps:** all stay; only the low end is checked; only the high end is checked; painted ramps that cross are left out too; a ramp that is painted over no longer crosses.
@@ -228,13 +236,14 @@ These 63 changes to the kernel, each made alone in a copy, all fail the test:
 - **Wide bodies:** over 1,900 mm treated as 1,900; every body 1 mm too narrow.
 - **Contact:** a turning tile's corners swapped, or its floor too high, or the body too wide there; the parts of a route checked at full length; a ramp that slopes the other way.
 - **Links:** 0.69 or 0.71 in place of 0.7; ramps and ways go through walls, or through walls painted from the other tile.
+- **Doors:** no ramp goes through one; one is no way up for Smooth uphill; a painted Ramp makes no ramp through one; one closes the way like a wall; one painted from the higher tile is missed; the route through one leaves out the ramps, or stays level at a plain step; ramps through one don't join at the corners. Only the test with doors sees these eight.
 
 So do 194 of 250 random ones, each one word, number or sign in the code for ramps, heights and contact. The other 56 were read one by one:
 
 - 31 are in the game's own check for contact, which then overlooks a floor or stays as it was. This test can't notice that, because on these maps nothing is ever in the way. Other tests of the game catch 19 of them.
 - 25 change what is drawn or reported, a rule for stacked floors, or nothing at all. One of them would take a ramp that rises 0.1 mm for flat, which no map here has. Other tests catch 10.
 
-This is agreement on those maps, not a proof about the Rust code. Doors, openings, stacked floors, custom surfaces, portals and roofs aren't on them. An opening counts as no wall: in a run that isn't kept, one on every face without a wall changed nothing on these maps.
+This is agreement on those maps, not a proof about the Rust code. Openings, stacked floors, custom surfaces, portals and roofs aren't on them. An opening counts as no wall: in a run that isn't kept, one on every face without a wall changed nothing on these maps.
 
 ### Making the answers again
 
@@ -252,7 +261,7 @@ Then update its line in `SOURCES.sha256`, and the hash of that file in `tools/ve
 
 ## Reviews
 
-An earlier version of this package, up to `adf677cf`, was reviewed in [pull request 356](https://github.com/TrainerX493/BDRPG/pull/356). It described the ramps and the step limit that the game had before #358 and #360, and was never signed. This version replaces it, so those reviews don't cover it. These are the reviews of this version:
+An earlier version of this package, up to `adf677cf`, was reviewed in [pull request 356](https://github.com/TrainerX493/BDRPG/pull/356). It described the ramps and the step limit that the game had before #358 and #360, and was never signed. This version replaces it, so those reviews don't cover it. R1 is the first review of this version. It read a law 2 with a second half that isn't there any more. Law 2 as it is now, `keep.bend` and the test with doors still need theirs.
 
 | Round | Reviewed | Verdict |
 | --- | --- | --- |

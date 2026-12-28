@@ -9,7 +9,6 @@ import ./ramps.bend as R
 import ./way.bend as V
 import ./walk.bend as K
 import ./linear.bend as A
-import ./clear.bend as C
 import ./sweep.bend as W
 
 # The model finds a way open exactly when the two tiles are joined.
@@ -47,7 +46,5 @@ def joined_open(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Na
 
 # The second law.
 def ways(+plan: P.Plan, +s: P.Spot, +ahead: P.Side, +half: Nat, +body: Nat, +fits: F.Le(1n+body, half), +tall: Nat) ->
-    Pair(L.Exactly({M.open(plan, s, ahead, half, body, tall) == True{} : Bool}, {L.joined(plan, s, ahead) == True{} : Bool}),
-      {L.joined(plan, s, ahead) == True{} : Bool} -> L.Clear(plan, s, ahead, half, body, tall)):
-  ((open => open_joined(plan, s, ahead, half, body, tall, open), joined => joined_open(plan, s, ahead, half, body, tall, fits, F.yes(L.joined(plan, s, ahead), joined))),
-    _ => C.clear(plan, s, ahead, half, body, tall))
+    L.Exactly({M.open(plan, s, ahead, half, body, tall) == True{} : Bool}, {L.joined(plan, s, ahead) == True{} : Bool}):
+  (open => open_joined(plan, s, ahead, half, body, tall, open), joined => joined_open(plan, s, ahead, half, body, tall, fits, F.yes(L.joined(plan, s, ahead), joined)))

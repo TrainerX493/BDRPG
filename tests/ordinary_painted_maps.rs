@@ -4,11 +4,14 @@
 //! The expected answers were made by the Bend model behind the proposed law PM1, from the
 //! same painted map: tiles, walls, finishes, Smooth uphill and sizes. This test never works
 //! out where a ramp goes. Bounded generated evidence, not a proof.
+//!
+//! PM1 leaves out maps with doors. The second test puts doors into some of the same maps, and
+//! checks that the ramps, heights and lifts stay what the model says without them.
 #![cfg(not(target_family = "wasm"))]
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, Finish, NodeId};
 use bdrpg::metrics::Dimensions;
-use bdrpg::navigation::{CompiledMap, LinkId, Traversal, WalkRoute};
+use bdrpg::navigation::{CompiledMap, LinkId, Travel, Traversal, WalkRoute};
 use bdrpg::spatial::{Cell, Elevation, Side};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -60,6 +63,8 @@ struct Map {
     tiles: BTreeMap<Spot, (i32, bool)>,
     /// A wall between a spot and the next one east or south, painted from the second one or not.
     walls: BTreeMap<[Spot; 2], bool>,
+    /// Doors in the same way. The model has none, so it isn't asked about them.
+    doors: BTreeMap<[Spot; 2], bool>,
     /// Ramp or Step, painted between a spot and the next one east or south.
     finishes: BTreeMap<[Spot; 2], bool>,
     /// Steps in the largest length that fits both half a tile and half the body.
@@ -196,14 +201,15 @@ impl Map {
                 .iter()
                 .map(|(&at, tile)| Edit::SetSmoothUphill(self.id(at), tile.1)),
         );
-        for (i, (&[a, b], &from_second)) in self.walls.iter().enumerate() {
+        let walls = self.walls.iter().map(|wall| (BoundaryKind::Wall, wall));
+        let doors = self.doors.iter().map(|door| (BoundaryKind::Door, door));
+        for (i, (kind, (&[a, b], &from_second))) in walls.chain(doors).enumerate() {
             let [at, to] = if from_second { [b, a] } else { [a, b] };
-            let side = side_to(at, to);
-            let wall = Boundary {
+            let boundary = Boundary {
                 id: BoundaryId(i as u64 + 1),
-                kind: BoundaryKind::Wall,
+                kind,
             };
-            edits.push(Edit::SetBoundary(self.id(at), side, wall));
+            edits.push(Edit::SetBoundary(self.id(at), side_to(at, to), boundary));
         }
         edits.extend(self.finishes.iter().map(|(&[a, b], &ramp)| {
             let finish = if ramp { Finish::Ramp } else { Finish::Step };
@@ -367,6 +373,7 @@ fn generate_map(random: &mut Random, round: usize) -> Map {
         origin: [0; 2].map(|_| random.pick(&[0, -7, 1000])),
         tiles,
         walls,
+        doors: BTreeMap::new(),
         finishes,
         steps,
         ways: Vec::new(),
@@ -549,6 +556,10 @@ struct Seen {
     lifts: usize,
     highest: usize,
     wide: usize,
+    /// Ways through a door, how many of them are on a ramp, and the lifts there.
+    doors: usize,
+    door_ramps: usize,
+    door_lifts: usize,
 }
 
 fn spot_and_side(text: &str) -> (Spot, Side) {
@@ -650,6 +661,14 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
                 }
                 continue;
             }
+            if map.doors.contains_key(&line_of(at, to)) {
+                // Joined through the door. Whether it's open is up to the door and the body.
+                let travel = compiled.links()[&link].travel;
+                assert!(matches!(travel, Travel::Door(_)), "{map:?} {at:?} {side:?}");
+                seen.doors += 1;
+                seen.door_ramps += usize::from(has_ramp(at, to));
+                continue;
+            }
             // Open where the model moved the body along the way, or joined where it didn't.
             assert_eq!(
                 way,
@@ -703,6 +722,8 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
                 near(to, height);
                 seen.lifts += 1;
                 seen.highest += usize::from(height - low > most - 1e-6);
+                let door = map.doors.contains_key(&line_of(*at, next(*at, *side)));
+                seen.door_lifts += usize::from(door);
             }
             seen.places += 1;
         }
@@ -710,19 +731,31 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeSet<(Spot, Spot)> {
     ramps
 }
 
+/// The model's answer for each of these maps.
+fn answers(maps: &[Map]) -> Vec<&'static str> {
+    // First the hashes of the files that gave the answers, for tools/verify.sh.
+    let mut lines = MODEL.lines().skip(4);
+    let answers = maps
+        .iter()
+        .map(|map| {
+            let (query, answer) = lines.next().unwrap().split_once(" = ").unwrap();
+            assert_eq!(query, map.query(), "{map:?}: maps.txt is out of date");
+            answer
+        })
+        .collect();
+    assert_eq!(lines.next(), None);
+    answers
+}
+
 #[test]
 fn generated_painted_maps_match_the_bend_model() {
     let (maps, twins) = generate_maps();
     let mut seen = Seen::default();
-    // First the hashes of the files that gave the answers, for tools/verify.sh.
-    let mut lines = MODEL.lines().skip(4);
-    let mut ramps = Vec::new();
-    for map in &maps {
-        let (query, answer) = lines.next().unwrap().split_once(" = ").unwrap();
-        assert_eq!(query, map.query(), "{map:?}: maps.txt is out of date");
-        ramps.push(check(map, answer, &mut seen));
-    }
-    assert_eq!(lines.next(), None);
+    let ramps: Vec<_> = maps
+        .iter()
+        .zip(answers(&maps))
+        .map(|(map, answer)| check(map, answer, &mut seen))
+        .collect();
 
     // One other tile or wall decides, and the tile is next to neither end of the ramp. A
     // finish painted over the other ramp doesn't.
@@ -759,6 +792,31 @@ fn generated_painted_maps_match_the_bend_model() {
         seen.places > 11_000 && seen.lifts > 800 && seen.highest > 30,
         "{seen:?}"
     );
+}
+
+/// A door between two joined tiles changes no ramp, height or lift: the model's answers for
+/// the same map without the door still hold. No law covers these maps.
+#[test]
+fn doors_change_no_ramp_height_or_lift() {
+    let (maps, _) = generate_maps();
+    let mut random = Random(356);
+    let mut seen = Seen::default();
+    for (map, answer) in maps.iter().zip(answers(&maps)).step_by(5) {
+        let mut map = map.clone();
+        for &at in map.tiles.keys() {
+            for to in [next(at, Side::East), next(at, Side::South)] {
+                let ends = [at, to];
+                let free = map.tiles.contains_key(&to) && !map.walls.contains_key(&ends);
+                if free && random.one_in(2) {
+                    map.doors.insert(ends, random.one_in(2));
+                }
+            }
+        }
+        check(&map, answer, &mut seen);
+    }
+    println!("{seen:?}");
+    assert!(seen.doors > 2_500 && seen.door_ramps > 600, "{seen:?}");
+    assert!(seen.places > 2_000 && seen.door_lifts > 70, "{seen:?}");
 }
 
 /// Writes the questions for the Bend model; its answers are maps.txt.

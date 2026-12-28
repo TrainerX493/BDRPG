@@ -277,11 +277,11 @@ ROOTS
 check_painted_map() (
     cd verification/painted-map-162 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
-f49e08472f465ada92222cf85e8f60ffb4456754c7bb3c3dfc09b468b850410a  statements.bend
+8ca98746a63769651db7f2834d8589b338feefb9ea77c559a9d5fca7452de707  statements.bend
 b6d32ac76931fa678cda25f3c27142c67cf4561f0213b9e432e6cf0b3b16c364  map.bend
 8fb4b197dd8f8980efa3f97ddda1f1015bfc5c979d18ed7775c5b0f7ac2a0574  subject.bend
 ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
-22cb6ab140af6f44585c28e998cf5fe167100d58a7257b7f0ed6f3fb612e8d1f  SOURCES.sha256
+9e2b8939e92edb528fedfa099331355791713fe05a9540f2bc6e089e187d31d0  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

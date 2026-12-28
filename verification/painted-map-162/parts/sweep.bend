@@ -13,7 +13,7 @@ import ./way.bend as V
 import ./jump.bend as J
 import ./ledge.bend as E
 import ./group.bend as I
-import ./clear.bend as C
+import ./inside.bend as C
 import ./surface.bend as K
 import ./room.bend as D
 
