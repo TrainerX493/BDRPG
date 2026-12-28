@@ -354,6 +354,12 @@ fn height_field(
     if let Some(batch) =
         opening.filter(|_| widget.clicked_by(egui::PointerButton::Primary) && widget.has_focus())
     {
+        // When invalid text is drawn as a real TextEdit, its opening click
+        // moves a caret. The first focused pass would select the full old
+        // draft; do the same before consuming reserved same-frame typing.
+        if valid.is_none() {
+            numeric_draft::start_text(ui, id, text);
+        }
         let opened = batch.apply(
             ui,
             &widget,
@@ -365,6 +371,12 @@ fn height_field(
             &mut |action, text, _| adjust_draft(dims, exact, action, text),
         );
         opening_ends = opened.ends;
+        if !opened.ends && !opened.cancelled {
+            // The opening handover already initialized its caret and undo
+            // (also when only a live IME tail is deferred). Do not select all
+            // again on the next focused pass and replace newly typed text.
+            ui.data_mut(|data| data.insert_temp(id.with("editing"), true));
+        }
         if let Some(keys) = opened.forward {
             numeric_draft::forward_from_opening_click(ui, id, keys);
         }
@@ -1665,6 +1677,24 @@ fn a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace() {
         (vec![text("5"), press(Key::Tab)], "5", Some(false)),
         (vec![press(Key::Tab)], "1.2", Some(false)),
         (
+            vec![press(Key::ArrowUp), press(Key::Tab), press(Key::Space)],
+            "1.3",
+            Some(false),
+        ),
+        (
+            vec![
+                text("5"),
+                press(Key::ArrowUp),
+                Event::Ime(egui::ImeEvent::Preedit {
+                    text: "7".into(),
+                    active_range_chars: None,
+                }),
+                press(Key::Tab),
+            ],
+            "5.1",
+            Some(false),
+        ),
+        (
             vec![
                 Event::Ime(egui::ImeEvent::Commit("5".into())),
                 press(Key::ArrowUp),
@@ -1696,6 +1726,16 @@ fn a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace() {
             .center();
         h.event(Event::PointerMoved(pos));
         h.run();
+        let toggled_exact = keys.iter().any(|event| {
+            matches!(
+                event,
+                Event::Key {
+                    key: Key::Space,
+                    pressed: true,
+                    ..
+                }
+            )
+        });
         let shown = format!("{keys:?}");
         h.input_mut()
             .events
@@ -1709,6 +1749,11 @@ fn a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace() {
         h.step();
         h.run();
         assert_eq!(draft_text(&h), expected, "click, {shown}");
+        assert_eq!(
+            h.state().exact_paint_height,
+            toggled_exact,
+            "click, {shown}: Tab successor receives Space only"
+        );
         // The opening click owns the edit prefix; Tab must actually leave the field.
         if let Some(focused) = focused {
             assert_eq!(
@@ -1780,6 +1825,26 @@ fn wall_numeric_draft_orders_ime_commits_nudges_and_tab_in_the_workspace() {
             false,
         ),
         (vec![ime(""), press(Key::ArrowUp)], "1.3", false),
+        (
+            vec![
+                Event::Text("5".into()),
+                press(Key::ArrowUp),
+                preedit("7"),
+                press(Key::Tab),
+            ],
+            "5.1",
+            true,
+        ),
+        (
+            vec![
+                Event::Text("5".into()),
+                preedit("7"),
+                press(Key::Enter),
+                ime("6"),
+            ],
+            "5",
+            true,
+        ),
     ] {
         for split in [false, true] {
             let (_tmp, mut h) = full_numeric_harness(true);
@@ -1918,8 +1983,196 @@ fn opening_shift_tab_with_keys_reaches_the_split_workspace_predecessor() {
         );
         outcomes.push(h.ctx.memory(|mem| mem.focused()));
     }
+    assert!(
+        outcomes[0].is_some(),
+        "the split gesture has a native predecessor"
+    );
     assert_eq!(
         outcomes[0], outcomes[1],
         "opening Shift-Tab uses the native predecessor"
     );
+}
+
+#[test]
+fn opening_wall_click_preserves_the_caret_across_the_next_text_batch() {
+    use egui::{accesskit::Role, PointerButton};
+    use egui_kittest::kittest::Queryable;
+
+    for initial in ["1.2", "1.35", ""] {
+        for split in [false, true] {
+            let (_tmp, mut h) = full_numeric_harness(false);
+            let Some(Dialog::WallHeight(draft)) = h.state_mut().dialog.as_mut() else {
+                panic!("wall draft");
+            };
+            draft.text = initial.into();
+            h.run();
+            let pos = h
+                .get_by_role_and_label(Role::SpinButton, FIELD)
+                .rect()
+                .center();
+            h.event(Event::PointerMoved(pos));
+            h.run();
+            for pressed in [true, false] {
+                h.input_mut().events.push(Event::PointerButton {
+                    pos,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                });
+            }
+            if split {
+                h.step();
+                h.run();
+            }
+            h.input_mut().events.push(Event::Text("1.".into()));
+            h.step();
+            h.run();
+            assert_eq!(draft_text(&h), "1.", "{initial:?} split={split}");
+            h.event(Event::Text("5".into()));
+            h.run();
+            assert_eq!(draft_text(&h), "1.5", "{initial:?} split={split}");
+            assert_eq!(h.state().session.revision(), 0);
+            h.get_by_role_and_label(Role::Button, "Apply").click();
+            h.run();
+            assert_eq!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .dimensions()
+                    .wall_height_mm,
+                3750
+            );
+        }
+    }
+}
+
+#[test]
+fn wall_new_preedit_after_native_commit_preserves_the_latest_draft_on_exit() {
+    use egui::{accesskit::Role, ImeEvent};
+    use egui_kittest::kittest::Queryable;
+    for split in [false, true] {
+        for boundary in [Key::Tab, Key::Enter] {
+            let (_tmp, mut h) = full_numeric_harness(true);
+            h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+            h.run();
+            h.event(Event::Ime(ImeEvent::Preedit {
+                text: "5".into(),
+                active_range_chars: None,
+            }));
+            h.run();
+            assert_eq!(draft_text(&h), "5");
+            for event in [
+                Event::Ime(ImeEvent::Commit("5".into())),
+                Event::Ime(ImeEvent::Preedit {
+                    text: "6".into(),
+                    active_range_chars: None,
+                }),
+                press(boundary),
+                Event::Ime(ImeEvent::Commit("7".into())),
+            ] {
+                h.input_mut().events.push(event);
+                if split {
+                    h.step();
+                }
+            }
+            if !split {
+                h.step();
+            }
+            h.run();
+            assert_eq!(draft_text(&h), "5", "split={split}, {boundary:?}");
+            assert_eq!(h.state().session.revision(), 0);
+        }
+    }
+}
+
+#[test]
+fn wall_native_composition_undo_never_recovers_a_long_lived_preedit_candidate() {
+    use egui::{accesskit::Role, ImeEvent};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    let (_tmp, mut h) = full_numeric_harness(false);
+    h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+    h.run();
+    h.event(Event::Ime(ImeEvent::Preedit {
+        text: "5".into(),
+        active_range_chars: None,
+    }));
+    h.run();
+    h.run_steps(8);
+    assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
+    h.event(Event::Ime(ImeEvent::Commit("6".into())));
+    h.run();
+    assert_eq!(draft_text(&h), "6");
+    h.key_press_modifiers(Modifiers::COMMAND, Key::Z);
+    h.run();
+    assert_eq!(draft_text(&h), "1.2");
+    assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
+    assert_eq!(h.state().session.revision(), 0);
+}
+
+#[test]
+fn wall_opening_reverse_tab_suffix_is_not_replayed_into_a_replaced_prompt() {
+    use egui::{accesskit::Role, PointerButton};
+    use egui_kittest::kittest::Queryable;
+    let (_tmp, mut h) = full_numeric_harness(false);
+    h.ctx
+        .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+    let pos = h
+        .get_by_role_and_label(Role::SpinButton, FIELD)
+        .rect()
+        .center();
+    h.event(Event::PointerMoved(pos));
+    h.run();
+    for pressed in [true, false] {
+        h.input_mut().events.push(Event::PointerButton {
+            pos,
+            button: PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        });
+    }
+    h.input_mut()
+        .events
+        .extend([Event::Text("1.5".into()), shift_tab(), press(Key::Space)]);
+    h.step();
+    assert_eq!(draft_text(&h), "1.5");
+    let old_prompt = h.state().prompt;
+    let map = h.state().session.map_id();
+    super::ask_wall_height(h.state_mut(), map);
+    assert_ne!(h.state().prompt, old_prompt);
+    h.run_steps(4);
+    assert_eq!(draft_text(&h), "1.2");
+    assert!(!h.state().exact_paint_height);
+    assert_eq!(h.state().session.revision(), 0);
+}
+
+#[test]
+fn wall_uncommitted_preedit_enter_then_commit_does_not_enable_apply() {
+    use egui::{accesskit::Role, ImeEvent};
+    use egui_kittest::kittest::{NodeT, Queryable};
+    for split in [false, true] {
+        let (_tmp, mut h) = full_numeric_harness(false);
+        h.get_by_role_and_label(Role::SpinButton, FIELD).click();
+        h.run();
+        for event in [
+            Event::Ime(ImeEvent::Preedit {
+                text: "5".into(),
+                active_range_chars: None,
+            }),
+            press(Key::Enter),
+            Event::Ime(ImeEvent::Commit("6".into())),
+        ] {
+            h.input_mut().events.push(event);
+            if split {
+                h.step();
+            }
+        }
+        if !split {
+            h.step();
+        }
+        h.run();
+        assert_eq!(draft_text(&h), "1.2", "split={split}");
+        assert!(h.get_by_label("Apply").accesskit_node().is_disabled());
+        assert_eq!(h.state().session.revision(), 0);
+    }
 }

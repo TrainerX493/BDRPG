@@ -8,12 +8,11 @@ pub(crate) use crate::numeric_draft::{
 };
 use bdrpg::project::MapId;
 use bdrpg::spatial::Elevation;
-use bevy_egui::egui::{
-    self, accesskit, text_edit::TextEditState, Event, Id, Key, PointerButton, Ui,
-};
+use bevy_egui::egui::{self, text_edit::TextEditState, Event, Id, Key, PointerButton, Ui};
 use editor_model::{editable_elevation, EDITABLE_ELEVATIONS};
 #[cfg(test)]
 use egui::{
+    accesskit,
     text::{CCursor, CCursorRange},
     Modifiers,
 };

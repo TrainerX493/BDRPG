@@ -696,8 +696,11 @@ fn closed_composition(active: bool, events: &[Event]) -> bool {
 // A new live preedit keeps its native visual rendering, but any preceding
 // ordinary keys can be interpreted first. The cancellation snapshot then
 // includes those already-completed edits, not just the previous frame.
-fn live_preedit_start(events: &[Event]) -> Option<usize> {
-    let mut start = None;
+fn live_preedit_start(active_before: bool, events: &[Event]) -> Option<usize> {
+    // If the old native composition has not closed, there is no closed
+    // prefix before it. A later Commit resets the start so a new Preedit
+    // receives its own cancellation snapshot.
+    let mut start = active_before.then_some(0);
     for (at, event) in events.iter().enumerate() {
         match event {
             Event::Ime(egui::ImeEvent::Preedit { text, .. })
@@ -755,16 +758,24 @@ pub(crate) fn text_widget(
 ) -> Response {
     let prior = composition(ui, id, owner);
     let owned = interactive && ui.memory(|mem| mem.owns_ime_events(id));
-    if owned {
-        ui.input_mut(|input| {
+    let active = owned
+        && ui.input_mut(|input| {
             let mut active = prior.is_some();
+            let mut submitted = false;
             input.events.retain(|event| {
-                active = composition_after(active, std::slice::from_ref(event));
+                if submitted {
+                    // TextEdit breaks on Enter. A later Commit cannot prove
+                    // that an old focused field consumed its live preedit.
+                    return !active || !matches!(event, Event::Ime(_));
+                }
+                submitted = submit(event);
+                if !submitted {
+                    active = composition_after(active, std::slice::from_ref(event));
+                }
                 !active || !matches!(adjustment(event, id), Some(Adjustment::Nudge(_)))
             });
+            active
         });
-    }
-    let active = owned && ui.input(|input| composition_after(prior.is_some(), &input.events));
     // Avoid cloning text and the undo history every ordinary edit frame.
     let snapshot = if active && prior.is_none() {
         let state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
@@ -792,10 +803,26 @@ pub(crate) fn text_widget(
     }
     let widget = ui.add(edit);
     if owned {
-        if let Some(mut pending) = prior.or(snapshot).filter(|_| active) {
+        if let Some(mut pending) = prior.or(snapshot).filter(|_| active || !widget.has_focus()) {
             pending.pass = ui.ctx().cumulative_pass_nr();
             ui.data_mut(|data| data.insert_temp(id.with("numeric_preedit"), pending));
         } else {
+            // Ordinarily the ordered editor handles a native composition's
+            // closing Commit. If egui itself consumed the commit (e.g.
+            // combined pointer input), discard its transient undo entries.
+            if let Some(pending) = composition(ui, id, owner) {
+                let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
+                let mut undoer = pending.undoer;
+                let before = pending.cursor.unwrap_or_else(|| {
+                    CCursorRange::one(CCursor::new(pending.original.chars().count()))
+                });
+                undoer.add_undo(&(before, pending.original));
+                if let Some(cursor) = state.cursor.char_range() {
+                    undoer.feed_state(ui.input(|input| input.time), &(cursor, text.clone()));
+                }
+                state.set_undoer(undoer);
+                state.store(ui.ctx(), id);
+            }
             clear_composition(ui, id);
         }
     }
@@ -821,79 +848,90 @@ pub(crate) fn ordered_prefix(
     adjust: &mut Adjust<'_>,
 ) -> Option<bool> {
     let composing_before = composing(ui, id, owner);
-    let count = ui.input(|input| {
+    let (count, abandoned_end) = ui.input(|input| {
         if !numeric_keyboard_batch(input) || !leaving_by_tab && input.key_pressed(Key::Tab) {
             return None;
         }
-        let first_submit = input
-            .events
-            .iter()
-            .position(submit)
-            .unwrap_or(input.events.len());
-        let events = &input.events[..first_submit];
-        let count = if leaving_by_tab {
-            events.len()
-        } else if !composing_before
-            && !events
+        let submitting = input.events.iter().position(submit);
+        let end = submitting.unwrap_or(input.events.len());
+        let events = &input.events[..end];
+        let live_start = live_preedit_start(composing_before, events);
+        if leaving_by_tab || submitting.is_some() && live_start.is_some() {
+            // Interpret every completed edit before the live tail, then
+            // abandon only the unfinished composition before forwarding Tab.
+            Some((live_start.unwrap_or(end), live_start.map(|_| end)))
+        } else if let Some(start) = live_start.filter(|_| {
+            !events
                 .iter()
                 .any(|event| matches!(event, Event::PointerButton { .. }))
-        {
-            // Before a live Preedit, finish earlier ordinary edits. If the
-            // last nudge was during the composition, leave it with TextEdit.
-            if let Some(start) = live_preedit_start(events) {
-                start
-            } else {
-                events
-                    .iter()
-                    .rposition(|event| adjustment(event, id).is_some())?
-                    + 1
-            }
+        }) {
+            // A previously live native Preedit can Commit here, before
+            // another one starts. Interpret that closed prefix so TextEdit
+            // takes a new snapshot of the now-committed draft.
+            (start != 0).then_some((start, None))
         } else {
-            events
+            let adjustment_end = events
                 .iter()
-                .rposition(|event| adjustment(event, id).is_some())?
-                + 1
-        };
-        (count != 0).then_some(count)
+                .rposition(|event| adjustment(event, id).is_some())
+                .map(|last| last + 1);
+            let native_end = composing_before
+                .then(|| {
+                    events
+                        .iter()
+                        .position(|event| !composition_after(true, std::slice::from_ref(event)))
+                        .map(|last| last + 1)
+                })
+                .flatten()
+                .filter(|end| {
+                    // A native Commit that precedes a pointer gesture can
+                    // resolve for that press. A later one may belong to a
+                    // different control; don't interpret it here.
+                    events[..*end]
+                        .iter()
+                        .all(|event| !matches!(event, Event::PointerButton { .. }))
+                });
+            adjustment_end.max(native_end).map(|end| (end, None))
+        }
     })?;
-    let edits = ui.input(|input| input.events[..count].to_vec());
     let DraftEdit {
         text,
         edited,
         undo_adjustment,
     } = draft;
-    let Some((resolved, consumed)) = apply_edits(
-        ui,
-        id,
-        owner,
-        DraftEdit {
-            text: &mut *text,
-            edited: &mut *edited,
-            undo_adjustment,
-        },
-        &edits,
-        adjust,
-    ) else {
-        // An incomplete composition cannot be submitted or delivered to a
-        // different control. Keep native visual composition only while focused.
-        if leaving_by_tab {
-            cancel_composition(ui, id, owner, text);
-            let mut at = 0;
-            ui.input_mut(|input| {
-                input.events.retain(|event| {
-                    let keep = at >= count || !numeric_edit(event);
-                    at += 1;
-                    keep
-                })
-            });
-            return Some(false);
-        }
-        return None;
+    let (resolved, consumed) = if count == 0 {
+        (None, Vec::new())
+    } else {
+        let edits = ui.input(|input| input.events[..count].to_vec());
+        apply_edits(
+            ui,
+            id,
+            owner,
+            DraftEdit {
+                text: &mut *text,
+                edited: &mut *edited,
+                undo_adjustment,
+            },
+            &edits,
+            adjust,
+        )?
     };
+    if abandoned_end.is_some() {
+        // For a composition already open before this pass, its saved text
+        // is the last completed draft. New live input has not reached it.
+        *edited |= cancel_composition(ui, id, owner, text);
+    }
     ui.input_mut(|input| {
         let mut at = 0;
-        input.events.retain(|_| {
-            let keep = at >= count || !consumed[at];
+        input.events.retain(|event| {
+            let keep = if at < count {
+                !consumed[at]
+            } else if abandoned_end.is_some_and(|end| at < end) {
+                !numeric_edit(event)
+            } else {
+                // The live tail ended at Enter or Tab. A later IME Commit
+                // still belonging to it must not reach another owner.
+                abandoned_end.is_none() || !matches!(event, Event::Ime(_))
+            };
             at += 1;
             keep
         });
@@ -971,9 +1009,10 @@ fn apply_edits(
     let now = ui.input(|i| i.time);
     let mut undoer = if let Some(pending) = native {
         let mut undoer = pending.undoer;
-        if let Some(cursor) = pending.cursor {
-            undoer.feed_state(now, &(cursor, pending.original));
-        }
+        let cursor = pending
+            .cursor
+            .unwrap_or_else(|| CCursorRange::one(CCursor::new(pending.original.chars().count())));
+        undoer.add_undo(&(cursor, pending.original));
         undoer
     } else {
         let mut undoer = state.undoer();
@@ -1072,14 +1111,17 @@ impl Opening {
         let ends = end.is_some();
         let cancelled = end.is_some_and(|at| escape_press(&self.keys[at]));
         let prefix = &self.keys[..end.unwrap_or(self.keys.len())];
+        let live_start = live_preedit_start(false, prefix);
+        let closed = &prefix[..live_start.unwrap_or(prefix.len())];
         let resolved = if cancelled {
             None
-        } else if let Some((resolved, _)) = apply_edits(ui, id, self.owner, draft, prefix, adjust) {
-            resolved
         } else {
-            // An unfinished composition should open a real TextEdit on the
-            // next pass; never apply it at an Enter/Tab boundary.
-            if !ends {
+            let resolved = apply_edits(ui, id, self.owner, draft, closed, adjust)
+                .and_then(|(resolved, _)| resolved);
+            // Keep edits before a live preedit regardless of whether this
+            // click also leaves the field. Forward only the live tail to
+            // the new TextEdit if the same owner continues on the next pass.
+            if let Some(start) = live_start.filter(|_| !ends) {
                 ui.data_mut(|data| {
                     data.insert_temp(
                         self.owner.slot(),
@@ -1087,14 +1129,14 @@ impl Opening {
                             field: id,
                             owner: self.owner,
                             pass,
-                            keys: prefix.to_vec(),
+                            keys: prefix[start..].to_vec(),
                         },
                     )
                 });
             }
-            None
+            resolved
         };
-        let abandoned = !closed_composition(false, prefix);
+        let abandoned = live_start.is_some();
         let mut forward = None;
         if let Some((at, reverse)) = self.tab() {
             let keys = self

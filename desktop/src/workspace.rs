@@ -2877,6 +2877,27 @@ mod tests {
                 false,
             ),
             (vec![ime(""), key(Key::ArrowUp)], 10, false),
+            (vec![preedit("0.5"), key(Key::Enter), ime("0.7")], 0, true),
+            (
+                vec![
+                    egui::Event::Text("0.5".into()),
+                    key(Key::ArrowUp),
+                    preedit("0.7"),
+                    key(Key::Tab),
+                ],
+                60,
+                true,
+            ),
+            (
+                vec![
+                    egui::Event::Text("0.3".into()),
+                    preedit("0.5"),
+                    key(Key::Enter),
+                    ime("0.7"),
+                ],
+                30,
+                true,
+            ),
         ] {
             for split in [false, true] {
                 let root = tempfile::tempdir().unwrap();
@@ -2917,6 +2938,106 @@ mod tests {
                 );
                 assert_eq!(session.revision(), 1, "{case}");
             }
+        }
+    }
+
+    #[test]
+    fn paint_elevation_new_preedit_retains_the_prior_native_commit() {
+        use egui::ImeEvent;
+        let key = |key| egui::Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        };
+        for split in [false, true] {
+            for boundary in [Key::Tab, Key::Enter] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                h.get_by_role(Role::SpinButton).click();
+                h.run();
+                h.event(egui::Event::Ime(ImeEvent::Preedit {
+                    text: "0.5".into(),
+                    active_range_chars: None,
+                }));
+                h.run();
+                for event in [
+                    egui::Event::Ime(ImeEvent::Commit("0.5".into())),
+                    egui::Event::Ime(ImeEvent::Preedit {
+                        text: "0.7".into(),
+                        active_range_chars: None,
+                    }),
+                    key(boundary),
+                    egui::Event::Ime(ImeEvent::Commit("0.8".into())),
+                ] {
+                    h.input_mut().events.push(event);
+                    if split {
+                        h.step();
+                    }
+                }
+                if !split {
+                    h.step();
+                }
+                h.run();
+                assert_eq!(
+                    h.state().session.elevation.tenths(),
+                    50,
+                    "split={split} {boundary:?}"
+                );
+                assert_eq!(h.state().session.revision(), 0);
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                assert_eq!(h.state().session.revision(), 1);
+                assert!(h
+                    .state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell {
+                        x: 0,
+                        z: 0,
+                        level: Elevation::from_tenths(50).unwrap()
+                    })
+                    .is_some());
+            }
+        }
+    }
+
+    #[test]
+    fn opening_floor_live_preedit_does_not_discard_the_closed_prefix_before_tab() {
+        use egui::ImeEvent;
+        for split in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            let pos = h.get_by_role(Role::SpinButton).rect().center();
+            h.event(egui::Event::PointerMoved(pos));
+            h.run();
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            if split {
+                h.step();
+                h.run();
+            }
+            h.input_mut().events.push(egui::Event::Text("0.5".into()));
+            elevation_keys(&mut h, &[Key::ArrowUp]);
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Preedit {
+                    text: "0.7".into(),
+                    active_range_chars: None,
+                }));
+            elevation_keys(&mut h, &[Key::Tab]);
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Commit("0.8".into())));
+            h.step();
+            h.run();
+            assert_eq!(h.state().session.elevation.tenths(), 60, "split={split}");
+            assert_eq!(h.state().session.revision(), 0);
+            assert!(!h.get_by_role(Role::SpinButton).is_focused());
         }
     }
 
