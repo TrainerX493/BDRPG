@@ -45,7 +45,7 @@ for change in json.load(open(spec)):
     # Each history names itself when it fails, after what it says.
     first = (model or said or [(0, "")])[0]
     seed = re.search(r"^(seed \d+, step \d+), (.*)$", out[first[0]:], re.M)
-    where = f" ({seed[1]}, {seed[2][:60]})" if seed else ""
+    where = f" ({seed[1]}, {seed[2][:60]})" if seed else " (at the start)"
     if model:
         line = f"model: {first[1]}{where}"
     elif run.returncode:
