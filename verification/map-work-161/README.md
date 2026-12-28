@@ -116,9 +116,9 @@ git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha25
 [`every_map_keeps_what_the_model_says`](../../crates/editor-model/tests/map_work/mod.rs) runs in the normal suite on Linux. It plays 24 histories of 250 steps on three maps with a real `Session`, made by the generator of [the test of every kind of edit](../../crates/editor-model/tests/mixed_map_histories.rs): brushes, fills, copy, cut, paste, removals with their question, settings, Undo, Redo and Save. `answers.bend` runs this folder's own `subject.bend` on the same histories, and the test compares:
 
 - **At the start and after every step:** which map is open, everything on every map but the numbers of floors, sides and portals, and whether each has something for Undo and for Redo.
-- **At the end:** everything that Undo and Redo bring back on every map, and that nothing comes after it.
+- **At the end:** everything that Undo and Redo bring back on every map, and that nothing comes after it. One long history stops right after three Undos and a change at the limit of 50 steps, because more changes would hide a step that got lost there.
 
-What a change would make of a map comes from that test's reference, which is written in Rust and never asks the `Session`. So a wrong drawing can't agree with itself. Where the law says that nothing happens, the model gets a result that would show: letting go without a drag, a Yes on another map, and a Yes to an old question. The test has a list of 89 pairs of a step and its result, and fails if one of them never comes up. The `Session` is called in the way that the editor calls it.
+What a change would make of a map comes from that test's reference, which is written in Rust and never asks the `Session`. So a wrong drawing can't agree with itself. Where the law says that nothing happens, the model gets a result that would show: letting go without a drag, a Yes on another map, and a Yes to an old question. The test has a list of 90 pairs of a step and its result, and fails if one of them never comes up. The `Session` is called in the way that the editor calls it.
 
 Left out, because the model has them otherwise or not at all:
 
@@ -129,7 +129,7 @@ Left out, because the model has them otherwise or not at all:
 
 A setting during a drag is in, in the way of the editor, which ends the drag first. A `Session` alone would let it go on.
 
-- **The code changes:** [43 faults in the editor's code](../../docs/reviews/evidence/2026-12-28-i161-map-work/README.md), each made alone, all fail it, and the model's answers alone notice each. Every point of the law has some.
+- **The code changes:** [44 faults in the editor's code](../../docs/reviews/evidence/2026-12-28-i161-map-work/README.md), each made alone, all fail it, and the model's answers alone notice each. Every point of the law has some.
 - **The model changes:** the pinned hashes fail, and this test too, until `histories.txt` is made again.
 
 It found no bug, also not in [1,000 more histories](../../docs/reviews/evidence/2026-12-28-i161-map-work/README.md#a-larger-run). This is agreement on those histories, not a proof about the Rust code. The editor's own dialog isn't part of it: [a desktop test](../../desktop/src/workspace/tests/selection.rs), `no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo`, shows that each way to say No changes no map and keeps Redo.

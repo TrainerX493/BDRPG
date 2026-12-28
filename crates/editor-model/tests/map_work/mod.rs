@@ -164,6 +164,8 @@ struct Tie {
     pictures: Vec<Picture>,
     up: Option<Up>,
     history: History,
+    /// The last step was a change after Undo, when Undo and Redo together had all 50 steps.
+    after_undo_at_the_limit: bool,
     seen: BTreeMap<String, usize>,
 }
 
@@ -177,6 +179,7 @@ impl Tie {
                 question: Vec::new(),
                 said,
             },
+            after_undo_at_the_limit: false,
             seen: BTreeMap::new(),
         };
         // What the project has that was saved, before any Session opened it.
@@ -448,6 +451,8 @@ impl Tie {
 
     fn act(&mut self, command: &Command, cut: bool) {
         let open = self.open();
+        let here = self.editor.here();
+        let full = !here.future.is_empty() && here.past.len() + here.future.len() == UNDO_LIMIT;
         let step = self.step(command, cut);
         let ran = catch_unwind(AssertUnwindSafe(|| self.run(command, cut)));
         if let Some((word, name)) = step {
@@ -461,6 +466,8 @@ impl Tie {
                     (_, true) => "nothing",
                     _ => "changed",
                 };
+                let change = !matches!(command, Command::Undo | Command::Redo);
+                self.after_undo_at_the_limit = full && change && what == "changed";
                 self.saw(format!("{name}: {what}"));
             }
         }
@@ -523,6 +530,9 @@ impl Tie {
             if undos.len() == UNDO_LIMIT {
                 self.saw("All 50 steps for Undo: kept".into());
             }
+        }
+        if self.after_undo_at_the_limit {
+            self.saw("The last change, after Undo at the limit: the steps before it kept".into());
         }
         self.history.said = Some(said);
     }
@@ -593,6 +603,7 @@ Yes to Delete, the map is as it was: changed
 Yes to Delete, the map has changed: nothing
 Yes to Delete, the map was changed and is as it was: changed | nothing
 All 50 steps for Undo: kept
+The last change, after Undo at the limit: the steps before it kept
 ";
 
 fn play(seed: u64, said: Option<Said>) -> Tie {
@@ -610,7 +621,18 @@ fn play(seed: u64, said: Option<Said>) -> Tie {
         Command::Open(MapId(2)),
         Command::Confirm { cut: false },
     ]);
+    // The second history ends with a change after Undo. Later ones would fill Undo up again, and
+    // hide a step that got lost here. The first Undo may only end a drag.
+    let end = [
+        Command::Undo,
+        Command::Undo,
+        Command::Undo,
+        Command::OuterWalls(true),
+    ];
     for step in 0..STEPS {
+        if seed == SEEDS.start + 1 && step == STEPS - end.len() {
+            first = VecDeque::from(end);
+        }
         let cut = random.one_in(2);
         let mut command = loop {
             let command = first.pop_front();
