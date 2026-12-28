@@ -452,6 +452,73 @@ fn deleting_floors_without_their_wall_asks_first_and_cancel_changes_nothing() {
 }
 
 #[test]
+fn no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, hall, yard) = workspace(root.path());
+    // Each map with something for Undo, and something for Redo.
+    for (map, at) in [(yard, 0), (hall, 6)] {
+        let session = &mut h.state_mut().session;
+        assert!(session.open_map(map));
+        session.tool = Tool::Floor;
+        for x in at..at + 3 {
+            session.begin_stroke((x as f32 + 0.5, 0.5));
+            assert!(session.finish_stroke().unwrap());
+        }
+        assert!(session.undo());
+    }
+    h.state_mut().canvas.selecting.filter.boundaries = false;
+    select_hall(&mut h);
+    let maps = |h: &Harness<'_, Editor>| {
+        let maps = h.state().session.project().maps();
+        let maps = maps.iter().map(|(&id, map)| {
+            let history = (map.can_undo(), map.can_redo());
+            (id, map.dungeon().clone(), history)
+        });
+        maps.collect::<Vec<_>>()
+    };
+    let (before, revision) = (maps(&h), h.state().session.revision());
+    assert!(before.iter().all(|map| map.2 == (true, true)));
+
+    // The question comes with Delete and with Cut.
+    for (asks, modifiers, pressed) in [
+        ("Delete", Modifiers::NONE, egui::Key::Delete),
+        ("Cut", Modifiers::COMMAND, egui::Key::X),
+    ] {
+        for answer in ["No", "Escape", "a click outside"] {
+            key(&mut h, modifiers, pressed);
+            assert!(matches!(
+                h.state().dialog,
+                Some(Dialog::RemoveSelection { .. })
+            ));
+            assert!(h
+                .query_by_label(&format!("{asks} more than the selection?"))
+                .is_some());
+            match answer {
+                "No" => {
+                    h.get_by_role_and_label(Role::Button, "Cancel").click();
+                    h.run();
+                }
+                "Escape" => key(&mut h, Modifiers::NONE, egui::Key::Escape),
+                _ => {
+                    // On an empty tile, where a brush would paint.
+                    let at = tile_center(&h, 9, 0);
+                    click(&mut h, at, PointerButton::Primary);
+                }
+            }
+            assert!(h.state().dialog.is_none(), "{asks}, {answer}");
+            assert!(maps(&h) == before, "{asks}, {answer}");
+            assert_eq!(h.state().session.revision(), revision);
+            assert!(h.state().session.clipboard().is_none());
+            assert!(selected(&h).is_some_and(|contents| !contents.is_empty()));
+        }
+    }
+    // What Redo had is really there.
+    key(&mut h, Modifiers::COMMAND | Modifiers::SHIFT, egui::Key::Z);
+    assert_eq!(floors(&h), 9);
+    assert!(!h.state().session.can_redo());
+}
+
+#[test]
 fn deleting_a_wall_that_a_kept_floor_shares_asks_first() {
     let root = tempfile::tempdir().unwrap();
     let (mut h, _, _) = workspace(root.path());
