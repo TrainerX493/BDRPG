@@ -1122,16 +1122,17 @@ fn a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen() {
         assert_eq!(band(&h), Band::Fixed(-1));
 
         // Reopen in the immediately following pass, not after h.run() has
-        // let the focus-loss history expire. Confirm the very same number
-        // field actually ran in the reopened menu in this pass.
+        // let the focus-loss history expire. Check the committed band before
+        // inspecting widget IDs, so a stale-draft control fails on behavior.
         for pressed in [true, false] {
             elevation_button(&mut h, layers, pressed);
         }
         h.step();
         assert_eq!(h.ctx.cumulative_pass_nr(), pass + 2);
         assert!(egui::Popup::is_any_open(&h.ctx), "escape={escape}");
-        assert!(h.state().number_fields.contains(&owner), "escape={escape}");
         assert_eq!(band(&h), Band::Fixed(-1), "escape={escape}");
+        let reopened_fields = h.state().number_fields.clone();
+        assert!(!reopened_fields.contains(&owner), "escape={escape}");
         assert_eq!(snapshot(&h), before);
         assert_eq!(files(&directory), saved);
         assert!(h.state().session.stroke().is_none());
@@ -1141,6 +1142,11 @@ fn a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen() {
         h.run();
         let restored = h.get_by_label("Band elevation");
         assert!(restored.is_focused());
+        let new_owner = h.ctx.memory(|memory| memory.focused()).unwrap();
+        assert_ne!(new_owner, owner, "escape={escape}");
+        // The field used after settling is the one actually registered in
+        // the immediate reopen pass, not a field created by a later repaint.
+        assert!(reopened_fields.contains(&new_owner), "escape={escape}");
         assert_eq!(restored.value().as_deref(), Some("-1"), "escape={escape}");
         h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
         h.get_by_label("Band elevation").type_text("0");

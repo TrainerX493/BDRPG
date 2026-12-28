@@ -79,6 +79,16 @@ pub(super) fn view_menu(ui: &mut Ui, editor: &mut Editor) {
     }
 }
 
+/// The deferred integer edit must not carry across actual Layers sessions.
+/// Alternate between two field IDs, rather than accumulating private
+/// DragValue edit states at a new ID on every reopening.
+#[derive(Clone, Copy)]
+struct BandEditSession {
+    popup: egui::Id,
+    last_drawn_pass: u64,
+    slot: bool,
+}
+
 /// The reference bar under the tool options, shown while the open map has a reference. Returns
 /// whether **Layers** was open in this pass, when a press outside only closes it.
 pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) -> bool {
@@ -210,11 +220,30 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) ->
             next.offset = Offset::default();
         }
         // Layers has settings to edit in place, not one-shot menu commands.
+        //
+        // A deferred DragValue edit survives the frame that hides its widget.
+        // Egui reports lost focus for two passes, so immediately reopening
+        // the same field ID can accept a draft that Esc or Layers canceled.
+        // Use the real popup's state before toggling it, and keep its field
+        // identity only while that same menu was drawn and remains open.
+        let button_id = ui.next_auto_id();
+        let session_id = button_id.with(("reference-band-session", active.0, settings.reference.0));
+        let pass = ui.ctx().cumulative_pass_nr();
+        let previous = ui.data(|data| data.get_temp::<BandEditSession>(session_id));
+        let slot = previous.is_some_and(|session| {
+            if session.last_drawn_pass.checked_add(1) == Some(pass)
+                && egui::Popup::is_id_open(ui.ctx(), session.popup)
+            {
+                session.slot
+            } else {
+                !session.slot
+            }
+        });
         let layers = egui::containers::menu::MenuButton::new("Layers").config(
             egui::containers::menu::MenuConfig::new()
                 .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
         );
-        let (_, menu) = layers.ui(ui, |ui| {
+        let (button, menu) = layers.ui(ui, |ui| {
             ui.checkbox(&mut next.legend, "Legend")
                 .on_hover_text("Name both maps and the reference heights in the Map View's corner");
             if !supported {
@@ -257,31 +286,51 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) ->
                     }
                     let mut value = fixed;
                     let band_label = ui.label("Band elevation").id;
-                    editor.number_fields.push(ui.next_auto_id());
-                    if ui
-                        .add_enabled(
-                            matches!(next.band, Band::Fixed(_)),
-                            egui::DragValue::new(&mut value)
-                                .range(editable_bands())
-                                .speed(1.)
-                                .fixed_decimals(0)
-                                // Parse the whole draft on exit, not its integer
-                                // prefix while the user types a rejected decimal.
-                                .update_while_editing(false)
-                                .custom_parser(|text| text.trim().parse::<i16>().ok().map(f64::from)),
-                        )
-                        .labelled_by(band_label)
-                        .on_hover_text(
-                            "Whole band number. Enter or click outside to accept; Esc or Layers cancels an unaccepted draft.",
-                        )
-                        .changed()
-                    {
+                    let edited = ui
+                        .push_id(("reference-band", active.0, settings.reference.0, slot), |ui| {
+                            editor.number_fields.push(ui.next_auto_id());
+                            ui.add_enabled(
+                                matches!(next.band, Band::Fixed(_)),
+                                egui::DragValue::new(&mut value)
+                                    .range(editable_bands())
+                                    .speed(1.)
+                                    .fixed_decimals(0)
+                                    // Parse the whole draft on exit, not its integer
+                                    // prefix while the user types a rejected decimal.
+                                    .update_while_editing(false)
+                                    .custom_parser(|text| text.trim().parse::<i16>().ok().map(f64::from)),
+                            )
+                            .labelled_by(band_label)
+                            .on_hover_text(
+                                "Whole band number. Enter or click outside to accept; Esc or Layers cancels an unaccepted draft.",
+                            )
+                            .changed()
+                        })
+                        .inner;
+                    if edited {
                         next.band = Band::Fixed(value);
                     }
                 });
             });
         });
+        // MenuButton uses next_auto_id for its button. Store only an actual
+        // content pass; a closed/absent menu will not consume a slot. The
+        // previous slot cannot be reused until another session and a close
+        // have intervened, after egui's lost-focus window for that ID.
+        debug_assert_eq!(button.id, button_id);
         layers_open = menu.is_some();
+        if layers_open {
+            ui.data_mut(|data| {
+                data.insert_temp(
+                    session_id,
+                    BandEditSession {
+                        popup: egui::Popup::default_response_id(&button),
+                        last_drawn_pass: pass,
+                        slot,
+                    },
+                );
+            });
+        }
         if ui
             .add(Button::new("×").frame(false))
             .on_hover_text("Stop comparing. The reference map is unchanged.")
