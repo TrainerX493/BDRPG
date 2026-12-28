@@ -2122,11 +2122,11 @@ mod tests {
         for scale in [1., 1.5] {
             let root = tempfile::tempdir().unwrap();
             let mut h = elevation_harness(root.path(), scale);
-            let upper = "0.63".parse().unwrap();
+            let upper = Elevation::from_tenths(63).unwrap();
             let session = &mut h.state_mut().session;
             session.begin_stroke((0.5, 0.5));
             assert!(session.finish_stroke().unwrap());
-            session.elevation = "0.84".parse().unwrap();
+            session.elevation = Elevation::from_tenths(84).unwrap();
             session.begin_stroke((20.5, 0.5));
             assert!(session.finish_stroke().unwrap());
             session.elevation = Elevation::from_level(0);
@@ -2150,7 +2150,7 @@ mod tests {
                 .at(Cell {
                     x: 20,
                     z: 0,
-                    level: "0.84".parse().unwrap()
+                    level: Elevation::from_tenths(84).unwrap()
                 })
                 .is_some());
             // Paint has moved the nearby floor in the clicked column, not
