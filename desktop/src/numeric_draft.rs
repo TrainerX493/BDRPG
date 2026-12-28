@@ -491,7 +491,27 @@ pub(crate) fn resume(ctx: &egui::Context, owner: FieldOwner) {
         data.remove::<OpeningKeys>(owner.slot());
         (tab, text)
     });
+    let text = text.filter(|p| p.owner == owner && p.pass.checked_add(1) == Some(pass));
+    if tab
+        .as_ref()
+        .is_some_and(|p| p.owner != owner && p.pass.checked_add(1) == Some(pass))
+    {
+        // Egui installs the old prompt's queued predecessor at begin_pass.
+        // Its widget IDs no longer exist. Do not leave Accessibility or the
+        // new prompt with a focus target from the previous prompt.
+        ctx.memory_mut(|mem| {
+            if let Some(id) = mem.focused() {
+                mem.surrender_focus(id);
+            }
+        });
+    }
     if !safe_resume(ctx) {
+        if let Some(p) = text {
+            // A deferred opening preedit was never delivered. Its cancellation
+            // must still block this pass's map press or Apply, just as an
+            // already-visible native preedit would.
+            interrupt_composition(ctx, p.field, owner);
+        }
         return;
     }
     let keys = if let Some(p) = tab.filter(|p| {
@@ -502,11 +522,11 @@ pub(crate) fn resume(ctx: &egui::Context, owner: FieldOwner) {
             })
     }) {
         p.keys
-    } else if let Some(p) = text.filter(|p| {
-        p.owner == owner
-            && p.pass.checked_add(1) == Some(pass)
-            && ctx.memory(|mem| mem.has_focus(p.field))
-    }) {
+    } else if let Some(p) = text {
+        if !ctx.memory(|mem| mem.has_focus(p.field)) {
+            interrupt_composition(ctx, p.field, owner);
+            return;
+        }
         p.keys
     } else {
         return;
@@ -628,6 +648,86 @@ fn composition(ui: &Ui, id: Id, owner: FieldOwner) -> Option<Composition> {
     let pass = ui.ctx().cumulative_pass_nr();
     ui.data(|data| data.get_temp::<Composition>(id.with("numeric_preedit")))
         .filter(|pending| pending.owner == owner && pending.pass.saturating_add(1) >= pass)
+}
+
+#[derive(Clone)]
+struct InterruptedComposition {
+    owner: FieldOwner,
+    pass: u64,
+    awaiting_commit: bool,
+}
+
+// Egui interrupts composition on a caret gesture. Remember our restored
+// draft and reject the old session's trailing Commit: a standalone Commit
+// cannot be distinguished from the abandoned one until a new Preedit starts.
+fn interrupt_composition(ctx: &egui::Context, id: Id, owner: FieldOwner) {
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data_mut(|data| {
+        data.insert_temp(
+            id.with("numeric_ime_interrupted"),
+            InterruptedComposition {
+                owner,
+                pass,
+                awaiting_commit: true,
+            },
+        );
+    });
+    ctx.memory_mut(|mem| mem.interrupt_ime());
+    ctx.input_mut(|input| input.events.retain(|e| !matches!(e, Event::Ime(_))));
+}
+
+pub(crate) fn interrupted_composition(ui: &Ui, id: Id, owner: FieldOwner) -> bool {
+    ui.data(|data| data.get_temp::<InterruptedComposition>(id.with("numeric_ime_interrupted")))
+        .is_some_and(|p| p.owner == owner && p.pass == ui.ctx().cumulative_pass_nr())
+}
+
+fn filter_interrupted_ime(ui: &Ui, id: Id, owner: FieldOwner) {
+    let key = id.with("numeric_ime_interrupted");
+    let Some(mut pending) = ui.data(|data| data.get_temp::<InterruptedComposition>(key)) else {
+        return;
+    };
+    let pass = ui.ctx().cumulative_pass_nr();
+    if pending.owner != owner {
+        ui.data_mut(|data| data.remove::<InterruptedComposition>(key));
+        return;
+    }
+    if !pending.awaiting_commit {
+        return;
+    }
+    ui.input_mut(|input| {
+        let mut terminal = false;
+        input.events.retain(|event| {
+            if !pending.awaiting_commit {
+                return true;
+            }
+            match event {
+                Event::Ime(egui::ImeEvent::Preedit { text, .. })
+                    if !text.is_empty() && pending.pass != pass =>
+                {
+                    // A fresh preedit establishes the new composition owner.
+                    pending.awaiting_commit = false;
+                    true
+                }
+                Event::Ime(egui::ImeEvent::Commit(_)) => {
+                    terminal = true;
+                    false
+                }
+                Event::Ime(_) => false,
+                _ => true,
+            }
+        });
+        if terminal {
+            pending.awaiting_commit = false;
+        }
+    });
+    ui.data_mut(|data| data.insert_temp(key, pending));
+}
+
+fn pointer_boundary(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::PointerButton { .. } | Event::Touch { .. } | Event::PointerGone
+    )
 }
 
 fn clear_composition(ui: &Ui, id: Id) {
@@ -758,6 +858,9 @@ pub(crate) fn text_widget(
 ) -> Response {
     let prior = composition(ui, id, owner);
     let owned = interactive && ui.memory(|mem| mem.owns_ime_events(id));
+    if owned {
+        filter_interrupted_ime(ui, id, owner);
+    }
     let active = owned
         && ui.input_mut(|input| {
             let mut active = prior.is_some();
@@ -847,19 +950,40 @@ pub(crate) fn ordered_prefix(
     leaving_by_tab: bool,
     adjust: &mut Adjust<'_>,
 ) -> Option<bool> {
+    filter_interrupted_ime(ui, id, owner);
     let composing_before = composing(ui, id, owner);
-    let (count, abandoned_end) = ui.input(|input| {
+    let (count, abandoned_end, interrupted) = ui.input(|input| {
         if !numeric_keyboard_batch(input) || !leaving_by_tab && input.key_pressed(Key::Tab) {
             return None;
         }
         let submitting = input.events.iter().position(submit);
         let end = submitting.unwrap_or(input.events.len());
         let events = &input.events[..end];
+        if let Some(pointer) = events.iter().position(pointer_boundary) {
+            // TextEdit applies its pointer caret after keyboard events. A
+            // live candidate must never survive that caret resetting the
+            // native cursor purpose. Resolve only the unambiguous closed
+            // prefix and abandon IME after the pointer ownership boundary.
+            let before = &events[..pointer];
+            let live = live_preedit_start(composing_before, before);
+            let suffix_ime = events[pointer..].iter().any(|e| matches!(e, Event::Ime(_)));
+            if composing_before
+                || live.is_some()
+                || suffix_ime
+                || before.iter().any(|e| matches!(e, Event::Ime(_)))
+            {
+                return Some((
+                    live.unwrap_or(pointer),
+                    live.map(|_| pointer),
+                    live.is_some() || suffix_ime,
+                ));
+            }
+        }
         let live_start = live_preedit_start(composing_before, events);
         if leaving_by_tab || submitting.is_some() && live_start.is_some() {
             // Interpret every completed edit before the live tail, then
             // abandon only the unfinished composition before forwarding Tab.
-            Some((live_start.unwrap_or(end), live_start.map(|_| end)))
+            Some((live_start.unwrap_or(end), live_start.map(|_| end), false))
         } else if let Some(start) = live_start.filter(|_| {
             !events
                 .iter()
@@ -868,7 +992,7 @@ pub(crate) fn ordered_prefix(
             // A previously live native Preedit can Commit here, before
             // another one starts. Interpret that closed prefix so TextEdit
             // takes a new snapshot of the now-committed draft.
-            (start != 0).then_some((start, None))
+            (start != 0).then_some((start, None, false))
         } else {
             let adjustment_end = events
                 .iter()
@@ -890,7 +1014,7 @@ pub(crate) fn ordered_prefix(
                         .iter()
                         .all(|event| !matches!(event, Event::PointerButton { .. }))
                 });
-            adjustment_end.max(native_end).map(|end| (end, None))
+            adjustment_end.max(native_end).map(|end| (end, None, false))
         }
     })?;
     let DraftEdit {
@@ -930,12 +1054,15 @@ pub(crate) fn ordered_prefix(
             } else {
                 // The live tail ended at Enter or Tab. A later IME Commit
                 // still belonging to it must not reach another owner.
-                abandoned_end.is_none() || !matches!(event, Event::Ime(_))
+                (abandoned_end.is_none() && !interrupted) || !matches!(event, Event::Ime(_))
             };
             at += 1;
             keep
         });
     });
+    if interrupted {
+        interrupt_composition(ui.ctx(), id, owner);
+    }
     resolved
 }
 
@@ -1146,18 +1273,19 @@ impl Opening {
                 .filter(|event| !abandoned || !matches!(event, Event::Ime(_)))
                 .collect::<Vec<_>>();
             if reverse {
-                if !keys.is_empty() {
-                    ui.data_mut(|data| {
-                        data.insert_temp(
-                            self.owner.slot(),
-                            OpeningTab {
-                                from: id,
-                                owner: self.owner,
-                                pass,
-                                keys,
-                            },
-                        )
-                    });
+                let has_keys = !keys.is_empty();
+                ui.data_mut(|data| {
+                    data.insert_temp(
+                        self.owner.slot(),
+                        OpeningTab {
+                            from: id,
+                            owner: self.owner,
+                            pass,
+                            keys,
+                        },
+                    )
+                });
+                if has_keys {
                     ui.ctx()
                         .request_discard("Deliver numeric typing after native Shift-Tab");
                 }

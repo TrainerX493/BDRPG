@@ -496,7 +496,11 @@ pub(super) fn field(
     let abandoned_preedit = (finish || map_press || !interactive || !widget.has_focus())
         && pending_preedit
         && numeric_draft::cancel_composition(ui, id, owner, &mut draft.text);
-    let cancelled = opening_cancelled || finish && escape || abandoned_preedit;
+    let interrupted_preedit = numeric_draft::interrupted_composition(ui, id, owner);
+    let cancelled = opening_cancelled
+        || finish && escape
+        || abandoned_preedit
+        || interrupted_preedit && (finish || map_press || !interactive || !widget.has_focus());
     if interactive && !cancelled && !ambiguous_map_tab && finish && draft.edited {
         if let Some(level) = precision.parse(&draft.text) {
             *height = level;
