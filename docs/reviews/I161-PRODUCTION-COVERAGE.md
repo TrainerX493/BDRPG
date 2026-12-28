@@ -146,17 +146,17 @@ subject uses its own open map. The Disjoint comparison assumes that
 mapping at the typed boundary; it does not show how the editor supplies
 the argument or establish actual editor routing.
 
-The paired checks cover three typed histories. [#217][atomic-pr] checks
-the result of replaying Redo in a separate Project fixture. In five logged runs,
-the [native Apply pilot][native] observed a commit before the first
-frame without the dialog. These runs do not show how the editor routes
-later history commands or handles delayed or invalidated requests. The
-generated mixes through the editor's routing show the first in memory, for
-Wall Height only: not for brushes, the clipboard or other dialogs, and
-without the running editor's window and frame order. Late answers to a
-removal are checked below the UI, and that No, Escape and a click outside the
-question change no map and keep Redo in [a desktop test][no-test]. Arbitrary input histories and persistence
-remain open. [UW1][uw1] covers which version a save may replace.
+The paired checks cover three typed histories. [#217][atomic-pr] checks the
+result of replaying Redo in a separate Project fixture. In five logged runs,
+the [native Apply pilot][native] observed a commit before the first frame
+without the dialog. These runs do not show how the editor routes later history
+commands or handles delayed or invalidated requests. The generated mixes
+through the editor's routing show the first in memory, for Wall Height only:
+not for brushes, the clipboard or other dialogs, and without the running
+editor's window and frame order. Late answers to a removal are checked below
+the UI, and that No, Escape and a click outside the question change no map and
+keep Redo in [a desktop test][no-test]. Arbitrary input histories and
+persistence remain open. [UW1][uw1] covers which version a save may replace.
 
 [g-models]: ../../crates/editor-model/src/bend_histories.rs
 [g-answers]: ../../verification/production-161/README.md
