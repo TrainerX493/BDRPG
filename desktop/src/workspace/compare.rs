@@ -271,6 +271,9 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) ->
                                 .custom_parser(|text| text.trim().parse::<i16>().ok().map(f64::from)),
                         )
                         .labelled_by(band_label)
+                        .on_hover_text(
+                            "Whole band number. Enter or click outside to accept; Esc or Layers cancels an unaccepted draft.",
+                        )
                         .changed()
                     {
                         next.band = Band::Fixed(value);

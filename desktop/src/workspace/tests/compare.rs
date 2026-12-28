@@ -995,10 +995,59 @@ fn comparison_number_keys_step_by_one_cell_tick_or_band() {
     h.run();
     assert_eq!(settings(&h).unwrap().band, crate::compare::Band::Fixed(-1));
     unchanged(&h, "reject fractional band");
+
+    // A valid integer remains a draft while its field is focused. Closing
+    // Layers with its own toggle or Esc discards it; clicking the map outside
+    // the menu accepts it on focus loss, without painting or changing history.
+    for (text, dismiss, expected) in [("0", "Layers", -1), ("1", "Esc", -1), ("0", "Map View", 0)] {
+        h.get_by_label("Band elevation").click();
+        h.run();
+        assert!(h.get_by_label("Band elevation").is_focused());
+        let owner = h.ctx.memory(|memory| memory.focused()).unwrap();
+        h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+        h.get_by_label("Band elevation").type_text(text);
+        h.run();
+        let field = h.get_by_label("Band elevation");
+        assert!(field.is_focused(), "{dismiss}");
+        assert_eq!(field.value().as_deref(), Some(text), "{dismiss}");
+        assert_eq!(settings(&h).unwrap().band, crate::compare::Band::Fixed(-1));
+        unchanged(&h, "valid integer still pending");
+        match dismiss {
+            "Layers" => h.get_by_label("Layers").click(),
+            "Esc" => h.key_press(egui::Key::Escape),
+            _ => {
+                // The same empty cell used in the outside-click paint guard test.
+                let at = world(&h, -2.5, 5.5);
+                elevation_button(&mut h, at, true);
+                elevation_button(&mut h, at, false);
+            }
+        }
+        h.run();
+        assert!(h.query_by_label("Band elevation").is_none(), "{dismiss}");
+        assert!(!h.ctx.memory(|memory| memory.has_focus(owner)), "{dismiss}");
+        assert_eq!(
+            settings(&h).unwrap().band,
+            crate::compare::Band::Fixed(expected),
+            "{dismiss}"
+        );
+        assert!(h.state().session.stroke().is_none());
+        unchanged(&h, dismiss);
+        h.get_by_label("Layers").click();
+        h.run();
+        assert!(!h.get_by_label("Band elevation").is_focused());
+        assert_eq!(
+            settings(&h).unwrap().band,
+            crate::compare::Band::Fixed(expected),
+            "reopen after {dismiss}"
+        );
+        unchanged(&h, "reopen Layers");
+    }
     h.key_press(egui::Key::Escape);
     h.run();
     assert!(h.query_by_label("Band elevation").is_none());
     unchanged(&h, "dismiss Layers");
+    h.state_mut().session.save().unwrap();
+    unchanged(&h, "save after comparison edits");
 }
 
 #[test]
