@@ -59,7 +59,7 @@ fn workspace_with(
                 crate::shortcuts::route(ui.ctx(), editor);
                 crate::settle(ui.ctx(), editor, lost);
                 show(ui, editor);
-                crate::dialogs::show(ui.ctx(), editor, None);
+                crate::dialogs::show(ui.ctx(), editor, None, false);
             },
             editor,
         );

@@ -26,7 +26,7 @@ pub(super) use diagnostics::Diagnostics;
 use editor_model::{BrushShape, BrushSize, FillMode, Tool};
 pub(crate) use elevation::{
     claim_elevation_click_text, click_text_start, escape_press, keyboard_edit,
-    resume_elevation_tab, single_primary_gesture, tab_press,
+    single_primary_gesture, tab_press,
 };
 pub(super) use inventory::Inventory;
 pub(crate) use inventory::{find_id, guarded_click, primary_events_inside};
@@ -1107,10 +1107,12 @@ fn tool_options(
                 let precision =
                     elevation::Precision::for_brush(session.elevation, editor.exact_paint_height);
                 let requested_exact = requested_exact.filter(|_| navigation_enabled && !map_press);
+                let map = session.map_id();
                 let level = elevation::field(
                     &mut spinner,
                     &mut session.elevation,
                     &mut editor.message,
+                    map,
                     map_press,
                     precision,
                     requested_exact.is_some(),
@@ -1125,7 +1127,6 @@ fn tool_options(
                     }
                     ui.ctx().request_repaint();
                 }
-                elevation::remember_field(&spinner, id, session.map_id());
                 let stepper_enabled =
                     navigation_enabled && !map_press && session.stroke().is_none();
                 let preview = elevation::stepper(
@@ -2294,6 +2295,225 @@ mod tests {
     }
 
     #[test]
+    fn unfinished_preedit_blocks_inspector_press_and_matching_release() {
+        use egui::ImeEvent;
+        for split in [false, true] {
+            for deferred in [false, true] {
+                for label in ["Set start here", "Smooth uphill"] {
+                    let root = tempfile::tempdir().unwrap();
+                    let mut h = elevation_harness(root.path(), 1.);
+                    let session = &mut h.state_mut().session;
+                    session.begin_stroke((0.5, 0.5));
+                    assert!(session.finish_stroke().unwrap());
+                    session.elevation = Elevation::from_level(1);
+                    session.begin_stroke((1.5, 0.5));
+                    assert!(session.finish_stroke().unwrap());
+                    session.elevation = Elevation::from_level(0);
+                    let revision = session.revision();
+                    h.run();
+                    h.get_by_label("Outliner").click();
+                    h.run();
+                    h.get_by_label("Tile Space #1   (0, 0)").click();
+                    h.run();
+                    if deferred {
+                        h.ctx
+                            .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                        let pos = h.get_by_role(Role::SpinButton).rect().center();
+                        h.event(egui::Event::PointerMoved(pos));
+                        h.run();
+                        elevation_button(&mut h, pos, true);
+                        elevation_button(&mut h, pos, false);
+                    } else {
+                        h.get_by_role(Role::SpinButton).click();
+                        h.run();
+                    }
+                    h.input_mut()
+                        .events
+                        .push(egui::Event::Ime(ImeEvent::Preedit {
+                            text: "0.5".into(),
+                            active_range_chars: None,
+                        }));
+                    h.step();
+                    if !deferred {
+                        h.run();
+                    }
+                    let button = h.get_by_label(label).rect().center();
+                    elevation_button(&mut h, button, true);
+                    if split {
+                        h.step();
+                    }
+                    h.input_mut()
+                        .events
+                        .push(egui::Event::Ime(ImeEvent::Commit("0.8".into())));
+                    if split {
+                        h.step();
+                        assert_eq!(h.state().session.revision(), revision);
+                    }
+                    elevation_button(&mut h, button, false);
+                    h.run();
+                    let case = format!("{label}, split={split}, deferred={deferred}");
+                    assert_eq!(h.state().session.revision(), revision, "{case}");
+                    assert_eq!(
+                        h.state().session.elevation,
+                        Elevation::from_level(0),
+                        "{case}"
+                    );
+                    assert_eq!(
+                        h.state().canvas.inspection.current(&h.state().session),
+                        Some(crate::inspect::Target::Tile(bdrpg::dungeon::NodeId(1))),
+                        "{case}"
+                    );
+                    begin_elevation_input(&mut h, "-0.06");
+                    let button = h.get_by_label(label).rect().center();
+                    elevation_button(&mut h, button, true);
+                    if split {
+                        h.step();
+                    }
+                    elevation_button(&mut h, button, false);
+                    h.run();
+                    assert_eq!(h.state().session.elevation.tenths(), -6, "{case}");
+                    assert_eq!(h.state().session.revision(), revision + 1, "{case}");
+                    assert!(h.state_mut().session.undo(), "{case}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn floor_fresh_ime_after_an_ordinary_caret_click_uses_that_caret() {
+        use egui::ImeEvent;
+        for split in [false, true] {
+            for preedit in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                begin_elevation_input(&mut h, "0.3");
+                h.run();
+                let rect = h.get_by_role(Role::SpinButton).rect();
+                let pos = egui::pos2(rect.right() - 2.0, rect.center().y);
+                h.event(egui::Event::PointerMoved(pos));
+                h.run();
+                elevation_button(&mut h, pos, true);
+                if split {
+                    h.step();
+                }
+                elevation_button(&mut h, pos, false);
+                if split {
+                    h.step();
+                }
+                let mut events = vec![egui::Event::Ime(ImeEvent::Preedit {
+                    text: String::new(),
+                    active_range_chars: None,
+                })];
+                if preedit {
+                    events.push(egui::Event::Ime(ImeEvent::Preedit {
+                        text: "7".into(),
+                        active_range_chars: None,
+                    }));
+                }
+                events.push(egui::Event::Ime(ImeEvent::Commit("5".into())));
+                for event in events {
+                    h.input_mut().events.push(event);
+                    if split {
+                        h.step();
+                    }
+                }
+                if !split {
+                    h.step();
+                }
+                h.run();
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                let level = Elevation::from_tenths(35).unwrap();
+                assert_eq!(
+                    h.state().session.elevation,
+                    level,
+                    "split={split}, preedit={preedit}"
+                );
+                assert!(h
+                    .state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                    .is_some());
+                assert_eq!(h.state().session.revision(), 1);
+            }
+        }
+    }
+
+    #[test]
+    fn unfinished_preedit_blocks_fill_until_a_fresh_gesture() {
+        use egui::ImeEvent;
+        for deferred in [false, true] {
+            for split in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                let session = &mut h.state_mut().session;
+                for point in [(-0.5, 0.5), (1.5, 0.5), (0.5, -0.5), (0.5, 1.5)] {
+                    session.begin_stroke(point);
+                    assert!(session.finish_stroke().unwrap());
+                }
+                session.tool = Tool::Fill;
+                let revision = session.revision();
+                h.run();
+                if deferred {
+                    h.ctx
+                        .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                    let pos = h.get_by_role(Role::SpinButton).rect().center();
+                    h.event(egui::Event::PointerMoved(pos));
+                    h.run();
+                    elevation_button(&mut h, pos, true);
+                    elevation_button(&mut h, pos, false);
+                } else {
+                    h.get_by_role(Role::SpinButton).click();
+                    h.run();
+                }
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(ImeEvent::Preedit {
+                        text: "0.5".into(),
+                        active_range_chars: None,
+                    }));
+                h.step();
+                if !deferred {
+                    h.run();
+                }
+                let pos = tile_center(&h, 0, 0);
+                let cell = bdrpg::spatial::Cell::new(0, 0, 0);
+                elevation_button(&mut h, pos, true);
+                if split {
+                    h.step();
+                }
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(ImeEvent::Commit("0.8".into())));
+                if split {
+                    h.step();
+                    assert_eq!(h.state().session.revision(), revision);
+                }
+                elevation_button(&mut h, pos, false);
+                h.run();
+                let case = format!("split={split}, deferred={deferred}");
+                assert_eq!(h.state().session.revision(), revision, "{case}");
+                assert!(
+                    h.state().session.map().dungeon().at(cell).is_none(),
+                    "{case}"
+                );
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                assert_eq!(h.state().session.revision(), revision + 1, "{case}");
+                assert!(
+                    h.state().session.map().dungeon().at(cell).is_some(),
+                    "{case}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn paint_elevation_blur_keeps_exact_boundary_and_erase_targets() {
         use bdrpg::dungeon::BoundaryKind;
         use bdrpg::spatial::{Cell, Side};
@@ -2937,6 +3157,973 @@ mod tests {
                     elevation_modified_key(h, Key::Tab, mods);
                 });
             }
+        }
+    }
+
+    #[test]
+    fn raw_window_floor_terminal_and_first_paint_match_ordered_oracle() {
+        use crate::input::{
+            delivered_window_events, raw_commit, raw_move, raw_preedit, raw_primary,
+        };
+        use egui::ImeEvent;
+
+        for deferred in [false, true] {
+            for click_first in [false, true] {
+                for empty in [false, true] {
+                    let mut outcomes = Vec::new();
+                    for raw in [false, true] {
+                        let root = tempfile::tempdir().unwrap();
+                        let mut h = elevation_harness(root.path(), 1.);
+                        if deferred {
+                            h.ctx
+                                .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                            let pos = h.get_by_role(Role::SpinButton).rect().center();
+                            h.event(egui::Event::PointerMoved(pos));
+                            h.run();
+                            elevation_button(&mut h, pos, true);
+                            elevation_button(&mut h, pos, false);
+                            h.input_mut().events.push(egui::Event::Text("0.3".into()));
+                        } else {
+                            begin_elevation_input(&mut h, "0.3");
+                            h.run();
+                        }
+                        elevation_select_all(&mut h);
+                        h.input_mut()
+                            .events
+                            .push(egui::Event::Ime(ImeEvent::Preedit {
+                                text: "0.7".into(),
+                                active_range_chars: None,
+                            }));
+                        h.step();
+                        if !deferred {
+                            h.run();
+                        }
+                        let pos = tile_center(&h, 0, 0);
+                        let events = if raw {
+                            delivered_window_events(|window| {
+                                let mut events = vec![raw_move(window, pos)];
+                                let click = [raw_primary(window, true), raw_primary(window, false)];
+                                let mut terminal = Vec::new();
+                                if empty {
+                                    terminal.push(raw_preedit(window, ""));
+                                }
+                                terminal.push(raw_commit(window, "0.5"));
+                                if click_first {
+                                    events.extend(click);
+                                    events.extend(terminal);
+                                } else {
+                                    events.extend(terminal);
+                                    events.extend(click);
+                                }
+                                events
+                            })
+                        } else {
+                            let mut events = vec![egui::Event::PointerMoved(pos)];
+                            let click = [true, false].map(|pressed| egui::Event::PointerButton {
+                                pos,
+                                button: egui::PointerButton::Primary,
+                                pressed,
+                                modifiers: egui::Modifiers::NONE,
+                            });
+                            let mut terminal = Vec::new();
+                            if empty {
+                                terminal.push(egui::Event::Ime(ImeEvent::Preedit {
+                                    text: String::new(),
+                                    active_range_chars: None,
+                                }));
+                            }
+                            terminal.push(egui::Event::Ime(ImeEvent::Commit("0.5".into())));
+                            if click_first {
+                                events.extend(click);
+                                events.extend(terminal);
+                            } else {
+                                events.extend(terminal);
+                                events.extend(click);
+                            }
+                            events
+                        };
+                        h.input_mut().events.extend(events);
+                        h.step();
+                        h.run();
+                        let session = &h.state().session;
+                        let level = Elevation::from_tenths(50).unwrap();
+                        outcomes.push((
+                            session.elevation.tenths(),
+                            session.revision(),
+                            session
+                                .map()
+                                .dungeon()
+                                .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                                .is_some(),
+                        ));
+                    }
+                    let case =
+                        format!("deferred={deferred}, click_first={click_first}, empty={empty}");
+                    assert_eq!(outcomes[1], outcomes[0], "{case}: raw vs ordered egui");
+                    if !click_first {
+                        assert_eq!(outcomes[0], (50, 1, true), "{case}");
+                    } else {
+                        assert_eq!(
+                            outcomes[0],
+                            (0, 0, false),
+                            "{case}: no authored interrupted candidate"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn raw_window_ime_and_nudge_order_reaches_first_floor_paint() {
+        use crate::input::{delivered_window_events, raw_commit, raw_key};
+        use bevy::input::keyboard::{Key as NativeKey, KeyCode};
+
+        for reverse in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            h.get_by_role(Role::SpinButton).click();
+            h.run();
+            let events = delivered_window_events(|window| {
+                let commit = raw_commit(window, "0.5");
+                let up = raw_key(window, KeyCode::ArrowUp, NativeKey::ArrowUp);
+                if reverse {
+                    vec![up, commit]
+                } else {
+                    vec![commit, up]
+                }
+            });
+            h.input_mut().events.extend(events);
+            h.step();
+            h.run();
+            assert_eq!(h.state().session.revision(), 0, "reverse={reverse}");
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            let level = Elevation::from_tenths(if reverse { 50 } else { 60 }).unwrap();
+            assert_eq!(h.state().session.elevation, level, "reverse={reverse}");
+            assert!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                    .is_some(),
+                "reverse={reverse}"
+            );
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+
+    #[test]
+    fn caret_keys_during_preedit_cannot_change_the_first_painted_height() {
+        for split in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            let field = h.get_by_role(Role::SpinButton).rect().center();
+            h.event(egui::Event::PointerMoved(field));
+            h.run();
+            elevation_button(&mut h, field, true);
+            elevation_button(&mut h, field, false);
+            h.step();
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(egui::ImeEvent::Preedit {
+                    text: "1".into(),
+                    active_range_chars: None,
+                }));
+            elevation_keys(&mut h, &[Key::ArrowRight]);
+            if split {
+                h.step();
+                assert!(h.get_by_role(Role::SpinButton).is_focused());
+            }
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(egui::ImeEvent::Commit("0.5".into())));
+            elevation_keys(&mut h, &[Key::ArrowUp]);
+            h.step();
+            h.run();
+            assert_eq!(h.state().session.revision(), 0);
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            let level = Elevation::from_tenths(60).unwrap();
+            assert!(
+                h.state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                    .is_some(),
+                "split={split}"
+            );
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+
+    #[test]
+    fn arrow_after_tab_keeps_the_elevation_focus_target() {
+        for settled in [true, false] {
+            for reverse in [true, false] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                let field = h.get_by_role(Role::SpinButton).rect().center();
+                h.event(egui::Event::PointerMoved(field));
+                h.run();
+                elevation_button(&mut h, field, true);
+                elevation_button(&mut h, field, false);
+                h.step();
+                if settled {
+                    h.run();
+                }
+                let before = h.state().session.map().dungeon().exterior_walls();
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(egui::ImeEvent::Commit("0.5".into())));
+                let mods = if reverse {
+                    egui::Modifiers::SHIFT
+                } else {
+                    egui::Modifiers::NONE
+                };
+                elevation_modified_key(&mut h, Key::Tab, mods);
+                elevation_keys(&mut h, &[Key::ArrowUp, Key::Space]);
+                h.step();
+                h.run();
+                let target = if reverse { "Zoom out" } else { "Auto Wall" };
+                assert!(
+                    h.get_by_label(target).is_focused(),
+                    "{target}, settled={settled}"
+                );
+                let session = &h.state().session;
+                assert_eq!(
+                    session.map().dungeon().exterior_walls(),
+                    if reverse { before } else { !before }
+                );
+                assert_eq!(session.revision(), u64::from(!reverse));
+                let level = Elevation::from_tenths(50).unwrap();
+                assert_eq!(session.elevation, level);
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                assert!(h
+                    .state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                    .is_some());
+            }
+        }
+    }
+
+    #[test]
+    fn raw_window_ime_tab_space_reaches_floor_successor_and_first_paint() {
+        use crate::input::{delivered_window_events, raw_commit, raw_key};
+        use bevy::input::keyboard::{Key as NativeKey, KeyCode};
+
+        let root = tempfile::tempdir().unwrap();
+        let mut h = elevation_harness(root.path(), 1.);
+        h.get_by_role(Role::SpinButton).click();
+        h.run();
+        let before = h.state().session.map().dungeon().exterior_walls();
+        let events = delivered_window_events(|window| {
+            vec![
+                raw_commit(window, "0.5"),
+                raw_key(window, KeyCode::Tab, NativeKey::Tab),
+                raw_commit(window, "0.9"),
+                raw_key(window, KeyCode::Space, NativeKey::Space),
+            ]
+        });
+        h.input_mut().events.extend(events);
+        h.step();
+        h.run();
+        let level = Elevation::from_tenths(50).unwrap();
+        assert!(h.get_by_label("Auto Wall").is_focused());
+        assert_eq!(h.state().session.map().dungeon().exterior_walls(), !before);
+        assert_eq!(h.state().session.elevation, level);
+        assert_eq!(
+            h.state().session.revision(),
+            1,
+            "only the Auto Wall action authored"
+        );
+        h.get_by_role(Role::SpinButton).click();
+        h.run();
+        let pos = tile_center(&h, 0, 0);
+        elevation_button(&mut h, pos, true);
+        elevation_button(&mut h, pos, false);
+        h.run();
+        assert_eq!(
+            h.state().session.elevation,
+            level,
+            "no stale suffix on refocus"
+        );
+        assert!(h
+            .state()
+            .session
+            .map()
+            .dungeon()
+            .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+            .is_some());
+        assert_eq!(h.state().session.revision(), 2);
+    }
+
+    #[test]
+    fn paint_elevation_orders_ime_commits_nudges_and_tab_before_the_first_stroke() {
+        use egui::ImeEvent;
+        let ime = |s: &str| egui::Event::Ime(ImeEvent::Commit(s.into()));
+        let preedit = |s: &str| {
+            egui::Event::Ime(ImeEvent::Preedit {
+                text: s.into(),
+                active_range_chars: None,
+            })
+        };
+        let key = |key| egui::Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        };
+        for (events, ticks, leaving) in [
+            (vec![ime("0.5"), key(Key::ArrowUp)], 60, false),
+            (
+                vec![egui::Event::Text("0.5".into()), key(Key::ArrowUp), ime("6")],
+                66,
+                false,
+            ),
+            (vec![key(Key::ArrowUp), key(Key::Tab), ime("0.5")], 10, true),
+            (
+                vec![preedit("0.5"), ime("0.5"), key(Key::ArrowUp)],
+                60,
+                false,
+            ),
+            (vec![ime(""), key(Key::ArrowUp)], 10, false),
+            (vec![preedit("0.5"), key(Key::Enter), ime("0.7")], 0, true),
+            (
+                vec![
+                    egui::Event::Text("0.5".into()),
+                    key(Key::ArrowUp),
+                    preedit("0.7"),
+                    key(Key::Tab),
+                ],
+                60,
+                true,
+            ),
+            (
+                vec![
+                    egui::Event::Text("0.3".into()),
+                    preedit("0.5"),
+                    key(Key::Enter),
+                    ime("0.7"),
+                ],
+                30,
+                true,
+            ),
+        ] {
+            for split in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                h.get_by_role(Role::SpinButton).click();
+                h.run();
+                let case = format!("split={split}, {events:?}");
+                for event in events.iter().cloned() {
+                    h.input_mut().events.push(event);
+                    if split {
+                        h.step();
+                    }
+                }
+                if !split {
+                    h.step();
+                }
+                h.run();
+                assert_eq!(
+                    h.get_by_role(Role::SpinButton).is_focused(),
+                    !leaving,
+                    "{case}"
+                );
+                assert_eq!(h.state().session.revision(), 0, "{case}");
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                let session = &h.state().session;
+                let level = Elevation::from_tenths(ticks).unwrap();
+                assert_eq!(session.elevation, level, "{case}");
+                assert!(
+                    session
+                        .map()
+                        .dungeon()
+                        .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                        .is_some(),
+                    "{case}"
+                );
+                assert_eq!(session.revision(), 1, "{case}");
+            }
+        }
+    }
+
+    #[test]
+    fn paint_elevation_new_preedit_retains_the_prior_native_commit() {
+        use egui::ImeEvent;
+        let key = |key| egui::Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        };
+        for split in [false, true] {
+            for boundary in [Key::Tab, Key::Enter] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                h.get_by_role(Role::SpinButton).click();
+                h.run();
+                h.event(egui::Event::Ime(ImeEvent::Preedit {
+                    text: "0.5".into(),
+                    active_range_chars: None,
+                }));
+                h.run();
+                for event in [
+                    egui::Event::Ime(ImeEvent::Commit("0.5".into())),
+                    egui::Event::Ime(ImeEvent::Preedit {
+                        text: "0.7".into(),
+                        active_range_chars: None,
+                    }),
+                    key(boundary),
+                    egui::Event::Ime(ImeEvent::Commit("0.8".into())),
+                ] {
+                    h.input_mut().events.push(event);
+                    if split {
+                        h.step();
+                    }
+                }
+                if !split {
+                    h.step();
+                }
+                h.run();
+                assert_eq!(
+                    h.state().session.elevation.tenths(),
+                    50,
+                    "split={split} {boundary:?}"
+                );
+                assert_eq!(h.state().session.revision(), 0);
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                assert_eq!(h.state().session.revision(), 1);
+                assert!(h
+                    .state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell {
+                        x: 0,
+                        z: 0,
+                        level: Elevation::from_tenths(50).unwrap()
+                    })
+                    .is_some());
+            }
+        }
+    }
+
+    #[test]
+    fn opening_floor_live_preedit_does_not_discard_the_closed_prefix_before_tab() {
+        use egui::ImeEvent;
+        for split in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            let pos = h.get_by_role(Role::SpinButton).rect().center();
+            h.event(egui::Event::PointerMoved(pos));
+            h.run();
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            if split {
+                h.step();
+                h.run();
+            }
+            h.input_mut().events.push(egui::Event::Text("0.5".into()));
+            elevation_keys(&mut h, &[Key::ArrowUp]);
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Preedit {
+                    text: "0.7".into(),
+                    active_range_chars: None,
+                }));
+            elevation_keys(&mut h, &[Key::Tab]);
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Commit("0.8".into())));
+            h.step();
+            h.run();
+            assert_eq!(h.state().session.elevation.tenths(), 60, "split={split}");
+            assert_eq!(h.state().session.revision(), 0);
+            assert!(!h.get_by_role(Role::SpinButton).is_focused());
+        }
+    }
+
+    #[test]
+    fn paint_elevation_live_preedit_never_becomes_an_authored_height() {
+        use egui::ImeEvent;
+        let root = tempfile::tempdir().unwrap();
+        let mut h = elevation_harness(root.path(), 1.);
+        begin_elevation_input(&mut h, "0.3");
+        h.run();
+        elevation_select_all(&mut h);
+        h.input_mut()
+            .events
+            .push(egui::Event::Ime(ImeEvent::Preedit {
+                text: "0.5".into(),
+                active_range_chars: None,
+            }));
+        h.step();
+        h.run();
+        assert_eq!(h.state().session.revision(), 0);
+        assert_eq!(h.state().session.elevation, Elevation::from_level(0));
+        let pos = tile_center(&h, 0, 0);
+        elevation_button(&mut h, pos, true);
+        elevation_button(&mut h, pos, false);
+        h.run();
+        assert_eq!(h.state().session.revision(), 0);
+        assert!(h.state().session.map().dungeon().floors().is_empty());
+        assert_eq!(h.state().session.elevation, Elevation::from_level(0));
+    }
+
+    #[test]
+    fn floor_same_field_pointer_interrupts_preedit_before_paint() {
+        use egui::ImeEvent;
+        for split in [false, true] {
+            for terminal in [
+                ImeEvent::Preedit {
+                    text: String::new(),
+                    active_range_chars: None,
+                },
+                ImeEvent::Commit("0.7".into()),
+            ] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                begin_elevation_input(&mut h, "0.3");
+                h.run();
+                elevation_select_all(&mut h);
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(ImeEvent::Preedit {
+                        text: "0.5".into(),
+                        active_range_chars: None,
+                    }));
+                h.step();
+                h.run();
+                let rect = h.get_by_role(Role::SpinButton).rect();
+                let pos = egui::pos2(rect.right() - 2.0, rect.center().y);
+                h.event(egui::Event::PointerMoved(pos));
+                h.run();
+                elevation_button(&mut h, pos, true);
+                if split {
+                    h.step();
+                }
+                elevation_button(&mut h, pos, false);
+                if split {
+                    h.step();
+                }
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(terminal.clone()));
+                h.step();
+                h.run();
+                assert_eq!(h.state().session.revision(), 0);
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                let level = Elevation::from_tenths(30).unwrap();
+                assert_eq!(
+                    h.state().session.elevation,
+                    level,
+                    "split={split}, {terminal:?}"
+                );
+                assert!(h
+                    .state()
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                    .is_some());
+                assert_eq!(h.state().session.revision(), 1);
+            }
+        }
+    }
+
+    #[test]
+    fn floor_native_and_deferred_same_field_single_terminal_then_fresh_paint() {
+        use egui::ImeEvent;
+        for deferred in [false, true] {
+            for split in [false, true] {
+                for new_preedit in [false, true] {
+                    let root = tempfile::tempdir().unwrap();
+                    let mut h = elevation_harness(root.path(), 1.);
+                    let rect = h.get_by_role(Role::SpinButton).rect();
+                    let pos = egui::pos2(rect.right() - 2., rect.center().y);
+                    if deferred {
+                        h.ctx
+                            .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                        h.event(egui::Event::PointerMoved(pos));
+                        h.run();
+                        elevation_button(&mut h, pos, true);
+                        elevation_button(&mut h, pos, false);
+                    } else {
+                        h.get_by_role(Role::SpinButton).click();
+                        h.run();
+                    }
+                    h.input_mut()
+                        .events
+                        .push(egui::Event::Ime(ImeEvent::Preedit {
+                            text: "0.5".into(),
+                            active_range_chars: None,
+                        }));
+                    h.step();
+                    if !deferred {
+                        h.run();
+                    }
+                    elevation_button(&mut h, pos, true);
+                    if split {
+                        h.step();
+                    }
+                    elevation_button(&mut h, pos, false);
+                    if split {
+                        h.step();
+                    }
+                    if new_preedit {
+                        elevation_select_all(&mut h);
+                        h.input_mut()
+                            .events
+                            .push(egui::Event::Ime(ImeEvent::Preedit {
+                                text: "0.7".into(),
+                                active_range_chars: None,
+                            }));
+                        h.input_mut()
+                            .events
+                            .push(egui::Event::Ime(ImeEvent::Commit("0.35".into())));
+                    } else {
+                        h.input_mut()
+                            .events
+                            .push(egui::Event::Ime(ImeEvent::Commit("0.8".into())));
+                        h.step();
+                        h.run();
+                        assert_eq!(h.state().session.elevation, Elevation::from_level(0));
+                        elevation_select_all(&mut h);
+                        h.input_mut()
+                            .events
+                            .push(egui::Event::Ime(ImeEvent::Commit("0.35".into())));
+                    }
+                    // The completed fresh same-field draft must resolve even
+                    // though the preceding live composition was abandoned.
+                    elevation_keys(&mut h, &[Key::Enter]);
+                    h.step();
+                    h.run();
+                    let level = Elevation::from_tenths(35).unwrap();
+                    let case = format!("deferred={deferred}, split={split}, new={new_preedit}");
+                    assert_eq!(h.state().session.elevation, level, "{case}");
+                    assert_eq!(h.state().session.revision(), 0, "{case}");
+                    let pos = tile_center(&h, 0, 0);
+                    elevation_button(&mut h, pos, true);
+                    elevation_button(&mut h, pos, false);
+                    h.run();
+                    assert!(
+                        h.state()
+                            .session
+                            .map()
+                            .dungeon()
+                            .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                            .is_some(),
+                        "{case}"
+                    );
+                    assert_eq!(h.state().session.revision(), 1, "{case}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn floor_same_caret_batch_rejects_old_terminal_and_accepts_fresh_submit() {
+        use egui::ImeEvent;
+        for deferred in [false, true] {
+            for recover in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut h = elevation_harness(root.path(), 1.);
+                let rect = h.get_by_role(Role::SpinButton).rect();
+                let pos = egui::pos2(rect.right() - 2., rect.center().y);
+                if deferred {
+                    h.ctx
+                        .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+                    h.event(egui::Event::PointerMoved(pos));
+                    h.run();
+                    elevation_button(&mut h, pos, true);
+                    elevation_button(&mut h, pos, false);
+                    h.input_mut().events.push(egui::Event::Text("0.3".into()));
+                } else {
+                    begin_elevation_input(&mut h, "0.3");
+                    h.run();
+                }
+                elevation_select_all(&mut h);
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(ImeEvent::Preedit {
+                        text: "0.5".into(),
+                        active_range_chars: None,
+                    }));
+                h.step();
+                if !deferred {
+                    h.run();
+                }
+
+                // Both the ambiguous terminal and, when requested, the
+                // distinct committed edit and Enter are in the same caret
+                // batch. Without overwrite, a real first stroke proves the
+                // earlier valid 0.3 draft survived the rejected terminal.
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.input_mut()
+                    .events
+                    .push(egui::Event::Ime(ImeEvent::Commit("0.8".into())));
+                if recover {
+                    elevation_select_all(&mut h);
+                    h.input_mut()
+                        .events
+                        .push(egui::Event::Ime(ImeEvent::Commit("0.35".into())));
+                    elevation_keys(&mut h, &[Key::Enter]);
+                }
+                h.step();
+                h.run();
+                let level = Elevation::from_tenths(if recover { 35 } else { 30 }).unwrap();
+                let case = format!("deferred={deferred}, recover={recover}");
+                if recover {
+                    assert_eq!(h.state().session.elevation, level, "{case}");
+                }
+                assert_eq!(h.state().session.revision(), 0, "{case}");
+                let pos = tile_center(&h, 0, 0);
+                elevation_button(&mut h, pos, true);
+                elevation_button(&mut h, pos, false);
+                h.run();
+                assert_eq!(h.state().session.elevation, level, "{case}");
+                assert!(
+                    h.state()
+                        .session
+                        .map()
+                        .dungeon()
+                        .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                        .is_some(),
+                    "{case}"
+                );
+                assert_eq!(h.state().session.revision(), 1, "{case}");
+            }
+        }
+    }
+
+    #[test]
+    fn floor_focused_press_accepts_ime_before_matching_release() {
+        use egui::ImeEvent;
+        for schedule in 0..3 {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            begin_elevation_input(&mut h, "0.3");
+            h.run();
+            let rect = h.get_by_role(Role::SpinButton).rect();
+            let pos = egui::pos2(rect.right() - 2., rect.center().y);
+            h.event(egui::Event::PointerMoved(pos));
+            h.run();
+            elevation_button(&mut h, pos, true);
+            if schedule == 2 {
+                h.step();
+            }
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Preedit {
+                    text: "7".into(),
+                    active_range_chars: None,
+                }));
+            if schedule != 0 {
+                h.step();
+            }
+            elevation_button(&mut h, pos, false);
+            if schedule == 2 {
+                h.step();
+            }
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Commit("5".into())));
+            h.step();
+            h.run();
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            let level = Elevation::from_tenths(35).unwrap();
+            assert_eq!(h.state().session.elevation, level, "schedule={schedule}");
+            assert!(h
+                .state()
+                .session
+                .map()
+                .dungeon()
+                .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                .is_some());
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+
+    #[test]
+    fn floor_focused_caret_ime_tab_activates_the_native_successor() {
+        use egui::ImeEvent;
+        for split in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            begin_elevation_input(&mut h, "0.3");
+            h.run();
+            let before = h.state().session.map().dungeon().exterior_walls();
+            let pos = h.get_by_role(Role::SpinButton).rect().center();
+            h.event(egui::Event::PointerMoved(pos));
+            h.run();
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            if split {
+                h.step();
+                h.run();
+            }
+            elevation_select_all(&mut h);
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Commit("0.35".into())));
+            if split {
+                h.step();
+            }
+            elevation_keys(&mut h, &[Key::Tab]);
+            if split {
+                h.step();
+                h.run();
+                assert!(h.get_by_label("Auto Wall").is_focused());
+            }
+            elevation_keys(&mut h, &[Key::Space]);
+            h.step();
+            h.run();
+            assert!(h.get_by_label("Auto Wall").is_focused(), "split={split}");
+            assert_eq!(h.state().session.elevation.tenths(), 35, "split={split}");
+            assert_eq!(
+                h.state().session.map().dungeon().exterior_walls(),
+                !before,
+                "split={split}"
+            );
+            assert_eq!(h.state().session.revision(), 1, "split={split}");
+        }
+    }
+
+    #[test]
+    fn native_floor_preedit_external_press_and_held_terminal_leave_map_unchanged() {
+        use egui::ImeEvent;
+        for split in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            h.get_by_role(Role::SpinButton).click();
+            h.run();
+            h.event(egui::Event::Ime(ImeEvent::Preedit {
+                text: "0.5".into(),
+                active_range_chars: None,
+            }));
+            h.run();
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            if split {
+                h.step();
+            }
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Commit("0.8".into())));
+            if split {
+                h.step();
+                assert_eq!(h.state().session.revision(), 0);
+            }
+            elevation_button(&mut h, pos, false);
+            h.run();
+            assert_eq!(h.state().session.revision(), 0, "split={split}");
+            assert!(
+                h.state().session.map().dungeon().floors().is_empty(),
+                "split={split}"
+            );
+            begin_elevation_input(&mut h, "0.35");
+            h.run();
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            let level = Elevation::from_tenths(35).unwrap();
+            assert_eq!(h.state().session.elevation, level, "split={split}");
+            assert!(h
+                .state()
+                .session
+                .map()
+                .dungeon()
+                .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                .is_some());
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+
+    #[test]
+    fn opening_deferred_preedit_blocks_the_immediately_following_map_press() {
+        use egui::ImeEvent;
+        for with_closed_prefix in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = elevation_harness(root.path(), 1.);
+            h.ctx
+                .options_mut(|options| options.max_passes = 1.try_into().unwrap());
+            let pos = h.get_by_role(Role::SpinButton).rect().center();
+            h.event(egui::Event::PointerMoved(pos));
+            h.run();
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            if with_closed_prefix {
+                h.input_mut().events.push(egui::Event::Text("0.3".into()));
+                elevation_keys(&mut h, &[Key::ArrowUp]);
+            }
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Preedit {
+                    text: "0.5".into(),
+                    active_range_chars: None,
+                }));
+            h.step();
+            let level = Elevation::from_tenths(if with_closed_prefix { 40 } else { 0 }).unwrap();
+            assert_eq!(h.state().session.elevation, level);
+            // Do not deliver an empty intermediate frame: the opening
+            // composition is still deferred when the real map press arrives.
+            let pos = tile_center(&h, 0, 0);
+            elevation_button(&mut h, pos, true);
+            h.step();
+            h.input_mut()
+                .events
+                .push(egui::Event::Ime(ImeEvent::Commit("0.8".into())));
+            h.step();
+            elevation_button(&mut h, pos, false);
+            h.step();
+            h.run();
+            assert_eq!(
+                h.state().session.revision(),
+                0,
+                "prefix={with_closed_prefix}"
+            );
+            assert!(h.state().session.map().dungeon().floors().is_empty());
+            elevation_button(&mut h, pos, true);
+            elevation_button(&mut h, pos, false);
+            h.run();
+            assert_eq!(h.state().session.elevation, level);
+            assert!(h
+                .state()
+                .session
+                .map()
+                .dungeon()
+                .at(bdrpg::spatial::Cell { x: 0, z: 0, level })
+                .is_some());
+            assert_eq!(h.state().session.revision(), 1);
         }
     }
 

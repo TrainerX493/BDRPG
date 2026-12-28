@@ -1,0 +1,228 @@
+--- a/desktop/src/input.rs
++++ b/desktop/src/input.rs
+@@ -1975,3 +1975,81 @@
+         .at(bdrpg::spatial::Cell::new(0, 0, 0))
+         .is_some());
+ }
++
++#[test]
++fn reviewer_r1m_raw_floor_exact_first_press() {
++    use crate::Editor;
++    use bevy_egui::egui::accesskit::Role;
++    for split in [false,true] {
++        let root = tempfile::tempdir().unwrap();
++        let mut editor = crate::shortcuts::tests::editor(root.path());
++        editor.exact_paint_height = true;
++        let mut h = EditorInputHarness::new(editor);
++        h.step(vec![]);
++        h.step(vec![]);
++        let w = h.window();
++        let field = h.nodes.iter().find(|(_, node)| node.role() == Role::SpinButton).unwrap().1.bounds().unwrap();
++        let field = egui::pos2(((field.x0+field.x1)*0.5) as f32,((field.y0+field.y1)*0.5) as f32);
++        h.step(vec![raw_move(w,field),raw_primary(w,true),raw_primary(w,false)]);
++        h.step(vec![]);
++        h.step(vec![raw_preedit(w,"0.7")]);
++        let (frame,view) = h.world().resource::<Editor>().canvas.drawn.unwrap();
++        let p = view.to_screen(frame, egui::pos2(0.5,0.5));
++        let mut edits = vec![raw_preedit(w,""),raw_commit(w,"-0.16"),raw_key(w,KeyCode::ArrowUp,Key::ArrowUp)];
++        if split { h.step(std::mem::take(&mut edits)); }
++        edits.extend([raw_move(w,p),raw_primary(w,true),raw_primary(w,false)]);
++        h.step(edits);
++        let session = &h.world().resource::<Editor>().session;
++        assert_eq!((session.elevation.tenths(),session.revision()),(-6,1),"split={split}");
++        let level = bdrpg::spatial::Elevation::from_tenths(-6).unwrap();
++        assert!(session.map().dungeon().at(bdrpg::spatial::Cell { x:0, z:0,level }).is_some());
++    }
++}
++
++#[test]
++fn reviewer_r1n_early_arrows() {
++    use bevy_egui::{egui::accesskit::Role,EguiContext};
++    use crate::Editor;
++    let mut failures = 0;
++    for wall in [false,true] {
++        for warm in [true,false] {
++            for during in [false,true] {
++                for (code,key) in [(KeyCode::ArrowUp,Key::ArrowUp),(KeyCode::ArrowRight,Key::ArrowRight),(KeyCode::ArrowDown,Key::ArrowDown)] {
++                    let root = tempfile::tempdir().unwrap();
++                    let mut editor = crate::shortcuts::tests::editor(root.path());
++                    editor.exact_paint_height = true;
++                    if wall {
++                        let map=editor.session.map_id();
++                        crate::dialogs::ask_wall_height(&mut editor, map);
++                    }
++                    let mut h = EditorInputHarness::new(editor);
++                    h.step(vec![]);
++                    h.step(vec![]);
++                    let w = h.window();
++                    let field = h.nodes.iter().find(|(_, node)| node.role() == Role::SpinButton && (!wall || node.label()==Some("Height (floor scale)"))).unwrap().1.bounds().unwrap();
++                    let field = egui::pos2(((field.x0+field.x1)*0.5) as f32,((field.y0+field.y1)*0.5) as f32);
++                    h.step(vec![raw_move(w,field),raw_primary(w,true),raw_primary(w,false)]);
++                    if warm { h.step(vec![]); }
++                    let context=h.context();
++                    let before=h.world_mut().get_mut::<EguiContext>(context).unwrap().get_mut().memory(|m|m.focused()).unwrap();
++                    let commit = if wall { "1.5" } else { "0.5" };
++                    let mut batch=vec![if during {raw_preedit(w,"2")} else {raw_commit(w,commit)},raw_key(w,code,key)];
++                    h.step(std::mem::take(&mut batch));
++                    let after=h.world_mut().get_mut::<EguiContext>(context).unwrap().get_mut().memory(|m|m.focused());
++                    let to=after.and_then(|id|h.nodes.iter().find(|(n,_)|*n==id.accesskit_id()).map(|(_,n)|(n.role(),n.label().map(String::from))));
++                    if during { batch.extend([raw_preedit(w,""),raw_commit(w,commit),raw_key(w,KeyCode::ArrowUp,Key::ArrowUp)]); }
++                    h.step(batch);
++                    let p=if wall {h.position("Apply")} else {
++                        let (frame,view)=h.world().resource::<Editor>().canvas.drawn.unwrap();
++                        view.to_screen(frame,egui::pos2(0.5,0.5))
++                    };
++                    h.step(vec![raw_move(w,p),raw_primary(w,true),raw_primary(w,false)]);
++                    let s = &h.world().resource::<Editor>().session;
++                    eprintln!("wall={wall} warm={warm} preedit={during} {code:?} kept_focus={} target={to:?} wall_mm={} elevation={} rev={}",after==Some(before),s.map().dungeon().dimensions().wall_height_mm,s.elevation.tenths(),s.revision());
++                    if after!=Some(before) {failures+=1;}
++                }
++            }
++        }
++    }
++    assert_eq!(failures,0);
++}
+--- a/desktop/src/dialogs/wall_height.rs
++++ b/desktop/src/dialogs/wall_height.rs
+@@ -3703,3 +3703,141 @@
+         );
+     }
+ }
++
++#[cfg(test)]
++mod reviewer_r1m {
++    use super::*;
++    use crate::input::{raw_move, raw_primary, raw_commit, raw_preedit, raw_key, EditorInputHarness};
++    use bevy::input::keyboard::{Key as K, KeyCode as C};
++
++    fn desk() -> (tempfile::TempDir, EditorInputHarness) {
++        let root = tempfile::tempdir().unwrap();
++        let mut editor = crate::shortcuts::tests::editor(root.path());
++        editor.exact_paint_height = true;
++        let map = editor.session.map_id();
++        crate::dialogs::ask_wall_height(&mut editor, map);
++        let mut h = EditorInputHarness::new(editor);
++        h.step(vec![]);
++        h.step(vec![]);
++        (root, h)
++    }
++    fn text(h: &EditorInputHarness) -> &str {
++        let e = h.world().resource::<Editor>();
++        assert_eq!(e.session.revision(), 0);
++        assert_eq!(e.session.map().dungeon().dimensions().wall_height_mm, 3000);
++        let Some(Dialog::WallHeight(d)) = &e.dialog else { panic!() };
++        d.text.as_str()
++    }
++    fn apply(h: &mut EditorInputHarness) -> (u32, u64) {
++        let w = h.window();
++        h.step(vec![]);
++        let pos = h.position("Apply");
++        h.step(vec![raw_move(w, pos), raw_primary(w, true), raw_primary(w, false)]);
++        let e = h.world().resource::<Editor>();
++        (e.session.map().dungeon().dimensions().wall_height_mm, e.session.revision() as u64)
++    }
++    #[test]
++    fn opening_raw_tab_and_down() {
++        let (_tmp,mut h) = desk();
++        let w = h.window();
++        let pos = h.position(FIELD);
++        h.step(vec![raw_move(w, pos),raw_primary(w,true),raw_primary(w,false),raw_preedit(w,"7"),raw_preedit(w,""),raw_commit(w,"1.7"),raw_key(w,C::ArrowDown,K::ArrowDown),raw_key(w,C::Tab,K::Tab),raw_commit(w,"8"),raw_key(w,C::Space,K::Space)]);
++        h.step(vec![]);
++        assert_eq!(text(&h), "1.6");
++        assert!(!h.world().resource::<Editor>().exact_paint_height);
++        assert_eq!(apply(&mut h),(4000,1));
++    }
++    #[test]
++    fn interrupted_caret_exact_following_commit() {
++        use crate::input::delivered_window_events;
++        use egui::accesskit::Role;
++        use egui_kittest::kittest::Queryable;
++        for deferred in [false,true] {
++            let (_tmp, mut h) = full_numeric_harness(true);
++            h.ctx.options_mut(|opts| opts.max_passes = 1.try_into().unwrap());
++            let rect = h.get_by_role_and_label(Role::SpinButton, FIELD).rect();
++            let pos = egui::pos2(rect.right()-2.,rect.center().y);
++            h.event(Event::PointerMoved(pos));
++            h.run();
++            wall_pointer(&mut h,pos,true);
++            wall_pointer(&mut h,pos,false);
++            if !deferred { h.run(); }
++            h.input_mut().events.push(wall_preedit("6"));
++            h.step();
++            let events = delivered_window_events(|w| vec![raw_move(w,pos),raw_primary(w,true),raw_primary(w,false),raw_commit(w,"9")]);
++            h.input_mut().events.extend(events);
++            h.step();
++            assert_eq!(draft_text(&h),"1.2","deferred={deferred}");
++            h.input_mut().events.push(wall_select_all());
++            let events = delivered_window_events(|w| vec![raw_commit(w,"1.61"),raw_key(w,C::ArrowDown,K::ArrowDown)]);
++            h.input_mut().events.extend(events);
++            h.step();
++            h.run();
++            assert_eq!(draft_text(&h),"1.51","deferred={deferred}");
++            assert_eq!(h.state().session.revision(),0);
++            h.get_by_label("Apply").click();
++            h.run();
++            assert_eq!(h.state().session.revision(),1);
++            assert_eq!(h.state().session.map().dungeon().dimensions().wall_height_mm,3775);
++        }
++    }
++    #[test]
++    fn lateral_during_live_composition() {
++        let mut results = Vec::new();
++        for split in [false,true] {
++            let (_tmp,mut h) = desk();
++            let w = h.window();
++            let pos = h.position(FIELD);
++            h.step(vec![raw_move(w,pos),raw_primary(w,true),raw_primary(w,false)]);
++            h.step(vec![]);
++            let mut edits = vec![raw_preedit(w,"2"),raw_key(w,C::ArrowRight,K::ArrowRight)];
++            if split { h.step(std::mem::take(&mut edits)); }
++            edits.extend([raw_preedit(w,""),raw_commit(w,"1.5"),raw_key(w,C::ArrowUp,K::ArrowUp)]);
++            h.step(edits);
++            let draft = text(&h).to_string();
++            results.push((draft,apply(&mut h)));
++        }
++        assert_eq!(results,vec![("1.6".to_string(),(4000,1));2]);
++    }
++
++    #[test]
++    fn reviewer_r1n_swapping_composition_and_live_caret() {
++        for opening in [false,true] {
++            for split in [false,true] {
++                for nudge in [false,true] {
++                    let (_tmp,mut h) = desk();
++                    let w = h.window();
++                    let pos = h.position(FIELD);
++                    let mut batch=vec![raw_move(w,pos),raw_primary(w,true),raw_primary(w,false)];
++                    if !opening { h.step(std::mem::take(&mut batch)); h.step(vec![]); }
++                    batch.push(raw_preedit(w,"24"));
++                    if split { h.step(std::mem::take(&mut batch)); }
++                    batch.extend([raw_key(w,C::End,K::End),raw_key(w,C::Backspace,K::Backspace),raw_preedit(w,"31"),raw_key(w,C::ArrowLeft,K::ArrowLeft)]);
++                    if split { h.step(std::mem::take(&mut batch)); }
++                    batch.extend([raw_preedit(w,""),raw_commit(w,"1.63")]);
++                    if nudge { batch.push(raw_key(w,C::ArrowDown,K::ArrowDown)); }
++                    h.step(batch);
++                    let context = format!("opening={opening} split={split} nudge={nudge}");
++                    assert_eq!(text(&h),if nudge { "1.53" } else { "1.63" },"{context}");
++                    assert_eq!(apply(&mut h),(if nudge {3825} else {4075},1),"{context}");
++                }
++            }
++        }
++    }
++    #[test]
++    fn reviewer_r1n_ordinary_caret_after_commit() {
++        for split in [false,true] {
++            let (_tmp,mut h) = desk();
++            let w = h.window();
++            let pos = h.position(FIELD);
++            h.step(vec![raw_move(w,pos),raw_primary(w,true),raw_primary(w,false)]);
++            h.step(vec![]);
++            let mut batch=vec![raw_preedit(w,"12"),raw_key(w,C::Home,K::Home),raw_commit(w,"1.57")];
++            if split { h.step(std::mem::take(&mut batch)); }
++            batch.extend([raw_key(w,C::ArrowLeft,K::ArrowLeft),raw_key(w,C::Delete,K::Delete),raw_key(w,C::ArrowUp,K::ArrowUp)]);
++            h.step(batch);
++            assert_eq!(text(&h),"1.6","split={split}");
++            assert_eq!(apply(&mut h),(4000,1));
++        }
++    }
++}

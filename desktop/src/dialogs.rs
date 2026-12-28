@@ -412,35 +412,45 @@ pub(crate) struct Guard {
     prompt: u64,
     /// A press held from an earlier frame.
     held: Option<Press>,
+    /// The adapter rejected this mixed-input pass.
+    adapter_interrupted: bool,
 }
 
 impl Guard {
     /// A pointer press and release must both be on this button and this prompt.
     pub(crate) fn clicked(self, response: &egui::Response) -> bool {
-        crate::workspace::guarded_click(response, |input| {
-            if !crate::workspace::primary_events_inside(&input.events, response.interact_rect) {
-                return false;
-            }
-            let first = input.events.iter().find_map(|event| match *event {
-                egui::Event::PointerButton {
-                    button: egui::PointerButton::Primary,
-                    pressed,
-                    ..
-                } => Some(pressed),
-                _ => None,
-            });
-            // A frame that opens with the release of a press from an earlier frame
-            // needs that press to have begun here. A full click on the button later in
-            // the same frame is dropped too; losing a click is the safe failure.
-            first != Some(false)
-                || self.held.is_some_and(|press| {
-                    press.prompt == Some(self.prompt) && response.interact_rect.contains(press.pos)
-                })
-        })
+        !self.adapter_interrupted
+            && crate::workspace::guarded_click(response, |input| {
+                if !crate::workspace::primary_events_inside(&input.events, response.interact_rect) {
+                    return false;
+                }
+                let first = input.events.iter().find_map(|event| match *event {
+                    egui::Event::PointerButton {
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        ..
+                    } => Some(pressed),
+                    _ => None,
+                });
+                // A frame that opens with the release of a press from an earlier frame
+                // needs that press to have begun here. A full click on the button later in
+                // the same frame is dropped too; losing a click is the safe failure.
+                first != Some(false)
+                    || self.held.is_some_and(|press| {
+                        press.prompt == Some(self.prompt)
+                            && response.interact_rect.contains(press.pos)
+                    })
+            })
     }
 
     pub(crate) fn button(self, ui: &mut egui::Ui, label: &str) -> bool {
         self.clicked(&ui.button(label))
+    }
+
+    /// The backdrop response can retain its previous pass's enabled rectangle.
+    /// A real release on a rejected adapter pass must not dismiss this prompt.
+    pub(crate) fn should_close<T>(self, response: &egui::ModalResponse<T>) -> bool {
+        !self.adapter_interrupted && response.should_close()
     }
 }
 
@@ -496,7 +506,12 @@ pub fn ask_wall_height(editor: &mut Editor, map: MapId) {
 }
 
 /// Escape or a click outside a dialog cancels it.
-pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleWrapper>) {
+pub fn show(
+    ctx: &egui::Context,
+    editor: &mut Editor,
+    parent: Option<&RawHandleWrapper>,
+    adapter_interrupted: bool,
+) {
     let drawn = editor.prompt_drawn.take();
     let held = editor.prompt_press;
     track_press(ctx, editor, drawn);
@@ -505,9 +520,22 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
     };
     let prompt = editor.prompt;
     editor.prompt_drawn = Some(prompt);
-    let guard = Guard { prompt, held };
+    let guard = Guard {
+        prompt,
+        held,
+        adapter_interrupted,
+    };
     // A new prompt gets new widget IDs, so a press held on the last one can't click it.
-    let modal = egui::Modal::new(egui::Id::new(("dialog", prompt)));
+    let id = egui::Id::new(("dialog", prompt));
+    let modal = if adapter_interrupted {
+        // An already-held release can still reach a modal widget, even
+        // when raw input reports lost focus. Draw the same prompt and let
+        // its field cancel any live composition, but disable its entire
+        // area (including the backdrop) on this rejected adapter pass.
+        egui::Modal::new(id).area(egui::Modal::default_area(id).enabled(false))
+    } else {
+        egui::Modal::new(id)
+    };
     let width = (ctx.content_rect().width() - 64.0).clamp(240.0, 460.0);
     match dialog {
         Dialog::Warning { saved, note, then } => {
@@ -549,7 +577,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                         });
                     }
                 }
-                (None, then) if !response.should_close() => {
+                (None, then) if !guard.should_close(&response) => {
                     editor.dialog = Some(Dialog::Warning { saved, note, then })
                 }
                 // Staying, OK, Escape and a click outside all leave the editor as it is.
@@ -587,7 +615,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             if response.inner {
                 ask_path(editor, purpose, None);
                 ctx.request_repaint();
-            } else if !response.should_close() {
+            } else if !guard.should_close(&response) {
                 editor.dialog = Some(Dialog::Picking { purpose, task });
             }
         }
@@ -617,7 +645,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             });
             match choice {
                 Some(Choice::Accept) => submit_path(editor, purpose, text),
-                None if !response.should_close() => {
+                None if !guard.should_close(&response) => {
                     editor.dialog = Some(Dialog::Path {
                         purpose,
                         text,
@@ -647,7 +675,9 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             match choice {
                 Some(Choice::Accept) => save_current(editor, Some(after)),
                 Some(Choice::Discard) => perform(editor, after),
-                None if !response.should_close() => editor.dialog = Some(Dialog::Unsaved(after)),
+                None if !guard.should_close(&response) => {
+                    editor.dialog = Some(Dialog::Unsaved(after))
+                }
                 _ => {}
             }
         }
@@ -716,7 +746,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
             });
             match choice {
                 Some(Choice::Accept) if !unread && !held_key => save_as(editor, directory, found),
-                Some(Choice::Accept) | None if !response.should_close() => {
+                Some(Choice::Accept) | None if !guard.should_close(&response) => {
                     editor.dialog = Some(Dialog::SaveOver {
                         directory,
                         found,
@@ -756,7 +786,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                         }
                     }
                 }
-                None if !response.should_close() => editor.dialog = Some(Dialog::Delete(id)),
+                None if !guard.should_close(&response) => editor.dialog = Some(Dialog::Delete(id)),
                 _ => {}
             }
         }
@@ -778,7 +808,7 @@ pub fn show(ctx: &egui::Context, editor: &mut Editor, parent: Option<&RawHandleW
                 Some(Choice::Accept) => {
                     crate::selection::finish_removal(editor, selection, &removal, cut)
                 }
-                None if !response.should_close() => {
+                None if !guard.should_close(&response) => {
                     editor.dialog = Some(Dialog::RemoveSelection {
                         selection,
                         removal,
