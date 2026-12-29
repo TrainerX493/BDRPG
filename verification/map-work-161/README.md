@@ -1,6 +1,6 @@
 # Every map keeps its own work (#161)
 
-**Signed by the owner on 2026-12-29** ([comment](https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202274461)). A Bend proof about a model of how the editor changes the maps of a project. After any list of steps, every map holds what [the eight points of MH1](laws/MH1.md) say: a step changes only the map on the screen, a refused change or a late Yes nothing, and Undo and Redo bring back exactly what was there. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 24 generated histories instead. [MH1](laws/MH1.md) has the exact law, what it leaves out, and where the model and the game differ. Changing the law, or a definition that it uses, needs the owner's signature.
+**Signed by the owner on 2026-12-29** ([comment](https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202274461)). A Bend proof about a model of how the editor changes the maps of a project. After any list of steps, every map holds what [the eight points of MH1](laws/MH1.md) say: a step changes only the map on the screen, a refused change changes nothing, nor does a Yes when another map is open or its own map holds something else by then, and Undo and Redo bring back exactly what was there. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 24 generated histories instead. [MH1](laws/MH1.md) has the exact law, what it leaves out, and where the model and the game differ. Changing the law, or a definition that it uses, needs the owner's signature.
 
 | File | Holds |
 | --- | --- |
@@ -132,7 +132,7 @@ A setting during a drag is in, in the way of the editor, which ends the drag fir
 - **The code changes:** [44 faults in the editor's code](../../docs/reviews/evidence/2026-12-28-i161-map-work/README.md), each made alone, all fail it, and the model's answers alone notice each. Every point of the law has some.
 - **The model changes:** the pinned hashes fail, and this test too, until `histories.txt` is made again.
 
-It found no bug, also not in [1,000 more histories](../../docs/reviews/evidence/2026-12-28-i161-map-work/README.md#a-larger-run). This is agreement on those histories, not a proof about the Rust code. The editor's own dialog isn't part of it: [a desktop test](../../desktop/src/workspace/tests/selection.rs), `no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo`, shows that each way to say No changes no map and keeps Redo.
+It found no bug, also not in [1,000 more histories](../../docs/reviews/evidence/2026-12-28-i161-map-work/README.md#a-larger-run). This is agreement on those histories, not a proof about the Rust code. The editor's own dialog isn't part of it: [a desktop test](../../desktop/src/workspace/tests/selection.rs), `no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo`, shows that each way to say No changes no map and keeps Redo available on both maps, and that Redo then works on the open one.
 
 To make `histories.txt` again, with the pinned Bend, from the repository root (in parts, because Bend runs out of stack on much more than these 24 at once):
 

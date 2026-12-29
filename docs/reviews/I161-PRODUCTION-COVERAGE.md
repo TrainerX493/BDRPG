@@ -101,7 +101,7 @@ when one of them never comes up.
 | Check | Histories | Compared with |
 |---|---|---|
 | [The signed models][g-models] | 2,524 of Open, Wall Height, Undo and Redo, 1,000 of them also with Start and facing. 1 to 4 maps, up to 200 steps. The 24 long ones all go past the 50 steps that Undo keeps | The [pinned answers][g-answers] of #183, R2 and #196: what each step did, everything on every map, its revision, and at the end every kept Undo and Redo step |
-| [Every kind of edit][g-mixed] | 30 of 300 steps on 1 to 5 maps, 3 at the start: brushes dragged over a rectangle, fills, moved floors, [Steps and Ramps](PR358-shared-finishes.md) painted on new, moved and existing floors, Smooth uphill, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers | A reference written in Rust that never calls the kernel to edit. It takes only the IDs of new records from the editor, and checks that they are the next free ones. Compared are all records and IDs of every map, the Step or Ramp of each painted pair of floors, the map's revision, whether it has Undo and Redo, used IDs, and Unsaved. At the end every kept Undo and Redo step is taken and compared. Not checked: the preview while a brush is dragged, and the slope that Preview makes of a Ramp |
+| [Every kind of edit][g-mixed] | 30 of 300 steps on 1 to 5 maps, 3 at the start: brushes dragged over a rectangle, fills, moved floors, [Steps and Ramps](PR358-shared-finishes.md) painted on new, moved and existing floors, Smooth uphill, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers. Not yet Floor's "Finish only" (#389) | A reference written in Rust that never calls the kernel to edit. It takes only the IDs of new records from the editor, and checks that they are the next free ones. Compared are all records and IDs of every map, the Step or Ramp of each painted pair of floors, the map's revision, whether it has Undo and Redo, used IDs, and Unsaved. At the end every kept Undo and Redo step is taken and compared. Not checked: the preview while a brush is dragged, and the slope that Preview makes of a Ramp |
 | [The model of MH1][g-mh1], since 2026-12-28 | 24 more of the same kind, of 250 steps on three maps, without adding, renaming and deleting maps. A question ends a drag first, as in the editor | The [pinned answers][g-mh1-answers] of MH1's model: which map is open, everything on every map but IDs, whether it has Undo and Redo, and at the end every kept Undo and Redo step. What a change would make of a map comes from the reference of the row above, never from the `Session` |
 | [A group of edits][g-batches] | 8,000 groups of up to 8 edits of every kind that the kernel has, right and wrong ones | The same edits one at a time: the same map, or the same refusal and nothing changed. The one difference is that new IDs in a group may come in any order. One that comes after a higher one has to do what the next free ID does alone. 757 of the groups have such an ID. When the group takes that record away again, its ID stays used |
 | [The editor's own routing][g-routed] | 12 of 50 steps on two maps: clicks, keys and menus for Open, tabs, the Wall Height dialog, Apply, Cancel, Undo, Redo and Save | An expectation written in Rust, with its own table of heights: both maps and their revisions, the open and the shown map, the height in the Inspector, Unsaved, and the dialog with its text. Of the buttons, whether Apply and "Change wall height…" are on, and Undo and Redo in the Edit menu when a step opens it. A control sends chosen steps to the other map and fails at the first of them. Not checked: which of its earlier texts the height field goes back to on its own Undo or Redo |
@@ -133,11 +133,13 @@ Of [PR #387][g-mh1-pr], which added MH1 and the comparison with its model.
 
 | Round | Reviewed | Verdict | Fixed |
 |---|---|---|---|
-| R1 | `436cbec1` | [PASS WITH FOLLOW-UPS][g-mh1-r1]: five Low, two suggestions | The Low: three wordings on the law's page, a line of the PR text, and broken models for Redo, of which there were none of its own. There are nine new ones now, six of them Redo's. The suggestions: one long history now ends with a change after Undo at the limit of 50. Two comments in the files to sign are exact, which gave the files new hashes and changed nothing else |
+| R1 | `436cbec1` | [PASS WITH FOLLOW-UPS][g-mh1-r1]: five Low, two suggestions | The Low: three wordings on the law's page, a line of the PR text, and broken models for Redo, of which there were none of its own. There are nine new ones now, six of them Redo's. The suggestions: one long history now ends with a change after Undo at the limit of 50. Three comments in the files to sign are exact now, which gave the files new hashes and changed nothing else |
+| R1b, by Codex, from the source and the evidence, after the owner signed | `1c1f6377` | [PASS WITH FOLLOW-UPS][g-mh1-r1b]: two Low, one suggestion | The Low: words in three documents and in this table. The generated histories don't have every kind of edit, and a late Yes can still count. The suggestion: what the desktop test says about Redo is exact now |
 
 One half of a suggestion was left: a Yes after a change that the kernel finds to
 be equal. The test fails for that fault already, by its reference and not by the
-model's answers. The fixes after R1 have had no review of their own.
+model's answers. R1b covers the fixes after R1. The last ones, after R1b, change
+only words and have had no review of their own.
 
 ## Open correspondence boundary
 
@@ -179,6 +181,7 @@ persistence remain open. [UW1][uw1] covers which version a save may replace.
 [no-test]: ../../desktop/src/workspace/tests/selection.rs
 [g-mh1-pr]: https://github.com/TrainerX493/BDRPG/pull/387
 [g-mh1-r1]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8168265865
+[g-mh1-r1b]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202668986
 [g-batches]: ../../tests/edit_batches.rs
 [g-routed]: ../../desktop/src/dialogs/wall_height/routed.rs
 [g-evidence]: evidence/2026-12-25-i161-mixed-histories/README.md
