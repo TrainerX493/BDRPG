@@ -980,10 +980,12 @@ impl Playback {
             self.geometry_press = None;
             return;
         }
-        let cancelled = response.ctx.input(|input| {
-            self.pointer
-                .cancelled_primary(response.ctx.cumulative_frame_nr(), input)
-        });
+        // Context::input holds egui's Context lock. Read the frame number before
+        // entering it, as show() does, to avoid re-entering that lock.
+        let frame = response.ctx.cumulative_frame_nr();
+        let cancelled = response
+            .ctx
+            .input(|input| self.pointer.cancelled_primary(frame, input));
         if owned_click(
             &mut self.geometry_press,
             &[response],
