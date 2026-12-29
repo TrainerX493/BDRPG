@@ -1347,7 +1347,16 @@ fn geometry_middle_press_cannot_resize_previous_or_final_hover_dividers() {
             assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
             assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
             assert!(h.ctx.dragged_id().is_none());
-            batch(&mut h, vec![middle(at, false)]);
+            // Keep the middle button held through a second frame of motion.
+            // The pinned egui divider can acquire this drag only on that
+            // later pass; immediate release alone did not exercise it.
+            batch(&mut h, vec![PointerMoved(at + drag)]);
+            assert_ne!(h.ctx.dragged_id(), Some(handle));
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            batch(&mut h, vec![middle(at + drag, false)]);
             h.run();
             assert_eq!(image(&h).0, manual);
             assert_eq!(images.pixels(&h), pixels);
@@ -1399,7 +1408,18 @@ fn geometry_middle_press_cannot_resize_previous_or_final_hover_dividers() {
             assert_eq!(h.state().session.map().dungeon(), &model);
             assert!(h.state().session.can_redo());
             assert_eq!(h.state().session.clipboard(), Some(&copy));
-            batch(&mut h, vec![middle(at, false)]);
+            // The stale-image refusal must spend the held gesture too, even
+            // after workspace sync refreshes the currently visible revision.
+            batch(&mut h, vec![PointerMoved(at + drag)]);
+            assert_ne!(h.ctx.dragged_id(), Some(handle));
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_eq!(h.state().session.map().dungeon(), &model);
+            assert!(h.state().session.can_redo());
+            assert_eq!(h.state().session.clipboard(), Some(&copy));
+            batch(&mut h, vec![middle(at + drag, false)]);
             h.run();
             assert_eq!(image(&h).0, manual);
             assert_eq!(images.pixels(&h), pixels);
