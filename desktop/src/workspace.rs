@@ -865,6 +865,39 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
         });
 }
 
+fn blocker_input_allowed(ctx: &egui::Context, editor: &Editor) -> bool {
+    inventory::allowed(ctx, editor)
+        && editor.session.stroke().is_none()
+        && !editor.canvas.selecting.marquee_active()
+        && !editor.canvas.selecting.pasting()
+        && !editor.canvas.selecting.paste_pressed()
+        && !editor.canvas.has_map_press(ctx)
+        && !ctx.text_edit_focused()
+        && !egui::Popup::is_any_open(ctx)
+        && ctx.input(|i| i.focused && !i.events.contains(&egui::Event::WindowFocused(false)))
+}
+
+fn show_blocker(ctx: &egui::Context, editor: &mut Editor, target: crate::inspect::Target) {
+    if !blocker_input_allowed(ctx, editor)
+        || editor.play.blocking_target(&editor.session) != Ok(target)
+    {
+        return;
+    }
+    let Some(bounds) = target.bounds(editor.session.map().dungeon()) else {
+        return;
+    };
+    // The selection belongs to the active map, but doesn't change the active brush, its
+    // elevation, Inspect mode, the rectangular selection, or the walking revision.
+    editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+    editor.inventory.get_or_insert_default();
+    editor
+        .canvas
+        .inspection
+        .reveal_target(editor.session.map_id(), target);
+    editor.canvas.frame_selection(bounds);
+    ctx.request_repaint();
+}
+
 fn right_column(
     ui: &mut egui::Ui,
     editor: &mut Editor,
@@ -929,9 +962,19 @@ fn right_column(
             && !*menu // The click that closes it is spent on it.
             && editor.session.stroke().is_none()
             && !egui::Popup::is_any_open(ui.ctx());
-        editor
-            .play
-            .show(ui, &editor.session, selection, &editor.keymap, allow_look);
+        let allow_blocker = allow_look && blocker_input_allowed(ui.ctx(), editor);
+        if let Some(target) = editor.play.show(
+            ui,
+            &editor.session,
+            selection,
+            &editor.keymap,
+            allow_look,
+            allow_blocker,
+        ) {
+            if allow_blocker {
+                show_blocker(ui.ctx(), editor, target);
+            }
+        }
     });
     let max = (ui.available_height() - 70.0).max(60.0);
     diagnostics::refresh(editor);

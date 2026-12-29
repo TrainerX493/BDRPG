@@ -165,7 +165,7 @@ fn harness(session: &Session) -> Harness<'_, Playback> {
         move |ui, preview: &mut Playback| {
             let mut number_fields = Vec::new();
             preview.camera_menu(ui, session, &keymap, &mut number_fields);
-            preview.show(ui, session, None, &keymap, true);
+            let _ = preview.show(ui, session, None, &keymap, true, true);
             // The shortcut router needs the field's ID to give it the keys typed with its click.
             for id in &number_fields {
                 assert!(ui.ctx().read_response(*id).is_some());

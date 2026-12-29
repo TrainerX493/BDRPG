@@ -1,4 +1,5 @@
 use bdrpg::dungeon::{Boundary, BoundaryKind, NodeId};
+use bdrpg::layout::SurfaceRef;
 use bdrpg::navigation::{CompiledMap, FollowError, Link, LinkId, Obstruction};
 use bdrpg::spatial::{Edge, Side};
 
@@ -34,11 +35,19 @@ pub(crate) struct Player {
     pub(crate) facing: Side,
 }
 
+/// The exact authored object named by the blocked step, not a guessed neighbor.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Blocker {
+    Boundary(Edge, Boundary),
+    Floor(NodeId),
+}
+
 #[derive(Debug, Eq, PartialEq)]
 pub(super) struct Refusal {
     pub(super) reason: String,
     // Where a blocked step was headed. None when no step was tried.
     pub(super) toward: Option<Side>,
+    pub(super) blocker: Option<Blocker>,
 }
 
 impl Refusal {
@@ -46,6 +55,7 @@ impl Refusal {
         Self {
             reason: format!("{direction:?}: {reason}"),
             toward: Some(direction),
+            blocker: None,
         }
     }
 
@@ -53,9 +63,22 @@ impl Refusal {
         Self::step(direction, "exterior wall")
     }
 
-    fn boundary(direction: Side, boundary: Boundary) -> Self {
+    fn boundary(direction: Side, edge: Edge, boundary: Boundary) -> Self {
         let reason = format!("blocked by {:?} #{}", boundary.kind, boundary.id.0);
-        Self::step(direction, &reason)
+        Self {
+            blocker: Some(Blocker::Boundary(edge, boundary)),
+            ..Self::step(direction, &reason)
+        }
+    }
+
+    fn surface(direction: Side, surface: SurfaceRef) -> Self {
+        Self {
+            blocker: match surface {
+                SurfaceRef::Floor(id) => Some(Blocker::Floor(id)),
+                SurfaceRef::Custom(_) => None,
+            },
+            ..Self::step(direction, "no clearance")
+        }
     }
 }
 
@@ -71,7 +94,7 @@ fn explain_missing_route(map: &CompiledMap, node: NodeId, side: Side) -> Option<
     let from = map.floors()[&node];
     let edge = from.edge(side);
     if let Some(wall) = authored_boundary(map, edge).filter(|b| b.kind == BoundaryKind::Wall) {
-        return Some(Refusal::boundary(side, wall));
+        return Some(Refusal::boundary(side, edge, wall));
     }
     if map.ordinary_rise_exceeded(node, side) {
         return Some(Refusal::step(
@@ -91,7 +114,7 @@ fn explain_missing_route(map: &CompiledMap, node: NodeId, side: Side) -> Option<
     let wall = walls.next()?;
     across.level = wall.edge.level();
     (walls.next().is_none() && map.floors().values().any(|&floor| floor == across))
-        .then(|| Refusal::boundary(side, wall.boundary))
+        .then(|| Refusal::boundary(side, wall.edge, wall.boundary))
 }
 
 impl Player {
@@ -130,6 +153,7 @@ impl Player {
         let mut preview = map.try_preview_at(self.node).map_err(|_| Refusal {
             reason: "Restart Preview".into(),
             toward: None,
+            blocker: None,
         })?;
         let direction = match control {
             Control::Forward | Control::Run => self.facing,
@@ -148,11 +172,13 @@ impl Player {
             FollowError::Blocked(Obstruction::AuthoredBoundary(edge, id)) => {
                 authored_boundary(map, edge)
                     .filter(|b| b.id == id && b.kind != BoundaryKind::Opening)
-                    .map(|b| Refusal::boundary(direction, b))
+                    .map(|b| Refusal::boundary(direction, edge, b))
                     .unwrap_or_else(|| refuse("wall or door blocks the way"))
             }
             FollowError::Blocked(Obstruction::GeneratedWall(_)) => Refusal::exterior(direction),
-            FollowError::Blocked(Obstruction::Surface(_)) => refuse("no clearance"),
+            FollowError::Blocked(Obstruction::Surface(surface)) => {
+                Refusal::surface(direction, surface)
+            }
             _ => refuse("no path this way"),
         })?;
         self.node = preview.current();
@@ -205,19 +231,24 @@ mod tests {
         panic!("no traversal should have reached permission")
     }
 
-    fn refused(toward: Side, reason: &str) -> Result<Option<LinkId>, Refusal> {
+    fn refused(
+        toward: Side,
+        reason: &str,
+        blocker: Option<Blocker>,
+    ) -> Result<Option<LinkId>, Refusal> {
         Err(Refusal {
             reason: format!("{toward:?}: {reason}"),
             toward: Some(toward),
+            blocker,
         })
     }
 
-    fn check_contact(map: &CompiledMap, control: Control, reason: &str) {
+    fn check_contact(map: &CompiledMap, control: Control, reason: &str, blocker: Option<Blocker>) {
         let mut player = Player::launch(map, Some(HOME)).unwrap();
         let start = player;
         assert_eq!(
             player.act(map, control, unexpected_permission),
-            refused(if control == Back { South } else { North }, reason)
+            refused(if control == Back { South } else { North }, reason, blocker)
         );
         assert_eq!(player, start);
     }
@@ -238,13 +269,17 @@ mod tests {
                 ..WALL
             };
             let doorway = room.edited(&[Edit::SetBoundary(HOME, side, door)]).unwrap();
-            for (dungeon, reason) in [
-                (&room, "exterior wall"),
-                (&painted, "blocked by Wall #1"),
-                (&open, "no path this way"),
-                (&doorway, "no path this way"),
+            for (dungeon, reason, blocker) in [
+                (&room, "exterior wall", None),
+                (
+                    &painted,
+                    "blocked by Wall #1",
+                    Some(Blocker::Boundary(Cell::new(0, 0, 0).edge(side), WALL)),
+                ),
+                (&open, "no path this way", None),
+                (&doorway, "no path this way", None),
             ] {
-                check_contact(&dungeon.compile(), control, reason);
+                check_contact(&dungeon.compile(), control, reason, blocker);
             }
         }
     }
@@ -252,12 +287,12 @@ mod tests {
     #[test]
     fn an_opposite_wall_needs_a_floor_across_the_step() {
         const TOO_HIGH: &str = "elevation difference exceeds step limit";
-        for (z, level, side, reason) in [
-            (1, 1, North, "blocked by Wall #1"),
-            (1, -1, North, "blocked by Wall #1"),
-            (1, 7, North, "blocked by Wall #1"),
-            (1, 8, North, TOO_HIGH),
-            (0, -1, South, "no path this way"),
+        for (z, level, side, reason, selectable) in [
+            (1, 1, North, "blocked by Wall #1", true),
+            (1, -1, North, "blocked by Wall #1", true),
+            (1, 7, North, "blocked by Wall #1", true),
+            (1, 8, North, TOO_HIGH, false),
+            (0, -1, South, "no path this way", false),
         ] {
             let map = Dungeon::default()
                 .edited(&[
@@ -267,7 +302,9 @@ mod tests {
                 ])
                 .unwrap()
                 .compile();
-            check_contact(&map, Back, reason);
+            let blocker =
+                selectable.then_some(Blocker::Boundary(Cell::new(0, z, level).edge(side), WALL));
+            check_contact(&map, Back, reason, blocker);
         }
     }
 
@@ -296,12 +333,22 @@ mod tests {
                     );
                     assert_eq!(player.node, target);
                 } else {
-                    check_contact(&map, Forward, "elevation difference exceeds step limit");
+                    check_contact(
+                        &map,
+                        Forward,
+                        "elevation difference exceeds step limit",
+                        None,
+                    );
                     let walled = dungeon
                         .edited(&[Edit::SetBoundary(HOME, North, WALL)])
                         .unwrap()
                         .compile();
-                    check_contact(&walled, Forward, "blocked by Wall #1");
+                    check_contact(
+                        &walled,
+                        Forward,
+                        "blocked by Wall #1",
+                        Some(Blocker::Boundary(Cell::new(0, 0, 0).edge(North), WALL)),
+                    );
                 }
             }
         }
@@ -318,7 +365,12 @@ mod tests {
             ])
             .unwrap()
             .compile();
-        check_contact(&map, Forward, "blocked by Wall #1");
+        check_contact(
+            &map,
+            Forward,
+            "blocked by Wall #1",
+            Some(Blocker::Boundary(Cell::new(0, -1, 1).edge(South), WALL)),
+        );
     }
 
     #[test]
@@ -338,7 +390,7 @@ mod tests {
                 ])
                 .unwrap()
                 .compile();
-            check_contact(&map, Forward, "no path this way");
+            check_contact(&map, Forward, "no path this way", None);
         }
     }
 
@@ -355,11 +407,12 @@ mod tests {
                 Edit::Paint(NodeId(3), Cell::new(0, 0, 0)),
             ])
             .unwrap();
-        for (edit, reason) in [
-            (Edit::SetExteriorWalls(true), "exterior wall"),
+        for (edit, reason, blocker) in [
+            (Edit::SetExteriorWalls(true), "exterior wall", None),
             (
                 Edit::SetBoundary(NodeId(3), North, WALL),
                 "blocked by Wall #1",
+                Some(Blocker::Boundary(Cell::new(0, 0, 0).edge(North), WALL)),
             ),
         ] {
             let map = hall
@@ -370,7 +423,7 @@ mod tests {
                 map.links()[&LinkId::Neighbor(HOME, NodeId(2))].travel,
                 Travel::Door(door.id)
             );
-            check_contact(&map, Forward, reason);
+            check_contact(&map, Forward, reason, blocker);
         }
     }
 
@@ -425,9 +478,14 @@ mod tests {
                 Edit::SetStart(Some(HOME)),
             ])
             .unwrap();
-        for (door_height_mm, expected, reason) in [
-            (1799, None, "blocked by Door #7"),
-            (1800, Some(Travel::Door(door.id)), "access denied"),
+        for (door_height_mm, expected, reason, blocker) in [
+            (
+                1799,
+                None,
+                "blocked by Door #7",
+                Some(Blocker::Boundary(Cell::new(0, 0, 0).edge(East), door)),
+            ),
+            (1800, Some(Travel::Door(door.id)), "access denied", None),
         ] {
             let map = hall
                 .edited(&[Edit::SetDimensions(Dimensions {
@@ -440,7 +498,7 @@ mod tests {
             let start = player;
             assert_eq!(
                 player.act(&map, Forward, unexpected_permission),
-                refused(North, "no path this way")
+                refused(North, "no path this way", None)
             );
             assert_eq!(player, start);
             player.act(&map, Right, unexpected_permission).unwrap();
@@ -462,7 +520,7 @@ mod tests {
                     false
                 });
                 assert_eq!(asked, expected);
-                assert_eq!(result, refused(East, reason));
+                assert_eq!(result, refused(East, reason, blocker));
                 assert_eq!(player, Player { facing, ..east });
             }
             if expected.is_some() {
@@ -473,6 +531,42 @@ mod tests {
                 assert_eq!(player.node, NodeId(2));
             }
         }
+    }
+
+    #[test]
+    fn a_custom_surface_refusal_does_not_invent_an_authored_tile() {
+        use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
+        use bdrpg::navigation::Traversal;
+
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(HOME, Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(1, 0, 0)),
+                Edit::Layout(LayoutEdit::AddSurface(
+                    SurfaceId(1),
+                    Surface {
+                        min: [3, 1],
+                        max: [5, 3],
+                        level: Elevation::from_level(7),
+                    },
+                )),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(
+            map.traversal(LinkId::Neighbor(HOME, NodeId(2))),
+            Some(&Traversal::Blocked(Obstruction::Surface(
+                SurfaceRef::Custom(SurfaceId(1))
+            )))
+        );
+        let mut player = Player::launch(&map, Some(HOME)).unwrap();
+        player.turn(1);
+        let start = player;
+        assert_eq!(
+            player.act(&map, Forward, unexpected_permission),
+            refused(East, "no clearance", None)
+        );
+        assert_eq!(player, start);
     }
 
     #[test]
@@ -494,7 +588,7 @@ mod tests {
         let mut player = Player::launch(&map, None).unwrap();
         assert_eq!(
             player.act(&map, Forward, unexpected_permission),
-            refused(North, "no path this way")
+            refused(North, "no path this way", None)
         );
         assert_eq!(player.node, HOME);
     }
@@ -522,7 +616,7 @@ mod tests {
         let start = player;
         assert_eq!(
             player.act(&map, Forward, unexpected_permission),
-            refused(North, "multiple routes this way")
+            refused(North, "multiple routes this way", None)
         );
         assert_eq!(player, start);
 
@@ -531,8 +625,13 @@ mod tests {
             .unwrap();
         // The 0.4-high alternative is now admitted by the ordinary default,
         // even though the lower route is still physically blocked.
-        check_contact(&moved.compile(), Forward, "multiple routes this way");
+        check_contact(&moved.compile(), Forward, "multiple routes this way", None);
         let one_route = moved.compile_with_ordinary_step_mm(250);
-        check_contact(&one_route, Forward, "no clearance");
+        check_contact(
+            &one_route,
+            Forward,
+            "no clearance",
+            Some(Blocker::Floor(NodeId(3))),
+        );
     }
 }
