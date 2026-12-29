@@ -950,11 +950,17 @@ impl Playback {
     // Switching maps ends the walk. Edits to its map keep it on its own revision.
     pub(crate) fn sync(&mut self, session: &Session) -> bool {
         let revision = (session.map_id(), session.revision());
-        let changed = self.geometry_seen.replace(revision) != Some(revision);
+        let previous = self.geometry_seen.replace(revision);
+        let changed = previous != Some(revision);
         if changed {
             self.geometry_press = None;
             if let Some(geometry) = &mut self.geometry {
-                geometry.invalidate();
+                if previous.is_none_or(|(map, _)| map != revision.0) {
+                    geometry.fit();
+                } else {
+                    geometry.invalidate();
+                    geometry.cancel_navigation();
+                }
             }
         }
         let Some(walk) = &mut self.walk else {
@@ -1011,13 +1017,26 @@ impl Playback {
 
     /// The pointer left the window: its drag is over, even if the button stays down.
     pub(crate) fn release_look(&mut self) {
+        if let Some(geometry) = &mut self.geometry {
+            geometry.cancel_navigation();
+        }
         if let Some(walk) = &mut self.walk {
             walk.look.release();
         }
     }
 
+    pub(crate) fn release_geometry_drag(&self, ctx: &egui::Context) {
+        if let Some(geometry) = &self.geometry {
+            geometry.release_drag(ctx);
+        }
+    }
+
     pub(crate) fn pause(&mut self) {
         self.geometry_press = None;
+        if let Some(geometry) = &mut self.geometry {
+            // Hiding the dock ends the gesture. A fresh reveal starts fitted.
+            geometry.fit();
+        }
         if let Some(walk) = &mut self.walk {
             walk.set_paused(true);
         }
@@ -1026,6 +1045,9 @@ impl Playback {
     /// The window lost focus: the walk plays on, but no key or button still counts as held.
     pub(crate) fn release_inputs(&mut self) {
         self.geometry_press = None;
+        if let Some(geometry) = &mut self.geometry {
+            geometry.cancel_navigation();
+        }
         if let Some(walk) = &mut self.walk {
             walk.release_inputs();
         }

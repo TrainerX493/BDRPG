@@ -177,6 +177,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     .inner;
     editor.right_open = open != toggle;
     if !editor.right_open {
+        editor.play.release_geometry_drag(root.ctx());
         editor.play.pause();
     }
 
