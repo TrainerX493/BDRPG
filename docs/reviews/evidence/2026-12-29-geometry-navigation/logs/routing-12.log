@@ -1,0 +1,18 @@
+Running as unit: run-p2855586-i2849395.scope; invocation ID: 8e329a120a9742e0be476241bb647e5e
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners' (2855588) panicked at src/preview/panel/tests/geometry.rs:792:5:
+assertion `left == right` failed
+  left: ImageKey { map: MapId(1), revision: 0, direction: Front, raster: [342, 278], camera: Some(OrthographicCamera { center: [7.0, 0.0], span: 1.5900904987267686, min_span: 0.1154638490164806, max_span: 29.558745348219034 }) }
+ right: ImageKey { map: MapId(1), revision: 0, direction: Front, raster: [342, 278], camera: Some(OrthographicCamera { center: [7.0, 0.0], span: 2.2564458084172023, min_span: 0.1154638490164806, max_span: 29.558745348219034 }) }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.01s
+

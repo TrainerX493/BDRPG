@@ -1,0 +1,5 @@
+2026-12-29T18:06:14+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:06:14+00:00 Btrfs min 10057363456 available RAM MemAvailable:   24382532 kB
+2026-12-29T18:06:15+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12686143488 forecast 0.01 GiB above 6 GiB floor
+2026-12-29T18:06:16+00:00 baseline validated c03094893d09de3c11d201a1580bfcc394285140 clean embedded original commit; 442 docs/reviews paths, runtime library hashes matched; e628e3d20d9140bca33810051a3291ad634f4f5e57b30fd267d752b5a349c7d8 fixture 79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819

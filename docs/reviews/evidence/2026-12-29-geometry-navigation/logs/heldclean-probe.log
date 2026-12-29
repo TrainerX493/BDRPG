@@ -1,0 +1,15 @@
+Running as unit: run-p2869020-i2880700.scope; invocation ID: 2b517d03916240699f905b7d2ab74ca3
+
+running 1 test
+paste right 1 handle=id_851F drag=None stopped=None before=[358.8 658.0] size=[358.8 658.0]
+stale right 1 handle=id_851F drag=None stopped=None before=[358.8 658.0] size=[358.8 658.0]
+paste preview_geometry 1 handle=id_618D drag=None stopped=None before=[316.8 327.0] size=[316.8 327.0]
+stale preview_geometry 1 handle=id_618D drag=None stopped=None before=[316.8 327.0] size=[316.8 327.0]
+paste right 1.5 handle=id_851F drag=None stopped=None before=[301.0 450.0] size=[301.0 450.0]
+stale right 1.5 handle=id_851F drag=None stopped=None before=[301.0 450.0] size=[301.0 450.0]
+paste preview_geometry 1.5 handle=id_618D drag=None stopped=None before=[259.0 223.0] size=[259.0 223.0]
+stale preview_geometry 1.5 handle=id_618D drag=None stopped=None before=[259.0 223.0] size=[259.0 223.0]
+test preview::panel::tests::geometry::reviewer_held_divider ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 658 filtered out; finished in 0.06s
+

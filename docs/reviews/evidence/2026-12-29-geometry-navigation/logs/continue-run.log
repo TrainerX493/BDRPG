@@ -1,0 +1,12 @@
+2026-12-29T18:08:52+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:08:52+00:00 Btrfs min 9854648320 available RAM MemAvailable:   23479236 kB
+2026-12-29T18:08:53+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12483428352 forecast 0.7 GiB above 6 GiB floor
+Traceback (most recent call last):
+  File "<review-cache>/review-i395-e52c3371-full/continue.py", line 116, in <module>
+    specimen(name,*specs[name])
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "<review-cache>/review-i395-e52c3371-full/continue.py", line 82, in specimen
+    exe,=path.glob('desktop/target/release/build/bdrpg-editor/*/out/bdrpg_editor-*')
+    ^^^^
+ValueError: too many values to unpack (expected 1)

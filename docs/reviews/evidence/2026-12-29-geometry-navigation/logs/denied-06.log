@@ -1,0 +1,19 @@
+Running as unit: run-p2858703-i2854683.scope; invocation ID: 716b3a1566574a9cba34fa67eb41d524
+
+running 1 test
+preclaim: allowed=true active=None start=None stop=None at=Some([915.2 220.0])
+preclaim: allowed=false active=None start=None stop=None at=Some([915.2 220.0])
+preclaim: allowed=false active=None start=None stop=None at=Some([915.2 220.0])
+preclaim: allowed=true active=None start=None stop=None at=Some([1105.5 358.0])
+preclaim: allowed=false active=None start=None stop=None at=Some([1105.5 358.0])
+preclaim: allowed=false active=None start=None stop=None at=Some([1105.5 358.0])
+preclaim: allowed=true active=None start=None stop=None at=Some([603.7 168.3])
+preclaim: allowed=false active=None start=None stop=None at=Some([603.7 168.3])
+preclaim: allowed=false active=None start=None stop=None at=Some([603.7 168.3])
+preclaim: allowed=true active=None start=None stop=None at=Some([765.0 254.0])
+preclaim: allowed=false active=None start=None stop=None at=Some([765.0 254.0])
+preclaim: allowed=false active=None start=None stop=None at=Some([765.0 254.0])
+test preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.06s
+

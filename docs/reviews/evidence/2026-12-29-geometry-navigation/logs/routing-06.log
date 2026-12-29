@@ -1,0 +1,18 @@
+Running as unit: run-p2855391-i2849357.scope; invocation ID: ee7d40a6dcf14cf59b2df7b92f9a6c57
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers' (2855393) panicked at src/preview/panel/tests/geometry.rs:1386:13:
+assertion `left == right` failed
+  left: None
+ right: Some(OrthographicCamera { center: [7.0, 0.0], span: 1.5125408716983137, min_span: 0.1154638490164806, max_span: 29.558745348219034 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.02s
+

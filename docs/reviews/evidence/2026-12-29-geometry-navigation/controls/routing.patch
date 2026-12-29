@@ -1,0 +1,82 @@
+diff --git c/desktop/src/preview/panel.rs w/desktop/src/preview/panel.rs
+index 3448f390..a02e96de 100644
+--- c/desktop/src/preview/panel.rs
++++ w/desktop/src/preview/panel.rs
+@@ -958,8 +958,7 @@ impl Playback {
+                 if previous.is_none_or(|(map, _)| map != revision.0) {
+                     geometry.fit();
+                 } else {
+-                    geometry.invalidate();
+-                    geometry.cancel_navigation();
++                    geometry.fit();
+                 }
+             }
+         }
+diff --git c/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index 7ab984d1..0153a8de 100644
+--- c/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -142,7 +142,6 @@ impl egui::plugin::Plugin for GeometryWheel {
+         }
+         if inside
+             && !outside
+-            && owner.allowed
+             && input.focused
+             && !input.events.iter().any(cancels_navigation)
+         {
+@@ -163,9 +162,7 @@ impl egui::plugin::Plugin for GeometryWheel {
+         }
+         // A mixed or denied Geometry-related wheel is discarded, not sent to
+         // the wrong pane. All real button releases, motion and keys remain.
+-        input
+-            .events
+-            .retain(|event| !matches!(event, Event::MouseWheel { .. }));
++        if self.captured.is_none() { input.events.retain(|event| !matches!(event, Event::MouseWheel { .. })); }
+     }
+ }
+ 
+@@ -372,7 +369,7 @@ impl Geometry {
+                 }
+             }
+             Some(current)
+-                if ctx.drag_started_id() == Some(current) && ctx.drag_stopped_id().is_none() =>
++                if allowed && ctx.drag_started_id() == Some(current) && ctx.drag_stopped_id().is_none() =>
+             {
+                 // set_dragged_id initially marks the false final-hover target
+                 // as drag_stopped; a Panel also resizes on that marker. The
+@@ -507,7 +504,7 @@ impl Geometry {
+         let start = nav
+             .cursor
+             .or_else(|| (!has_position).then_some(latest).flatten());
+-        let allowed = allowed
++        let allowed = (allowed || wheel_owned)
+             && focused
+             && !cancelled
+             && !other_down
+@@ -563,7 +560,7 @@ impl Geometry {
+                 Event::PointerMoved(pos) => {
+                     if let Some(previous) = nav.middle {
+                         if pos.is_finite() {
+-                            changed |= camera.pan(raster, delta(previous, pos));
++                            changed |= camera.pan(raster, delta(pos, previous));
+                             nav.middle = Some(pos);
+                         } else {
+                             nav.middle = None;
+@@ -579,7 +576,7 @@ impl Geometry {
+                 } => {
+                     if let Some(previous) = nav.middle.take() {
+                         if pos.is_finite() {
+-                            changed |= camera.pan(raster, delta(previous, pos));
++                            changed |= camera.pan(raster, delta(pos, previous));
+                         }
+                     }
+                     cursor = Some(pos);
+@@ -663,7 +660,7 @@ impl Geometry {
+                                 direction.next().label()
+                             ));
+                         let fit = ui
+-                            .add_enabled(allowed, Button::new("Fit"))
++                            .add_enabled(allowed, Button::new("Fit").min_size(egui::vec2(if ui.max_rect().width() < 180. { 210. } else { 0. }, 0.)))
+                             .on_hover_text("Fit the current map in this view.");
+                         if allowed && ui.is_enabled() {
+                             match owned_click(

@@ -1,0 +1,18 @@
+Running as unit: run-p2823437-i2831024.scope; invocation ID: 482ddfd077884015b77010f70ea3af2f
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_navigation_wheel_and_middle_have_one_pane_owner' (2823439) panicked at src/preview/panel/tests/geometry.rs:1152:13:
+assertion `left == right` failed
+  left: ([3.5 -1.1], 25.75)
+ right: ([3.5 0.4], 25.75)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_navigation_wheel_and_middle_have_one_pane_owner ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_navigation_wheel_and_middle_have_one_pane_owner
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.01s
+

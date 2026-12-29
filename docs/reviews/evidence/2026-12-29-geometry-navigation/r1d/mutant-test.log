@@ -1,0 +1,18 @@
+Running as unit: run-p2878772-i2863088.scope; invocation ID: 9976315b38d94c5197dce971bceba156
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers' (2878775) panicked at src/preview/panel/tests/geometry.rs:1354:13:
+assertion `left != right` failed
+  left: Some(id_851F)
+ right: Some(id_851F)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.01s
+

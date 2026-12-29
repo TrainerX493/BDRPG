@@ -433,7 +433,7 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
         let rect = PanelState::load(&h.ctx, id).unwrap().outer_rect;
         assert!(rect.width() <= 171.);
         assert!(rect.height() <= 151.);
-        for label in ["Preview", "Front"] {
+        for label in ["Preview", "Front", "Fit"] {
             assert!(rect.contains_rect(h.get_by_label(label).rect()));
             assert!(visible(&h, label), "{label} at scale {scale}");
         }
@@ -579,7 +579,7 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         assert!(e.session.copy(&e.canvas.selecting.selection(map).unwrap()));
         let copy = e.session.clipboard().unwrap().clone();
         e.canvas.selecting.start_pasting();
-        let mut h = harness_at(e, scale);
+        let (mut h, images) = navigation_harness(e, scale);
         assert!(h.get_by_label("Geometry").accesskit_node().is_disabled());
         h.get_by_label("Geometry").click_accesskit();
         h.run();
@@ -589,11 +589,18 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         h.run();
         click(&mut h, "Geometry");
         direction(&h, Front);
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(-40.)]);
+        h.run();
+        assert!(image(&h).0.camera.is_some());
 
         h.state_mut().canvas.selecting.start_pasting();
         h.run();
         assert!(h.get_by_label("Front").accesskit_node().is_disabled());
         assert!(h.get_by_label("Preview").accesskit_node().is_disabled());
+        blocked_navigation(&mut h, &images);
+        assert!(h.state().canvas.selecting.pasting());
         click(&mut h, "Front");
         direction(&h, Front);
         assert!(h.state().canvas.selecting.pasting());
@@ -610,6 +617,8 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         assert!(h.state().session.stroke().is_some());
         h.step();
         assert!(h.get_by_label("Front").accesskit_node().is_disabled());
+        blocked_navigation(&mut h, &images);
+        assert!(h.state().session.stroke().is_some());
         h.get_by_label("Front").click_accesskit();
         h.step();
         direction(&h, Front);
@@ -632,6 +641,8 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         batch(&mut h, vec![PointerMoved(at), native::primary(at, true)]);
         assert!(h.state().canvas.selecting.marquee_active());
         h.step();
+        blocked_navigation(&mut h, &images);
+        assert!(h.state().canvas.selecting.marquee_active());
         h.get_by_label("Front").click_accesskit();
         h.step();
         direction(&h, Front);
@@ -643,6 +654,13 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         click(&mut h, "View");
         assert!(egui::Popup::is_any_open(&h.ctx));
         assert!(h.get_by_label("Front").accesskit_node().is_disabled());
+        blocked_navigation(&mut h, &images);
+        // A foreign pointer gesture may dismiss the popup under the existing
+        // egui policy. Re-establish it before checking a different control.
+        if !egui::Popup::is_any_open(&h.ctx) {
+            click(&mut h, "View");
+        }
+        assert!(egui::Popup::is_any_open(&h.ctx));
         click(&mut h, "Front");
         direction(&h, Front);
         if egui::Popup::is_any_open(&h.ctx) {
@@ -657,16 +675,859 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
             .is_focused());
         assert!(h.ctx.text_edit_focused());
         assert!(h.get_by_label("Front").accesskit_node().is_disabled());
+        blocked_navigation(&mut h, &images);
+        if !h.ctx.text_edit_focused() {
+            h.get_by_role(egui::accesskit::Role::SpinButton).click();
+            h.run();
+        }
+        assert!(h.ctx.text_edit_focused());
         h.get_by_label("Front").click_accesskit();
         h.step();
         direction(&h, Front);
         h.key_press(Key::Escape);
         h.run();
+        let camera = image(&h).0.camera;
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(60.)]);
+        h.run();
+        assert_ne!(image(&h).0.camera, camera);
         click(&mut h, "Front");
         direction(&h, Side);
         assert_eq!(h.state().session.map().dungeon(), &before);
         assert_eq!(h.state().session.revision(), 0);
         assert_eq!(h.state().session.clipboard(), Some(&copy));
         assert!(h.state().session.can_redo());
+    }
+}
+
+// Use the draw command for the actual uploaded texture, not a guessed dock rectangle.
+fn navigation_rect(h: &Harness<'_, Editor>) -> egui::Rect {
+    let id = image(h).1;
+    h.output()
+        .shapes
+        .iter()
+        .find_map(|shape| match &shape.shape {
+            egui::Shape::Rect(rect)
+                if rect
+                    .brush
+                    .as_ref()
+                    .is_some_and(|brush| brush.fill_texture_id == id) =>
+            {
+                assert!(shape.clip_rect.contains(rect.rect.center()));
+                Some(rect.rect)
+            }
+            _ => None,
+        })
+        .expect("actual Geometry image")
+}
+
+fn navigation_harness(editor: Editor, scale: f32) -> (Harness<'static, Editor>, TextureRecorder) {
+    let physical = if scale == 1. {
+        egui::vec2(1280., 720.)
+    } else {
+        egui::vec2(1366., 768.)
+    };
+    let images = TextureRecorder::default();
+    let mut h = Harness::builder()
+        .with_size(physical / scale)
+        .with_pixels_per_point(scale)
+        .with_step_dt(1. / 30.)
+        .with_max_steps(50)
+        .renderer(images.clone())
+        .build_ui_state(
+            |ui, editor| {
+                crate::shortcuts::route(ui.ctx(), editor);
+                crate::workspace::show(ui, editor);
+            },
+            editor,
+        );
+    h.run();
+    (h, images)
+}
+
+fn middle(pos: egui::Pos2, pressed: bool) -> Event {
+    Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Middle,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    }
+}
+
+fn wheel(points: f32) -> Event {
+    Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::vec2(0., points),
+        modifiers: egui::Modifiers::NONE,
+        phase: egui::TouchPhase::Move,
+    }
+}
+
+fn hover(h: &mut Harness<'_, Editor>, pos: egui::Pos2) {
+    batch(h, vec![Event::PointerMoved(pos)]);
+    h.run();
+}
+
+fn blocked_navigation(h: &mut Harness<'_, Editor>, images: &TextureRecorder) {
+    let key = image(h).0;
+    assert!(key.camera.is_some()); // Fit would otherwise be a no-op.
+    let pixels = images.pixels(h);
+    let model = h.state().session.map().dungeon().clone();
+    let revision = h.state().session.revision();
+    let tool = h.state().session.tool;
+    let copy = h.state().session.clipboard().cloned();
+    let map_view = map_camera(h);
+    assert!(h.get_by_label("Fit").accesskit_node().is_disabled());
+    h.get_by_label("Fit").click_accesskit();
+    h.step();
+    assert_eq!(image(h).0, key);
+    assert_eq!(images.pixels(h), pixels);
+    // Actual previous rendered rectangle; settle hover before the wheel so
+    // a refused mixed-pane batch alone cannot satisfy the wheel witness.
+    let at = navigation_rect(h).center();
+    hover(h, at);
+    batch(h, vec![wheel(70.)]);
+    h.run();
+    assert_eq!(image(h).0, key);
+    assert_eq!(images.pixels(h), pixels);
+    assert!(h.get_by_label("Fit").accesskit_node().is_disabled());
+    let end = at + egui::vec2(26., 12.);
+    batch(
+        h,
+        vec![
+            middle(at, true),
+            Event::PointerMoved(end),
+            middle(end, false),
+        ],
+    );
+    h.run();
+    assert_eq!(image(h).0, key);
+    assert_eq!(images.pixels(h), pixels);
+    assert_eq!(h.state().session.map().dungeon(), &model);
+    assert_eq!(h.state().session.revision(), revision);
+    assert_eq!(h.state().session.tool, tool);
+    assert_eq!(h.state().session.clipboard(), copy.as_ref());
+    assert_eq!(map_camera(h), map_view);
+}
+
+fn map_camera(h: &Harness<'_, Editor>) -> (egui::Vec2, f32) {
+    let view = h.state().canvas.drawn.unwrap().1;
+    (view.center, view.zoom)
+}
+
+#[test]
+fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
+    use crate::preview::scene::render_orthographic;
+    use OrthographicView::{Front, Side, Top};
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut e = corridor(root.path(), Some(NodeId(8)));
+        let saved = std::fs::read(root.path().join("project.json")).unwrap();
+        let original = e.session.map().dungeon().clone();
+        let height = original.dimensions().wall_height_mm;
+        let map = e.session.map_id();
+        assert!(e.session.set_wall_height(map, height + 200).unwrap());
+        assert!(e
+            .session
+            .set_exterior_walls(!original.exterior_walls())
+            .unwrap());
+        let future = e.session.map().dungeon().clone();
+        assert!(e.session.undo());
+        let model = e.session.map().dungeon().clone();
+        let revision = e.session.revision();
+        e.session.tool = Tool::Select;
+        e.canvas.selecting.begin_marquee(map, (3, 1));
+        let _ = e.canvas.selecting.finish_marquee(&e.session);
+        let selected = e.canvas.selecting.selection(map).unwrap();
+        assert!(e.session.copy(&selected));
+        assert!(e.session.rotate_clipboard());
+        let copy = e.session.clipboard().unwrap().clone();
+        let orientation = e.session.orientation();
+        let target = Target::Tile(NodeId(8));
+        e.inventory = Some(Default::default());
+        e.canvas.inspection.select(map, target);
+        assert_eq!(e.inspected(), Some(target));
+        let elevation = e.session.elevation;
+        let (mut h, images) = navigation_harness(e, scale);
+        click(&mut h, "Geometry");
+        let map_view = map_camera(&h);
+        for (index, view) in [Front, Side, Top].into_iter().enumerate() {
+            direction(&h, view);
+            let (key, _) = image(&h);
+            assert!(key.camera.is_none());
+            let baseline = images.pixels(&h);
+            let (_, mut expected) =
+                render_orthographic(h.state().session.compiled(), view, key.raster, None).unwrap();
+            let rect = navigation_rect(&h);
+            let at = rect.min + rect.size() * egui::vec2(0.28, 0.61);
+            hover(&mut h, at);
+            let points = 66.;
+            let rate = h.ctx.options(|o| o.input_options.scroll_zoom_speed);
+            // Known raster/display ratio; the renderer's independent math tests
+            // establish what its camera operations mean.
+            let anchor = [
+                f64::from(at.x - rect.min.x) / f64::from(rect.width()) * key.raster[0] as f64,
+                f64::from(at.y - rect.min.y) / f64::from(rect.height()) * key.raster[1] as f64,
+            ];
+            assert!(expected.zoom_about(key.raster, anchor, (points * f64::from(rate)).exp()));
+            batch(&mut h, vec![wheel(points as f32)]);
+            h.run();
+            assert_eq!(image(&h).0.camera, Some(expected));
+            let zoomed = images.pixels(&h);
+            assert_ne!(zoomed, baseline);
+            assert_eq!(
+                zoomed.as_ref(),
+                &render_orthographic(
+                    h.state().session.compiled(),
+                    view,
+                    key.raster,
+                    Some(expected)
+                )
+                .unwrap()
+                .0
+            );
+
+            let at_end = at + egui::vec2(19., 11.);
+            let delta = [
+                f64::from(at_end.x - at.x) / f64::from(rect.width()) * key.raster[0] as f64,
+                f64::from(at_end.y - at.y) / f64::from(rect.height()) * key.raster[1] as f64,
+            ];
+            assert!(expected.pan(key.raster, delta));
+            if index == 1 {
+                batch(
+                    &mut h,
+                    vec![
+                        middle(at, true),
+                        Event::PointerMoved(at_end),
+                        middle(at_end, false),
+                    ],
+                );
+            } else {
+                batch(&mut h, vec![middle(at, true)]);
+                batch(&mut h, vec![Event::PointerMoved(at_end)]);
+                batch(&mut h, vec![middle(at_end, false)]);
+            }
+            h.run();
+            assert_eq!(image(&h).0.camera, Some(expected));
+            let panned = images.pixels(&h);
+            assert_ne!(panned, zoomed);
+            assert_eq!(
+                panned.as_ref(),
+                &render_orthographic(
+                    h.state().session.compiled(),
+                    view,
+                    key.raster,
+                    Some(expected)
+                )
+                .unwrap()
+                .0
+            );
+            // A second off-center zoom uses the already manually panned camera,
+            // not the fitted centre or the first wheel's anchor.
+            let second = rect.min + rect.size() * egui::vec2(0.72, 0.32);
+            hover(&mut h, second);
+            let second_anchor = [
+                f64::from(second.x - rect.min.x) / f64::from(rect.width()) * key.raster[0] as f64,
+                f64::from(second.y - rect.min.y) / f64::from(rect.height()) * key.raster[1] as f64,
+            ];
+            assert!(expected.zoom_about(key.raster, second_anchor, (-45. * f64::from(rate)).exp()));
+            batch(&mut h, vec![wheel(-45.)]);
+            h.run();
+            assert_eq!(image(&h).0.camera, Some(expected));
+            let zoomed_again = images.pixels(&h);
+            assert_ne!(zoomed_again, panned);
+            assert_eq!(
+                zoomed_again.as_ref(),
+                &render_orthographic(
+                    h.state().session.compiled(),
+                    view,
+                    key.raster,
+                    Some(expected)
+                )
+                .unwrap()
+                .0
+            );
+            assert_eq!(map_camera(&h), map_view);
+            h.get_by_label("Fit").focus();
+            h.run();
+            assert!(h.get_by_label("Fit").is_focused());
+            h.key_press(if index == 1 { Key::Enter } else { Key::Space });
+            h.run();
+            assert!(image(&h).0.camera.is_none());
+            assert_eq!(images.pixels(&h), baseline);
+            click(&mut h, view.label());
+        }
+        direction(&h, Front);
+        let e = h.state();
+        assert_eq!(e.session.map().dungeon(), &model);
+        assert_eq!(e.session.revision(), revision);
+        assert_eq!(
+            (e.session.tool, e.session.elevation),
+            (Tool::Select, elevation)
+        );
+        assert_eq!(e.session.clipboard(), Some(&copy));
+        assert_eq!(e.session.orientation(), orientation);
+        assert_eq!(e.canvas.selecting.selection(map), Some(selected));
+        assert_eq!(e.inspected(), Some(target));
+        assert!(e.play.walk.is_none());
+        assert!(e.session.can_undo() && e.session.can_redo());
+        assert_eq!(
+            std::fs::read(root.path().join("project.json")).unwrap(),
+            saved
+        );
+        let s = &mut h.state_mut().session;
+        assert!(s.undo());
+        assert_eq!(s.map().dungeon(), &original);
+        assert!(s.redo());
+        assert_eq!(s.map().dungeon(), &model);
+        assert!(s.redo());
+        assert_eq!(s.map().dungeon(), &future);
+    }
+}
+
+#[test]
+fn geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera() {
+    use OrthographicView::{Front, Side, Top};
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetExteriorWalls(true),
+                Edit::Paint(NodeId(8), Cell::new(3, 2, 0)),
+                Edit::Paint(NodeId(10), Cell::new(3, 1, 0)),
+                Edit::SetStart(Some(NodeId(8))),
+            ])
+            .unwrap();
+        let (mut h, images) = navigation_harness(editor(root.path(), dungeon), scale);
+        click(&mut h, "Geometry");
+        click(&mut h, "Front");
+        direction(&h, Side);
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(-40.)]);
+        h.run();
+        let before = image(&h).0;
+        assert!(before.camera.is_some());
+        let before_pixels = images.pixels(&h);
+        let height = h
+            .state()
+            .session
+            .map()
+            .dungeon()
+            .dimensions()
+            .wall_height_mm;
+        assert!(h
+            .state_mut()
+            .session
+            .set_wall_height(MapId(1), height + 300)
+            .unwrap());
+        h.run();
+        let edited = image(&h).0;
+        assert_eq!(edited.camera, before.camera);
+        assert_ne!(edited.revision, before.revision);
+        let edited_pixels = images.pixels(&h);
+        assert_ne!(edited_pixels, before_pixels);
+        assert!(h.state_mut().session.undo());
+        h.run();
+        assert_eq!(image(&h).0, before);
+        assert_eq!(images.pixels(&h), before_pixels);
+        assert!(h.state_mut().session.redo());
+        h.run();
+        assert_eq!(image(&h).0, edited);
+        assert_eq!(images.pixels(&h), edited_pixels);
+
+        assert!(h.state_mut().session.open_map(MapId(2)));
+        h.run();
+        direction(&h, Side);
+        assert!(image(&h).0.camera.is_none());
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(40.)]);
+        h.run();
+        assert!(image(&h).0.camera.is_some());
+        click(&mut h, "Side");
+        direction(&h, Top);
+        assert!(image(&h).0.camera.is_none());
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(40.)]);
+        h.run();
+        assert!(image(&h).0.camera.is_some());
+        // Empty the *current* map in a single supported erase transaction.
+        let nonempty = h.state().session.map().dungeon().clone();
+        {
+            let s = &mut h.state_mut().session;
+            s.tool = Tool::Erase;
+            s.begin_stroke((3.5, 1.5));
+            s.extend_stroke((3.5, 2.5));
+            assert!(s.finish_stroke().unwrap());
+            assert!(s.map().dungeon().floors().is_empty());
+        }
+        h.run();
+        direction(&h, Top);
+        assert!(h.query_by_label("No geometry to show.").is_some());
+        assert!(h.state().play.geometry.as_ref().unwrap().image.is_none());
+        assert!(h.state_mut().session.undo());
+        h.run();
+        assert_eq!(h.state().session.map().dungeon(), &nonempty);
+        direction(&h, Top);
+        let key = image(&h).0;
+        assert!(key.camera.is_none());
+        assert_eq!(
+            images.pixels(&h).as_ref(),
+            &crate::preview::scene::render_orthographic(
+                h.state().session.compiled(),
+                Top,
+                key.raster,
+                None
+            )
+            .unwrap()
+            .0
+        );
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(40.)]);
+        h.run();
+        assert!(image(&h).0.camera.is_some());
+        h.state_mut().right_open = false;
+        h.run();
+        h.state_mut().right_open = true;
+        h.run();
+        direction(&h, Top);
+        assert!(image(&h).0.camera.is_none());
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(40.)]);
+        h.run();
+        assert!(image(&h).0.camera.is_some());
+        click(&mut h, "Preview");
+        click(&mut h, "Geometry");
+        direction(&h, Front);
+        assert!(image(&h).0.camera.is_none());
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(40.)]);
+        h.run();
+        assert!(image(&h).0.camera.is_some());
+        let next = tempfile::tempdir().unwrap();
+        let fresh = corridor(next.path(), Some(NodeId(10))).session;
+        h.state_mut().replace_session(fresh);
+        h.run();
+        assert!(h.state().play.geometry.is_none());
+        click(&mut h, "Geometry");
+        direction(&h, Front);
+        assert!(image(&h).0.camera.is_none());
+    }
+}
+
+#[test]
+fn geometry_navigation_wheel_and_middle_have_one_pane_owner() {
+    use Event::PointerMoved;
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = harness_at(corridor(root.path(), Some(NodeId(8))), scale);
+        let model = h.state().session.map().dungeon().clone();
+        click(&mut h, "Geometry");
+        let geo = navigation_rect(&h).center();
+        let map = h.state().canvas.drawn.unwrap().0.center();
+
+        hover(&mut h, map);
+        let initial_map = map_camera(&h);
+        batch(&mut h, vec![wheel(40.)]);
+        h.run();
+        assert_ne!(map_camera(&h), initial_map);
+        assert!(image(&h).0.camera.is_none());
+
+        let map_view = map_camera(&h);
+        for events in [
+            vec![wheel(40.), PointerMoved(geo)],
+            vec![PointerMoved(map), wheel(40.)],
+            vec![PointerMoved(geo), wheel(40.)],
+            vec![wheel(40.), PointerMoved(map)],
+        ] {
+            batch(&mut h, events);
+            h.run();
+            assert!(image(&h).0.camera.is_none());
+            assert_eq!(map_camera(&h), map_view);
+        }
+        hover(&mut h, geo);
+        batch(&mut h, vec![wheel(40.)]);
+        h.run();
+        assert!(image(&h).0.camera.is_some()); // Fresh settled gesture recovers.
+        click(&mut h, "Fit");
+
+        // Geometry stays hover-only for other buttons: an actual map marquee
+        // whose press and first motion share a batch still belongs to Map View.
+        h.state_mut().session.tool = Tool::Select;
+        hover(&mut h, map);
+        batch(&mut h, vec![native::primary(map, true), PointerMoved(geo)]);
+        assert!(h.state().canvas.selecting.marquee_active());
+        assert!(image(&h).0.camera.is_none());
+        batch(&mut h, vec![native::primary(geo, false)]);
+        h.run();
+        assert!(!h.state().canvas.selecting.marquee_active());
+        assert!(image(&h).0.camera.is_none());
+
+        // A split Map View-owned drag never becomes an image drag.
+        hover(&mut h, map);
+        batch(&mut h, vec![middle(map, true)]);
+        batch(&mut h, vec![PointerMoved(geo)]);
+        batch(&mut h, vec![middle(geo, false)]);
+        h.run();
+        assert!(image(&h).0.camera.is_none());
+        let map_view = map_camera(&h);
+
+        // Both split and fully batched image-owned drags end outside the image.
+        // The other pane may not acquire either the middle drag or wheel tail.
+        for batched in [false, true] {
+            hover(&mut h, geo);
+            if batched {
+                batch(
+                    &mut h,
+                    vec![
+                        middle(geo, true),
+                        PointerMoved(map),
+                        wheel(40.),
+                        middle(map, false),
+                    ],
+                );
+            } else {
+                batch(&mut h, vec![middle(geo, true)]);
+                batch(&mut h, vec![PointerMoved(map), wheel(40.)]);
+                batch(&mut h, vec![wheel(40.)]); // owner stays Geometry even while entirely outside.
+                batch(&mut h, vec![middle(map, false)]);
+            }
+            h.run();
+            assert!(image(&h).0.camera.is_some());
+            assert_eq!(map_camera(&h), map_view);
+            assert!(h.ctx.dragged_id().is_none());
+            click(&mut h, "Fit");
+        }
+
+        // A press interrupted by focus loss or Escape cannot be revived by a
+        // later move/release; neither cancels the already panned presentation.
+        for lose_focus in [false, true] {
+            hover(&mut h, geo);
+            batch(
+                &mut h,
+                vec![middle(geo, true), PointerMoved(geo + egui::vec2(6., 3.))],
+            );
+            h.run();
+            let camera = image(&h).0.camera;
+            assert!(camera.is_some());
+            if lose_focus {
+                h.input_mut().focused = false;
+                batch(&mut h, vec![Event::WindowFocused(false)]);
+                h.input_mut().focused = true;
+                batch(&mut h, vec![Event::WindowFocused(true)]);
+            } else {
+                h.key_press(Key::Escape);
+                h.step();
+            }
+            batch(
+                &mut h,
+                vec![PointerMoved(geo + egui::vec2(40., 10.)), middle(geo, false)],
+            );
+            h.run();
+            assert_eq!(image(&h).0.camera, camera);
+            assert!(h.ctx.dragged_id().is_none());
+            click(&mut h, "Fit");
+        }
+
+        hover(&mut h, geo);
+        batch(&mut h, vec![middle(geo, true)]);
+        h.state_mut().right_open = false;
+        h.step();
+        assert!(h.ctx.dragged_id().is_none());
+        h.state_mut().right_open = true;
+        h.run();
+        batch(
+            &mut h,
+            vec![PointerMoved(geo + egui::vec2(40., 10.)), middle(geo, false)],
+        );
+        h.run();
+        assert!(image(&h).0.camera.is_none());
+
+        hover(&mut h, geo);
+        batch(&mut h, vec![middle(geo, true)]);
+        assert!(h.state_mut().session.open_map(MapId(2)));
+        h.step();
+        batch(
+            &mut h,
+            vec![PointerMoved(geo + egui::vec2(40., 10.)), middle(geo, false)],
+        );
+        h.run();
+        assert!(image(&h).0.camera.is_none());
+        hover(&mut h, geo);
+        batch(
+            &mut h,
+            vec![
+                middle(geo, true),
+                PointerMoved(geo + egui::vec2(20., 10.)),
+                middle(geo, false),
+            ],
+        );
+        h.run();
+        assert!(image(&h).0.camera.is_some());
+        assert_eq!(h.state().session.map().dungeon(), &model);
+        assert_eq!(h.state().session.revision(), 0);
+        assert!(h.state().play.walk.is_none());
+    }
+}
+
+#[test]
+fn geometry_middle_press_cannot_resize_previous_or_final_hover_dividers() {
+    use Event::PointerMoved;
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut e = corridor(root.path(), Some(NodeId(8)));
+        e.session.tool = Tool::Select;
+        let map = e.session.map_id();
+        e.canvas.selecting.begin_marquee(map, (3, 1));
+        let _ = e.canvas.selecting.finish_marquee(&e.session);
+        assert!(e.session.copy(&e.canvas.selecting.selection(map).unwrap()));
+        let copy = e.session.clipboard().unwrap().clone();
+        let (mut h, images) = navigation_harness(e, scale);
+        click(&mut h, "Geometry");
+        for (panel, offset, drag) in [
+            ("right", egui::vec2(2., 0.), egui::vec2(23., 0.)),
+            (
+                "preview_geometry",
+                egui::vec2(0., -2.),
+                egui::vec2(0., -23.),
+            ),
+        ] {
+            let view = map_camera(&h);
+            let id = egui::Id::new(panel);
+            // The pinned egui Panel registers its real handle at this ID.
+            let handle = id.with("__resize");
+            let before = PanelState::load(&h.ctx, id).unwrap().size();
+            let geo = navigation_rect(&h).center();
+            let handle_rect = h.ctx.read_response(handle).unwrap().interact_rect;
+            let at = if panel == "right" {
+                egui::pos2(handle_rect.center().x, geo.y) + offset
+            } else {
+                egui::pos2(geo.x, handle_rect.center().y) + offset
+            };
+            assert!(handle_rect.contains(at));
+            hover(&mut h, geo);
+            // A held press and its motion to the divider arrive together.
+            // Without the early correction the pinned final-hover drag is a
+            // divider drag; changing it later would resize on drag_stopped.
+            batch(&mut h, vec![middle(geo, true), PointerMoved(at)]);
+            assert!(image(&h).0.camera.is_some());
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_ne!(h.ctx.dragged_id(), Some(handle));
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
+            batch(&mut h, vec![middle(at, false)]);
+            h.run();
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_eq!(map_camera(&h), view);
+            assert!(h.ctx.dragged_id().is_none());
+            click(&mut h, "Fit");
+
+            // The image is still visible while a paste owns input, so the
+            // same misassigned divider drag must be neutralized without
+            // navigating an already manual Geometry camera.
+            let geo = navigation_rect(&h).center();
+            hover(&mut h, geo);
+            batch(&mut h, vec![wheel(40.)]);
+            h.run();
+            let manual = image(&h).0;
+            assert!(manual.camera.is_some());
+            let pixels = images.pixels(&h);
+            h.state_mut().canvas.selecting.start_pasting();
+            h.run();
+            assert!(h.get_by_label("Fit").accesskit_node().is_disabled());
+            hover(&mut h, geo);
+            batch(&mut h, vec![middle(geo, true), PointerMoved(at)]);
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
+            assert!(h.ctx.dragged_id().is_none());
+            // Keep the middle button held through a second frame of motion.
+            // The pinned egui divider can acquire this drag only on that
+            // later pass; immediate release alone did not exercise it.
+            batch(&mut h, vec![PointerMoved(at + drag)]);
+            assert_ne!(h.ctx.dragged_id(), Some(handle));
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            batch(&mut h, vec![middle(at + drag, false)]);
+            h.run();
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_eq!(map_camera(&h), view);
+            assert!(h.state().canvas.selecting.pasting());
+            assert_eq!(h.state().session.clipboard(), Some(&copy));
+            assert_eq!(h.state().session.revision(), 0);
+
+            // A complete denied press/move/release batch is spent too.
+            hover(&mut h, geo);
+            batch(
+                &mut h,
+                vec![middle(geo, true), PointerMoved(at), middle(at, false)],
+            );
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert!(h.state().canvas.selecting.pasting());
+            h.state_mut().canvas.selecting.stop_pasting();
+            h.run();
+
+            // The model revision can advance before the workspace is drawn:
+            // draw a known edited revision, then Undo directly at the same
+            // boundary as the pre-layout shortcut, with the old visible
+            // Geometry rectangle/texture still present.
+            let model = h.state().session.map().dungeon().clone();
+            let height = model.dimensions().wall_height_mm;
+            assert!(h
+                .state_mut()
+                .session
+                .set_wall_height(map, height + 100)
+                .unwrap());
+            h.run();
+            let edited = image(&h).0;
+            assert_eq!(edited.camera, manual.camera);
+            assert_ne!(edited.revision, manual.revision);
+            let geo = navigation_rect(&h).center();
+            hover(&mut h, geo);
+            assert!(h.state_mut().session.undo());
+            // Prior image key remains stale until the next actual workspace sync.
+            assert_eq!(image(&h).0, edited);
+            batch(&mut h, vec![middle(geo, true), PointerMoved(at)]);
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
+            assert!(h.ctx.dragged_id().is_none());
+            assert_eq!(h.state().session.map().dungeon(), &model);
+            assert!(h.state().session.can_redo());
+            assert_eq!(h.state().session.clipboard(), Some(&copy));
+            // The stale-image refusal must spend the held gesture too, even
+            // after workspace sync refreshes the currently visible revision.
+            batch(&mut h, vec![PointerMoved(at + drag)]);
+            assert_ne!(h.ctx.dragged_id(), Some(handle));
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_eq!(h.state().session.map().dungeon(), &model);
+            assert!(h.state().session.can_redo());
+            assert_eq!(h.state().session.clipboard(), Some(&copy));
+            batch(&mut h, vec![middle(at + drag, false)]);
+            h.run();
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_eq!(map_camera(&h), view);
+            click(&mut h, "Fit");
+
+            // A legitimate primary divider gesture still gets its registered
+            // handle, and the corresponding persisted size actually changes.
+            let handle_rect = h.ctx.read_response(handle).unwrap().interact_rect;
+            // The entire right handle is tall: its geometric centre can
+            // coincide with the perpendicular Preview/Inspector divider.
+            // Use the same cross-axis coordinate as the protected image
+            // witness, slightly on the panel's side of its own edge.
+            let geo = navigation_rect(&h).center();
+            let at = if panel == "right" {
+                egui::pos2(handle_rect.center().x, geo.y) + offset
+            } else {
+                egui::pos2(geo.x, handle_rect.center().y) + offset
+            };
+            let axis = if panel == "right" { 0 } else { 1 };
+            let minimum = if panel == "right" { 170. } else { 150. };
+            assert!(
+                before[axis] > minimum + 30.,
+                "scale {scale}, {panel}: unclamped resize"
+            );
+            assert!(
+                handle_rect.contains(at),
+                "scale {scale}, {panel}: actual handle"
+            );
+            hover(&mut h, at);
+            assert!(
+                h.ctx.read_response(handle).unwrap().hovered(),
+                "scale {scale}, {panel}: actual handle must receive hover at {at:?}"
+            );
+            batch(&mut h, vec![native::primary(at, true)]);
+            batch(&mut h, vec![PointerMoved(at + drag)]);
+            assert_eq!(
+                h.ctx.dragged_id(),
+                Some(handle),
+                "scale {scale}, {panel}: primary resize owns actual handle"
+            );
+            batch(&mut h, vec![native::primary(at + drag, false)]);
+            h.run();
+            let after = PanelState::load(&h.ctx, id).unwrap().size();
+            assert!(
+                after[axis] < before[axis] - 10.,
+                "scale {scale}, {panel}: actual primary resize must shrink {before:?} to {after:?}"
+            );
+            assert!(image(&h).0.camera.is_none());
+        }
+    }
+}
+
+#[test]
+fn geometry_wheel_does_not_scroll_foreign_map_list_or_leave_smoothed_tail() {
+    use Event::PointerMoved;
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut e = corridor(root.path(), Some(NodeId(8)));
+        // A real overflowing Map List, not a stub or the input state's delta.
+        for index in 3..=40 {
+            e.session.add_map(&format!("Wheel-{index:02}")).unwrap();
+        }
+        let (mut h, images) = navigation_harness(e, scale);
+        click(&mut h, "Geometry");
+        let geo = navigation_rect(&h).center();
+        let label = "3  Wheel-03";
+        let left = h.get_by_label(label).rect().center();
+        let panel = PanelState::load(&h.ctx, egui::Id::new("project"))
+            .unwrap()
+            .outer_rect;
+        assert!(panel.contains(left));
+        let row_y = |h: &Harness<'_, Editor>| h.get_by_label(label).rect().min.y;
+        let original_y = row_y(&h);
+        hover(&mut h, geo);
+
+        // Native bevy_egui routes wheel after pointer moves, and the raw
+        // order can otherwise be indistinguishable from a map-list wheel.
+        batch(&mut h, vec![PointerMoved(left), wheel(-100.)]);
+        assert_eq!(row_y(&h), original_y);
+        h.run();
+        assert_eq!(row_y(&h), original_y);
+        assert!(image(&h).0.camera.is_none());
+
+        batch(&mut h, vec![PointerMoved(geo), wheel(-100.)]);
+        h.run();
+        assert_eq!(row_y(&h), original_y);
+        assert!(image(&h).0.camera.is_none());
+
+        let baseline = images.pixels(&h);
+        // No run() between captured wheel and moving foreign: an old smooth
+        // delta would still be live in exactly the following frame.
+        batch(&mut h, vec![wheel(-90.)]);
+        assert!(image(&h).0.camera.is_some());
+        assert_ne!(images.pixels(&h), baseline);
+        let camera = image(&h).0.camera;
+        batch(&mut h, vec![PointerMoved(left)]);
+        for _ in 0..8 {
+            assert_eq!(row_y(&h), original_y);
+            assert_eq!(image(&h).0.camera, camera);
+            h.step();
+        }
+
+        // Fresh pure foreign wheel uses the ordinary scrolling path.
+        batch(&mut h, vec![wheel(-32.)]);
+        h.run();
+        assert!(row_y(&h) < original_y);
+        assert_eq!(image(&h).0.camera, camera);
     }
 }

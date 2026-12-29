@@ -1,0 +1,7 @@
+# Historical receipt formatting and mutation patch context are intentional.
+*.patch -whitespace
+*.log -whitespace
+*.py -whitespace
+*.txt -whitespace
+*.jsonl -whitespace
+r1d-source-review.md -whitespace

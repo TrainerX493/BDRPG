@@ -8,7 +8,7 @@ mod pitch;
 mod ramp_fronts;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{Color32, ColorImage};
-pub(super) use orthographic::{render_orthographic, OrthographicView};
+pub(super) use orthographic::{render_orthographic, OrthographicCamera, OrthographicView};
 use pitch::Pitch;
 use std::ops::Range;
 

@@ -1,0 +1,4 @@
+Running as unit: run-p2856474-i2856685.scope; invocation ID: c2dfba4440cb4cfb9cd617a0f25b9f47
+   Compiling bdrpg v0.1.0 (<worktrees>/review-i395-e52c3371-divider)
+   Compiling bdrpg-editor v0.1.0 (<worktrees>/review-i395-e52c3371-divider/desktop)
+   Compiling editor-model v0.1.0 (<worktrees>/review-i395-e52c3371-divider/crates/editor-model)

@@ -1,0 +1,16 @@
+Running as unit: run-p2822952-i2809471.scope; invocation ID: 4216cb2df03e47c6b35aa434934c70e9
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::orthographic_manual_extreme_navigation_is_bounded_and_fit_restores_sparse_map' (2822954) panicked at src/preview/scene/orthographic.rs:696:9:
+0.75 != 0.5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::orthographic_manual_extreme_navigation_is_bounded_and_fit_restores_sparse_map ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::orthographic_manual_extreme_navigation_is_bounded_and_fit_restores_sparse_map
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.00s
+

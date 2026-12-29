@@ -1,0 +1,2 @@
+preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture
+preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners

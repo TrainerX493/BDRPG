@@ -1,0 +1,17 @@
+Running as unit: run-p2859968-i2849798.scope; invocation ID: 7f11cb8584a54beaa7f9f0afe0914313
+
+running 1 test
+preclaim: allowed=true active=None start=None stop=None at=Some([915.2 220.0])
+
+thread 'preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers' (2859970) panicked at src/preview/panel/tests/geometry.rs:1319:13:
+assertion failed: image(&h).0.camera.is_some()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.01s
+

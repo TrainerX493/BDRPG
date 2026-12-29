@@ -1,0 +1,15 @@
+Running as unit: run-p2867816-i2880436.scope; invocation ID: c2006729f533464fb3db9d31d26fa518
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling libc v0.2.191
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+    Checking itoa v1.0.19
+    Checking memchr v2.8.3
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.229
+    Checking bdrpg v0.1.0 (<worktrees>/review-i395-e52c3371-heldclean)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.43s
