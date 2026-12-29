@@ -1,0 +1,11 @@
+# R1c resumed primary terminal receipt
+
+Exact prior R1c product `e52c3371deedec2dffca69f5cc768fccb6a29781`, actual clean trial `0add997f07f086eebf72d0ffd2946f438157e9d7`. The independent regular reviewer resumed only remaining controls/native after verified ordinary allowance reset. Prior interrupted receipts retained separately, no repeated sealed full verification.
+
+Observed terminal `turn.completed`, final reviewer response **PASS WITH FOLLOW-UPS** (one Medium test coverage finding, no confirmed candidate product defect), and completed user systemd service inactive/dead `Result=success`, `ExecMainStatus=0`. No Cargo, compiler or private native process remained before R1d review launch. Raw final response, events and original private capture files retained privately; no private session logs published.
+
+Raw report SHA-256 `4f57bd4d4c0807e19c1cd8da0580823135a2d943acdfd72775a783fce83aa96c`; exact terminal response SHA-256 `c347769f26592f68eae82a457f0f83c1faa8424a5ceac2513abec8c0b07aeb14`; 428-entry native raw manifest SHA-256 `9bd4e0ff92211cbf16e48173c5900301c761e495998542e61cf15926420c31a3`. [Sanitized public report](resume-review-report.md), [raw native file index](raw-native.sha256), [published file provenance](raw-text-provenance.json). R1d separately verifies the test-only M1 correction, no repeated full release/native required by independent source reinspection.
+
+## R1d correction terminal receipt
+
+Exact corrected head `b7323f05618efd1d1822d670cf6bc0269f20a262`, clean trial `0375590d5b48c1339ab63ee11cba7fa79a159337`. Fresh regular Xhigh independently executed only the changed release regression and narrow compiled denied-return control. Observed `turn.completed`, final response **PASS — M1 resolved**, service inactive/dead `Result=success`, `ExecMainStatus=0`. Raw report SHA-256 `01995ce1107a4b768ca37d68ce3cd618b45075c1f9d6d3b5e8c655b474a8f14a`; raw terminal response SHA-256 `aa3f978ac2594077bc6aa3a73568b4fec5895d65bb41e1a7006984fcc16e3106`. [Sanitized report](r1d/review-report.md), [clean test](r1d/clean-test.log), [mutant test](r1d/mutant-test.log). No production or native changes, no additional local execution required; old native remains last actual native at R1c.

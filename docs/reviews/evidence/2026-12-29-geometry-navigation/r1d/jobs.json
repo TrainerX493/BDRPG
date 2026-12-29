@@ -1,0 +1,152 @@
+[
+  {
+    "kind": "verify",
+    "event": "pull_request",
+    "run": 52603733384,
+    "job": 162776008724,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52603733384/job/162776008724",
+    "checkout": "0375590d5b48c1339ab63ee11cba7fa79a159337",
+    "sha256": "a97b29acfd0419eb58a4ec07c6454bcb8197ed82a0d67694fc71ccfeb8577803",
+    "checks": {
+      "tools/verify.sh": "pass",
+      "Chromium": 3
+    },
+    "steps": {
+      "Set up job": "success",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "success",
+      "Install the pinned Rust toolchain": "success",
+      "Show Python and Node versions": "success",
+      "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "success",
+      "Run cargo fetch --locked": "success",
+      "Run tools/verify.sh": "success",
+      "Run npm ci": "success",
+      "Run npx playwright install --with-deps --only-shell chromium": "success",
+      "Run npx playwright test": "success",
+      "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "skipped",
+      "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "success",
+      "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "success",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Complete job": "success"
+    },
+    "toolchain": "1.100.1 x86_64-unknown-linux-gnu"
+  },
+  {
+    "kind": "desktop",
+    "event": "pull_request",
+    "run": 52603732788,
+    "job": 162776006152,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52603732788/job/162776006152",
+    "checkout": "0375590d5b48c1339ab63ee11cba7fa79a159337",
+    "sha256": "f280e59d6da6437c046704880d7a0811a64a9ab752ec2de395708963f4947b8f",
+    "checks": {
+      "Run cargo test --locked": {
+        "passed": 658,
+        "named_passed": 12,
+        "failed": 0
+      },
+      "Run cargo test --locked --features remote": {
+        "passed": 664,
+        "named_passed": 12,
+        "failed": 0
+      }
+    },
+    "steps": {
+      "Set up job": "success",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Install Bevy's Linux packages": "success",
+      "Install the pinned Rust toolchain": "success",
+      "Restore the Cargo cache": "success",
+      "Run cargo fmt --check": "success",
+      "Run cargo clippy --locked --all-targets -- -D warnings": "success",
+      "Run cargo clippy --locked --all-targets --features remote -- -D warnings": "success",
+      "Run cargo build --locked": "success",
+      "Run cargo test --locked": "success",
+      "Run cargo test --locked --features remote": "success",
+      "Save the Cargo cache": "skipped",
+      "Show free disk space": "success",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Complete job": "success"
+    },
+    "toolchain": "1.100.1 x86_64-unknown-linux-gnu"
+  },
+  {
+    "kind": "desktop",
+    "event": "push",
+    "run": 52603724766,
+    "job": 162775978460,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52603724766/job/162775978460",
+    "checkout": "b7323f05618efd1d1822d670cf6bc0269f20a262",
+    "sha256": "4c862a6d74057744f3026203504629c2422b730196b2e9ce6423760e118d7fa8",
+    "checks": {
+      "Run cargo test --locked": {
+        "passed": 658,
+        "named_passed": 12,
+        "failed": 0
+      },
+      "Run cargo test --locked --features remote": {
+        "passed": 664,
+        "named_passed": 12,
+        "failed": 0
+      }
+    },
+    "steps": {
+      "Set up job": "success",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Install Bevy's Linux packages": "success",
+      "Install the pinned Rust toolchain": "success",
+      "Restore the Cargo cache": "success",
+      "Run cargo fmt --check": "success",
+      "Run cargo clippy --locked --all-targets -- -D warnings": "success",
+      "Run cargo clippy --locked --all-targets --features remote -- -D warnings": "success",
+      "Run cargo build --locked": "success",
+      "Run cargo test --locked": "success",
+      "Run cargo test --locked --features remote": "success",
+      "Save the Cargo cache": "skipped",
+      "Show free disk space": "success",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Complete job": "success"
+    },
+    "toolchain": "1.100.1 x86_64-unknown-linux-gnu"
+  },
+  {
+    "kind": "verify",
+    "event": "push",
+    "run": 52603724767,
+    "job": 162775977827,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52603724767/job/162775977827",
+    "checkout": "b7323f05618efd1d1822d670cf6bc0269f20a262",
+    "sha256": "59ca12718104c2459cd02cf22e882b0ddde2f7e4751033a9c7face6509badd9f",
+    "checks": {
+      "tools/verify.sh": "pass",
+      "Chromium": 3
+    },
+    "steps": {
+      "Set up job": "success",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "success",
+      "Install the pinned Rust toolchain": "success",
+      "Show Python and Node versions": "success",
+      "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "success",
+      "Run cargo fetch --locked": "success",
+      "Run tools/verify.sh": "success",
+      "Run npm ci": "success",
+      "Run npx playwright install --with-deps --only-shell chromium": "success",
+      "Run npx playwright test": "success",
+      "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "skipped",
+      "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "success",
+      "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "success",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Complete job": "success"
+    },
+    "toolchain": "1.100.1 x86_64-unknown-linux-gnu"
+  }
+]

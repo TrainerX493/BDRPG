@@ -1,0 +1,203 @@
+Running as unit: run-p2821421-i2827570.scope; invocation ID: dd4ff140f2794404a231c9f24a850531
+warning: unused imports: `OrthographicCamera`, `OrthographicView`, and `render_orthographic`
+  --> preview/scene.rs:11:31
+   |
+11 | pub(super) use orthographic::{render_orthographic, OrthographicCamera, OrthographicView};
+   |                               ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `view`
+    --> preview/scene/orthographic.rs:1380:10
+     |
+1380 |     for (view,center) in [(Front,[9.,-1.4]),(Side,[-5.,-1.4]),(Top,[9.,-5.])] {
+     |          ^^^^ help: if this is intentional, prefix it with an underscore: `_view`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `render_look` is never used
+  --> preview/scene.rs:30:15
+   |
+30 | pub(super) fn render_look(
+   |               ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `origin`, `axis`, `along`, `across`, `rise`, and `bend` are never read
+   --> preview/scene.rs:230:5
+    |
+228 | struct Triangle {
+    |        -------- fields in this struct
+229 |     points: [[f64; 3]; 3],
+230 |     origin: [f64; 3],
+    |     ^^^^^^
+231 |     axis: usize,
+    |     ^^^^
+232 |     along: f64,
+    |     ^^^^^
+233 |     across: f64,
+    |     ^^^^^^
+234 |     rise: f64,
+    |     ^^^^
+235 |     bend: f64,
+    |     ^^^^
+    |
+    = note: `Triangle` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `hit` is never used
+   --> preview/scene.rs:252:8
+    |
+238 | impl Triangle {
+    | ------------- method in this implementation
+...
+252 |     fn hit(self, eye: [f64; 3], ray: [f64; 3]) -> Option<(f64, Face)> {
+    |        ^^^
+
+warning: struct `WallCut` is never constructed
+   --> preview/scene.rs:280:8
+    |
+280 | struct WallCut {
+    |        ^^^^^^^
+
+warning: associated items `new` and `hit` are never used
+   --> preview/scene.rs:287:8
+    |
+286 | impl WallCut {
+    | ------------ associated items in this implementation
+287 |     fn new(foot: Plane, crest: Plane, eye: [f64; 3]) -> Self {
+    |        ^^^
+...
+298 |     fn hit(self, enter: f64, exit: f64, up: f64, along: f64) -> Option<(f64, Face)> {
+    |        ^^^
+
+warning: enum `Face` is never used
+   --> preview/scene.rs:320:6
+    |
+320 | enum Face {
+    |      ^^^^
+
+warning: struct `Frame` is never constructed
+   --> preview/scene.rs:332:8
+    |
+332 | struct Frame {
+    |        ^^^^^
+
+warning: method `project` is never used
+   --> preview/scene.rs:347:8
+    |
+346 | impl Frame {
+    | ---------- method in this implementation
+347 |     fn project(&mut self, block: Block, material: Material, profile: Option<Profile>) {
+    |        ^^^^^^^
+
+warning: function `span` is never used
+   --> preview/scene.rs:508:4
+    |
+508 | fn span(min: f64, max: f64, near: f64, far: f64, size: usize, focal: f64) -> Range<usize> {
+    |    ^^^^
+
+warning: function `slab` is never used
+   --> preview/scene.rs:515:4
+    |
+515 | fn slab(min: f64, max: f64, direction: f64) -> (f64, f64) {
+    |    ^^^^
+
+warning: constant `GUIDES_PER_UNIT` is never used
+   --> preview/scene.rs:527:7
+    |
+527 | const GUIDES_PER_UNIT: f64 = 10.0;
+    |       ^^^^^^^^^^^^^^^
+
+warning: struct `WallGuides` is never constructed
+   --> preview/scene.rs:529:8
+    |
+529 | struct WallGuides {
+    |        ^^^^^^^^^^
+
+warning: struct `GuideBands` is never constructed
+   --> preview/scene.rs:537:8
+    |
+537 | struct GuideBands {
+    |        ^^^^^^^^^^
+
+warning: associated items `new` and `shade` are never used
+   --> preview/scene.rs:544:8
+    |
+543 | impl WallGuides {
+    | --------------- associated items in this implementation
+544 |     fn new(
+    |        ^^^
+...
+576 |     fn shade(&self, face: Color32, world_y: f64, relative_y: f64) -> Color32 {
+    |        ^^^^^
+
+warning: associated items `shade` and `new` are never used
+   --> preview/scene.rs:592:8
+    |
+591 | impl GuideBands {
+    | --------------- associated items in this implementation
+592 |     fn shade(self, face: Color32, height: f64) -> Color32 {
+    |        ^^^^^
+...
+610 |     fn new(pixels_per_tenth: f64) -> Self {
+    |        ^^^
+
+warning: function `courses` is never used
+   --> preview/scene.rs:624:4
+    |
+624 | fn courses(face: Color32, level: f64, levels_per_pixel: f64) -> Color32 {
+    |    ^^^^^^^
+
+warning: methods `next` and `label` are never used
+  --> preview/scene/orthographic.rs:15:31
+   |
+14 | impl OrthographicView {
+   | --------------------- methods in this implementation
+15 |     pub(in crate::preview) fn next(self) -> Self {
+   |                               ^^^^
+...
+23 |     pub(in crate::preview) fn label(self) -> &'static str {
+   |                               ^^^^^
+
+warning: function `render_orthographic` is never used
+   --> preview/scene/orthographic.rs:138:27
+    |
+138 | pub(in crate::preview) fn render_orthographic(
+    |                           ^^^^^^^^^^^^^^^^^^^
+
+warning: method `fitted_camera` is never used
+   --> preview/scene/orthographic.rs:328:8
+    |
+309 | impl Fit {
+    | -------- method in this implementation
+...
+328 |     fn fitted_camera(self, cell_metres: f64) -> Option<OrthographicCamera> {
+    |        ^^^^^^^^^^^^^
+
+warning: struct `Pitch` is never constructed
+ --> preview/scene/pitch.rs:6:19
+  |
+6 | pub(super) struct Pitch {
+  |                   ^^^^^
+
+warning: associated items `new` and `guides` are never used
+  --> preview/scene/pitch.rs:12:19
+   |
+11 | impl Pitch {
+   | ---------- associated items in this implementation
+12 |     pub(super) fn new(angle: f64) -> Option<Self> {
+   |                   ^^^
+...
+19 |     fn guides(self, frame: &Frame, [dx, dy, dz]: [f64; 3], x_face: bool, scale: f64) -> GuideBands {
+   |        ^^^^^^
+
+warning: method `project_pitched` is never used
+  --> preview/scene/pitch.rs:40:19
+   |
+39 | impl Frame {
+   | ---------- method in this implementation
+40 |     pub(super) fn project_pitched(
+   |                   ^^^^^^^^^^^^^^^
+
+warning: 24 warnings emitted
+

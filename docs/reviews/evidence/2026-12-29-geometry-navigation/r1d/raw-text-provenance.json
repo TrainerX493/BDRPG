@@ -1,0 +1,98 @@
+[
+  {
+    "file": "pin.log",
+    "raw_sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d",
+    "published_sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d",
+    "exact": true
+  },
+  {
+    "file": "cargo-pin.log",
+    "raw_sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
+    "published_sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
+    "exact": true
+  },
+  {
+    "file": "correction.log",
+    "raw_sha256": "c1a93e3b6abcb89d229ea01ac34f57e80e17acda2a6fadb76553994768c95a7b",
+    "published_sha256": "c1a93e3b6abcb89d229ea01ac34f57e80e17acda2a6fadb76553994768c95a7b",
+    "exact": true
+  },
+  {
+    "file": "fmt.log",
+    "raw_sha256": "a1939e697ff08093e5c082c05b5699d5bb6837b60f03d38ee21ee34ca2f21d33",
+    "published_sha256": "a1939e697ff08093e5c082c05b5699d5bb6837b60f03d38ee21ee34ca2f21d33",
+    "exact": true
+  },
+  {
+    "file": "clean-init.log",
+    "raw_sha256": "5465e593fd7dd2e14d14b9d8edbebc2da4eac0adc1976ad182561931dde4745b",
+    "published_sha256": "d0a57b95f5aa0a6c3751c9080b3b3dadbbd700acba36ca9976e9c417b71ae1c5",
+    "exact": false
+  },
+  {
+    "file": "clean-build.log",
+    "raw_sha256": "5f79fec29ab18bc7de6f431d754570ba322a7ffcff40ce1ebff9ecde424c271a",
+    "published_sha256": "8e44db147730b8d9ef734ac758ca4d2033cb3e830596c0f7cb55feb6118f1336",
+    "exact": false
+  },
+  {
+    "file": "clean-test.log",
+    "raw_sha256": "601f8cd415c9845eea174220e109b183d41962cf0f0956e1a713246efd99a697",
+    "published_sha256": "601f8cd415c9845eea174220e109b183d41962cf0f0956e1a713246efd99a697",
+    "exact": true
+  },
+  {
+    "file": "checkout.log",
+    "raw_sha256": "3dd38dc54f52af20af7dd9b6e0e8dc96bbb03f283eccbc7739f8c28e1a3bf254",
+    "published_sha256": "3dd38dc54f52af20af7dd9b6e0e8dc96bbb03f283eccbc7739f8c28e1a3bf254",
+    "exact": true
+  },
+  {
+    "file": "denied.patch",
+    "raw_sha256": "80d32f3da0bc1ddcb944878950842ef22df79eac142db34d861d462f2bf023a4",
+    "published_sha256": "80d32f3da0bc1ddcb944878950842ef22df79eac142db34d861d462f2bf023a4",
+    "exact": true
+  },
+  {
+    "file": "mutant-init.log",
+    "raw_sha256": "81eb4f9168c7939e64fef2367e9e202f85d23b338300b1c408bd1824081af60b",
+    "published_sha256": "05c9ca57dde0d59edfc2b04f12b65bd2d434b04ff9749c65197b6357b6244076",
+    "exact": false
+  },
+  {
+    "file": "mutant-build.log",
+    "raw_sha256": "04a10adf6d895b4b8e496884b7658bb1e8b7366c97371a07e5e5b9f45c11ff7b",
+    "published_sha256": "b90b2d925f603582f332f4771970c1470db38c0447fc5205c4561850504af811",
+    "exact": false
+  },
+  {
+    "file": "mutant-test.log",
+    "raw_sha256": "8ea142a3f7867deabe848dce17af0a13eb9d51cfc74d69dbd3f64b9c1eec3e06",
+    "published_sha256": "8ea142a3f7867deabe848dce17af0a13eb9d51cfc74d69dbd3f64b9c1eec3e06",
+    "exact": true
+  },
+  {
+    "file": "progress.txt",
+    "raw_sha256": "ed32cb8fd39a2238366462dc345ca03c2fbaeaa524372918a51e59395d1ef8f3",
+    "published_sha256": "b67c4907b8caa42b46208c8cac9328017f5868f79b838a2a55d53df459de9ce1",
+    "exact": false
+  },
+  {
+    "file": "review-report.md",
+    "raw_sha256": "01995ce1107a4b768ca37d68ce3cd618b45075c1f9d6d3b5e8c655b474a8f14a",
+    "published_sha256": "7f864642d94e39ca0402f5834aacaddc496ec1858f399f3a4ab3e5b72862372a",
+    "exact": false
+  },
+  {
+    "file": "ci-162775977827.txt",
+    "raw_sha256": "cc001cc96e35199b89d0a1c509d92945fccd178a9f2c7d660415f47781ebe0b6",
+    "published_sha256": "cc001cc96e35199b89d0a1c509d92945fccd178a9f2c7d660415f47781ebe0b6",
+    "exact": true
+  },
+  {
+    "file": "ci-162776008724.txt",
+    "raw_sha256": "866f0e7f7a5eb7c0fde5f006cc50d1a2e30cb7452516b9f09a2b54c5abbf6e05",
+    "published_sha256": "866f0e7f7a5eb7c0fde5f006cc50d1a2e30cb7452516b9f09a2b54c5abbf6e05",
+    "exact": true
+  }
+]

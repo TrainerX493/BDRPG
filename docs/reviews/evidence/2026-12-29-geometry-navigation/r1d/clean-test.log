@@ -1,0 +1,7 @@
+Running as unit: run-p2877506-i2873914.scope; invocation ID: c80a18cfd029442b871db8bcc2e601ff
+
+running 1 test
+test preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.06s
+

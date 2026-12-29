@@ -1,0 +1,35 @@
+c03094893d09de3c11d201a1580bfcc394285140 065d31dfa7b3eae55f0fbb83a0dd055b14f4d2e3 49bea9ff3b14d044bf205791231cc466513537ce d7194086634c2687321f4cd4aa617ad41d70f07e
+e628e3d20d9140bca33810051a3291ad634f4f5e57b30fd267d752b5a349c7d8
+release.log b32fb348ed8799ca7d7957f0f5e95ec968c3c057fab4a689b4c85a22147b1642
+binary.log 32239bd7a01151a279119e6482c634b73e93b6e8601cfa829f1a1452158be1e3
+progress.txt a0a83545ec06d0f475c5ad4cf77cf56285b7f773249af5cc002c637176bbcc59
+base.log d84605c4cd49354804449f7c9506504ef237b0d5e5ebf26555f5ca6a49b5ec3d
+fixture.rs dd374e709e667bf9367762d8c7149504539d44e0db72afb6914d15266c2e9fa0
+cargo:rerun-if-changed=build.rs
+cargo:rerun-if-changed=src
+cargo:rerun-if-changed=Cargo.toml
+cargo:rerun-if-changed=Cargo.lock
+cargo:rerun-if-changed=../src
+cargo:rerun-if-changed=../Cargo.toml
+cargo:rerun-if-changed=../Cargo.lock
+cargo:rerun-if-changed=../crates/editor-model/src
+cargo:rerun-if-changed=../crates/editor-model/Cargo.toml
+cargo:rerun-if-changed=../rust-toolchain.toml
+cargo:rerun-if-changed=<repo>/.git/worktrees/review-i393-49bea9ff-trial/HEAD
+cargo:rerun-if-changed=<repo>/.git/worktrees/review-i393-49bea9ff-trial/index
+cargo:rustc-env=BDRPG_COMMIT=c03094893d09de3c11d201a1580bfcc394285140
+cargo:rustc-env=BDRPG_DIRTY=false
+
+Cargo.lock 03d0ebdbe2841fa739e64a87af44491c2616a438b1bcb08099fe0c6d848bf13c
+Cargo.toml efedfb253b430766aff0dd2745fb629b9081f163f52624b911b993e21244da3b
+crates/editor-model/Cargo.toml 753e316725a701e86b4b567b9914d18f845622f2ca314b4d9297a0aa752b08fe
+desktop/.cargo/config.toml 3a9aec45eb0360381b5222112dc03b93ac5139aec1fe2c5b6a999701c554016c
+desktop/Cargo.lock 53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e
+desktop/Cargo.toml aaceb246ab855be8da7b49165868e85543ab77e2f8435efaaf51a64e481f65d9
+rust-toolchain.toml 5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3
+tools/build-desktop.sh 86345d7cbe9302a0b7a24e697c264cd8ad706ba57e9083db7e612e005f459e9c
+/usr/lib/ld-linux-x86-64.so.2 0460a979877b7d7c1524d800b38205b70a7b27b294f933f05cbc92a77890b3ff
+/usr/lib/libc.so.6 5884f2c5fdfcfca450fe536c1fba8c36d89d84fb0f851522078343b402bbccd9
+/usr/lib/libgcc_s.so.1 e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a
+/usr/lib/libm.so.6 05ce19136f2bbf9c588abc4a747d09c3adb9a5a1216de344f2609cca50f262e8
+/usr/lib/libudev.so.1.7.15 d48847d3f84674e7ee57c44b9a8e02c781b5160bb1e906003405a2e1a26fc09f

@@ -1,0 +1,18 @@
+Running as unit: run-p2855509-i2853927.scope; invocation ID: 09d1616606144b67a0752dbfd08bfbb6
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_wheel_does_not_scroll_foreign_map_list_or_leave_smoothed_tail' (2855511) panicked at src/preview/panel/tests/geometry.rs:1502:13:
+assertion `left == right` failed
+  left: 119.0
+ right: 141.0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_wheel_does_not_scroll_foreign_map_list_or_leave_smoothed_tail ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_wheel_does_not_scroll_foreign_map_list_or_leave_smoothed_tail
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.01s
+

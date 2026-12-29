@@ -1,0 +1,17 @@
+Running as unit: run-p2855086-i2846257.scope; invocation ID: acc573a700fe40f791430c9421136d76
+   Compiling bdrpg-editor v0.1.0 (<worktrees>/review-i395-e52c3371-routing/desktop)
+warning: field `allowed` is never read
+  --> src/preview/panel/geometry.rs:53:5
+   |
+43 | struct WheelOwner {
+   |        ---------- field in this struct
+...
+53 |     allowed: bool,
+   |     ^^^^^^^
+   |
+   = note: `WheelOwner` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bdrpg-editor` (bin "bdrpg-editor" test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.07s
+  Executable unittests src/main.rs (target/release/build/bdrpg-editor/45fffdf1050c52c6/out/bdrpg_editor-45fffdf1050c52c6)
