@@ -1,0 +1,58 @@
+{
+  "title": "Geometry navigation: matched fitted Front and new Fit control",
+  "base": "c03094893d09de3c11d201a1580bfcc394285140",
+  "after": "0add997f07f086eebf72d0ffd2946f438157e9d7",
+  "createdAt": "2026-12-29T20:05:38.709073+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "a-1280-720-1-0",
+      "name": "A: 1280\u00d7720 \u00b7 1.0",
+      "note": "Same Hall synthetic fixture and settings, private native Sway; baseline product-equivalent to master, true fitted Front geometry is pixel-identical. Uniform 60 logical point bottom crop for path privacy.",
+      "before": "before/a-1280-720-1-0.png",
+      "after": "after/a-1280-720-1-0.png",
+      "beforeSHA256": "31725e93739020266885d0692e6a1a3978159509da87db25c57c5c217f08f0c3",
+      "afterSHA256": "3e28a4ac6ae8a1babc5f5d1371d48c39f692f8d7d722ba5079a0825197d8b49c",
+      "identical": false,
+      "changedPercent": 0.05,
+      "diff": "diff/a-1280-720-1-0.png"
+    },
+    {
+      "id": "b-1280-720-1-5",
+      "name": "B: 1280\u00d7720 \u00b7 1.5",
+      "note": "Same exact fixture/settings and actual physical size; baseline product-equivalent. Fitted scene unchanged, new Fit control; both images cropped bottom 90 pixels.",
+      "before": "before/b-1280-720-1-5.png",
+      "after": "after/b-1280-720-1-5.png",
+      "beforeSHA256": "1ce134dabe9a083415ed130d28c93aacc74b1d616f49c4eab0178437621b101a",
+      "afterSHA256": "3b8704d67b5b342fb6a61ecd6d86fa3190aa76b6c46dd17461ed8d829985b64b",
+      "identical": false,
+      "changedPercent": 0.11,
+      "diff": "diff/b-1280-720-1-5.png"
+    },
+    {
+      "id": "c-1366-768-1-0",
+      "name": "C: 1366\u00d7768 \u00b7 1.0",
+      "note": "Same exact fixture/settings and actual physical size; baseline product-equivalent. Fitted scene unchanged, new Fit control; uniform bottom 60-pixel crop.",
+      "before": "before/c-1366-768-1-0.png",
+      "after": "after/c-1366-768-1-0.png",
+      "beforeSHA256": "9fb9a9bcb999de59a3b9fe88c773ce5d6baa92cfd0040075a93014bfeec4a679",
+      "afterSHA256": "d448cce92b46967666db90565974de5592b10bbdd7210d3691e7e5e873f433fb",
+      "identical": false,
+      "changedPercent": 0.04,
+      "diff": "diff/c-1366-768-1-0.png"
+    },
+    {
+      "id": "d-1366-768-1-5",
+      "name": "D: 1366\u00d7768 \u00b7 1.5",
+      "note": "Same exact fixture/settings and actual physical size; baseline product-equivalent. Fitted scene unchanged, new Fit control; uniform bottom 90-pixel crop.",
+      "before": "before/d-1366-768-1-5.png",
+      "after": "after/d-1366-768-1-5.png",
+      "beforeSHA256": "55e4e9fcb69ba79ce67e58df9f0081b0e84992e646207d3789a0b893a2e57125",
+      "afterSHA256": "8be9e3cc3751d30e1df36f7529a038cd6a28a2dddda1c3cc0a87f5da3c978dc8",
+      "identical": false,
+      "changedPercent": 0.1,
+      "diff": "diff/d-1366-768-1-5.png"
+    }
+  ]
+}
