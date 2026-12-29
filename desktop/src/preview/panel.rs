@@ -1025,6 +1025,26 @@ impl Playback {
         }
     }
 
+    pub(crate) fn begin_geometry_workspace(
+        &mut self,
+        ctx: &egui::Context,
+        session: &Session,
+        allowed: bool,
+    ) {
+        Geometry::begin_workspace(ctx);
+        if let Some(geometry) = &mut self.geometry {
+            geometry.preclaim_middle(ctx, session, allowed);
+        }
+    }
+
+    pub(crate) fn finish_geometry_workspace(&self, ctx: &egui::Context, visible: bool) {
+        if let Some(geometry) = &self.geometry {
+            geometry.finish_workspace(ctx, visible);
+        } else {
+            Geometry::finish_hidden_workspace(ctx);
+        }
+    }
+
     pub(crate) fn release_geometry_drag(&self, ctx: &egui::Context) {
         if let Some(geometry) = &self.geometry {
             geometry.release_drag(ctx);

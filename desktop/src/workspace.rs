@@ -94,6 +94,17 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     // controls that use egui's aggregate click/focus flags). The central map
     // itself stays enabled to finish the captured gesture.
     let marking = editor.canvas.right_claimed(root.ctx().cumulative_pass_nr());
+    // A proven Geometry middle press owns its previous visible image before
+    // egui panels can act on a false final-position divider drag.
+    let geometry_allowed = editor.play.geometry_direction().is_some()
+        && editor.right_open
+        && editor.tour.is_none()
+        && root.is_enabled()
+        && !marking
+        && blocker_input_allowed(root.ctx(), editor);
+    editor
+        .play
+        .begin_geometry_workspace(root.ctx(), &editor.session, geometry_allowed);
     // A foreground menu would receive the palette's outside click before the canvas.
     if editor.canvas.palette_owns_input() || marking {
         egui::Popup::close_all(root.ctx());
@@ -242,6 +253,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     if editor.play.sync(&editor.session) {
         root.ctx().request_repaint();
     }
+    editor
+        .play
+        .finish_geometry_workspace(root.ctx(), editor.right_open && editor.tour.is_none());
     // Put the outside-click target above the workspace, below the foreground palette.
     if editor.canvas.palette_owns_input() {
         // A menu click and the palette shortcut can arrive in the same pass.

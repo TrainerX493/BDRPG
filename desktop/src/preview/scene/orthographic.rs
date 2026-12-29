@@ -1272,6 +1272,46 @@ mod tests {
         let at_limit = camera;
         assert!(!camera.zoom_about(size, [0., 0.], 2.));
         assert_eq!(camera, at_limit);
+        // Default cells are 2m wide: the two i32-extreme floor centres are
+        // exactly these signed metric coordinates, at heights -1m and +1m.
+        // Both floors have odd checker parity (one odd and one even index).
+        // At the minimum 0.5m short span, the entire 8/9m x 0.5m viewport
+        // is inside each 2m floor. All original quad vertices lie outside.
+        assert_eq!(at_limit.center, [0., 0.]);
+        for (center, height) in [
+            ([-4_294_967_293., 4_294_967_293.], -1.),
+            ([4_294_967_293., -4_294_967_293.], 1.),
+        ] {
+            let mut closeup = at_limit;
+            assert!(closeup.pan(size, center.map(|m| -m * 36.)));
+            assert_eq!(closeup.center, center);
+            let raster = rasterize_camera(&map, view, size, Some(closeup)).unwrap();
+            assert!(raster.image.pixels.iter().all(|&p| p == FLOOR[1]));
+            for depth in raster.depth {
+                close(depth, height);
+            }
+
+            // The chosen anchor is exactly 1/4m left and 1/8m above the
+            // literal centre at 36 pixels/m. Those binary fractions survive
+            // at these large signed coordinates; no loose pixel tolerance
+            // or self-derived inverse projection is needed.
+            let anchor = [7., 4.5];
+            let world = [center[0] - 0.25, height, center[1] - 0.125];
+            assert!(closeup.zoom_about(size, anchor, 0.5));
+            let raster = rasterize_camera(&map, view, size, Some(closeup)).unwrap();
+            let point = raster.fit.point(world, Paint::Solid(VOID)).xy;
+            close(point[0], anchor[0]);
+            close(point[1], anchor[1]);
+            assert_eq!(sample(&raster, world), (FLOOR[1], height));
+            assert!(closeup.pan(size, [4.5, 4.5]));
+            let raster = rasterize_camera(&map, view, size, Some(closeup)).unwrap();
+            let point = raster.fit.point(world, Paint::Solid(VOID)).xy;
+            close(point[0], 11.5);
+            close(point[1], 9.);
+            assert_eq!(sample(&raster, world), (FLOOR[1], height));
+            assert!(closeup.valid());
+        }
+
         // Pan far beyond valid geometry, saturate at a finite absolute centre;
         // a blank but valid render remains navigable, not "unavailable".
         assert!(camera.pan(size, [1e100, -1e100]));
