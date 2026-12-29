@@ -1,0 +1,10 @@
+--- a/crates/editor-model/src/stroke.rs
++++ b/crates/editor-model/src/stroke.rs
+@@ -377,6 +377,7 @@
+                 if boundaries {
+                     self.reset_edits(map);
+                     self.boundary_rectangle(map, grid_cell(self.origin), end);
++                    if self.finish_only { self.visit_boundary(map, end.0 as i32, end.1 as i32, Side::North); }
+                 }
+                 self.last = end;
+             }

@@ -1,0 +1,10 @@
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -1202,7 +1202,6 @@
+                     // Switching between cell and side painting abandons the old
+                     // stroke and prevents this input pass from starting another.
+                     session.set_finish_only(controls.finish_only);
+-                    editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+                 }
+                 session.brush_shape = controls.shape;
+                 session.brush_size = controls.size;

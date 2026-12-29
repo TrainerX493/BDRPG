@@ -1,0 +1,94 @@
+{
+  "camera": {
+    "center": [
+      0.5,
+      0.5
+    ],
+    "viewport_points": [
+      210.0,
+      67.0,
+      746.0,
+      678.0
+    ],
+    "zoom": 56.0
+  },
+  "commit": "0a0fb1a94e50767bae321ae9aee9954897c6733b",
+  "dirty": false,
+  "display_elevation": 0.03,
+  "elevation": 0.3,
+  "map": 1,
+  "map_label": "Fractional finishes",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "ac238fa8c26940634916eaefad3821e9a67e01ab2dbd801fc928c5b9ff1665c6",
+  "png_crc32": 472103731,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 64,
+    "sample": {
+      "actor": {
+        "center_m": [
+          1.0,
+          0.075,
+          1.0
+        ],
+        "node": 10
+      },
+      "camera": {
+        "eye_m": [
+          1.0,
+          1.7249999999999999,
+          1.0
+        ],
+        "yaw_rad": -0.9157591754291236
+      },
+      "cause": null,
+      "collision": null,
+      "edge": null,
+      "frame": 31,
+      "input": "right",
+      "permission": null,
+      "sample": 4,
+      "seed": 334,
+      "step": 4,
+      "verdict": "turned"
+    },
+    "script_blake3": "fb2a0e7070c1079ca55c07d657c634ae1d4a3efe4e1e59beaedfdc9f186b7d6f",
+    "viewport_points": [
+      965.0,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "$REVIEW/tour-trial-step/project",
+  "project_label": "project",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.0,
+  "seed": 334,
+  "selection": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 4,
+  "size": [
+    1366,
+    768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "ae8f039178ec7462613a5bdb60ff0ebbf35d1ed19f0132801ab03e526cbecaa9"
+}

@@ -1,0 +1,11 @@
+--- a/crates/editor-model/src/stroke.rs
++++ b/crates/editor-model/src/stroke.rs
+@@ -592,7 +592,7 @@
+         // face of the edge reaches the same pair and one command per stroke.
+         if self.finish_only {
+             if let Some(to) = map.finish_neighbor(node, side) {
+-                if map.finish(node, to) != Some(self.finish) {
++                if map.layout().custom_surfaces().is_empty() && map.finish(node, to) != Some(self.finish) {
+                     self.edits.push(Edit::SetFinish(node, to, self.finish));
+                     self.edges.push(edge);
+                 }

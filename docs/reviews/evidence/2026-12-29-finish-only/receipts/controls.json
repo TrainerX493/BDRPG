@@ -1,0 +1,119 @@
+[
+  {
+    "name": "finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes",
+    "control": "m01-incident",
+    "location": "crates/editor-model/tests/session.rs:264",
+    "assertion": "assert_eq!(editor.map().dungeon(), expected);",
+    "observed": "assertion `left == right` failed",
+    "patch": "3bd4f8f5ab0a42c097295df2c475c48b5d0cb0a89d521dafb43f70b39efb3abb",
+    "log": "bc5283a02e1dfed1e42b94a3bbaa23b6d66af3309785c853d2273b20f085b490"
+  },
+  {
+    "name": "finish_only_skips_absent_wrong_height_ambiguous_and_too_far_pairs_without_losing_redo",
+    "control": "m02-fallback",
+    "location": "crates/editor-model/tests/session.rs:347",
+    "assertion": "assert!(!editor.would_change(point), \"{ticks}: {point:?}\");",
+    "observed": "14: (0.92, 0.5)",
+    "patch": "19284090c1ed9d127ec3ca9832aaa06df344400fd5950ea75fe71183bdeff6bd",
+    "log": "bc034eb7d3c0422c35086f1bc521dfb081b35c48b4e8ad79ba63a17c617fa1b0"
+  },
+  {
+    "name": "finish_only_remembers_level_and_walled_pairs_and_respects_read_only_anchor",
+    "control": "m03-level",
+    "location": "crates/editor-model/tests/session.rs:395",
+    "assertion": "assert!(click(&mut editor, Tool::Floor, (0.92, 0.5)));",
+    "observed": "assertion failed: click(&mut editor, Tool::Floor, (0.92, 0.5))",
+    "patch": "763256ab5036ccd8da47906edfad32d30332833789db073525fb29e6f67eb77a",
+    "log": "2770d815066ab10fec128e4e9a5caf2fad964c1092f5a420846b1d5b2e87a0c9"
+  },
+  {
+    "name": "finish_only_keeps_door_opening_permissions_and_roof_clearance",
+    "control": "m04-door",
+    "location": "crates/editor-model/tests/session.rs:498",
+    "assertion": "assert!(",
+    "observed": "Some(Door) Ramp",
+    "patch": "2beb40e2dc466d0043cca8b79a377976dbfeceb7866bb2234c4fedfd611feecf",
+    "log": "51aaf19ebebb18266f74659a01ca177e4c147168ecb11ecaa4bf8c90b74bfde8"
+  },
+  {
+    "name": "finish_only_axis_locked_stroke_skips_unsupported_edges_and_off_axis_pair",
+    "control": "m05-axis",
+    "location": "crates/editor-model/tests/session.rs:572",
+    "assertion": "assert_eq!(",
+    "observed": "assertion `left == right` failed: Freehand",
+    "patch": "d24d485a28f2290df8d4e3e0e80105bc7a74ed5514d3b8ac16d64f23da6fc8ad",
+    "log": "cdcc6a465def85ca8e5b1b3074cd5209dc7d835d98395cd22c25c26473edd8b4"
+  },
+  {
+    "name": "finish_only_side_shapes_latch_finish_and_commit_one_stroke",
+    "control": "m06-shape",
+    "location": "crates/editor-model/tests/session.rs:645",
+    "assertion": "assert_eq!(",
+    "observed": "assertion `left == right` failed: Rectangle",
+    "patch": "9d7672b541c5b75538b609c5f06a0db0a82fe6fa7e8cdca2366cfd2d2525f5cd",
+    "log": "d2940a6bdb8b5056a9c0a327e00cb7a72d495e3a6997d4a7b37e747f32f26fd4"
+  },
+  {
+    "name": "finish_only_wide_horizontal_side_stamps_work_from_both_ends",
+    "control": "m07-extent",
+    "location": "crates/editor-model/tests/session.rs:686",
+    "assertion": "assert_eq!(preview.edges().len(), size.width() as usize);",
+    "observed": "assertion `left == right` failed",
+    "patch": "a96fc78dafaaab190c5518181927942f0c6d61dc506d3cd0e1f4d4f4a7f3e07c",
+    "log": "1ae2777f15217aab44994f355a389b81f00950f254fa41f25d5adf8747a8f47d"
+  },
+  {
+    "name": "finish_only_leaves_ordinary_floor_and_fill_and_new_projects_unchanged",
+    "control": "m08b-fill",
+    "location": "crates/editor-model/tests/session.rs:735",
+    "assertion": "assert!(",
+    "observed": "Fill still erases an existing floor",
+    "patch": "993819f8250653c43ce05379e9abfd6db374e2377e63c1cbccf51ff8111f880d",
+    "log": "4e4199dca37afebe419ae183741349880fe994dcc8affcf0d0e8c6a2e0bb9a66"
+  },
+  {
+    "name": "finish_only_checkbox_keeps_wrapped_toolbar_height_tab_order_and_tool_scope",
+    "control": "d09-scope",
+    "location": "desktop/src/workspace/tests/finish_only.rs:93",
+    "assertion": "assert_eq!(h.query_by_label(\"Finish only\").is_some(), tool == \"Floor\");",
+    "observed": "assertion `left == right` failed",
+    "patch": "707ee9f674995674f0570aaacea3c1ad53d4b9f93681bc418204c3bfebbc5a2c",
+    "log": "f34b814ff7c02f7151dc0a041560fc0a7195794785754cd487a81307e23b8eec"
+  },
+  {
+    "name": "finish_only_first_map_press_uses_pending_exact_height_and_refuses_invalid_draft",
+    "control": "d10-invalid",
+    "location": "desktop/src/workspace/tests/finish_only.rs:137",
+    "assertion": "assert!(s.stroke().is_none());",
+    "observed": "assertion failed: s.stroke().is_none()",
+    "patch": "f30ecb2f7aa4505f423de655729e327470080267b8c920f136cb4bb3e9f2d5fd",
+    "log": "4de58a1c3cad6661c4be207a3440e30e8846e633ad829ffd1efbc36bdd19f280"
+  },
+  {
+    "name": "finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge",
+    "control": "d11-hover",
+    "location": "desktop/src/workspace/tests/finish_only.rs:237",
+    "assertion": "assert_eq!(edges.len(), 1, \"{scale}\u00d7: {edges:?}\");",
+    "observed": "assertion `left == right` failed: 1\u00d7: []",
+    "patch": "f232e50cceda5a49a634820c2bb36f2ee5d0326b7d7f8011c6884312399b88e6",
+    "log": "67af4d177e2f60709054069c7ddb17ad7126d62d71fe9bde7a35985d4ca27241"
+  },
+  {
+    "name": "finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_replacement",
+    "control": "d12-replace",
+    "location": "desktop/src/workspace/tests/finish_only.rs:312",
+    "assertion": "assert!(s.stroke().is_none(), \"{case}\");",
+    "observed": "1\u00d7 finish=false batch_release=true new_press=true",
+    "patch": "d0c1d157c4f9ca733faff7695f807075f29f947c1444226e37b7a54480b62d82",
+    "log": "a7d01fd6dc0f5f27fcb5f9e934d48337caf3ff536649685920608370227ca424"
+  },
+  {
+    "name": "finish_only_stationary_click_release_with_space_keeps_stock_focus_and_original_stroke",
+    "control": "d13-focus",
+    "location": "desktop/src/workspace/tests/finish_only.rs:397",
+    "assertion": "assert!(!h.get_by_label(\"Finish only\").is_focused());",
+    "observed": "assertion failed: !h.get_by_label(\"Finish only\").is_focused()",
+    "patch": "a957b02c59553185e33bc48e07dacd896767fa6faa2736d43019805c1de5cd38",
+    "log": "c3d441827026e0a648f942af762bc0dae9dde0ceec14177dc4ef94468d1f8022"
+  }
+]

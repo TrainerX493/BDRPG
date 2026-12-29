@@ -309,6 +309,12 @@ impl Plan {
     ) -> Option<String> {
         let map = session.map().dungeon();
         let brush_height = display_elevation(brush);
+        // Finish-only highlights the chosen edge rather than offering a floor
+        // move, allocation, or boundary edit at the pointer.
+        if session.tool == Tool::Floor && session.finish_only() {
+            return (!session.would_change_at(point, brush))
+                .then(|| format!("Finish only · No change at {brush_height}"));
+        }
         if session.tool.paints_boundaries() {
             let side = nearest_edge(point, brush).endpoints();
             let i = self
@@ -1452,6 +1458,7 @@ impl Canvas {
                 Tool::Wall => boundary_look(BoundaryKind::Wall),
                 Tool::Door => boundary_look(BoundaryKind::Door),
                 Tool::Opening => boundary_look(BoundaryKind::Opening),
+                Tool::Floor => (STROKE_PAINT, Style::Thin),
                 _ => (STROKE_CLEAR, Style::Thin),
             };
             stroke
@@ -1575,7 +1582,7 @@ impl Canvas {
             }
         }
         match hover {
-            Some(point) if session.tool.paints_boundaries() && session.stroke().is_none() => {
+            Some(point) if session.paints_sides() && session.stroke().is_none() => {
                 let preview = session.preview_stroke_at(point, brush);
                 let edges = preview.as_ref().map_or(&[][..], |stroke| stroke.edges());
                 if edges.is_empty() {
@@ -1585,7 +1592,7 @@ impl Canvas {
                     outline(edge, HOVER_SIDE);
                 }
             }
-            Some((x, z)) if !session.tool.paints_boundaries() => {
+            Some((x, z)) if !session.paints_sides() => {
                 let size =
                     if session.tool == Tool::Fill || session.brush_shape == BrushShape::Rectangle {
                         BrushSize::One

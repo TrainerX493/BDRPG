@@ -1,0 +1,3 @@
+$WORKTREES/review-i334-f7b7866a-primary target=$REVIEW/root systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo fmt --all -- --check
+Running as unit: run-p2278322-i2260971.scope; invocation ID: cec6bd488e294ac7986e82cdfab9b295
+exit 0

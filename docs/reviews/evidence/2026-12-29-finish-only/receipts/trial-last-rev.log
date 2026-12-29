@@ -1,0 +1,3 @@
+$WORKTREES/review-i334-f7b7866a-trial target=None git log -1 '--format=%H %T %P'
+0a0fb1a94e50767bae321ae9aee9954897c6733b d552eebf78df8374eb6169190735937c07f16cb8 005b4cf9f46a5f7132a005a1939452ed368b5b4e f7b7866a92fd077ee574c5138a5aa59690548ab6
+exit 0

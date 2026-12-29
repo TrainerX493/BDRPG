@@ -1,0 +1,37 @@
+$REVIEW/m06-shape/src target=$REVIEW/m06-shape/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p editor-model --test session finish_only_side_shapes_latch_finish_and_commit_one_stroke -- --nocapture --test-threads=1
+Running as unit: run-p2307887-i2307735.scope; invocation ID: 102dffadbcf548b5bfd8771e37a193ac
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling libc v0.2.191
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.229
+   Compiling bdrpg v0.1.0 ($REVIEW/m06-shape/src)
+   Compiling editor-model v0.1.0 ($REVIEW/m06-shape/src/crates/editor-model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.44s
+     Running tests/session.rs ($REVIEW/m06-shape/target/debug/build/editor-model/f038fdcd3494c7e8/out/session-f038fdcd3494c7e8)
+
+running 1 test
+test finish_only_side_shapes_latch_finish_and_commit_one_stroke ... 
+thread 'finish_only_side_shapes_latch_finish_and_commit_one_stroke' (2308740) panicked at crates/editor-model/tests/session.rs:645:9:
+assertion `left == right` failed: Rectangle
+  left: {Edge { start: [0, 2], end: [1, 2], level: Elevation(13) }, Edge { start: [1, 0], end: [1, 1], level: Elevation(13) }, Edge { start: [1, 1], end: [1, 2], level: Elevation(13) }, Edge { start: [1, 2], end: [1, 3], level: Elevation(13) }}
+ right: {Edge { start: [1, 0], end: [1, 1], level: Elevation(13) }, Edge { start: [1, 1], end: [1, 2], level: Elevation(13) }, Edge { start: [1, 2], end: [1, 3], level: Elevation(13) }}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    finish_only_side_shapes_latch_finish_and_commit_one_stroke
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 70 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p editor-model --test session`
+exit 101

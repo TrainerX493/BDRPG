@@ -1,0 +1,228 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Review",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 91,
+          "boundaries": 78,
+          "transitions": null
+        },
+        "floors": [
+          [
+            3,
+            {
+              "x": 24,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            4,
+            {
+              "x": 25,
+              "z": 0,
+              "level_tenths": 23
+            }
+          ],
+          [
+            8,
+            {
+              "x": 12,
+              "z": 0,
+              "level_tenths": 80
+            }
+          ],
+          [
+            9,
+            {
+              "x": 8,
+              "z": 0,
+              "level_tenths": 13
+            }
+          ],
+          [
+            10,
+            {
+              "x": 20,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            14,
+            {
+              "x": 5,
+              "z": 0,
+              "level_tenths": -49
+            }
+          ],
+          [
+            15,
+            {
+              "x": 4,
+              "z": 0,
+              "level_tenths": -51
+            }
+          ],
+          [
+            16,
+            {
+              "x": 21,
+              "z": 0,
+              "level_tenths": 70
+            }
+          ],
+          [
+            19,
+            {
+              "x": 17,
+              "z": 0,
+              "level_tenths": -136
+            }
+          ],
+          [
+            21,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 50
+            }
+          ],
+          [
+            27,
+            {
+              "x": 13,
+              "z": 0,
+              "level_tenths": 117
+            }
+          ],
+          [
+            28,
+            {
+              "x": 12,
+              "z": 0,
+              "level_tenths": 101
+            }
+          ],
+          [
+            33,
+            {
+              "x": 9,
+              "z": 0,
+              "level_tenths": 84
+            }
+          ],
+          [
+            41,
+            {
+              "x": 16,
+              "z": 0,
+              "level_tenths": -119
+            }
+          ],
+          [
+            91,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 50
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 3,
+            "side": "east",
+            "boundary": {
+              "id": 78,
+              "kind": "door"
+            }
+          },
+          {
+            "floor": 15,
+            "side": "east",
+            "boundary": {
+              "id": 43,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 91,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 20,
+          "last_surface_id": 8,
+          "last_anchor_id": 0,
+          "surfaces": [
+            [
+              8,
+              {
+                "min": [
+                  419,
+                  0
+                ],
+                "max": [
+                  421,
+                  20
+                ],
+                "level_tenths": 81
+              }
+            ]
+          ],
+          "anchors": []
+        },
+        "finishes": [
+          [
+            3,
+            4,
+            "ramp"
+          ],
+          [
+            10,
+            16,
+            "ramp"
+          ],
+          [
+            14,
+            15,
+            "ramp"
+          ],
+          [
+            19,
+            41,
+            "ramp"
+          ],
+          [
+            21,
+            91,
+            "step"
+          ]
+        ]
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

@@ -1,0 +1,70 @@
+$WORKTREES/review-i334-f7b7866a-trial target=None python3 -B $REVIEW/native-scaffold/route_assert.py $REVIEW/tour-trial-ramp/take --record-tour-tool $WORKTREES/review-i334-f7b7866a-trial/tools/record-tour.py --mode ramp --compare-step $REVIEW/tour-trial-step/take
+{
+  "frames": 64,
+  "verdicts": [
+    "turned",
+    "moved",
+    "moved",
+    "turned",
+    "turned",
+    "moved",
+    "moved"
+  ],
+  "right_vertical_segments": 0,
+  "right_diagonal_segments": 8,
+  "right_eye_m": [
+    [
+      1.0,
+      1.853125,
+      1.0
+    ],
+    [
+      1.0676434606529224,
+      1.8877922735846226,
+      1.0
+    ],
+    [
+      1.2489279352027547,
+      1.9807005667914117,
+      1.0
+    ],
+    [
+      1.5113845625360938,
+      2.115209588299748,
+      1.0
+    ],
+    [
+      1.8225444815395373,
+      2.2746790467890126,
+      1.0
+    ],
+    [
+      2.149938831099682,
+      2.442468650938587,
+      1.0
+    ],
+    [
+      2.461098750103125,
+      2.6019381094278518,
+      1.0
+    ],
+    [
+      2.7235553774364645,
+      2.736447130936188,
+      1.0
+    ],
+    [
+      2.9239904109543113,
+      2.75,
+      1.0
+    ],
+    [
+      3.0,
+      2.75,
+      1.0
+    ]
+  ],
+  "trace_sha256": "f9d049bde007b89b47f7e76832990cd6bd14fc9f94452adcc466a85e7e4632d2",
+  "step_comparison": "same logical route and directional links, different sampled right support path"
+}
+exit 0

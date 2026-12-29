@@ -1,0 +1,11 @@
+--- a/crates/editor-model/src/lib.rs
++++ b/crates/editor-model/src/lib.rs
+@@ -517,7 +517,7 @@
+ 
+     pub fn fill(&mut self, at: Point) -> Result<bool, FillError> {
+         self.cancel_stroke();
+-        if !self.editable() {
++        if !self.editable() || self.finish_only {
+             return Err(FillError::Elevation);
+         }
+         let (x, z) = stroke::cell(at);

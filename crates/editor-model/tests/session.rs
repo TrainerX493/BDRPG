@@ -166,6 +166,589 @@ fn inspector_skips_stacked_faces_even_if_a_wall_hides_one_route() {
     assert_eq!(reopened.compiled().ramps().len(), 1);
 }
 
+fn fractional_cell(x: i32, z: i32, ticks: i32) -> Cell {
+    Cell {
+        x,
+        z,
+        level: Elevation::from_tenths(ticks).unwrap(),
+    }
+}
+
+#[test]
+fn finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes() {
+    use bdrpg::navigation::{LinkId::Neighbor, Traversal};
+
+    let dir = TestDir::new();
+    let [center, west, east] = [NodeId(1), NodeId(2), NodeId(3)];
+    let cells = [
+        fractional_cell(0, 0, 13),
+        fractional_cell(-1, 0, 43),
+        fractional_cell(1, 0, 53),
+        fractional_cell(8, 2, -17),
+        fractional_cell(9, 2, -17),
+    ];
+    let mut editor = session_with(
+        &dir,
+        &cells,
+        &[
+            Edit::SetFinish(center, west, Finish::Step),
+            Edit::SetFinish(center, east, Finish::Ramp),
+            Edit::SetBoundary(
+                NodeId(4),
+                Side::North,
+                Boundary {
+                    id: BoundaryId(17),
+                    kind: BoundaryKind::Wall,
+                },
+            ),
+            Edit::SetBoundary(
+                NodeId(4),
+                Side::East,
+                Boundary {
+                    id: BoundaryId(24),
+                    kind: BoundaryKind::Door,
+                },
+            ),
+            Edit::SetDimensions(bdrpg::metrics::Dimensions {
+                wall_height_mm: 3750,
+                door_height_mm: 2375,
+                ..Default::default()
+            }),
+            Edit::SetStart(Some(center)),
+        ],
+    );
+    let before = editor.map().dungeon().clone();
+    let ramp = before
+        .edited(&[Edit::SetFinish(center, west, Finish::Ramp)])
+        .unwrap();
+    let baseline = before.compile();
+    let ramp_map = ramp.compile();
+    assert!(!baseline.ramps().contains_key(&(center, west)));
+    assert!(ramp_map.ramps().contains_key(&(center, west)));
+    assert!(baseline.ramps().contains_key(&(center, east)));
+    assert!(ramp_map.ramps().contains_key(&(center, east)));
+    assert_eq!(baseline.links(), ramp_map.links());
+    for id in [Neighbor(center, west), Neighbor(west, center)] {
+        assert_ne!(
+            baseline.walk_route(id).unwrap().points(),
+            ramp_map.walk_route(id).unwrap().points()
+        );
+    }
+    assert!(!editor.finish_only());
+    editor.set_finish_only(true);
+    assert!(!editor.unsaved() && !editor.can_undo());
+    let mut previous = &before;
+    for (finish, endpoint, at, side, expected) in [
+        (Finish::Ramp, cells[0], (0.08, 0.5), Side::West, &ramp),
+        (Finish::Step, cells[1], (-0.08, 0.5), Side::East, &before),
+        (Finish::Ramp, cells[1], (-0.08, 0.5), Side::East, &ramp),
+        (Finish::Step, cells[0], (0.08, 0.5), Side::West, &before),
+    ] {
+        editor.elevation = endpoint.level;
+        editor.set_smooth_paint_default(finish == Finish::Ramp);
+        let revision = editor.revision();
+        let depth = editor.map().retained_undo_depth();
+        assert!(editor.would_change(at));
+        let preview = editor.preview_stroke(at).unwrap();
+        assert_eq!(preview.edges(), [endpoint.edge(side)]);
+        assert!(preview.cells().is_empty() && preview.cell_rectangle().is_none());
+        editor.begin_stroke(at);
+        assert_eq!(editor.stroke().unwrap().edges(), [endpoint.edge(side)]);
+        assert_eq!(editor.map().dungeon(), previous);
+        assert_eq!(editor.revision(), revision);
+        assert!(editor.finish_stroke().unwrap());
+        assert_eq!(editor.revision(), revision + 1);
+        assert_eq!(editor.map().retained_undo_depth(), depth + 1);
+        // Compare the complete authored map, including floor/side IDs and exact
+        // heights, wall/door dimensions, allocation counters and unrelated pair.
+        assert_eq!(editor.map().dungeon(), expected);
+        let compiled = editor.compiled();
+        assert_eq!(compiled.links(), baseline.links());
+        let expected_map = if finish == Finish::Ramp {
+            &ramp_map
+        } else {
+            &baseline
+        };
+        for (a, b) in [(center, west), (center, east)] {
+            let out = Neighbor(a, b);
+            let back = Neighbor(b, a);
+            for id in [out, back] {
+                assert_eq!(compiled.traversal(id), Some(&Traversal::Walk));
+                assert_eq!(
+                    compiled.walk_route(id).unwrap().points(),
+                    expected_map.walk_route(id).unwrap().points()
+                );
+            }
+            assert!(compiled
+                .walk_route(out)
+                .unwrap()
+                .points()
+                .iter()
+                .eq(compiled.walk_route(back).unwrap().points().iter().rev()));
+        }
+        assert!(!editor.would_change(at));
+        assert!(!click(&mut editor, Tool::Floor, at));
+        assert_eq!(editor.revision(), revision + 1);
+        assert!(editor.undo());
+        assert_eq!(editor.map().dungeon(), previous);
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon(), expected);
+        editor.save().unwrap();
+        let opened = Session::open(&dir.0, None).unwrap();
+        assert!(!opened.finish_only());
+        assert_eq!(opened.map().dungeon(), expected);
+        assert_eq!(opened.compiled().links(), baseline.links());
+        for id in [Neighbor(center, west), Neighbor(west, center)] {
+            assert_eq!(
+                opened.compiled().walk_route(id).unwrap().points(),
+                expected_map.walk_route(id).unwrap().points()
+            );
+        }
+        previous = expected;
+    }
+}
+
+#[test]
+fn finish_only_skips_absent_wrong_height_ambiguous_and_too_far_pairs_without_losing_redo() {
+    let dir = TestDir::new();
+    let mut editor = session_with(
+        &dir,
+        &[
+            fractional_cell(0, 0, 13),
+            fractional_cell(1, 0, 43),
+            fractional_cell(4, 0, 13),
+            fractional_cell(5, 0, 43),
+            fractional_cell(5, 0, 48),
+            fractional_cell(8, 0, 13),
+            fractional_cell(9, 0, 84),
+            fractional_cell(12, 0, 13),
+            fractional_cell(13, 0, 83),
+        ],
+        &[Edit::SetFinish(NodeId(1), NodeId(2), Finish::Step)],
+    );
+    let before = editor.map().dungeon().clone();
+    editor.set_finish_only(true);
+    editor.set_smooth_paint_default(true);
+    editor.elevation = Elevation::from_tenths(13).unwrap();
+    assert!(click(&mut editor, Tool::Floor, (0.92, 0.5)));
+    let changed = editor.map().dungeon().clone();
+    assert!(editor.undo());
+    assert_eq!(editor.map().dungeon(), &before);
+    for (ticks, point) in [
+        (14, (0.92, 0.5)), // No exact endpoint; don't move a nearby floor.
+        (13, (0.5, 0.08)), // Missing neighbor.
+        (13, (3.5, 0.5)),  // No existing endpoint or neighboring pair.
+        (13, (4.92, 0.5)), // Two neighbors in the .70 window.
+        (43, (5.08, 0.5)), // Opposite endpoint sees the same ambiguous pair.
+        (13, (8.92, 0.5)), // Rise of .71.
+        (84, (9.08, 0.5)), // Reverse .71.
+    ] {
+        editor.elevation = Elevation::from_tenths(ticks).unwrap();
+        assert!(!editor.would_change(point), "{ticks}: {point:?}");
+        let preview = editor.preview_stroke(point).unwrap();
+        assert!(preview.edges().is_empty() && preview.cells().is_empty());
+        assert!(editor.refusal_at(point, editor.elevation).is_none());
+        assert!(!click(&mut editor, Tool::Floor, point));
+        assert_eq!(editor.map().dungeon(), &before);
+        assert_eq!(editor.revision(), 0);
+        assert!(!editor.unsaved() && !editor.can_undo() && editor.can_redo());
+    }
+    editor.elevation = Elevation::from_tenths(13).unwrap();
+    editor.set_smooth_paint_default(false);
+    assert!(!click(&mut editor, Tool::Floor, (0.92, 0.5)));
+    assert!(editor.can_redo() && editor.redo());
+    assert_eq!(editor.map().dungeon(), &changed);
+    editor.set_smooth_paint_default(true);
+    assert!(click(&mut editor, Tool::Floor, (12.92, 0.5))); // Inclusive .70.
+    let expected = changed
+        .edited(&[Edit::SetFinish(NodeId(8), NodeId(9), Finish::Ramp)])
+        .unwrap();
+    assert_eq!(editor.map().dungeon(), &expected);
+}
+
+#[test]
+fn finish_only_remembers_level_and_walled_pairs_and_respects_read_only_anchor() {
+    let dir = TestDir::new();
+    let mut editor = session_with(
+        &dir,
+        &[
+            fractional_cell(0, 0, 13),
+            fractional_cell(1, 0, 13),
+            fractional_cell(4, 0, 13),
+            fractional_cell(5, 0, 43),
+            fractional_cell(8, 0, 113),
+            fractional_cell(9, 0, 151),
+        ],
+        &[Edit::SetBoundary(
+            NodeId(3),
+            Side::East,
+            Boundary {
+                id: BoundaryId(18),
+                kind: BoundaryKind::Wall,
+            },
+        )],
+    );
+    editor.set_finish_only(true);
+    let before = editor.map().dungeon().clone();
+    editor.elevation = Elevation::from_tenths(13).unwrap();
+    // A visually level/Step connection without explicit intent still needs a record.
+    assert!(click(&mut editor, Tool::Floor, (0.92, 0.5)));
+    assert!(!click(&mut editor, Tool::Floor, (1.08, 0.5)));
+    editor.set_smooth_paint_default(true);
+    assert!(click(&mut editor, Tool::Floor, (4.92, 0.5)));
+    assert!(!editor
+        .compiled()
+        .links()
+        .contains_key(&bdrpg::navigation::LinkId::Neighbor(NodeId(3), NodeId(4))));
+    assert!(!editor
+        .compiled()
+        .ramps()
+        .contains_key(&(NodeId(3), NodeId(4))));
+    // As in ordinary finish paint, an editable endpoint may author the same
+    // reciprocal pair to a read-only stored floor; the read-only height cannot anchor.
+    editor.elevation = Elevation::from_tenths(151).unwrap();
+    assert!(editor.preview_stroke((9.08, 0.5)).is_none());
+    assert!(!click(&mut editor, Tool::Floor, (9.08, 0.5)));
+    assert_eq!(editor.revision(), 2);
+    editor.elevation = Elevation::from_tenths(113).unwrap();
+    assert!(click(&mut editor, Tool::Floor, (8.92, 0.5)));
+    let expected = before
+        .edited(&[
+            Edit::SetFinish(NodeId(1), NodeId(2), Finish::Step),
+            Edit::SetFinish(NodeId(3), NodeId(4), Finish::Ramp),
+            Edit::SetFinish(NodeId(5), NodeId(6), Finish::Ramp),
+        ])
+        .unwrap();
+    assert_eq!(editor.map().dungeon(), &expected);
+    assert_eq!(editor.compiled().links(), before.compile().links());
+}
+
+#[test]
+fn finish_only_keeps_door_opening_permissions_and_roof_clearance() {
+    use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
+    use bdrpg::navigation::{LinkId::Neighbor, Obstruction, Travel, Traversal};
+
+    let [low, high] = [NodeId(1), NodeId(2)];
+    let boundary_id = BoundaryId(18);
+    let roof = SurfaceId(1);
+    for kind in [Some(BoundaryKind::Door), Some(BoundaryKind::Opening), None] {
+        let dir = TestDir::new();
+        let top = if kind.is_none() { 70 } else { 30 };
+        let mut edits = vec![
+            Edit::SetExteriorWalls(true),
+            Edit::SetFinish(low, high, Finish::Step),
+        ];
+        let (travel, verdict) = if let Some(kind) = kind {
+            // A wide/tall authored doorway is traversable at either finish;
+            // its ID and authorization still belong to the same ordinary link.
+            edits.extend([
+                Edit::SetDimensions(bdrpg::metrics::Dimensions {
+                    wall_height_mm: 4000,
+                    door_height_mm: 3000,
+                    ..Default::default()
+                }),
+                Edit::SetBoundary(
+                    low,
+                    Side::East,
+                    Boundary {
+                        id: boundary_id,
+                        kind,
+                    },
+                ),
+            ]);
+            let travel = if kind == BoundaryKind::Door {
+                Travel::Door(boundary_id)
+            } else {
+                Travel::Walk
+            };
+            (travel, Traversal::Walk)
+        } else {
+            // Same obstructed ordinary pair as ordinary_elevation_routes.rs:
+            // both centers are clear, but the admitted .70 route hits a roof.
+            edits.extend([
+                Edit::Layout(LayoutEdit::SetSubdivisions(20)),
+                Edit::Layout(LayoutEdit::AddSurface(
+                    roof,
+                    Surface {
+                        min: [19, 0],
+                        max: [21, 20],
+                        level: Elevation::from_tenths(80).unwrap(),
+                    },
+                )),
+            ]);
+            (
+                Travel::Walk,
+                Traversal::Blocked(Obstruction::Surface(SurfaceRef::Custom(roof))),
+            )
+        };
+        let mut editor = session_with(
+            &dir,
+            &[fractional_cell(0, 0, 0), fractional_cell(1, 0, top)],
+            &edits,
+        );
+        let before = editor.map().dungeon().clone();
+        let baseline = before.compile();
+        editor.set_finish_only(true);
+        for (finish, ticks, point) in [
+            (Finish::Ramp, 0, (0.92, 0.5)),
+            (Finish::Step, top, (1.08, 0.5)),
+        ] {
+            editor.elevation = Elevation::from_tenths(ticks).unwrap();
+            editor.set_smooth_paint_default(finish == Finish::Ramp);
+            assert!(
+                click(&mut editor, Tool::Floor, point),
+                "{kind:?} {finish:?}"
+            );
+            let expected = before
+                .edited(&[Edit::SetFinish(low, high, finish)])
+                .unwrap();
+            assert_eq!(editor.map().dungeon(), &expected);
+            let compiled = editor.compiled();
+            assert_eq!(compiled.links(), baseline.links());
+            assert_eq!(
+                compiled.ramps().contains_key(&(low, high)),
+                finish == Finish::Ramp
+            );
+            for (a, b) in [(low, high), (high, low)] {
+                let link = Neighbor(a, b);
+                assert_eq!(compiled.links()[&link].travel, travel);
+                assert_eq!(
+                    compiled.traversal(link),
+                    Some(&verdict),
+                    "{kind:?} {finish:?} {link:?}"
+                );
+                let mut player = compiled.try_preview_at(a).unwrap();
+                if travel == Travel::Door(boundary_id) {
+                    assert_eq!(player.try_follow(link, |_| false), Err(FollowError::Denied));
+                    assert_eq!(player.current(), a);
+                }
+                match verdict {
+                    Traversal::Walk => {
+                        player.try_follow(link, |_| true).unwrap();
+                        assert_eq!(player.current(), b);
+                    }
+                    Traversal::Blocked(cause) => {
+                        assert_eq!(
+                            player.try_follow(link, |_| true),
+                            Err(FollowError::Blocked(cause))
+                        );
+                        assert_eq!(player.current(), a);
+                    }
+                    Traversal::Portal => unreachable!(),
+                }
+            }
+        }
+        assert_eq!(editor.map().dungeon(), &before);
+    }
+}
+
+#[test]
+fn finish_only_axis_locked_stroke_skips_unsupported_edges_and_off_axis_pair() {
+    for shape in [BrushShape::Freehand, BrushShape::Line] {
+        let dir = TestDir::new();
+        let mut editor = session(
+            &dir,
+            &[
+                fractional_cell(0, 0, 13),
+                fractional_cell(1, 0, 43),
+                fractional_cell(0, 1, 13),
+                fractional_cell(1, 1, 84), // .71, unsupported
+                fractional_cell(0, 2, 13),
+                fractional_cell(1, 2, 43),
+                fractional_cell(2, 2, 13), // eligible off-axis edge from #6 to #7
+            ],
+        );
+        let before = editor.map().dungeon().clone();
+        editor.elevation = Elevation::from_tenths(13).unwrap();
+        editor.set_finish_only(true);
+        editor.set_smooth_paint_default(true);
+        editor.brush_shape = shape;
+        let start = (0.99, 0.08);
+        let end = (2.85, 2.92);
+        editor.begin_stroke_with_axis(start, true);
+        editor.extend_stroke((0.99, 1.08)); // lock to Z first
+        editor.extend_stroke(end); // cross far enough toward x=2 to hit an otherwise valid side
+        let stroke = editor.stroke().unwrap();
+        assert_eq!(
+            stroke.edges(),
+            [0, 2].map(|z| fractional_cell(0, z, 13).edge(Side::East)),
+            "{shape:?}"
+        );
+        assert!(stroke.cells().is_empty());
+        assert_eq!(editor.map().dungeon(), &before);
+        assert!(editor.finish_stroke().unwrap());
+        let expected = before
+            .edited(&[
+                Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
+                Edit::SetFinish(NodeId(5), NodeId(6), Finish::Ramp),
+            ])
+            .unwrap();
+        assert_eq!(editor.map().dungeon(), &expected);
+        assert_eq!(editor.revision(), 1);
+        assert!(editor.undo());
+        assert!(!editor.can_undo());
+        assert_eq!(editor.map().dungeon(), &before);
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon(), &expected);
+        assert!(editor.undo());
+        // Independently show that the off-axis pair is reachable, not an
+        // invalid target hidden by the fixture. An unconstrained Freehand
+        // walk travels east after the first vertical segment.
+        editor.brush_shape = BrushShape::Freehand;
+        editor.begin_stroke(start);
+        editor.extend_stroke((0.99, 1.08));
+        editor.extend_stroke(end);
+        let off_axis = fractional_cell(2, 2, 13).edge(Side::West);
+        assert!(editor.stroke().unwrap().edges().contains(&off_axis));
+        editor.cancel_stroke();
+        assert_eq!(editor.map().dungeon(), &before);
+        assert!(editor.can_redo());
+    }
+}
+
+#[test]
+fn finish_only_side_shapes_latch_finish_and_commit_one_stroke() {
+    for shape in [
+        BrushShape::Freehand,
+        BrushShape::Line,
+        BrushShape::Rectangle,
+    ] {
+        let dir = TestDir::new();
+        let cells: Vec<_> = (0..3)
+            .flat_map(|z| [fractional_cell(0, z, 13), fractional_cell(1, z, 43)])
+            .collect();
+        let mut editor = session(&dir, &cells);
+        let before = editor.map().dungeon().clone();
+        editor.elevation = Elevation::from_tenths(13).unwrap();
+        editor.set_finish_only(true);
+        editor.set_smooth_paint_default(true);
+        editor.brush_shape = shape;
+        let (start, end) = if shape == BrushShape::Rectangle {
+            ((0.5, 0.5), (0.5, 2.5))
+        } else {
+            ((0.99, 0.08), (0.99, 2.92))
+        };
+        editor.begin_stroke(start);
+        editor.set_smooth_paint_default(false);
+        // Preview and commit must retain the stroke's original Ramp and
+        // keep the internal level pairs out of a perimeter stroke.
+        editor.extend_stroke(end);
+        if shape == BrushShape::Freehand {
+            editor.extend_stroke(start);
+            editor.extend_stroke(end);
+        }
+        let stroke = editor.stroke().unwrap();
+        let expected_edges: BTreeSet<_> = [0, 1, 2]
+            .into_iter()
+            .map(|z| fractional_cell(0, z, 13).edge(Side::East))
+            .collect();
+        assert_eq!(
+            stroke.edges().iter().copied().collect::<BTreeSet<_>>(),
+            expected_edges,
+            "{shape:?}"
+        );
+        assert_eq!(stroke.edges().len(), 3, "{shape:?}");
+        assert!(stroke.cells().is_empty() && stroke.cell_rectangle().is_none());
+        assert_eq!(editor.map().dungeon(), &before);
+        assert!(editor.finish_stroke().unwrap());
+        assert_eq!(editor.revision(), 1);
+        let edits: Vec<_> = [1, 3, 5]
+            .into_iter()
+            .map(|id| Edit::SetFinish(NodeId(id), NodeId(id + 1), Finish::Ramp))
+            .collect();
+        let expected = before.edited(&edits).unwrap();
+        assert_eq!(editor.map().dungeon(), &expected);
+        assert!(editor.undo());
+        assert_eq!(editor.map().dungeon(), &before);
+        assert!(!editor.can_undo());
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon(), &expected);
+    }
+}
+
+#[test]
+fn finish_only_wide_horizontal_side_stamps_work_from_both_ends() {
+    for (size, ticks, point) in [
+        (BrushSize::Two, 13, (0.5, 0.92)),
+        (BrushSize::Three, 43, (1.5, 1.08)),
+    ] {
+        let dir = TestDir::new();
+        let cells: Vec<_> = (0..size.width())
+            .flat_map(|x| [fractional_cell(x, 0, 13), fractional_cell(x, 1, 43)])
+            .collect();
+        let mut editor = session(&dir, &cells);
+        let before = editor.map().dungeon().clone();
+        editor.elevation = Elevation::from_tenths(ticks).unwrap();
+        editor.set_finish_only(true);
+        editor.set_smooth_paint_default(true);
+        editor.brush_size = size;
+        let preview = editor.preview_stroke(point).unwrap();
+        assert_eq!(preview.edges().len(), size.width() as usize);
+        let expected_edges: BTreeSet<_> = (0..size.width())
+            .map(|x| {
+                fractional_cell(x, i32::from(ticks == 43), ticks).edge(if ticks == 43 {
+                    Side::North
+                } else {
+                    Side::South
+                })
+            })
+            .collect();
+        assert_eq!(
+            preview.edges().iter().copied().collect::<BTreeSet<_>>(),
+            expected_edges
+        );
+        assert!(click(&mut editor, Tool::Floor, point));
+        let edits: Vec<_> = (0..u64::try_from(size.width()).unwrap())
+            .map(|n| Edit::SetFinish(NodeId(n * 2 + 1), NodeId(n * 2 + 2), Finish::Ramp))
+            .collect();
+        let expected = before.edited(&edits).unwrap();
+        assert_eq!(editor.map().dungeon(), &expected);
+        assert_eq!(editor.revision(), 1);
+        assert!(!click(&mut editor, Tool::Floor, point));
+        assert!(editor.undo());
+        assert_eq!(editor.map().dungeon(), &before);
+    }
+}
+
+#[test]
+fn finish_only_leaves_ordinary_floor_and_fill_and_new_projects_unchanged() {
+    let dir = TestDir::new();
+    let mut editor = session(
+        &dir,
+        &[fractional_cell(0, 0, 13), fractional_cell(1, 0, 43)],
+    );
+    let before = editor.map().dungeon().clone();
+    editor.elevation = Elevation::from_tenths(14).unwrap();
+    editor.set_finish_only(true);
+    assert!(!click(&mut editor, Tool::Floor, at(0, 0)));
+    editor.set_finish_only(false);
+    assert!(click(&mut editor, Tool::Floor, at(0, 0)));
+    assert_eq!(
+        editor.map().dungeon().at(fractional_cell(0, 0, 14)),
+        Some(NodeId(1))
+    );
+    assert!(editor.undo());
+    assert_eq!(editor.map().dungeon(), &before);
+    editor.set_finish_only(true);
+    editor.elevation = Elevation::from_tenths(13).unwrap();
+    editor.tool = Tool::Fill;
+    assert!(
+        editor.fill(at(0, 0)).unwrap(),
+        "Fill still erases an existing floor"
+    );
+    assert!(!editor.map().dungeon().floors().contains_key(&NodeId(1)));
+    assert!(editor.undo());
+    assert_eq!(editor.map().dungeon(), &before);
+    editor.tool = Tool::Floor;
+    assert!(editor.finish_only() && editor.paints_sides());
+    let second = editor.add_map("Other").unwrap();
+    assert!(editor.open_map(second));
+    assert!(editor.finish_only());
+    editor.save().unwrap();
+    let reopened = Session::open(&dir.0, None).unwrap();
+    assert!(!reopened.finish_only());
+}
+
 #[test]
 fn exact_repaint_preview_tracks_changes_and_skips_repeats() {
     let dir = TestDir::new();

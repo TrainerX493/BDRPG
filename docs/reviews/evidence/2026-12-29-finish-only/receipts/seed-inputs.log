@@ -1,0 +1,2 @@
+$WORKTREES/review-i334-f7b7866a-primary target=None git diff --exit-code 72ccd552 HEAD -- Cargo.lock desktop/Cargo.lock rust-toolchain.toml Cargo.toml desktop/Cargo.toml
+exit 0

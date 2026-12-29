@@ -1198,6 +1198,12 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
                 if controls.smooth != before.smooth {
                     session.set_smooth_paint_default(controls.smooth);
                 }
+                if controls.finish_only != before.finish_only {
+                    // Switching between cell and side painting abandons the old
+                    // stroke and prevents this input pass from starting another.
+                    session.set_finish_only(controls.finish_only);
+                    editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+                }
                 session.brush_shape = controls.shape;
                 session.brush_size = controls.size;
                 session.fill_mode = controls.fill;
@@ -1492,6 +1498,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
 #[cfg(test)]
 mod tests {
     mod compare;
+    mod finish_only;
     mod guards;
     mod map_view;
     mod pending;

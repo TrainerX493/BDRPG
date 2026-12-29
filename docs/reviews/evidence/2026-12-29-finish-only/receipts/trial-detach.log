@@ -1,0 +1,4 @@
+$WORKTREES/review-i334-f7b7866a-primary target=None git worktree add --detach $WORKTREES/review-i334-f7b7866a-trial 0a0fb1a94e50767bae321ae9aee9954897c6733b
+Preparing worktree (detached HEAD 0a0fb1a9)
+HEAD is now at 0a0fb1a9 Merge f7b7866a92fd077ee574c5138a5aa59690548ab6 into 005b4cf9f46a5f7132a005a1939452ed368b5b4e
+exit 0

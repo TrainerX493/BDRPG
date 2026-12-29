@@ -1,0 +1,5 @@
+$WORKTREES/review-i334-f7b7866a-primary target=None git ls-remote origin refs/heads/master refs/pull/389/head refs/pull/389/merge
+005b4cf9f46a5f7132a005a1939452ed368b5b4e	refs/heads/master
+f7b7866a92fd077ee574c5138a5aa59690548ab6	refs/pull/389/head
+0a0fb1a94e50767bae321ae9aee9954897c6733b	refs/pull/389/merge
+exit 0

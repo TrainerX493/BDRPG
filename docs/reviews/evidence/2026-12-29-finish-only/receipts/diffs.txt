@@ -1,0 +1,74 @@
+410ade4735a1cadb8f029fe3445e6a9326172c4f91dec23d3d9e251d950e95dd
+
+6e2c456a88645e2b73e8987e6f84d55578f96253dabec11c914169ceba9fd5d1
+--- original
++++ base-0/ramp
+@@ -47,12 +47,12 @@
+           [
+             10,
+             11,
+-            "step"
++            "ramp"
+           ],
+           [
+             10,
+             12,
+-            "step"
++            "ramp"
+           ],
+           [
+             20,
+
+1f18df5bbe7f79c6e706e9c2169ed552f94d21193a2e169fb7cd07721551259e
+--- original
++++ trial-0/ramp
+@@ -52,7 +52,7 @@
+           [
+             10,
+             12,
+-            "step"
++            "ramp"
+           ],
+           [
+             20,
+
+47f1974aeec6c45bd44119a0a0c8c552abb87a3c03052682e7e965d76e61ebdf
+--- original
++++ wrong/ordinary-floor-moved
+@@ -47,12 +47,12 @@
+           [
+             10,
+             11,
+-            "step"
++            "ramp"
+           ],
+           [
+             10,
+             12,
+-            "step"
++            "ramp"
+           ],
+           [
+             20,
+@@ -69,7 +69,7 @@
+           [
+             10,
+             {
+-              "level_tenths": 3,
++              "level_tenths": 20,
+               "x": 0,
+               "z": 0
+             }
+
+119fc9798b56be01e1b9fd34138b254c5c4977115b370a129be82881ace0212e
+--- original
++++ unsupported/north-ramp
+@@ -158,7 +158,7 @@
+           [
+             100,
+             104,
+-            "step"
++            "ramp"
+           ]
+         ],
+         "floors": [

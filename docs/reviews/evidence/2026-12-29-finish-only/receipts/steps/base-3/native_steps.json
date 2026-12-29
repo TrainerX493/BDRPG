@@ -1,0 +1,26 @@
+{
+  "world": {
+    "center": [
+      570,
+      434
+    ],
+    "cell_px": 84
+  },
+  "controls": {
+    "height": [
+      575,
+      51
+    ],
+    "steps_ramps": [
+      456,
+      82
+    ],
+    "neutral": [
+      404,
+      753
+    ]
+  },
+  "scenario": "main",
+  "candidate": false,
+  "initial_project_sha256": "9d118fc000b919012f0be31d7e8ca1322f0f9ad12420c9e1e05a6bad41e65efe"
+}

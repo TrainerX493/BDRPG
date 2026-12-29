@@ -1,0 +1,2 @@
+$WORKTREES/review-i334-f7b7866a-trial target=None git status --porcelain=v1
+exit 0
