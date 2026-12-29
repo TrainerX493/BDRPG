@@ -1,0 +1,13 @@
+diff --git c/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index d2f7d217..70409b98 100644
+--- c/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -92,7 +92,7 @@ impl Geometry {
+             if exit {
+                 return true;
+             }
+-            self.direction = direction.next();
++            self.direction = direction.next().next();
+             self.invalidate();
+             ui.ctx().request_repaint();
+             // The new direction's button and picture appear together on the next pass.

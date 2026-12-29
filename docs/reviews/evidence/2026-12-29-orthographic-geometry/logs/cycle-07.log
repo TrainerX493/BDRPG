@@ -1,0 +1,18 @@
+Running as unit: run-p2762003-i2773191.scope; invocation ID: f5f3a5fa239e4a089be15a1da954a93e
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing' (2762004) panicked at src/preview/panel/tests/geometry.rs:10:5:
+assertion `left == right` failed
+  left: Some("Top")
+ right: Some("Side")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.01s
+

@@ -1,0 +1,18 @@
+Running as unit: run-p2759685-i2761973.scope; invocation ID: a58a75be90e54518939e2b85ff0be815
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_refreshes_exact_active_map_and_revision_and_resets_with_project' (2759686) panicked at src/preview/panel/tests/geometry.rs:334:5:
+assertion `left != right` failed
+  left: ColorImage { size: [426, 261], pixel-count: 111186, .. }
+ right: ColorImage { size: [426, 261], pixel-count: 111186, .. }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_refreshes_exact_active_map_and_revision_and_resets_with_project ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_refreshes_exact_active_map_and_revision_and_resets_with_project
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.02s
+

@@ -1,0 +1,34 @@
+Running as unit: run-p2754038-i2747516.scope; invocation ID: 580446a28e81430a8191f88b6495cb00
+   Compiling bdrpg v0.1.0 (<worktrees>/review-i393-49bea9ff-survey)
+   Compiling bdrpg-editor v0.1.0 (<worktrees>/review-i393-49bea9ff-survey/desktop)
+   Compiling editor-model v0.1.0 (<worktrees>/review-i393-49bea9ff-survey/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 48.57s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/e7ef657d4933f45c/out/bdrpg_editor-e7ef657d4933f45c)
+
+running 1 test
+Front at 8.2,1.1 -> 617,379 #EC_B9_5B_FF 4.1
+Front at 9.8,1.1 -> 673,379 #EC_B9_5B_FF 4.1
+Front at 9,2.53 -> 645,329 #EC_B9_5B_FF 4.1
+Front at 9,1.1 -> 645,379 #A6_B4_C8_FF 2.1
+Front at -3,0.38 -> 223,404 #4C_A4_A1_FF 4
+Front at 1.45,3.6 -> 379,291 #1C_21_2B_FF -inf
+Front at 4.5,3.6 -> 487,291 #8F_9F_B2_FF 2.1
+Front at -7,6.1 -> 82,203 #8F_9F_B2_FF -1.9
+Side at 6.2,1.1 -> 609,389 #EC_B9_5B_FF 8.1
+Side at 7.8,1.1 -> 672,389 #EC_B9_5B_FF 8.1
+Side at 7,2.54 -> 640,332 #EC_B9_5B_FF 8.1
+Side at 7,1.1 -> 640,389 #A6_B4_C8_FF 6.1
+
+thread 'preview::scene::orthographic::survey::surveyed_hall' (2754464) panicked at src/preview/scene/survey.rs:55:13:
+assertion failed: (measured - depth).abs() < 1e-7 || measured == depth
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::survey::surveyed_hall ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::survey::surveyed_hall
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 648 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

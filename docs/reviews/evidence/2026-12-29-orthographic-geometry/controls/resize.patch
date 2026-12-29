@@ -1,0 +1,12 @@
+diff --git c/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index d2f7d217..880c070c 100644
+--- c/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -128,6 +128,7 @@ impl Geometry {
+         let scale = (768. / pixels.x.max(pixels.y)).min(1.);
+         let raster =
+             [pixels.x, pixels.y].map(|extent| (extent * scale).round().clamp(1., 768.) as usize);
++        let raster = self.image.as_ref().map_or(raster, |(key, _)| key.raster);
+         let key = ImageKey {
+             map: session.map_id(),
+             revision: session.revision(),

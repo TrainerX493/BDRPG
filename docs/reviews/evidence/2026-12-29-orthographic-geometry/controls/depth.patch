@@ -1,0 +1,38 @@
+diff --git c/desktop/src/preview/panel/commands.rs w/desktop/src/preview/panel/commands.rs
+index c19816c3..818ab858 100644
+--- c/desktop/src/preview/panel/commands.rs
++++ w/desktop/src/preview/panel/commands.rs
+@@ -42,7 +42,7 @@ impl Playback {
+         let walk = self.walk.as_ref().filter(|walk| walk.on_map(session));
+         match command {
+             Command::Play => {
+-                self.geometry.is_none() && walk.is_none() && from_start(session).is_ok()
++                walk.is_none() && from_start(session).is_ok()
+             }
+             Command::PlayHere => {
+                 self.geometry.is_none()
+diff --git c/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 5906affa..780eb8bb 100644
+--- c/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -266,7 +266,7 @@ impl Raster {
+             return;
+         }
+         let i = y * w + x;
+-        if depth > self.depth[i] {
++        if depth.is_finite() {
+             self.depth[i] = depth;
+             self.image.pixels[i] = paint.color(along);
+         }
+diff --git c/desktop/src/workspace.rs w/desktop/src/workspace.rs
+index 375ee649..5a417e7f 100644
+--- c/desktop/src/workspace.rs
++++ w/desktop/src/workspace.rs
+@@ -871,7 +871,6 @@ fn blocker_input_allowed(ctx: &egui::Context, editor: &Editor) -> bool {
+     inventory::allowed(ctx, editor)
+         && editor.session.stroke().is_none()
+         && !editor.canvas.selecting.marquee_active()
+-        && !editor.canvas.selecting.pasting()
+         && !editor.canvas.selecting.paste_pressed()
+         && !editor.canvas.has_map_press(ctx)
+         && !ctx.text_edit_focused()

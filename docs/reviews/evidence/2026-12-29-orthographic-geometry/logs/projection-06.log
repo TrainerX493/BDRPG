@@ -1,0 +1,16 @@
+Running as unit: run-p2755919-i2765404.scope; invocation ID: c7a1f2a781874b19bf37322bb19ae309
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::orthographic_empty_invalid_and_extreme_bounds_remain_bounded' (2755920) panicked at src/preview/scene/orthographic.rs:699:17:
+assertion failed: render_orthographic(&far, view, size).is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::orthographic_empty_invalid_and_extreme_bounds_remain_bounded ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::orthographic_empty_invalid_and_extreme_bounds_remain_bounded
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.00s
+

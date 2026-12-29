@@ -1,0 +1,18 @@
+Running as unit: run-p2757144-i2751515.scope; invocation ID: 7d70c07d025c44708354e150cfd35e98
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::orthographic_sparse_subpixel_faces_remain_in_their_projected_pixels' (2757145) panicked at src/preview/scene/orthographic.rs:681:13:
+assertion `left == right` failed: both sparse floors must remain visible at [768, 432]
+  left: [false, false]
+ right: [true, true]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::orthographic_sparse_subpixel_faces_remain_in_their_projected_pixels ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::orthographic_sparse_subpixel_faces_remain_in_their_projected_pixels
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.00s
+
