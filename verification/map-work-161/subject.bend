@@ -135,7 +135,8 @@ def edit(+maps: List<&2, Sheet>, +open: Nat, result: Maybe<&2, Nat>, +last: Nat,
   +new = change(at(Sheet, maps, open), result, 1n+last)
   keep(maps, open, new, used(new, last), waiting)
 
-# Anything else that the user does ends a drag. A question stays until it's answered or closed.
+# Anything else that the user does ends a drag, except a Yes and opening a map that is open already
+# or isn't there. A question stays until it's answered or closed, or until a new drag.
 def no_drag(waiting: Waiting) -> Waiting:
   match waiting:
     case Drag{}:

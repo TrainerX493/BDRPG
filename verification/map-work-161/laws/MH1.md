@@ -36,7 +36,7 @@ A signature covers exactly these files:
 | File | SHA-256 |
 | --- | --- |
 | `statements.bend` | `2c96175b7c0722455efd7e63633719bfa8a0086d16e97ab3b21e68df21196680` |
-| `subject.bend` | `59da66060bc22d3fbaf84e29f94688caaf22bb7803934c5140a53871bd37a9dd` |
+| `subject.bend` | `e5b5bfb9c86391bd782014ef772f57b36b8a356bc39e2fda8b2f6336ccbe16ce` |
 | Bend 2.0.41 `base.bend` | `bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a` |
 
 The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](../../toolchains/bend-2.0.41/README.md).

@@ -120,7 +120,7 @@ git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha25
 
 What a change would make of a map comes from that test's reference, which is written in Rust and never asks the `Session`. So a wrong drawing can't agree with itself. Where the law says that nothing happens, the model gets a result that would show: letting go without a drag, a Yes on another map, and a Yes to an old question. The test has a list of 90 pairs of a step and its result, and fails if one of them never comes up. The `Session` is called in the way that the editor calls it.
 
-Left out, because the model has them otherwise or not at all:
+The generator doesn't make strokes of Floor's "Finish only" ([#389](https://github.com/TrainerX493/BDRPG/pull/389)), which came later and has its own tests. The law covers what they do, like every change. Also left out, because the model has them otherwise or not at all:
 
 - adding, renaming and deleting maps
 - a new drag while a question is up. The model closes the question. A `Session` doesn't know of it, and the editor has a dialog in the way

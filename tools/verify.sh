@@ -303,8 +303,8 @@ check_map_work() (
     cd verification/map-work-161 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
 2c96175b7c0722455efd7e63633719bfa8a0086d16e97ab3b21e68df21196680  statements.bend
-59da66060bc22d3fbaf84e29f94688caaf22bb7803934c5140a53871bd37a9dd  subject.bend
-14f7daa20fba8ce464f68f33324acde85049ffb8ba5b1c9efb3a8ce342f85be8  SOURCES.sha256
+e5b5bfb9c86391bd782014ef772f57b36b8a356bc39e2fda8b2f6336ccbe16ce  subject.bend
+9d42f7cff3b17a351f2a94ea8d347d2d3c236e2f211a9af85cb1efa827e0b724  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
