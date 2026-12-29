@@ -1029,11 +1029,12 @@ impl Playback {
         &mut self,
         ctx: &egui::Context,
         session: &Session,
+        visible: bool,
         allowed: bool,
     ) {
         Geometry::begin_workspace(ctx);
         if let Some(geometry) = &mut self.geometry {
-            geometry.preclaim_middle(ctx, session, allowed);
+            geometry.preclaim_middle(ctx, session, visible, allowed);
         }
     }
 

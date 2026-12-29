@@ -1281,7 +1281,14 @@ fn geometry_middle_press_cannot_resize_previous_or_final_hover_dividers() {
     use Event::PointerMoved;
     for scale in [1., 1.5] {
         let root = tempfile::tempdir().unwrap();
-        let mut h = harness_at(corridor(root.path(), Some(NodeId(8))), scale);
+        let mut e = corridor(root.path(), Some(NodeId(8)));
+        e.session.tool = Tool::Select;
+        let map = e.session.map_id();
+        e.canvas.selecting.begin_marquee(map, (3, 1));
+        let _ = e.canvas.selecting.finish_marquee(&e.session);
+        assert!(e.session.copy(&e.canvas.selecting.selection(map).unwrap()));
+        let copy = e.session.clipboard().unwrap().clone();
+        let (mut h, images) = navigation_harness(e, scale);
         click(&mut h, "Geometry");
         for (panel, offset, drag) in [
             ("right", egui::vec2(2., 0.), egui::vec2(23., 0.)),
@@ -1320,16 +1327,128 @@ fn geometry_middle_press_cannot_resize_previous_or_final_hover_dividers() {
             assert!(h.ctx.dragged_id().is_none());
             click(&mut h, "Fit");
 
+            // The image is still visible while a paste owns input, so the
+            // same misassigned divider drag must be neutralized without
+            // navigating an already manual Geometry camera.
+            let geo = navigation_rect(&h).center();
+            hover(&mut h, geo);
+            batch(&mut h, vec![wheel(40.)]);
+            h.run();
+            let manual = image(&h).0;
+            assert!(manual.camera.is_some());
+            let pixels = images.pixels(&h);
+            h.state_mut().canvas.selecting.start_pasting();
+            h.run();
+            assert!(h.get_by_label("Fit").accesskit_node().is_disabled());
+            hover(&mut h, geo);
+            batch(&mut h, vec![middle(geo, true), PointerMoved(at)]);
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
+            assert!(h.ctx.dragged_id().is_none());
+            batch(&mut h, vec![middle(at, false)]);
+            h.run();
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_eq!(map_camera(&h), view);
+            assert!(h.state().canvas.selecting.pasting());
+            assert_eq!(h.state().session.clipboard(), Some(&copy));
+            assert_eq!(h.state().session.revision(), 0);
+
+            // A complete denied press/move/release batch is spent too.
+            hover(&mut h, geo);
+            batch(
+                &mut h,
+                vec![middle(geo, true), PointerMoved(at), middle(at, false)],
+            );
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert!(h.state().canvas.selecting.pasting());
+            h.state_mut().canvas.selecting.stop_pasting();
+            h.run();
+
+            // The model revision can advance before the workspace is drawn:
+            // draw a known edited revision, then Undo directly at the same
+            // boundary as the pre-layout shortcut, with the old visible
+            // Geometry rectangle/texture still present.
+            let model = h.state().session.map().dungeon().clone();
+            let height = model.dimensions().wall_height_mm;
+            assert!(h
+                .state_mut()
+                .session
+                .set_wall_height(map, height + 100)
+                .unwrap());
+            h.run();
+            let edited = image(&h).0;
+            assert_eq!(edited.camera, manual.camera);
+            assert_ne!(edited.revision, manual.revision);
+            let geo = navigation_rect(&h).center();
+            hover(&mut h, geo);
+            assert!(h.state_mut().session.undo());
+            // Prior image key remains stale until the next actual workspace sync.
+            assert_eq!(image(&h).0, edited);
+            batch(&mut h, vec![middle(geo, true), PointerMoved(at)]);
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle));
+            assert!(h.ctx.dragged_id().is_none());
+            assert_eq!(h.state().session.map().dungeon(), &model);
+            assert!(h.state().session.can_redo());
+            assert_eq!(h.state().session.clipboard(), Some(&copy));
+            batch(&mut h, vec![middle(at, false)]);
+            h.run();
+            assert_eq!(image(&h).0, manual);
+            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            assert_eq!(map_camera(&h), view);
+            click(&mut h, "Fit");
+
             // A legitimate primary divider gesture still gets its registered
             // handle, and the corresponding persisted size actually changes.
             let handle_rect = h.ctx.read_response(handle).unwrap().interact_rect;
-            let at = handle_rect.center();
+            // The entire right handle is tall: its geometric centre can
+            // coincide with the perpendicular Preview/Inspector divider.
+            // Use the same cross-axis coordinate as the protected image
+            // witness, slightly on the panel's side of its own edge.
+            let geo = navigation_rect(&h).center();
+            let at = if panel == "right" {
+                egui::pos2(handle_rect.center().x, geo.y) + offset
+            } else {
+                egui::pos2(geo.x, handle_rect.center().y) + offset
+            };
+            let axis = if panel == "right" { 0 } else { 1 };
+            let minimum = if panel == "right" { 170. } else { 150. };
+            assert!(
+                before[axis] > minimum + 30.,
+                "scale {scale}, {panel}: unclamped resize"
+            );
+            assert!(
+                handle_rect.contains(at),
+                "scale {scale}, {panel}: actual handle"
+            );
             hover(&mut h, at);
+            assert!(
+                h.ctx.read_response(handle).unwrap().hovered(),
+                "scale {scale}, {panel}: actual handle must receive hover at {at:?}"
+            );
             batch(&mut h, vec![native::primary(at, true)]);
             batch(&mut h, vec![PointerMoved(at + drag)]);
+            assert_eq!(
+                h.ctx.dragged_id(),
+                Some(handle),
+                "scale {scale}, {panel}: primary resize owns actual handle"
+            );
             batch(&mut h, vec![native::primary(at + drag, false)]);
             h.run();
-            assert_ne!(PanelState::load(&h.ctx, id).unwrap().size(), before);
+            let after = PanelState::load(&h.ctx, id).unwrap().size();
+            assert!(
+                after[axis] < before[axis] - 10.,
+                "scale {scale}, {panel}: actual primary resize must shrink {before:?} to {after:?}"
+            );
             assert!(image(&h).0.camera.is_none());
         }
     }

@@ -244,6 +244,7 @@ impl Geometry {
         &mut self,
         ctx: &egui::Context,
         session: &Session,
+        visible: bool,
         allowed: bool,
     ) {
         let frame = ctx.cumulative_frame_nr();
@@ -254,32 +255,37 @@ impl Geometry {
         let Some(rect) = nav.rect else {
             return;
         };
-        if !allowed
+        let Some((key, Some(_))) = self.image.as_ref() else {
+            return;
+        };
+        if !visible
             || nav.frame.and_then(|n| n.checked_add(1)) != Some(frame)
-            || !self.image.as_ref().is_some_and(|(key, texture)| {
-                key.map == session.map_id()
-                    && key.revision == session.revision()
-                    && key.direction == self.direction
-                    && texture.is_some()
-            })
+            || key.direction != self.direction
         {
             return;
         }
+        // A shortcut can change the revision or map before the workspace is
+        // laid out. Protect only the pictured, previously visible owner, but
+        // never let its obsolete input navigate the refreshed camera.
+        let allowed = allowed && key.map == session.map_id() && key.revision == session.revision();
         let Some(previous) = ctx.read_response(id).filter(|response| response.enabled()) else {
             return;
         };
-        let (presses, held, clear) = ctx.input(|i| {
-            let mut presses = i.raw.events.iter().filter_map(|event| match *event {
+        let (press, completed, held, clear, has_release) = ctx.input(|i| {
+            let mut buttons = i.raw.events.iter().filter_map(|event| match *event {
                 Event::PointerButton {
                     button: PointerButton::Middle,
                     pos,
-                    pressed: true,
+                    pressed,
                     ..
-                } => Some(pos),
+                } => Some((pos, pressed)),
                 _ => None,
             });
-            let first = presses.next();
-            let fresh = first.filter(|_| presses.next().is_none());
+            let (fresh, completed) = match (buttons.next(), buttons.next(), buttons.next()) {
+                (Some((pos, true)), None, None) => (Some(pos), false),
+                (Some((pos, true)), Some((_, false)), None) => (Some(pos), true),
+                _ => (None, false),
+            };
             let clear = i.focused
                 && !i.any_touches()
                 && ![
@@ -290,57 +296,94 @@ impl Geometry {
                 ]
                 .into_iter()
                 .any(|button| i.pointer.button_down(button))
-                && !i.raw.events.iter().any(|event| {
-                    cancels_navigation(event)
-                        || matches!(event, Event::PointerButton { pressed: false, .. })
-                });
-            (fresh, i.pointer.button_down(PointerButton::Middle), clear)
+                && !i.raw.events.iter().any(cancels_navigation);
+            (
+                fresh,
+                completed,
+                i.pointer.button_down(PointerButton::Middle),
+                clear,
+                i.raw
+                    .events
+                    .iter()
+                    .any(|event| matches!(event, Event::PointerButton { pressed: false, .. })),
+            )
         });
-        if !held {
+        if nav.middle.is_some() {
+            if !allowed || !clear {
+                nav.refused_middle = Some(frame);
+                if ctx.is_being_dragged(id) {
+                    ctx.stop_dragging();
+                }
+            } else if held {
+                if !has_release && ctx.is_being_dragged(id) {
+                    nav.claim_frame = Some(frame);
+                } else {
+                    nav.refused_middle = Some(frame);
+                }
+            }
             return;
         }
-        if nav.middle.is_some() {
-            if clear && ctx.is_being_dragged(id) {
-                nav.claim_frame = Some(frame);
-            } else {
+        // A freshly opened/resized image cannot claim the old press.
+        if !clear
+            || !press.is_some_and(|pos| {
+                pos.is_finite()
+                    && rect.contains(pos)
+                    && previous.interact_rect.contains(pos)
+                    && ctx.layer_id_at(pos) == Some(previous.layer_id)
+            })
+        {
+            return;
+        }
+        if !held {
+            if completed && !allowed {
+                // Egui has no drag for a complete tap/drag/release batch, but
+                // later focus/menu changes must not replay a denied camera action.
                 nav.refused_middle = Some(frame);
             }
             return;
         }
-        // A freshly opened/resized/stale image cannot claim the old press.
-        if !presses.is_some_and(|pos| {
-            pos.is_finite()
-                && rect.contains(pos)
-                && previous.interact_rect.contains(pos)
-                && ctx.layer_id_at(pos) == Some(previous.layer_id)
-        }) {
+        if completed {
             return;
         }
-        if !clear {
+        // A visible image also protects the dividers from a falsely assigned
+        // drag while its camera is disabled (e.g. an active paste or text field).
+        // The refusal still owns no camera input and leaves no held drag.
+        if !allowed {
             nav.refused_middle = Some(frame);
-            return;
         }
         match ctx.dragged_id() {
             Some(current)
                 if current == id && ctx.drag_stopped_id().is_none_or(|stopped| stopped == id) =>
             {
-                nav.claim_frame = Some(frame);
+                if allowed {
+                    nav.claim_frame = Some(frame);
+                } else {
+                    ctx.stop_dragging();
+                }
             }
             None if ctx.drag_stopped_id().is_none() => {
                 ctx.set_dragged_id(id);
-                nav.claim_frame = Some(frame);
+                if allowed {
+                    nav.claim_frame = Some(frame);
+                } else {
+                    // Clear any false prospective divider drag, not only an
+                    // already-active drag, before the next held-motion frame.
+                    ctx.stop_dragging();
+                }
             }
             Some(current)
                 if ctx.drag_started_id() == Some(current) && ctx.drag_stopped_id().is_none() =>
             {
                 // set_dragged_id initially marks the false final-hover target
                 // as drag_stopped; a Panel also resizes on that marker. The
-                // supported stop/set sequence replaces it with *our* hover-only
+                // supported stop sequence replaces it with *our* hover-only
                 // image ID, leaving the real divider registered for future input.
                 ctx.set_dragged_id(id);
                 ctx.stop_dragging();
-                ctx.set_dragged_id(id);
-                nav.claim_frame = Some(frame);
+                if allowed {
+                    ctx.set_dragged_id(id);
+                    nav.claim_frame = Some(frame);
+                }
             }
             _ => nav.refused_middle = Some(frame), // A real previous owner/stop is not ours to replace.
         }
@@ -352,7 +395,13 @@ impl Geometry {
     }
 
     pub(super) fn cancel_navigation(&mut self) {
-        self.navigation = Navigation::default();
+        // A protective preclaim may have refused a batch before sync() sees
+        // the new map/revision. Keep that frame's refusal across refit/reset.
+        let refused_middle = self.navigation.refused_middle;
+        self.navigation = Navigation {
+            refused_middle,
+            ..Navigation::default()
+        };
     }
 
     pub(super) fn release_drag(&self, ctx: &egui::Context) {
