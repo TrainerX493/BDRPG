@@ -1,0 +1,16 @@
+Running as unit: run-p2949308-i2951195.scope; invocation ID: 016520a9e51e4eddaf1101faf73e1016
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners' (2949310) panicked at src/preview/panel/tests/geometry.rs:827:9:
+assertion failed: h.get_by_label(label).accesskit_node().is_disabled()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.01s
+

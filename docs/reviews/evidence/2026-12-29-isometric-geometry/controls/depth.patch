@@ -1,0 +1,16 @@
+diff --git c/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 51bb3a5a..e0787ac4 100644
+--- c/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -564,7 +564,10 @@ impl Raster {
+             return;
+         }
+         let i = y * w + x;
+-        if depth > self.depth[i] {
++        if self.fit.view == OrthographicView::Isometric {
++            if self.depth[i] != f64::NEG_INFINITY && depth >= self.depth[i] { return; }
++        }
++        if self.fit.view == OrthographicView::Isometric || depth > self.depth[i] {
+             self.depth[i] = depth;
+             self.image.pixels[i] = paint.color(along);
+         }

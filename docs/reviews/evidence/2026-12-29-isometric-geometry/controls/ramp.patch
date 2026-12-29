@@ -1,0 +1,12 @@
+diff --git c/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 51bb3a5a..e26987e7 100644
+--- c/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -235,6 +235,7 @@ fn rasterize_camera(
+             _ => Paint::Solid(color),
+         };
+         let mut valid = true;
++        let profile = if view == OrthographicView::Isometric && matches!(profile, Some(Profile::Surface(..))) { None } else { profile };
+         faces(block, profile, |points| {
+             if points.iter().flatten().all(|p| p.is_finite()) {
+                 let points = points.map(|p| raster.fit.point(p, paint));

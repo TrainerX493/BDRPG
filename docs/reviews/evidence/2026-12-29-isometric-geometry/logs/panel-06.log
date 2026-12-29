@@ -1,0 +1,18 @@
+Running as unit: run-p2949286-i2951186.scope; invocation ID: 1788632cfa294510b042abc4f5a5674d
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners' (2949288) panicked at src/preview/panel/tests/geometry.rs:10:5:
+assertion `left == right` failed
+  left: Some("Isometric")
+ right: Some("Side")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.02s
+

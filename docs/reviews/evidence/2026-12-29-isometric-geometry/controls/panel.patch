@@ -1,0 +1,48 @@
+diff --git c/desktop/src/preview/panel.rs w/desktop/src/preview/panel.rs
+index 3448f390..cf1376da 100644
+--- c/desktop/src/preview/panel.rs
++++ w/desktop/src/preview/panel.rs
+@@ -958,6 +958,7 @@ impl Playback {
+                 if previous.is_none_or(|(map, _)| map != revision.0) {
+                     geometry.fit();
+                 } else {
++                    if geometry.direction == super::scene::OrthographicView::Isometric { geometry.fit(); }
+                     geometry.invalidate();
+                     geometry.cancel_navigation();
+                 }
+diff --git c/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index 0aa88e47..52fe3b48 100644
+--- c/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -668,8 +668,9 @@ impl Geometry {
+                             .add_enabled(allowed, Button::new("Fit"))
+                             .on_hover_text("Fit the current map in this view.");
+                         let iso = ui.add_enabled(
+-                            allowed,
+-                            Button::new("Iso").selected(direction == OrthographicView::Isometric),
++                            true,
++                            Button::new("Iso").selected(direction == OrthographicView::Isometric)
++                                .min_size(egui::vec2(if ui.max_rect().width() < 180. { 220. } else { 0. }, 0.)),
+                         );
+                         iso.widget_info(|| {
+                             egui::WidgetInfo::selected(
+@@ -683,7 +684,9 @@ impl Geometry {
+                             "Isometric view from above southeast, looking northwest and down. ",
+                             "Use the direction button to return to Front."
+                         ));
+-                        if allowed && ui.is_enabled() {
++                        if allowed && ui.is_enabled() && iso.clicked_by(egui::PointerButton::Primary) {
++                            Some(Action::Isometric)
++                        } else if allowed && ui.is_enabled() {
+                             match owned_click(
+                                 held,
+                                 &[&back, &cycle, &fit, &iso],
+@@ -694,7 +697,7 @@ impl Geometry {
+                                 Some(id) if id == cycle.id => Some(Action::Cycle),
+                                 Some(id) if id == fit.id => Some(Action::Fit),
+                                 Some(id)
+-                                    if id == iso.id && direction != OrthographicView::Isometric =>
++                                    if id == iso.id =>
+                                 {
+                                     Some(Action::Isometric)
+                                 }

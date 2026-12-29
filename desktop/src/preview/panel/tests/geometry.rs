@@ -433,9 +433,14 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
         let rect = PanelState::load(&h.ctx, id).unwrap().outer_rect;
         assert!(rect.width() <= 171.);
         assert!(rect.height() <= 151.);
-        for label in ["Preview", "Front", "Fit"] {
+        for (label, caption) in [
+            ("Preview", "Preview"),
+            ("Front", "Front"),
+            ("Fit", "Fit"),
+            ("Isometric view", "Iso"),
+        ] {
             assert!(rect.contains_rect(h.get_by_label(label).rect()));
-            assert!(visible(&h, label), "{label} at scale {scale}");
+            assert!(visible(&h, caption), "{caption} at scale {scale}");
         }
         assert!(image(&h).0.raster[1] < large.raster[1]);
         assert_ne!(image(&h).1, large_texture);
@@ -446,6 +451,22 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
         click(&mut h, "Side");
         direction(&h, OrthographicView::Top);
         assert!(visible(&h, "Top"));
+        click(&mut h, "Isometric view");
+        direction(&h, OrthographicView::Isometric);
+        let rect = PanelState::load(&h.ctx, id).unwrap().outer_rect;
+        assert!(rect.width() <= 171. && rect.height() <= 151.);
+        for (label, caption) in [
+            ("Preview", "Preview"),
+            ("Isometric", "Isometric"),
+            ("Fit", "Fit"),
+            ("Isometric view", "Iso"),
+        ] {
+            assert!(rect.contains_rect(h.get_by_label(label).rect()));
+            assert!(visible(&h, caption), "{caption} at scale {scale}");
+        }
+        assert!(image(&h).0.raster.into_iter().all(|n| n >= 16));
+        click(&mut h, "Isometric");
+        direction(&h, OrthographicView::Front);
         click(&mut h, "Preview");
         assert!(h.query_by_label("Play").is_some());
     }
@@ -560,6 +581,30 @@ fn geometry_rejects_interrupted_and_misdirected_pointer_owners() {
         direction(&h, Front);
         click(&mut h, "Front");
         direction(&h, Side);
+
+        let iso = h.get_by_label("Isometric view").rect().center();
+        let fit = h.get_by_label("Fit").rect().center();
+        // The new button uses the same raw press/release ownership as the
+        // standard cycle. An old Fit press cannot be released onto Iso.
+        batch(&mut h, vec![PointerMoved(fit), native::primary(fit, true)]);
+        batch(&mut h, vec![PointerMoved(iso), native::primary(iso, false)]);
+        direction(&h, Side);
+        batch(&mut h, vec![PointerMoved(iso), native::primary(iso, true)]);
+        h.key_press(Key::Escape);
+        h.step();
+        batch(&mut h, vec![native::primary(iso, false)]);
+        h.run();
+        direction(&h, Side);
+        batch(&mut h, vec![PointerMoved(iso), native::primary(iso, true)]);
+        assert!(h.state_mut().session.open_map(MapId(2)));
+        h.step();
+        assert!(h.state_mut().session.open_map(MapId(1)));
+        h.step();
+        batch(&mut h, vec![native::primary(iso, false)]);
+        h.run();
+        direction(&h, Side);
+        click(&mut h, "Isometric view");
+        direction(&h, OrthographicView::Isometric);
         assert_eq!(h.state().session.revision(), 0);
         assert!(h.state().session.can_redo());
     }
@@ -778,11 +823,13 @@ fn blocked_navigation(h: &mut Harness<'_, Editor>, images: &TextureRecorder) {
     let tool = h.state().session.tool;
     let copy = h.state().session.clipboard().cloned();
     let map_view = map_camera(h);
-    assert!(h.get_by_label("Fit").accesskit_node().is_disabled());
-    h.get_by_label("Fit").click_accesskit();
-    h.step();
-    assert_eq!(image(h).0, key);
-    assert_eq!(images.pixels(h), pixels);
+    for label in ["Fit", "Isometric view"] {
+        assert!(h.get_by_label(label).accesskit_node().is_disabled());
+        h.get_by_label(label).click_accesskit();
+        h.step();
+        assert_eq!(image(h).0, key);
+        assert_eq!(images.pixels(h), pixels);
+    }
     // Actual previous rendered rectangle; settle hover before the wheel so
     // a refused mixed-pane batch alone cannot satisfy the wheel witness.
     let at = navigation_rect(h).center();
@@ -819,7 +866,7 @@ fn map_camera(h: &Harness<'_, Editor>) -> (egui::Vec2, f32) {
 #[test]
 fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
     use crate::preview::scene::render_orthographic;
-    use OrthographicView::{Front, Side, Top};
+    use OrthographicView::{Front, Isometric, Side, Top};
     for scale in [1., 1.5] {
         let root = tempfile::tempdir().unwrap();
         let mut e = corridor(root.path(), Some(NodeId(8)));
@@ -852,13 +899,38 @@ fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
         let (mut h, images) = navigation_harness(e, scale);
         click(&mut h, "Geometry");
         let map_view = map_camera(&h);
-        for (index, view) in [Front, Side, Top].into_iter().enumerate() {
+        let front_baseline = images.pixels(&h);
+        for (index, view) in [Front, Side, Top, Isometric].into_iter().enumerate() {
+            if view == Isometric {
+                direction(&h, Front);
+                // Enter from a manually positioned Front view, not an already
+                // fitted camera; changing projection must actually refit.
+                let at = navigation_rect(&h).center();
+                hover(&mut h, at);
+                batch(&mut h, vec![wheel(40.)]);
+                h.run();
+                assert!(image(&h).0.camera.is_some());
+                h.get_by_label("Isometric view").focus();
+                h.run();
+                assert!(h.get_by_label("Isometric view").is_focused());
+                h.key_press(if scale == 1. { Key::Space } else { Key::Enter });
+                h.run();
+            }
             direction(&h, view);
+            assert_eq!(
+                h.get_by_label("Isometric view").accesskit_node().toggled(),
+                Some(if view == Isometric {
+                    egui::accesskit::Toggled::True
+                } else {
+                    egui::accesskit::Toggled::False
+                })
+            );
             let (key, _) = image(&h);
             assert!(key.camera.is_none());
             let baseline = images.pixels(&h);
-            let (_, mut expected) =
+            let (fit_pixels, mut expected) =
                 render_orthographic(h.state().session.compiled(), view, key.raster, None).unwrap();
+            assert_eq!(baseline.as_ref(), &fit_pixels);
             let rect = navigation_rect(&h);
             let at = rect.min + rect.size() * egui::vec2(0.28, 0.61);
             hover(&mut h, at);
@@ -949,6 +1021,14 @@ fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
                 .0
             );
             assert_eq!(map_camera(&h), map_view);
+            if view == Isometric {
+                // Choosing the already-active mode never acts as a hidden Fit.
+                let manual = image(&h).0;
+                click(&mut h, "Isometric view");
+                direction(&h, Isometric);
+                assert_eq!(image(&h).0, manual);
+                assert_eq!(images.pixels(&h), zoomed_again);
+            }
             h.get_by_label("Fit").focus();
             h.run();
             assert!(h.get_by_label("Fit").is_focused());
@@ -956,9 +1036,20 @@ fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
             h.run();
             assert!(image(&h).0.camera.is_none());
             assert_eq!(images.pixels(&h), baseline);
+            if view == Isometric {
+                // The standard cycle must leave *manual* Iso for a freshly
+                // fitted Front rather than inserting Iso into the cycle.
+                let at = navigation_rect(&h).center();
+                hover(&mut h, at);
+                batch(&mut h, vec![wheel(-40.)]);
+                h.run();
+                assert!(image(&h).0.camera.is_some());
+            }
             click(&mut h, view.label());
         }
         direction(&h, Front);
+        assert!(image(&h).0.camera.is_none());
+        assert_eq!(images.pixels(&h), front_baseline);
         let e = h.state();
         assert_eq!(e.session.map().dungeon(), &model);
         assert_eq!(e.session.revision(), revision);
@@ -988,7 +1079,7 @@ fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
 
 #[test]
 fn geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera() {
-    use OrthographicView::{Front, Side, Top};
+    use OrthographicView::{Front, Isometric, Side, Top};
     for scale in [1., 1.5] {
         let root = tempfile::tempdir().unwrap();
         let dungeon = Dungeon::default()
@@ -1115,6 +1206,71 @@ fn geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera() {
         h.state_mut().replace_session(fresh);
         h.run();
         assert!(h.state().play.geometry.is_none());
+        click(&mut h, "Geometry");
+        direction(&h, Front);
+        assert!(image(&h).0.camera.is_none());
+
+        // Fixed Iso is also a real projection of the active map; unlike
+        // owner changes, same-map edits must preserve the manual camera.
+        click(&mut h, "Isometric view");
+        direction(&h, Isometric);
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(-40.)]);
+        h.run();
+        let before = image(&h).0;
+        assert!(before.camera.is_some());
+        let before_pixels = images.pixels(&h);
+        let exterior = h.state().session.map().dungeon().exterior_walls();
+        assert!(h.state_mut().session.set_exterior_walls(!exterior).unwrap());
+        h.run();
+        let edited = image(&h).0;
+        assert_eq!(edited.direction, Isometric);
+        assert_eq!(edited.camera, before.camera);
+        assert_ne!(edited.revision, before.revision);
+        let edited_pixels = images.pixels(&h);
+        assert_ne!(edited_pixels, before_pixels);
+        assert!(h.state_mut().session.undo());
+        h.run();
+        assert_eq!(image(&h).0, before);
+        assert_eq!(images.pixels(&h), before_pixels);
+        assert!(h.state_mut().session.redo());
+        h.run();
+        assert_eq!(image(&h).0, edited);
+        assert_eq!(images.pixels(&h), edited_pixels);
+        assert!(h.state_mut().session.open_map(MapId(2)));
+        h.run();
+        direction(&h, Isometric);
+        let key = image(&h).0;
+        assert_eq!((key.map, key.revision, key.camera), (MapId(2), 0, None));
+        assert_eq!(
+            images.pixels(&h).as_ref(),
+            &crate::preview::scene::render_orthographic(
+                h.state().session.compiled(),
+                Isometric,
+                key.raster,
+                None
+            )
+            .unwrap()
+            .0
+        );
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(40.)]);
+        h.run();
+        assert!(image(&h).0.camera.is_some());
+        h.state_mut().right_open = false;
+        h.run();
+        h.state_mut().right_open = true;
+        h.run();
+        direction(&h, Isometric);
+        assert!(image(&h).0.camera.is_none());
+        let at = navigation_rect(&h).center();
+        hover(&mut h, at);
+        batch(&mut h, vec![wheel(40.)]);
+        h.run();
+        assert!(image(&h).0.camera.is_some());
+        click(&mut h, "Preview");
         click(&mut h, "Geometry");
         direction(&h, Front);
         assert!(image(&h).0.camera.is_none());

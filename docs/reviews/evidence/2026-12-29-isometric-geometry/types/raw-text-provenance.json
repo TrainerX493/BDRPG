@@ -1,0 +1,26 @@
+[
+  {
+    "file": "default.log",
+    "raw_sha256": "356b89c0f935b9f9dc0c71be78f1808f87c937e7bbafda0cff1b054b7d19f1ad",
+    "published_sha256": "838b4c234be8d4f212e9902923695f7a504ad572870bfa680681b7c9690b9377",
+    "exact": false
+  },
+  {
+    "file": "remote.log",
+    "raw_sha256": "9915e49cd95b9c7a0be3aeab177566a042c349e2574b9e137341a5bccc5911f9",
+    "published_sha256": "dc5c4030493b92405d337e27fb1dbeb90a8e126ed81c53b1d6783f25be48107f",
+    "exact": false
+  },
+  {
+    "file": "progress.txt",
+    "raw_sha256": "ae9fd2d7b250dafa18fe18af7506a0f008af0974db5bb36786d6779e385d6e28",
+    "published_sha256": "67ae2af99f7f6368974eed44813e0a2fb12cb5f549ff61c8386039c2c4a5218e",
+    "exact": false
+  },
+  {
+    "file": "review-report.md",
+    "raw_sha256": "0038827c7ebf314500a531819a1e4c7437779c6f95e6cc6a77eda933d41ada83",
+    "published_sha256": "d586fa7eaca2ef198ed962b9fc463e5996095da7468baa8492246fa3e4368fb6",
+    "exact": false
+  }
+]
