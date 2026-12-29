@@ -1,0 +1,36 @@
+Running as unit: run-p2143209-i2133871.scope; invocation ID: a5b4c3b220f54d949ad69619fc9c63f6
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-cancel/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-cancel/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-cancel/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.18s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-cancel/target/debug/build/bdrpg-editor/68b8933288973d91/out/bdrpg_editor-68b8933288973d91)
+
+running 2 tests
+test workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo ... FAILED
+test workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry ... FAILED
+
+failures:
+
+---- workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo stdout ----
+
+thread 'workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo' (2143391) panicked at src/workspace/tests/selection.rs:2053:5:
+assertion `left == right` failed
+  left: Floor
+ right: Erase
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry stdout ----
+
+thread 'workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry' (2143392) panicked at src/workspace/tests/selection.rs:1557:5:
+assertion `left == right` failed
+  left: Floor
+ right: Erase
+
+
+failures:
+    workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo
+    workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 623 filtered out; finished in 0.21s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

@@ -1,0 +1,17 @@
+{"file": "pointer-frames/center-wall-press.png", "start_ms": 250738897.603957, "end_ms": 250738944.705196, "sha256": "d40e47735b7f3fc80b589f2351d2173f92bff153be1267ee5b15f806c4c2a7b9"}
+{"file": "pointer-frames/center-wall-held.png", "start_ms": 250739338.865324, "end_ms": 250739367.421315, "sha256": "45f9244e627228ca07021a65db150ccd3c2d1aa580e10a48b8ed43b5b409760c"}
+{"file": "pointer-frames/center-wall-drag-1.png", "start_ms": 250739408.186477, "end_ms": 250739444.101209, "sha256": "a5237888e69123013af7f397fa2a55c80e51137f735d4cc94b5900d828d31f61"}
+{"file": "pointer-frames/center-wall-drag-2.png", "start_ms": 250739484.615566, "end_ms": 250739525.2616, "sha256": "d46230b68b48d0a64efce964d5f47450da99a576f5842ce9c2b217339270b07b"}
+{"file": "pointer-frames/center-wall-drag-3.png", "start_ms": 250739566.035765, "end_ms": 250739603.830727, "sha256": "90e901f1fc321f4645e632cfea53eeee09f5a54895e16f51d51df03001cb02c5"}
+{"file": "pointer-frames/center-wall-drag-end.png", "start_ms": 250739715.645315, "end_ms": 250739744.618859, "sha256": "e66741c15dd95d6f4d125183c663173ac5d82d6ce3e1fa4af7f2b68b22de6019"}
+{"file": "pointer-frames/center-wall-release.png", "start_ms": 250739937.09747, "end_ms": 250739972.202376, "sha256": "981ae3e3d7f56e68e32b41eb3e82a6f3c1084f1d759663870cd293f3965224f3"}
+{"file": "pointer-frames/edge-fill-press.png", "start_ms": 250751962.725148, "end_ms": 250752010.300348, "sha256": "f1bd72d5d925ede1e9b0e4304ba8596df599ee752873169e5a5b2bac367210d4"}
+{"file": "pointer-frames/edge-fill-held.png", "start_ms": 250752408.236877, "end_ms": 250752436.969008, "sha256": "ac05f88d311daa0572c7a5544356fd06feea2f66ec1e4e7a7ef590e4fb2a66fe"}
+{"file": "pointer-frames/edge-fill-drag-1.png", "start_ms": 250752477.768433, "end_ms": 250752514.486494, "sha256": "522307e7f42ad035519cda535d67a64f6f116628e3ce4e4178a25e8b6fd115d2"}
+{"file": "pointer-frames/edge-fill-drag-2.png", "start_ms": 250752555.011092, "end_ms": 250752595.071595, "sha256": "8e5deacc52aadfc5e6984a1ca06f39f2e7f66ee3c24f1f603184f1860dfd2e4a"}
+{"file": "pointer-frames/edge-fill-drag-3.png", "start_ms": 250752635.792505, "end_ms": 250752672.691253, "sha256": "786179a05a4b1b58ff0bb242cd77c9e0e9e7e0e321d85c6bdb5988f3983cc671"}
+{"file": "pointer-frames/edge-fill-drag-end.png", "start_ms": 250752771.736346, "end_ms": 250752800.579067, "sha256": "bae20e7b1f4d084a28a2e63f057f15c727a50d5edcd8768b70c7734e5dfb6d83"}
+{"file": "pointer-frames/edge-fill-release.png", "start_ms": 250752992.84366, "end_ms": 250753027.999849, "sha256": "5246b7f0852e4d8986a0355807d24abef10901105089d52fc53c5e805ba112a5"}
+{"file": "pointer-frames/paste-long-press.png", "start_ms": 250770344.355652, "end_ms": 250770392.760851, "sha256": "e7a5555ad856cfe3188377ee87bd4d9927f4ae1da0635e0aa64bf4f4ebf84a03"}
+{"file": "pointer-frames/paste-long-before-threshold.png", "start_ms": 250770810.629738, "end_ms": 250770847.508776, "sha256": "e7a5555ad856cfe3188377ee87bd4d9927f4ae1da0635e0aa64bf4f4ebf84a03"}
+{"file": "pointer-frames/paste-long-after-threshold-while-held.png", "start_ms": 250771664.357101, "end_ms": 250771692.651215, "sha256": "994b5642e9139fc41a235419a33b05f2db4ce48dee55e1f9ed823abf758b091b"}

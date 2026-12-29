@@ -1,0 +1,34 @@
+{
+  "patch_sha256": "5df3339270ada4e5588543547bac148df8e5ca6a3099dd7eb71f436207e07501",
+  "log_sha256": "f28ff3959543d434c96d1b3a96d4bce84fb6167ea8e630c4004c054eb5b1a89a",
+  "cases": [
+    {
+      "test": "palette::persistent_menu_fits_each_corner_and_selects_the_same_sector",
+      "verdict": "assertion failure",
+      "location": "src/palette.rs",
+      "line": "590",
+      "assertion": "assertion `left == right` failed"
+    },
+    {
+      "test": "workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting",
+      "verdict": "assertion failure",
+      "location": "src/workspace/inventory.rs",
+      "line": "2646",
+      "assertion": "assertion failed: !h.state().canvas.inspection.picking && !h.state().canvas.palette_open()"
+    },
+    {
+      "test": "shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map",
+      "verdict": "assertion failure",
+      "location": "src/shortcuts.rs",
+      "line": "2736",
+      "assertion": "assertion failed: !e.canvas.palette_open() && e.session.tool == Tool::Floor"
+    },
+    {
+      "test": "shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click",
+      "verdict": "assertion failure",
+      "location": "src/shortcuts.rs",
+      "line": "2681",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

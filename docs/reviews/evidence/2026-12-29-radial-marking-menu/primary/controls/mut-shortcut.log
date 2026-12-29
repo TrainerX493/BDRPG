@@ -1,0 +1,27 @@
+Running as unit: run-p2144664-i2137548.scope; invocation ID: 30f942b425054779aaa68985de62f167
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-shortcut/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-shortcut/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-shortcut/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.83s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-shortcut/target/debug/build/bdrpg-editor/c5b2c7e9095c788c/out/bdrpg_editor-c5b2c7e9095c788c)
+
+running 1 test
+test workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes ... FAILED
+
+failures:
+
+---- workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes stdout ----
+
+thread 'workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes' (2144818) panicked at src/workspace/tests/selection.rs:1842:9:
+assertion `left == right` failed
+  left: Dungeon { allocations: Allocations { nodes: Some(6), boundaries: Some(1), transitions: None }, layout: Layout { subdivisions: 4, last_surface_id: 0, last_anchor_id: 0, surfaces: {}, anchors: {} }, dimensions: Dimensions { cell_mm: 2000, wall_height_mm: 3000, wall_thickness_mm: 200, elevation_mm: 250, door_width_mm: 1200, door_height_mm: 2200, step_mm: 250, eye_mm: 1650, body_height_mm: 1800, body_width_mm: 500 }, exterior_walls: false, floors: {}, smooth_uphill: {}, finishes: {}, occupants: {}, boundaries: {}, boundary_ids: {}, transitions: {}, start: None }
+ right: Dungeon { allocations: Allocations { nodes: Some(6), boundaries: Some(1), transitions: None }, layout: Layout { subdivisions: 4, last_surface_id: 0, last_anchor_id: 0, surfaces: {}, anchors: {} }, dimensions: Dimensions { cell_mm: 2000, wall_height_mm: 3000, wall_thickness_mm: 200, elevation_mm: 250, door_width_mm: 1200, door_height_mm: 2200, step_mm: 250, eye_mm: 1650, body_height_mm: 1800, body_width_mm: 500 }, exterior_walls: false, floors: {NodeId(1): Cell { x: 0, z: 0, level: Elevation(0) }, NodeId(2): Cell { x: 1, z: 0, level: Elevation(0) }, NodeId(3): Cell { x: 2, z: 0, level: Elevation(0) }, NodeId(4): Cell { x: 0, z: 1, level: Elevation(0) }, NodeId(5): Cell { x: 1, z: 1, level: Elevation(0) }, NodeId(6): Cell { x: 2, z: 1, level: Elevation(0) }}, smooth_uphill: {}, finishes: {}, occupants: {Cell { x: 0, z: 0, level: Elevation(0) }: NodeId(1), Cell { x: 0, z: 1, level: Elevation(0) }: NodeId(4), Cell { x: 1, z: 0, level: Elevation(0) }: NodeId(2), Cell { x: 1, z: 1, level: Elevation(0) }: NodeId(5), Cell { x: 2, z: 0, level: Elevation(0) }: NodeId(3), Cell { x: 2, z: 1, level: Elevation(0) }: NodeId(6)}, boundaries: {Edge { start: [3, 0], end: [3, 1], level: Elevation(0) }: Boundary { id: BoundaryId(1), kind: Wall }}, boundary_ids: {BoundaryId(1): ()}, transitions: {}, start: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.23s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

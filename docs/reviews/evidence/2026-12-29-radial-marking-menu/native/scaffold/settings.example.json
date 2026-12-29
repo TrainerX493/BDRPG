@@ -1,0 +1,35 @@
+{
+  "binary_sha256": {
+    "base": "REPLACE",
+    "trial": "REPLACE"
+  },
+  "ui": {
+    "1280x720-s1": {
+      "base": {},
+      "trial": {}
+    },
+    "1280x720-s1.5": {
+      "base": {},
+      "trial": {}
+    },
+    "1366x768-s1": {
+      "base": {},
+      "trial": {}
+    },
+    "1366x768-s1.5": {
+      "base": {},
+      "trial": {}
+    }
+  },
+  "case_fields": {
+    "map_rect_px": "Actual Map View [left, top, right, bottom] from observed screenshots",
+    "brush_sample_px": "Seven interior uniform selected-row sample points keyed by exact labels",
+    "anchor_px": "Observed center of isolated fixture floor #1 (x8,z-3)",
+    "ring_center_px": "Trial: actual center of visible menu for a hold at map center",
+    "ring_edge_center_px": "Trial: actual center for hold at bottom-right edge",
+    "ring_outer_px": "Trial: actual outer radius at scale (from final source and observed screenshot)",
+    "ring_inner_px": "Trial: actual inner dead zone radius at scale",
+    "p_ring_center_px": "Trial: actual center after P while cursor over map center",
+    "inspector_rect_px": "Trial: actual Inspector content rectangle only; excludes Preview (which also displays Start)"
+  }
+}

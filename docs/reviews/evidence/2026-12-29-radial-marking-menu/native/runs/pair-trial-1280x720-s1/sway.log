@@ -1,0 +1,8 @@
+00:00:00.363 [ERROR] [wlr] [EGL] command: eglQueryDevicesEXT, error: EGL_BAD_ALLOC (0x3003), message: "EGL_BAD_ALLOC error: In eglQueryDevicesEXT: Failed to allocate device list.
+"
+00:00:00.363 [ERROR] [wlr] [EGL] command: eglQueryDevicesEXT, error: EGL_BAD_ALLOC (0x3003), message: "EGL_BAD_ALLOC error: In eglQueryDevicesEXT: Failed to allocate device list.
+"
+00:00:00.418 [ERROR] [sway/config/output.c:1219] failed to execute 'swaybg' (background configuration probably not applied): No such file or directory
+00:00:07.008 [ERROR] [wlr] [types/wlr_linux_dmabuf_v1.c:1130] Failed to get backend DRM FD
+00:00:20.952 [ERROR] [wlr] [types/wlr_linux_dmabuf_v1.c:1130] Failed to get backend DRM FD
+00:00:34.033 [ERROR] [wlr] [types/wlr_linux_dmabuf_v1.c:1130] Failed to get backend DRM FD

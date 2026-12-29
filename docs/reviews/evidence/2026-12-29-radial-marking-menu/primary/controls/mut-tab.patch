@@ -1,0 +1,11 @@
+--- a/desktop/src/shortcuts.rs
++++ b/desktop/src/shortcuts.rs
+@@ -661,7 +661,7 @@
+             !input.events[..index].iter().any(|e| {
+                 // A preceding Tab already owns focus traversal. A focused
+                 // control also keeps its earlier deliberate keyboard action.
+-                crate::workspace::tab_press(e)
++                false
+                     || keyboard_focus
+                         && (crate::workspace::keyboard_edit(e) || matches!(e, Event::Ime(_)))
+             })

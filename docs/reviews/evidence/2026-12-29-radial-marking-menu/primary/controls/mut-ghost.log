@@ -1,0 +1,27 @@
+Running as unit: run-p2138710-i2140109.scope; invocation ID: 4ae0d0b595984b4aae9c84860d9fa139
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-ghost/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-ghost/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-ghost/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.59s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-ghost/target/debug/build/bdrpg-editor/ec5edc2d44f6241f/out/bdrpg_editor-ec5edc2d44f6241f)
+
+running 1 test
+test workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste ... FAILED
+
+failures:
+
+---- workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste stdout ----
+
+thread 'workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste' (2138986) panicked at src/workspace/tests/selection.rs:1684:5:
+assertion `left == right` failed
+  left: None
+ right: Some("0° · elevation 0")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.19s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

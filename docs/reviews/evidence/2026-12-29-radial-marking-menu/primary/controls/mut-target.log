@@ -1,0 +1,54 @@
+Running as unit: run-p2140216-i2140283.scope; invocation ID: d087a1645d0c4e3ba0347512e1164f08
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-target/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-target/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-target/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.62s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-target/target/debug/build/bdrpg-editor/64fb1b50236a3c37/out/bdrpg_editor-64fb1b50236a3c37)
+
+running 4 tests
+test input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author ... FAILED
+test input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery ... FAILED
+test workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step ... FAILED
+test workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model ... FAILED
+
+failures:
+
+---- input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author stdout ----
+
+thread 'input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author' (2140374) panicked at src/input.rs:2421:5:
+assertion `left == right` failed
+  left: None
+ right: Some(Tile(NodeId(2)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery stdout ----
+
+thread 'input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery' (2140383) panicked at src/input.rs:2052:9:
+assertion `left == right` failed
+  left: None
+ right: Some(Tile(NodeId(1)))
+
+---- workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step stdout ----
+
+thread 'workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step' (2140384) panicked at src/workspace/tests/selection.rs:322:5:
+assertion `left == right` failed: short right-click inspects the actual current pasted tile
+  left: Some(Tile(NodeId(11)))
+ right: Some(Tile(NodeId(8)))
+
+---- workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model stdout ----
+
+thread 'workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model' (2140385) panicked at src/workspace/tests/selection.rs:1457:9:
+assertion `left == right` failed: Tile(NodeId(1))
+  left: Some(Tile(NodeId(2)))
+ right: Some(Tile(NodeId(1)))
+
+
+failures:
+    input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author
+    input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery
+    workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step
+    workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 621 filtered out; finished in 0.38s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

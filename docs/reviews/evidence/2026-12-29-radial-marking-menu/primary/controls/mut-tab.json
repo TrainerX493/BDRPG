@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "c2fda804aa4cc342d0ce87ded587be0b7000d6cece5d0fc0a081fd0072741b3f",
+  "log_sha256": "5f219eaa7d6aa941ec91f3e4097bcce8befdea2670370dbf71397a5a5bbe08f4",
+  "cases": [
+    {
+      "test": "input::raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2563",
+      "assertion": "earlier Tab still traverses focus"
+    }
+  ]
+}

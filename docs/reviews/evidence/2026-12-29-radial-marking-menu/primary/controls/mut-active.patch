@@ -1,0 +1,11 @@
+--- a/desktop/src/shortcuts.rs
++++ b/desktop/src/shortcuts.rs
+@@ -673,7 +673,7 @@
+         && !field_focus
+         && number.is_none()
+         && !editor.canvas.right_has_other_control_press(ctx)
+-        && (editor.canvas.right_active() || new_right);
++        && (editor.canvas.right_active() || new_right) && (!editor.canvas.right_active() || !keyboard_focus);
+     if right_owns {
+         editor.canvas.claim_right_pass(pass);
+         // Egui already derived directional focus movement from the raw

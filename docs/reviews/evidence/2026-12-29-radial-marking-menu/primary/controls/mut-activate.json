@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "02e299998f90326b6fc7e7c77f021d151f373771c2910cac77d276bc09872d47",
+  "log_sha256": "beb64555ddea7b7f135baef1a38983cefcc164d8309ddc6894427bc182f34b2a",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "2220",
+      "assertion": "assertion failed: !h.state().canvas.palette_open()"
+    }
+  ]
+}

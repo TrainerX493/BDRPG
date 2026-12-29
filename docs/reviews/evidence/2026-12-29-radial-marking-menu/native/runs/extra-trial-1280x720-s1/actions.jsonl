@@ -1,0 +1,17 @@
+{"ms": 250783328, "event": "capture", "name": "0-start", "sha256": "be46b49256867b00f8ab3516806c61fedf9ee8aa3e79bd0b0e19672b5d96c3a1"}
+{"ms": 250783336, "event": "case", "role": "trial", "size": "1280x720", "scale": 1.0, "ui": {"map_rect_px": [210, 67, 919, 697], "anchor_px": [565, 300], "brush_sample_px": {"Floor": [90, 261], "Erase": [90, 282], "Wall": [90, 303], "Door": [90, 324], "Clear": [90, 345], "Fill": [90, 366], "Select": [90, 387]}, "inspector_rect_px": [926, 150, 1275, 270], "ring_center_px": [564, 382], "ring_outer_px": 107.0, "ring_inner_px": 25.0, "ring_edge_center_px": [806, 584], "p_ring_center_px": [564, 382]}, "executable_sha256": "042bbbe07e73e2fbfeec4ed73f3bc645817cb60240314a47307658bd04a33115", "fixture_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4", "fixed_camera": [8.5, 5, 11]}
+{"ms": 250783336, "event": "key", "key": "Ctrl+F"}
+{"ms": 250783585, "event": "capture", "name": "floor", "sha256": "6f627bce38fcc37a1cedd503686e7855b46df32662449601a240995d62f45fa3"}
+{"ms": 250783585, "event": "click", "at": [63, 121], "button": "left"}
+{"ms": 250783955, "event": "click", "at": [63, 121], "button": "left"}
+{"ms": 250784353, "event": "capture", "name": "second-room", "sha256": "9ac5ef711b8f10298e4f41350eb28cbe78e8020f19e7d6034c52458a5a7414b6"}
+{"ms": 250784353, "event": "key", "key": "Escape"}
+{"ms": 250784556, "event": "capture", "name": "tabs", "sha256": "9ac5ef711b8f10298e4f41350eb28cbe78e8020f19e7d6034c52458a5a7414b6"}
+{"ms": 250784556, "event": "move", "at": [564, 382]}
+{"ms": 250784709, "event": "key", "key": "P"}
+{"ms": 250784914, "event": "capture", "name": "p-open", "sha256": "10185fe55cfd68b6328b1f0bcb96955138414ac4076f6a93e231c7462fa3fd5f"}
+{"ms": 250784914, "event": "key", "key": "Tab"}
+{"ms": 250785118, "event": "capture", "name": "p-tab", "sha256": "18468358ded58009796293483db93bb3f6a415862567397f3aaa4fff73a60282"}
+{"ms": 250785118, "event": "key", "key": "Space"}
+{"ms": 250785321, "event": "capture", "name": "p-space", "sha256": "18468358ded58009796293483db93bb3f6a415862567397f3aaa4fff73a60282"}
+{"ms": 250785321, "event": "key", "key": "Escape"}

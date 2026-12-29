@@ -1,0 +1,8 @@
+{"ms": 250529367, "event": "capture", "name": "0-start", "sha256": "2cbe7bab4197f6704b4cbe194bc07f26e5d554998dacf0b88a3a0b3920381ac1"}
+{"ms": 250529369, "event": "key", "key": "Ctrl+F"}
+{"ms": 250529630, "event": "move", "at": [640, 716]}
+{"ms": 250529942, "event": "capture", "name": "calibration-floor", "sha256": "2cbe7bab4197f6704b4cbe194bc07f26e5d554998dacf0b88a3a0b3920381ac1"}
+{"ms": 250529942, "event": "key", "key": "Ctrl+M"}
+{"ms": 250530207, "event": "capture", "name": "calibration-select", "sha256": "8cfb10311cf2cd00397fcdbafef5469de3d298cfebac2b5bc550e7ee8a5916ba"}
+{"ms": 250530207, "event": "key", "key": "Ctrl+F"}
+{"ms": 250530421, "event": "calibration-only", "reason": "Missing observed map rect"}

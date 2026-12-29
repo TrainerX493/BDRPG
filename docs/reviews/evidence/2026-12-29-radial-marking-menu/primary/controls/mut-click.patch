@@ -1,0 +1,11 @@
+--- a/desktop/src/palette.rs
++++ b/desktop/src/palette.rs
+@@ -191,7 +191,7 @@
+                 self.pressed = Some((brush, pos, input.time));
+             } else if let Some((brush, _, start)) = self.pressed.take() {
+                 if hit == Some(brush) && input.time - start <= limits.max_click_duration {
+-                    return Outcome::Chosen(brush);
++                    return Outcome::Dismissed;
+                 }
+             }
+         }

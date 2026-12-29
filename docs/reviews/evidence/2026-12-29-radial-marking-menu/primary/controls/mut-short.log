@@ -1,0 +1,25 @@
+Running as unit: run-p2137653-i2133235.scope; invocation ID: cad63506539c4ea1995f9daffc709f17
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-short/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-short/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-short/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.30s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-short/target/debug/build/bdrpg-editor/957d8ba22026b092/out/bdrpg_editor-957d8ba22026b092)
+
+running 1 test
+test workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry ... FAILED
+
+failures:
+
+---- workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry stdout ----
+
+thread 'workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry' (2137846) panicked at src/workspace/tests/selection.rs:1518:5:
+assertion failed: h.state().inspected().is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.12s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

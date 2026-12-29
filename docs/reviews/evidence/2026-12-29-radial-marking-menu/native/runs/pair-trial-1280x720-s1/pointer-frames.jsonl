@@ -1,0 +1,14 @@
+{"file": "pointer-frames/center-wall-press.png", "start_ms": 250674822.560393, "end_ms": 250674869.989672, "sha256": "1d31007b23a511f6db50b6df99c9d84dfbda2c0cea9906166c67f7d624a47a5c"}
+{"file": "pointer-frames/center-wall-held.png", "start_ms": 250675264.529073, "end_ms": 250675293.921311, "sha256": "c01179b0d654e75cbfb95cacbdd99ff38b7dde7bd54fe52335d2fadd9ed33cba"}
+{"file": "pointer-frames/center-wall-drag-1.png", "start_ms": 250675334.684115, "end_ms": 250675372.652495, "sha256": "89ddad25cddffc7a2b2b3034fcec586be2a567762cf6a1db70e3485bd4b56e16"}
+{"file": "pointer-frames/center-wall-drag-2.png", "start_ms": 250675413.174798, "end_ms": 250675452.238595, "sha256": "10116c9d24fcbc808a1e1d2a0ced4a05ea012cfc475d9632dc2a3639727baa14"}
+{"file": "pointer-frames/center-wall-drag-3.png", "start_ms": 250675492.760505, "end_ms": 250675533.440129, "sha256": "cb9f78e2d9733b256083577c9bd2020d7f4e9de66d592ea9d16d8af9b916f108"}
+{"file": "pointer-frames/center-wall-drag-end.png", "start_ms": 250675642.222682, "end_ms": 250675670.66536, "sha256": "30391effec592e6b870276a21dc1fc9976969ebc8724a70522c0ebea8c855f67"}
+{"file": "pointer-frames/center-wall-release.png", "start_ms": 250675863.129933, "end_ms": 250675899.068671, "sha256": "f7152b9d38021dd2ec999e3c1c9b011e386cd993389800f7c066bc7187412107"}
+{"file": "pointer-frames/edge-fill-press.png", "start_ms": 250687905.749274, "end_ms": 250687953.215311, "sha256": "51e55a7b78ec914ba1809d8fe1164a4105155144014174b1beaf25820363152d"}
+{"file": "pointer-frames/edge-fill-held.png", "start_ms": 250688348.539582, "end_ms": 250688377.135641, "sha256": "09c1633a7bd503e51f52b2a5ca7c0256ed24d6b4b385876da603df8c27bdc45d"}
+{"file": "pointer-frames/edge-fill-drag-1.png", "start_ms": 250688418.479327, "end_ms": 250688454.358959, "sha256": "c35dc5702d5090b0937073158612b4bdf41b254d50de81a4acecfb2c8754eebe"}
+{"file": "pointer-frames/edge-fill-drag-2.png", "start_ms": 250688494.910522, "end_ms": 250688535.393637, "sha256": "e26c31698e5682daa97fb977fe56a485c10762de83d76fa7e31dedda03b2a78b"}
+{"file": "pointer-frames/edge-fill-drag-3.png", "start_ms": 250688576.210548, "end_ms": 250688613.701846, "sha256": "c1bb5e52591748ce26f46171967786dd4d1005794bd073d039669ff4aef8d064"}
+{"file": "pointer-frames/edge-fill-drag-end.png", "start_ms": 250688726.068309, "end_ms": 250688754.752059, "sha256": "40b0063c936547c4bb69cefc0eaef69a2398c056cd4524c7ae687837384123e1"}
+{"file": "pointer-frames/edge-fill-release.png", "start_ms": 250688945.963043, "end_ms": 250688981.334939, "sha256": "479dcccd060cd1c415c0c0642b522cf3e2d5563a6374875559f49178962be3d1"}

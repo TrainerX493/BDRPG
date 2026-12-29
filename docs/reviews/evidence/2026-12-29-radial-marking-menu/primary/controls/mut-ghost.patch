@@ -1,0 +1,11 @@
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -1091,7 +1091,7 @@
+         ) {
+             // Preserve the live ghost at the owning press/motion/release.
+             // This is only a read-only placement preview, not map input.
+-            let hover = paste_hover
++            let hover = paste_hover.filter(|_| false)
+                 .filter(|_| self.selecting.pasting())
+                 .map(|pos| view.to_world(frame, pos))
+                 .map(|pos| (pos.x, pos.y));

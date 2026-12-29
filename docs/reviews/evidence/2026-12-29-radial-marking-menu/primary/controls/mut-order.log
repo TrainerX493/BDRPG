@@ -1,0 +1,27 @@
+Running as unit: run-p2140888-i2150952.scope; invocation ID: 04094ec5c7c84a1c808488a87f4e5bfb
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-order/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-order/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-order/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.55s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-order/target/debug/build/bdrpg-editor/bf02b4a4f8371e07/out/bdrpg_editor-bf02b4a4f8371e07)
+
+running 1 test
+test palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor ... FAILED
+
+failures:
+
+---- palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor stdout ----
+
+thread 'palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor' (2141022) panicked at src/palette.rs:536:17:
+assertion `left == right` failed
+  left: Some(Fill)
+ right: Some(Erase)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

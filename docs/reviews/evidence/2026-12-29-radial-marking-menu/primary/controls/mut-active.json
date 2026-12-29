@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "2a91e3afda730f577a4bdc6a4b8c043618f1654a88456dbb84e68924113320d5",
+  "log_sha256": "a96a374270920ec5bd877e09a1953163cb9948cb8cce728f3e4c50fb1a036c1d",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "2084",
+      "assertion": "assertion failed: h.state().canvas.right_active() && !h.state().canvas.selecting.paste_pressed()"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -956,6 +956,7 @@
+                                 }
+                             } else if now < press.deadline && !press.moved && on_map(pos) {
+                                 self.inspection.pick(session, press.world, press.zoom);
++                                if session.clipboard().is_some() { session.rotate_clipboard(); }
+                                 result = MapInteraction::RightSelection;
+                             }
+                             // A delayed release at/after the deadline, before the

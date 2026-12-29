@@ -1,0 +1,62 @@
+[
+  {
+    "name": "center-1280-1",
+    "crop_bottom_px": 0,
+    "base_source": "ring-base-1280x720-s1/calibration-center-held.png",
+    "trial_source": "ring-trial-1280x720-s1/calibration-center-held.png",
+    "base_sha256": "804da5484290517fcac5182da77b0cf78a83437716608b4926dadc71bb4c670d",
+    "trial_sha256": "f14dcb570e3fcb9d1ee68ff12184143aeb46f8c5f98d4e97dd49b5b845c18871",
+    "base_published_sha256": "804da5484290517fcac5182da77b0cf78a83437716608b4926dadc71bb4c670d",
+    "trial_published_sha256": "f14dcb570e3fcb9d1ee68ff12184143aeb46f8c5f98d4e97dd49b5b845c18871"
+  },
+  {
+    "name": "edge-1280-1.5",
+    "crop_bottom_px": 0,
+    "base_source": "ring-base-1280x720-s1.5/calibration-edge-held.png",
+    "trial_source": "ring-trial-1280x720-s1.5/calibration-edge-held.png",
+    "base_sha256": "4aa17537bf2975c8bfe3d3142a61e7dcb6dd30c40ad03688f647b64e15abd3d9",
+    "trial_sha256": "34226b34a8cb17c6569a5184bed289c29f5b78df321f711e194f50ed1337edfe",
+    "base_published_sha256": "4aa17537bf2975c8bfe3d3142a61e7dcb6dd30c40ad03688f647b64e15abd3d9",
+    "trial_published_sha256": "34226b34a8cb17c6569a5184bed289c29f5b78df321f711e194f50ed1337edfe"
+  },
+  {
+    "name": "p-1366-1",
+    "crop_bottom_px": 0,
+    "base_source": "ring-base-1366x768-s1/calibration-p-center.png",
+    "trial_source": "ring-trial-1366x768-s1/calibration-p-center.png",
+    "base_sha256": "d081e8f6556c5096e9c5dd3dd9cfe0857cd00ba933c7d873853cfb2f65011f55",
+    "trial_sha256": "9c723df4a768d20bab7e06c76820c91b561075b3ef611e24c053d18333865bee",
+    "base_published_sha256": "d081e8f6556c5096e9c5dd3dd9cfe0857cd00ba933c7d873853cfb2f65011f55",
+    "trial_published_sha256": "9c723df4a768d20bab7e06c76820c91b561075b3ef611e24c053d18333865bee"
+  },
+  {
+    "name": "edge-1366-1.5",
+    "crop_bottom_px": 0,
+    "base_source": "ring-base-1366x768-s1.5/calibration-edge-held.png",
+    "trial_source": "ring-trial-1366x768-s1.5/calibration-edge-held.png",
+    "base_sha256": "881a4e834aa141e04291320e1ba9249abd4fab4899d04ea0b20728d314efad0e",
+    "trial_sha256": "865f450af468e3123506db86bec34f1eadf38ffc715fde93cbaa121f5765bdc5",
+    "base_published_sha256": "881a4e834aa141e04291320e1ba9249abd4fab4899d04ea0b20728d314efad0e",
+    "trial_published_sha256": "865f450af468e3123506db86bec34f1eadf38ffc715fde93cbaa121f5765bdc5"
+  },
+  {
+    "name": "short-pick",
+    "crop_bottom_px": 24,
+    "base_source": "r3-base-1280x720-s1/baseline-short-release.png",
+    "trial_source": "r3-trial-1280x720-s1/quick-ordinary.png",
+    "base_sha256": "6109a3ca8f06ff406809e3d83d9a508a7f95c0f794c09576bebe69d2bfed2d48",
+    "trial_sha256": "6697dee17e6344b15e39b3764fe69853f94d8accc49a15679bfb6046199f6197",
+    "base_published_sha256": "da5e010ad98ef05ea2b9810bf8d024536787000efe4c82d9dcddf7e6b3501fd2",
+    "trial_published_sha256": "899fcde88a9402566ab3dba329bd9efd483f8f0015fd6d2e6ebf9a5d026a7c75"
+  },
+  {
+    "name": "paste-held",
+    "crop_bottom_px": 24,
+    "base_source": "r3-base-1280x720-s1/paste-long-held.png",
+    "trial_source": "r3-trial-1280x720-s1/paste-long-held.png",
+    "base_sha256": "5dee9b4465b6884158efa0f1a6f08e2e3d4aea23e9948dd86a25ad674e28eddd",
+    "trial_sha256": "994b5642e9139fc41a235419a33b05f2db4ce48dee55e1f9ed823abf758b091b",
+    "base_published_sha256": "3e75031a0eb762370e7d289e2cacc60a67fa9ffa80031e5795ec86d83a76419e",
+    "trial_published_sha256": "186977b5ad667466d17d357f6b215532c7eef713d0831fe5530410b03c4583e3"
+  }
+]

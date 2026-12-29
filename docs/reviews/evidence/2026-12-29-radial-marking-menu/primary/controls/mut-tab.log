@@ -1,0 +1,25 @@
+Running as unit: run-p2138138-i2125390.scope; invocation ID: 23890c077e8546f4acfb217df22ee4ae
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-tab/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-tab/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-tab/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.53s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-tab/target/debug/build/bdrpg-editor/ab518bf11ae69aa3/out/bdrpg_editor-ab518bf11ae69aa3)
+
+running 1 test
+test input::raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner ... FAILED
+
+failures:
+
+---- input::raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner stdout ----
+
+thread 'input::raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner' (2138315) panicked at src/input.rs:2563:5:
+earlier Tab still traverses focus
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    input::raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.11s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

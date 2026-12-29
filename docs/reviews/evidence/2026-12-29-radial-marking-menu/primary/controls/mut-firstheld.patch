@@ -1,0 +1,11 @@
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -666,7 +666,7 @@
+     /// A paste placement already owned by the primary button keeps that owner.
+     pub(crate) fn secondary_map_press(&self, ctx: &egui::Context) -> Option<usize> {
+         if self.palette_open()
+-            || self.selecting.paste_pressed()
++            || false
+             || self.drawn.is_none()
+             || !ctx.input(|i| {
+                 i.events.iter().any(|event| {

@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "eb5afa77bb08518dc9434785c67b1b41fe9adf0c52c717c1cb7330440ba0937c",
+  "log_sha256": "5590ae6e660c62471f3a175b5b58bc86c6e75839c4c6a53543f8203c0e597cfc",
+  "cases": [
+    {
+      "test": "palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor",
+      "verdict": "assertion failure",
+      "location": "src/palette.rs",
+      "line": "536",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

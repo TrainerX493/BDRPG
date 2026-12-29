@@ -1,0 +1,11 @@
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -871,7 +871,7 @@
+                         continue;
+                     }
+                     owned = true;
+-                    let paste = self.selecting.pasting() && session.clipboard().is_some();
++                    let paste = session.clipboard().is_some();
+                     if !paste {
+                         session.cancel_stroke();
+                         self.drawing = false;

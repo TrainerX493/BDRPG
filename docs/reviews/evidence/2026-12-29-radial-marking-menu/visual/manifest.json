@@ -1,0 +1,82 @@
+{
+  "title": "BDRPG #333 native radial marking menu",
+  "base": "52fd2dda5117b7be4bf296a6a7db146021a9797f",
+  "after": "894fc3b478a49d1324aaf321255881f73626c03e",
+  "createdAt": "2026-12-29T04:54:27.240920+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "held-center-1280x720-scale-1",
+      "name": "Held center 1280x720 scale 1",
+      "note": "Actual no-save calibration, same fixture/view. Old hold does not open; trial shows seven equal sectors.",
+      "before": "before/held-center-1280x720-scale-1.png",
+      "after": "after/held-center-1280x720-scale-1.png",
+      "beforeSHA256": "804da5484290517fcac5182da77b0cf78a83437716608b4926dadc71bb4c670d",
+      "afterSHA256": "f14dcb570e3fcb9d1ee68ff12184143aeb46f8c5f98d4e97dd49b5b845c18871",
+      "identical": false,
+      "changedPercent": 2.16,
+      "diff": "diff/held-center-1280x720-scale-1.png"
+    },
+    {
+      "id": "held-edge-1280x720-scale-1-5",
+      "name": "Held edge 1280x720 scale 1.5",
+      "note": "Actual same right hold near Map View edge; the ring shifts inward and tethers to the press.",
+      "before": "before/held-edge-1280x720-scale-1-5.png",
+      "after": "after/held-edge-1280x720-scale-1-5.png",
+      "beforeSHA256": "4aa17537bf2975c8bfe3d3142a61e7dcb6dd30c40ad03688f647b64e15abd3d9",
+      "afterSHA256": "34226b34a8cb17c6569a5184bed289c29f5b78df321f711e194f50ed1337edfe",
+      "identical": false,
+      "changedPercent": 4.63,
+      "diff": "diff/held-edge-1280x720-scale-1-5.png"
+    },
+    {
+      "id": "keyboard-p-1366x768-scale-1",
+      "name": "Keyboard P 1366x768 scale 1",
+      "note": "P still opens a persistent selectable menu; native trial uses the same radial layout.",
+      "before": "before/keyboard-p-1366x768-scale-1.png",
+      "after": "after/keyboard-p-1366x768-scale-1.png",
+      "beforeSHA256": "d081e8f6556c5096e9c5dd3dd9cfe0857cd00ba933c7d873853cfb2f65011f55",
+      "afterSHA256": "9c723df4a768d20bab7e06c76820c91b561075b3ef611e24c053d18333865bee",
+      "identical": false,
+      "changedPercent": 0.79,
+      "diff": "diff/keyboard-p-1366x768-scale-1.png"
+    },
+    {
+      "id": "held-edge-1366x768-scale-1-5",
+      "name": "Held edge 1366x768 scale 1.5",
+      "note": "Actual private compositor at the narrow high-scale view; seven sectors remain inside the Map View.",
+      "before": "before/held-edge-1366x768-scale-1-5.png",
+      "after": "after/held-edge-1366x768-scale-1-5.png",
+      "beforeSHA256": "881a4e834aa141e04291320e1ba9249abd4fab4899d04ea0b20728d314efad0e",
+      "afterSHA256": "865f450af468e3123506db86bec34f1eadf38ffc715fde93cbaa121f5765bdc5",
+      "identical": false,
+      "changedPercent": 4.04,
+      "diff": "diff/held-edge-1366x768-scale-1-5.png"
+    },
+    {
+      "id": "short-right-click-1280x720-scale-1",
+      "name": "Short right click 1280x720 scale 1",
+      "note": "Actual task pair after the same deliberate history sentinel: old palette vs new Inspect Tile Space #92 without changing Floor. Both cropped 24 bottom px to exclude scratch path.",
+      "before": "before/short-right-click-1280x720-scale-1.png",
+      "after": "after/short-right-click-1280x720-scale-1.png",
+      "beforeSHA256": "da5e010ad98ef05ea2b9810bf8d024536787000efe4c82d9dcddf7e6b3501fd2",
+      "afterSHA256": "899fcde88a9402566ab3dba329bd9efd483f8f0015fd6d2e6ebf9a5d026a7c75",
+      "identical": false,
+      "changedPercent": 3.7,
+      "diff": "diff/short-right-click-1280x720-scale-1.png"
+    },
+    {
+      "id": "long-paste-hold-1280x720-scale-1",
+      "name": "Long paste hold 1280x720 scale 1",
+      "note": "Both copy previews matched 180-degree orientation before hold; legacy retained it, trial canceled while still held. Both cropped 24 bottom px to exclude scratch path.",
+      "before": "before/long-paste-hold-1280x720-scale-1.png",
+      "after": "after/long-paste-hold-1280x720-scale-1.png",
+      "beforeSHA256": "3e75031a0eb762370e7d289e2cacc60a67fa9ffa80031e5795ec86d83a76419e",
+      "afterSHA256": "186977b5ad667466d17d357f6b215532c7eef713d0831fe5530410b03c4583e3",
+      "identical": false,
+      "changedPercent": 2.67,
+      "diff": "diff/long-paste-hold-1280x720-scale-1.png"
+    }
+  ]
+}

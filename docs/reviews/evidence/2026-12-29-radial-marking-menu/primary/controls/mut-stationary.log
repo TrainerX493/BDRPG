@@ -1,0 +1,27 @@
+Running as unit: run-p2140659-i2150912.scope; invocation ID: 87e18cbd978244dabfd843fda711ca50
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-stationary/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-stationary/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-stationary/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.62s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-stationary/target/debug/build/bdrpg-editor/4a3ab707639da04a/out/bdrpg_editor-4a3ab707639da04a)
+
+running 1 test
+test workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales ... FAILED
+
+failures:
+
+---- workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales stdout ----
+
+thread 'workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales' (2140882) panicked at src/workspace/tests/selection.rs:1653:13:
+assertion `left == right` failed
+  left: Wall
+ right: Erase
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.24s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

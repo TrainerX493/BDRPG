@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "e0e671a107044b3b5660c1c7c24f816299fc9494d59e7c8a24212ebd878e6da9",
+  "log_sha256": "312b82112603b241acd835781a4f22bdfad3c76bf9400eb8ed5bae27cda39576",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "2194",
+      "assertion": "focused sector has an actual focus outline"
+    }
+  ]
+}

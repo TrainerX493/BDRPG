@@ -1,0 +1,164 @@
+[
+  {
+    "group": "center-wall",
+    "source_run": "r3-trial-1280x720-s1",
+    "source_frames": [
+      {
+        "file": "pointer-frames/center-wall-press.png",
+        "start_ms": 250803584.592537,
+        "end_ms": 250803632.164364,
+        "sha256": "aa0b03e03f0e37223bb47febb354c8117f3d04b6505ccdae8c0803b01a9fbea1"
+      },
+      {
+        "file": "pointer-frames/center-wall-held.png",
+        "start_ms": 250804025.705476,
+        "end_ms": 250804054.416771,
+        "sha256": "fbc78bacb4aa3a428a47d8c12648db3f4d23ba48a58559c19fdd1be1baa7638b"
+      },
+      {
+        "file": "pointer-frames/center-wall-drag-1.png",
+        "start_ms": 250804095.202414,
+        "end_ms": 250804131.480105,
+        "sha256": "ff6b75144e7c932278d67d26731b0e03c062cb834916ecc5b006c21016feefd8"
+      },
+      {
+        "file": "pointer-frames/center-wall-drag-2.png",
+        "start_ms": 250804172.052808,
+        "end_ms": 250804212.870341,
+        "sha256": "14b3d8919764e1dc294044ccc67a144b8dee4a35906ebb8fe6b52b4941196f57"
+      },
+      {
+        "file": "pointer-frames/center-wall-drag-3.png",
+        "start_ms": 250804253.575543,
+        "end_ms": 250804291.658931,
+        "sha256": "cdf85c5cf4f07c7c9cc83daf2234dd84f2375e6f996837156f5fb9ea7abea287"
+      },
+      {
+        "file": "pointer-frames/center-wall-drag-end.png",
+        "start_ms": 250804405.318753,
+        "end_ms": 250804433.539277,
+        "sha256": "b6b302d63b1d9459d00398b8f6c642a15bcb00566d29644a9e52cbb15e37bc81"
+      },
+      {
+        "file": "pointer-frames/center-wall-release.png",
+        "start_ms": 250804625.236337,
+        "end_ms": 250804661.06162,
+        "sha256": "043207ba36b68b4ffe47d387bd1a2eb0910014023488f32c2e302713b80335e3"
+      }
+    ],
+    "crop_bottom_px": 24,
+    "gif": "center-wall.gif",
+    "delays_ms": [
+      440,
+      70,
+      80,
+      80,
+      150,
+      220,
+      600
+    ],
+    "last_frame_extension_ms": 600,
+    "sha256": "a6a822acaa29761c25fb7c3628ba47e1a041016a19370616678f8f9b51ff929c"
+  },
+  {
+    "group": "edge-fill",
+    "source_run": "r3-trial-1280x720-s1",
+    "source_frames": [
+      {
+        "file": "pointer-frames/edge-fill-press.png",
+        "start_ms": 250816661.058105,
+        "end_ms": 250816708.85027,
+        "sha256": "f5fbb138a099782ce8be0a24692bc3a92400cd982ce4a0abfe684654bd0fe282"
+      },
+      {
+        "file": "pointer-frames/edge-fill-held.png",
+        "start_ms": 250817102.603359,
+        "end_ms": 250817131.56086,
+        "sha256": "c100e824b2d979184bc089895b0c9e608f09b74bfc22f4f4ef40782af3c3d525"
+      },
+      {
+        "file": "pointer-frames/edge-fill-drag-1.png",
+        "start_ms": 250817172.202113,
+        "end_ms": 250817208.85601,
+        "sha256": "eb3d2557e3ec116e75015d0449b6ab774a6e660b75ad75a209d2e9a3caf5173f"
+      },
+      {
+        "file": "pointer-frames/edge-fill-drag-2.png",
+        "start_ms": 250817249.388936,
+        "end_ms": 250817290.914459,
+        "sha256": "c64948efb9e792aee20739513a0811a94a10ace0e3d13042ba0a1ba822d50e3e"
+      },
+      {
+        "file": "pointer-frames/edge-fill-drag-3.png",
+        "start_ms": 250817331.640819,
+        "end_ms": 250817368.495572,
+        "sha256": "142cbf754be9198460938109ba3b4ba833db53323b00190b8851d932c1780926"
+      },
+      {
+        "file": "pointer-frames/edge-fill-drag-end.png",
+        "start_ms": 250817468.571529,
+        "end_ms": 250817502.871831,
+        "sha256": "e3f91045a9a75e76d5a283392e88ae17449eb73705225c8bdd3c825505f6b543"
+      },
+      {
+        "file": "pointer-frames/edge-fill-release.png",
+        "start_ms": 250817694.092189,
+        "end_ms": 250817729.581757,
+        "sha256": "4f03f60e5eed99161236d4b7eafebb230c0a6a49a7dafc48f7b9fd2838211675"
+      }
+    ],
+    "crop_bottom_px": 24,
+    "gif": "edge-fill.gif",
+    "delays_ms": [
+      440,
+      70,
+      80,
+      80,
+      140,
+      230,
+      600
+    ],
+    "last_frame_extension_ms": 600,
+    "sha256": "99e34f4ec971dd1ee5877d348989bad456039ca1de346b31177c7e3287a49df6"
+  },
+  {
+    "group": "long-paste",
+    "source_run": "r3-trial-1280x720-s1",
+    "source_frames": [
+      {
+        "file": "pointer-frames/paste-long-press.png",
+        "start_ms": 250835055.423975,
+        "end_ms": 250835102.909705,
+        "sha256": "e7a5555ad856cfe3188377ee87bd4d9927f4ae1da0635e0aa64bf4f4ebf84a03"
+      },
+      {
+        "file": "pointer-frames/paste-long-before-threshold.png",
+        "start_ms": 250835532.100666,
+        "end_ms": 250835607.29643,
+        "sha256": "e7a5555ad856cfe3188377ee87bd4d9927f4ae1da0635e0aa64bf4f4ebf84a03"
+      },
+      {
+        "file": "pointer-frames/paste-long-after-threshold-while-held.png",
+        "start_ms": 250836375.424348,
+        "end_ms": 250836405.587981,
+        "sha256": "994b5642e9139fc41a235419a33b05f2db4ce48dee55e1f9ed823abf758b091b"
+      },
+      {
+        "file": "pointer-frames/paste-long-release.png",
+        "start_ms": 250836641.570972,
+        "end_ms": 250836677.18092,
+        "sha256": "9802a23cc486d68ae32dd54e0f687bb1b9064bb1a5ae59030660b4b1286be18a"
+      }
+    ],
+    "crop_bottom_px": 24,
+    "gif": "long-paste.gif",
+    "delays_ms": [
+      480,
+      840,
+      270,
+      600
+    ],
+    "last_frame_extension_ms": 600,
+    "sha256": "8f223feeb424dfeaabd686f9e5f7bd2834c8b0ace943ae8261ddc0392c2e9c94"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "b48b84466357910deb537a5a0a8b0ad26e2edce908db1d69e0a7c958bad07667",
+  "log_sha256": "8f9ce6c5d05444fa0b57b7d632730d289f15b6287db55b22ac97da703f561b64",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1653",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

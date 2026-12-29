@@ -1,0 +1,4058 @@
+[
+  {
+    "file": "primary/focused.log",
+    "phase": "primary",
+    "source": "focused.log",
+    "sha256": "3d69f31c357ced3e280f75dd99bb5c700da8f6bf92eac8175e557774e85013b0",
+    "original_sha256": "ec32d2dadf5ed08e649dccf51e8a6551d344780e1c1018f1819927afa985175f",
+    "redacted": true
+  },
+  {
+    "file": "primary/additional.log",
+    "phase": "primary",
+    "source": "additional.log",
+    "sha256": "e0852d79bd25a3d07f226519b47bcf16e8bd01a13ad44e319f065d2bd8e34e65",
+    "original_sha256": "094485515bdd8a5de3df9721445486171b41ad2899f86e9bc981c8e4ad8d6086",
+    "redacted": true
+  },
+  {
+    "file": "primary/focused.txt",
+    "phase": "primary",
+    "source": "focused.txt",
+    "sha256": "61e45ae0071bb96d1bc3e5542fe68ec6f060d54b852757c34ee6813f2df26bbf",
+    "original_sha256": "61e45ae0071bb96d1bc3e5542fe68ec6f060d54b852757c34ee6813f2df26bbf",
+    "redacted": false
+  },
+  {
+    "file": "primary/additional.txt",
+    "phase": "primary",
+    "source": "additional.txt",
+    "sha256": "3125bfd4ed629ad48f9df2ed812c847ba3a59fd51640a49237619220193716bb",
+    "original_sha256": "3125bfd4ed629ad48f9df2ed812c847ba3a59fd51640a49237619220193716bb",
+    "redacted": false
+  },
+  {
+    "file": "primary/probes.log",
+    "phase": "primary",
+    "source": "probes.log",
+    "sha256": "28b2991b7426821a7f2363111ddedcef142f46b785f43f51630fe4c723d366e4",
+    "original_sha256": "24e03dcce92b499d2374dfab9e896d64a8f9cb8d5a96e6f29c5e1c5ac2cc78cf",
+    "redacted": true
+  },
+  {
+    "file": "primary/probes2.log",
+    "phase": "primary",
+    "source": "probes2.log",
+    "sha256": "36291f23834f00550516043390c563473956edb1e5588423bd86d8c12845210c",
+    "original_sha256": "84177d8f2f4342c3f6f48b34af190994ff817b63e825b8b9ee3a921e065a7619",
+    "redacted": true
+  },
+  {
+    "file": "primary/probes3.log",
+    "phase": "primary",
+    "source": "probes3.log",
+    "sha256": "6b4e593cb677bdfd11eeee7ab09a6cf482d9915aabe4fb2ea37028076c6095b7",
+    "original_sha256": "3bc94b9c679d13c732744f4a2183f9450996c0972ff5e24180856f8cee8f0724",
+    "redacted": true
+  },
+  {
+    "file": "primary/independent.patch",
+    "phase": "primary",
+    "source": "independent.patch",
+    "sha256": "65b513220150829fe3e5bdbd3f9cbd34f007ad2f9bcc043ee9929294e39ece6c",
+    "original_sha256": "65b513220150829fe3e5bdbd3f9cbd34f007ad2f9bcc043ee9929294e39ece6c",
+    "redacted": false
+  },
+  {
+    "file": "primary/independent2.patch",
+    "phase": "primary",
+    "source": "independent2.patch",
+    "sha256": "f856f16da30021712f1c1d53a44d0855d36407b70c2f1b2a76fef20bd91907e9",
+    "original_sha256": "f856f16da30021712f1c1d53a44d0855d36407b70c2f1b2a76fef20bd91907e9",
+    "redacted": false
+  },
+  {
+    "file": "primary/independent3.patch",
+    "phase": "primary",
+    "source": "independent3.patch",
+    "sha256": "0ef88131f34e11d9850de759b77b3441b263f65feff75bd206800d6e18639ed1",
+    "original_sha256": "0ef88131f34e11d9850de759b77b3441b263f65feff75bd206800d6e18639ed1",
+    "redacted": false
+  },
+  {
+    "file": "primary/changed-tests-estimate.json",
+    "phase": "primary",
+    "source": "changed-tests-estimate.json",
+    "sha256": "566d6fb2092937b9da87c762f7858aeb29b02e46ed38e8d1e33c9fe5fc341d7f",
+    "original_sha256": "566d6fb2092937b9da87c762f7858aeb29b02e46ed38e8d1e33c9fe5fc341d7f",
+    "redacted": false
+  },
+  {
+    "file": "primary/parked-receipt.json",
+    "phase": "primary",
+    "source": "parked-receipt.json",
+    "sha256": "9f61e78d10669c6ff59dc6bb4a62ead180dcbec80015950f391b13283602a370",
+    "original_sha256": "9f61e78d10669c6ff59dc6bb4a62ead180dcbec80015950f391b13283602a370",
+    "redacted": false
+  },
+  {
+    "file": "primary/parked-SHA256SUMS",
+    "phase": "primary",
+    "source": "parked-SHA256SUMS",
+    "sha256": "908d453273cb7fc02e198689df32e9e7058ab32f46274bb34379f154121c5ca4",
+    "original_sha256": "908d453273cb7fc02e198689df32e9e7058ab32f46274bb34379f154121c5ca4",
+    "redacted": false
+  },
+  {
+    "file": "primary/format.log",
+    "phase": "primary",
+    "source": "format.log",
+    "sha256": "02bde08cdfb8e670f98f745eb7f7f5ad972fe9c93d119e15844ca1fd637a31d9",
+    "original_sha256": "02bde08cdfb8e670f98f745eb7f7f5ad972fe9c93d119e15844ca1fd637a31d9",
+    "redacted": false
+  },
+  {
+    "file": "primary/check-default.log",
+    "phase": "primary",
+    "source": "check-default.log",
+    "sha256": "cdf97c9150ce2d5eb17b7c18ac2ed417311372ac406c0250448cb52a9d15e9aa",
+    "original_sha256": "6159478dfaab0a3b0dfeae03921a4268b0dea6a988e4df41c1bbbaf2bda32b5e",
+    "redacted": true
+  },
+  {
+    "file": "primary/check-remote.log",
+    "phase": "primary",
+    "source": "check-remote.log",
+    "sha256": "0d3acf5e2810811a8346ad46b0bce470323906c28c1e8490f415cb0c98ca36f2",
+    "original_sha256": "77e68148154a49e36f77faa89b463be1311699081a249e602bb3206a174dbdcb",
+    "redacted": true
+  },
+  {
+    "file": "primary/clippy-default.log",
+    "phase": "primary",
+    "source": "clippy-default.log",
+    "sha256": "dc377b2394f4dfb6b301aee1dc2a8f8fe3a64e06fd058fc04e93979850d18f6f",
+    "original_sha256": "06842e364f7bc969c5b126819ee61e01dfc5277d045a15d46be64936e54c3ce1",
+    "redacted": true
+  },
+  {
+    "file": "primary/clippy-remote.log",
+    "phase": "primary",
+    "source": "clippy-remote.log",
+    "sha256": "bb893773429818a7b00b43324dae2f0282b7938dc5becc20fc61bfa1ca3e7315",
+    "original_sha256": "6fc1948ddd133c8cb809818d48cb8e56ac6523ecb67d32681d95cf86422f7df0",
+    "redacted": true
+  },
+  {
+    "file": "primary/list.log",
+    "phase": "primary",
+    "source": "list.log",
+    "sha256": "4c761b689e5b8470f972163f19ab9e2771fc17c4224b71b124265fa4bf66489d",
+    "original_sha256": "9b8880aaaeb14d855fac33ae35bee9212e8d61b9d1455b0ea941d1e9fd2f40f1",
+    "redacted": true
+  },
+  {
+    "file": "primary/trial-release.log",
+    "phase": "primary",
+    "source": "trial-release.log",
+    "sha256": "16f7da7745eea899223b4edcad5d63f46f2684793074fa9277e21ab2aac594a2",
+    "original_sha256": "9741ec02e02db098dcb51434e5641c2a9c56d237b5868b4527d3cbead6b48384",
+    "redacted": true
+  },
+  {
+    "file": "primary/base-release.log",
+    "phase": "primary",
+    "source": "base-release.log",
+    "sha256": "a64a7d5169902ab51155ae86947bfd84d6e00f69e10cbdc61683617191f84fd9",
+    "original_sha256": "69e62c6f4cd3802ac0af572a9a0d0b91e073810bf125ccb9d38afec7ebdbf1b6",
+    "redacted": true
+  },
+  {
+    "file": "primary/desktop-verification.log",
+    "phase": "primary",
+    "source": "desktop-verification.log",
+    "sha256": "3e22baf8915cd7a7834aaef5cfa7e11a714d0573b76d022c42821f29771febed",
+    "original_sha256": "2ce21cab5899a5f4fbf8fc81152787c8617b9d7918143534999167d48db50e14",
+    "redacted": true
+  },
+  {
+    "file": "primary/refs.log",
+    "phase": "primary",
+    "source": "refs.log",
+    "sha256": "daa30aea0661b333538f3ff3987e6cb17927e4fd635cf062565080de76c8eed9",
+    "original_sha256": "daa30aea0661b333538f3ff3987e6cb17927e4fd635cf062565080de76c8eed9",
+    "redacted": false
+  },
+  {
+    "file": "primary/tree.log",
+    "phase": "primary",
+    "source": "tree.log",
+    "sha256": "fcd808e29b0de392e361486d11eba562ca45b8d8c9b69d27512b49e039e521d4",
+    "original_sha256": "fcd808e29b0de392e361486d11eba562ca45b8d8c9b69d27512b49e039e521d4",
+    "redacted": false
+  },
+  {
+    "file": "primary/progress.txt",
+    "phase": "primary",
+    "source": "progress.txt",
+    "sha256": "a6f1ba5df1b24a55cceb3a7ed37dccb0d660eafd27ad5911c472bf11f75c231d",
+    "original_sha256": "f79a9ba68f2069edcb7f39c29022c317cc14782465671c3c3908defbbe8a6be1",
+    "redacted": true
+  },
+  {
+    "file": "primary/results.json",
+    "phase": "primary",
+    "source": "results.json",
+    "sha256": "43710dab9bb7082d72f131813c549a0d91f59fde298d4a0b08c8ba1be6555ca9",
+    "original_sha256": "6783d59fce3a6516eb7ae2c93e3ffc810a32d63b58baa56c9de0002c395611a5",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-activate.json",
+    "phase": "primary",
+    "source": "mut-activate.json",
+    "sha256": "b2a12f2435ad5d96c69dfd399367a24fc3f9b8d3dcbee782da08be9b0989729c",
+    "original_sha256": "b2a12f2435ad5d96c69dfd399367a24fc3f9b8d3dcbee782da08be9b0989729c",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-activate.log",
+    "phase": "primary",
+    "source": "mut-activate.log",
+    "sha256": "e5751dd10f4561dce27dba4a30449b82dedf0e60c7a0f6d366f64ab0f2aafe34",
+    "original_sha256": "beb64555ddea7b7f135baef1a38983cefcc164d8309ddc6894427bc182f34b2a",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-activate.patch",
+    "phase": "primary",
+    "source": "mut-activate.patch",
+    "sha256": "02e299998f90326b6fc7e7c77f021d151f373771c2910cac77d276bc09872d47",
+    "original_sha256": "02e299998f90326b6fc7e7c77f021d151f373771c2910cac77d276bc09872d47",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-active.json",
+    "phase": "primary",
+    "source": "mut-active.json",
+    "sha256": "f9ddea04c8ca1aa3ea8aa90d9cb2b9d326be431aea40bd4610b4abac9d062483",
+    "original_sha256": "f9ddea04c8ca1aa3ea8aa90d9cb2b9d326be431aea40bd4610b4abac9d062483",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-active.log",
+    "phase": "primary",
+    "source": "mut-active.log",
+    "sha256": "75520aa1c371c7ab46e4c3c40c8ccfa8da96306bed7e22146a68a265709f71a9",
+    "original_sha256": "a96a374270920ec5bd877e09a1953163cb9948cb8cce728f3e4c50fb1a036c1d",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-active.patch",
+    "phase": "primary",
+    "source": "mut-active.patch",
+    "sha256": "2a91e3afda730f577a4bdc6a4b8c043618f1654a88456dbb84e68924113320d5",
+    "original_sha256": "2a91e3afda730f577a4bdc6a4b8c043618f1654a88456dbb84e68924113320d5",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-cancel.json",
+    "phase": "primary",
+    "source": "mut-cancel.json",
+    "sha256": "ba515514553fda92243e7e44a530c3b70641754fda59b9583ee212f3cd11506e",
+    "original_sha256": "ba515514553fda92243e7e44a530c3b70641754fda59b9583ee212f3cd11506e",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-cancel.log",
+    "phase": "primary",
+    "source": "mut-cancel.log",
+    "sha256": "faa0a81176c165067f77225568f9ec9e5ac6303ed2457feedc86abaf210fb108",
+    "original_sha256": "1555382a8ade9c4bdfbb999076ac3a02a37430583d819d015707534605a1b4f6",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-cancel.patch",
+    "phase": "primary",
+    "source": "mut-cancel.patch",
+    "sha256": "06c281a5d43f655c66d2dc4ef25a643ad1d95dedc38c8c2825d3ce4c8d66bbe7",
+    "original_sha256": "06c281a5d43f655c66d2dc4ef25a643ad1d95dedc38c8c2825d3ce4c8d66bbe7",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-center.json",
+    "phase": "primary",
+    "source": "mut-center.json",
+    "sha256": "cf3dd97ff1ab617617f02991c441ad60f6205863285f4e06baaca0499723ff2a",
+    "original_sha256": "cf3dd97ff1ab617617f02991c441ad60f6205863285f4e06baaca0499723ff2a",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-center.log",
+    "phase": "primary",
+    "source": "mut-center.log",
+    "sha256": "7ab68eef5ed0f23f1e4dad4df9ffd080c7559b5492e9e6be487d228b849ce74f",
+    "original_sha256": "4963fb4fc0158152e1a06dfe33623106eb9c547e78602cae02f0d0f4a5478547",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-center.patch",
+    "phase": "primary",
+    "source": "mut-center.patch",
+    "sha256": "756bbd19f90d444947cbff61c5109f12fe88ceaf4eafa2ca2305ef2869e9f0cc",
+    "original_sha256": "756bbd19f90d444947cbff61c5109f12fe88ceaf4eafa2ca2305ef2869e9f0cc",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-click.json",
+    "phase": "primary",
+    "source": "mut-click.json",
+    "sha256": "1cdefe917be0370155c1cba485f2d70b06353552af94161548814a9fc77d47fe",
+    "original_sha256": "1cdefe917be0370155c1cba485f2d70b06353552af94161548814a9fc77d47fe",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-click.log",
+    "phase": "primary",
+    "source": "mut-click.log",
+    "sha256": "3b055fde2de6852777074e16bf7c68c916ccbe8c6966db3edca72e00f7780204",
+    "original_sha256": "f28ff3959543d434c96d1b3a96d4bce84fb6167ea8e630c4004c054eb5b1a89a",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-click.patch",
+    "phase": "primary",
+    "source": "mut-click.patch",
+    "sha256": "5df3339270ada4e5588543547bac148df8e5ca6a3099dd7eb71f436207e07501",
+    "original_sha256": "5df3339270ada4e5588543547bac148df8e5ca6a3099dd7eb71f436207e07501",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-copy.json",
+    "phase": "primary",
+    "source": "mut-copy.json",
+    "sha256": "b256c9d54592ff35ed1d8e639da246472bdbbe1c863ff840aca7c7263c77e5e6",
+    "original_sha256": "b256c9d54592ff35ed1d8e639da246472bdbbe1c863ff840aca7c7263c77e5e6",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-copy.log",
+    "phase": "primary",
+    "source": "mut-copy.log",
+    "sha256": "8572348991ad1b96b478d972501e06997ec1bee83575b71082b677b544b2fdc0",
+    "original_sha256": "bee191cad7ec5a4f8670fc6600403ee2eeb71ded3b86e5a833571329a1ca81a0",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-copy.patch",
+    "phase": "primary",
+    "source": "mut-copy.patch",
+    "sha256": "bba3c9f0f8b9484be95b4129170e589989cdeada5e34fb9b52dc5e210d77e47e",
+    "original_sha256": "bba3c9f0f8b9484be95b4129170e589989cdeada5e34fb9b52dc5e210d77e47e",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-corner.json",
+    "phase": "primary",
+    "source": "mut-corner.json",
+    "sha256": "5415484d00c6f28a3f3a60a6459aeb846cbc131c3a6078e5f7ccf39dc0a814f9",
+    "original_sha256": "5415484d00c6f28a3f3a60a6459aeb846cbc131c3a6078e5f7ccf39dc0a814f9",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-corner.log",
+    "phase": "primary",
+    "source": "mut-corner.log",
+    "sha256": "15397910cb852d28c23185a4899f0e23bd6c39a39a6553c9e63489e87f815a90",
+    "original_sha256": "422f47c7178727e15a80dbad09e51f3711f53845285f639afe7efaaacded2bb2",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-corner.patch",
+    "phase": "primary",
+    "source": "mut-corner.patch",
+    "sha256": "c639c6faf29255e51ba824e66c1c92e83d004ad661414969ca6f5dce7959533a",
+    "original_sha256": "c639c6faf29255e51ba824e66c1c92e83d004ad661414969ca6f5dce7959533a",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-deadline.json",
+    "phase": "primary",
+    "source": "mut-deadline.json",
+    "sha256": "03ff070b87b87416e2ac19aad72899f82f57a1bac84fece0f220e4a1497ebb0d",
+    "original_sha256": "03ff070b87b87416e2ac19aad72899f82f57a1bac84fece0f220e4a1497ebb0d",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-deadline.log",
+    "phase": "primary",
+    "source": "mut-deadline.log",
+    "sha256": "fa372b99f9bd6db92d30c0f88de165f437add64b15caa940c36ce1807b65dbb7",
+    "original_sha256": "6ac8bfc299964f458b27ffe94d220010cad5a88f630efd646d47458f3236cf50",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-deadline.patch",
+    "phase": "primary",
+    "source": "mut-deadline.patch",
+    "sha256": "9f2c312d46bcf8abb8d2cf00fb25e22c82d627571a6c0897d2ecbca0716ed537",
+    "original_sha256": "9f2c312d46bcf8abb8d2cf00fb25e22c82d627571a6c0897d2ecbca0716ed537",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-direction.json",
+    "phase": "primary",
+    "source": "mut-direction.json",
+    "sha256": "85f8379985e92bd3eb47d39ff4be0886b481103e8b9188d231bcc0bee4e4943a",
+    "original_sha256": "85f8379985e92bd3eb47d39ff4be0886b481103e8b9188d231bcc0bee4e4943a",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-direction.log",
+    "phase": "primary",
+    "source": "mut-direction.log",
+    "sha256": "e48dfff57503ac472606cc717087a6bd1362d7268e6215f711d8b6226e22b70a",
+    "original_sha256": "3547ef86131f896ca41def445d54d7d73ee1a64e44d33d7fefa50b24c0aea285",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-direction.patch",
+    "phase": "primary",
+    "source": "mut-direction.patch",
+    "sha256": "33d167368b5f063b34ceecfe6f12e59fb534d16ff723449fd19308f3db62443b",
+    "original_sha256": "33d167368b5f063b34ceecfe6f12e59fb534d16ff723449fd19308f3db62443b",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-dismiss.json",
+    "phase": "primary",
+    "source": "mut-dismiss.json",
+    "sha256": "79d2dbcaaaef19b986616728b9bad053780e09fe6151e8ec0c039880b4b86a29",
+    "original_sha256": "79d2dbcaaaef19b986616728b9bad053780e09fe6151e8ec0c039880b4b86a29",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-dismiss.log",
+    "phase": "primary",
+    "source": "mut-dismiss.log",
+    "sha256": "9ba8c1a09aee389476570c70151507e174a87b4ebb7f5b690556d2ff1cc34204",
+    "original_sha256": "46ee9a2a03f0c4f13ed50a41847f0f8583be149ffa84a11989c8aa3ef7b069ee",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-dismiss.patch",
+    "phase": "primary",
+    "source": "mut-dismiss.patch",
+    "sha256": "ad11962a3077fa89f2c0bb1b1a63ccfb585fd12d56775a3284240af18d5ddaf2",
+    "original_sha256": "ad11962a3077fa89f2c0bb1b1a63ccfb585fd12d56775a3284240af18d5ddaf2",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-field-owner.json",
+    "phase": "primary",
+    "source": "mut-field-owner.json",
+    "sha256": "db3fe957046284fafffed9f28a1625b0efb05adc041385d915ec09aaeb25214d",
+    "original_sha256": "db3fe957046284fafffed9f28a1625b0efb05adc041385d915ec09aaeb25214d",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-field-owner.log",
+    "phase": "primary",
+    "source": "mut-field-owner.log",
+    "sha256": "127c4eb14d4b6cf90cea7019d5ca6f869137e8cf25d514152ddc2ed841a9183a",
+    "original_sha256": "ec5bacf3858a8e21067231bf02a399e9aac0ad50c6af585f3d68b1c3bb6b7ed6",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-field-owner.patch",
+    "phase": "primary",
+    "source": "mut-field-owner.patch",
+    "sha256": "19617916653d26a804a04b114e734a28bf94a09b3f612d2a436cb0a79392d04f",
+    "original_sha256": "19617916653d26a804a04b114e734a28bf94a09b3f612d2a436cb0a79392d04f",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-field.json",
+    "phase": "primary",
+    "source": "mut-field.json",
+    "sha256": "13a39a480b42f8ca9e0dc5c043b40466ebdcddff8823961ea789d6cbb4ad9853",
+    "original_sha256": "13a39a480b42f8ca9e0dc5c043b40466ebdcddff8823961ea789d6cbb4ad9853",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-field.log",
+    "phase": "primary",
+    "source": "mut-field.log",
+    "sha256": "28dde2b11da0a1b7b058a634c4eeb9cfcf99f5f8c3284fc483bfa8943646be6a",
+    "original_sha256": "78c71c1fcf57797cb317f0ec1aa12e91a8d0f9ae99c966aa6d9e70a2f6e0b996",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-field.patch",
+    "phase": "primary",
+    "source": "mut-field.patch",
+    "sha256": "14330ac76a5da1017918753fe630936d84ae1639a72ad0576d0163ff038c614e",
+    "original_sha256": "14330ac76a5da1017918753fe630936d84ae1639a72ad0576d0163ff038c614e",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-fieldsuffix.json",
+    "phase": "primary",
+    "source": "mut-fieldsuffix.json",
+    "sha256": "0dcf7ef4980113caf3e52a89f52b40a3939b9952ed55ae9832891be8a944f881",
+    "original_sha256": "0dcf7ef4980113caf3e52a89f52b40a3939b9952ed55ae9832891be8a944f881",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-fieldsuffix.log",
+    "phase": "primary",
+    "source": "mut-fieldsuffix.log",
+    "sha256": "dca4495211d5e0ea0c929ef7381bafd70ecf7ad9292733088074ce45d057b079",
+    "original_sha256": "6ee212858a5d2529972930a1127362165c73b4169a9210d39360ab491c38b672",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-fieldsuffix.patch",
+    "phase": "primary",
+    "source": "mut-fieldsuffix.patch",
+    "sha256": "82cc3e4090231a7eeaeb678e36c11c1bbfaf1786b92a2710a62e5f211981f432",
+    "original_sha256": "82cc3e4090231a7eeaeb678e36c11c1bbfaf1786b92a2710a62e5f211981f432",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-first.json",
+    "phase": "primary",
+    "source": "mut-first.json",
+    "sha256": "7f93c6aff3db441ced6086238161abc2b65e6e7ca031f39d66afc6ddf28a2a82",
+    "original_sha256": "7f93c6aff3db441ced6086238161abc2b65e6e7ca031f39d66afc6ddf28a2a82",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-first.log",
+    "phase": "primary",
+    "source": "mut-first.log",
+    "sha256": "4484d0ff9377c360789e05c61e1c9e84a633396b28373eac9b518fdacd5fb850",
+    "original_sha256": "5ce5dbf442b92237f709a9ed507ca3bf21bcb92ca01d5a541e6c5c4c4e36f30d",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-first.patch",
+    "phase": "primary",
+    "source": "mut-first.patch",
+    "sha256": "1f1b25e6cdc9db297798d0786cf57bb771340efdb0bb08adce25688f02110af9",
+    "original_sha256": "1f1b25e6cdc9db297798d0786cf57bb771340efdb0bb08adce25688f02110af9",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-firstheld.json",
+    "phase": "primary",
+    "source": "mut-firstheld.json",
+    "sha256": "8aa5fee0b6cc0c3b648901c3ebbf22caf5bd4d516ff4c22b1df2c7bbdbca20a4",
+    "original_sha256": "8aa5fee0b6cc0c3b648901c3ebbf22caf5bd4d516ff4c22b1df2c7bbdbca20a4",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-firstheld.log",
+    "phase": "primary",
+    "source": "mut-firstheld.log",
+    "sha256": "d690d1dcd66f40803f581c2b2e82e689899e7650f2c76789e7dbf29ea2af378b",
+    "original_sha256": "06a221f208f482498cb577134fe4cdcfacc4bc9e1347503296355817dcab4145",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-firstheld.patch",
+    "phase": "primary",
+    "source": "mut-firstheld.patch",
+    "sha256": "e979b1d1e6e484f6bd9647185dd5a67fde55656eb64f01dd2eaf7445e120958b",
+    "original_sha256": "e979b1d1e6e484f6bd9647185dd5a67fde55656eb64f01dd2eaf7445e120958b",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-ghost.json",
+    "phase": "primary",
+    "source": "mut-ghost.json",
+    "sha256": "5f46e3cf95e57bdad7a1ed86d113e55bd6200bb70d9a8a4be2dcbddf3f1a8628",
+    "original_sha256": "5f46e3cf95e57bdad7a1ed86d113e55bd6200bb70d9a8a4be2dcbddf3f1a8628",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-ghost.log",
+    "phase": "primary",
+    "source": "mut-ghost.log",
+    "sha256": "468025629827fa73abfdea71df9727d1a45115f78e7d10cfa46493918809af70",
+    "original_sha256": "5c539e8b367c9c2caa55fdd5274379da1f5085458bc4bcd7504de3a210b1ce39",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-ghost.patch",
+    "phase": "primary",
+    "source": "mut-ghost.patch",
+    "sha256": "bba96ce0fe2b46b807b693af012b8f64dcc2a410eb9540d34366439ce8aa702d",
+    "original_sha256": "bba96ce0fe2b46b807b693af012b8f64dcc2a410eb9540d34366439ce8aa702d",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-heldtimer.json",
+    "phase": "primary",
+    "source": "mut-heldtimer.json",
+    "sha256": "cfc7b04724864bf406bafc919a1822044739d92b6a17b95634d2078217e1b3d3",
+    "original_sha256": "cfc7b04724864bf406bafc919a1822044739d92b6a17b95634d2078217e1b3d3",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-heldtimer.log",
+    "phase": "primary",
+    "source": "mut-heldtimer.log",
+    "sha256": "b1a8fc22b4ade7b116a95fdcea7a10baf63a6735524148ba3ffe73ed59941f65",
+    "original_sha256": "c143cf3078bc0fb73a9e605b99e908cf1d607941d7c1f4930f506f2c1f751397",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-heldtimer.patch",
+    "phase": "primary",
+    "source": "mut-heldtimer.patch",
+    "sha256": "415da0dd63b55f411e227ccf3dfe16e98b3a72d56e04e02118717fc0daf6114d",
+    "original_sha256": "415da0dd63b55f411e227ccf3dfe16e98b3a72d56e04e02118717fc0daf6114d",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-hold.json",
+    "phase": "primary",
+    "source": "mut-hold.json",
+    "sha256": "07a0fc1ad1fe964e11a3fb242a19b819a9145a78e65c525129ec0a3e52bd0f1f",
+    "original_sha256": "07a0fc1ad1fe964e11a3fb242a19b819a9145a78e65c525129ec0a3e52bd0f1f",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-hold.log",
+    "phase": "primary",
+    "source": "mut-hold.log",
+    "sha256": "fca2d1fa8dbdb65a0cb1889011b9325e4134f3216f754717490706785cbe572f",
+    "original_sha256": "8629deaa0e20b9a4415b242f482b5766d6e37bc4cb48b332a026c6ff5b55f565",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-hold.patch",
+    "phase": "primary",
+    "source": "mut-hold.patch",
+    "sha256": "fdcc703447dc0f9937b6faa3326cafe67c195d6e263a6a69641412f637a0c35a",
+    "original_sha256": "fdcc703447dc0f9937b6faa3326cafe67c195d6e263a6a69641412f637a0c35a",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-imeprefix.json",
+    "phase": "primary",
+    "source": "mut-imeprefix.json",
+    "sha256": "0f1f9c27522de9670b11cceeb65814aa8c1bc244e503f96e7670756e1ed4e31c",
+    "original_sha256": "0f1f9c27522de9670b11cceeb65814aa8c1bc244e503f96e7670756e1ed4e31c",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-imeprefix.log",
+    "phase": "primary",
+    "source": "mut-imeprefix.log",
+    "sha256": "8e78df22ae31d3706b6b41673dcd69c0681042464219149811cf261de83e9194",
+    "original_sha256": "0154cb0c7c7e068edd5cbc7300b45ac6190e52fd7564fe66ea6bd65818b4a2ff",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-imeprefix.patch",
+    "phase": "primary",
+    "source": "mut-imeprefix.patch",
+    "sha256": "e125a25c43ea2abb4107453da07b3aa18ff548d22b01fc6fb727b9ad664e2701",
+    "original_sha256": "e125a25c43ea2abb4107453da07b3aa18ff548d22b01fc6fb727b9ad664e2701",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-map.json",
+    "phase": "primary",
+    "source": "mut-map.json",
+    "sha256": "91b76cbd6fa3da9f77f201dc9da5f39790a588a711edcb115ec11055fca18f9c",
+    "original_sha256": "91b76cbd6fa3da9f77f201dc9da5f39790a588a711edcb115ec11055fca18f9c",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-map.log",
+    "phase": "primary",
+    "source": "mut-map.log",
+    "sha256": "99df0404cbc6e9aef0205573a5db021f25329ae4e66bfe184a8884231f0df833",
+    "original_sha256": "32dfecf63b3be859ff437b1be7f3cb1ff4d5ccb4f95c6b226a533653e0d57037",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-map.patch",
+    "phase": "primary",
+    "source": "mut-map.patch",
+    "sha256": "604a015f62edf55fadb882c52f974e5d513f0f1a434b0bd2f2ba2e658bdb2ff7",
+    "original_sha256": "604a015f62edf55fadb882c52f974e5d513f0f1a434b0bd2f2ba2e658bdb2ff7",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-mixed.json",
+    "phase": "primary",
+    "source": "mut-mixed.json",
+    "sha256": "7b42b3e1c1da15d2fc68a74be4535ac12a5592421b5298f902356437818c5a35",
+    "original_sha256": "7b42b3e1c1da15d2fc68a74be4535ac12a5592421b5298f902356437818c5a35",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-mixed.log",
+    "phase": "primary",
+    "source": "mut-mixed.log",
+    "sha256": "c7594f40be431b6fae74f1448aadd71ea8293d969d74727f1dca375da7e0de43",
+    "original_sha256": "061565d514a9668ee49836bf119da88c06b61f128c9f9a23375f5a7df5770b0c",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-mixed.patch",
+    "phase": "primary",
+    "source": "mut-mixed.patch",
+    "sha256": "d7c60d7624508903a418120ec1eba734939e1727881328c70489c66ef4715cd1",
+    "original_sha256": "d7c60d7624508903a418120ec1eba734939e1727881328c70489c66ef4715cd1",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-movement.json",
+    "phase": "primary",
+    "source": "mut-movement.json",
+    "sha256": "bf0603a4faaa2a793259c70703bac950c2825e554082e29782d0e6050117d628",
+    "original_sha256": "bf0603a4faaa2a793259c70703bac950c2825e554082e29782d0e6050117d628",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-movement.log",
+    "phase": "primary",
+    "source": "mut-movement.log",
+    "sha256": "a04bd11acfb277ad09fee21351f7d3822965da5e83323fa87a18fd693a85b637",
+    "original_sha256": "4876142f52480d78e226c5e62969667e5951da0bc6bd976bf668ac2ac2891e7d",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-movement.patch",
+    "phase": "primary",
+    "source": "mut-movement.patch",
+    "sha256": "07495f7cdbc26cd0caed50b2d124a0396dbb1c840991ed80ee18d4d8b40b27e3",
+    "original_sha256": "07495f7cdbc26cd0caed50b2d124a0396dbb1c840991ed80ee18d4d8b40b27e3",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-numowner.json",
+    "phase": "primary",
+    "source": "mut-numowner.json",
+    "sha256": "339e4bea062bd1caf1bc92b76d22b7122f327f4416f76e87df52680b041d44cb",
+    "original_sha256": "339e4bea062bd1caf1bc92b76d22b7122f327f4416f76e87df52680b041d44cb",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-numowner.log",
+    "phase": "primary",
+    "source": "mut-numowner.log",
+    "sha256": "eb6e3d60816ce5a6a5aecae39b9e21b67469ffcd9c2bdd8ecda8874bcc15fa40",
+    "original_sha256": "b5acd1ba42a6babd53926835594126503c76fd58666ee88561272f5b8f188725",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-numowner.patch",
+    "phase": "primary",
+    "source": "mut-numowner.patch",
+    "sha256": "9fd4acee45e7b487e7734629893c190dceeddae27758652743c58addd978912c",
+    "original_sha256": "9fd4acee45e7b487e7734629893c190dceeddae27758652743c58addd978912c",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-order.json",
+    "phase": "primary",
+    "source": "mut-order.json",
+    "sha256": "41ebe16ca74b2619e29ebc5f5c6abe4979c625bdce1e4cd540fd261859c5cd56",
+    "original_sha256": "41ebe16ca74b2619e29ebc5f5c6abe4979c625bdce1e4cd540fd261859c5cd56",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-order.log",
+    "phase": "primary",
+    "source": "mut-order.log",
+    "sha256": "26cc3a89d1be6f3272a7a68b1ed8698f83c398a1bccaf4e03c7317205bbfd63b",
+    "original_sha256": "5590ae6e660c62471f3a175b5b58bc86c6e75839c4c6a53543f8203c0e597cfc",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-order.patch",
+    "phase": "primary",
+    "source": "mut-order.patch",
+    "sha256": "eb5afa77bb08518dc9434785c67b1b41fe9adf0c52c717c1cb7330440ba0937c",
+    "original_sha256": "eb5afa77bb08518dc9434785c67b1b41fe9adf0c52c717c1cb7330440ba0937c",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-outline.json",
+    "phase": "primary",
+    "source": "mut-outline.json",
+    "sha256": "192ba2eae8f4f07b3eeb369539f0b940c4bd88c6d6c543ec8bf7691ab2b88b9c",
+    "original_sha256": "192ba2eae8f4f07b3eeb369539f0b940c4bd88c6d6c543ec8bf7691ab2b88b9c",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-outline.log",
+    "phase": "primary",
+    "source": "mut-outline.log",
+    "sha256": "bd48f230bae3c872f2d6c5e2ecd112e4608211dd70a5198cd9e458fd5cf970e8",
+    "original_sha256": "312b82112603b241acd835781a4f22bdfad3c76bf9400eb8ed5bae27cda39576",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-outline.patch",
+    "phase": "primary",
+    "source": "mut-outline.patch",
+    "sha256": "e0e671a107044b3b5660c1c7c24f816299fc9494d59e7c8a24212ebd878e6da9",
+    "original_sha256": "e0e671a107044b3b5660c1c7c24f816299fc9494d59e7c8a24212ebd878e6da9",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-palette.json",
+    "phase": "primary",
+    "source": "mut-palette.json",
+    "sha256": "e1da26b4ac879933766b084d7b0c0a7846d983e07f96ec9d27af5023e99a2982",
+    "original_sha256": "e1da26b4ac879933766b084d7b0c0a7846d983e07f96ec9d27af5023e99a2982",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-palette.log",
+    "phase": "primary",
+    "source": "mut-palette.log",
+    "sha256": "9eae3bcab08177dc7978fb635031b19c385923a18615a0c947db614b6c0fab6a",
+    "original_sha256": "52a8b2e45ee0367ac69218109b0b31f444108b876ca57d1fc91cdb62f3718500",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-palette.patch",
+    "phase": "primary",
+    "source": "mut-palette.patch",
+    "sha256": "0a7253582d7ec714a9655646057b4ada32830724c74295f0f78cdcd33642709c",
+    "original_sha256": "0a7253582d7ec714a9655646057b4ada32830724c74295f0f78cdcd33642709c",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-passive.json",
+    "phase": "primary",
+    "source": "mut-passive.json",
+    "sha256": "984f1e4bd29379320f4894240e32204fbb15d2fcc6e1f19289eb281916cf2aea",
+    "original_sha256": "984f1e4bd29379320f4894240e32204fbb15d2fcc6e1f19289eb281916cf2aea",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-passive.log",
+    "phase": "primary",
+    "source": "mut-passive.log",
+    "sha256": "f01c2213f894dac4e49cf02a7f6109abf5ab1e6ba2a71d9fdec39728ce3045c2",
+    "original_sha256": "74855881b877b4c5074503fd2a4f4503edb7acfd6ff9c352981635dbc4bf3bfe",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-passive.patch",
+    "phase": "primary",
+    "source": "mut-passive.patch",
+    "sha256": "b335d11058214064c172d248e002e9c38b8ccd0cd5d774643c54111affdabe9b",
+    "original_sha256": "b335d11058214064c172d248e002e9c38b8ccd0cd5d774643c54111affdabe9b",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-pick.json",
+    "phase": "primary",
+    "source": "mut-pick.json",
+    "sha256": "0a828fd713bc7980bd89dc124d470ba0c44410c67be8492c54305e13e92187ba",
+    "original_sha256": "0a828fd713bc7980bd89dc124d470ba0c44410c67be8492c54305e13e92187ba",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-pick.log",
+    "phase": "primary",
+    "source": "mut-pick.log",
+    "sha256": "66ae3e18145045ede04e2cf604ded531afbcb77bec40224e6e7436cb510b118a",
+    "original_sha256": "012537a4715c7af9d7c8809ef1e957742f67f32ced674f23f177da07c64995c3",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-pick.patch",
+    "phase": "primary",
+    "source": "mut-pick.patch",
+    "sha256": "103aba721c224a4813ee1887992910ce5cf4b1ae4aad7b10a3d5220b0b274742",
+    "original_sha256": "103aba721c224a4813ee1887992910ce5cf4b1ae4aad7b10a3d5220b0b274742",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-release.json",
+    "phase": "primary",
+    "source": "mut-release.json",
+    "sha256": "bb5256b03ca9fe6867866004bb2192b7d27fef2327cc7367796ca63db193dfb3",
+    "original_sha256": "bb5256b03ca9fe6867866004bb2192b7d27fef2327cc7367796ca63db193dfb3",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-release.log",
+    "phase": "primary",
+    "source": "mut-release.log",
+    "sha256": "1403fa27da60f685ebc044542ebbda55711bdf39ec6ca61523a38c021aa9b4e1",
+    "original_sha256": "ca8ab6f5a54e802509c13202421a7dff5f01d0a88252bfc1bd283887fbbba97b",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-release.patch",
+    "phase": "primary",
+    "source": "mut-release.patch",
+    "sha256": "a2f1ad5c014350dd123835d72029d6738e350e7f042236f6a9c3493fae8414e6",
+    "original_sha256": "a2f1ad5c014350dd123835d72029d6738e350e7f042236f6a9c3493fae8414e6",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-rotate.json",
+    "phase": "primary",
+    "source": "mut-rotate.json",
+    "sha256": "0aaaee775b7e2172ce0701203974dd168cac4b6a21047b095e4cca072932bda1",
+    "original_sha256": "0aaaee775b7e2172ce0701203974dd168cac4b6a21047b095e4cca072932bda1",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-rotate.log",
+    "phase": "primary",
+    "source": "mut-rotate.log",
+    "sha256": "96aa35ddeddd224d1a62f742a9d0fa14636ed8271d475fd06ea1d5c9d72eecc9",
+    "original_sha256": "a1d316fa4a211879dfa009473bc4cb2af41790a543d21b2b8e351fd09eb4e7a0",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-rotate.patch",
+    "phase": "primary",
+    "source": "mut-rotate.patch",
+    "sha256": "4397ab2fa8e15473bace25ed282b8825ae5ee1732a57bc17abf94e8c9d34a359",
+    "original_sha256": "4397ab2fa8e15473bace25ed282b8825ae5ee1732a57bc17abf94e8c9d34a359",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-short.json",
+    "phase": "primary",
+    "source": "mut-short.json",
+    "sha256": "26fbd96b585826bdb4dc786764d89a7d5c3ad671d42c097bfb8a9ea99ff24f58",
+    "original_sha256": "26fbd96b585826bdb4dc786764d89a7d5c3ad671d42c097bfb8a9ea99ff24f58",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-short.log",
+    "phase": "primary",
+    "source": "mut-short.log",
+    "sha256": "d1953ed50d75b404aa62fa40846c58a1926a86221e773e72f569fdd22dcc8264",
+    "original_sha256": "225789234388bbc090bf6c1a44cfe4bea42be675e0f3f444086932e98a495721",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-short.patch",
+    "phase": "primary",
+    "source": "mut-short.patch",
+    "sha256": "14f38e1f0ff7ca7e579c5004b06a9f682234515b9e5591a44d6e74eeda95804e",
+    "original_sha256": "14f38e1f0ff7ca7e579c5004b06a9f682234515b9e5591a44d6e74eeda95804e",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-shortcut.json",
+    "phase": "primary",
+    "source": "mut-shortcut.json",
+    "sha256": "c03410d94a86a84e37977188a754e97303332362865a7e0227da9ac235c16f9a",
+    "original_sha256": "c03410d94a86a84e37977188a754e97303332362865a7e0227da9ac235c16f9a",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-shortcut.log",
+    "phase": "primary",
+    "source": "mut-shortcut.log",
+    "sha256": "1563b74c987f44e126c271b3568d936d92080fdc7e927c99b7766d0b3b41961a",
+    "original_sha256": "7449fe57ed33359ccc1527e51ea8ba72eb18e0e3662fc1cd807a6778e7cff1df",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-shortcut.patch",
+    "phase": "primary",
+    "source": "mut-shortcut.patch",
+    "sha256": "d031d6e119755ed3d627d03ad90f21d77dcf71e7a03caf22fb762282ad99361f",
+    "original_sha256": "d031d6e119755ed3d627d03ad90f21d77dcf71e7a03caf22fb762282ad99361f",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-stationary.json",
+    "phase": "primary",
+    "source": "mut-stationary.json",
+    "sha256": "a43da05fd45e242e2177a3d602ec6aac56052cb94db0a4fb7d3750dc61a5a425",
+    "original_sha256": "a43da05fd45e242e2177a3d602ec6aac56052cb94db0a4fb7d3750dc61a5a425",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-stationary.log",
+    "phase": "primary",
+    "source": "mut-stationary.log",
+    "sha256": "5e441d25a474bb952b64e13bf454e34adf33564c49e66411e4a4cd236b6581a4",
+    "original_sha256": "8f9ce6c5d05444fa0b57b7d632730d289f15b6287db55b22ac97da703f561b64",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-stationary.patch",
+    "phase": "primary",
+    "source": "mut-stationary.patch",
+    "sha256": "b48b84466357910deb537a5a0a8b0ad26e2edce908db1d69e0a7c958bad07667",
+    "original_sha256": "b48b84466357910deb537a5a0a8b0ad26e2edce908db1d69e0a7c958bad07667",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-stroke.json",
+    "phase": "primary",
+    "source": "mut-stroke.json",
+    "sha256": "07f920bd2042bc94fcd0ff686adedf59b4211e40ddee3196cf3567f18ea753b8",
+    "original_sha256": "07f920bd2042bc94fcd0ff686adedf59b4211e40ddee3196cf3567f18ea753b8",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-stroke.log",
+    "phase": "primary",
+    "source": "mut-stroke.log",
+    "sha256": "b3a8dd92acaac10668b0af8249a778fb6c6c411af69859213969bd6a425b6d0f",
+    "original_sha256": "06a8d92031d144fa8fdc56ac9cebbfa4cc238db1c780b497df35f7151132cf60",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-stroke.patch",
+    "phase": "primary",
+    "source": "mut-stroke.patch",
+    "sha256": "772a5768e066c53c17152b6161405ec9bfa2f105cf5f7c6a29c963562f6f2db6",
+    "original_sha256": "772a5768e066c53c17152b6161405ec9bfa2f105cf5f7c6a29c963562f6f2db6",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-tab.json",
+    "phase": "primary",
+    "source": "mut-tab.json",
+    "sha256": "eb57625855d950e42dd834231e0f3908ae766d185304cb247021529e803ffd5e",
+    "original_sha256": "eb57625855d950e42dd834231e0f3908ae766d185304cb247021529e803ffd5e",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-tab.log",
+    "phase": "primary",
+    "source": "mut-tab.log",
+    "sha256": "45a616a1f456c0ad66c51cd83662e2e9ac76c97eafdcb7bcd4b0f42f66d067a4",
+    "original_sha256": "5f219eaa7d6aa941ec91f3e4097bcce8befdea2670370dbf71397a5a5bbe08f4",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-tab.patch",
+    "phase": "primary",
+    "source": "mut-tab.patch",
+    "sha256": "c2fda804aa4cc342d0ce87ded587be0b7000d6cece5d0fc0a081fd0072741b3f",
+    "original_sha256": "c2fda804aa4cc342d0ce87ded587be0b7000d6cece5d0fc0a081fd0072741b3f",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-target.json",
+    "phase": "primary",
+    "source": "mut-target.json",
+    "sha256": "29899282f322b92eef25f6c6179c6c32c9e8ef7b676f7edec7c576a880998c7e",
+    "original_sha256": "29899282f322b92eef25f6c6179c6c32c9e8ef7b676f7edec7c576a880998c7e",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-target.log",
+    "phase": "primary",
+    "source": "mut-target.log",
+    "sha256": "f1ce999a4fc8f473f8a9d0b6f8a325ceb2faf4046c94a945f358df8511060498",
+    "original_sha256": "1de5d0dd8b09cb16edda8cb02fae33dd8c4ad9d1bec3b15c1617946ce8e785f6",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-target.patch",
+    "phase": "primary",
+    "source": "mut-target.patch",
+    "sha256": "8fcc58e3eba5f6ede8a837eabf2e56c1a996bc77616edb1ae00540a639bf3938",
+    "original_sha256": "8fcc58e3eba5f6ede8a837eabf2e56c1a996bc77616edb1ae00540a639bf3938",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-timer.json",
+    "phase": "primary",
+    "source": "mut-timer.json",
+    "sha256": "8dfb7f3a117cc807f4723e8faf749ff5995b39fd29b46abb5326b78c7f008cfa",
+    "original_sha256": "8dfb7f3a117cc807f4723e8faf749ff5995b39fd29b46abb5326b78c7f008cfa",
+    "redacted": false
+  },
+  {
+    "file": "primary/controls/mut-timer.log",
+    "phase": "primary",
+    "source": "mut-timer.log",
+    "sha256": "743fd793ace7f4231c544bea4943c8df40bd840fcf9721c6baeebc75c3d2f4dc",
+    "original_sha256": "935ff78a77cd1c218020c0bedfe766d602e4ec94bac98d0ce5cb5117fde0f673",
+    "redacted": true
+  },
+  {
+    "file": "primary/controls/mut-timer.patch",
+    "phase": "primary",
+    "source": "mut-timer.patch",
+    "sha256": "4cd2ef0cde6b37bb3750e7171e8cdde11e9ba50b136736089abf8a5dd91bd27e",
+    "original_sha256": "4cd2ef0cde6b37bb3750e7171e8cdde11e9ba50b136736089abf8a5dd91bd27e",
+    "redacted": false
+  },
+  {
+    "file": "primary/digests/base-build.sha256",
+    "phase": "primary",
+    "source": "base-build.sha256",
+    "sha256": "c0a1859ffdf17e940da345db68f0dd87d89d2e908b898d90a4d276c6faff63f3",
+    "original_sha256": "c0a1859ffdf17e940da345db68f0dd87d89d2e908b898d90a4d276c6faff63f3",
+    "redacted": false
+  },
+  {
+    "file": "primary/digests/base-paired.sha256",
+    "phase": "primary",
+    "source": "base-paired.sha256",
+    "sha256": "c0a1859ffdf17e940da345db68f0dd87d89d2e908b898d90a4d276c6faff63f3",
+    "original_sha256": "c0a1859ffdf17e940da345db68f0dd87d89d2e908b898d90a4d276c6faff63f3",
+    "redacted": false
+  },
+  {
+    "file": "primary/digests/source.sha256",
+    "phase": "primary",
+    "source": "source.sha256",
+    "sha256": "9c585ad65ce38afd24d4d6234e7c519f6f8847f947897bb4403106a729d1f665",
+    "original_sha256": "9c585ad65ce38afd24d4d6234e7c519f6f8847f947897bb4403106a729d1f665",
+    "redacted": false
+  },
+  {
+    "file": "primary/digests/trial-build.sha256",
+    "phase": "primary",
+    "source": "trial-build.sha256",
+    "sha256": "9d55f8afde7a77de4f2e0774a70ec1b556a427b9f64c7adb5d07255538e713dd",
+    "original_sha256": "9d55f8afde7a77de4f2e0774a70ec1b556a427b9f64c7adb5d07255538e713dd",
+    "redacted": false
+  },
+  {
+    "file": "primary/digests/trial-paired.sha256",
+    "phase": "primary",
+    "source": "trial-paired.sha256",
+    "sha256": "9d55f8afde7a77de4f2e0774a70ec1b556a427b9f64c7adb5d07255538e713dd",
+    "original_sha256": "9d55f8afde7a77de4f2e0774a70ec1b556a427b9f64c7adb5d07255538e713dd",
+    "redacted": false
+  },
+  {
+    "file": "primary/digests/trial-verified.sha256",
+    "phase": "primary",
+    "source": "trial-verified.sha256",
+    "sha256": "9d55f8afde7a77de4f2e0774a70ec1b556a427b9f64c7adb5d07255538e713dd",
+    "original_sha256": "9d55f8afde7a77de4f2e0774a70ec1b556a427b9f64c7adb5d07255538e713dd",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/cal_extra.py",
+    "phase": "primary",
+    "source": "cal_extra.py",
+    "sha256": "eb1a57b879afb61fe0114344662e6453b179c88dd33e471c22f256a2a0ea1951",
+    "original_sha256": "eb1a57b879afb61fe0114344662e6453b179c88dd33e471c22f256a2a0ea1951",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/controls.py",
+    "phase": "primary",
+    "source": "controls.py",
+    "sha256": "d63bace5ff434309639c2a992b16cb0ee876e35a0a9a529bf2b1da0e18e9ee15",
+    "original_sha256": "d63bace5ff434309639c2a992b16cb0ee876e35a0a9a529bf2b1da0e18e9ee15",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/extra_steps.py",
+    "phase": "primary",
+    "source": "extra_steps.py",
+    "sha256": "65d8e43b3fdf1a7d56d73b5b0742e5c14a0ce6adfa52e87986417dd59fd13e62",
+    "original_sha256": "65d8e43b3fdf1a7d56d73b5b0742e5c14a0ce6adfa52e87986417dd59fd13e62",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/field.py",
+    "phase": "primary",
+    "source": "field.py",
+    "sha256": "fc163c0c1a31a5991eb052d790f37b75e35ddd44fab094f49d4586492dca467d",
+    "original_sha256": "fc163c0c1a31a5991eb052d790f37b75e35ddd44fab094f49d4586492dca467d",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/further.py",
+    "phase": "primary",
+    "source": "further.py",
+    "sha256": "f18842b4b3e06d09ea5db00d49c48062c2bf484c7b4fbce26b7617cffd1d88f1",
+    "original_sha256": "f18842b4b3e06d09ea5db00d49c48062c2bf484c7b4fbce26b7617cffd1d88f1",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/guarded_review.py",
+    "phase": "primary",
+    "source": "guarded_review.py",
+    "sha256": "7e0b9098c5783f06b604cb95577714f8c64cef121f8fc68892b4f96c8cf58a72",
+    "original_sha256": "7e0b9098c5783f06b604cb95577714f8c64cef121f8fc68892b4f96c8cf58a72",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/more.py",
+    "phase": "primary",
+    "source": "more.py",
+    "sha256": "c4f9367ad762822ac70b2e8cdfe82e67fec22e78e9f5ac5347add9d359cb11ee",
+    "original_sha256": "c4f9367ad762822ac70b2e8cdfe82e67fec22e78e9f5ac5347add9d359cb11ee",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/native.py",
+    "phase": "primary",
+    "source": "native.py",
+    "sha256": "6b8fa0c68539b2e29e106cb696cabcf8d8da85eacdb81101a5f8ed0db35f0fa0",
+    "original_sha256": "6b8fa0c68539b2e29e106cb696cabcf8d8da85eacdb81101a5f8ed0db35f0fa0",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/observe.py",
+    "phase": "primary",
+    "source": "observe.py",
+    "sha256": "fcb93c3f03764fdbcbfbc45c73d803be3efef5a43ae298306f9f68004b287b1a",
+    "original_sha256": "fcb93c3f03764fdbcbfbc45c73d803be3efef5a43ae298306f9f68004b287b1a",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/release.py",
+    "phase": "primary",
+    "source": "release.py",
+    "sha256": "ba1fee307a788eb63ab479ba01489547acc0850cfb419590e35c852934b1f774",
+    "original_sha256": "ba1fee307a788eb63ab479ba01489547acc0850cfb419590e35c852934b1f774",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/report.py",
+    "phase": "primary",
+    "source": "report.py",
+    "sha256": "0ce016ab4348917b782e2d186c691e6cdf57a1a47a171be18e47151a63731152",
+    "original_sha256": "0ce016ab4348917b782e2d186c691e6cdf57a1a47a171be18e47151a63731152",
+    "redacted": false
+  },
+  {
+    "file": "primary/scripts/review.py",
+    "phase": "primary",
+    "source": "review.py",
+    "sha256": "53d03332247396fc7c8c4c0d1dd7b188cda3e5471810a4f1aecbfdd9f4d8837d",
+    "original_sha256": "85b09942d8317b217b375046e7b0bd7445f865c69bc2a0015b5c80f2e60a481b",
+    "redacted": true
+  },
+  {
+    "file": "primary/calibration/cal1-base-1280x720-s1/sway.conf",
+    "phase": "primary",
+    "source": "cal1-base-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "primary/calibration/cal1-base-1280x720-s1/sway.log",
+    "phase": "primary",
+    "source": "cal1-base-1280x720-s1/sway.log",
+    "sha256": "cda1d4170dbea725cf2a3a502f20d43a5bb8a940015eeb28c53f389dfee56551",
+    "original_sha256": "cda1d4170dbea725cf2a3a502f20d43a5bb8a940015eeb28c53f389dfee56551",
+    "redacted": false
+  },
+  {
+    "file": "primary/calibration/cal1-base-1280x720-s1/result.json",
+    "phase": "primary",
+    "source": "cal1-base-1280x720-s1/result.json",
+    "sha256": "8e9095e3acb15c0a67ce4f5eeac988c9b223a7e6dfb093fd53317bf58a9f4b1f",
+    "original_sha256": "8e9095e3acb15c0a67ce4f5eeac988c9b223a7e6dfb093fd53317bf58a9f4b1f",
+    "redacted": false
+  },
+  {
+    "file": "primary/calibration/cal1-base-1280x720-s1/editor.log",
+    "phase": "primary",
+    "source": "cal1-base-1280x720-s1/editor.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "redacted": false
+  },
+  {
+    "file": "primary/calibration/cal1-trial-1280x720-s1/sway.conf",
+    "phase": "primary",
+    "source": "cal1-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "primary/calibration/cal1-trial-1280x720-s1/sway.log",
+    "phase": "primary",
+    "source": "cal1-trial-1280x720-s1/sway.log",
+    "sha256": "eb3fc943c75b8d4ec2687521e6221fc46b0afd85dcd8edafd9d9071d0a199220",
+    "original_sha256": "eb3fc943c75b8d4ec2687521e6221fc46b0afd85dcd8edafd9d9071d0a199220",
+    "redacted": false
+  },
+  {
+    "file": "primary/calibration/cal1-trial-1280x720-s1/editor.log",
+    "phase": "primary",
+    "source": "cal1-trial-1280x720-s1/editor.log",
+    "sha256": "c0f9c329dfa8c567b2dae03aff08113fd23931bc8b6e8bd7f063cf4b801375cb",
+    "original_sha256": "c0f9c329dfa8c567b2dae03aff08113fd23931bc8b6e8bd7f063cf4b801375cb",
+    "redacted": false
+  },
+  {
+    "file": "primary/calibration/cal1-trial-1280x720-s1/actions.jsonl",
+    "phase": "primary",
+    "source": "cal1-trial-1280x720-s1/actions.jsonl",
+    "sha256": "95ce7682ac364660a33666721b0354a4bf42db3a8837385dcfc8757853909e11",
+    "original_sha256": "95ce7682ac364660a33666721b0354a4bf42db3a8837385dcfc8757853909e11",
+    "redacted": false
+  },
+  {
+    "file": "primary/calibration/cal1-trial-1280x720-s1/result.json",
+    "phase": "primary",
+    "source": "cal1-trial-1280x720-s1/result.json",
+    "sha256": "814e4f445507fafd5179d3726a2c937e73c77633bc38e78095cda059505b4681",
+    "original_sha256": "814e4f445507fafd5179d3726a2c937e73c77633bc38e78095cda059505b4681",
+    "redacted": false
+  },
+  {
+    "file": "native/native-results.json",
+    "phase": "native",
+    "source": "native-results.json",
+    "sha256": "6497d14f721b42c86d4772884fdcbb8c7cabe3a084b10988b46a5abcda1fd416",
+    "original_sha256": "6497d14f721b42c86d4772884fdcbb8c7cabe3a084b10988b46a5abcda1fd416",
+    "redacted": false
+  },
+  {
+    "file": "native/progress.txt",
+    "phase": "native",
+    "source": "progress.txt",
+    "sha256": "5cf34fb763795933525ae19674adc27ea78f9dd5da5d2978eca6ccde1c97bdc7",
+    "original_sha256": "7e3ed4ca922189e6da49daaabc9792705c29fa8f0b4150f6348ecde4afa16230",
+    "redacted": true
+  },
+  {
+    "file": "native/scripts/accept.py",
+    "phase": "native",
+    "source": "native/accept.py",
+    "sha256": "094b1abcb4d551602fa3b427f3b2889fb8cb362392c30b3d3bfbc44dca2bd28f",
+    "original_sha256": "094b1abcb4d551602fa3b427f3b2889fb8cb362392c30b3d3bfbc44dca2bd28f",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/accept2.py",
+    "phase": "native",
+    "source": "native/accept2.py",
+    "sha256": "e8a1cc93b79a3284fc33b7a2cbebdf1dc89b6f1c72e17560c1d7493b0cf3abaa",
+    "original_sha256": "e8a1cc93b79a3284fc33b7a2cbebdf1dc89b6f1c72e17560c1d7493b0cf3abaa",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/accept3.py",
+    "phase": "native",
+    "source": "native/accept3.py",
+    "sha256": "f355f8fdec80b596795b81fd932056e3dc44e7d818c2155cb0390049c7b937ec",
+    "original_sha256": "f355f8fdec80b596795b81fd932056e3dc44e7d818c2155cb0390049c7b937ec",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/accept4.py",
+    "phase": "native",
+    "source": "native/accept4.py",
+    "sha256": "7e49ce63e2a2c990d65fcda6c55b6965e31dca149bf82a5786c75e72240d5fb8",
+    "original_sha256": "7e49ce63e2a2c990d65fcda6c55b6965e31dca149bf82a5786c75e72240d5fb8",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/audit.py",
+    "phase": "native",
+    "source": "native/audit.py",
+    "sha256": "e381f8b3249f466389a1f7b17a8bb531aa3f60947f0ce4abf59a02489a2410a5",
+    "original_sha256": "e381f8b3249f466389a1f7b17a8bb531aa3f60947f0ce4abf59a02489a2410a5",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/calibrate_steps.py",
+    "phase": "native",
+    "source": "native/calibrate_steps.py",
+    "sha256": "2abb5060751558a7cb7eb0861a6ad8ecc3c39961281fc922957e3930b5d69b47",
+    "original_sha256": "2abb5060751558a7cb7eb0861a6ad8ecc3c39961281fc922957e3930b5d69b47",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/extra_cal.py",
+    "phase": "native",
+    "source": "native/extra_cal.py",
+    "sha256": "c01d4e9c15bd0e7cb78029ee450c9eaacdc48b2c6e1dd7090cf27ce0fae21074",
+    "original_sha256": "c01d4e9c15bd0e7cb78029ee450c9eaacdc48b2c6e1dd7090cf27ce0fae21074",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/extra_cal2.py",
+    "phase": "native",
+    "source": "native/extra_cal2.py",
+    "sha256": "1cf4849fb8077ff5ff0376227f2c04647b81e1e63d9e91d016c5134a2114bae0",
+    "original_sha256": "1cf4849fb8077ff5ff0376227f2c04647b81e1e63d9e91d016c5134a2114bae0",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/keyboard.py",
+    "phase": "native",
+    "source": "native/keyboard.py",
+    "sha256": "e46e58f7bfd6bfe990d11650be20adccaf09a381b5161a8a83d39bbdde8c6d01",
+    "original_sha256": "e46e58f7bfd6bfe990d11650be20adccaf09a381b5161a8a83d39bbdde8c6d01",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/keyboard2.py",
+    "phase": "native",
+    "source": "native/keyboard2.py",
+    "sha256": "0c9e19fc357c7394d9aaf7009ff3393b0538d1540d6dc8b6b5f856a946976704",
+    "original_sha256": "0c9e19fc357c7394d9aaf7009ff3393b0538d1540d6dc8b6b5f856a946976704",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/make_fixture.py",
+    "phase": "native",
+    "source": "native/make_fixture.py",
+    "sha256": "de02e1f2c87da680a924c6424a296018fd2369a25956b54bed3f52aef92c86f9",
+    "original_sha256": "de02e1f2c87da680a924c6424a296018fd2369a25956b54bed3f52aef92c86f9",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/manifest.py",
+    "phase": "native",
+    "source": "native/manifest.py",
+    "sha256": "482759d6269954c07119f857210bf72e694c0a301dd86d3285b23096d6fc1776",
+    "original_sha256": "482759d6269954c07119f857210bf72e694c0a301dd86d3285b23096d6fc1776",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/map.py",
+    "phase": "native",
+    "source": "native/map.py",
+    "sha256": "0f936096f25849ec0e8b1345ff77b40e75364150094908466a3d9200b9da41a9",
+    "original_sha256": "0f936096f25849ec0e8b1345ff77b40e75364150094908466a3d9200b9da41a9",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/margins.py",
+    "phase": "native",
+    "source": "native/margins.py",
+    "sha256": "8aa628e8c16f0e430a517824d412b93a3b22d4944076e8a9a791f87d6e536ce2",
+    "original_sha256": "8aa628e8c16f0e430a517824d412b93a3b22d4944076e8a9a791f87d6e536ce2",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/overlap.py",
+    "phase": "native",
+    "source": "native/overlap.py",
+    "sha256": "cda7a4225aaea1d8366a28330ef2ce8b51e7ecfb0ea6c7ce69d7a6c3c8d89b29",
+    "original_sha256": "cda7a4225aaea1d8366a28330ef2ce8b51e7ecfb0ea6c7ce69d7a6c3c8d89b29",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/overlap2.py",
+    "phase": "native",
+    "source": "native/overlap2.py",
+    "sha256": "c5fb0f6d37fa01d91f1ebeec14561423d8249ec1bb89fb1b34c45777d58a6ca7",
+    "original_sha256": "c5fb0f6d37fa01d91f1ebeec14561423d8249ec1bb89fb1b34c45777d58a6ca7",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/owners.py",
+    "phase": "native",
+    "source": "native/owners.py",
+    "sha256": "921f37467c455a4a1123eadf42706239d48aa659c00e98dc32d59fbe6f98ecd1",
+    "original_sha256": "921f37467c455a4a1123eadf42706239d48aa659c00e98dc32d59fbe6f98ecd1",
+    "redacted": false
+  },
+  {
+    "file": "native/scripts/radial_steps.py",
+    "phase": "native",
+    "source": "native/radial_steps.py",
+    "sha256": "0ee6809361c1812ed6a140f79c9bff268d09c9928e94027f21e325d941991b94",
+    "original_sha256": "0ee6809361c1812ed6a140f79c9bff268d09c9928e94027f21e325d941991b94",
+    "redacted": false
+  },
+  {
+    "file": "native/scaffold/fixture/project.json",
+    "phase": "native",
+    "source": "native/fixture/project.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/scaffold/fixture-template.json",
+    "phase": "native",
+    "source": "native/fixture-template.json",
+    "sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+    "original_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+    "redacted": false
+  },
+  {
+    "file": "native/scaffold/oracle.json",
+    "phase": "native",
+    "source": "native/oracle.json",
+    "sha256": "14a1c64ed2632fe35a0d694df86ff20736bfc92224b523a638ca44e2fffca6cf",
+    "original_sha256": "14a1c64ed2632fe35a0d694df86ff20736bfc92224b523a638ca44e2fffca6cf",
+    "redacted": false
+  },
+  {
+    "file": "native/scaffold/settings.json",
+    "phase": "native",
+    "source": "native/settings.json",
+    "sha256": "c0c619d8fdf3d076ebc1efeff0b227758026432c6935b34502135711e8f8ce07",
+    "original_sha256": "c0c619d8fdf3d076ebc1efeff0b227758026432c6935b34502135711e8f8ce07",
+    "redacted": false
+  },
+  {
+    "file": "native/scaffold/settings.example.json",
+    "phase": "native",
+    "source": "native/settings.example.json",
+    "sha256": "98d9dfd9ee16f25ac35f2a458a9a51005017b2c6f48ec83c2abee567ea0cfbb1",
+    "original_sha256": "98d9dfd9ee16f25ac35f2a458a9a51005017b2c6f48ec83c2abee567ea0cfbb1",
+    "redacted": false
+  },
+  {
+    "file": "native/scaffold/README.md",
+    "phase": "native",
+    "source": "native/README.md",
+    "sha256": "8c0b58cde8caa875394fe78a48f3fb1c536537071e4602c5fe597d1e34f68636",
+    "original_sha256": "8c0b58cde8caa875394fe78a48f3fb1c536537071e4602c5fe597d1e34f68636",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1/actions.jsonl",
+    "sha256": "7dd9596aecd846edef773be682a358db04f787b5cd3e7cb4283ac879996fc35a",
+    "original_sha256": "7dd9596aecd846edef773be682a358db04f787b5cd3e7cb4283ac879996fc35a",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1/editor.log",
+    "sha256": "b2d559ccaea10506cd0f06ea7eb296b89991214a9e3fc28c400436c7ac384bc9",
+    "original_sha256": "b2d559ccaea10506cd0f06ea7eb296b89991214a9e3fc28c400436c7ac384bc9",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1/result.json",
+    "sha256": "bfdc0a35080693d51c7ad9271820962d2aed60c82699e12a0fa7b7246e46a146",
+    "original_sha256": "bfdc0a35080693d51c7ad9271820962d2aed60c82699e12a0fa7b7246e46a146",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1/sway.log",
+    "sha256": "08bd5e4f978a957ddd5fbfdf5136fcc2606cf253499c2fb294a2c0bf187058ec",
+    "original_sha256": "08bd5e4f978a957ddd5fbfdf5136fcc2606cf253499c2fb294a2c0bf187058ec",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1.5/actions.jsonl",
+    "sha256": "6fed7df890b34a0042c791b2e0202b285b1bcc5ad191e5560bd8753f08d179e7",
+    "original_sha256": "6fed7df890b34a0042c791b2e0202b285b1bcc5ad191e5560bd8753f08d179e7",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1.5/editor.log",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1.5/editor.log",
+    "sha256": "f658295e265cac121e2add93908db2e0633de6fd6c19e3c47f7baa614e512166",
+    "original_sha256": "f658295e265cac121e2add93908db2e0633de6fd6c19e3c47f7baa614e512166",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1.5/result.json",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1.5/result.json",
+    "sha256": "11136724529e5ba3f268834c536d2e25b35469b10c30ebfd79fff55ad726c33e",
+    "original_sha256": "11136724529e5ba3f268834c536d2e25b35469b10c30ebfd79fff55ad726c33e",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1.5/sway.conf",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1.5/sway.conf",
+    "sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "original_sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1280x720-s1.5/sway.log",
+    "phase": "native",
+    "source": "cal-base-1280x720-s1.5/sway.log",
+    "sha256": "393e8bd478179fb8aa2d2a8468b15baad279d99887defe0478bd02352326a2dd",
+    "original_sha256": "393e8bd478179fb8aa2d2a8468b15baad279d99887defe0478bd02352326a2dd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1/actions.jsonl",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1/actions.jsonl",
+    "sha256": "87eb165abff6ae60d8938f502353ff5395ef6850be0151f706faf402a51142b7",
+    "original_sha256": "87eb165abff6ae60d8938f502353ff5395ef6850be0151f706faf402a51142b7",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1/editor.log",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1/editor.log",
+    "sha256": "add89540ee004ad0d964fb98bcc17f4c72f1374f4ccefa9e1ac321b70d27103f",
+    "original_sha256": "add89540ee004ad0d964fb98bcc17f4c72f1374f4ccefa9e1ac321b70d27103f",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1/result.json",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1/result.json",
+    "sha256": "65d103928a1a765f01ca381ece3a5eeab0a998476a1496988a05538b476f0c5d",
+    "original_sha256": "65d103928a1a765f01ca381ece3a5eeab0a998476a1496988a05538b476f0c5d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1/sway.conf",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1/sway.conf",
+    "sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "original_sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1/sway.log",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1/sway.log",
+    "sha256": "202027baf1043400d244796fef9b858c583e511a1a8fdab1d530699a4511eaa8",
+    "original_sha256": "202027baf1043400d244796fef9b858c583e511a1a8fdab1d530699a4511eaa8",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1.5/actions.jsonl",
+    "sha256": "4910b3f69603ef6d8b8fd909e6e10d9abf384b544b1dff9db7ba227075f74791",
+    "original_sha256": "4910b3f69603ef6d8b8fd909e6e10d9abf384b544b1dff9db7ba227075f74791",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1.5/editor.log",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1.5/editor.log",
+    "sha256": "cd53e36a043010358e3e3c26887256e6daf81e6db2a2df23911a282c59624580",
+    "original_sha256": "cd53e36a043010358e3e3c26887256e6daf81e6db2a2df23911a282c59624580",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1.5/result.json",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1.5/result.json",
+    "sha256": "76cca75a9f1f1f03d806b4d5fb1ba15e5aa07742ba907a7abb3da1d7e234cfe4",
+    "original_sha256": "76cca75a9f1f1f03d806b4d5fb1ba15e5aa07742ba907a7abb3da1d7e234cfe4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1.5/sway.conf",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1.5/sway.conf",
+    "sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "original_sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-base-1366x768-s1.5/sway.log",
+    "phase": "native",
+    "source": "cal-base-1366x768-s1.5/sway.log",
+    "sha256": "203cb589216f267335a588ea7dc686d9f94f7a0dff0c6e90d5d25da9a76cc59b",
+    "original_sha256": "203cb589216f267335a588ea7dc686d9f94f7a0dff0c6e90d5d25da9a76cc59b",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1/actions.jsonl",
+    "sha256": "477bad9b8cc9179f6318f246c16360cdf1a44a0cbc49453acbe90c73d9059451",
+    "original_sha256": "477bad9b8cc9179f6318f246c16360cdf1a44a0cbc49453acbe90c73d9059451",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1/editor.log",
+    "sha256": "9b825e980483ab727efd0240b504050432df8d0ecc1a86edfff6965fe2b53987",
+    "original_sha256": "9b825e980483ab727efd0240b504050432df8d0ecc1a86edfff6965fe2b53987",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1/result.json",
+    "sha256": "814e4f445507fafd5179d3726a2c937e73c77633bc38e78095cda059505b4681",
+    "original_sha256": "814e4f445507fafd5179d3726a2c937e73c77633bc38e78095cda059505b4681",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1/sway.log",
+    "sha256": "203cb589216f267335a588ea7dc686d9f94f7a0dff0c6e90d5d25da9a76cc59b",
+    "original_sha256": "203cb589216f267335a588ea7dc686d9f94f7a0dff0c6e90d5d25da9a76cc59b",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1.5/actions.jsonl",
+    "sha256": "e735152e76fe29711f8b1cabd7fa0a52dd73f297c4e8349377cf0863d1a7b829",
+    "original_sha256": "e735152e76fe29711f8b1cabd7fa0a52dd73f297c4e8349377cf0863d1a7b829",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1.5/editor.log",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1.5/editor.log",
+    "sha256": "aab6554b0c780d270705a8ec3920a8cbc7f57f28acd77b964b4a3d08e1770d9c",
+    "original_sha256": "aab6554b0c780d270705a8ec3920a8cbc7f57f28acd77b964b4a3d08e1770d9c",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1.5/result.json",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1.5/result.json",
+    "sha256": "09167fc22cd54c7cfb34c9bbe0c313d78ea72d7e1e393c8b51816b8af88b7124",
+    "original_sha256": "09167fc22cd54c7cfb34c9bbe0c313d78ea72d7e1e393c8b51816b8af88b7124",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1.5/sway.conf",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1.5/sway.conf",
+    "sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "original_sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1280x720-s1.5/sway.log",
+    "phase": "native",
+    "source": "cal-trial-1280x720-s1.5/sway.log",
+    "sha256": "d4039f1ac93a46cb825099a5312383246ea8da3e80ea100d020bc5f637228085",
+    "original_sha256": "d4039f1ac93a46cb825099a5312383246ea8da3e80ea100d020bc5f637228085",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1/actions.jsonl",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1/actions.jsonl",
+    "sha256": "cba21514d23263053376c669ec2fa379e02cea887f03d60ec0cee56cce29be6b",
+    "original_sha256": "cba21514d23263053376c669ec2fa379e02cea887f03d60ec0cee56cce29be6b",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1/editor.log",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1/editor.log",
+    "sha256": "176e460e5469e091becf032b4d3c168ed8eaae5278902fe3df510cca3ea51d97",
+    "original_sha256": "176e460e5469e091becf032b4d3c168ed8eaae5278902fe3df510cca3ea51d97",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1/result.json",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1/result.json",
+    "sha256": "090278f559134087b3f1fbee41d547ff2e0d50d0f926323fc9818051b0994700",
+    "original_sha256": "090278f559134087b3f1fbee41d547ff2e0d50d0f926323fc9818051b0994700",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1/sway.conf",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1/sway.conf",
+    "sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "original_sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1/sway.log",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1/sway.log",
+    "sha256": "9f23596625956cd5425fb2933cf261893e303422c1e162b75f5c0bd8778b3686",
+    "original_sha256": "9f23596625956cd5425fb2933cf261893e303422c1e162b75f5c0bd8778b3686",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1.5/actions.jsonl",
+    "sha256": "fdd05582802e2c6d389851686dcbb9a0d41575aaa3825540af0b49bbedc1fceb",
+    "original_sha256": "fdd05582802e2c6d389851686dcbb9a0d41575aaa3825540af0b49bbedc1fceb",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1.5/editor.log",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1.5/editor.log",
+    "sha256": "96a49ad7332b5c2623a13bb1c2c99140298c6a6f8e43584441d91b686929bc08",
+    "original_sha256": "96a49ad7332b5c2623a13bb1c2c99140298c6a6f8e43584441d91b686929bc08",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1.5/result.json",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1.5/result.json",
+    "sha256": "9fdec1e6620ba53265cac5f0a58fa0b8f938cf451a2ed0eb91f344979afb1b24",
+    "original_sha256": "9fdec1e6620ba53265cac5f0a58fa0b8f938cf451a2ed0eb91f344979afb1b24",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1.5/sway.conf",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1.5/sway.conf",
+    "sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "original_sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/cal-trial-1366x768-s1.5/sway.log",
+    "phase": "native",
+    "source": "cal-trial-1366x768-s1.5/sway.log",
+    "sha256": "79a5ce2e022c61b5e1681f498bbf79f4ed6fd1a296af94f3f5560b389a56b4e4",
+    "original_sha256": "79a5ce2e022c61b5e1681f498bbf79f4ed6fd1a296af94f3f5560b389a56b4e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/extra-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "extra-trial-1280x720-s1/actions.jsonl",
+    "sha256": "62e9c6ba51c34f00d8b29a0b42d66647978db5f5caa28985362d134b1c925ecb",
+    "original_sha256": "62e9c6ba51c34f00d8b29a0b42d66647978db5f5caa28985362d134b1c925ecb",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/extra-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "extra-trial-1280x720-s1/editor.log",
+    "sha256": "942b5c7d49ec2181277b4ca4d24a967512d3800ed7b5020ad8062f1a6a0b76cd",
+    "original_sha256": "942b5c7d49ec2181277b4ca4d24a967512d3800ed7b5020ad8062f1a6a0b76cd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/extra-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "extra-trial-1280x720-s1/result.json",
+    "sha256": "408c0a5d25ee41ef248aa54de61ca4fa631e25a0b0ec81bdf3b812d5138d6b7a",
+    "original_sha256": "408c0a5d25ee41ef248aa54de61ca4fa631e25a0b0ec81bdf3b812d5138d6b7a",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/extra-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "extra-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/extra-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "extra-trial-1280x720-s1/sway.log",
+    "sha256": "35e0d19a44fbde79ebe8a91989ec1c191ab12490029b789eee5d271f311ebf98",
+    "original_sha256": "35e0d19a44fbde79ebe8a91989ec1c191ab12490029b789eee5d271f311ebf98",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "keyboard-trial-1280x720-s1/actions.jsonl",
+    "sha256": "bc3bc6279d640f03d239248d887555bd988230b38c845a45f6db4bb845bd72bc",
+    "original_sha256": "bc3bc6279d640f03d239248d887555bd988230b38c845a45f6db4bb845bd72bc",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "keyboard-trial-1280x720-s1/editor.log",
+    "sha256": "771d97704c32d370a51806537e567ad92ee6f1b2e40e72ac6f41fab23d86b163",
+    "original_sha256": "771d97704c32d370a51806537e567ad92ee6f1b2e40e72ac6f41fab23d86b163",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "keyboard-trial-1280x720-s1/result.json",
+    "sha256": "be5250c0778b965b1027629e08bf105be3ba870dc859651db05a1651dfa1026f",
+    "original_sha256": "be5250c0778b965b1027629e08bf105be3ba870dc859651db05a1651dfa1026f",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "keyboard-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "keyboard-trial-1280x720-s1/sway.log",
+    "sha256": "c8976611e379c258b76a0c8347b1fe21e1769fd9614eba7b5f4796bc2833d5e3",
+    "original_sha256": "c8976611e379c258b76a0c8347b1fe21e1769fd9614eba7b5f4796bc2833d5e3",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard2-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "keyboard2-trial-1280x720-s1/actions.jsonl",
+    "sha256": "7697d5bceba9470558629ac6037360c217bf71b9307c2f5b16ab90adaa35b9de",
+    "original_sha256": "7697d5bceba9470558629ac6037360c217bf71b9307c2f5b16ab90adaa35b9de",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard2-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "keyboard2-trial-1280x720-s1/editor.log",
+    "sha256": "111c2234d9c1172bef829a25b56afe9ca876ae4bc1c6ac7ed8556a6a5f161667",
+    "original_sha256": "111c2234d9c1172bef829a25b56afe9ca876ae4bc1c6ac7ed8556a6a5f161667",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard2-trial-1280x720-s1/model-after-keyboard.json",
+    "phase": "native",
+    "source": "keyboard2-trial-1280x720-s1/model-after-keyboard.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard2-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "keyboard2-trial-1280x720-s1/result.json",
+    "sha256": "3deb290b5a5ee8ffa7277895e1c0772ed78ba83e5f7a3e52705ce651d67b9c01",
+    "original_sha256": "3deb290b5a5ee8ffa7277895e1c0772ed78ba83e5f7a3e52705ce651d67b9c01",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard2-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "keyboard2-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/keyboard2-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "keyboard2-trial-1280x720-s1/sway.log",
+    "sha256": "ccc2f9715e48690bc4b3749b6d70c2a3b2467b8697fd26f51abf1900ff9c514a",
+    "original_sha256": "ccc2f9715e48690bc4b3749b6d70c2a3b2467b8697fd26f51abf1900ff9c514a",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/map-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "map-trial-1280x720-s1/actions.jsonl",
+    "sha256": "d62fb65de2326c19d6dd30c8e3a3628fcc2b5cea12ceda8a5ff4ac2f4c90cc53",
+    "original_sha256": "d62fb65de2326c19d6dd30c8e3a3628fcc2b5cea12ceda8a5ff4ac2f4c90cc53",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/map-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "map-trial-1280x720-s1/editor.log",
+    "sha256": "c642fd8ae6dab8034f7e55ecc51cf44072cae36fdf21906f80d835b7ac4ef556",
+    "original_sha256": "c642fd8ae6dab8034f7e55ecc51cf44072cae36fdf21906f80d835b7ac4ef556",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/map-trial-1280x720-s1/model-after-tabs.json",
+    "phase": "native",
+    "source": "map-trial-1280x720-s1/model-after-tabs.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/map-trial-1280x720-s1/model-fresh.json",
+    "phase": "native",
+    "source": "map-trial-1280x720-s1/model-fresh.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/map-trial-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "map-trial-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "4127ebe3d8acce465709e99cba578be392b87324cffc6ba3292156f806fe82d1",
+    "original_sha256": "4127ebe3d8acce465709e99cba578be392b87324cffc6ba3292156f806fe82d1",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/map-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "map-trial-1280x720-s1/result.json",
+    "sha256": "fbc3959b4acb5e2faee7878af9266c7a404192216be73cb22250333e3322d426",
+    "original_sha256": "fbc3959b4acb5e2faee7878af9266c7a404192216be73cb22250333e3322d426",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/map-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "map-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/map-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "map-trial-1280x720-s1/sway.log",
+    "sha256": "8a7cc36ba348d789a6e1971d1852ca3bb5da4d559389370da404c57a52cbd986",
+    "original_sha256": "8a7cc36ba348d789a6e1971d1852ca3bb5da4d559389370da404c57a52cbd986",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/margins-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "margins-trial-1280x720-s1/actions.jsonl",
+    "sha256": "670bb6de9fe15425688256d3afe147ba4960828b5a2e68bd1dedcb565063c702",
+    "original_sha256": "670bb6de9fe15425688256d3afe147ba4960828b5a2e68bd1dedcb565063c702",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/margins-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "margins-trial-1280x720-s1/editor.log",
+    "sha256": "fb50bf364e5a06ceba10e69f7c215b0d8fae7328e0488a95533a87b8c3c32726",
+    "original_sha256": "fb50bf364e5a06ceba10e69f7c215b0d8fae7328e0488a95533a87b8c3c32726",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/margins-trial-1280x720-s1/model-after-paste.json",
+    "phase": "native",
+    "source": "margins-trial-1280x720-s1/model-after-paste.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/margins-trial-1280x720-s1/model-after.json",
+    "phase": "native",
+    "source": "margins-trial-1280x720-s1/model-after.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/margins-trial-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "margins-trial-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "2952f2392d629d56b95e5688a2b5288173e9a3d5716b86ee4d44eadcffcb6f44",
+    "original_sha256": "2952f2392d629d56b95e5688a2b5288173e9a3d5716b86ee4d44eadcffcb6f44",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/margins-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "margins-trial-1280x720-s1/result.json",
+    "sha256": "ce7fc5eeb3a68f3fe0ca761d696626d936dcc1b10d5355285aa311bb2be262bc",
+    "original_sha256": "ce7fc5eeb3a68f3fe0ca761d696626d936dcc1b10d5355285aa311bb2be262bc",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/margins-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "margins-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/margins-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "margins-trial-1280x720-s1/sway.log",
+    "sha256": "bf571678fd125ea5e332bb386fcea925badda2958d09248777b4becb20d8ba1f",
+    "original_sha256": "bf571678fd125ea5e332bb386fcea925badda2958d09248777b4becb20d8ba1f",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "overlap-trial-1280x720-s1/actions.jsonl",
+    "sha256": "352014c75ccfc797393960867ca91bd195c2081af8271722bdbfcb4102965377",
+    "original_sha256": "352014c75ccfc797393960867ca91bd195c2081af8271722bdbfcb4102965377",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "overlap-trial-1280x720-s1/editor.log",
+    "sha256": "d4ae8d92078af9b52c8584fd60c5014065ca75036473e993bbb5d6bf7c7ec916",
+    "original_sha256": "d4ae8d92078af9b52c8584fd60c5014065ca75036473e993bbb5d6bf7c7ec916",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap-trial-1280x720-s1/model-left-first.json",
+    "phase": "native",
+    "source": "overlap-trial-1280x720-s1/model-left-first.json",
+    "sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "original_sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap-trial-1280x720-s1/model-placed.json",
+    "phase": "native",
+    "source": "overlap-trial-1280x720-s1/model-placed.json",
+    "sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "original_sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap-trial-1280x720-s1/model-right-first.json",
+    "phase": "native",
+    "source": "overlap-trial-1280x720-s1/model-right-first.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap-trial-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "overlap-trial-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "d9415d5849bd034b3e8b95a5b3180e6c526e65c13cfea1b50528df1758fa225c",
+    "original_sha256": "d9415d5849bd034b3e8b95a5b3180e6c526e65c13cfea1b50528df1758fa225c",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "overlap-trial-1280x720-s1/result.json",
+    "sha256": "8170c52bfe9354455e35404d6afc5afdefff83a5172ff1e7d6a069cdefc104e0",
+    "original_sha256": "8170c52bfe9354455e35404d6afc5afdefff83a5172ff1e7d6a069cdefc104e0",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "overlap-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "overlap-trial-1280x720-s1/sway.log",
+    "sha256": "b700b8900c25eca95979b153cf0289476268b3197a30d0e5c199c5d9d26c0c38",
+    "original_sha256": "b700b8900c25eca95979b153cf0289476268b3197a30d0e5c199c5d9d26c0c38",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/actions.jsonl",
+    "sha256": "173f658f3a3f91b1632dfb50cd9cf643ee391277adde785d052ae5159fbafb54",
+    "original_sha256": "173f658f3a3f91b1632dfb50cd9cf643ee391277adde785d052ae5159fbafb54",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/editor.log",
+    "sha256": "1a43a237e6608b7f0bb6d81485b6415b5bda1c81d9feb52a851f1ec35c568e74",
+    "original_sha256": "1a43a237e6608b7f0bb6d81485b6415b5bda1c81d9feb52a851f1ec35c568e74",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/model-left-first.json",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/model-left-first.json",
+    "sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "original_sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/model-placed.json",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/model-placed.json",
+    "sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "original_sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/model-redo.json",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/model-redo.json",
+    "sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "original_sha256": "4436225626f6c90e6cff2c0d76a86ca27cb378f0b153a7a84b9ed5c03f4293b7",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/model-right-first.json",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/model-right-first.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/model-undo.json",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/model-undo.json",
+    "sha256": "8eab9ba410cd5f91a07c1e1a080feeef443131483f36b4edf5997c22a53da8dc",
+    "original_sha256": "8eab9ba410cd5f91a07c1e1a080feeef443131483f36b4edf5997c22a53da8dc",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "51fc5010e54a3167f559b1b7daef243244b33d166bf03886119b34a143ff3d62",
+    "original_sha256": "51fc5010e54a3167f559b1b7daef243244b33d166bf03886119b34a143ff3d62",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/result.json",
+    "sha256": "6a59af4bf7e1c3dc0912ba4f60b38051baab5222c0c623a761e5b716f29a0ffe",
+    "original_sha256": "6a59af4bf7e1c3dc0912ba4f60b38051baab5222c0c623a761e5b716f29a0ffe",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/overlap2-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "overlap2-trial-1280x720-s1/sway.log",
+    "sha256": "6d65dea0652a88995e24a7d64ed4560e095938335a55209e2c939a0633b84e5f",
+    "original_sha256": "6d65dea0652a88995e24a7d64ed4560e095938335a55209e2c939a0633b84e5f",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/actions.jsonl",
+    "sha256": "84049ebcb325e0163473dd8db71d5334709fa61d6bc43bb92d0f4bb9e69f31d4",
+    "original_sha256": "84049ebcb325e0163473dd8db71d5334709fa61d6bc43bb92d0f4bb9e69f31d4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/editor.log",
+    "sha256": "26808aaa0c4b1559f58a36b67d946f7b26bf0decccbd3d7c1fe38d287dc5d16d",
+    "original_sha256": "26808aaa0c4b1559f58a36b67d946f7b26bf0decccbd3d7c1fe38d287dc5d16d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/model-after-inspect.json",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/model-after-inspect.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/model-after-modal.json",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/model-after-modal.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/model-after-stroke.json",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/model-after-stroke.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/model-field.json",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/model-field.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/model-initial.json",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/model-recovered.json",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/model-recovered.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "0d3b38ccf5c7e22e105040605c94951593894f4c0481b08687c6db4b3d87754a",
+    "original_sha256": "0d3b38ccf5c7e22e105040605c94951593894f4c0481b08687c6db4b3d87754a",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/result.json",
+    "sha256": "5c63460629014435c81652f41d2017ee70e3d197370e2843fe3496857d4b7927",
+    "original_sha256": "5c63460629014435c81652f41d2017ee70e3d197370e2843fe3496857d4b7927",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/owners-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "owners-trial-1280x720-s1/sway.log",
+    "sha256": "e3a1355dff1aeeb80a577f265e53da379b389782a843d68f12c70f1b980f7df0",
+    "original_sha256": "e3a1355dff1aeeb80a577f265e53da379b389782a843d68f12c70f1b980f7df0",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/pair-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "pair-trial-1280x720-s1/actions.jsonl",
+    "sha256": "2e988a9cddbc7b64ef9f2491e9879891312f7ef2704c6f10f1ca5340f44d8bf1",
+    "original_sha256": "2e988a9cddbc7b64ef9f2491e9879891312f7ef2704c6f10f1ca5340f44d8bf1",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/pair-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "pair-trial-1280x720-s1/editor.log",
+    "sha256": "f2d1553209cc6c787e151c4f447b2b29712f8aebb62a7bed4c96485774e729c5",
+    "original_sha256": "f2d1553209cc6c787e151c4f447b2b29712f8aebb62a7bed4c96485774e729c5",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/pair-trial-1280x720-s1/model-initial.json",
+    "phase": "native",
+    "source": "pair-trial-1280x720-s1/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/pair-trial-1280x720-s1/model-sentinel.json",
+    "phase": "native",
+    "source": "pair-trial-1280x720-s1/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/pair-trial-1280x720-s1/model-short-picks.json",
+    "phase": "native",
+    "source": "pair-trial-1280x720-s1/model-short-picks.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/pair-trial-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "pair-trial-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "6954d5000e84d5bace5756b13a5a29d66fc2344b631ca8728271cd4a4a369a8d",
+    "original_sha256": "6954d5000e84d5bace5756b13a5a29d66fc2344b631ca8728271cd4a4a369a8d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/pair-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "pair-trial-1280x720-s1/result.json",
+    "sha256": "dc02e94a2612e6ec2898062c530bd55a2b53bb9b3f91186a1e8083d25b3ab071",
+    "original_sha256": "dc02e94a2612e6ec2898062c530bd55a2b53bb9b3f91186a1e8083d25b3ab071",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/pair-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "pair-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/pair-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "pair-trial-1280x720-s1/sway.log",
+    "sha256": "46908db4fb83299454838f9dfc7bd5f622405828220d9c6a3398cbb65f8a5089",
+    "original_sha256": "46908db4fb83299454838f9dfc7bd5f622405828220d9c6a3398cbb65f8a5089",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/actions.jsonl",
+    "sha256": "01608bf2ee9e9622867d7ff8c64884ac333dee27a11977db77b4d80fbd7641ac",
+    "original_sha256": "01608bf2ee9e9622867d7ff8c64884ac333dee27a11977db77b4d80fbd7641ac",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/editor.log",
+    "sha256": "4e79bfb5a13228688336cb0af9e15fc1bd1b6b216e014764fbe83ca52b52b6ac",
+    "original_sha256": "4e79bfb5a13228688336cb0af9e15fc1bd1b6b216e014764fbe83ca52b52b6ac",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/model-after-menu.json",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/model-after-paste.json",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/model-after-paste.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/model-final.json",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/model-final.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/model-initial.json",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/model-redo-sentinel.json",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/model-redo-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/model-sentinel.json",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/model-undo-sentinel.json",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/model-undo-sentinel.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "8e602b1a7d02f83bd3c03e767288a9379dca1d8d4e37b657bfa45b72c80383bf",
+    "original_sha256": "8e602b1a7d02f83bd3c03e767288a9379dca1d8d4e37b657bfa45b72c80383bf",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/result.json",
+    "sha256": "c26b982d3b5d67e46d54a9ead2bf6be2baba98a2d978e6e400f30d49191e601b",
+    "original_sha256": "c26b982d3b5d67e46d54a9ead2bf6be2baba98a2d978e6e400f30d49191e601b",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-base-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "r2-base-1280x720-s1/sway.log",
+    "sha256": "009f5d385aeff33af622df58d9bdd9a5f64440a65fe1c8884638cf70935d1403",
+    "original_sha256": "009f5d385aeff33af622df58d9bdd9a5f64440a65fe1c8884638cf70935d1403",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/actions.jsonl",
+    "sha256": "49baebd26786f9ec68bda1c828bb50906f03f0d09c25b94def910a153b5579fe",
+    "original_sha256": "49baebd26786f9ec68bda1c828bb50906f03f0d09c25b94def910a153b5579fe",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/editor.log",
+    "sha256": "85053070c96a6b31c5cccb3aa713ac2e1ec057fe5f415d3ade775f3a44f5ea3b",
+    "original_sha256": "85053070c96a6b31c5cccb3aa713ac2e1ec057fe5f415d3ade775f3a44f5ea3b",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/model-after-menu.json",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/model-initial.json",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/model-sentinel.json",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/model-short-picks.json",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/model-short-picks.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "a8b863e2c02fb06d9b948ce0fc3ef65333a0ca78783a553c3eaaac5ae792d92e",
+    "original_sha256": "a8b863e2c02fb06d9b948ce0fc3ef65333a0ca78783a553c3eaaac5ae792d92e",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/result.json",
+    "sha256": "3b4b384d51e41e70ae2256e1cb19b684ae0c2c348330587d590ea9a8430dac85",
+    "original_sha256": "3b4b384d51e41e70ae2256e1cb19b684ae0c2c348330587d590ea9a8430dac85",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r2-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "r2-trial-1280x720-s1/sway.log",
+    "sha256": "2ed9b235712b55cec03c1af651e048c208a186f5e7dec9ab82493929da4a3fe1",
+    "original_sha256": "2ed9b235712b55cec03c1af651e048c208a186f5e7dec9ab82493929da4a3fe1",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/actions.jsonl",
+    "sha256": "18cef5a676fbd2556bf7b658167725233fa916108c5273417eebf3e69442f3d4",
+    "original_sha256": "18cef5a676fbd2556bf7b658167725233fa916108c5273417eebf3e69442f3d4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/editor.log",
+    "sha256": "696320325b6b45e55127153a9eb015e0490eecf9c7dbd3e56e31641541545358",
+    "original_sha256": "696320325b6b45e55127153a9eb015e0490eecf9c7dbd3e56e31641541545358",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/model-after-menu.json",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/model-after-paste.json",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/model-after-paste.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/model-final.json",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/model-final.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/model-initial.json",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/model-redo-sentinel.json",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/model-redo-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/model-sentinel.json",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/model-undo-sentinel.json",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/model-undo-sentinel.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "9531df9fdf9a33b7d4c3a74e0b7a40469ba763296819434fb1a3149613165fb2",
+    "original_sha256": "9531df9fdf9a33b7d4c3a74e0b7a40469ba763296819434fb1a3149613165fb2",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/result.json",
+    "sha256": "cf30a9e30c5aa2c4005d47a5e558be413987761c0650aa7bc34e2b50d87ea5a8",
+    "original_sha256": "cf30a9e30c5aa2c4005d47a5e558be413987761c0650aa7bc34e2b50d87ea5a8",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-base-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "r3-base-1280x720-s1/sway.log",
+    "sha256": "c6b16fb3214a60cd986a568912a17204b17d7b72c7c9561d917bed9db3a03bee",
+    "original_sha256": "c6b16fb3214a60cd986a568912a17204b17d7b72c7c9561d917bed9db3a03bee",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/actions.jsonl",
+    "sha256": "72168ded042773a4d707460502bafd56a020d2efce5180a3ab84531305222e1e",
+    "original_sha256": "72168ded042773a4d707460502bafd56a020d2efce5180a3ab84531305222e1e",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/editor.log",
+    "sha256": "28325470ef6288cc2f7a82ab971783618928649d304dff2a3da55399e0516c66",
+    "original_sha256": "28325470ef6288cc2f7a82ab971783618928649d304dff2a3da55399e0516c66",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/model-after-menu.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/model-after-paste.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/model-after-paste.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/model-final.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/model-final.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/model-initial.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/model-redo-pending.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/model-redo-pending.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/model-redo-sentinel.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/model-redo-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/model-sentinel.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/model-short-picks.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/model-short-picks.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/model-undo-sentinel.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/model-undo-sentinel.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "73355bb91e3d966385da26bf92362b551794bb8f8aae3883c2f9a6a39865b1c4",
+    "original_sha256": "73355bb91e3d966385da26bf92362b551794bb8f8aae3883c2f9a6a39865b1c4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/result.json",
+    "sha256": "e78198b3e190f18e8d9a18a83f167df63993ff710077a184c237bd13b61468dd",
+    "original_sha256": "e78198b3e190f18e8d9a18a83f167df63993ff710077a184c237bd13b61468dd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1/sway.log",
+    "sha256": "959110ce276d63da18d22ea206cf651685c3d80377a3da17b9f183340e5d0fbe",
+    "original_sha256": "959110ce276d63da18d22ea206cf651685c3d80377a3da17b9f183340e5d0fbe",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1.5/actions.jsonl",
+    "sha256": "7478f5a9702b775f0799ef2d0d9465d096bd6e492dd6572b040caabdb19f48aa",
+    "original_sha256": "7478f5a9702b775f0799ef2d0d9465d096bd6e492dd6572b040caabdb19f48aa",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1.5/editor.log",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1.5/editor.log",
+    "sha256": "28f596570d5731b92560749cbe84c8bf5425840571ce5bdb36d0a5236afa47f1",
+    "original_sha256": "28f596570d5731b92560749cbe84c8bf5425840571ce5bdb36d0a5236afa47f1",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1.5/model-initial.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1.5/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1.5/model-sentinel.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1.5/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1.5/result.json",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1.5/result.json",
+    "sha256": "1da65e7da6c0982a4d506552c9e3acf2b7ca790fdd4f06a59bcc9fd7782d0091",
+    "original_sha256": "1da65e7da6c0982a4d506552c9e3acf2b7ca790fdd4f06a59bcc9fd7782d0091",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1.5/sway.conf",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1.5/sway.conf",
+    "sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "original_sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r3-trial-1280x720-s1.5/sway.log",
+    "phase": "native",
+    "source": "r3-trial-1280x720-s1.5/sway.log",
+    "sha256": "9569c02b339239d67c31c575d08ecf0a703c147e1b9ed059e82dc532d17e0a5e",
+    "original_sha256": "9569c02b339239d67c31c575d08ecf0a703c147e1b9ed059e82dc532d17e0a5e",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/actions.jsonl",
+    "sha256": "d3f38f92acdc99708dec3d395ebcc23bb9ab9109b0bf5285eb9a9bcf8a509ea9",
+    "original_sha256": "d3f38f92acdc99708dec3d395ebcc23bb9ab9109b0bf5285eb9a9bcf8a509ea9",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/editor.log",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/editor.log",
+    "sha256": "bf7ae455b8690c8cefa72284967e46405e5c074aed62ba34f8a0ca99311ada1d",
+    "original_sha256": "bf7ae455b8690c8cefa72284967e46405e5c074aed62ba34f8a0ca99311ada1d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/model-after-menu.json",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/model-after-paste.json",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/model-after-paste.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/model-final.json",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/model-final.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/model-initial.json",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/model-redo-sentinel.json",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/model-redo-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/model-sentinel.json",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/model-undo-sentinel.json",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/model-undo-sentinel.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/pointer-frames.jsonl",
+    "sha256": "78052eef93d614e760e574b5eeaecefad0e4927eb07d1d7f21fe26a5d0d928e6",
+    "original_sha256": "78052eef93d614e760e574b5eeaecefad0e4927eb07d1d7f21fe26a5d0d928e6",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/result.json",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/result.json",
+    "sha256": "1ffec13ca1f3fb57e59cf7005cdb6923ca45fcdeffe94aa2cbc5d1ff922701c0",
+    "original_sha256": "1ffec13ca1f3fb57e59cf7005cdb6923ca45fcdeffe94aa2cbc5d1ff922701c0",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/sway.conf",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/sway.conf",
+    "sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "original_sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1280x720-s1.5/sway.log",
+    "phase": "native",
+    "source": "r4-base-1280x720-s1.5/sway.log",
+    "sha256": "bb2d3914ee4ad0b2d29dcd35991e4f832d39a25a755768aa4ec78331d6bfcc71",
+    "original_sha256": "bb2d3914ee4ad0b2d29dcd35991e4f832d39a25a755768aa4ec78331d6bfcc71",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/actions.jsonl",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/actions.jsonl",
+    "sha256": "3537328afc46ef88dcda4e68cfda2614a8a58fd8353655f69f1816dcd091f84e",
+    "original_sha256": "3537328afc46ef88dcda4e68cfda2614a8a58fd8353655f69f1816dcd091f84e",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/editor.log",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/editor.log",
+    "sha256": "8a57e852984c68c712fa953ff871ae2b4781d55bc6fa03743237effa173294e6",
+    "original_sha256": "8a57e852984c68c712fa953ff871ae2b4781d55bc6fa03743237effa173294e6",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/model-after-menu.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/model-after-paste.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/model-after-paste.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/model-final.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/model-final.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/model-initial.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/model-redo-sentinel.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/model-redo-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/model-sentinel.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/model-undo-sentinel.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/model-undo-sentinel.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/pointer-frames.jsonl",
+    "sha256": "7125a6264c61e1c7b67100c8a478a801cc4788ce3a8cd9fa5f877ff3d0b1a280",
+    "original_sha256": "7125a6264c61e1c7b67100c8a478a801cc4788ce3a8cd9fa5f877ff3d0b1a280",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/result.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/result.json",
+    "sha256": "3087afd58753ef318f232f44d7b930ed26ac0541bf18cdfc934198648e9501c3",
+    "original_sha256": "3087afd58753ef318f232f44d7b930ed26ac0541bf18cdfc934198648e9501c3",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/sway.conf",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/sway.conf",
+    "sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "original_sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1/sway.log",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1/sway.log",
+    "sha256": "eeb3cae8eee48eb1c2e66de57090541a8441c5b90f7ef9102caf418aca6546f8",
+    "original_sha256": "eeb3cae8eee48eb1c2e66de57090541a8441c5b90f7ef9102caf418aca6546f8",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/actions.jsonl",
+    "sha256": "0980eee9736aa40ec9fe0729c13180f68fe78d717cefab18a40b7551b2b27244",
+    "original_sha256": "0980eee9736aa40ec9fe0729c13180f68fe78d717cefab18a40b7551b2b27244",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/editor.log",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/editor.log",
+    "sha256": "31e2c4c1dfcea329d143f231e3d2fd1953585209c405322a70f27cc7225de906",
+    "original_sha256": "31e2c4c1dfcea329d143f231e3d2fd1953585209c405322a70f27cc7225de906",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/model-after-menu.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/model-after-paste.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/model-after-paste.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/model-final.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/model-final.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/model-initial.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/model-redo-sentinel.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/model-redo-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/model-sentinel.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/model-undo-sentinel.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/model-undo-sentinel.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/pointer-frames.jsonl",
+    "sha256": "8cdd4ecaac1947e363ce0ee1a33f8dbeed2859f35e04218e04544ef02fcbfbb0",
+    "original_sha256": "8cdd4ecaac1947e363ce0ee1a33f8dbeed2859f35e04218e04544ef02fcbfbb0",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/result.json",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/result.json",
+    "sha256": "83fb9c11764458b321940860475d99fd1e218b89752e3169f3aa72a3aae1033e",
+    "original_sha256": "83fb9c11764458b321940860475d99fd1e218b89752e3169f3aa72a3aae1033e",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/sway.conf",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/sway.conf",
+    "sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "original_sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-base-1366x768-s1.5/sway.log",
+    "phase": "native",
+    "source": "r4-base-1366x768-s1.5/sway.log",
+    "sha256": "987e1ad9984f538046f96ee173594556fb06028f38f009193fcc47ab2d88c472",
+    "original_sha256": "987e1ad9984f538046f96ee173594556fb06028f38f009193fcc47ab2d88c472",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/actions.jsonl",
+    "sha256": "3a3f82470f4ae90304cb4e3d9e42d39a9095cff0226485310bda4780d00bfc16",
+    "original_sha256": "3a3f82470f4ae90304cb4e3d9e42d39a9095cff0226485310bda4780d00bfc16",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/editor.log",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/editor.log",
+    "sha256": "fd68c3e96f6e33b01972c64c3a8513b0213d18448303b2cadd8bb91733f7c2e6",
+    "original_sha256": "fd68c3e96f6e33b01972c64c3a8513b0213d18448303b2cadd8bb91733f7c2e6",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/model-after-menu.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/model-after-paste.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/model-after-paste.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/model-final.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/model-final.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/model-initial.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/model-redo-pending.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/model-redo-pending.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/model-redo-sentinel.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/model-redo-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/model-sentinel.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/model-short-picks.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/model-short-picks.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/model-undo-sentinel.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/model-undo-sentinel.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/pointer-frames.jsonl",
+    "sha256": "4f52945df4d2842b4474395fc12d964198052b8783a5cd750d7c8e6e5cb69a23",
+    "original_sha256": "4f52945df4d2842b4474395fc12d964198052b8783a5cd750d7c8e6e5cb69a23",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/result.json",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/result.json",
+    "sha256": "34cba155670a0856b304612c611649c9bab9d4ccf77ec10593b1a6c9be9353a7",
+    "original_sha256": "34cba155670a0856b304612c611649c9bab9d4ccf77ec10593b1a6c9be9353a7",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/sway.conf",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/sway.conf",
+    "sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "original_sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1280x720-s1.5/sway.log",
+    "phase": "native",
+    "source": "r4-trial-1280x720-s1.5/sway.log",
+    "sha256": "851a4204f13b210961d596158b20e1249a5fc0bdcdfdd34469a02ffd9863709c",
+    "original_sha256": "851a4204f13b210961d596158b20e1249a5fc0bdcdfdd34469a02ffd9863709c",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/actions.jsonl",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/actions.jsonl",
+    "sha256": "61caaf9c62cf09ab7dd841c38a9b2652105d438d01999696dd54e75c3df615af",
+    "original_sha256": "61caaf9c62cf09ab7dd841c38a9b2652105d438d01999696dd54e75c3df615af",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/editor.log",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/editor.log",
+    "sha256": "dd513603de1a0863cddf9d48b6cccc6311d79193e274e4b973ed7ccf4d7e5ac0",
+    "original_sha256": "dd513603de1a0863cddf9d48b6cccc6311d79193e274e4b973ed7ccf4d7e5ac0",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/model-after-menu.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/model-after-paste.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/model-after-paste.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/model-final.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/model-final.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/model-initial.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/model-redo-pending.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/model-redo-pending.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/model-redo-sentinel.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/model-redo-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/model-sentinel.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/model-short-picks.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/model-short-picks.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/model-undo-sentinel.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/model-undo-sentinel.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/pointer-frames.jsonl",
+    "sha256": "5c714f28f58044f175e826e90cdcd492eaebedc8fbc0d4f0d88a7bc0a09e20af",
+    "original_sha256": "5c714f28f58044f175e826e90cdcd492eaebedc8fbc0d4f0d88a7bc0a09e20af",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/result.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/result.json",
+    "sha256": "1515fe6913416f305712e08823f40fea6488cd4374d93722e1f49630dc41d452",
+    "original_sha256": "1515fe6913416f305712e08823f40fea6488cd4374d93722e1f49630dc41d452",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/sway.conf",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/sway.conf",
+    "sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "original_sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1/sway.log",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1/sway.log",
+    "sha256": "a4b88eff93375786bb9139525a15a528890edab5cfc34788ef56455a635f7f51",
+    "original_sha256": "a4b88eff93375786bb9139525a15a528890edab5cfc34788ef56455a635f7f51",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/actions.jsonl",
+    "sha256": "db0f34039f5588337ee719d44906f23d969e8505db1f0603d5fc620b97abbc9e",
+    "original_sha256": "db0f34039f5588337ee719d44906f23d969e8505db1f0603d5fc620b97abbc9e",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/editor.log",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/editor.log",
+    "sha256": "33c8b089e6a0639a158e71807d3b3a28cb36e776e4a4d843970f4c8caa175dbd",
+    "original_sha256": "33c8b089e6a0639a158e71807d3b3a28cb36e776e4a4d843970f4c8caa175dbd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/model-after-menu.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/model-after-menu.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/model-after-paste.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/model-after-paste.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/model-final.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/model-final.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/model-initial.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/model-initial.json",
+    "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "original_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/model-redo-pending.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/model-redo-pending.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/model-redo-sentinel.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/model-redo-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/model-sentinel.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/model-sentinel.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/model-short-picks.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/model-short-picks.json",
+    "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "original_sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/model-undo-sentinel.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/model-undo-sentinel.json",
+    "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "original_sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/pointer-frames.jsonl",
+    "sha256": "1f359a46d5acf2f715fccf9cdb17d824a49b9f2492091445b7768b6a0be53f3d",
+    "original_sha256": "1f359a46d5acf2f715fccf9cdb17d824a49b9f2492091445b7768b6a0be53f3d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/result.json",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/result.json",
+    "sha256": "611cd77f7a592094084d9df6120e1535d76e39bebd57669f7ce17afcf40badde",
+    "original_sha256": "611cd77f7a592094084d9df6120e1535d76e39bebd57669f7ce17afcf40badde",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/sway.conf",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/sway.conf",
+    "sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "original_sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/r4-trial-1366x768-s1.5/sway.log",
+    "phase": "native",
+    "source": "r4-trial-1366x768-s1.5/sway.log",
+    "sha256": "dd687d1a12fe0f792dce1bd7a31ebb69bcfdb5d76bb2a10cfdd254b7321cb6c9",
+    "original_sha256": "dd687d1a12fe0f792dce1bd7a31ebb69bcfdb5d76bb2a10cfdd254b7321cb6c9",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1/actions.jsonl",
+    "sha256": "4cd443256253de8da9b253af392b76f58fb4e52115eaefa4e2fc8ed674700146",
+    "original_sha256": "4cd443256253de8da9b253af392b76f58fb4e52115eaefa4e2fc8ed674700146",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1/editor.log",
+    "sha256": "0c73b942b86f2887ab20f382ad79e66c6853dd28f0d13602779f60979978929d",
+    "original_sha256": "0c73b942b86f2887ab20f382ad79e66c6853dd28f0d13602779f60979978929d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "c2f84176fefc1b7c0abe7842230c509007f21d4a6f7a3d334ded0a081cf2e112",
+    "original_sha256": "c2f84176fefc1b7c0abe7842230c509007f21d4a6f7a3d334ded0a081cf2e112",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1/result.json",
+    "sha256": "bfdc0a35080693d51c7ad9271820962d2aed60c82699e12a0fa7b7246e46a146",
+    "original_sha256": "bfdc0a35080693d51c7ad9271820962d2aed60c82699e12a0fa7b7246e46a146",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1/sway.log",
+    "sha256": "c3dbf5931ea0986948112c54a56fe4953c93abf8a37c3b88d03ddab74a018f45",
+    "original_sha256": "c3dbf5931ea0986948112c54a56fe4953c93abf8a37c3b88d03ddab74a018f45",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1.5/actions.jsonl",
+    "sha256": "479d2b928ac5efbd90e3a1944126640601187e31687f1e1f4d415e3748de9536",
+    "original_sha256": "479d2b928ac5efbd90e3a1944126640601187e31687f1e1f4d415e3748de9536",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1.5/editor.log",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1.5/editor.log",
+    "sha256": "566dc3ba13b45bcd893a94b8583c4fc83e7eff107abb79a740b9d8ff011fd325",
+    "original_sha256": "566dc3ba13b45bcd893a94b8583c4fc83e7eff107abb79a740b9d8ff011fd325",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1.5/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1.5/pointer-frames.jsonl",
+    "sha256": "b757e6d2bba26da8a60f2c2d9fb7b5f09494aaf913c6b13e6e4dd35458479fb9",
+    "original_sha256": "b757e6d2bba26da8a60f2c2d9fb7b5f09494aaf913c6b13e6e4dd35458479fb9",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1.5/result.json",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1.5/result.json",
+    "sha256": "11136724529e5ba3f268834c536d2e25b35469b10c30ebfd79fff55ad726c33e",
+    "original_sha256": "11136724529e5ba3f268834c536d2e25b35469b10c30ebfd79fff55ad726c33e",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1.5/sway.conf",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1.5/sway.conf",
+    "sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "original_sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1280x720-s1.5/sway.log",
+    "phase": "native",
+    "source": "ring-base-1280x720-s1.5/sway.log",
+    "sha256": "203cb589216f267335a588ea7dc686d9f94f7a0dff0c6e90d5d25da9a76cc59b",
+    "original_sha256": "203cb589216f267335a588ea7dc686d9f94f7a0dff0c6e90d5d25da9a76cc59b",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1/actions.jsonl",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1/actions.jsonl",
+    "sha256": "014d84be18d43c034a7227b8d218a9f6cfe427b740de98df2ad035202baa090e",
+    "original_sha256": "014d84be18d43c034a7227b8d218a9f6cfe427b740de98df2ad035202baa090e",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1/editor.log",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1/editor.log",
+    "sha256": "73ad7b4d5688e0a26aa0a04051371d3841a00ecc7b9687543c5b73407c21d118",
+    "original_sha256": "73ad7b4d5688e0a26aa0a04051371d3841a00ecc7b9687543c5b73407c21d118",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1/pointer-frames.jsonl",
+    "sha256": "d670973390e9974f11d3427ac5d1a9ba777b2e41ba3c8d609f18493a6a624578",
+    "original_sha256": "d670973390e9974f11d3427ac5d1a9ba777b2e41ba3c8d609f18493a6a624578",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1/result.json",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1/result.json",
+    "sha256": "65d103928a1a765f01ca381ece3a5eeab0a998476a1496988a05538b476f0c5d",
+    "original_sha256": "65d103928a1a765f01ca381ece3a5eeab0a998476a1496988a05538b476f0c5d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1/sway.conf",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1/sway.conf",
+    "sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "original_sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1/sway.log",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1/sway.log",
+    "sha256": "e9e1e83287a93eef763c8c6a62cddd21efef9ccf07dcc4a2b3cfe55d86543221",
+    "original_sha256": "e9e1e83287a93eef763c8c6a62cddd21efef9ccf07dcc4a2b3cfe55d86543221",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1.5/actions.jsonl",
+    "sha256": "2efed42ebfa3bfdc46436c41f413921e4069f0d49aca6b2ede0ba68c1577b3e3",
+    "original_sha256": "2efed42ebfa3bfdc46436c41f413921e4069f0d49aca6b2ede0ba68c1577b3e3",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1.5/editor.log",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1.5/editor.log",
+    "sha256": "3f5d73b0a2bcfc1fd9270da1fa4b0c34136acb2eed7b6c6d6179df8e5398224a",
+    "original_sha256": "3f5d73b0a2bcfc1fd9270da1fa4b0c34136acb2eed7b6c6d6179df8e5398224a",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1.5/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1.5/pointer-frames.jsonl",
+    "sha256": "9e400b2b27d0ad32a40db488f2e78faf2484f8d4f9d59045617f7fbe08a74a43",
+    "original_sha256": "9e400b2b27d0ad32a40db488f2e78faf2484f8d4f9d59045617f7fbe08a74a43",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1.5/result.json",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1.5/result.json",
+    "sha256": "76cca75a9f1f1f03d806b4d5fb1ba15e5aa07742ba907a7abb3da1d7e234cfe4",
+    "original_sha256": "76cca75a9f1f1f03d806b4d5fb1ba15e5aa07742ba907a7abb3da1d7e234cfe4",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1.5/sway.conf",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1.5/sway.conf",
+    "sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "original_sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-base-1366x768-s1.5/sway.log",
+    "phase": "native",
+    "source": "ring-base-1366x768-s1.5/sway.log",
+    "sha256": "2b1d1bbe037149fb08e656e49d1876d40f80a9519d2a51d2f1691b9dac1c4456",
+    "original_sha256": "2b1d1bbe037149fb08e656e49d1876d40f80a9519d2a51d2f1691b9dac1c4456",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1/actions.jsonl",
+    "sha256": "5b7261244872aa95d6b4c469b493200ce705428c25ed8f91ab4e821ae7aac4ce",
+    "original_sha256": "5b7261244872aa95d6b4c469b493200ce705428c25ed8f91ab4e821ae7aac4ce",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1/editor.log",
+    "sha256": "05a593be85202bc66bf7d7bfc7bf0abbadc1b0183b15fc4b83163134e9a268fe",
+    "original_sha256": "05a593be85202bc66bf7d7bfc7bf0abbadc1b0183b15fc4b83163134e9a268fe",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1/pointer-frames.jsonl",
+    "sha256": "36ed896d8b1bee51b9dcfbd5ac8379eb882bda132df9c18bfd003d1c1918710a",
+    "original_sha256": "36ed896d8b1bee51b9dcfbd5ac8379eb882bda132df9c18bfd003d1c1918710a",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1/result.json",
+    "sha256": "814e4f445507fafd5179d3726a2c937e73c77633bc38e78095cda059505b4681",
+    "original_sha256": "814e4f445507fafd5179d3726a2c937e73c77633bc38e78095cda059505b4681",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1/sway.log",
+    "sha256": "8c549b6e258312351c40033052cb472b29fec0bde3db254881818f9ab5a203db",
+    "original_sha256": "8c549b6e258312351c40033052cb472b29fec0bde3db254881818f9ab5a203db",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1.5/actions.jsonl",
+    "sha256": "a99feb613897686105d122fa19cd9828d320ebbc57be2445dc398fad82554990",
+    "original_sha256": "a99feb613897686105d122fa19cd9828d320ebbc57be2445dc398fad82554990",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1.5/editor.log",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1.5/editor.log",
+    "sha256": "d55b8c32a30fa984c8a7f57a1634248ee4afa3f83a520ffccb3e58ea9241d2fd",
+    "original_sha256": "d55b8c32a30fa984c8a7f57a1634248ee4afa3f83a520ffccb3e58ea9241d2fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1.5/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1.5/pointer-frames.jsonl",
+    "sha256": "dac6aa98f76c95c4e87cdaaf56c6866cdd2f62baa589598975416fe08eba3607",
+    "original_sha256": "dac6aa98f76c95c4e87cdaaf56c6866cdd2f62baa589598975416fe08eba3607",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1.5/result.json",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1.5/result.json",
+    "sha256": "09167fc22cd54c7cfb34c9bbe0c313d78ea72d7e1e393c8b51816b8af88b7124",
+    "original_sha256": "09167fc22cd54c7cfb34c9bbe0c313d78ea72d7e1e393c8b51816b8af88b7124",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1.5/sway.conf",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1.5/sway.conf",
+    "sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "original_sha256": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1280x720-s1.5/sway.log",
+    "phase": "native",
+    "source": "ring-trial-1280x720-s1.5/sway.log",
+    "sha256": "0dc4399194e5f826bc6d676d3187f4809707a8058bcc62c854acf50228ed6374",
+    "original_sha256": "0dc4399194e5f826bc6d676d3187f4809707a8058bcc62c854acf50228ed6374",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1/actions.jsonl",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1/actions.jsonl",
+    "sha256": "d420872325c02f7ecf44fed534b89fd49d890f00c61ef59d6b00755a2d0cd113",
+    "original_sha256": "d420872325c02f7ecf44fed534b89fd49d890f00c61ef59d6b00755a2d0cd113",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1/editor.log",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1/editor.log",
+    "sha256": "69ed9efcf58f4537eabd820e2b943d5f38c6402ab3654c17f10076a419b3d65f",
+    "original_sha256": "69ed9efcf58f4537eabd820e2b943d5f38c6402ab3654c17f10076a419b3d65f",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1/pointer-frames.jsonl",
+    "sha256": "74ba7dcaae3cd7700ad04353701d63011776b4bae77de46f96b6b0198407d0b7",
+    "original_sha256": "74ba7dcaae3cd7700ad04353701d63011776b4bae77de46f96b6b0198407d0b7",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1/result.json",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1/result.json",
+    "sha256": "090278f559134087b3f1fbee41d547ff2e0d50d0f926323fc9818051b0994700",
+    "original_sha256": "090278f559134087b3f1fbee41d547ff2e0d50d0f926323fc9818051b0994700",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1/sway.conf",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1/sway.conf",
+    "sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "original_sha256": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1/sway.log",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1/sway.log",
+    "sha256": "35f2cec313b674373c68ee7b3a23f881567e839463756f3616f22b082177687d",
+    "original_sha256": "35f2cec313b674373c68ee7b3a23f881567e839463756f3616f22b082177687d",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1.5/actions.jsonl",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1.5/actions.jsonl",
+    "sha256": "9317e6f7c2d6bf50103a8e000ada9fe997a8ce1cb5c6663fc232faaed3247091",
+    "original_sha256": "9317e6f7c2d6bf50103a8e000ada9fe997a8ce1cb5c6663fc232faaed3247091",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1.5/editor.log",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1.5/editor.log",
+    "sha256": "8b5757ad023d7ea0d8f0ca3abcecc6f8dfbdd12ba6cf7ad5f9680d9d51e86bf3",
+    "original_sha256": "8b5757ad023d7ea0d8f0ca3abcecc6f8dfbdd12ba6cf7ad5f9680d9d51e86bf3",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1.5/pointer-frames.jsonl",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1.5/pointer-frames.jsonl",
+    "sha256": "c1ac3caf714acc185ee198ee83429e93f3f9fc41021d57d404e845ea04e6af83",
+    "original_sha256": "c1ac3caf714acc185ee198ee83429e93f3f9fc41021d57d404e845ea04e6af83",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1.5/result.json",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1.5/result.json",
+    "sha256": "9fdec1e6620ba53265cac5f0a58fa0b8f938cf451a2ed0eb91f344979afb1b24",
+    "original_sha256": "9fdec1e6620ba53265cac5f0a58fa0b8f938cf451a2ed0eb91f344979afb1b24",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1.5/sway.conf",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1.5/sway.conf",
+    "sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "original_sha256": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/ring-trial-1366x768-s1.5/sway.log",
+    "phase": "native",
+    "source": "ring-trial-1366x768-s1.5/sway.log",
+    "sha256": "bff45af62ddeebfa9e27ee8a8d4a3e96dea0de3f7b5b1f57f81e3b54fcfb9442",
+    "original_sha256": "bff45af62ddeebfa9e27ee8a8d4a3e96dea0de3f7b5b1f57f81e3b54fcfb9442",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/standard-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "standard-trial-1280x720-s1/actions.jsonl",
+    "sha256": "35597ef9d8bc5b4836255e5e65dc24ba18002de1ed5c37c52180df8549dbbadf",
+    "original_sha256": "35597ef9d8bc5b4836255e5e65dc24ba18002de1ed5c37c52180df8549dbbadf",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/standard-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "standard-trial-1280x720-s1/editor.log",
+    "sha256": "d8bd9f6fedd3989a0acb4c3881313746f6a5bdf52bf8ca2095155882b0e2033c",
+    "original_sha256": "d8bd9f6fedd3989a0acb4c3881313746f6a5bdf52bf8ca2095155882b0e2033c",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/standard-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "standard-trial-1280x720-s1/result.json",
+    "sha256": "34e48d3d19e7042b15bc363661ef57976b4a5204774192f25cc25a857f01cd1c",
+    "original_sha256": "34e48d3d19e7042b15bc363661ef57976b4a5204774192f25cc25a857f01cd1c",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/standard-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "standard-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/standard-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "standard-trial-1280x720-s1/sway.log",
+    "sha256": "36b36604aff9c4aaa4342f7a0e55d128947f6ba98b9258ffa8238ad4d111a7cb",
+    "original_sha256": "36b36604aff9c4aaa4342f7a0e55d128947f6ba98b9258ffa8238ad4d111a7cb",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/tabs-trial-1280x720-s1/actions.jsonl",
+    "phase": "native",
+    "source": "tabs-trial-1280x720-s1/actions.jsonl",
+    "sha256": "f224a4c73ab53208d619a27eaf200ab34ce6148ad16111b6912c2a8f465eb6f6",
+    "original_sha256": "f224a4c73ab53208d619a27eaf200ab34ce6148ad16111b6912c2a8f465eb6f6",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/tabs-trial-1280x720-s1/editor.log",
+    "phase": "native",
+    "source": "tabs-trial-1280x720-s1/editor.log",
+    "sha256": "3feabc6c3318a478d73eef41283a9ff948cc7067ce17a3aba93b1d306696c3c2",
+    "original_sha256": "3feabc6c3318a478d73eef41283a9ff948cc7067ce17a3aba93b1d306696c3c2",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/tabs-trial-1280x720-s1/result.json",
+    "phase": "native",
+    "source": "tabs-trial-1280x720-s1/result.json",
+    "sha256": "52155b3aa66ac47c9ee6359f3911594dce4eab61c1b0a6e1cbb59d7c37621481",
+    "original_sha256": "52155b3aa66ac47c9ee6359f3911594dce4eab61c1b0a6e1cbb59d7c37621481",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/tabs-trial-1280x720-s1/sway.conf",
+    "phase": "native",
+    "source": "tabs-trial-1280x720-s1/sway.conf",
+    "sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "original_sha256": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "redacted": false
+  },
+  {
+    "file": "native/runs/tabs-trial-1280x720-s1/sway.log",
+    "phase": "native",
+    "source": "tabs-trial-1280x720-s1/sway.log",
+    "sha256": "2b269bb646c417f318f235c0a8c1a458c50ef8d278834fc378ec7d1b9ab70367",
+    "original_sha256": "2b269bb646c417f318f235c0a8c1a458c50ef8d278834fc378ec7d1b9ab70367",
+    "redacted": false
+  },
+  {
+    "file": "visual/manifest.json",
+    "phase": "native",
+    "source": "evidence-public/manifest.json",
+    "sha256": "69547aaaccf197592834d41046e4a8cd787dbde1fabc9850e71558382a2378b3",
+    "original_sha256": "69547aaaccf197592834d41046e4a8cd787dbde1fabc9850e71558382a2378b3",
+    "redacted": false
+  },
+  {
+    "file": "visual/source-provenance.json",
+    "phase": "native",
+    "source": "evidence-public/source-provenance.json",
+    "sha256": "d9293eb7d3a67955f668c57e7bc78a811bb8e0416acca1c2bbf9f0138fb6125b",
+    "original_sha256": "d9293eb7d3a67955f668c57e7bc78a811bb8e0416acca1c2bbf9f0138fb6125b",
+    "redacted": false
+  },
+  {
+    "file": "visual/recording/recording-provenance.json",
+    "phase": "native",
+    "source": "evidence-public/recording/recording-provenance.json",
+    "sha256": "90c5f2615330e2ebe07bef1e21de747a7ea2cfbad00161f38e60ded77dc7acdf",
+    "original_sha256": "90c5f2615330e2ebe07bef1e21de747a7ea2cfbad00161f38e60ded77dc7acdf",
+    "redacted": false
+  },
+  {
+    "file": "visual/recording/README.md",
+    "phase": "native",
+    "source": "evidence-public/recording/README.md",
+    "sha256": "301e2e0b750c15e73930255ddca01ffade5aaf9d71203c0cc576dacb4e93565a",
+    "original_sha256": "301e2e0b750c15e73930255ddca01ffade5aaf9d71203c0cc576dacb4e93565a",
+    "redacted": false
+  }
+]

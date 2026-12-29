@@ -1,0 +1,50 @@
+Running as unit: run-p2141340-i2133639.scope; invocation ID: 2536945f5e2b4eb299cf403090876749
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-click/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-click/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-click/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.33s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-click/target/debug/build/bdrpg-editor/05fb19dac91075b9/out/bdrpg_editor-05fb19dac91075b9)
+
+running 4 tests
+test palette::persistent_menu_fits_each_corner_and_selects_the_same_sector ... FAILED
+test shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click ... FAILED
+test shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map ... FAILED
+test workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting ... FAILED
+
+failures:
+
+---- palette::persistent_menu_fits_each_corner_and_selects_the_same_sector stdout ----
+
+thread 'palette::persistent_menu_fits_each_corner_and_selects_the_same_sector' (2141597) panicked at src/palette.rs:590:5:
+assertion `left == right` failed
+  left: Dismissed
+ right: Chosen(Wall)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click stdout ----
+
+thread 'shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click' (2141598) panicked at src/shortcuts.rs:2681:13:
+assertion `left == right` failed
+  left: Wall
+ right: Floor
+
+---- shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map stdout ----
+
+thread 'shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map' (2141599) panicked at src/shortcuts.rs:2736:9:
+assertion failed: !e.canvas.palette_open() && e.session.tool == Tool::Floor
+
+---- workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting stdout ----
+
+thread 'workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting' (2141601) panicked at src/workspace/inventory.rs:2646:9:
+assertion failed: !h.state().canvas.inspection.picking && !h.state().canvas.palette_open()
+
+
+failures:
+    palette::persistent_menu_fits_each_corner_and_selects_the_same_sector
+    shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click
+    shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map
+    workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 621 filtered out; finished in 0.34s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

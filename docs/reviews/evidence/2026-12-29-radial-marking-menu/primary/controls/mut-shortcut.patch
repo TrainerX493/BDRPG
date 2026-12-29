@@ -1,0 +1,10 @@
+--- a/desktop/src/shortcuts.rs
++++ b/desktop/src/shortcuts.rs
+@@ -676,6 +676,7 @@
+         && (editor.canvas.right_active() || new_right);
+     if right_owns {
+         editor.canvas.claim_right_pass(pass);
++        if ctx.input(|i| i.key_pressed(Key::X)) { Action::Cut.run(editor); }
+         // Egui already derived directional focus movement from the raw
+         // input. Removing Tab/arrow events alone would still move focus and
+         // its suffix could activate a newly focused numeric/control widget.

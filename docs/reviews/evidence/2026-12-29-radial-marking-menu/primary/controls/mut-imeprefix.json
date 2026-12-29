@@ -1,0 +1,20 @@
+{
+  "patch_sha256": "e125a25c43ea2abb4107453da07b3aa18ff548d22b01fc6fb727b9ad664e2701",
+  "log_sha256": "0154cb0c7c7e068edd5cbc7300b45ac6190e52fd7564fe66ea6bd65818b4a2ff",
+  "cases": [
+    {
+      "test": "input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2287",
+      "assertion": "assertion `left == right` failed"
+    },
+    {
+      "test": "input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2403",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

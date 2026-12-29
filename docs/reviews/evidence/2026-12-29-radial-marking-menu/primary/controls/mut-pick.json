@@ -1,0 +1,41 @@
+{
+  "patch_sha256": "103aba721c224a4813ee1887992910ce5cf4b1ae4aad7b10a3d5220b0b274742",
+  "log_sha256": "012537a4715c7af9d7c8809ef1e957742f67f32ced674f23f177da07c64995c3",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1459",
+      "assertion": "assertion failed: !h.state().canvas.inspection.picking"
+    },
+    {
+      "test": "input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2053",
+      "assertion": "assertion failed: !e.canvas.palette_open() && !e.canvas.inspection.picking"
+    },
+    {
+      "test": "shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures",
+      "verdict": "assertion failure",
+      "location": "src/shortcuts.rs",
+      "line": "2541",
+      "assertion": "assertion failed: !editor.canvas.inspection.picking"
+    },
+    {
+      "test": "workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1934",
+      "assertion": "assertion failed: !h.state().canvas.inspection.picking"
+    },
+    {
+      "test": "workspace::tests::selection::focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1912",
+      "assertion": "assertion failed: !h.state().canvas.inspection.picking"
+    }
+  ]
+}

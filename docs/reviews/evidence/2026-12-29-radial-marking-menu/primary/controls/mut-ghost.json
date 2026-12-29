@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "bba96ce0fe2b46b807b693af012b8f64dcc2a410eb9540d34366439ce8aa702d",
+  "log_sha256": "5c539e8b367c9c2caa55fdd5274379da1f5085458bc4bcd7504de3a210b1ce39",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1684",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

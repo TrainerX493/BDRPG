@@ -1,0 +1,21 @@
+--- a/desktop/src/shortcuts.rs
++++ b/desktop/src/shortcuts.rs
+@@ -670,7 +670,6 @@
+     let right_owns = input_allowed
+         && !external
+         && !elevation_click
+-        && !field_focus
+         && number.is_none()
+         && !editor.canvas.right_has_other_control_press(ctx)
+         && (editor.canvas.right_active() || new_right);
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -1050,7 +1050,7 @@
+     let secondary_enabled = editor.was_focused
+         && editor.dialog.is_none()
+         && editor.renaming.is_none()
+-        && !ui.ctx().text_edit_focused()
++        
+         && !egui::Popup::is_any_open(ui.ctx())
+         && editor
+             .canvas

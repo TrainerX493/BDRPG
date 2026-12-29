@@ -1,0 +1,11 @@
+--- a/desktop/src/palette.rs
++++ b/desktop/src/palette.rs
+@@ -92,7 +92,7 @@
+         }
+         let delta = at - self.center;
+         let radius = delta.length();
+-        if radius < self.inner() || radius > self.outer() {
++        if radius > self.outer() {
+             return None;
+         }
+         let angle = delta.x.atan2(-delta.y).rem_euclid(TAU);

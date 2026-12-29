@@ -1,0 +1,13 @@
+Running as unit: run-p2142944-i2133848.scope; invocation ID: b4b8ee660a484876a778b65df3595b4e
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-numowner/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-numowner/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-numowner/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.19s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-numowner/target/debug/build/bdrpg-editor/d2331053f68b54c2/out/bdrpg_editor-d2331053f68b54c2)
+
+running 2 tests
+test input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author ... ok
+test input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 623 filtered out; finished in 0.23s
+

@@ -1,0 +1,11 @@
+--- a/desktop/src/palette.rs
++++ b/desktop/src/palette.rs
+@@ -373,7 +373,7 @@
+                     egui::FontId::proportional(11. * scale),
+                     color,
+                 );
+-                if clickable && response.clicked() && !response.clicked_by(PointerButton::Primary) {
++                if clickable && response.clicked() && !response.clicked_by(PointerButton::Primary) && false {
+                     outcome = Outcome::Chosen(brush);
+                 }
+                 response.on_hover_text(format!("{name}  {}", keys.hint(Action::Brush(brush))));

@@ -1,0 +1,25 @@
+Running as unit: run-p2142483-i2137229.scope; invocation ID: a052451940fc4b93986336fd92d4d016
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-mixed/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-mixed/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-mixed/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.12s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-mixed/target/debug/build/bdrpg-editor/2c290819347e349a/out/bdrpg_editor-2c290819347e349a)
+
+running 1 test
+test input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery ... FAILED
+
+failures:
+
+---- input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery stdout ----
+
+thread 'input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery' (2142640) panicked at src/input.rs:2110:9:
+assertion failed: h.interrupted()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.12s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

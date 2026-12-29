@@ -1,0 +1,475 @@
+{"ms": 250886592, "event": "capture", "name": "0-start", "sha256": "2cbe7bab4197f6704b4cbe194bc07f26e5d554998dacf0b88a3a0b3920381ac1"}
+{"ms": 250886600, "event": "case", "role": "trial", "size": "1280x720", "scale": 1.5, "ui": {"map_rect_px": [316, 164, 738, 686], "anchor_px": [527, 301], "brush_sample_px": {"Floor": [135, 391], "Erase": [135, 423], "Wall": [135, 455], "Door": [135, 486], "Clear": [135, 518], "Fill": [135, 550], "Select": [135, 581]}, "inspector_rect_px": [748, 225, 1275, 405], "ring_center_px": [527, 426], "ring_outer_px": 160.5, "ring_inner_px": 37.5, "ring_edge_center_px": [568, 516], "p_ring_center_px": [527, 426]}, "executable_sha256": "042bbbe07e73e2fbfeec4ed73f3bc645817cb60240314a47307658bd04a33115", "fixture_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4", "fixed_camera": [8.5, 5, 11]}
+{"ms": 250886600, "event": "move", "at": [640, 716]}
+{"ms": 250886926, "event": "calibrated", "anchor_px": [527, 301], "camera": [8.5, 5, 11], "ordinary": [461, 433], "empty": [642, 499]}
+{"ms": 250886987, "event": "capture", "name": "calibrated-dense", "sha256": "2cbe7bab4197f6704b4cbe194bc07f26e5d554998dacf0b88a3a0b3920381ac1"}
+{"ms": 250886988, "event": "key", "key": "Ctrl+F"}
+{"ms": 250887202, "event": "move", "at": [640, 716]}
+{"ms": 250887402, "event": "key", "key": "Ctrl+E"}
+{"ms": 250887616, "event": "move", "at": [640, 716]}
+{"ms": 250887814, "event": "key", "key": "Ctrl+W"}
+{"ms": 250888030, "event": "move", "at": [640, 716]}
+{"ms": 250888239, "event": "key", "key": "Ctrl+B"}
+{"ms": 250888489, "event": "move", "at": [640, 716]}
+{"ms": 250888725, "event": "key", "key": "Ctrl+M"}
+{"ms": 250888970, "event": "move", "at": [640, 716]}
+{"ms": 250889169, "event": "key", "key": "Ctrl+Shift+D"}
+{"ms": 250889385, "event": "move", "at": [640, 716]}
+{"ms": 250889584, "event": "key", "key": "Ctrl+Shift+C"}
+{"ms": 250889804, "event": "move", "at": [640, 716]}
+{"ms": 250890018, "event": "brush-signatures", "signatures": {"Floor": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]], "Erase": [[27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]], "Wall": [[27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]], "Fill": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27]], "Select": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27]], "Door": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27]], "Clear": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128]]}, "samples": {"Floor": [135, 391], "Erase": [135, 423], "Wall": [135, 455], "Door": [135, 486], "Clear": [135, 518], "Fill": [135, 550], "Select": [135, 581]}}
+{"ms": 250890018, "event": "key", "key": "Ctrl+F"}
+{"ms": 250890239, "event": "key", "key": "Ctrl+S"}
+{"ms": 250890479, "event": "whole-model", "name": "initial", "sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4", "equal": true, "floors": 199, "boundaries": 20, "allocations": {"nodes": 199, "boundaries": 20, "transitions": null}}
+{"ms": 250890479, "event": "click", "at": [676, 548], "button": "left"}
+{"ms": 250890903, "event": "key", "key": "Ctrl+S"}
+{"ms": 250891124, "event": "whole-model", "name": "sentinel", "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d", "equal": true, "floors": 200, "boundaries": 20, "allocations": {"nodes": 200, "boundaries": 20, "transitions": null}}
+{"ms": 250891124, "event": "move", "at": [461, 433]}
+{"ms": 250891354, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250891354.303707, "ack_ms": 250891354.633832}
+{"ms": 250891505, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250891504.752764, "ack_ms": 250891504.879536}
+{"ms": 250891505, "event": "right-dispatch-duration", "lower_ms": 150.11893197894096, "upper_ms": 150.57582899928093, "expected_at_least_ms": null, "expected_below_ms": 250, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250891851, "event": "capture", "name": "quick-ordinary", "sha256": "1a515b56225dfd6933e06b1618ff22d0643bd43010aa9472737a040ba7ebad65"}
+{"ms": 250892053, "event": "native-inspector-observed", "name": "ordinary", "expected": "Tile Space #92", "ocr_text": "Tile Space #92 Cell (4, 5) Elevation0-0m Set start here", "capture": "quick-ordinary.png", "manual_confirmation_required": true}
+{"ms": 250892053, "event": "move", "at": [640, 716]}
+{"ms": 250892268, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250892268, "event": "move", "at": [510, 433]}
+{"ms": 250892499, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250892499.150139, "ack_ms": 250892499.424549}
+{"ms": 250892649, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250892649.502175, "ack_ms": 250892649.596239}
+{"ms": 250892649, "event": "right-dispatch-duration", "lower_ms": 150.07762598991394, "upper_ms": 150.44609999656677, "expected_at_least_ms": null, "expected_below_ms": 250, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250893003, "event": "capture", "name": "quick-stack1", "sha256": "b07bd731249d23ad7793beeed31fd388d67b4029e27346bf57edb273a9af30ca"}
+{"ms": 250893216, "event": "native-inspector-observed", "name": "stack1", "expected": "Tile Space #95", "ocr_text": "Tile Space #95 Cell (7, 5) Elevation0-0m Set start here", "capture": "quick-stack1.png", "manual_confirmation_required": true}
+{"ms": 250893216, "event": "move", "at": [640, 716]}
+{"ms": 250893432, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250893432, "event": "move", "at": [510, 433]}
+{"ms": 250893664, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250893664.102674, "ack_ms": 250893664.37646}
+{"ms": 250893814, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250893814.468854, "ack_ms": 250893814.573067}
+{"ms": 250893814, "event": "right-dispatch-duration", "lower_ms": 150.09239402413368, "upper_ms": 150.47039300203323, "expected_at_least_ms": null, "expected_below_ms": 250, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250894139, "event": "capture", "name": "quick-stack2", "sha256": "e8d5e06481b1914953996648ea419e5bbcbfda32c00c59c08bb955d59db5d6be"}
+{"ms": 250894347, "event": "native-inspector-observed", "name": "stack2", "expected": "Tile Space #199", "ocr_text": "Tile Space #199 Cell (7, 5) Elevation 1.2 -3 m Set start here", "capture": "quick-stack2.png", "manual_confirmation_required": true}
+{"ms": 250894347, "event": "move", "at": [640, 716]}
+{"ms": 250894565, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250894565, "event": "move", "at": [461, 416]}
+{"ms": 250894795, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250894795.309852, "ack_ms": 250894795.63439}
+{"ms": 250894945, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250894945.722328, "ack_ms": 250894945.830536}
+{"ms": 250894946, "event": "right-dispatch-duration", "lower_ms": 150.0879380106926, "upper_ms": 150.52068400382996, "expected_at_least_ms": null, "expected_below_ms": 250, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250895267, "event": "capture", "name": "quick-start-floor", "sha256": "5b3126a0c4cbdc6111865e5573cf292263d3fcd5213e1165f7245278acdbc145"}
+{"ms": 250895481, "event": "native-inspector-observed", "name": "start-floor", "expected": "Tile Space #74", "ocr_text": "Tile Space #74 Cell (4, 4) Elevation 0 -0 m Set start here Smooth uphill", "capture": "quick-start-floor.png", "manual_confirmation_required": true}
+{"ms": 250895481, "event": "move", "at": [640, 716]}
+{"ms": 250895697, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250895697, "event": "move", "at": [461, 416]}
+{"ms": 250895928, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250895928.137403, "ack_ms": 250895928.294239}
+{"ms": 250896078, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250896078.459916, "ack_ms": 250896078.59105}
+{"ms": 250896078, "event": "right-dispatch-duration", "lower_ms": 150.1656769812107, "upper_ms": 150.45364698767662, "expected_at_least_ms": null, "expected_below_ms": 250, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250896403, "event": "capture", "name": "quick-start-marker", "sha256": "beec283fcf00d521044cfd27ddea6c084bcf68bd1ec5ac4c0d70065f1dd9ca7c"}
+{"ms": 250896618, "event": "native-inspector-observed", "name": "start-marker", "expected": "Start \u00b7 Tile Space #74", "ocr_text": "Start - Tile Space #74 Cell (4, 4) Elevation0-0m - East South West", "capture": "quick-start-marker.png", "manual_confirmation_required": true}
+{"ms": 250896618, "event": "move", "at": [640, 716]}
+{"ms": 250896833, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250896833, "event": "move", "at": [420, 384]}
+{"ms": 250897063, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250897062.972138, "ack_ms": 250897063.243753}
+{"ms": 250897213, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250897213.316328, "ack_ms": 250897213.473879}
+{"ms": 250897213, "event": "right-dispatch-duration", "lower_ms": 150.0725750029087, "upper_ms": 150.50174102187157, "expected_at_least_ms": null, "expected_below_ms": 250, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250897537, "event": "capture", "name": "quick-wall", "sha256": "124d0653c76586cf582e1ca45cbc76b3c1ee3f6da3ae6ea25072a3d98a44720c"}
+{"ms": 250897745, "event": "native-inspector-observed", "name": "wall", "expected": "Wall #17", "ocr_text": "wall #17 Cell (1, 2) - East Grid edge (2, 2) to (2, 3) Elevation0-0m", "capture": "quick-wall.png", "manual_confirmation_required": true}
+{"ms": 250897745, "event": "move", "at": [640, 716]}
+{"ms": 250897969, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250897969, "event": "move", "at": [642, 499]}
+{"ms": 250898221, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250898221.707606, "ack_ms": 250898221.861143}
+{"ms": 250898372, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250898371.938649, "ack_ms": 250898372.070456}
+{"ms": 250898372, "event": "right-dispatch-duration", "lower_ms": 150.077506005764, "upper_ms": 150.36285001039505, "expected_at_least_ms": null, "expected_below_ms": 250, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250898733, "event": "capture", "name": "quick-empty", "sha256": "12770c9930513d12ced339950b4b684d1d05d26852582936364b2c588f0fe463"}
+{"ms": 250898966, "event": "native-inspector-observed", "name": "empty", "expected": null, "ocr_text": "Map 1 NEINE Radial dense Tile Spaces 200 Boundaries 20 Wall height: 1.2 (3.000 m) 'Change wall height...", "capture": "quick-empty.png", "manual_confirmation_required": true}
+{"ms": 250898966, "event": "move", "at": [640, 716]}
+{"ms": 250899182, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250899182, "event": "key", "key": "Ctrl+S"}
+{"ms": 250899404, "event": "whole-model", "name": "short-picks", "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d", "equal": true, "floors": 200, "boundaries": 20, "allocations": {"nodes": 200, "boundaries": 20, "transitions": null}}
+{"ms": 250899405, "event": "key", "key": "Ctrl+E"}
+{"ms": 250899619, "event": "move", "at": [640, 716]}
+{"ms": 250899817, "event": "brush-observed", "expected": "Erase", "actual": [[27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250899817, "event": "move", "at": [527, 425]}
+{"ms": 250900032, "event": "move", "at": [527, 425]}
+{"ms": 250900245, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250900244.980134, "ack_ms": 250900245.239561}
+{"ms": 250900682, "event": "capture", "name": "center-floor-held", "sha256": "f4b3a348f93727b87cf05df9c047c94a1c7e79d4cb51517eb1887b56d9b05df3"}
+{"ms": 250900765, "event": "menu-pixel-witness", "name": "center-floor", "changed_fraction": 0.9914198110874833}
+{"ms": 250900765, "event": "pointer-move", "at": [527, 327], "dispatch_ms": 250900765.081685, "ack_ms": 250900765.307797}
+{"ms": 250900902, "event": "capture", "name": "center-floor-hot", "sha256": "80bf77cad7219cb3a236a697e76b0068226a1e4d232573f59716a435cd024287"}
+{"ms": 250900902, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250900902.464675, "ack_ms": 250900902.521611}
+{"ms": 250900902, "event": "right-dispatch-duration", "lower_ms": 657.225114017725, "upper_ms": 657.5414769947529, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250901155, "event": "move", "at": [640, 716]}
+{"ms": 250901367, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250901425, "event": "capture", "name": "center-floor-chosen", "sha256": "8f0027cba856dc46e5e63337d348d2b9889c5a9f66d3c70b812f5de89a2b0cb9"}
+{"ms": 250901426, "event": "key", "key": "Ctrl+F"}
+{"ms": 250901639, "event": "move", "at": [640, 716]}
+{"ms": 250901837, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250901837, "event": "move", "at": [527, 425]}
+{"ms": 250902052, "event": "move", "at": [527, 425]}
+{"ms": 250902269, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250902268.75585, "ack_ms": 250902268.99249}
+{"ms": 250902763, "event": "capture", "name": "center-erase-held", "sha256": "fbb8a5ba860ce282cce3f516cfaf9010adbafd559ab68e1af9e1b1c7efaf92f0"}
+{"ms": 250902872, "event": "menu-pixel-witness", "name": "center-erase", "changed_fraction": 0.9918896197022897}
+{"ms": 250902872, "event": "pointer-move", "at": [604, 364], "dispatch_ms": 250902872.219293, "ack_ms": 250902872.43736}
+{"ms": 250903009, "event": "capture", "name": "center-erase-hot", "sha256": "92e3d8439b2a84881412ef65d8bfe0d156e1be722d9e9a6f48fe345600258401"}
+{"ms": 250903009, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250903009.650699, "ack_ms": 250903009.736095}
+{"ms": 250903009, "event": "right-dispatch-duration", "lower_ms": 740.6582089960575, "upper_ms": 740.9802450239658, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250903261, "event": "move", "at": [640, 716]}
+{"ms": 250903474, "event": "brush-observed", "expected": "Erase", "actual": [[27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250903530, "event": "capture", "name": "center-erase-chosen", "sha256": "1da72e4ed9e6438af4883238086abd9876c2185b287be736a1cadbacce9b2f18"}
+{"ms": 250903530, "event": "key", "key": "Ctrl+F"}
+{"ms": 250903744, "event": "move", "at": [640, 716]}
+{"ms": 250903945, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250903945, "event": "move", "at": [527, 425]}
+{"ms": 250904161, "event": "move", "at": [527, 425]}
+{"ms": 250904374, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250904374.335207, "ack_ms": 250904374.597394}
+{"ms": 250904450, "event": "real-pointer-frame", "file": "pointer-frames/center-wall-press.png", "start_ms": 250904374.814744, "end_ms": 250904450.289357, "sha256": "981fa2533e88ac1fa03b4ebbd8b48798690fd5578bf1065b6a7bbf5ada7e874c"}
+{"ms": 250904818, "event": "capture", "name": "center-wall-held", "sha256": "3aa33401487354317d2d06655d651cfed71cd7d0ca206335682856ca475cf510"}
+{"ms": 250904903, "event": "menu-pixel-witness", "name": "center-wall", "changed_fraction": 0.9918896197022897}
+{"ms": 250904961, "event": "real-pointer-frame", "file": "pointer-frames/center-wall-held.png", "start_ms": 250904903.145022, "end_ms": 250904961.162752, "sha256": "3aa33401487354317d2d06655d651cfed71cd7d0ca206335682856ca475cf510"}
+{"ms": 250904961, "event": "pointer-move", "at": [551, 431], "dispatch_ms": 250904961.438213, "ack_ms": 250904961.664352}
+{"ms": 250905067, "event": "real-pointer-frame", "file": "pointer-frames/center-wall-drag-1.png", "start_ms": 250905001.923367, "end_ms": 250905066.89899, "sha256": "407dad65f2bd987a90b0a40ee0564555c6749a2191609934132b0620d1583eb4"}
+{"ms": 250905067, "event": "pointer-move", "at": [576, 436], "dispatch_ms": 250905067.179482, "ack_ms": 250905067.364229}
+{"ms": 250905171, "event": "real-pointer-frame", "file": "pointer-frames/center-wall-drag-2.png", "start_ms": 250905107.600628, "end_ms": 250905171.484688, "sha256": "725d46d9b311681cfa160acfd666ad800553d562b520ff1bb3806bb552881065"}
+{"ms": 250905171, "event": "pointer-move", "at": [600, 442], "dispatch_ms": 250905171.759308, "ack_ms": 250905171.933254}
+{"ms": 250905276, "event": "real-pointer-frame", "file": "pointer-frames/center-wall-drag-3.png", "start_ms": 250905212.155126, "end_ms": 250905276.693927, "sha256": "f0fb44f245823a84fc1341d9062ddd3a497b7a5e5f2d4acb3b7350b7d817d6a1"}
+{"ms": 250905277, "event": "pointer-move", "at": [624, 448], "dispatch_ms": 250905276.965947, "ack_ms": 250905277.184209}
+{"ms": 250905414, "event": "capture", "name": "center-wall-hot", "sha256": "b74b54a903bc25496365f49ffd2bd1cc0bcfa639731ea92d7f10d5417beac991"}
+{"ms": 250905472, "event": "real-pointer-frame", "file": "pointer-frames/center-wall-drag-end.png", "start_ms": 250905414.681776, "end_ms": 250905472.081766, "sha256": "b74b54a903bc25496365f49ffd2bd1cc0bcfa639731ea92d7f10d5417beac991"}
+{"ms": 250905472, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250905472.367945, "ack_ms": 250905472.422568}
+{"ms": 250905472, "event": "right-dispatch-duration", "lower_ms": 1097.7705509960651, "upper_ms": 1098.0873610079288, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250905779, "event": "real-pointer-frame", "file": "pointer-frames/center-wall-release.png", "start_ms": 250905722.937335, "end_ms": 250905779.633842, "sha256": "3e326bc39742323d423537f76417bfe20a7763db9a860f3a047e6168e190d581"}
+{"ms": 250905779, "event": "move", "at": [640, 716]}
+{"ms": 250905992, "event": "brush-observed", "expected": "Wall", "actual": [[27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250906048, "event": "capture", "name": "center-wall-chosen", "sha256": "8ded1c89ecea936856a2e9ba2fb3e343d6eb6040678fb691228c79502d90b91e"}
+{"ms": 250906049, "event": "key", "key": "Ctrl+F"}
+{"ms": 250906262, "event": "move", "at": [640, 716]}
+{"ms": 250906459, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250906459, "event": "move", "at": [527, 425]}
+{"ms": 250906673, "event": "move", "at": [527, 425]}
+{"ms": 250906885, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250906885.16157, "ack_ms": 250906885.42299}
+{"ms": 250907321, "event": "capture", "name": "center-fill-held", "sha256": "3aa33401487354317d2d06655d651cfed71cd7d0ca206335682856ca475cf510"}
+{"ms": 250907407, "event": "menu-pixel-witness", "name": "center-fill", "changed_fraction": 0.9891573117056526}
+{"ms": 250907408, "event": "pointer-move", "at": [570, 515], "dispatch_ms": 250907407.47984, "ack_ms": 250907407.987155}
+{"ms": 250907544, "event": "capture", "name": "center-fill-hot", "sha256": "dfcd884f33da0e66146f651da02c59894fca0d8d2684c28839178b1d8855287c"}
+{"ms": 250907544, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250907544.361316, "ack_ms": 250907544.505089}
+{"ms": 250907544, "event": "right-dispatch-duration", "lower_ms": 658.9383260011673, "upper_ms": 659.3435190021992, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250907796, "event": "move", "at": [640, 716]}
+{"ms": 250908008, "event": "brush-observed", "expected": "Fill", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250908063, "event": "capture", "name": "center-fill-chosen", "sha256": "f729148cb315dfa238ac51fbd4d1751e4e93518174dab1ce2ee21b08e46ae4ed"}
+{"ms": 250908064, "event": "key", "key": "Ctrl+F"}
+{"ms": 250908279, "event": "move", "at": [640, 716]}
+{"ms": 250908477, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250908477, "event": "move", "at": [527, 425]}
+{"ms": 250908690, "event": "move", "at": [527, 425]}
+{"ms": 250908904, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250908904.188085, "ack_ms": 250908904.389778}
+{"ms": 250909341, "event": "capture", "name": "center-select-held", "sha256": "3aa33401487354317d2d06655d651cfed71cd7d0ca206335682856ca475cf510"}
+{"ms": 250909422, "event": "menu-pixel-witness", "name": "center-select", "changed_fraction": 0.9891573117056526}
+{"ms": 250909423, "event": "pointer-move", "at": [484, 515], "dispatch_ms": 250909422.659789, "ack_ms": 250909423.179427}
+{"ms": 250909559, "event": "capture", "name": "center-select-hot", "sha256": "dea48e40701e8cefbedd7d83d1dcd766517f468e5a326acf531e735922f4222b"}
+{"ms": 250909559, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250909559.716152, "ack_ms": 250909559.794777}
+{"ms": 250909559, "event": "right-dispatch-duration", "lower_ms": 655.3263740241528, "upper_ms": 655.6066920161247, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250909813, "event": "move", "at": [640, 716]}
+{"ms": 250910025, "event": "brush-observed", "expected": "Select", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250910080, "event": "capture", "name": "center-select-chosen", "sha256": "c4533d7263f51e9e43d68fde30218897e77ea80d059a7cca4215fc9327fc6c0b"}
+{"ms": 250910081, "event": "key", "key": "Ctrl+F"}
+{"ms": 250910294, "event": "move", "at": [640, 716]}
+{"ms": 250910492, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250910493, "event": "move", "at": [527, 425]}
+{"ms": 250910705, "event": "move", "at": [527, 425]}
+{"ms": 250910918, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250910917.870964, "ack_ms": 250910917.973232}
+{"ms": 250911355, "event": "capture", "name": "center-door-held", "sha256": "3aa33401487354317d2d06655d651cfed71cd7d0ca206335682856ca475cf510"}
+{"ms": 250911437, "event": "menu-pixel-witness", "name": "center-door", "changed_fraction": 0.9891573117056526}
+{"ms": 250911437, "event": "pointer-move", "at": [430, 448], "dispatch_ms": 250911437.425124, "ack_ms": 250911437.78576}
+{"ms": 250911574, "event": "capture", "name": "center-door-hot", "sha256": "7297419db0bb4bc72643c48dca6bfd91789f751803e6de91806b71cd9c977e9b"}
+{"ms": 250911574, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250911574.874477, "ack_ms": 250911574.957027}
+{"ms": 250911575, "event": "right-dispatch-duration", "lower_ms": 656.9012449979782, "upper_ms": 657.0860629975796, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250911826, "event": "move", "at": [640, 716]}
+{"ms": 250912038, "event": "brush-observed", "expected": "Door", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27]]}
+{"ms": 250912094, "event": "capture", "name": "center-door-chosen", "sha256": "fc61f26c0ffe5013d7a9d6cd3806a53316609fca75f83040b6c8bf29ec12d0ad"}
+{"ms": 250912094, "event": "key", "key": "Ctrl+F"}
+{"ms": 250912307, "event": "move", "at": [640, 716]}
+{"ms": 250912505, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250912505, "event": "move", "at": [527, 425]}
+{"ms": 250912719, "event": "move", "at": [527, 425]}
+{"ms": 250912933, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250912933.391378, "ack_ms": 250912933.725218}
+{"ms": 250913371, "event": "capture", "name": "center-clear-held", "sha256": "3aa33401487354317d2d06655d651cfed71cd7d0ca206335682856ca475cf510"}
+{"ms": 250913451, "event": "menu-pixel-witness", "name": "center-clear", "changed_fraction": 0.9891573117056526}
+{"ms": 250913452, "event": "pointer-move", "at": [450, 364], "dispatch_ms": 250913451.69525, "ack_ms": 250913452.268292}
+{"ms": 250913589, "event": "capture", "name": "center-clear-hot", "sha256": "732dcf7db1d82bda3e9e3665b77eb1ce045b17def903330761e636af538e9be1"}
+{"ms": 250913589, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250913589.287491, "ack_ms": 250913589.487302}
+{"ms": 250913589, "event": "right-dispatch-duration", "lower_ms": 655.5622729957104, "upper_ms": 656.0959240198135, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250913841, "event": "move", "at": [640, 716]}
+{"ms": 250914054, "event": "brush-observed", "expected": "Clear", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128]]}
+{"ms": 250914109, "event": "capture", "name": "center-clear-chosen", "sha256": "1a2043554f4d13aed5b23bd6038ed3e4593e8e904cbd6717070966f4ed2872c4"}
+{"ms": 250914110, "event": "key", "key": "Ctrl+E"}
+{"ms": 250914323, "event": "move", "at": [640, 716]}
+{"ms": 250914521, "event": "brush-observed", "expected": "Erase", "actual": [[27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250914521, "event": "move", "at": [726, 674]}
+{"ms": 250914734, "event": "move", "at": [726, 674]}
+{"ms": 250914947, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250914947.577085, "ack_ms": 250914947.885418}
+{"ms": 250915385, "event": "capture", "name": "edge-floor-held", "sha256": "e4e8d73988beb7075dc3c680df1d694aaabe9a511e6eb4a05305e269c38691db"}
+{"ms": 250915466, "event": "menu-pixel-witness", "name": "edge-floor", "changed_fraction": 0.9916026663698537}
+{"ms": 250915467, "event": "pointer-move", "at": [568, 417], "dispatch_ms": 250915466.936136, "ack_ms": 250915467.441345}
+{"ms": 250915604, "event": "capture", "name": "edge-floor-hot", "sha256": "9e04ea0ea6ad2d7b0743e2ed561540d7701ac9487d5688631f0e9bfc7b017c41"}
+{"ms": 250915604, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250915604.631261, "ack_ms": 250915604.713558}
+{"ms": 250915604, "event": "right-dispatch-duration", "lower_ms": 656.7458429932594, "upper_ms": 657.1364730000496, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250915868, "event": "move", "at": [640, 716]}
+{"ms": 250916095, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250916158, "event": "capture", "name": "edge-floor-chosen", "sha256": "152d7e323fd7ad70190e251446b1467ebe5b6329c5aeb144cdfce280ccb05bbd"}
+{"ms": 250916158, "event": "key", "key": "Ctrl+F"}
+{"ms": 250916380, "event": "move", "at": [640, 716]}
+{"ms": 250916609, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250916609, "event": "move", "at": [726, 674]}
+{"ms": 250916837, "event": "move", "at": [726, 674]}
+{"ms": 250917069, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250917069.169792, "ack_ms": 250917069.31409}
+{"ms": 250917515, "event": "capture", "name": "edge-erase-held", "sha256": "ca4d3ab80510f74f5c58b66cea0b999cdeeb0448fed175a6e6d5e12e6345c329"}
+{"ms": 250917622, "event": "menu-pixel-witness", "name": "edge-erase", "changed_fraction": 0.9916150335769673}
+{"ms": 250917623, "event": "pointer-move", "at": [645, 454], "dispatch_ms": 250917622.560563, "ack_ms": 250917623.133924}
+{"ms": 250917766, "event": "capture", "name": "edge-erase-hot", "sha256": "5e63fd6624a74ea4b262c3db7e7b185eeb8f5973a601c0cb769d6c6c4a17dae7"}
+{"ms": 250917767, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250917767.031161, "ack_ms": 250917767.150396}
+{"ms": 250917767, "event": "right-dispatch-duration", "lower_ms": 697.7170709967613, "upper_ms": 697.980603992939, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250918027, "event": "move", "at": [640, 716]}
+{"ms": 250918251, "event": "brush-observed", "expected": "Erase", "actual": [[27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250918313, "event": "capture", "name": "edge-erase-chosen", "sha256": "c2b44e30c21266f6f48dc05c04fea63ad6f98cf3434c4aedff421db6e7adf6b4"}
+{"ms": 250918313, "event": "key", "key": "Ctrl+F"}
+{"ms": 250918527, "event": "move", "at": [640, 716]}
+{"ms": 250918726, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250918726, "event": "move", "at": [726, 674]}
+{"ms": 250918949, "event": "move", "at": [726, 674]}
+{"ms": 250919166, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250919165.874774, "ack_ms": 250919166.15973}
+{"ms": 250919603, "event": "capture", "name": "edge-wall-held", "sha256": "ca4d3ab80510f74f5c58b66cea0b999cdeeb0448fed175a6e6d5e12e6345c329"}
+{"ms": 250919686, "event": "menu-pixel-witness", "name": "edge-wall", "changed_fraction": 0.9916150335769673}
+{"ms": 250919686, "event": "pointer-move", "at": [665, 538], "dispatch_ms": 250919686.253593, "ack_ms": 250919686.687143}
+{"ms": 250919823, "event": "capture", "name": "edge-wall-hot", "sha256": "67a42b6b35d868533bc9cd628e4e60a073364b2948a3b9f5f3d7a9778f0320ab"}
+{"ms": 250919823, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250919823.431447, "ack_ms": 250919823.51763}
+{"ms": 250919823, "event": "right-dispatch-duration", "lower_ms": 657.2717170119286, "upper_ms": 657.6428560018539, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250920074, "event": "move", "at": [640, 716]}
+{"ms": 250920287, "event": "brush-observed", "expected": "Wall", "actual": [[27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250920342, "event": "capture", "name": "edge-wall-chosen", "sha256": "8ded1c89ecea936856a2e9ba2fb3e343d6eb6040678fb691228c79502d90b91e"}
+{"ms": 250920343, "event": "key", "key": "Ctrl+F"}
+{"ms": 250920556, "event": "move", "at": [640, 716]}
+{"ms": 250920756, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250920756, "event": "move", "at": [726, 674]}
+{"ms": 250920980, "event": "move", "at": [726, 674]}
+{"ms": 250921193, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250921192.962361, "ack_ms": 250921193.189048}
+{"ms": 250921253, "event": "real-pointer-frame", "file": "pointer-frames/edge-fill-press.png", "start_ms": 250921193.342023, "end_ms": 250921253.390858, "sha256": "cffb0caca5c4bd74df05da5d7025404d20a30476c1cb98d56edff4e7e08f8b2a"}
+{"ms": 250921629, "event": "capture", "name": "edge-fill-held", "sha256": "ca4d3ab80510f74f5c58b66cea0b999cdeeb0448fed175a6e6d5e12e6345c329"}
+{"ms": 250921714, "event": "menu-pixel-witness", "name": "edge-fill", "changed_fraction": 0.9916150335769673}
+{"ms": 250921772, "event": "real-pointer-frame", "file": "pointer-frames/edge-fill-held.png", "start_ms": 250921714.881783, "end_ms": 250921772.635441, "sha256": "ca4d3ab80510f74f5c58b66cea0b999cdeeb0448fed175a6e6d5e12e6345c329"}
+{"ms": 250921773, "event": "pointer-move", "at": [697, 657], "dispatch_ms": 250921772.924534, "ack_ms": 250921773.208756}
+{"ms": 250921884, "event": "real-pointer-frame", "file": "pointer-frames/edge-fill-drag-1.png", "start_ms": 250921813.412773, "end_ms": 250921884.718029, "sha256": "639e56071081ef0deadb6ce0ce5a039577b30d53e0ab6afb636d58b687609bd4"}
+{"ms": 250921885, "event": "pointer-move", "at": [668, 640], "dispatch_ms": 250921885.006237, "ack_ms": 250921885.298728}
+{"ms": 250921995, "event": "real-pointer-frame", "file": "pointer-frames/edge-fill-drag-2.png", "start_ms": 250921925.566133, "end_ms": 250921995.746953, "sha256": "63543be3120c88757b5c4f5b6930da3094a5d489a1a554d9e5d77c49a8203543"}
+{"ms": 250921996, "event": "pointer-move", "at": [640, 622], "dispatch_ms": 250921996.040525, "ack_ms": 250921996.37677}
+{"ms": 250922108, "event": "real-pointer-frame", "file": "pointer-frames/edge-fill-drag-3.png", "start_ms": 250922036.600586, "end_ms": 250922108.136284, "sha256": "c8b4a22f83adc0f9367aa49a1f77ee34b75abfe7bb27419512d2107a86475d39"}
+{"ms": 250922108, "event": "pointer-move", "at": [611, 605], "dispatch_ms": 250922108.460416, "ack_ms": 250922108.807093}
+{"ms": 250922251, "event": "capture", "name": "edge-fill-hot", "sha256": "296e00b8b380e08dc68e6fc8be13c4bd302e7837d065a5bcd2155b75a6ed4a29"}
+{"ms": 250922315, "event": "real-pointer-frame", "file": "pointer-frames/edge-fill-drag-end.png", "start_ms": 250922251.739682, "end_ms": 250922315.430152, "sha256": "296e00b8b380e08dc68e6fc8be13c4bd302e7837d065a5bcd2155b75a6ed4a29"}
+{"ms": 250922315, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250922315.715662, "ack_ms": 250922315.782648}
+{"ms": 250922315, "event": "right-dispatch-duration", "lower_ms": 1122.526614010334, "upper_ms": 1122.820286989212, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250922629, "event": "real-pointer-frame", "file": "pointer-frames/edge-fill-release.png", "start_ms": 250922573.676254, "end_ms": 250922628.944505, "sha256": "0fb66e4badb8f5f798f6d6ad0989b5951e097d2dc81c0668a90b94c020287750"}
+{"ms": 250922629, "event": "move", "at": [640, 716]}
+{"ms": 250922842, "event": "brush-observed", "expected": "Fill", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250922898, "event": "capture", "name": "edge-fill-chosen", "sha256": "f729148cb315dfa238ac51fbd4d1751e4e93518174dab1ce2ee21b08e46ae4ed"}
+{"ms": 250922899, "event": "key", "key": "Ctrl+F"}
+{"ms": 250923113, "event": "move", "at": [640, 716]}
+{"ms": 250923309, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250923309, "event": "move", "at": [726, 674]}
+{"ms": 250923523, "event": "move", "at": [726, 674]}
+{"ms": 250923736, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250923736.666496, "ack_ms": 250923736.834691}
+{"ms": 250924174, "event": "capture", "name": "edge-select-held", "sha256": "ca4d3ab80510f74f5c58b66cea0b999cdeeb0448fed175a6e6d5e12e6345c329"}
+{"ms": 250924255, "event": "menu-pixel-witness", "name": "edge-select", "changed_fraction": 0.9916150335769673}
+{"ms": 250924256, "event": "pointer-move", "at": [525, 605], "dispatch_ms": 250924255.547773, "ack_ms": 250924255.989669}
+{"ms": 250924394, "event": "capture", "name": "edge-select-hot", "sha256": "ee3158dcc9fdb8fa99e1f8e793063741d39eb57d41947a1359201ad261934192"}
+{"ms": 250924394, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250924394.130889, "ack_ms": 250924394.188342}
+{"ms": 250924394, "event": "right-dispatch-duration", "lower_ms": 657.2961980104446, "upper_ms": 657.5218459963799, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250924646, "event": "move", "at": [640, 716]}
+{"ms": 250924860, "event": "brush-observed", "expected": "Select", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250924915, "event": "capture", "name": "edge-select-chosen", "sha256": "c4533d7263f51e9e43d68fde30218897e77ea80d059a7cca4215fc9327fc6c0b"}
+{"ms": 250924916, "event": "key", "key": "Ctrl+F"}
+{"ms": 250925130, "event": "move", "at": [640, 716]}
+{"ms": 250925327, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250925327, "event": "move", "at": [726, 674]}
+{"ms": 250925541, "event": "move", "at": [726, 674]}
+{"ms": 250925754, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250925754.424206, "ack_ms": 250925754.651489}
+{"ms": 250926191, "event": "capture", "name": "edge-door-held", "sha256": "ca4d3ab80510f74f5c58b66cea0b999cdeeb0448fed175a6e6d5e12e6345c329"}
+{"ms": 250926285, "event": "menu-pixel-witness", "name": "edge-door", "changed_fraction": 0.9916150335769673}
+{"ms": 250926285, "event": "pointer-move", "at": [471, 538], "dispatch_ms": 250926285.328745, "ack_ms": 250926285.795544}
+{"ms": 250926430, "event": "capture", "name": "edge-door-hot", "sha256": "63baa07f3a435cd9a74be3929e2a3c1a1e34bcb1afe9f425937ef789e05acf7c"}
+{"ms": 250926430, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250926430.733989, "ack_ms": 250926430.841149}
+{"ms": 250926430, "event": "right-dispatch-duration", "lower_ms": 676.0825000107288, "upper_ms": 676.4169430136681, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250926690, "event": "move", "at": [640, 716]}
+{"ms": 250926918, "event": "brush-observed", "expected": "Door", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27]]}
+{"ms": 250926973, "event": "capture", "name": "edge-door-chosen", "sha256": "fc61f26c0ffe5013d7a9d6cd3806a53316609fca75f83040b6c8bf29ec12d0ad"}
+{"ms": 250926974, "event": "key", "key": "Ctrl+F"}
+{"ms": 250927187, "event": "move", "at": [640, 716]}
+{"ms": 250927388, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250927388, "event": "move", "at": [726, 674]}
+{"ms": 250927603, "event": "move", "at": [726, 674]}
+{"ms": 250927817, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250927816.792922, "ack_ms": 250927816.918929}
+{"ms": 250928254, "event": "capture", "name": "edge-clear-held", "sha256": "ca4d3ab80510f74f5c58b66cea0b999cdeeb0448fed175a6e6d5e12e6345c329"}
+{"ms": 250928338, "event": "menu-pixel-witness", "name": "edge-clear", "changed_fraction": 0.9916150335769673}
+{"ms": 250928338, "event": "pointer-move", "at": [491, 454], "dispatch_ms": 250928338.245238, "ack_ms": 250928338.56301}
+{"ms": 250928476, "event": "capture", "name": "edge-clear-hot", "sha256": "06b77867b14702143304308fe0345afb2a5f30b4236952da75059a4a16552d06"}
+{"ms": 250928476, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250928476.257379, "ack_ms": 250928476.333813}
+{"ms": 250928476, "event": "right-dispatch-duration", "lower_ms": 659.3384499847889, "upper_ms": 659.5408910214901, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250928728, "event": "move", "at": [640, 716]}
+{"ms": 250928941, "event": "brush-observed", "expected": "Clear", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128]]}
+{"ms": 250928996, "event": "capture", "name": "edge-clear-chosen", "sha256": "1a2043554f4d13aed5b23bd6038ed3e4593e8e904cbd6717070966f4ed2872c4"}
+{"ms": 250928996, "event": "key", "key": "Ctrl+B"}
+{"ms": 250929209, "event": "move", "at": [640, 716]}
+{"ms": 250929408, "event": "brush-observed", "expected": "Fill", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250929408, "event": "move", "at": [527, 425]}
+{"ms": 250929639, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250929638.780833, "ack_ms": 250929639.047428}
+{"ms": 250930019, "event": "pointer-move", "at": [527, 238], "dispatch_ms": 250930019.124294, "ack_ms": 250930019.498207}
+{"ms": 250930171, "event": "capture", "name": "outer-cancel", "sha256": "ae334cc180af252ced6d2d2a4d8b585013e1f2f8f3e3d56e6ae6178daefc10b7"}
+{"ms": 250930172, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250930171.810932, "ack_ms": 250930171.991926}
+{"ms": 250930172, "event": "right-dispatch-duration", "lower_ms": 532.763503998518, "upper_ms": 533.2110930085182, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250930432, "event": "move", "at": [640, 716]}
+{"ms": 250930660, "event": "brush-observed", "expected": "Fill", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250930660, "event": "key", "key": "Ctrl+F"}
+{"ms": 250930881, "event": "move", "at": [640, 716]}
+{"ms": 250931088, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250931088, "event": "move", "at": [527, 425]}
+{"ms": 250931321, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250931321.440253, "ack_ms": 250931321.703158}
+{"ms": 250931758, "event": "capture", "name": "center-stationary-held", "sha256": "3aa33401487354317d2d06655d651cfed71cd7d0ca206335682856ca475cf510"}
+{"ms": 250931758, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250931758.098018, "ack_ms": 250931758.216841}
+{"ms": 250931758, "event": "right-dispatch-duration", "lower_ms": 436.39485999941826, "upper_ms": 436.7765880227089, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250932010, "event": "move", "at": [640, 716]}
+{"ms": 250932223, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250932278, "event": "capture", "name": "center-stationary-inert-release", "sha256": "152d7e323fd7ad70190e251446b1467ebe5b6329c5aeb144cdfce280ccb05bbd"}
+{"ms": 250932278, "event": "key", "key": "Ctrl+F"}
+{"ms": 250932492, "event": "move", "at": [640, 716]}
+{"ms": 250932689, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250932689, "event": "move", "at": [726, 674]}
+{"ms": 250932918, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250932918.159941, "ack_ms": 250932918.259887}
+{"ms": 250933354, "event": "capture", "name": "edge-stationary-held", "sha256": "ca4d3ab80510f74f5c58b66cea0b999cdeeb0448fed175a6e6d5e12e6345c329"}
+{"ms": 250933354, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250933354.800543, "ack_ms": 250933354.857518}
+{"ms": 250933354, "event": "right-dispatch-duration", "lower_ms": 436.54065600037575, "upper_ms": 436.6975769996643, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250933606, "event": "move", "at": [640, 716]}
+{"ms": 250933823, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250933880, "event": "capture", "name": "edge-stationary-inert-release", "sha256": "152d7e323fd7ad70190e251446b1467ebe5b6329c5aeb144cdfce280ccb05bbd"}
+{"ms": 250933880, "event": "key", "key": "Ctrl+F"}
+{"ms": 250934094, "event": "move", "at": [640, 716]}
+{"ms": 250934293, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250934293, "event": "move", "at": [527, 425]}
+{"ms": 250934523, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250934522.622073, "ack_ms": 250934522.887652}
+{"ms": 250934960, "event": "capture", "name": "escape-held", "sha256": "3aa33401487354317d2d06655d651cfed71cd7d0ca206335682856ca475cf510"}
+{"ms": 250934961, "event": "pointer-move", "at": [430, 448], "dispatch_ms": 250934960.809904, "ack_ms": 250934961.175965}
+{"ms": 250935011, "event": "key", "key": "Escape"}
+{"ms": 250935290, "event": "capture", "name": "escape-esc-held", "sha256": "e954c5da700eb7d54dadf33e9d647ecd33e8de13520c6ac56c7158bcced5d8b9"}
+{"ms": 250935291, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250935290.933262, "ack_ms": 250935291.041166}
+{"ms": 250935291, "event": "right-dispatch-duration", "lower_ms": 768.0456099808216, "upper_ms": 768.4190930128098, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250935544, "event": "move", "at": [640, 716]}
+{"ms": 250935758, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250935813, "event": "capture", "name": "escape-inert-release", "sha256": "152d7e323fd7ad70190e251446b1467ebe5b6329c5aeb144cdfce280ccb05bbd"}
+{"ms": 250935814, "event": "private-sway-ipc", "args": ["-t", "get_workspaces"], "result": "[\n  {\n    \"id\": 4,\n    \"type\": \"workspace\",\n    \"orientation\": \"horizontal\",\n    \"percent\": null,\n    \"urgent\": false,\n    \"marks\": [],\n    \"layout\": \"splith\",\n    \"border\": \"none\",\n    \"current_border_width\": 0,\n    \"rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 853,\n      \"height\": 480\n    },\n    \"deco_rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"window_rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"geometry\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"name\": \"1\",\n    \"window\": null,\n    \"nodes\": [],\n    \"floating_nodes\": [],\n    \"focus\": [\n      5\n    ],\n    \"fullscreen_mode\": 1,\n    \"sticky\": false,\n    \"floating\": null,\n    \"scratchpad_state\": null,\n    \"num\": 1,\n    \"output\": \"HEADLESS-1\",\n    \"representation\": \"H[(null)]\",\n    \"focused\": true,\n    \"visible\": true\n  }\n]\n"}
+{"ms": 250935814, "event": "key", "key": "Ctrl+F"}
+{"ms": 250936028, "event": "move", "at": [640, 716]}
+{"ms": 250936226, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250936226, "event": "move", "at": [527, 425]}
+{"ms": 250936456, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250936456.511817, "ack_ms": 250936456.7955}
+{"ms": 250936837, "event": "pointer-move", "at": [624, 448], "dispatch_ms": 250936837.04399, "ack_ms": 250936837.570188}
+{"ms": 250936959, "event": "capture", "name": "focus-loss-held", "sha256": "b74b54a903bc25496365f49ffd2bd1cc0bcfa639731ea92d7f10d5417beac991"}
+{"ms": 250936960, "event": "private-sway-ipc", "args": ["workspace", "radial-focus-test"], "result": "[\n  {\n    \"success\": true\n  }\n]\n"}
+{"ms": 250937111, "event": "private-sway-ipc", "args": ["-t", "get_workspaces"], "result": "[\n  {\n    \"id\": 4,\n    \"type\": \"workspace\",\n    \"orientation\": \"horizontal\",\n    \"percent\": null,\n    \"urgent\": false,\n    \"marks\": [],\n    \"layout\": \"splith\",\n    \"border\": \"none\",\n    \"current_border_width\": 0,\n    \"rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 853,\n      \"height\": 480\n    },\n    \"deco_rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"window_rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"geometry\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"name\": \"1\",\n    \"window\": null,\n    \"nodes\": [],\n    \"floating_nodes\": [],\n    \"focus\": [\n      5\n    ],\n    \"fullscreen_mode\": 1,\n    \"sticky\": false,\n    \"floating\": null,\n    \"scratchpad_state\": null,\n    \"num\": 1,\n    \"output\": \"HEADLESS-1\",\n    \"representation\": \"H[(null)]\",\n    \"focused\": false,\n    \"visible\": false\n  },\n  {\n    \"id\": 6,\n    \"type\": \"workspace\",\n    \"orientation\": \"horizontal\",\n    \"percent\": null,\n    \"urgent\": false,\n    \"marks\": [],\n    \"layout\": \"splith\",\n    \"border\": \"none\",\n    \"current_border_width\": 0,\n    \"rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 853,\n      \"height\": 480\n    },\n    \"deco_rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"window_rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"geometry\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"name\": \"radial-focus-test\",\n    \"window\": null,\n    \"nodes\": [],\n    \"floating_nodes\": [],\n    \"focus\": [],\n    \"fullscreen_mode\": 1,\n    \"sticky\": false,\n    \"floating\": null,\n    \"scratchpad_state\": null,\n    \"num\": -1,\n    \"output\": \"HEADLESS-1\",\n    \"representation\": null,\n    \"focused\": true,\n    \"visible\": true\n  }\n]\n"}
+{"ms": 250937112, "event": "private-sway-ipc", "args": ["workspace", "1"], "result": "[\n  {\n    \"success\": true\n  }\n]\n"}
+{"ms": 250937263, "event": "private-sway-ipc", "args": ["-t", "get_workspaces"], "result": "[\n  {\n    \"id\": 4,\n    \"type\": \"workspace\",\n    \"orientation\": \"horizontal\",\n    \"percent\": null,\n    \"urgent\": false,\n    \"marks\": [],\n    \"layout\": \"splith\",\n    \"border\": \"none\",\n    \"current_border_width\": 0,\n    \"rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 853,\n      \"height\": 480\n    },\n    \"deco_rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"window_rect\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"geometry\": {\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 0,\n      \"height\": 0\n    },\n    \"name\": \"1\",\n    \"window\": null,\n    \"nodes\": [],\n    \"floating_nodes\": [],\n    \"focus\": [\n      5\n    ],\n    \"fullscreen_mode\": 1,\n    \"sticky\": false,\n    \"floating\": null,\n    \"scratchpad_state\": null,\n    \"num\": 1,\n    \"output\": \"HEADLESS-1\",\n    \"representation\": \"H[(null)]\",\n    \"focused\": true,\n    \"visible\": true\n  }\n]\n"}
+{"ms": 250937263, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250937263.697667, "ack_ms": 250937263.747196}
+{"ms": 250937263, "event": "right-dispatch-duration", "lower_ms": 806.9021669924259, "upper_ms": 807.2353789806366, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250937441, "event": "move", "at": [640, 716]}
+{"ms": 250937656, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250937712, "event": "capture", "name": "focus-loss-recovered", "sha256": "152d7e323fd7ad70190e251446b1467ebe5b6329c5aeb144cdfce280ccb05bbd"}
+{"ms": 250937713, "event": "key", "key": "Ctrl+F"}
+{"ms": 250937926, "event": "move", "at": [527, 425]}
+{"ms": 250938115, "event": "key", "key": "P"}
+{"ms": 250938387, "event": "capture", "name": "p-menu", "sha256": "455648d557fc2871220ad36a731786ee1a35757681b4f4e37e97aa9326d4bf41"}
+{"ms": 250938387, "event": "click", "at": [430, 448], "button": "left"}
+{"ms": 250938817, "event": "move", "at": [640, 716]}
+{"ms": 250939033, "event": "brush-observed", "expected": "Door", "actual": [[27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [0, 92, 128], [27, 27, 27]]}
+{"ms": 250939090, "event": "capture", "name": "p-chosen", "sha256": "fc61f26c0ffe5013d7a9d6cd3806a53316609fca75f83040b6c8bf29ec12d0ad"}
+{"ms": 250939090, "event": "key", "key": "Ctrl+S"}
+{"ms": 250939308, "event": "whole-model", "name": "after-menu", "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d", "equal": true, "floors": 200, "boundaries": 20, "allocations": {"nodes": 200, "boundaries": 20, "transitions": null}}
+{"ms": 250939308, "event": "key", "key": "Ctrl+M"}
+{"ms": 250939522, "event": "drag", "at": [412, 367], "by": [32, 17], "button": "left"}
+{"ms": 250940382, "event": "move", "at": [640, 716]}
+{"ms": 250940627, "event": "capture", "name": "copy-selection", "sha256": "59846ef6120925d07819e032ced8e2ce74ecd27cb7c025628ce09a21228c7026"}
+{"ms": 250940627, "event": "key", "key": "Ctrl+C"}
+{"ms": 250940841, "event": "key", "key": "Ctrl+V"}
+{"ms": 250941055, "event": "move", "at": [622, 511]}
+{"ms": 250941301, "event": "capture", "name": "paste-0", "sha256": "c575b51f3bd8a2865c730bbf0fdf42bcf57fa36fefb040c14140d933a16723aa"}
+{"ms": 250941325, "event": "paste-pixel-witness", "stage": "0-degrees", "colors": {"0,0": [40, 68, 46], "1,0": [40, 68, 46], "2,0": [40, 68, 46], "0,1": [40, 68, 46], "1,1": [24, 26, 31]}, "expected": ["0,0", "0,1", "1,0", "2,0"], "changed": ["0,0", "0,1", "1,0", "2,0"], "requires_visual_readout": true}
+{"ms": 250941325, "event": "move", "at": [622, 511]}
+{"ms": 250941539, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250941539.079246, "ack_ms": 250941539.370385}
+{"ms": 250941639, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250941639.546712, "ack_ms": 250941639.672098}
+{"ms": 250941639, "event": "right-dispatch-duration", "lower_ms": 100.17632701992989, "upper_ms": 100.59285199642181, "expected_at_least_ms": null, "expected_below_ms": 150, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250941964, "event": "capture", "name": "paste-90", "sha256": "d920ae79f89fc5744b78b5584b69247f23fa21d1c4450a10bee8e663eae3865f"}
+{"ms": 250941989, "event": "paste-pixel-witness", "stage": "90-degrees-clearly-short", "colors": {"0,0": [40, 68, 46], "1,0": [40, 68, 46], "2,0": [24, 26, 31], "0,1": [24, 26, 31], "1,1": [40, 68, 46]}, "expected": ["0,0", "1,0", "1,1"], "changed": ["0,0", "1,0", "1,1"], "requires_visual_readout": true}
+{"ms": 250941989, "event": "move", "at": [622, 511]}
+{"ms": 250942205, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250942204.971451, "ack_ms": 250942205.272998}
+{"ms": 250943255, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250943255.383886, "ack_ms": 250943255.541406}
+{"ms": 250943255, "event": "right-dispatch-duration", "lower_ms": 1050.110888004303, "upper_ms": 1050.5699549913406, "expected_at_least_ms": 1000, "expected_below_ms": 1200, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250943571, "event": "capture", "name": "paste-extended-release", "sha256": "7dd371e0d6a9dceb93928fe29e123ebb0f416ba8653f454a0d5858f74f79b1f9"}
+{"ms": 250943597, "event": "paste-pixel-witness", "stage": "1050ms-release", "colors": {"0,0": [24, 26, 31], "1,0": [24, 26, 31], "2,0": [40, 68, 46], "0,1": [40, 68, 46], "1,1": [40, 68, 46]}, "expected": ["0,1", "1,1", "2,0"], "changed": ["0,1", "1,1", "2,0"], "requires_visual_readout": true}
+{"ms": 250943653, "event": "capture", "name": "paste-180-controlled", "sha256": "7dd371e0d6a9dceb93928fe29e123ebb0f416ba8653f454a0d5858f74f79b1f9"}
+{"ms": 250943678, "event": "paste-pixel-witness", "stage": "matched-180-before-long-hold", "colors": {"0,0": [24, 26, 31], "1,0": [24, 26, 31], "2,0": [40, 68, 46], "0,1": [40, 68, 46], "1,1": [40, 68, 46]}, "expected": ["0,1", "1,1", "2,0"], "changed": ["0,1", "1,1", "2,0"], "requires_visual_readout": true}
+{"ms": 250943678, "event": "move", "at": [622, 511]}
+{"ms": 250943892, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250943891.69151, "ack_ms": 250943892.040294}
+{"ms": 250943953, "event": "real-pointer-frame", "file": "pointer-frames/paste-long-press.png", "start_ms": 250943892.275028, "end_ms": 250943953.121551, "sha256": "7dd371e0d6a9dceb93928fe29e123ebb0f416ba8653f454a0d5858f74f79b1f9"}
+{"ms": 250944374, "event": "pre-deadline-paste-visible-interval", "start_ms": 250944342.110315, "end_ms": 250944374.03722, "press_dispatch_ms": 250943891.69151, "remaining_ms": 717.6542899906635}
+{"ms": 250944374, "event": "paste-pixel-witness", "stage": "visible-180-before-deadline-while-held", "colors": {"0,0": [24, 26, 31], "1,0": [24, 26, 31], "2,0": [40, 68, 46], "0,1": [40, 68, 46], "1,1": [40, 68, 46]}, "expected": ["0,1", "1,1", "2,0"], "changed": ["0,1", "1,1", "2,0"], "requires_visual_readout": true}
+{"ms": 250944440, "event": "real-pointer-frame", "file": "pointer-frames/paste-long-before-threshold.png", "start_ms": 250944374.291088, "end_ms": 250944440.169361, "sha256": "37053ef9234590201749f4a2368c32b2040931ea6f3b147a89fb610bfb86818d"}
+{"ms": 250944503, "event": "capture", "name": "paste-long-before-threshold", "sha256": "37053ef9234590201749f4a2368c32b2040931ea6f3b147a89fb610bfb86818d"}
+{"ms": 250945266, "event": "real-pointer-frame", "file": "pointer-frames/paste-long-after-threshold-while-held.png", "start_ms": 250945212.322914, "end_ms": 250945266.338484, "sha256": "168527233e45b9ad66a3cbc77473663632f80fdc0bb8ced5f19a4668ec86b4d7"}
+{"ms": 250945321, "event": "capture", "name": "paste-long-held", "sha256": "168527233e45b9ad66a3cbc77473663632f80fdc0bb8ced5f19a4668ec86b4d7"}
+{"ms": 250945345, "event": "paste-pixel-witness", "stage": "cancelled-while-still-held", "colors": {"0,0": [24, 26, 31], "1,0": [24, 26, 31], "2,0": [24, 26, 31], "0,1": [24, 26, 31], "1,1": [24, 26, 31]}, "expected": [], "changed": [], "requires_visual_readout": true}
+{"ms": 250945346, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250945345.849549, "ack_ms": 250945346.012379}
+{"ms": 250945346, "event": "right-dispatch-duration", "lower_ms": 1453.8092550039291, "upper_ms": 1454.320868998766, "expected_at_least_ms": 1200, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250945653, "event": "real-pointer-frame", "file": "pointer-frames/paste-long-release.png", "start_ms": 250945597.860112, "end_ms": 250945652.946774, "sha256": "ca2e3ee4d15683f1042139c2a83b1602ff24c16e93a24a9e3a94991eac69bfc4"}
+{"ms": 250945709, "event": "capture", "name": "paste-long-released", "sha256": "ca2e3ee4d15683f1042139c2a83b1602ff24c16e93a24a9e3a94991eac69bfc4"}
+{"ms": 250945732, "event": "paste-pixel-witness", "stage": "late-release-inert", "colors": {"0,0": [24, 26, 31], "1,0": [24, 26, 31], "2,0": [24, 26, 31], "0,1": [24, 26, 31], "1,1": [24, 26, 31]}, "expected": [], "changed": [], "requires_visual_readout": true}
+{"ms": 250945732, "event": "key", "key": "Ctrl+V"}
+{"ms": 250945946, "event": "move", "at": [622, 511]}
+{"ms": 250946175, "event": "capture", "name": "paste-restart-180", "sha256": "7dd371e0d6a9dceb93928fe29e123ebb0f416ba8653f454a0d5858f74f79b1f9"}
+{"ms": 250946199, "event": "paste-pixel-witness", "stage": "retained-copy-180", "colors": {"0,0": [24, 26, 31], "1,0": [24, 26, 31], "2,0": [40, 68, 46], "0,1": [40, 68, 46], "1,1": [40, 68, 46]}, "expected": ["0,1", "1,1", "2,0"], "changed": ["0,1", "1,1", "2,0"], "requires_visual_readout": true}
+{"ms": 250946199, "event": "move", "at": [622, 511]}
+{"ms": 250946412, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250946411.993647, "ack_ms": 250946412.237943}
+{"ms": 250946762, "event": "key", "key": "Escape"}
+{"ms": 250947125, "event": "capture", "name": "paste-esc-held", "sha256": "ad66ea98768d0e07b7e5db9aef49cf22627d6057b8f18f5933d52b63ea2ad0b3"}
+{"ms": 250947161, "event": "paste-pixel-witness", "stage": "escape-while-held", "colors": {"0,0": [24, 26, 31], "1,0": [24, 26, 31], "2,0": [24, 26, 31], "0,1": [24, 26, 31], "1,1": [24, 26, 31]}, "expected": [], "changed": [], "requires_visual_readout": true}
+{"ms": 250947161, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250947161.306028, "ack_ms": 250947161.432006}
+{"ms": 250947161, "event": "right-dispatch-duration", "lower_ms": 749.0680850148201, "upper_ms": 749.4383589923382, "expected_at_least_ms": null, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250947420, "event": "capture", "name": "paste-esc-release", "sha256": "ad66ea98768d0e07b7e5db9aef49cf22627d6057b8f18f5933d52b63ea2ad0b3"}
+{"ms": 250947450, "event": "paste-pixel-witness", "stage": "escape-release-inert", "colors": {"0,0": [24, 26, 31], "1,0": [24, 26, 31], "2,0": [24, 26, 31], "0,1": [24, 26, 31], "1,1": [24, 26, 31]}, "expected": [], "changed": [], "requires_visual_readout": true}
+{"ms": 250947450, "event": "key", "key": "Ctrl+F"}
+{"ms": 250947674, "event": "move", "at": [640, 716]}
+{"ms": 250947866, "event": "key", "key": "Ctrl+S"}
+{"ms": 250948088, "event": "whole-model", "name": "after-paste", "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d", "equal": true, "floors": 200, "boundaries": 20, "allocations": {"nodes": 200, "boundaries": 20, "transitions": null}}
+{"ms": 250948089, "event": "key", "key": "Ctrl+Z"}
+{"ms": 250948337, "event": "key", "key": "Ctrl+S"}
+{"ms": 250948595, "event": "whole-model", "name": "undo-sentinel", "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897", "equal": true, "floors": 199, "boundaries": 20, "allocations": {"nodes": 200, "boundaries": 20, "transitions": null}}
+{"ms": 250948595, "event": "move", "at": [461, 433]}
+{"ms": 250948878, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250948878.045638, "ack_ms": 250948878.15255}
+{"ms": 250949028, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250949028.225846, "ack_ms": 250949028.32384}
+{"ms": 250949028, "event": "right-dispatch-duration", "lower_ms": 150.0732959806919, "upper_ms": 150.27820199728012, "expected_at_least_ms": null, "expected_below_ms": 250, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250949352, "event": "capture", "name": "quick-redo-ordinary", "sha256": "f6f7b7ccafb015ba038e6f51bfadacfd0a4ae3ea20c4b8caaadbf3eed053f1ae"}
+{"ms": 250949570, "event": "native-inspector-observed", "name": "redo-ordinary", "expected": "Tile Space #92", "ocr_text": "Tile Space #92 Cell (4, 5) Elevation0-0m Set start here", "capture": "quick-redo-ordinary.png", "manual_confirmation_required": true}
+{"ms": 250949570, "event": "move", "at": [640, 716]}
+{"ms": 250949785, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250949785, "event": "key", "key": "Ctrl+F"}
+{"ms": 250950000, "event": "move", "at": [640, 716]}
+{"ms": 250950200, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250950200, "event": "move", "at": [527, 425]}
+{"ms": 250950430, "event": "pointer-button", "button": "right", "down": true, "dispatch_ms": 250950430.323409, "ack_ms": 250950430.449503}
+{"ms": 250950866, "event": "capture", "name": "redo-stationary-held", "sha256": "9e5f53fe55d3900b9f414e32c8077b7f24aedf8cb6ecfdb387daa9c72f8b6926"}
+{"ms": 250950867, "event": "pointer-button", "button": "right", "down": false, "dispatch_ms": 250950866.925094, "ack_ms": 250950866.991632}
+{"ms": 250950867, "event": "right-dispatch-duration", "lower_ms": 436.4755910038948, "upper_ms": 436.6682230234146, "expected_at_least_ms": 250, "expected_below_ms": null, "scope": "tool send/ack bound, not internal Bevy event timestamp"}
+{"ms": 250951120, "event": "move", "at": [640, 716]}
+{"ms": 250951335, "event": "brush-observed", "expected": "Floor", "actual": [[0, 92, 128], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27], [27, 27, 27]]}
+{"ms": 250951392, "event": "capture", "name": "redo-stationary-inert-release", "sha256": "1746dc051d6881744b4222b5f0ac6586d8547c922afb2adaaa755c21b34fbb06"}
+{"ms": 250951392, "event": "key", "key": "Ctrl+S"}
+{"ms": 250951611, "event": "whole-model", "name": "redo-pending", "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897", "equal": true, "floors": 199, "boundaries": 20, "allocations": {"nodes": 200, "boundaries": 20, "transitions": null}}
+{"ms": 250951611, "event": "key", "key": "Ctrl+Y"}
+{"ms": 250951825, "event": "key", "key": "Ctrl+S"}
+{"ms": 250952046, "event": "whole-model", "name": "redo-sentinel", "sha256": "3f2b2b8fd3cb5c6fb968a33293d76a2e58f6d3bf513caea55359abcf6e97ab7d", "equal": true, "floors": 200, "boundaries": 20, "allocations": {"nodes": 200, "boundaries": 20, "transitions": null}}
+{"ms": 250952046, "event": "key", "key": "Ctrl+Z"}
+{"ms": 250952261, "event": "key", "key": "Ctrl+S"}
+{"ms": 250952482, "event": "whole-model", "name": "final", "sha256": "a5d350dce366ec2552fcf328709fea9dbde05dcfbb8edd81d7156da181aca897", "equal": true, "floors": 199, "boundaries": 20, "allocations": {"nodes": 200, "boundaries": 20, "transitions": null}}
+{"ms": 250952482, "event": "move", "at": [640, 716]}
+{"ms": 250952711, "event": "capture", "name": "final-dense", "sha256": "1746dc051d6881744b4222b5f0ac6586d8547c922afb2adaaa755c21b34fbb06"}

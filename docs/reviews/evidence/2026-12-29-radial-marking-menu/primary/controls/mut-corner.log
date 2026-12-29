@@ -1,0 +1,39 @@
+Running as unit: run-p2141177-i2140416.scope; invocation ID: 3bbd335779044b1cb649dfbba64da69f
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-corner/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-corner/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-corner/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.29s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-corner/target/debug/build/bdrpg-editor/ff48c800ddd38e71/out/bdrpg_editor-ff48c800ddd38e71)
+
+running 3 tests
+test palette::persistent_menu_fits_each_corner_and_selects_the_same_sector ... FAILED
+test palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor ... FAILED
+test workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales ... FAILED
+
+failures:
+
+---- palette::persistent_menu_fits_each_corner_and_selects_the_same_sector stdout ----
+
+thread 'palette::persistent_menu_fits_each_corner_and_selects_the_same_sector' (2141332) panicked at src/palette.rs:577:9:
+[[205.0 43.0] - [419.0 257.0]]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor stdout ----
+
+thread 'palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor' (2141333) panicked at src/palette.rs:505:13:
+[[210.0 48.0] - [623.0 444.0]]: [[205.0 43.0] - [419.0 257.0]]
+
+---- workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales stdout ----
+
+thread 'workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales' (2141334) panicked at src/workspace/tests/selection.rs:1614:21:
+[[218.0 75.0] - [913.0 689.0]] [[704.0 275.0] - [918.0 489.0]]
+
+
+failures:
+    palette::persistent_menu_fits_each_corner_and_selects_the_same_sector
+    palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor
+    workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 622 filtered out; finished in 0.18s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

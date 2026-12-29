@@ -1,0 +1,25 @@
+Running as unit: run-p2138528-i2140087.scope; invocation ID: d7039bdee2ff4d519c046944a37c6851
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-active/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-active/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-active/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.04s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-active/target/debug/build/bdrpg-editor/0198dd00383e6ec7/out/bdrpg_editor-0198dd00383e6ec7)
+
+running 1 test
+test workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture ... FAILED
+
+failures:
+
+---- workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture stdout ----
+
+thread 'workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture' (2138705) panicked at src/workspace/tests/selection.rs:2084:5:
+assertion failed: h.state().canvas.right_active() && !h.state().canvas.selecting.paste_pressed()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.12s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

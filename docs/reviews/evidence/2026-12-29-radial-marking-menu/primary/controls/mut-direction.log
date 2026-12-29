@@ -1,0 +1,25 @@
+Running as unit: run-p2137863-i2125368.scope; invocation ID: c35e053c652546bc8560fc7ae8157048
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-direction/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-direction/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-direction/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.05s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-direction/target/debug/build/bdrpg-editor/c32d55d16b5a8086/out/bdrpg_editor-c32d55d16b5a8086)
+
+running 1 test
+test input::raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal ... FAILED
+
+failures:
+
+---- input::raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal stdout ----
+
+thread 'input::raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal' (2138124) panicked at src/input.rs:2484:17:
+false false false: focus changed to Some(Id::new("left").with("__resize"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    input::raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
