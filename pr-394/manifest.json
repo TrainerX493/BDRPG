@@ -1,0 +1,70 @@
+{
+  "title": "BDRPG #393 \u00b7 Read-only Geometry",
+  "base": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "after": "c03094893d09de3c11d201a1580bfcc394285140",
+  "createdAt": "2026-12-29T16:53:05.529788+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "1280-720-1-stopped",
+      "name": "1280 \u00d7 720 \u00b7 1\u00d7 \u00b7 stopped",
+      "note": "Same initial Hall fixture and stopped state; clean base binary product-equivalent to master 065d31df. Only the Geometry entry changes. Dark theme, 0.5,0,28, grid/generated walls, no seed; private Sway GLES2, Intel Iris Xe TGL GT2, Mesa 26.3.1-arch1.3. Same bottom 60 logical points cropped to omit local path notifications.",
+      "before": "before/1280-720-1-stopped.png",
+      "after": "after/1280-720-1-stopped.png",
+      "beforeSHA256": "fce661e9503d2615765083abcd8bb29c6693f1d959f498ecd177691a8ede04a6",
+      "afterSHA256": "e62646da6b63dccc501724604799b46e8db34da558f37b3152dd80bfee7763ea",
+      "identical": false,
+      "changedPercent": 0.03,
+      "diff": "diff/1280-720-1-stopped.png"
+    },
+    {
+      "id": "1280-720-1-5-front",
+      "name": "1280 \u00d7 720 \u00b7 1.5\u00d7 \u00b7 Front",
+      "note": "Same initial Hall and renderer/settings. Before: stopped ordinary Preview (new mode does not exist); after: new Front looking north. Ramps, step, doorway and wall. Same bottom 60 logical points cropped.",
+      "before": "before/1280-720-1-5-front.png",
+      "after": "after/1280-720-1-5-front.png",
+      "beforeSHA256": "ea66b637df25d695b007a1a40ba65643123dd602af9df40cfbc7491df2fc5761",
+      "afterSHA256": "1ce134dabe9a083415ed130d28c93aacc74b1d616f49c4eab0178437621b101a",
+      "identical": false,
+      "changedPercent": 9.12,
+      "diff": "diff/1280-720-1-5-front.png"
+    },
+    {
+      "id": "1366-768-1-side",
+      "name": "1366 \u00d7 768 \u00b7 1\u00d7 \u00b7 Side",
+      "note": "Same initial Hall and renderer/settings; after: Side looking east, before the later separately recorded calibration paint. Same bottom 60 logical points cropped.",
+      "before": "before/1366-768-1-side.png",
+      "after": "after/1366-768-1-side.png",
+      "beforeSHA256": "f57df0fdf5eb688079e20d686a0e18e2301ce10a6a3479d10765c4c913d14cf7",
+      "afterSHA256": "795047462def1c6ab1aba7b4667fa51279ca8ef81a78c5d518a47aa2a4c73dc8",
+      "identical": false,
+      "changedPercent": 4.17,
+      "diff": "diff/1366-768-1-side.png"
+    },
+    {
+      "id": "1366-768-1-5-top",
+      "name": "1366 \u00d7 768 \u00b7 1.5\u00d7 \u00b7 Top",
+      "note": "Same initial Hall and renderer/settings. New Top north-up; before did not have Geometry. Same bottom 60 logical points cropped.",
+      "before": "before/1366-768-1-5-top.png",
+      "after": "after/1366-768-1-5-top.png",
+      "beforeSHA256": "6eb3d08b279e390dae92c1687c6ce2bffae62782fd98f77e540ecba8ba3c91ff",
+      "afterSHA256": "b2e5b1d5a76e990768a2f889fd00896569e6c4364e148ce30959e6350b07c89c",
+      "identical": false,
+      "changedPercent": 6.89,
+      "diff": "diff/1366-768-1-5-top.png"
+    },
+    {
+      "id": "1280-720-1-play-unchanged",
+      "name": "1280 \u00d7 720 \u00b7 1\u00d7 \u00b7 Play unchanged",
+      "note": "Actual unchanged actor start pose and Play view in both builds; full raw images are byte/pixel identical; all twelve matched Play/step/Pause comparisons also identical. Same bottom 60 logical points cropped.",
+      "before": "before/1280-720-1-play-unchanged.png",
+      "after": "after/1280-720-1-play-unchanged.png",
+      "beforeSHA256": "66a83ae7f155548cd3680dc4e47b169369460b4a6046434860eced0ca04032bd",
+      "afterSHA256": "66a83ae7f155548cd3680dc4e47b169369460b4a6046434860eced0ca04032bd",
+      "identical": true,
+      "changedPercent": 0.0,
+      "diff": "diff/1280-720-1-play-unchanged.png"
+    }
+  ]
+}
