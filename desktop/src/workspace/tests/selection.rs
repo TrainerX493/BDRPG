@@ -305,11 +305,24 @@ fn right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step() {
     key(&mut h, Modifiers::NONE, egui::Key::Escape);
     assert!(!h.state().canvas.selecting.pasting());
     let orientation = h.state().session.orientation();
-    click(&mut h, spot, PointerButton::Secondary);
+    // Recompute the screen coordinate and exact target after subsequent
+    // placement/Undo. The earlier spot was measured against another frame.
+    let pasted = h
+        .state()
+        .session
+        .map()
+        .dungeon()
+        .at(Cell::new(6, 0, 0))
+        .expect("a tile at the placed copy's origin");
+    let spot = tile_center(&h, 6, 0);
+    // The generic click helper settles immediate repaints between press
+    // and release; this test specifically needs a short observed gesture.
+    short_right_at(&mut h, spot);
     assert!(!h.state().canvas.palette_open());
-    assert!(
-        h.state().inspected().is_some(),
-        "short right-click inspects the pasted tile"
+    assert_eq!(
+        h.state().inspected(),
+        Some(crate::inspect::Target::Tile(pasted)),
+        "short right-click inspects the actual current pasted tile"
     );
     assert_eq!(h.state().session.tool, Tool::Select);
     assert_eq!(h.state().session.orientation(), orientation);
@@ -1650,6 +1663,14 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
     let mut h = pasting_hall(root.path());
     let copy = h.state().session.clipboard().unwrap().clone();
     let original = h.state().session.orientation();
+    let rendered_readout = |h: &Harness<'_, Editor>| {
+        h.output().shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text().contains("°") => {
+                Some(t.galley.text().to_owned())
+            }
+            _ => None,
+        })
+    };
     let revision = h.state().session.revision();
     let project = h.state().session.map().dungeon().clone();
     let at = tile_center(&h, 6, 0);
@@ -1660,11 +1681,21 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
         start,
         vec![Event::PointerMoved(at), right_event(at, true)],
     );
-    radial_frame(&mut h, start + 1.199, vec![]);
+    assert_eq!(rendered_readout(&h).as_deref(), Some("0° · elevation 0"));
+    let occupied = tile_center(&h, 1, 0);
+    radial_frame(&mut h, start + 0.500, vec![Event::PointerMoved(occupied)]);
+    assert!(rendered_readout(&h)
+        .unwrap()
+        .starts_with("0° · elevation 0 · can't paste"));
+    radial_frame(&mut h, start + 1.199, vec![Event::PointerMoved(at)]);
+    assert_eq!(rendered_readout(&h).as_deref(), Some("0° · elevation 0"));
     assert!(h.state().canvas.selecting.pasting());
     assert_eq!(h.state().session.orientation(), original);
     radial_frame(&mut h, start + 1.199, vec![right_event(at, false)]);
     let rotated = h.state().session.orientation();
+    let rotated_copy = copy.rotated_clockwise();
+    assert_eq!(h.state().session.clipboard(), Some(&rotated_copy));
+    assert_eq!(rendered_readout(&h).as_deref(), Some("90° · elevation 0"));
     assert_eq!(rotated.turns, (original.turns + 1) % 4);
     assert!(h.state().canvas.selecting.pasting());
     // 1200 ms release before the repaint runs must cancel, not rotate.
@@ -1672,6 +1703,7 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
     radial_frame(&mut h, start, vec![right_event(at, true)]);
     radial_frame(&mut h, start + 1.200, vec![right_event(at, false)]);
     assert!(!h.state().canvas.selecting.pasting());
+    assert!(rendered_readout(&h).is_none());
     assert_eq!(h.state().session.orientation(), rotated);
     assert!(!h.state().canvas.palette_open());
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
@@ -1680,11 +1712,12 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
     // The timer also cancels while still held; its late release is inert.
     radial_frame(&mut h, start + 1.200, vec![]);
     assert!(!h.state().canvas.selecting.pasting());
+    assert!(rendered_readout(&h).is_none());
     assert_eq!(h.state().session.orientation(), rotated);
     radial_frame(&mut h, start + 1.201, vec![right_event(at, false)]);
     assert!(!h.state().canvas.palette_open());
     assert!(h.state().inspected().is_none());
-    assert_eq!(h.state().session.clipboard(), Some(&copy));
+    assert_eq!(h.state().session.clipboard(), Some(&rotated_copy));
     assert_eq!(h.state().session.map().dungeon(), &project);
     assert_eq!(h.state().session.revision(), revision);
     assert!(!h.state().session.can_undo());
@@ -1697,7 +1730,7 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
     radial_frame(&mut h, start + 1.500, vec![right_event(at, false)]);
     assert!(!h.state().canvas.selecting.pasting() && !h.state().canvas.palette_open());
     assert_eq!(h.state().session.orientation(), rotated);
-    assert_eq!(h.state().session.clipboard(), Some(&copy));
+    assert_eq!(h.state().session.clipboard(), Some(&rotated_copy));
     assert_eq!(h.state().session.revision(), revision);
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     click(&mut h, at, PointerButton::Primary);
@@ -1942,4 +1975,249 @@ fn passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold(
     assert_eq!(h.state().inspected(), inspected);
     assert_eq!(h.state().session.tool, Tool::Wall);
     assert_eq!(h.state().session.revision(), 0);
+}
+
+#[test]
+fn exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut h, _, _) = workspace(root.path());
+    h.state_mut().session.tool = Tool::Erase;
+    h.run();
+    let at = tile_center(&h, 0, 0);
+    click(&mut h, at, PointerButton::Primary);
+    let erased = h.state().session.map().dungeon().clone();
+    assert_eq!(floors(&h), 5);
+    assert!(h.state_mut().session.undo());
+    h.run();
+    let before = h.state().session.map().dungeon().clone();
+    let revision = h.state().session.revision();
+    assert!(h.state().session.can_redo());
+
+    let at = tile_center(&h, 0, 0);
+    let start = next_radial_time(&h);
+    radial_frame(
+        &mut h,
+        start,
+        vec![Event::PointerMoved(at), right_event(at, true)],
+    );
+    let exact = at + vec2(7., 0.);
+    radial_frame(
+        &mut h,
+        start + 0.249,
+        vec![Event::PointerMoved(exact), right_event(exact, false)],
+    );
+    assert_eq!(
+        h.state().inspected(),
+        Some(crate::inspect::Target::Tile(NodeId(1)))
+    );
+
+    let empty = tile_center(&h, 6, 0);
+    short_right_at(&mut h, empty);
+    assert!(h.state().inspected().is_none());
+    let at = tile_center(&h, 0, 0);
+    let start = next_radial_time(&h);
+    radial_frame(
+        &mut h,
+        start,
+        vec![Event::PointerMoved(at), right_event(at, true)],
+    );
+    let over = at + vec2(7.25, 0.);
+    radial_frame(
+        &mut h,
+        start + 0.249,
+        vec![Event::PointerMoved(over), right_event(over, false)],
+    );
+    assert!(h.state().inspected().is_none());
+
+    let start = next_radial_time(&h);
+    radial_frame(
+        &mut h,
+        start,
+        vec![Event::PointerMoved(at), right_event(at, true)],
+    );
+    radial_frame(&mut h, start + 0.250, vec![]);
+    assert!(h.state().canvas.palette_open());
+    let bounds = h.ctx.memory(|m| m.area_rect("quick_tools").unwrap());
+    let room = crate::palette::brush_point(bounds, Tool::Floor);
+    let outside = bounds.center_top() - vec2(0., 2.);
+    radial_frame(
+        &mut h,
+        start + 0.300,
+        vec![
+            Event::PointerMoved(room),
+            Event::PointerMoved(outside),
+            right_event(outside, false),
+        ],
+    );
+    assert!(!h.state().canvas.palette_open());
+    assert_eq!(h.state().session.tool, Tool::Erase);
+    assert_eq!(h.state().session.revision(), revision);
+    assert_eq!(h.state().session.map().dungeon(), &before);
+    assert!(h.state().session.can_redo());
+    assert!(h.state_mut().session.redo());
+    assert_eq!(h.state().session.map().dungeon(), &erased);
+}
+
+#[test]
+fn passive_turn_focus_cannot_steal_an_already_owned_right_gesture() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = pasting_hall(root.path());
+    h.get_by_role_and_label(Role::Button, "Turn right").focus();
+    h.run();
+    assert!(h
+        .get_by_role_and_label(Role::Button, "Turn right")
+        .is_focused());
+    assert!(h.ctx.egui_wants_keyboard_input() && !h.ctx.text_edit_focused());
+    let at = tile_center(&h, 6, 0);
+    let project = h.state().session.map().dungeon().clone();
+    let copy = h.state().session.clipboard().unwrap().clone();
+    let orientation = h.state().session.orientation();
+    let revision = h.state().session.revision();
+    let start = next_radial_time(&h);
+    radial_frame(
+        &mut h,
+        start,
+        vec![Event::PointerMoved(at), right_event(at, true)],
+    );
+    assert!(h.state().canvas.right_active());
+    radial_frame(&mut h, start + 0.010, vec![primary_event(at, true)]);
+    assert!(h.state().canvas.right_active() && !h.state().canvas.selecting.paste_pressed());
+    let space = |pressed| Event::Key {
+        key: egui::Key::Space,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    };
+    radial_frame(&mut h, start + 0.020, vec![space(true), space(false)]);
+    assert!(h.state().canvas.right_active() && h.state().canvas.selecting.pasting());
+    assert_eq!(h.state().session.orientation(), orientation);
+    radial_frame(&mut h, start + 1.200, vec![]);
+    assert!(!h.state().canvas.selecting.pasting());
+    radial_frame(
+        &mut h,
+        start + 1.201,
+        vec![right_event(at, false), primary_event(at, false)],
+    );
+    assert!(!h.state().canvas.right_active() && !h.state().canvas.palette_open());
+    assert_eq!(h.state().session.clipboard(), Some(&copy));
+    assert_eq!(h.state().session.orientation(), orientation);
+    assert_eq!(h.state().session.revision(), revision);
+    assert_eq!(h.state().session.map().dungeon(), &project);
+
+    // A fresh marking hold with ordinary focus likewise survives map/Space
+    // competition, but Escape cancels it and a later deliberate hold works.
+    h.get_by_role_and_label(Role::Button, "Zoom in").focus();
+    h.run();
+    let zoom = h.state().canvas.drawn.unwrap().1.zoom;
+    let at = tile_center(&h, 0, 0);
+    let start = next_radial_time(&h);
+    radial_frame(
+        &mut h,
+        start,
+        vec![Event::PointerMoved(at), right_event(at, true)],
+    );
+    radial_frame(
+        &mut h,
+        start + 0.020,
+        vec![
+            space(true),
+            space(false),
+            primary_event(at, true),
+            primary_event(at, false),
+        ],
+    );
+    radial_frame(&mut h, start + 0.250, vec![]);
+    assert!(h.state().canvas.palette_open());
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    radial_frame(&mut h, start + 0.300, vec![right_event(at, false)]);
+    assert!(!h.state().canvas.palette_open());
+    assert_eq!(h.state().session.map().dungeon(), &project);
+    assert_eq!(h.state().canvas.drawn.unwrap().1.zoom, zoom);
+    let start = next_radial_time(&h);
+    radial_frame(
+        &mut h,
+        start,
+        vec![Event::PointerMoved(at), right_event(at, true)],
+    );
+    radial_frame(&mut h, start + 0.250, vec![]);
+    assert!(h.state().canvas.palette_open());
+    let bounds = h.ctx.memory(|m| m.area_rect("quick_tools").unwrap());
+    let wall = crate::palette::brush_point(bounds, Tool::Wall);
+    radial_frame(
+        &mut h,
+        start + 0.300,
+        vec![Event::PointerMoved(wall), right_event(wall, false)],
+    );
+    assert_eq!(h.state().session.tool, Tool::Wall);
+    assert_eq!(h.state().session.revision(), revision);
+    assert_eq!(h.state().session.map().dungeon(), &project);
+}
+
+#[test]
+fn persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation() {
+    for activate_with_keyboard in [true, false] {
+        let root = tempfile::tempdir().unwrap();
+        let (mut h, _, _) = workspace(root.path());
+        let before = h.state().session.map().dungeon().clone();
+        clear_focus(&mut h);
+        h.hover_at(tile_center(&h, 0, 0));
+        key(&mut h, Modifiers::NONE, egui::Key::P);
+        h.run();
+        assert!(h.state().canvas.palette_open());
+        let bounds = h.ctx.memory(|m| m.area_rect("quick_tools").unwrap());
+        let floor = h
+            .get_all_by_role_and_label(Role::Button, "Floor")
+            .into_iter()
+            .find(|node| bounds.contains_rect(node.rect()))
+            .expect("actual radial Floor sector");
+        floor.focus();
+        h.run();
+        let floor = h
+            .get_all_by_role_and_label(Role::Button, "Floor")
+            .into_iter()
+            .find(|node| bounds.contains_rect(node.rect()))
+            .unwrap();
+        assert!(floor.is_focused());
+        let floor_rect = floor.rect();
+        let focus_color = h.ctx.global_style().visuals.selection.stroke.color;
+        assert!(
+            h.output().shapes.iter().any(|s| {
+                matches!(&s.shape, egui::Shape::Rect(r)
+                if r.rect.contains_rect(floor_rect) && r.rect.size().x < 45.
+                    && r.stroke.color == focus_color && r.stroke.width > 1.)
+            }),
+            "focused sector has an actual focus outline"
+        );
+        if activate_with_keyboard {
+            key(&mut h, Modifiers::NONE, egui::Key::Tab);
+            h.run();
+            let erase = h
+                .get_all_by_role_and_label(Role::Button, "Erase")
+                .into_iter()
+                .find(|node| bounds.contains_rect(node.rect()))
+                .unwrap();
+            assert!(erase.is_focused());
+            key(&mut h, Modifiers::NONE, egui::Key::Space);
+        } else {
+            h.get_all_by_role_and_label(Role::Button, "Wall")
+                .into_iter()
+                .find(|node| bounds.contains_rect(node.rect()))
+                .unwrap()
+                .click_accesskit();
+            h.run();
+        }
+        assert!(!h.state().canvas.palette_open());
+        assert_eq!(
+            h.state().session.tool,
+            if activate_with_keyboard {
+                Tool::Erase
+            } else {
+                Tool::Wall
+            }
+        );
+        assert_eq!(h.state().session.revision(), 0);
+        assert_eq!(h.state().session.map().dungeon(), &before);
+        assert!(!h.state().session.can_undo());
+    }
 }

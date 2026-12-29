@@ -345,6 +345,17 @@ pub(crate) fn draw(
                 response.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::WidgetType::Button, clickable, name)
                 });
+                // Keyboard/accessibility focus is a separate visible cue from
+                // the current brush and the pointer-hot sector. Captured
+                // right-hold wedges are not keyboard targets.
+                if clickable && response.has_focus() {
+                    painter.rect_stroke(
+                        response.rect.expand(scale),
+                        3. * scale,
+                        Stroke::new(2. * scale, visuals.selection.stroke.color),
+                        egui::StrokeKind::Inside,
+                    );
+                }
                 let color = if hot == Some(brush) {
                     if dark {
                         Color32::WHITE
@@ -499,13 +510,37 @@ fn seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor() {
             assert_eq!(ring.anchor, anchor);
             assert_eq!(ring.hit(ring.center), None);
             assert_eq!(ring.hit(ring.center + vec2(0., ring.outer() + 1.)), None);
-            for (i, tool) in TOOLS.into_iter().enumerate() {
-                let r = (ring.inner() + ring.outer()) / 2.;
-                let angle = Ring::angle(i);
-                let half = TAU / 14.;
-                for offset in [-half + 0.001, 0., half - 0.001] {
-                    assert_eq!(ring.hit(ring.point(r, angle + offset)), Some(tool));
+            // Independent approved layout oracle: zero degrees is north,
+            // clockwise, with literal seven-sector order. Do not derive
+            // expected order or positions from the production TOOLS/angle.
+            let approved = [
+                Tool::Floor,
+                Tool::Erase,
+                Tool::Wall,
+                Tool::Fill,
+                Tool::Select,
+                Tool::Door,
+                Tool::Opening,
+            ];
+            let r = (ring.inner() + ring.outer()) / 2.;
+            let point = |degrees: f32| {
+                let a = degrees.to_radians();
+                ring.center + vec2(a.sin(), -a.cos()) * r
+            };
+            let step = 360. / 7.;
+            for (i, tool) in approved.into_iter().enumerate() {
+                let angle = i as f32 * step;
+                for offset in [-step / 2. + 0.1, 0., step / 2. - 0.1] {
+                    assert_eq!(ring.hit(point(angle + offset)), Some(tool));
                 }
+                assert_eq!(
+                    ring.hit(point(angle + step / 2. + 0.1)),
+                    Some(approved[(i + 1) % 7])
+                );
+                assert_eq!(
+                    ring.hit(point(angle - step / 2. - 0.1)),
+                    Some(approved[(i + 6) % 7])
+                );
                 assert_eq!(ring.hit(ring.label(i)), Some(tool));
             }
         }

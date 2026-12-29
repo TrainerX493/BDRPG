@@ -2101,6 +2101,7 @@ fn raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_r
         vec![
             raw_move(window, choice),
             raw_secondary(window, false),
+            raw_key(window, KeyCode::KeyF, Key::Character("f".into())),
             raw_primary(window, true),
         ],
     );
@@ -2113,7 +2114,13 @@ fn raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_r
         assert_eq!(e.session.revision(), revision);
         assert!(e.inspected().is_none());
     }
-    h.step_at(4.400, vec![raw_primary(window, false)]);
+    h.step_at(
+        4.400,
+        vec![
+            raw_primary(window, false),
+            release_key(raw_key(window, KeyCode::KeyF, Key::Character("f".into()))),
+        ],
+    );
     // A deliberate fresh right gesture followed by a deliberate fresh paint
     // works on the same input entry point without inheriting the refused pass.
     h.step_at(
@@ -2250,12 +2257,22 @@ fn raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other() {
             raw_primary(w, true),
             raw_primary(w, false),
             raw_commit(w, "0.63"),
-            raw_move(w, at),
-            raw_secondary(w, true),
         ],
     );
-    h.step_at(2.250, vec![]);
-    h.step_at(2.300, vec![raw_secondary(w, false)]);
+    // The original valid opening-click IME draft is established first,
+    // before challenging that actual owner with a secondary press. A
+    // mixed-owner opening batch remains conservatively bounded (#382).
+    h.step_at(2.01, vec![]);
+    let draft_context = h.context();
+    assert!(h
+        .world_mut()
+        .get_mut::<bevy_egui::EguiContext>(draft_context)
+        .unwrap()
+        .get_mut()
+        .memory(|m| m.has_focus(field_id)));
+    h.step_at(2.02, vec![raw_move(w, at), raw_secondary(w, true)]);
+    h.step_at(2.300, vec![]);
+    h.step_at(2.350, vec![raw_secondary(w, false)]);
     {
         let e = h.world().resource::<Editor>();
         assert!(!e.canvas.palette_open() && !e.canvas.right_active());
@@ -2263,31 +2280,14 @@ fn raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other() {
         assert_eq!(e.session.revision(), 0);
         assert!(e.session.map().dungeon().floors().is_empty());
     }
-    // Finish any focused field before the next genuine map gesture, then
-    // enter a fresh exact value explicitly. No prefix from the denied right
-    // gesture may start a stroke.
+    // Submit the original draft without retyping anything. Losing that
+    // IME prefix must fail this exact-height assertion and the first paint.
     h.step_at(3., vec![raw_key(w, KeyCode::Enter, Key::Enter)]);
     h.step_at(3.1, vec![]);
-    let field = h
-        .world_mut()
-        .get_mut::<bevy_egui::EguiContext>(context)
-        .unwrap()
-        .get_mut()
-        .read_response(field_id)
-        .unwrap()
-        .interact_rect
-        .center();
-    h.step_at(
-        4.,
-        vec![
-            raw_move(w, field),
-            raw_primary(w, true),
-            raw_primary(w, false),
-        ],
+    assert_eq!(
+        h.world().resource::<Editor>().session.elevation,
+        bdrpg::spatial::Elevation::from_tenths(63).unwrap()
     );
-    h.step_at(4.1, vec![raw_commit(w, "0.63")]);
-    h.step_at(4.2, vec![raw_key(w, KeyCode::Enter, Key::Enter)]);
-    h.step_at(4.3, vec![]);
     let (frame, view) = h.world().resource::<Editor>().canvas.drawn.unwrap();
     let pos = view.to_screen(frame, egui::pos2(0.5, 0.5));
     h.step_at(
@@ -2310,4 +2310,142 @@ fn raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other() {
             level: bdrpg::spatial::Elevation::from_tenths(63).unwrap(),
         })
         .is_some());
+}
+
+#[test]
+fn raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal() {
+    use crate::{canvas::View, Editor};
+    use editor_model::Tool;
+
+    for split in [false, true] {
+        for reverse in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut editor = crate::shortcuts::tests::editor(root.path());
+            editor.canvas.set_view(View::new(egui::vec2(0.5, 0.5), 40.));
+            editor.session.tool = Tool::Erase;
+            let before = editor.session.map().dungeon().clone();
+            let level = editor.session.elevation;
+            let revision = editor.session.revision();
+            let mut h = EditorInputHarness::new(editor);
+            let w = h.window();
+            h.step_at(1., vec![]);
+            h.step_at(1.01, vec![]);
+            let (frame, view) = h.world().resource::<Editor>().canvas.drawn.unwrap();
+            let at = view.to_screen(frame, egui::pos2(0.5, 0.5));
+            let mut events = vec![raw_move(w, at), raw_secondary(w, true)];
+            if split {
+                h.step_at(2., std::mem::take(&mut events));
+                assert!(h.world().resource::<Editor>().canvas.right_active());
+            }
+            if reverse {
+                events.push(raw_key(w, KeyCode::ShiftLeft, Key::Shift));
+            }
+            let release = |mut event: WindowEvent| {
+                if let WindowEvent::KeyboardInput(key) = &mut event {
+                    key.state = ButtonState::Released;
+                }
+                event
+            };
+            let tab = raw_key(w, KeyCode::Tab, Key::Tab);
+            events.extend([tab.clone(), release(tab)]);
+            if reverse {
+                events.push(release(raw_key(w, KeyCode::ShiftLeft, Key::Shift)));
+            }
+            let arrow = raw_key(w, KeyCode::ArrowUp, Key::ArrowUp);
+            let space = raw_key(w, KeyCode::Space, Key::Space);
+            events.extend([
+                arrow.clone(),
+                release(arrow),
+                raw_commit(w, "0.63"),
+                space.clone(),
+                release(space),
+            ]);
+            h.step_at(if split { 2.020 } else { 2. }, events);
+            let context = h.context();
+            let focus = h
+                .world_mut()
+                .get_mut::<bevy_egui::EguiContext>(context)
+                .unwrap()
+                .get_mut()
+                .memory(|m| m.focused());
+            assert!(
+                focus.is_none(),
+                "{split} {reverse}: focus changed to {focus:?}"
+            );
+            let e = h.world().resource::<Editor>();
+            assert!(e.canvas.right_active());
+            assert_eq!(e.session.elevation, level);
+            assert_eq!(e.session.revision(), revision);
+            assert_eq!(e.session.map().dungeon(), &before);
+            h.step_at(2.250, vec![]);
+            assert!(h.world().resource::<Editor>().canvas.palette_open());
+            let (frame, _) = h.world().resource::<Editor>().canvas.drawn.unwrap();
+            let ring = crate::palette::Ring::new(frame, at).unwrap();
+            let choice = crate::palette::brush_point(ring.bounds(), Tool::Floor);
+            h.step_at(2.300, vec![raw_move(w, choice), raw_secondary(w, false)]);
+            let e = h.world().resource::<Editor>();
+            assert!(!e.canvas.right_active() && !e.canvas.palette_open());
+            assert_eq!(e.session.tool, Tool::Floor);
+            assert_eq!(e.session.elevation, level);
+            assert_eq!(e.session.revision(), revision);
+            assert_eq!(e.session.map().dungeon(), &before);
+            h.step_at(
+                3.,
+                vec![raw_move(w, at), raw_primary(w, true), raw_primary(w, false)],
+            );
+            let e = h.world().resource::<Editor>();
+            assert_eq!(e.session.revision(), revision + 1);
+            assert_eq!(e.session.map().dungeon().floors().len(), 1);
+        }
+    }
+}
+
+#[test]
+fn raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner() {
+    use crate::{canvas::View, Editor};
+
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    editor.canvas.set_view(View::new(egui::vec2(0.5, 0.5), 40.));
+    let revision = editor.session.revision();
+    let before = editor.session.map().dungeon().clone();
+    let mut h = EditorInputHarness::new(editor);
+    let w = h.window();
+    h.step_at(1., vec![]);
+    h.step_at(1.01, vec![]);
+    let (frame, view) = h.world().resource::<Editor>().canvas.drawn.unwrap();
+    let at = view.to_screen(frame, egui::pos2(0.5, 0.5));
+    let mut up = raw_key(w, KeyCode::Tab, Key::Tab);
+    if let WindowEvent::KeyboardInput(key) = &mut up {
+        key.state = ButtonState::Released;
+    }
+    h.step_at(
+        2.,
+        vec![
+            raw_key(w, KeyCode::Tab, Key::Tab),
+            up,
+            raw_move(w, at),
+            raw_secondary(w, true),
+        ],
+    );
+    h.step_at(2.250, vec![]);
+    let context = h.context();
+    let focus = h
+        .world_mut()
+        .get_mut::<bevy_egui::EguiContext>(context)
+        .unwrap()
+        .get_mut()
+        .memory(|m| m.focused());
+    assert!(focus.is_some(), "earlier Tab still traverses focus");
+    {
+        let e = h.world().resource::<Editor>();
+        assert!(!e.canvas.right_active() && !e.canvas.palette_open());
+        assert!(e.inspected().is_none());
+        assert_eq!(e.session.revision(), revision);
+    }
+    h.step_at(2.300, vec![raw_secondary(w, false)]);
+    let e = h.world().resource::<Editor>();
+    assert!(!e.canvas.right_active() && !e.canvas.palette_open());
+    assert_eq!(e.session.map().dungeon(), &before);
+    assert_eq!(e.session.revision(), revision);
 }

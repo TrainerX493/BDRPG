@@ -664,7 +664,7 @@ impl Canvas {
 
     /// Before layout/action dispatch, admit only presses on the map the user saw.
     /// A paste placement already owned by the primary button keeps that owner.
-    pub(crate) fn has_secondary_map_press(&self, ctx: &egui::Context) -> bool {
+    pub(crate) fn secondary_map_press(&self, ctx: &egui::Context) -> Option<usize> {
         if self.palette_open()
             || self.selecting.paste_pressed()
             || self.drawn.is_none()
@@ -681,13 +681,11 @@ impl Canvas {
                 })
             })
         {
-            return false;
+            return None;
         }
-        let Some(map) = ctx.read_response(MAP_VIEW.into()) else {
-            return false;
-        };
+        let map = ctx.read_response(MAP_VIEW.into())?;
         if !map.enabled() {
-            return false;
+            return None;
         }
         let on_map = |pos: Pos2| {
             pos.is_finite()
@@ -704,27 +702,39 @@ impl Canvas {
                     if !on_map(pos))
                 || matches!(event, egui::Event::AccessKitActionRequest(_))
         }) {
-            return false;
+            return None;
         }
         // In paste mode the first primary/secondary map press owns the
         // placement or rotation/cancel gesture, respectively.
-        for event in events {
+        for (index, event) in events.into_iter().enumerate() {
             match event {
                 egui::Event::PointerButton {
                     button: egui::PointerButton::Primary,
                     pressed: true,
                     ..
-                } if self.selecting.pasting() => return false,
+                } if self.selecting.pasting() => return None,
                 egui::Event::PointerButton {
                     pos,
                     button: egui::PointerButton::Secondary,
                     pressed: true,
                     ..
-                } if on_map(pos) => return true,
+                } if on_map(pos) => return Some(index),
                 _ => {}
             }
         }
-        false
+        None
+    }
+
+    pub(crate) fn right_has_other_control_press(&self, ctx: &egui::Context) -> bool {
+        self.right_press.as_ref().is_some_and(|press| {
+            ctx.input(|input| {
+                input.events.iter().any(|event| {
+                    matches!(*event, egui::Event::PointerButton {
+                        pos, button: egui::PointerButton::Primary, pressed: true, ..
+                    } if !press.frame.contains(pos))
+                })
+            })
+        })
     }
 
     // Shortcuts run before layout. Test each press against the map the user saw,
@@ -773,7 +783,7 @@ impl Canvas {
         keys: &crate::shortcuts::Keymap,
         allowed: bool,
         blocked: bool,
-    ) -> Option<MapInteraction> {
+    ) -> Option<(MapInteraction, Option<Pos2>)> {
         use egui::{
             Event,
             PointerButton::{Primary, Secondary},
@@ -807,7 +817,7 @@ impl Canvas {
         });
         if blocked || !allowed || !focused || escape {
             self.cancel_right();
-            return owned.then_some(MapInteraction::None);
+            return owned.then_some((MapInteraction::None, None));
         }
         let on_map = |pos: Pos2| {
             pos.is_finite()
@@ -822,7 +832,7 @@ impl Canvas {
                 || (press.mode == RightMode::Paste) != self.selecting.pasting()
         }) {
             self.cancel_right();
-            return Some(MapInteraction::None);
+            return Some((MapInteraction::None, None));
         }
         // Preserve a held primary paste's displayed placement. Likewise refuse a
         // new secondary gesture alongside a primary press on a different panel.
@@ -834,6 +844,7 @@ impl Canvas {
             });
         let mut earlier_primary_press = false;
         let mut result = MapInteraction::None;
+        let mut paste_hover = None;
         for event in events {
             match event {
                 Event::PointerButton {
@@ -932,6 +943,7 @@ impl Canvas {
                                 *message = Some("Stopped pasting".into());
                             } else {
                                 session.rotate_clipboard();
+                                paste_hover = on_map(pos).then_some(pos);
                             }
                         }
                         RightMode::Mark => {
@@ -975,6 +987,9 @@ impl Canvas {
                     }
                 }
                 RightMode::Mark | RightMode::Paste => {
+                    if press.mode == RightMode::Paste {
+                        paste_hover = on_map(press.position).then_some(press.position);
+                    }
                     ctx.request_repaint_after_secs((press.deadline - now) as f32);
                 }
                 RightMode::Cancelled => {}
@@ -985,7 +1000,7 @@ impl Canvas {
             if result == MapInteraction::RightSelection {
                 ctx.request_repaint();
             }
-            return Some(result);
+            return Some((result, paste_hover));
         }
         None
     }
@@ -1064,7 +1079,7 @@ impl Canvas {
             self.paint(ui, frame, view, session, None, layers);
             return MapInteraction::None;
         }
-        if let Some(outcome) = self.right_input(
+        if let Some((outcome, paste_hover)) = self.right_input(
             ui,
             &response,
             frame,
@@ -1074,7 +1089,13 @@ impl Canvas {
             controls.secondary_enabled,
             blocked,
         ) {
-            self.paint(ui, frame, view, session, None, layers);
+            // Preserve the live ghost at the owning press/motion/release.
+            // This is only a read-only placement preview, not map input.
+            let hover = paste_hover
+                .filter(|_| self.selecting.pasting())
+                .map(|pos| view.to_world(frame, pos))
+                .map(|pos| (pos.x, pos.y));
+            self.paint(ui, frame, view, session, hover, layers);
             return outcome;
         }
 
