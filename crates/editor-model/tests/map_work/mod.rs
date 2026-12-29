@@ -621,17 +621,14 @@ fn play(seed: u64, said: Option<Said>) -> Tie {
         Command::Open(MapId(2)),
         Command::Confirm { cut: false },
     ]);
-    // The second history ends with a change after Undo. Later ones would fill Undo up again, and
-    // hide a step that got lost here. The first Undo may only end a drag.
-    let end = [
-        Command::Undo,
-        Command::Undo,
-        Command::Undo,
-        Command::OuterWalls(true),
-    ];
+    // The second history ends with 50 changes, two Undos and a change. More changes would fill Undo
+    // up again, and hide a step that got lost with the last one.
+    let change = Command::OuterWalls(true);
+    let mut end = vec![change; UNDO_LIMIT];
+    end.extend([Command::Undo, Command::Undo, change]);
     for step in 0..STEPS {
         if seed == SEEDS.start + 1 && step == STEPS - end.len() {
-            first = VecDeque::from(end);
+            first = end.clone().into();
         }
         let cut = random.one_in(2);
         let mut command = loop {
