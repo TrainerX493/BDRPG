@@ -210,7 +210,7 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
                 });
             // Nor cut down into a doorway.
             let beside_door = base + wall_height + *rise * door_share;
-            let cuts = doorway.is_some_and(|top| beside_door <= top);
+            let cuts = doorway.is_some_and(|top| beside_door <= top + 1e-9);
             if pierces || cuts {
                 *rise = 0.;
             }

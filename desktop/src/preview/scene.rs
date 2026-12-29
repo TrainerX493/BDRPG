@@ -1721,6 +1721,37 @@ mod tests {
     }
 
     #[test]
+    fn a_door_beside_a_ramp_looks_the_same_at_every_elevation() {
+        // Two ramps with a door beside the middle tile, and how high its neighbor lies above it.
+        // At the jamb the sloped top meets the end of the opening, or stays 0.15 m below it.
+        for (ramp, step) in [(40, 20), (60, 14), (20, 26), (20, 40)] {
+            for base in 0..=60 {
+                let door = Boundary {
+                    id: BoundaryId(1),
+                    kind: BoundaryKind::Door,
+                };
+                let map = Dungeon::default()
+                    .edited(&[
+                        Edit::Paint(NodeId(1), at(0, 0, base)),
+                        Edit::Paint(NodeId(2), at(0, -1, base + ramp)),
+                        Edit::Paint(NodeId(3), at(0, -2, base + 2 * ramp)),
+                        Edit::Paint(NodeId(4), at(1, -1, base + ramp + step)),
+                        Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
+                        Edit::SetFinish(NodeId(2), NodeId(3), Finish::Ramp),
+                        Edit::SetBoundary(NodeId(2), Side::East, door),
+                    ])
+                    .unwrap()
+                    .compile();
+                assert_eq!(map.ramps().len(), 2);
+                let parts = drawn(&map, map.floors()[&NodeId(2)].edge(Side::East));
+                let top = f64::from(base + ramp) * 0.025 + 3.;
+                let [_, low_end] = foot_and_top(&parts, 2, 0.);
+                assert!((low_end - top).abs() < 1e-9, "{ramp} {step} at {base}");
+            }
+        }
+    }
+
+    #[test]
     fn sloped_walls_look_the_same_through_a_barely_tilted_camera() {
         // Level and tilted views use separate ray setups.
         let map = authored_ramp_flanks(true).compile();

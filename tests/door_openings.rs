@@ -292,34 +292,41 @@ fn a_walk_upstairs_over_a_raised_opening_stays_open() {
 #[test]
 fn ramps_around_the_corner_can_still_lift_the_head_into_the_bar() {
     let [corner, end] = [NodeId(20), NodeId(21)];
-    for (ticks, expected) in [(64, Ok(())), (65, Err(()))] {
-        // Two level tiles, then up to the south and on to the west.
-        let map = Dungeon::default()
-            .edited(&[
-                Edit::Paint(LOW, cell(0, 0, 0)),
-                Edit::Paint(HIGH, cell(1, 0, 0)),
-                Edit::Paint(corner, cell(1, 1, ticks)),
-                Edit::Paint(end, cell(0, 1, 2 * ticks)),
-                door(LOW, Side::East, LOWER_DOOR),
-                Edit::SetFinish(HIGH, corner, Finish::Ramp),
-                Edit::SetFinish(corner, end, Finish::Ramp),
-            ])
-            .unwrap();
-        let compiled = map.compile();
-        assert_eq!(compiled.ramps().len(), 2);
-        let edge = map.floors()[&LOW].edge(Side::East);
-        let cause = Obstruction::AuthoredBoundary(edge, LOWER_DOOR);
-        for (from, to) in [(LOW, HIGH), (HIGH, LOW)] {
-            let mut player = compiled.try_preview_at(from).unwrap();
-            assert_eq!(
-                player.try_follow(LinkId::Neighbor(from, to), |_| true),
-                expected.map_err(|()| FollowError::Blocked(cause)),
-                "{ticks}"
-            );
+    // Two level tiles or a plain step, then up to the south and on to the west.
+    for (step, at, side) in [
+        (0, LOW, Side::East),
+        (20, LOW, Side::East),
+        (20, HIGH, Side::West),
+        (70, HIGH, Side::West),
+    ] {
+        for (ticks, expected) in [(64, Ok(())), (65, Err(()))] {
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(LOW, cell(0, 0, 0)),
+                    Edit::Paint(HIGH, cell(1, 0, step)),
+                    Edit::Paint(corner, cell(1, 1, step + ticks)),
+                    Edit::Paint(end, cell(0, 1, step + 2 * ticks)),
+                    door(at, side, LOWER_DOOR),
+                    Edit::SetFinish(HIGH, corner, Finish::Ramp),
+                    Edit::SetFinish(corner, end, Finish::Ramp),
+                ])
+                .unwrap();
+            let compiled = map.compile();
+            assert_eq!(compiled.ramps().len(), 2);
+            let edge = map.floors()[&at].edge(side);
+            let cause = Obstruction::AuthoredBoundary(edge, LOWER_DOOR);
+            for (from, to) in [(LOW, HIGH), (HIGH, LOW)] {
+                let mut player = compiled.try_preview_at(from).unwrap();
+                assert_eq!(
+                    player.try_follow(LinkId::Neighbor(from, to), |_| true),
+                    expected.map_err(|()| FollowError::Blocked(cause)),
+                    "{step} {ticks}"
+                );
+            }
+            // Without the door the way is open.
+            let open = map.edited(&[Edit::ClearBoundary(at, side)]);
+            assert_eq!(verdicts(&open.unwrap().compile()), OPEN);
         }
-        // Without the door the way is open.
-        let open = map.edited(&[Edit::ClearBoundary(LOW, Side::East)]);
-        assert_eq!(verdicts(&open.unwrap().compile()), OPEN);
     }
 }
 

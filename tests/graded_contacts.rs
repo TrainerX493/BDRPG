@@ -1,5 +1,5 @@
 //! Regression controls for exact graded clearance.
-use bdrpg::dungeon::{Dungeon, Edit, NodeId};
+use bdrpg::dungeon::{Dungeon, Edit, Finish, NodeId};
 use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{FollowError, LinkId, Obstruction, SmoothUphillStatus, Travel, Traversal};
@@ -277,4 +277,30 @@ fn toggling_a_distant_ramp_keeps_the_existing_ordinary_clearance_result() {
             before.obstructed_floors().get(&a)
         );
     }
+}
+
+/// A wide body beside a ramp stands against a generated wall and under a floor at once. Both
+/// touch it from the start, so the wall is named: it goes into the exact search first.
+#[test]
+fn an_exact_tie_names_the_generated_wall_before_the_floor_above() {
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::SetDimensions(Dimensions {
+                body_width_mm: 1900,
+                ..Dimensions::default()
+            }),
+            Edit::SetExteriorWalls(true),
+            Edit::Paint(A, cell(0, 0, 0)),
+            Edit::Paint(B, cell(1, 0, -10)),
+            Edit::Paint(C, cell(0, 0, 70)),
+            Edit::SetFinish(A, B, Finish::Ramp),
+        ])
+        .unwrap()
+        .compile();
+    assert_eq!(map.ramps().len(), 1);
+    let cause = map.obstructed_floors().get(&A);
+    assert!(
+        matches!(cause, Some(Obstruction::GeneratedWall(_))),
+        "{cause:?}"
+    );
 }
