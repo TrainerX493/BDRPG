@@ -31,7 +31,7 @@ There are 25,217 hits on 48,091 legs. 14,492 legs have a hit, and 5,690 of them 
 
 The signed law [FC-SET1](../first-contact-visit-order-162/laws/FC-SET1.md) says that two lists with the same hits lead to the same choice. This test shows that the index has the same hits on these scenes, with the distances of the search with doubles compared up to the rounding above. It doesn't show it for the game in general: it is a sample of whole legs along one axis, without authored maps or ramps, and heights in a scene differ by whole millimeters. [The evidence](../../docs/reviews/evidence/2026-12-25-i162-every-hit/README.md) has the breaks that it notices.
 
-**Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step for each link between neighbors. Of a contact it compares only which solid is in the way, because the public API doesn't say on which leg or how far along. No Portal is followed here: [other](../../tests/portal_then_walk.rs) [tests](../../tests/portal_link_identity.rs) do that for single maps. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. On one, surfaces half a millimeter deep touch a body on all four sides. 443 of the maps are [from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that.
+**Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step for each link between neighbors. Of a contact it compares only which solid is in the way, because the public API doesn't say on which leg or how far along. No Portal is followed here: [other](../../tests/portal_then_walk.rs) [tests](../../tests/portal_link_identity.rs) do that for single maps. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. On one, surfaces half a millimeter deep touch a body on all four sides. 443 of the maps are [from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that. The test works out for itself that a door's opening [counts from the highest floor joined through it](../../docs/DESIGN-DECISIONS.md). That rule, from 2026-12-28, changed the question for 330 of the 2,003 maps, and the model answered those again.
 
 **The same maps with finer subdivisions.** A map's subdivisions say how finely surfaces can be placed inside a Tile Space. [`finer_subdivisions_change_no_answer`](../../tests/bend_models.rs) compiles these maps again with 15 and 19 times as many, 2,531 maps in all, without those that are too far out for it or would need more subdivisions than a map can have. Nothing moves, only the unit of the question changes. So the model's answers stay the same, but for the distances, which this test doesn't read. The generated maps themselves leave out some numbers of subdivisions, such as 30 with 2,000 mm. The game [used to round](#known-difference) with those. The maps still leave them out, so that no pinned answer changes.
 
@@ -102,18 +102,18 @@ No test notices three of the changes. By reading the code, they change no answer
 
 Each of these changes to a signed model, made alone in a copy, changes that many lines of the model's answers. The numbers don't say how often the game was seen to disagree. For each of the 17, the changed answers took the place of the pinned ones once, and every test that reads them failed at the first line that it noticed.
 
-On a route, the scenes test notices a change to any part of a contact. For a standing body it notices only another source or rank, or no contact. The maps test notices only another solid, or none. With the distance always 0, 590 of the 1,281 changed maps name another solid, and that test can't see the change in the others.
+On a route, the scenes test notices a change to any part of a contact. For a standing body it notices only another source or rank, or no contact. The maps test notices only another solid, or none. With the distance always 0, 561 of the 1,255 changed maps name another solid, and that test can't see the change in the others. The numbers of maps were counted again on 2026-12-28, when 330 maps got new answers.
 
 | Change | Lines that change |
 | --- | --- |
-| Of two equal contacts, the later solid wins | 1,327 of 3,002 scenes, 800 of 2,003 maps |
-| Touching a solid's low side counts | 1,961 scenes, 843 maps |
-| Touching its high side counts | 2,190 scenes, 1,792 maps |
-| The distance is always 0 | 1,498 scenes, 1,281 maps |
-| The body has no width | 1,872 scenes, 1,560 maps |
-| The body has no height | 1,734 scenes, 1,426 maps |
-| Contacts on different legs are compared by distance only | 909 scenes, 824 maps |
-| Only the first solid counts | 1,959 scenes, 1,624 maps |
+| Of two equal contacts, the later solid wins | 1,327 of 3,002 scenes, 775 of 2,003 maps |
+| Touching a solid's low side counts | 1,961 scenes, 847 maps |
+| Touching its high side counts | 2,190 scenes, 1,795 maps |
+| The distance is always 0 | 1,498 scenes, 1,255 maps |
+| The body has no width | 1,872 scenes, 1,520 maps |
+| The body has no height | 1,734 scenes, 1,395 maps |
+| Contacts on different legs are compared by distance only | 909 scenes, 793 maps |
+| Only the first solid counts | 1,959 scenes, 1,595 maps |
 | The reach leaves out its limit | 309 of 2,000 plans |
 | Only the lower side's wall counts | 160 plans |
 | The upper side's door wins | 59 plans |

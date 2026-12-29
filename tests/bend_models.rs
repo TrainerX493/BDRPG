@@ -158,20 +158,43 @@ impl Map {
             })
     }
 
-    /// A wall, or the parts of a door: both jambs and what is above.
-    fn blocks(
-        &self,
-        [[x, z], [end_x, _]]: [[i64; 2]; 2],
-        level: i32,
-        door: bool,
-    ) -> Vec<[Place; 2]> {
+    /// The same without the ones behind a wall on either facing side.
+    fn joined(&self, cell: Cell, side: Side) -> impl Iterator<Item = (u64, Cell)> + '_ {
+        let walls = self.walls();
+        let wall = move |cell: Cell, side| {
+            let id = walls.get(&(line(cell, side), cell.level.tenths()));
+            id.is_some_and(|id| self.boundaries[id].2 == BoundaryKind::Wall)
+        };
+        self.next_to(cell, side)
+            .filter(move |&(_, next)| !wall(cell, side) && !wall(next, side.opposite()))
+    }
+
+    /// The highest floor that a door joins, on either side of it. Its own if it joins none.
+    fn highest_joined(&self, door: Wall) -> i32 {
+        let faces = self
+            .floors
+            .values()
+            .flat_map(|&c| Side::ALL.map(|s| (c, s)));
+        faces
+            .filter(|&(cell, side)| (line(cell, side), cell.level.tenths()) == door)
+            .flat_map(|(cell, side)| self.joined(cell, side))
+            .fold(door.1, |highest, (_, next)| {
+                highest.max(next.level.tenths())
+            })
+    }
+
+    /// A wall, or the parts of a door: both jambs and what is above the opening. That counts
+    /// from the highest floor that the door joins. From the frame's top up, nothing is above.
+    fn blocks(&self, place: Wall, door: bool) -> Vec<[Place; 2]> {
         let d = self.dims;
+        let ([[x, z], [end_x, _]], level) = place;
         let level = Elevation::from_tenths(level).unwrap();
         let along = usize::from(x == end_x) * 2;
         let corner = [x, z].map(|c| self.mm(i128::from(c) * i128::from(d.cell_mm)));
-        let part = |from: i128, to: i128, bottom: u32| {
-            let mut low = [corner[0], self.height(level, bottom), corner[1]];
-            let mut high = [corner[0], self.height(level, d.wall_height_mm), corner[1]];
+        let (floor, top) = (self.height(level, 0), self.height(level, d.wall_height_mm));
+        let part = |from: i128, to: i128, bottom: i128| {
+            let mut low = [corner[0], bottom, corner[1]];
+            let mut high = [corner[0], top, corner[1]];
             low[along] += from;
             high[along] += to;
             low[2 - along] -= self.half(d.wall_thickness_mm);
@@ -180,14 +203,16 @@ impl Map {
         };
         let cell = self.mm(d.cell_mm.into());
         if !door {
-            return vec![part(0, cell, 0)];
+            return vec![part(0, cell, floor)];
         }
         let jamb = self.half(d.cell_mm - d.door_width_mm);
-        vec![
-            part(0, jamb, 0),
-            part(cell - jamb, cell, 0),
-            part(jamb, cell - jamb, d.door_height_mm),
-        ]
+        let mut parts = vec![part(0, jamb, floor), part(cell - jamb, cell, floor)];
+        let highest = Elevation::from_tenths(self.highest_joined(place)).unwrap();
+        let bottom = self.height(highest, d.door_height_mm);
+        if bottom < top {
+            parts.push(part(jamb, cell - jamb, bottom));
+        }
+        parts
     }
 
     /// Everything a body can meet, in the order that decides ties: walls and doors by
@@ -205,12 +230,12 @@ impl Map {
             );
         };
         let walls = self.walls();
-        for (&(line, level), id) in &walls {
+        for (&place, id) in &walls {
             let (floor, side, kind) = self.boundaries[id];
             let name =
                 Obstruction::AuthoredBoundary(self.floors[&floor].edge(side), BoundaryId(*id));
             if kind != BoundaryKind::Opening {
-                add(name, self.blocks(line, level, kind == BoundaryKind::Door));
+                add(name, self.blocks(place, kind == BoundaryKind::Door));
             }
         }
         for &cell in self.floors.values().filter(|_| self.exterior_walls) {
@@ -219,7 +244,7 @@ impl Map {
                 let alone = self.next_to(cell, side).next().is_none();
                 if alone && !walls.contains_key(&place) {
                     let name = Obstruction::GeneratedWall(cell.edge(side));
-                    add(name, self.blocks(place.0, place.1, false));
+                    add(name, self.blocks(place, false));
                 }
             }
         }
@@ -266,19 +291,10 @@ impl Map {
 
     /// Walks and doorways: neighbors within reach with no wall on either facing side.
     fn neighbors(&self) -> Vec<(u64, u64)> {
-        let walls = self.walls();
-        let wall = |cell: Cell, side| {
-            let id = walls.get(&(line(cell, side), cell.level.tenths()));
-            id.is_some_and(|id| self.boundaries[id].2 == BoundaryKind::Wall)
-        };
         let mut links = Vec::new();
         for (&from, &cell) in &self.floors {
             for side in Side::ALL {
-                for (to, next) in self.next_to(cell, side) {
-                    if !wall(cell, side) && !wall(next, side.opposite()) {
-                        links.push((from, to));
-                    }
-                }
+                links.extend(self.joined(cell, side).map(|(to, _)| (from, to)));
             }
         }
         links.sort_unstable();
