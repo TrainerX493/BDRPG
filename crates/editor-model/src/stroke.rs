@@ -145,6 +145,7 @@ fn grid_cell(at: Point) -> GridPoint {
 #[derive(Debug)]
 pub struct Stroke {
     tool: Tool,
+    finish_only: bool,
     level: Elevation,
     shape: BrushShape,
     size: BrushSize,
@@ -173,6 +174,7 @@ impl Stroke {
         let shape = session.brush_shape;
         let mut stroke = Self {
             tool,
+            finish_only: tool == Tool::Floor && session.finish_only(),
             level,
             shape,
             size: session.brush_size,
@@ -182,7 +184,7 @@ impl Stroke {
             } else {
                 AxisLock::Off
             },
-            last: if tool.paints_boundaries() && shape != BrushShape::Rectangle {
+            last: if session.paints_sides() && shape != BrushShape::Rectangle {
                 corner(at)
             } else {
                 grid_cell(at)
@@ -212,10 +214,10 @@ impl Stroke {
             let ((x, z), side) = nearest_side(self.origin);
             self.visit_boundary(map, x, z, side);
         } else if self.shape == BrushShape::Rectangle {
-            if self.tool.paints_boundaries() {
+            if self.paints_sides() {
                 self.boundary_rectangle(map, here, here);
             }
-        } else if self.tool.paints_boundaries() {
+        } else if self.paints_sides() {
             let [[x, z], [_, end_z]] = nearest_edge(self.origin, self.level).endpoints();
             self.stamp_sides(map, (x, z), z != end_z);
         } else {
@@ -225,6 +227,10 @@ impl Stroke {
 
     pub fn tool(&self) -> Tool {
         self.tool
+    }
+
+    fn paints_sides(&self) -> bool {
+        self.tool.paints_boundaries() || self.finish_only
     }
 
     /// Whether a cell or side went unpainted because the map has no fresh IDs.
@@ -238,7 +244,7 @@ impl Stroke {
 
     /// The inclusive cell corners of a floor or erase rectangle.
     pub fn cell_rectangle(&self) -> Option<[(i32, i32); 2]> {
-        if self.shape != BrushShape::Rectangle || self.tool.paints_boundaries() {
+        if self.shape != BrushShape::Rectangle || self.paints_sides() {
             return None;
         }
         let (x, z) = cell(self.origin);
@@ -346,13 +352,13 @@ impl Stroke {
             _ => {}
         }
 
-        let boundaries = self.tool.paints_boundaries();
+        let boundaries = self.paints_sides();
         let end = if boundaries && self.shape != BrushShape::Rectangle {
             corner(to)
         } else {
             grid_cell(to)
         };
-        if self.tool == Tool::Floor {
+        if self.tool == Tool::Floor && !self.finish_only {
             if end == self.last {
                 return;
             }
@@ -393,7 +399,7 @@ impl Stroke {
     }
 
     fn line(&mut self, map: &Dungeon, start: GridPoint, end: GridPoint) {
-        let boundaries = self.tool.paints_boundaries();
+        let boundaries = self.paints_sides();
         if !boundaries {
             self.stamp_cells(map, start);
         }
@@ -579,6 +585,20 @@ impl Stroke {
         }) else {
             return;
         };
+        // The brush elevation locates an exact existing endpoint, never a floor
+        // to replace or move. Use the same mutual-uniqueness rule as normal Floor
+        // paint, before walls and clearance; the explicit pair keeps that intent.
+        // The visited edge is canonical at this stroke's latched level, so either
+        // face of the edge reaches the same pair and one command per stroke.
+        if self.finish_only {
+            if let Some(to) = map.finish_neighbor(node, side) {
+                if map.finish(node, to) != Some(self.finish) {
+                    self.edits.push(Edit::SetFinish(node, to, self.finish));
+                    self.edges.push(edge);
+                }
+            }
+            return;
+        }
         let existing = map.boundaries().get(&edge);
         let kind = match self.tool {
             Tool::Wall => BoundaryKind::Wall,
