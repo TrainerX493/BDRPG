@@ -238,7 +238,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     });
     elevation::restore_opening_click_focus_policy(root.ctx());
     // Tab switches and canvas edits happen after the dock.
-    editor.play.sync(&editor.session);
+    if editor.play.sync(&editor.session) {
+        root.ctx().request_repaint();
+    }
     // Put the outside-click target above the workspace, below the foreground palette.
     if editor.canvas.palette_owns_input() {
         // A menu click and the palette shortcut can arrive in the same pass.
@@ -906,21 +908,30 @@ fn right_column(
 ) -> Option<inventory::TileEdit> {
     editor.play.sync(&editor.session);
     let live = editor.play.active();
-    let reserve = if editor.tour.is_some() || live {
+    let geometry_before = editor.play.geometry_direction();
+    let geometry = geometry_before.is_some();
+    let expanded = live || geometry;
+    let reserve = if editor.tour.is_some() || expanded {
         184.0
     } else {
         140.0
     };
     let max = (ui.available_height() - reserve).max(80.0);
-    let dock = egui::Panel::top(if live { "preview_playing" } else { "preview" })
-        .frame(egui::Frame::new());
+    let dock = egui::Panel::top(if live {
+        "preview_playing"
+    } else if geometry {
+        "preview_geometry"
+    } else {
+        "preview"
+    })
+    .frame(egui::Frame::new());
     // A capture has no resize input. Don't feed the image's rounded height back into the next frame.
     let dock = if editor.tour.is_some() {
         dock.resizable(false)
             .exact_size((ui.available_width() * 9. / 16. + 58.).min(max))
-    } else if live {
-        // While walking, Preview takes the column down to half the window, so Inspector
-        // starts halfway down the screen.
+    } else if expanded {
+        // Walking and Geometry each have a separate, resizable image dock starting halfway
+        // down the window, leaving the stopped Preview layout as it was.
         let half = ui.ctx().content_rect().height() * 0.5 - ui.cursor().top();
         dock.resizable(true)
             .default_size(half.clamp(150.0_f32.min(max), max))
@@ -931,14 +942,20 @@ fn right_column(
             .size_range(100.0_f32.min(max)..=max)
     };
     dock.show(ui, |ui| {
-        if live {
+        if expanded {
             ui.take_available_height();
         }
+        let entry_allowed = blocker_input_allowed(ui.ctx(), editor) && !*menu;
+        let show_entry = !live && !geometry && editor.tour.is_none();
+        let entry_key = (editor.session.map_id(), editor.session.revision());
+        let mut entry = None;
         header_row(
             ui,
             |ui| {
                 if editor.tour.is_some() {
                     ui.strong("Preview");
+                } else if geometry {
+                    ui.strong("Geometry");
                 } else {
                     let fields = &mut editor.number_fields;
                     *menu |= editor
@@ -951,6 +968,17 @@ fn right_column(
                     .small_button("\u{25b6}")
                     .on_hover_text("Hide Preview, Inspector and Diagnostics")
                     .clicked();
+                if show_entry {
+                    entry = Some(
+                        ui.push_id(("geometry_entry", entry_key), |ui| {
+                            ui.add_enabled(entry_allowed, egui::Button::new("Geometry").small())
+                                .on_hover_text(
+                                    "Inspect the current map's geometry without walking.",
+                                )
+                        })
+                        .inner,
+                    );
+                }
             },
         );
         if let Some(tour) = &mut editor.tour {
@@ -963,17 +991,32 @@ fn right_column(
             && editor.session.stroke().is_none()
             && !egui::Popup::is_any_open(ui.ctx());
         let allow_blocker = allow_look && blocker_input_allowed(ui.ctx(), editor);
+        if let Some(response) = &entry {
+            editor
+                .play
+                .enter_geometry(response, allow_blocker && !*collapse && ui.is_enabled());
+            if editor.play.geometry_direction().is_some() {
+                // The entry release belongs to the old stopped dock. The new panel and its
+                // controls appear together on the next pass.
+                editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+                return;
+            }
+        }
+        let allow_dock_action = allow_blocker && (!geometry || !*collapse);
         if let Some(target) = editor.play.show(
             ui,
             &editor.session,
             selection,
             &editor.keymap,
             allow_look,
-            allow_blocker,
+            allow_dock_action,
         ) {
             if allow_blocker {
                 show_blocker(ui.ctx(), editor, target);
             }
+        }
+        if editor.play.geometry_direction() != geometry_before {
+            editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
         }
     });
     let max = (ui.available_height() - 70.0).max(60.0);

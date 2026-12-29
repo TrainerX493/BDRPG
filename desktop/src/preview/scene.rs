@@ -3,10 +3,12 @@ use bdrpg::dungeon::BoundaryKind;
 use bdrpg::navigation::{Block, CompiledMap, Ramp};
 
 mod grade_walls;
+mod orthographic;
 mod pitch;
 mod ramp_fronts;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{Color32, ColorImage};
+pub(super) use orthographic::{render_orthographic, OrthographicView};
 use pitch::Pitch;
 use std::ops::Range;
 
@@ -72,6 +74,21 @@ pub(super) fn render_look(
     // The longest ray, at a corner of the image, sets how far a wall can be drawn.
     let corner = size.map(|n| n as f64 / (2. * focal));
     let reach = far * (1. + corner[0].powi(2) + corner[1].powi(2)).sqrt();
+    visit_scene(map, eye, reach, |block, material, profile| {
+        frame.project(block, material, profile);
+    });
+    frame.image
+}
+
+// The same compiled geometry and presentation surfaces serve both projections.
+// The first-person eye and reach still limit the expensive sloped-wall work.
+fn visit_scene(
+    map: &CompiledMap,
+    eye: [f64; 3],
+    reach: f64,
+    mut project: impl FnMut(Block, Material, Option<Profile>),
+) {
+    let dims = map.dimensions();
     let slopes = grade_walls::slopes(map, eye, reach);
     for plan in map.boundaries() {
         let material = match plan.boundary.kind {
@@ -80,7 +97,7 @@ pub(super) fn render_look(
             BoundaryKind::Opening => continue,
         };
         grade_walls::draw(map, &slopes, plan.edge, &plan.blocks, |block, profile| {
-            frame.project(block, material, profile);
+            project(block, material, profile);
         });
     }
     for (&edge, block) in map.generated_walls() {
@@ -89,7 +106,7 @@ pub(super) fn render_look(
             &slopes,
             edge,
             std::slice::from_ref(block),
-            |block, profile| frame.project(block, Material::Wall(EXTERIOR), profile),
+            |block, profile| project(block, Material::Wall(EXTERIOR), profile),
         );
     }
     // Divide after multiplying, as for walls, so adjacent blocks share exact edges.
@@ -98,7 +115,7 @@ pub(super) fn render_look(
         let color = floor_color(i64::from(cell.x), i64::from(cell.z));
         if let Some(flats) = map.graded_floor_flats(id) {
             for &flat in flats {
-                frame.draw(flat, color);
+                project(flat, Material::Other(color), None);
             }
             continue;
         }
@@ -111,13 +128,13 @@ pub(super) fn render_look(
             min: [edge(x), y, edge(z)],
             max: [edge(x + 1.0), y, edge(z + 1.0)],
         };
-        frame.draw(slab, color);
+        project(slab, Material::Other(color), None);
     }
     for &front in map.step_risers() {
-        frame.draw(front, RISER);
+        project(front, Material::Other(RISER), None);
     }
     ramp_fronts::draw(map, eye, reach, |block, profile| {
-        frame.project(block, Material::Other(RISER), Some(profile));
+        project(block, Material::Other(RISER), Some(profile));
     });
     for facet in map.floor_facets() {
         let [a, b, c] = facet.points;
@@ -126,7 +143,7 @@ pub(super) fn render_look(
             max: std::array::from_fn(|i| a[i].max(b[i]).max(c[i])),
         };
         let cell = map.floors()[&facet.floor];
-        frame.project(
+        project(
             bounds,
             Material::Other(floor_color(cell.x.into(), cell.z.into())),
             Some(Profile::Facet(Triangle::new(a, b, c))),
@@ -140,13 +157,12 @@ pub(super) fn render_look(
             transverse,
             cell_m: dims.cell_meters(),
         };
-        frame.project(
+        project(
             run.bounds,
             Material::Other(FLOOR[0]),
             Some(Profile::Surface(plane, checker)),
         );
     }
-    frame.image
 }
 
 fn floor_color(x: i64, z: i64) -> Color32 {
@@ -210,6 +226,7 @@ impl Plane {
 
 #[derive(Clone, Copy)]
 struct Triangle {
+    points: [[f64; 3]; 3],
     origin: [f64; 3],
     axis: usize,
     along: f64,
@@ -222,6 +239,7 @@ impl Triangle {
     fn new(a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> Self {
         let axis = if a[0] != b[0] { 0 } else { 2 };
         Self {
+            points: [a, b, c],
             origin: a,
             axis,
             along: b[axis] - a[axis],
@@ -326,10 +344,6 @@ struct Frame {
 }
 
 impl Frame {
-    fn draw(&mut self, block: Block, color: Color32) {
-        self.project(block, Material::Other(color), None);
-    }
-
     fn project(&mut self, block: Block, material: Material, profile: Option<Profile>) {
         if let Some(pitch) = self.pitch {
             return self.project_pitched(block, material, profile, pitch);
