@@ -2,7 +2,7 @@
 //! that collision, clearance and saved maps use never change.
 use super::{ascent_axis, Plane, Profile};
 use bdrpg::dungeon::{BoundaryKind, NodeId};
-use bdrpg::navigation::{Block, CompiledMap, LinkId, Travel, Traversal};
+use bdrpg::navigation::{Block, CompiledMap, LinkId, PlanBoundary, Travel, Traversal};
 use bdrpg::spatial::{Cell, Edge, Side};
 use std::collections::{BTreeMap, HashMap};
 
@@ -41,7 +41,7 @@ pub(super) fn draw(
     let cell = map.dimensions().cell_meters();
     let middle = (start[i] + end[i]) as f64 * cell * 0.5;
     for (piece, &block) in blocks.iter().enumerate() {
-        // A door is two jambs, then the lintel. Its head stays level.
+        // A door is two jambs, then the lintel if it has one. Its head stays level.
         let foot = if piece == 2 { [0.; 2] } else { slope.foot };
         let plane = |height, rises: Rises, half: usize| Plane {
             axis,
@@ -136,17 +136,17 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
                 continue;
             };
             let edge = cell.edge(side);
-            let door = match boundary(map, edge) {
-                Some(BoundaryKind::Opening) => continue,
-                Some(kind) => kind == BoundaryKind::Door,
-                None if map.generated_walls().contains_key(&edge) => false,
+            let doorway = match boundary(map, edge) {
+                Some(plan) if plan.boundary.kind == BoundaryKind::Opening => continue,
+                Some(plan) => doorway_top(plan),
+                None if map.generated_walls().contains_key(&edge) => None,
                 None => continue,
             };
             let beside = neighbor(cell, side);
             for key in [Some((cell.x, cell.z)), beside].into_iter().flatten() {
                 columns.entry(key).or_default();
             }
-            walls.push((id, edge, beside, side, own, door));
+            walls.push((id, edge, beside, side, own, doorway));
         }
     }
     for (&id, &cell) in map.floors().iter() {
@@ -155,11 +155,10 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
         }
     }
     let wall_height = f64::from(dims.wall_height_mm) / 1000.;
-    let door_height = f64::from(dims.door_height_mm) / 1000.;
     // Along a crossing ramp, the wall takes up this last share of the rise.
     let thickness_share = f64::from(dims.wall_thickness_mm) / f64::from(dims.cell_mm);
     let door_share = f64::from(dims.door_width_mm) / f64::from(dims.cell_mm);
-    for (id, edge, beside, side, own, door) in walls {
+    for (id, edge, beside, side, own, doorway) in walls {
         let cell = map.floors()[&id];
         let own_column = columns[&(cell.x, cell.z)].as_slice();
         let far_column = beside.map_or(&[][..], |key| columns[&key].as_slice());
@@ -210,7 +209,8 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
                     })
                 });
             // Nor cut down into a doorway.
-            let cuts = door && wall_height + *rise * door_share <= door_height;
+            let beside_door = base + wall_height + *rise * door_share;
+            let cuts = doorway.is_some_and(|top| beside_door <= top);
             if pierces || cuts {
                 *rise = 0.;
             }
@@ -364,10 +364,19 @@ fn neighbor(cell: Cell, side: Side) -> Option<(i32, i32)> {
     cell.neighbor(side).map(|other| (other.x, other.z))
 }
 
-fn boundary(map: &CompiledMap, edge: Edge) -> Option<BoundaryKind> {
+fn boundary(map: &CompiledMap, edge: Edge) -> Option<&PlanBoundary> {
     let plans = map.boundaries();
     let index = plans.binary_search_by_key(&edge, |plan| plan.edge).ok()?;
-    Some(plans[index].boundary.kind)
+    Some(&plans[index])
+}
+
+/// Where a door's compiled opening ends: at its lintel, or without one at the jambs' tops.
+fn doorway_top(plan: &PlanBoundary) -> Option<f64> {
+    match plan.blocks[..] {
+        [_, _, lintel] => Some(lintel.min[1]),
+        [jamb, _] => Some(jamb.max[1]),
+        _ => None,
+    }
 }
 
 fn rise(map: &CompiledMap, columns: &Columns, from: NodeId, side: Side) -> Option<(NodeId, i32)> {
