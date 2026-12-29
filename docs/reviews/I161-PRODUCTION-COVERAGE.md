@@ -129,6 +129,16 @@ R1c covers the fixes after R1b, and the painted Steps and Ramps of #358 in the
 reference and in the groups. R1d covers the fixes after R1c. Nothing was
 deferred. The last fix, after R1d, has had no review of its own.
 
+Of [PR #387][g-mh1-pr], which added MH1 and the comparison with its model.
+
+| Round | Reviewed | Verdict | Fixed |
+|---|---|---|---|
+| R1 | `436cbec1` | [PASS WITH FOLLOW-UPS][g-mh1-r1]: five Low, two suggestions | The Low: three wordings on the law's page, a line of the PR text, and broken models for Redo, of which there were none of its own. There are nine new ones now, six of them Redo's. The suggestions: one long history now ends with a change after Undo at the limit of 50. Two comments in the files to sign are exact, which gave the files new hashes and changed nothing else |
+
+One half of a suggestion was left: a Yes after a change that the kernel finds to
+be equal. The test fails for that fault already, by its reference and not by the
+model's answers. The fixes after R1 have had no review of their own.
+
 ## Open correspondence boundary
 
 The two D2 comparisons match Rust against finite public projections of
@@ -166,6 +176,8 @@ persistence remain open. [UW1][uw1] covers which version a save may replace.
 [g-mh1-evidence]: evidence/2026-12-28-i161-map-work/README.md
 [mh1]: ../../verification/map-work-161/laws/MH1.md
 [no-test]: ../../desktop/src/workspace/tests/selection.rs
+[g-mh1-pr]: https://github.com/TrainerX493/BDRPG/pull/387
+[g-mh1-r1]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8168265865
 [g-batches]: ../../tests/edit_batches.rs
 [g-routed]: ../../desktop/src/dialogs/wall_height/routed.rs
 [g-evidence]: evidence/2026-12-25-i161-mixed-histories/README.md
