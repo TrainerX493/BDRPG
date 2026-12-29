@@ -5,9 +5,9 @@
 This records what is signed in Bend and what was separately observed in
 in-memory Rust Session and kernel checks. It includes the [D2 Shared18][d2-public]
 and [D2 Disjoint][d2-disjoint] comparisons and three checks that pair
-revision labels with stored snapshots. Since 2026-12-25 it also has four
-checks of [generated histories](#generated-histories), one of which asks the
-signed models themselves. These finite observations do not
+revision labels with stored snapshots. Since 2026-12-25 it also has
+checks of [generated histories](#generated-histories), two of which ask the
+Bend models themselves. These finite observations do not
 establish [production refinement][boundary].
 
 ## Signed model scope
@@ -17,6 +17,12 @@ establish [production refinement][boundary].
 | [OrdinaryNoInspectComponent][ordinary] ([#183 sign-off][ordinary-sign]) | For every admitted fresh finite map roster and finite command sequence, the two history models agree on every ordered observation. The commands are known Open and already-bound, current-active Wall Height, Undo and Redo. The comparison includes both history directions, all maps and retained frames, and distinct invalid, unchanged and exhausted results. A changed branch only evicts the oldest past frame when the 50-step Undo budget is already full. Frame identity and revision are separate fields but share a mint ordinal. |
 | [MixedTypedTwoMapHistory (M4 D2)][mixed] ([#196 sign-off][mixed-sign]) | For either of two fixed two-map seed profiles, either initially open map and every admitted tape of up to 24 synchronous typed calls, the editor model and the independent reference agree on the initial row and every subsequent row. The commands also include Set Start and Set Start Facing. The subject selects from its own open map, including when both maps have a Tile Space #18. The comparison includes actual selected map, typed result and exact retained histories with map-qualified symbolic identities and revisions. This slice does not allocate IDs or reach the cap. |
 | [Shared typed Wall Height history (R2)][r2] ([#216 sign-off][r2-sign]) | The B3-composed Bend model and independent history reference agree on complete ordered observations over fresh rosters of distinct maps, for every finite admitted sequence with no fixed call limit. This covers opening a known map and already-delivered valid Wall Height, Undo and Redo requests explicitly naming the current map. Observations include typed results, map-qualified revisions, ordered histories and peers. This is model agreement, not Rust or editor correspondence. |
+
+Signed on 2026-12-29 ([comment][mh1-sign]): [MH1][mh1], "every map keeps its own
+work". For every project, every finite list of steps and every map of a Bend
+model, it says what the map holds and what Undo and Redo can bring back there.
+The steps are opening a map, a change of any kind, a drag, a question with its
+Yes and No, Undo and Redo. What a tool draws is given, not proved.
 
 The slices are complementary, not one theorem about every editor command or
 interleaving. The proof checkpoints record checker acceptance and intended
@@ -85,24 +91,28 @@ They do not derive every field independently from a Bend model.
 ### Generated histories
 
 Since 2026-12-25. Everything above this is histories written by hand, except
-#193's 24 episodes. These four checks make their histories from fixed seeds.
-Three run in the normal suite and the last in the desktop tests. A group of
-edits is compared once, at its end. The other three compare after every step.
+#193's 24 episodes. These five checks make their histories from fixed seeds.
+Four run in the normal suite and the editor's own routing in the desktop tests.
+A group of edits is compared once, at its end. The others compare after every
+step.
 Each test lists the steps, results and refusals that it tells apart, and fails
 when one of them never comes up.
 
 | Check | Histories | Compared with |
 |---|---|---|
 | [The signed models][g-models] | 2,524 of Open, Wall Height, Undo and Redo, 1,000 of them also with Start and facing. 1 to 4 maps, up to 200 steps. The 24 long ones all go past the 50 steps that Undo keeps | The [pinned answers][g-answers] of #183, R2 and #196: what each step did, everything on every map, its revision, and at the end every kept Undo and Redo step |
-| [Every kind of edit][g-mixed] | 30 of 300 steps on 1 to 5 maps, 3 at the start: brushes dragged over a rectangle, fills, moved floors, [Steps and Ramps](PR358-shared-finishes.md) painted on new, moved and existing floors, Smooth uphill, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers | A reference written in Rust that never calls the kernel to edit. It takes only the IDs of new records from the editor, and checks that they are the next free ones. Compared are all records and IDs of every map, the Step or Ramp of each painted pair of floors, the map's revision, whether it has Undo and Redo, used IDs, and Unsaved. At the end every kept Undo and Redo step is taken and compared. Not checked: the preview while a brush is dragged, and the slope that Preview makes of a Ramp |
+| [Every kind of edit][g-mixed] | 30 of 300 steps on 1 to 5 maps, 3 at the start: brushes dragged over a rectangle, fills, moved floors, [Steps and Ramps](PR358-shared-finishes.md) painted on new, moved and existing floors, Smooth uphill, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers. Not yet Floor's "Finish only" (#389) | A reference written in Rust that never calls the kernel to edit. It takes only the IDs of new records from the editor, and checks that they are the next free ones. Compared are all records and IDs of every map, the Step or Ramp of each painted pair of floors, the map's revision, whether it has Undo and Redo, used IDs, and Unsaved. At the end every kept Undo and Redo step is taken and compared. Not checked: the preview while a brush is dragged, and the slope that Preview makes of a Ramp |
+| [The model of MH1][g-mh1], since 2026-12-28 | 24 more of the same kind, of 250 steps on three maps, without adding, renaming and deleting maps. A question ends a drag first, as in the editor | The [pinned answers][g-mh1-answers] of MH1's model: which map is open, everything on every map but IDs, whether it has Undo and Redo, and at the end every kept Undo and Redo step. What a change would make of a map comes from the reference of the row above, never from the `Session` |
 | [A group of edits][g-batches] | 8,000 groups of up to 8 edits of every kind that the kernel has, right and wrong ones | The same edits one at a time: the same map, or the same refusal and nothing changed. The one difference is that new IDs in a group may come in any order. One that comes after a higher one has to do what the next free ID does alone. 757 of the groups have such an ID. When the group takes that record away again, its ID stays used |
 | [The editor's own routing][g-routed] | 12 of 50 steps on two maps: clicks, keys and menus for Open, tabs, the Wall Height dialog, Apply, Cancel, Undo, Redo and Save | An expectation written in Rust, with its own table of heights: both maps and their revisions, the open and the shown map, the height in the Inspector, Unsaved, and the dialog with its text. Of the buttons, whether Apply and "Change wall height…" are on, and Undo and Redo in the Edit menu when a step opens it. A control sends chosen steps to the other map and fails at the first of them. Not checked: which of its earlier texts the height field goes back to on its own Undo or Redo |
 
 They found no bug in the editor. [The evidence][g-evidence] has the deliberate
-breaks that each one notices. They are samples: a rarer mistake can still slip
-through. The second and the fourth are only as right as their references, which
+breaks that each one notices, and [MH1's][g-mh1-evidence] those of the third.
+They are samples: a rarer mistake can still slip through. The checks of every
+kind of edit and of the routing are only as right as their references, which
 nobody has signed. No proof says what painting, erasing, walls or the other
-edits do.
+edits draw. MH1 says, for its model, that the result goes to the open map only,
+as one step to undo.
 
 #### Reviews
 
@@ -118,6 +128,18 @@ Of [PR #363][g-pr], which added the generated histories.
 R1c covers the fixes after R1b, and the painted Steps and Ramps of #358 in the
 reference and in the groups. R1d covers the fixes after R1c. Nothing was
 deferred. The last fix, after R1d, has had no review of its own.
+
+Of [PR #387][g-mh1-pr], which added MH1 and the comparison with its model.
+
+| Round | Reviewed | Verdict | Fixed |
+|---|---|---|---|
+| R1 | `436cbec1` | [PASS WITH FOLLOW-UPS][g-mh1-r1]: five Low, two suggestions | The Low: three wordings on the law's page, a line of the PR text, and broken models for Redo, of which there were none of its own. There are nine new ones now, six of them Redo's. The suggestions: one long history now ends with a change after Undo at the limit of 50. Three comments in the files to sign are exact now, which gave the files new hashes and changed nothing else |
+| R1b, by Codex, from the source and the evidence, after the owner signed | `1c1f6377` | [PASS WITH FOLLOW-UPS][g-mh1-r1b]: two Low, one suggestion | The Low: words in three documents and in this table. The generated histories don't have every kind of edit, and a late Yes can still count. The suggestion: what the desktop test says about Redo is exact now |
+
+One half of a suggestion was left: a Yes after a change that the kernel finds to
+be equal. The test fails for that fault already, by its reference and not by the
+model's answers. R1b covers the fixes after R1. The last ones, after R1b, change
+only words and have had no review of their own.
 
 ## Open correspondence boundary
 
@@ -136,20 +158,30 @@ subject uses its own open map. The Disjoint comparison assumes that
 mapping at the typed boundary; it does not show how the editor supplies
 the argument or establish actual editor routing.
 
-The paired checks cover three typed histories. [#217][atomic-pr] checks
-the result of replaying Redo in a separate Project fixture. In five logged runs,
-the [native Apply pilot][native] observed a commit before the first
-frame without the dialog. These runs do not show how the editor routes
-later history commands or handles delayed or invalidated requests. The
-generated mixes through the editor's routing show the first in memory, for
-Wall Height only: not for brushes, the clipboard or other dialogs, and
-without the running editor's window and frame order. Late answers to a
-removal are checked below the UI. Arbitrary input histories and persistence
-remain open. [UW1][uw1] covers which version a save may replace.
+The paired checks cover three typed histories. [#217][atomic-pr] checks the
+result of replaying Redo in a separate Project fixture. In five logged runs,
+the [native Apply pilot][native] observed a commit before the first frame
+without the dialog. These runs do not show how the editor routes later history
+commands or handles delayed or invalidated requests. The generated mixes
+through the editor's routing show the first in memory, for Wall Height only:
+not for brushes, the clipboard or other dialogs, and without the running
+editor's window and frame order. Late answers to a removal are checked below
+the UI, and that No, Escape and a click outside the question change no map and
+keep Redo in [a desktop test][no-test]. Arbitrary input histories and
+persistence remain open. [UW1][uw1] covers which version a save may replace.
 
 [g-models]: ../../crates/editor-model/src/bend_histories.rs
 [g-answers]: ../../verification/production-161/README.md
 [g-mixed]: ../../crates/editor-model/tests/mixed_map_histories.rs
+[g-mh1]: ../../crates/editor-model/tests/map_work/mod.rs
+[g-mh1-answers]: ../../verification/map-work-161/README.md#the-model-and-the-real-code
+[g-mh1-evidence]: evidence/2026-12-28-i161-map-work/README.md
+[mh1]: ../../verification/map-work-161/laws/MH1.md
+[mh1-sign]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202274461
+[no-test]: ../../desktop/src/workspace/tests/selection.rs
+[g-mh1-pr]: https://github.com/TrainerX493/BDRPG/pull/387
+[g-mh1-r1]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8168265865
+[g-mh1-r1b]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202668986
 [g-batches]: ../../tests/edit_batches.rs
 [g-routed]: ../../desktop/src/dialogs/wall_height/routed.rs
 [g-evidence]: evidence/2026-12-25-i161-mixed-histories/README.md

@@ -1,0 +1,6 @@
+8 | no-removes | test: Delete, No
+8 | closing-removes | test: Delete, Escape
+8 | no-undoes | test: Delete, No
+8 | no-redoes | test: Delete, No
+6 | cut-asks-nothing | test: assertion failed: matches!(h.state().dialog, Some(Dialog::RemoveSelection { .. }))
+8 | clicks-outside-do-nothing | test: Delete, a click outside
