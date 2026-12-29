@@ -2129,7 +2129,17 @@ fn passive_turn_focus_cannot_steal_an_already_owned_right_gesture() {
     );
     radial_frame(&mut h, start + 0.250, vec![]);
     assert!(h.state().canvas.palette_open());
-    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    // Keep this explicit observation-clock sequence monotonic. The generic
+    // key helper drains repaint passes, advancing the simulated clock.
+    let escape = |pressed| Event::Key {
+        key: egui::Key::Escape,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    };
+    radial_frame(&mut h, start + 0.260, vec![escape(true), escape(false)]);
+    assert!(!h.state().canvas.palette_open());
     radial_frame(&mut h, start + 0.300, vec![right_event(at, false)]);
     assert!(!h.state().canvas.palette_open());
     assert_eq!(h.state().session.map().dungeon(), &project);
