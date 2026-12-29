@@ -1,0 +1,18 @@
+Running as unit: run-p2755917-i2765403.scope; invocation ID: be50c051ae7d495283d2035d0d77a525
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::orthographic_axes_fit_asymmetric_signed_geometry_with_one_metric_scale' (2755918) panicked at src/preview/scene/orthographic.rs:411:13:
+assertion `left == right` failed
+  left: [-10.0, -1.5]
+ right: [-4.0, -1.5]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::orthographic_axes_fit_asymmetric_signed_geometry_with_one_metric_scale ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::orthographic_axes_fit_asymmetric_signed_geometry_with_one_metric_scale
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.00s
+

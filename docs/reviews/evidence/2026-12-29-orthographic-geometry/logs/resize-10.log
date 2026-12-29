@@ -1,0 +1,16 @@
+Running as unit: run-p2760849-i2777105.scope; invocation ID: 7437d9e45bae4398a717af362355349f
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture' (2760850) panicked at src/preview/panel/tests/geometry.rs:440:9:
+assertion failed: image(&h).0.raster[1] < large.raster[1]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.01s
+

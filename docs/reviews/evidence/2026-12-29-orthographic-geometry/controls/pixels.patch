@@ -1,0 +1,14 @@
+diff --git c/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index d2f7d217..b3d3c1fb 100644
+--- c/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -135,7 +135,8 @@ impl Geometry {
+             raster,
+         };
+         if self.image.as_ref().map(|(previous, _)| *previous) != Some(key) {
+-            let texture = render_orthographic(session.compiled(), direction, raster).map(|image| {
++            let first = session.project().maps().values().next().unwrap().dungeon().compile();
++            let texture = render_orthographic(&first, direction, raster).map(|image| {
+                 ui.ctx()
+                     .load_texture("geometry", image, egui::TextureOptions::LINEAR)
+             });

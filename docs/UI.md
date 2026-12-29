@@ -108,9 +108,9 @@ A key can run each Preview control too, and shows beside it:
 
 | Control | Key | Works when |
 |---|---|---|
-| **Play** | Space | stopped, with a Start you can stand on |
+| **Play** | Space | ordinary Preview stopped, with a Start you can stand on |
 | **Pause**, **Resume** | Space | playing, paused |
-| **Play here** | Shift+Space | stopped, with a Tile Space selected in **Outliner** |
+| **Play here** | Shift+Space | ordinary Preview stopped, with a Tile Space selected in **Outliner** |
 | **Reload** | R or / | the map changed since the walk began |
 | **Stop** | not set | playing or paused |
 | **Teleport** | not set | paused, with a Tile Space selected in **Outliner** |
@@ -144,6 +144,12 @@ Change them, or set the blank ones, in [**Edit → Shortcuts**](#shortcuts). The
 Count the intervals where the floor meets the wall. Each interval marks 0.1 elevation (25 cm by default), and stronger marks show whole units. Guides fade when they’re too small to distinguish.
 
 Walking never edits the project or adds an undo step. The status bar's start verdict describes the map’s Start, not whether you can play from a different tile; a refused Reload's reason beside it is about the walk.
+
+### Inspect the geometry
+
+While Preview is stopped, choose **Geometry** in its heading. The same compiled floors (including ramps and step faces), walls, door openings and generated exterior walls are shown in parallel projection. **Front** looks north (east is right, height is up); select Front to cycle to **Side**, looking east (south is right, height is up), then **Top**, looking down with north up, then Front again. Hover the direction for those axes and the next direction. Tab to the direction button and press Space or Enter to cycle without a number pad.
+
+Each picture fits the current active map, including floors outside the active elevation band. Edge-on surfaces and details that fall between pixel centers are represented by their projected edges at picture resolution, not thickened in the model. It updates on edits, Undo, Redo or map switches. Empty maps and maps with custom surfaces give a message rather than showing old or approximate geometry. Resize the dock independently of the playable Preview. The picture never picks or paints, starts a player, moves Start, or changes your brush, elevation, copy, Inspector selection or history. Finish any held map gesture or paste and close menus/text fields before switching views. Choose **Preview** to return to the ordinary stopped dock and Play. A new project or editor restart starts in ordinary Preview.
 
 ### Shortcuts
 

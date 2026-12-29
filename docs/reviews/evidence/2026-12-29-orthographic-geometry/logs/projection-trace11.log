@@ -1,0 +1,24 @@
+Running as unit: run-p2762025-i2773196.scope; invocation ID: a8ce2ece7d654820bbe0d8532cdf3075
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners' (2762026) panicked at src/preview/panel/tests/geometry.rs:10:5:
+assertion `left == right` failed
+  left: None
+ right: Some("Front")
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: core::panicking::assert_failed_inner
+   3: core::panicking::assert_failed::<core::option::Option<&str>, core::option::Option<&str>>
+   4: <bdrpg_editor::preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.02s
+

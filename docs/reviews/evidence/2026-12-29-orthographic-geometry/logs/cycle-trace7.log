@@ -1,0 +1,25 @@
+Running as unit: run-p2762030-i2773198.scope; invocation ID: b696047355234e83b1b91dc3758e5536
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing' (2762031) panicked at src/preview/panel/tests/geometry.rs:10:5:
+assertion `left == right` failed
+  left: Some("Top")
+ right: Some("Side")
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: core::panicking::assert_failed_inner
+   3: core::panicking::assert_failed::<core::option::Option<&str>, core::option::Option<&str>>
+   4: bdrpg_editor::preview::panel::tests::geometry::direction
+   5: <bdrpg_editor::preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.02s
+

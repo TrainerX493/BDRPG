@@ -2,12 +2,14 @@
 //! Map edits never move the player: Reload carries the walk to the edited revision and plays it.
 mod camera_height;
 mod commands;
+mod geometry;
 mod look;
 mod look_preferences;
 
 use self::camera_height::CameraHeight;
 pub(crate) use self::commands::Command;
 use self::commands::Hints;
+use self::geometry::Geometry;
 use self::look::Look;
 use self::look_preferences::{LookMode, LookPreferences, LookSettings, Return};
 use super::live::{Blocker, Control, Player, Refusal};
@@ -26,6 +28,9 @@ use std::path::Path;
 
 pub(crate) struct Playback {
     walk: Option<Walk>,
+    geometry: Option<Geometry>,
+    geometry_press: Option<PausedPress>,
+    geometry_seen: Option<(MapId, u64)>,
     speed: f64,
     look_preferences: LookPreferences,
     camera_height: CameraHeight,
@@ -37,6 +42,9 @@ impl Default for Playback {
     fn default() -> Self {
         Self {
             walk: None,
+            geometry: None,
+            geometry_press: None,
+            geometry_seen: None,
             speed: 1.,
             look_preferences: LookPreferences::default(),
             camera_height: CameraHeight::default(),
@@ -330,6 +338,116 @@ impl Motion {
     }
 }
 
+// Egui hit-tests the batch's final pointer position. Don't send a click
+// to a different command if the pointer moved again after the release.
+fn owned_click(
+    held_slot: &mut Option<PausedPress>,
+    buttons: &[&egui::Response],
+    cancelled_primary: bool,
+    native_mouse_held: Option<bool>,
+) -> Option<egui::Id> {
+    use egui::{Event, Key, PointerButton::Primary};
+    let held = held_slot.take();
+    let button = buttons
+        .iter()
+        .copied()
+        .find(|b| b.clicked() || b.is_pointer_button_down_on())?;
+    let clicked = button.clicked();
+    let pointer_clicked = button.clicked_by(Primary);
+    let focused = button.has_focus();
+    // An emulated touch-up can clear egui's primary bit while the real mouse is still held.
+    let mouse_held = native_mouse_held == Some(true);
+    let accepted = button.ctx.input(|i| {
+        if !button.enabled()
+            || !i.focused
+            || i.raw.events.iter().any(|event| {
+                matches!(
+                    event,
+                    Event::WindowFocused(false)
+                        | Event::Key {
+                            key: Key::Escape | Key::Tab,
+                            pressed: true,
+                            ..
+                        }
+                )
+            })
+        {
+            return false;
+        }
+        if cancelled_primary
+            && native_mouse_held == Some(false)
+            && held.is_none()
+            && clicked
+            && !pointer_clicked
+        {
+            return i.has_accesskit_action_request(button.id, egui::accesskit::Action::Click)
+                || (focused
+                    && i.raw.events.iter().any(|event| {
+                        matches!(
+                            event,
+                            Event::Key {
+                                key: Key::Enter | Key::Space,
+                                pressed: true,
+                                repeat: false,
+                                ..
+                            }
+                        )
+                    }));
+        }
+        if held.is_some_and(|p| p.touch.is_some())
+            || i.any_touches()
+            || i.raw
+                .events
+                .iter()
+                .any(|e| matches!(e, Event::Touch { .. }))
+        {
+            if mouse_held || held.is_some_and(|p| p.button != button.id || p.touch.is_none()) {
+                return false;
+            }
+            return match paused_touch(i, button.interact_rect, held.and_then(|p| p.touch)) {
+                Some(PausedTouch::Released) => pointer_clicked && !i.pointer.any_down(),
+                Some(PausedTouch::Held(contact))
+                    if i.pointer.primary_down() && button.is_pointer_button_down_on() =>
+                {
+                    *held_slot = Some(PausedPress {
+                        button: button.id,
+                        touch: Some(contact),
+                    });
+                    false
+                }
+                _ => false,
+            };
+        }
+        if i.raw.events.iter().any(|event| match event {
+            Event::PointerButton {
+                button: Primary,
+                pos,
+                ..
+            } => !button.interact_rect.contains(*pos),
+            Event::PointerButton { .. } | Event::PointerGone => true,
+            _ => false,
+        }) {
+            return false;
+        }
+        let pressed_here =
+            held.is_some_and(|p| p.button == button.id) || i.pointer.primary_pressed();
+        if pressed_here && i.pointer.primary_down() && button.is_pointer_button_down_on() {
+            *held_slot = Some(PausedPress {
+                button: button.id,
+                touch: None,
+            });
+        }
+        clicked
+            && !mouse_held
+            && !i.pointer.any_down()
+            && (!i.pointer.primary_released() || pressed_here)
+    });
+    accepted.then(|| {
+        button.surrender_focus();
+        button.id
+    })
+}
+
 impl Walk {
     fn start(session: &Session, player: Player) -> Self {
         let compiled = session.compiled().clone();
@@ -525,114 +643,18 @@ impl Walk {
         camera
     }
 
-    // Egui hit-tests the batch's final pointer position. Don't send a click
-    // to a different command if the pointer moved again after the release.
     fn paused_click(
         &mut self,
         buttons: &[&egui::Response],
         cancelled_primary: bool,
         native_mouse_held: Option<bool>,
     ) -> Option<egui::Id> {
-        use egui::{Event, Key, PointerButton::Primary};
-        let held = self.paused_press.take();
-        let button = buttons
-            .iter()
-            .copied()
-            .find(|b| b.clicked() || b.is_pointer_button_down_on())?;
-        let clicked = button.clicked();
-        let pointer_clicked = button.clicked_by(Primary);
-        let focused = button.has_focus();
-        // An emulated touch-up can clear egui's primary bit while the real mouse is still held.
-        let mouse_held = native_mouse_held == Some(true);
-        let accepted = button.ctx.input(|i| {
-            if !button.enabled()
-                || !i.focused
-                || i.raw.events.iter().any(|event| {
-                    matches!(
-                        event,
-                        Event::WindowFocused(false)
-                            | Event::Key {
-                                key: Key::Escape | Key::Tab,
-                                pressed: true,
-                                ..
-                            }
-                    )
-                })
-            {
-                return false;
-            }
-            if cancelled_primary
-                && native_mouse_held == Some(false)
-                && held.is_none()
-                && clicked
-                && !pointer_clicked
-            {
-                return i.has_accesskit_action_request(button.id, egui::accesskit::Action::Click)
-                    || (focused
-                        && i.raw.events.iter().any(|event| {
-                            matches!(
-                                event,
-                                Event::Key {
-                                    key: Key::Enter | Key::Space,
-                                    pressed: true,
-                                    repeat: false,
-                                    ..
-                                }
-                            )
-                        }));
-            }
-            if held.is_some_and(|p| p.touch.is_some())
-                || i.any_touches()
-                || i.raw
-                    .events
-                    .iter()
-                    .any(|e| matches!(e, Event::Touch { .. }))
-            {
-                if mouse_held || held.is_some_and(|p| p.button != button.id || p.touch.is_none()) {
-                    return false;
-                }
-                return match paused_touch(i, button.interact_rect, held.and_then(|p| p.touch)) {
-                    Some(PausedTouch::Released) => pointer_clicked && !i.pointer.any_down(),
-                    Some(PausedTouch::Held(contact))
-                        if i.pointer.primary_down() && button.is_pointer_button_down_on() =>
-                    {
-                        self.paused_press = Some(PausedPress {
-                            button: button.id,
-                            touch: Some(contact),
-                        });
-                        false
-                    }
-                    _ => false,
-                };
-            }
-            if i.raw.events.iter().any(|event| match event {
-                Event::PointerButton {
-                    button: Primary,
-                    pos,
-                    ..
-                } => !button.interact_rect.contains(*pos),
-                Event::PointerButton { .. } | Event::PointerGone => true,
-                _ => false,
-            }) {
-                return false;
-            }
-            let pressed_here =
-                held.is_some_and(|p| p.button == button.id) || i.pointer.primary_pressed();
-            if pressed_here && i.pointer.primary_down() && button.is_pointer_button_down_on() {
-                self.paused_press = Some(PausedPress {
-                    button: button.id,
-                    touch: None,
-                });
-            }
-            clicked
-                && !mouse_held
-                && !i.pointer.any_down()
-                && (!i.pointer.primary_released() || pressed_here)
-        });
-        accepted.then(|| {
-            button.surrender_focus();
-            button.id
-        })
+        owned_click(
+            &mut self.paused_press,
+            buttons,
+            cancelled_primary,
+            native_mouse_held,
+        )
     }
 
     fn blocker_button(
@@ -926,15 +948,54 @@ impl Playback {
     }
 
     // Switching maps ends the walk. Edits to its map keep it on its own revision.
-    pub(crate) fn sync(&mut self, session: &Session) {
+    pub(crate) fn sync(&mut self, session: &Session) -> bool {
+        let revision = (session.map_id(), session.revision());
+        let changed = self.geometry_seen.replace(revision) != Some(revision);
+        if changed {
+            self.geometry_press = None;
+            if let Some(geometry) = &mut self.geometry {
+                geometry.invalidate();
+            }
+        }
         let Some(walk) = &mut self.walk else {
-            return;
+            return changed && self.geometry.is_some();
         };
         if !walk.on_map(session) {
             self.walk = None;
         } else if walk.seen != session.revision() {
             walk.seen = session.revision();
             walk.paused_press = None;
+        }
+        false
+    }
+
+    pub(crate) fn geometry_direction(&self) -> Option<&'static str> {
+        self.geometry.as_ref().map(|g| g.direction.label())
+    }
+
+    // Entry is in the stopped dock header, beside the ordinary Preview camera menu.
+    // The workspace supplies the same exact guard used for Show blocker.
+    pub(crate) fn enter_geometry(&mut self, response: &egui::Response, allowed: bool) {
+        if !allowed || self.active() || self.geometry.is_some() {
+            self.geometry_press = None;
+            return;
+        }
+        // Context::input holds egui's Context lock. Read the frame number before
+        // entering it, as show() does, to avoid re-entering that lock.
+        let frame = response.ctx.cumulative_frame_nr();
+        let cancelled = response
+            .ctx
+            .input(|input| self.pointer.cancelled_primary(frame, input));
+        if owned_click(
+            &mut self.geometry_press,
+            &[response],
+            cancelled,
+            self.native_mouse_held,
+        )
+        .is_some()
+        {
+            self.geometry = Some(Geometry::default());
+            response.ctx.request_repaint();
         }
     }
 
@@ -956,6 +1017,7 @@ impl Playback {
     }
 
     pub(crate) fn pause(&mut self) {
+        self.geometry_press = None;
         if let Some(walk) = &mut self.walk {
             walk.set_paused(true);
         }
@@ -963,6 +1025,7 @@ impl Playback {
 
     /// The window lost focus: the walk plays on, but no key or button still counts as held.
     pub(crate) fn release_inputs(&mut self) {
+        self.geometry_press = None;
         if let Some(walk) = &mut self.walk {
             walk.release_inputs();
         }
@@ -1103,8 +1166,23 @@ impl Playback {
         let frame = ui.ctx().cumulative_frame_nr();
         let native_mouse_held = self.native_mouse_held;
         let cancelled_primary = ui.input(|i| self.pointer.cancelled_primary(frame, i));
+        if let Some(geometry) = &mut self.geometry {
+            if geometry.show(
+                ui,
+                session,
+                &mut self.geometry_press,
+                allow_blocker,
+                cancelled_primary,
+                native_mouse_held,
+            ) {
+                self.geometry = None;
+                ui.ctx().request_repaint();
+            }
+            return None;
+        }
         let Some(walk) = &mut self.walk else {
             if let Some(player) = launch(ui, session, selection, keys) {
+                self.geometry_press = None;
                 self.walk = Some(Walk::start(session, player));
                 ui.ctx().request_repaint();
             }

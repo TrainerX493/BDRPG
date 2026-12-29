@@ -1,0 +1,48 @@
+diff --git c/desktop/src/preview/panel.rs w/desktop/src/preview/panel.rs
+index 6d59a47a..3b0698a3 100644
+--- c/desktop/src/preview/panel.rs
++++ w/desktop/src/preview/panel.rs
+@@ -423,7 +423,7 @@ fn owned_click(
+                 button: Primary,
+                 pos,
+                 ..
+-            } => !button.interact_rect.contains(*pos),
++            } => false,
+             Event::PointerButton { .. } | Event::PointerGone => true,
+             _ => false,
+         }) {
+diff --git c/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index d2f7d217..6b0fbfc8 100644
+--- c/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -104,7 +104,7 @@ impl Geometry {
+             .dungeon()
+             .layout()
+             .custom_surfaces()
+-            .is_empty()
++            .len() <= 1
+         {
+             self.invalidate();
+             ui.label("Geometry needs a map without custom surfaces.");
+diff --git c/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 5906affa..c815eda2 100644
+--- c/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -32,7 +32,7 @@ impl OrthographicView {
+     // North-facing Front, East-facing Side, North-up Top.
+     fn axes(self, [x, y, z]: [f64; 3]) -> [f64; 3] {
+         match self {
+-            Self::Front => [x, -y, z],
++            Self::Front => [-x, -y, z],
+             Self::Side => [z, -y, -x],
+             Self::Top => [x, z, y],
+         }
+@@ -50,7 +50,7 @@ pub(in crate::preview) fn render_orthographic(
+ fn rasterize(map: &CompiledMap, view: OrthographicView, size: [usize; 2]) -> Option<Raster> {
+     // The dock has a capped texture budget. Never allocate an arbitrary image
+     // or loop over its pixels until the request and scene bounds are checked.
+-    if size.into_iter().any(|n| n == 0 || n > 768) {
++    if size.into_iter().any(|n| n == 0 || n > 769) {
+         return None;
+     }
+     let mut parts = Vec::new();
