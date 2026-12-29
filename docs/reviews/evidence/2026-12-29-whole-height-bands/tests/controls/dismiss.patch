@@ -1,0 +1,33 @@
+--- a/desktop/src/workspace/compare.rs
++++ b/desktop/src/workspace/compare.rs
+@@ -307,7 +307,7 @@
+                             .changed()
+                         })
+                         .inner;
+-                    if edited {
++                    if edited && !ui.input(|i| i.pointer.any_pressed()) {
+                         next.band = Band::Fixed(value);
+                     }
+                 });
+--- a/desktop/src/compare.rs
++++ b/desktop/src/compare.rs
+@@ -689,7 +689,7 @@
+ /// Which reference heights are drawn and where they land, such as "Reference 0, 0.05 at 0.4, 0.45".
+ pub fn heights(shown: &Shown, settings: &Settings) -> String {
+     let source = match shown.filter {
+-        Filter::Lands { active_band, .. } => format!("landing in band {active_band}"),
++        Filter::Lands { active_band, .. } => format!("landing in band {}", plain(i32::from(active_band) * 10)),
+         Filter::Fixed(band) => format!("its band {band}"),
+     };
+     if shown.heights.is_empty() {
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -245,7 +245,7 @@
+                 pos2(first.x as f32, first.z as f32),
+                 pos2(last.x as f32 + 1.0, first.z as f32 + 1.0),
+             );
+-            if view_band(first.level) == band {
++            if first.level.rounded_level() == level.rounded_level() {
+                 self.floors.push((rect, first.level));
+             } else {
+                 let color = if color_elevations {

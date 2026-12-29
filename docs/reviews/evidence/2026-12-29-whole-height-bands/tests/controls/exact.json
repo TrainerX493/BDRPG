@@ -1,0 +1,24 @@
+{
+  "exit": 101,
+  "failed": [
+    "canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides",
+    "workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed",
+    "workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter",
+    "workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights",
+    "workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it",
+    "workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen"
+  ],
+  "passed": [
+    "workspace::tests::compare::strata_lines_up_on_the_landing_and_refuses_the_annex_units"
+  ],
+  "invoked": [
+    "canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides",
+    "workspace::tests::compare::strata_lines_up_on_the_landing_and_refuses_the_annex_units",
+    "workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed",
+    "workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter",
+    "workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights",
+    "workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it",
+    "workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen"
+  ],
+  "exe_sha": "3c03884336e194926e1d93762e67806d273fff973dda9aeb67493f93807b9e27"
+}

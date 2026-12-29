@@ -1,0 +1,52 @@
+Running as unit: run-p2037259-i2044896.scope; invocation ID: 3d220ee3af374289b7857c649d38405d
+
+running 7 tests
+test canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides ... 
+thread 'canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides' (2037260) panicked at src/canvas.rs:1739:9:
+assertion `left == right` failed: 60, true
+  left: #5C_6A_84_FF
+ right: #5C_86_7E_FF
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test workspace::tests::compare::strata_lines_up_on_the_landing_and_refuses_the_annex_units ... ok
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... 
+thread 'workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed' (2037262) panicked at src/workspace.rs:2142:13:
+assertion failed: dungeon.at(Cell { x: 0, z: 0, level: upper }).is_some()
+FAILED
+test workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter ... 
+thread 'workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter' (2037263) panicked at src/workspace/tests/pending.rs:1013:21:
+assertion `left == right` failed
+  left: 9
+ right: 10
+FAILED
+test workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights ... 
+thread 'workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights' (2037264) panicked at src/workspace/tests/pending.rs:1337:13:
+assertion `left == right` failed
+  left: 60
+ right: 63
+FAILED
+test workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it ... 
+thread 'workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it' (2037265) panicked at src/workspace/tests/pending.rs:1166:17:
+assertion `left == right` failed
+  left: None
+ right: Some(NodeId(1))
+FAILED
+test workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen ... 
+thread 'workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen' (2037266) panicked at src/workspace/tests/pending.rs:1401:17:
+assertion `left == right` failed
+  left: 50
+ right: 51
+FAILED
+
+failures:
+
+failures:
+    canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides
+    workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed
+    workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter
+    workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights
+    workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it
+    workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen
+
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 601 filtered out; finished in 0.65s
+

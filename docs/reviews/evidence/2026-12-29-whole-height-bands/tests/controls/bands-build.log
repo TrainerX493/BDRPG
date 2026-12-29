@@ -1,0 +1,6 @@
+Running as unit: run-p2036535-i2044803.scope; invocation ID: 451eee36fb814df2a97de63bde0aa9a7
+   Compiling bdrpg v0.1.0 ($REVIEW/bands/src)
+   Compiling bdrpg-editor v0.1.0 ($REVIEW/bands/src/desktop)
+   Compiling editor-model v0.1.0 ($REVIEW/bands/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.14s
+  Executable unittests src/main.rs ($REVIEW/bands/target/debug/build/bdrpg-editor/1ed0c82c9de060dc/out/bdrpg_editor-1ed0c82c9de060dc)

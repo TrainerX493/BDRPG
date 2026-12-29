@@ -1,0 +1,17 @@
+{
+  "exit": 101,
+  "failed": [
+    "canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability",
+    "canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height",
+    "canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors",
+    "workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band"
+  ],
+  "passed": [],
+  "invoked": [
+    "canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability",
+    "canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height",
+    "canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors",
+    "workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band"
+  ],
+  "exe_sha": "e8d812f7e8ba131e9b5a2088c85a361086a826d72a24dc2ebdb78d6a0a65a8e7"
+}

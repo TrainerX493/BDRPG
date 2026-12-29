@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/compare.rs
++++ b/desktop/src/workspace/compare.rs
+@@ -297,7 +297,7 @@
+                                     .fixed_decimals(0)
+                                     // Parse the whole draft on exit, not its integer
+                                     // prefix while the user types a rejected decimal.
+-                                    .update_while_editing(false)
++                                    .update_while_editing(true)
+                                     .custom_parser(|text| text.trim().parse::<i16>().ok().map(f64::from)),
+                             )
+                             .labelled_by(band_label)

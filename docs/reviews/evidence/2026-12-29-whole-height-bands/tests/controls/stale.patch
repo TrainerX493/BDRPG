@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/compare.rs
++++ b/desktop/src/workspace/compare.rs
+@@ -287,7 +287,7 @@
+                     let mut value = fixed;
+                     let band_label = ui.label("Band elevation").id;
+                     let edited = ui
+-                        .push_id(("reference-band", active.0, settings.reference.0, slot), |ui| {
++                        .push_id(("reference-band", active.0, settings.reference.0, false), |ui| {
+                             editor.number_fields.push(ui.next_auto_id());
+                             ui.add_enabled(
+                                 matches!(next.band, Band::Fixed(_)),

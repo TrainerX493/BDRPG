@@ -1,0 +1,108 @@
+Running as unit: run-p2036063-i2034135.scope; invocation ID: f531b53a43784ff29816efd8757ef2ba
+
+running 15 tests
+test canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase ... 
+thread 'canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase' (2036064) panicked at src/canvas.rs:1497:5:
+assertion `left == right` failed
+  left: (#3D_2C_2A_FF, #4A_46_3E_FF, #4A_46_3E_FF, #3D_2C_2A_FF)
+ right: (#3D_2C_2A_FF, #4A_46_3E_FF, #4A_46_3E_FF, #18_1A_1F_FF)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test canvas::elevation_colors_use_absolute_heights_without_changing_framing ... 
+thread 'canvas::elevation_colors_use_absolute_heights_without_changing_framing' (2036065) panicked at src/canvas.rs:1802:5:
+assertion `left == right` failed
+  left: #3D_2C_2A_FF
+ right: #18_1A_1F_FF
+FAILED
+test canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability ... ok
+test canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height ... 
+thread 'canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height' (2036067) panicked at src/canvas.rs:1659:9:
+assertion `left == right` failed
+  left: [#29_3D_4E_FF, #4A_46_3E_FF, #4A_46_3E_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #3D_2C_2A_FF]
+ right: [#29_3D_4E_FF, #4A_46_3E_FF, #4A_46_3E_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #18_1A_1F_FF]
+FAILED
+test capture::a_comparison_capture_fingerprints_the_reference_and_records_its_settings ... 
+thread 'capture::a_comparison_capture_fingerprints_the_reference_and_records_its_settings' (2036068) panicked at src/capture.rs:726:5:
+assertion `left == right` failed
+  left: Object {"band": String("follow"), "band_units": String("legacy_levels"), "boundaries": Bool(true), "elevation_units": String("legacy_levels"), "floors": Bool(true), "height_offset": Number(0.5), "legend": Bool(true), "offset_cells": Array [Number(0), Number(0)], "opacity_percent": Number(45), "outline_only": Bool(false), "reference": Number(2), "visible": Bool(true)}
+ right: Object {"band": String("follow"), "band_units": String("whole_display_bands"), "boundaries": Bool(true), "elevation_units": String("legacy_levels"), "floors": Bool(true), "height_offset": Number(0.5), "legend": Bool(true), "offset_cells": Array [Number(0), Number(0)], "opacity_percent": Number(45), "outline_only": Bool(false), "reference": Number(2), "visible": Bool(true)}
+FAILED
+test capture::comparison_flags_need_a_reference_and_keep_exact_heights ... 
+thread 'capture::comparison_flags_need_a_reference_and_keep_exact_heights' (2036069) panicked at src/capture.rs:629:5:
+assertion `left == right` failed
+  left: String("legacy_levels")
+ right: String("whole_display_bands")
+FAILED
+test compare::tests::a_fixed_band_is_kept_to_the_editable_levels ... 
+thread 'compare::tests::a_fixed_band_is_kept_to_the_editable_levels' (2036070) panicked at src/compare/tests.rs:498:5:
+assertion `left == right` failed
+  left: Fixed(12)
+ right: Fixed(1)
+FAILED
+test compare::tests::choosing_a_new_reference_resets_alignment_but_keeps_display_choices ... 
+thread 'compare::tests::choosing_a_new_reference_resets_alignment_but_keeps_display_choices' (2036071) panicked at src/compare/tests.rs:176:5:
+assertion `left == right` failed
+  left: Some(Settings { reference: MapId(2), visible: true, opacity: 80, floors: true, boundaries: true, outline_only: true, legend: true, offset: Offset { x: 0, z: 0, height_tenths: 0 }, band: Follow })
+ right: Some(Settings { reference: MapId(2), visible: false, opacity: 80, floors: true, boundaries: true, outline_only: true, legend: true, offset: Offset { x: 3, z: -2, height_tenths: 5 }, band: Fixed(1) })
+FAILED
+test compare::tests::generated_walls_match_compile_and_give_way_to_authored_boundaries ... 
+thread 'compare::tests::generated_walls_match_compile_and_give_way_to_authored_boundaries' (2036072) panicked at src/compare/tests.rs:420:5:
+assertion `left == right` failed
+  left: [Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, Edge { start: [0, 1], end: [0, 2], level: Elevation(0) }, Edge { start: [0, 2], end: [1, 2], level: Elevation(0) }, Edge { start: [1, 0], end: [2, 0], level: Elevation(0) }, Edge { start: [1, 1], end: [1, 2], level: Elevation(0) }, Edge { start: [1, 1], end: [2, 1], level: Elevation(0) }, Edge { start: [2, 0], end: [3, 0], level: Elevation(51) }, Edge { start: [2, 1], end: [3, 1], level: Elevation(51) }, Edge { start: [3, 0], end: [3, 1], level: Elevation(51) }]
+ right: [Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, Edge { start: [0, 1], end: [0, 2], level: Elevation(0) }, Edge { start: [0, 2], end: [1, 2], level: Elevation(0) }, Edge { start: [1, 0], end: [2, 0], level: Elevation(0) }, Edge { start: [1, 1], end: [1, 2], level: Elevation(0) }, Edge { start: [1, 1], end: [2, 1], level: Elevation(0) }]
+FAILED
+test inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties ... 
+thread 'inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties' (2036073) panicked at src/inspect.rs:296:9:
+assertion `left == right` failed
+  left: [Tile(NodeId(2)), Tile(NodeId(3)), Tile(NodeId(4)), Tile(NodeId(5)), Tile(NodeId(7)), Tile(NodeId(1)), Tile(NodeId(6)), Tile(NodeId(8))]
+ right: [Tile(NodeId(2)), Tile(NodeId(3)), Tile(NodeId(4)), Tile(NodeId(5)), Tile(NodeId(1)), Tile(NodeId(7)), Tile(NodeId(6)), Tile(NodeId(8))]
+FAILED
+test workspace::compare::switching_to_fixed_uses_the_signed_reference_band_and_editable_clamp ... 
+thread 'workspace::compare::switching_to_fixed_uses_the_signed_reference_band_and_editable_clamp' (2036074) panicked at src/workspace/compare.rs:380:5:
+assertion `left == right` failed
+  left: 1
+ right: 0
+FAILED
+test workspace::tests::compare::a_fixed_band_stays_within_the_editable_levels ... 
+thread 'workspace::tests::compare::a_fixed_band_stays_within_the_editable_levels' (2036075) panicked at src/workspace/tests/compare.rs:726:5:
+assertion `left == right` failed
+  left: Fixed(12)
+ right: Fixed(1)
+FAILED
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... 
+thread 'workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed' (2036076) panicked at src/workspace.rs:2142:13:
+assertion failed: dungeon.at(Cell { x: 0, z: 0, level: upper }).is_some()
+FAILED
+test workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights ... 
+thread 'workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights' (2036077) panicked at src/workspace/tests/pending.rs:1333:13:
+assertion `left == right` failed
+  left: Some(Tile(NodeId(1)))
+ right: Some(Tile(NodeId(2)))
+FAILED
+test workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen ... 
+thread 'workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen' (2036078) panicked at src/workspace/tests/pending.rs:1418:13:
+assertion `left == right` failed
+  left: #3D_2C_2A_FF
+ right: #18_1A_1F_FF
+FAILED
+
+failures:
+
+failures:
+    canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase
+    canvas::elevation_colors_use_absolute_heights_without_changing_framing
+    canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height
+    capture::a_comparison_capture_fingerprints_the_reference_and_records_its_settings
+    capture::comparison_flags_need_a_reference_and_keep_exact_heights
+    compare::tests::a_fixed_band_is_kept_to_the_editable_levels
+    compare::tests::choosing_a_new_reference_resets_alignment_but_keeps_display_choices
+    compare::tests::generated_walls_match_compile_and_give_way_to_authored_boundaries
+    inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties
+    workspace::compare::switching_to_fixed_uses_the_signed_reference_band_and_editable_clamp
+    workspace::tests::compare::a_fixed_band_stays_within_the_editable_levels
+    workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed
+    workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights
+    workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen
+
+test result: FAILED. 1 passed; 14 failed; 0 ignored; 0 measured; 593 filtered out; finished in 0.41s
+

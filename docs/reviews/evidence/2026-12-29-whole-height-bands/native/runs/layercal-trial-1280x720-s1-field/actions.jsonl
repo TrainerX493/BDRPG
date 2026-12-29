@@ -1,0 +1,13 @@
+{"ms": 233768788, "event": "capture", "name": "0-start", "sha256": "a8921caa1e3f9f62569670d486a5dea19b1c77439d1e82362e1b21e768b23600"}
+{"ms": 233768793, "event": "review-case", "role": "trial", "size": "1280x720", "scale": 1.0, "binary_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322", "ui": {"field_px": [384, 34], "layers": [329, 106], "height": [238, 106], "view_menu_px": [91, 11], "reference": [321, 254], "follow": [321, 233], "band": [546, 254]}, "fixture_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775"}
+{"ms": 233768910, "event": "calibrated-world", "anchor_px": [564, 347]}
+{"ms": 233768910, "event": "click", "at": [329, 106], "button": "left"}
+{"ms": 233769512, "event": "capture", "name": "layers", "sha256": "15933de409e9ce538088a5bc01d30231a20d92f0e17f69cc6abe410628dcc586"}
+{"ms": 233769512, "event": "click", "at": [321, 254], "button": "left"}
+{"ms": 233769916, "event": "capture", "name": "reference", "sha256": "999ced0f22e713bd59ce744f92140467bac944088c40c93cae92017ea58bd53f"}
+{"ms": 233769917, "event": "click", "at": [546, 254], "button": "left"}
+{"ms": 233770337, "event": "capture", "name": "band-edit", "sha256": "a4d8d834fd0bd9e1b254be35d02c6e9336a6601cd56be3e6649fe445bfece847"}
+{"ms": 233770337, "event": "key", "key": "Escape"}
+{"ms": 233770561, "event": "click", "at": [91, 11], "button": "left"}
+{"ms": 233771154, "event": "capture", "name": "view", "sha256": "d48741478f2623d358941ae980a6f96c8f188ad3c91e14c25ed98fca344c6b57"}
+{"ms": 233771154, "event": "whole-model", "name": "calibration", "sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775", "equal": true, "active_nodes": 119, "active_floors": [[100, {"x": 2, "z": -2, "level_tenths": 0}], [101, {"x": 0, "z": 0, "level_tenths": -151}], [102, {"x": 1, "z": 0, "level_tenths": -150}], [103, {"x": 2, "z": 0, "level_tenths": -149}], [104, {"x": 3, "z": 0, "level_tenths": -100}], [105, {"x": 4, "z": 0, "level_tenths": -60}], [106, {"x": 4, "z": 1, "level_tenths": -51}], [107, {"x": 3, "z": 1, "level_tenths": -50}], [108, {"x": 2, "z": 1, "level_tenths": -49}], [109, {"x": 1, "z": 1, "level_tenths": 0}], [110, {"x": 0, "z": 1, "level_tenths": 49}], [111, {"x": 0, "z": 2, "level_tenths": 50}], [112, {"x": 1, "z": 2, "level_tenths": 51}], [113, {"x": 2, "z": 2, "level_tenths": 60}], [114, {"x": 3, "z": 2, "level_tenths": 100}], [115, {"x": 4, "z": 2, "level_tenths": 149}], [116, {"x": 4, "z": 3, "level_tenths": 150}], [117, {"x": 3, "z": 3, "level_tenths": 151}], [118, {"x": 0, "z": -1, "level_tenths": 49}], [119, {"x": 0, "z": -1, "level_tenths": 51}]]}

@@ -1,0 +1,6 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Running as unit: run-p2052347-i2046828.scope; invocation ID: ec56830da7314f87a0683fe4aadc9283
+   Compiling bdrpg v0.1.0 ($BASE_WORKTREE)
+   Compiling bdrpg-editor v0.1.0 ($BASE_WORKTREE/desktop)
+   Compiling editor-model v0.1.0 ($BASE_WORKTREE/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 28.12s
