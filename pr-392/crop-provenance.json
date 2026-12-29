@@ -1,0 +1,170 @@
+{
+  "base": "62f981871d05b71fc0e14fcea9c1c05e1dc4a4b9",
+  "product": "cd58a29adb26d87c3d38e7f21173d848a4ebdafc",
+  "trial": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "base_executable_sha256": "0cab547a307d28999c77eb65aa57d4b3f78f4a988f60be9179982f0c057d0eac",
+  "candidate_executable_sha256": "6e9082cca79a06ce6df978c2e110e3118d057b671986befaaa41d328ca479f97",
+  "fixture_sha256": "56c792ffa1b4dfb5bf28d2da9ec9613ae3190caa738c38c64169f0fd66ad7494",
+  "tool": "tools/native-check.py, private headless Sway",
+  "renderer": "gles2",
+  "gpu": "Intel Iris Xe, Mesa 26.3.1-arch1.3",
+  "notes": "Both images in each pair cropped identically only at bottom to omit local path-bearing status footer. Native base shows paused refusal and no Show action; candidate shows exact selection after real Show click. Rendered comparison alone does not establish behavior; see exact trace and model receipts.",
+  "pairs": [
+    {
+      "name": "wall-1280-s1",
+      "scale": 1,
+      "images": {
+        "before": {
+          "raw_name": "b1/wall-pause.png",
+          "raw_sha256": "1ce41eeba9b17e6be459dd809f0103ddb65f571fda6a11466359bef58d1f1d3b",
+          "cropped_sha256": "a8500a9a3eda6184f4a0e4a0de1dbd71c82aef1205a9745848d97f42189e5ef8"
+        },
+        "after": {
+          "raw_name": "p1/wall-show.png",
+          "raw_sha256": "a5c7f3125ac712a43dbf93be1aad5e63510c67f5c2ef7cda95da0bc82bf14769",
+          "cropped_sha256": "7e853327aab4e55f5df2fec9b4b7f7df101833576eb1b387fdea91a769fe2a80"
+        }
+      },
+      "size": [
+        1280,
+        720
+      ],
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ]
+    },
+    {
+      "name": "door-1280-s1",
+      "scale": 1,
+      "images": {
+        "before": {
+          "raw_name": "b1/door-pause.png",
+          "raw_sha256": "16e31bc97092347385b3fbedfcd91c2e468915d6080df2968084ce1a4c81f02c",
+          "cropped_sha256": "a6f6205aaa35705353debbfe1936ef4b3fdd58df3c04ba674fa6a9c297c6c0a7"
+        },
+        "after": {
+          "raw_name": "p1/door-show.png",
+          "raw_sha256": "52afd0acd258f390247107b4f0c584f196e2bf043c2e6c7320f2fe621f8ade42",
+          "cropped_sha256": "cc55fb33989a5a2d77a0e5a8bdc01587778b3dc73183d88e80fe943dbf0f3267"
+        }
+      },
+      "size": [
+        1280,
+        720
+      ],
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ]
+    },
+    {
+      "name": "tile-1280-s1",
+      "scale": 1,
+      "images": {
+        "before": {
+          "raw_name": "b1/tile-pause.png",
+          "raw_sha256": "933f4716f08d0e78f04eba3796a7abb462c54f7d2b2e081638aad890ae40029e",
+          "cropped_sha256": "daa20bff7015f2f0824cd6131ef84f5fc914595afb8e7eb1a03e4ffe25c76576"
+        },
+        "after": {
+          "raw_name": "p1/tile-show.png",
+          "raw_sha256": "73eebf56da67512f79e03c83ec93e08f1a2ef778646d1e75cc9ea294427be9d4",
+          "cropped_sha256": "09d214e6fdea241b693c840528104ad7186d7e6ad377f997dc2892ebf51bc5b4"
+        }
+      },
+      "size": [
+        1280,
+        720
+      ],
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ]
+    },
+    {
+      "name": "door-1366-s1",
+      "scale": 1,
+      "images": {
+        "before": {
+          "raw_name": "b2/door-pause.png",
+          "raw_sha256": "95ae18d292d315456c8a87ad52c963cd0c728910b0043ef032dd0860f7e8d045",
+          "cropped_sha256": "d8bcab63d52e1c12e3344da548bc7cdaeced0dfdf8c55a8492221c18bc38d2db"
+        },
+        "after": {
+          "raw_name": "p2/door-show.png",
+          "raw_sha256": "f7adff442469ddfb9fb634a950cb2fe53c418e1f0be14b47edc757f7679768e9",
+          "cropped_sha256": "6c7ec758c2caea887a3e7ae2af43f78593c163cfdd5e04c8d85a3ee29967f103"
+        }
+      },
+      "size": [
+        1366,
+        768
+      ],
+      "crop": [
+        0,
+        0,
+        1366,
+        744
+      ]
+    },
+    {
+      "name": "tile-1280-s15",
+      "scale": 1.5,
+      "images": {
+        "before": {
+          "raw_name": "b3/tile-pause.png",
+          "raw_sha256": "9433a426505fa1032aa5f66e97ec8585517c34b8ac5b69c0fef094cca19bacea",
+          "cropped_sha256": "c7b3d6b8f72cd49e35c19221049bc5618b8cc2a31e9463adcd4a4bfd1fa2df57"
+        },
+        "after": {
+          "raw_name": "p3/tile-show.png",
+          "raw_sha256": "98d26b165b0e2c8dfa0639af7b19f99d5a7aa2b3eb108d2cad75e27192d06e07",
+          "cropped_sha256": "24fe4350bc6702c73d2172f831893d8903fcd6c8956954f2930e936da4ba2f77"
+        }
+      },
+      "size": [
+        1280,
+        720
+      ],
+      "crop": [
+        0,
+        0,
+        1280,
+        684
+      ]
+    },
+    {
+      "name": "wall-1366-s15",
+      "scale": 1.5,
+      "images": {
+        "before": {
+          "raw_name": "b4/wall-pause.png",
+          "raw_sha256": "4cb5a8e579a7977945e20f99a85301f00a12d75e8857d249c294612e22e5d2a3",
+          "cropped_sha256": "1b161ecfb370fc19ef1d2d12c5f34ec3e76f5a3352341efb6aaf536c2bf7fb4f"
+        },
+        "after": {
+          "raw_name": "p4/wall-show.png",
+          "raw_sha256": "d9d006359a052f3f862d2da33635ac7d65eb9719b704c328546498e3aa2e8a4a",
+          "cropped_sha256": "95c79468514baf4906b4ef85d1bd8a67d77303d4a1ec61df6926378ea4d40aac"
+        }
+      },
+      "size": [
+        1366,
+        768
+      ],
+      "crop": [
+        0,
+        0,
+        1366,
+        732
+      ]
+    }
+  ]
+}
