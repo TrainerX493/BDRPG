@@ -121,7 +121,7 @@ pub(super) fn prepare(args: &Args, editor: &mut Editor) -> Result<Option<Job>, S
     }))
 }
 
-/// Match the legacy units of capture’s `--elevation`, not displayed elevation.
+/// Exact heights keep the legacy units of capture’s `--elevation`; bands use displayed whole IDs.
 fn comparison_settings(settings: &crate::compare::Settings) -> Value {
     let offset = settings.offset;
     json!({
@@ -134,6 +134,7 @@ fn comparison_settings(settings: &crate::compare::Settings) -> Value {
         "legend": settings.legend,
         "offset_cells": [offset.x, offset.z],
         "elevation_units": "legacy_levels",
+        "band_units": "whole_display_bands",
         "height_offset": f64::from(offset.height_tenths) / 10.,
         "band": match settings.band {
             crate::compare::Band::Follow => json!("follow"),
@@ -604,7 +605,7 @@ fn comparison_flags_need_a_reference_and_keep_exact_heights() {
         crate::compare::Settings::new(bdrpg::project::MapId(2))
     );
     let tuned = parse(
-        "fixture --compare-offset 3,-2,-1.5 --compare-opacity 80 --compare-band -3 \
+        "fixture --compare-offset 3,-2,-1.5 --compare-opacity 80 --compare-band -1 \
          --compare-outline on --compare 4",
     )
     .unwrap()
@@ -621,8 +622,13 @@ fn comparison_flags_need_a_reference_and_keep_exact_heights() {
     );
     assert_eq!(
         (tuned.opacity, tuned.band, tuned.outline_only),
-        (80, Band::Fixed(-3), true)
+        (80, Band::Fixed(-1), true)
     );
+    let meta = comparison_settings(&tuned);
+    assert_eq!(meta["band"], json!(-1));
+    assert_eq!(meta["band_units"], json!("whole_display_bands"));
+    assert_eq!(meta["elevation_units"], json!("legacy_levels"));
+    assert_eq!(meta["height_offset"], json!(-1.5));
     assert_eq!(
         parse("fixture --compare 2 --compare-band follow")
             .unwrap()
@@ -638,6 +644,9 @@ fn comparison_flags_need_a_reference_and_keep_exact_heights() {
         "fixture --compare 2 --compare-offset 1,2",
         "fixture --compare 2 --compare-offset 0,0,0.25",
         "fixture --compare 2 --compare-band 1.5",
+        "fixture --compare 2 --compare-band 0.5",
+        "fixture --compare 2 --compare-band 2",
+        "fixture --compare 2 --compare-band -2",
         "fixture --compare 2 --compare-outline yes",
     ] {
         assert!(parse(bad).is_err(), "{bad}");
@@ -720,6 +729,7 @@ fn a_comparison_capture_fingerprints_the_reference_and_records_its_settings() {
             "reference": 2, "visible": true, "opacity_percent": 45, "floors": true,
             "boundaries": true, "outline_only": false, "legend": true, "offset_cells": [0, 0],
             "elevation_units": "legacy_levels",
+        "band_units": "whole_display_bands",
         "height_offset": 0.5, "band": "follow",
         })
     );

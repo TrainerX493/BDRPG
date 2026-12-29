@@ -1,0 +1,40 @@
+{
+  "exit": 101,
+  "failed": [
+    "canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase",
+    "canvas::elevation_colors_use_absolute_heights_without_changing_framing",
+    "canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height",
+    "capture::a_comparison_capture_fingerprints_the_reference_and_records_its_settings",
+    "capture::comparison_flags_need_a_reference_and_keep_exact_heights",
+    "compare::tests::a_fixed_band_is_kept_to_the_editable_levels",
+    "compare::tests::choosing_a_new_reference_resets_alignment_but_keeps_display_choices",
+    "compare::tests::generated_walls_match_compile_and_give_way_to_authored_boundaries",
+    "inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties",
+    "workspace::compare::switching_to_fixed_uses_the_signed_reference_band_and_editable_clamp",
+    "workspace::tests::compare::a_fixed_band_stays_within_the_editable_levels",
+    "workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed",
+    "workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights",
+    "workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen"
+  ],
+  "passed": [
+    "canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability"
+  ],
+  "invoked": [
+    "canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase",
+    "canvas::elevation_colors_use_absolute_heights_without_changing_framing",
+    "canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability",
+    "canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height",
+    "capture::a_comparison_capture_fingerprints_the_reference_and_records_its_settings",
+    "capture::comparison_flags_need_a_reference_and_keep_exact_heights",
+    "compare::tests::a_fixed_band_is_kept_to_the_editable_levels",
+    "compare::tests::choosing_a_new_reference_resets_alignment_but_keeps_display_choices",
+    "compare::tests::generated_walls_match_compile_and_give_way_to_authored_boundaries",
+    "inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties",
+    "workspace::compare::switching_to_fixed_uses_the_signed_reference_band_and_editable_clamp",
+    "workspace::tests::compare::a_fixed_band_stays_within_the_editable_levels",
+    "workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed",
+    "workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights",
+    "workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen"
+  ],
+  "exe_sha": "4b411270b007adc0a44c79f616bdd834d7493015769d989b3fce0149b20cfa42"
+}

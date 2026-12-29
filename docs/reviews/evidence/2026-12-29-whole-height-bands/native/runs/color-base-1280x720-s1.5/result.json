@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "step": "color-all-independent-start",
+  "reason": null,
+  "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+  "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+  "size": "1280x720",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [
+    "--map",
+    "1",
+    "--elevation",
+    "6.3",
+    "--view",
+    "2.5,1,24",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "off",
+    "--color-elevations",
+    "on"
+  ],
+  "steps_sha256": "8ac1526f686de9507beb3cc3f0202c1443fb8c29cc1967eee82b900e93430845",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

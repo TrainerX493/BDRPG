@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "step": "redo-same-id-and-exact-height",
+  "reason": null,
+  "editor_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+  "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+  "size": "1280x720",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "2.5,1,24",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "off",
+    "--color-elevations",
+    "off"
+  ],
+  "steps_sha256": "8d7dc5624cc32dc12fb8d05a93bcb9de5937217dfc1538d0c4f83c1abddabd04",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

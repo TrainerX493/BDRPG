@@ -1,0 +1,524 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 2,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Signed bands",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 119,
+          "boundaries": 216,
+          "transitions": null
+        },
+        "floors": [
+          [
+            100,
+            {
+              "x": 2,
+              "z": -2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            101,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": -151
+            }
+          ],
+          [
+            102,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": -150
+            }
+          ],
+          [
+            103,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": -149
+            }
+          ],
+          [
+            104,
+            {
+              "x": 3,
+              "z": 0,
+              "level_tenths": -100
+            }
+          ],
+          [
+            105,
+            {
+              "x": 4,
+              "z": 0,
+              "level_tenths": -60
+            }
+          ],
+          [
+            106,
+            {
+              "x": 4,
+              "z": 1,
+              "level_tenths": -51
+            }
+          ],
+          [
+            107,
+            {
+              "x": 3,
+              "z": 1,
+              "level_tenths": -50
+            }
+          ],
+          [
+            108,
+            {
+              "x": 2,
+              "z": 1,
+              "level_tenths": -49
+            }
+          ],
+          [
+            109,
+            {
+              "x": 1,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            110,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 49
+            }
+          ],
+          [
+            111,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 50
+            }
+          ],
+          [
+            112,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 51
+            }
+          ],
+          [
+            113,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 60
+            }
+          ],
+          [
+            114,
+            {
+              "x": 3,
+              "z": 2,
+              "level_tenths": 100
+            }
+          ],
+          [
+            115,
+            {
+              "x": 4,
+              "z": 2,
+              "level_tenths": 149
+            }
+          ],
+          [
+            116,
+            {
+              "x": 4,
+              "z": 3,
+              "level_tenths": 150
+            }
+          ],
+          [
+            117,
+            {
+              "x": 3,
+              "z": 3,
+              "level_tenths": 151
+            }
+          ],
+          [
+            118,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 49
+            }
+          ],
+          [
+            119,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 51
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 101,
+            "side": "north",
+            "boundary": {
+              "id": 201,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 102,
+            "side": "north",
+            "boundary": {
+              "id": 202,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 103,
+            "side": "north",
+            "boundary": {
+              "id": 203,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 105,
+            "side": "north",
+            "boundary": {
+              "id": 204,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 106,
+            "side": "north",
+            "boundary": {
+              "id": 205,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 107,
+            "side": "north",
+            "boundary": {
+              "id": 206,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 108,
+            "side": "north",
+            "boundary": {
+              "id": 207,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 110,
+            "side": "north",
+            "boundary": {
+              "id": 208,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 111,
+            "side": "north",
+            "boundary": {
+              "id": 209,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 112,
+            "side": "north",
+            "boundary": {
+              "id": 210,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 113,
+            "side": "north",
+            "boundary": {
+              "id": 211,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 115,
+            "side": "north",
+            "boundary": {
+              "id": 212,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 116,
+            "side": "north",
+            "boundary": {
+              "id": 213,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 117,
+            "side": "north",
+            "boundary": {
+              "id": 214,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 118,
+            "side": "north",
+            "boundary": {
+              "id": 215,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 119,
+            "side": "north",
+            "boundary": {
+              "id": 216,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 109,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Reference boundaries",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 309,
+          "boundaries": 409,
+          "transitions": null
+        },
+        "floors": [
+          [
+            301,
+            {
+              "x": 0,
+              "z": -3,
+              "level_tenths": -60
+            }
+          ],
+          [
+            302,
+            {
+              "x": 1,
+              "z": -3,
+              "level_tenths": -50
+            }
+          ],
+          [
+            303,
+            {
+              "x": 2,
+              "z": -3,
+              "level_tenths": -49
+            }
+          ],
+          [
+            304,
+            {
+              "x": 3,
+              "z": -3,
+              "level_tenths": 49
+            }
+          ],
+          [
+            305,
+            {
+              "x": 4,
+              "z": -3,
+              "level_tenths": 50
+            }
+          ],
+          [
+            306,
+            {
+              "x": 0,
+              "z": 4,
+              "level_tenths": 51
+            }
+          ],
+          [
+            307,
+            {
+              "x": 1,
+              "z": 4,
+              "level_tenths": 60
+            }
+          ],
+          [
+            308,
+            {
+              "x": 3,
+              "z": 4,
+              "level_tenths": 150
+            }
+          ],
+          [
+            309,
+            {
+              "x": 4,
+              "z": 4,
+              "level_tenths": 151
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 301,
+            "side": "north",
+            "boundary": {
+              "id": 401,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 302,
+            "side": "north",
+            "boundary": {
+              "id": 402,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 303,
+            "side": "north",
+            "boundary": {
+              "id": 403,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 304,
+            "side": "north",
+            "boundary": {
+              "id": 404,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 305,
+            "side": "north",
+            "boundary": {
+              "id": 405,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 306,
+            "side": "north",
+            "boundary": {
+              "id": 406,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 307,
+            "side": "north",
+            "boundary": {
+              "id": 407,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 308,
+            "side": "north",
+            "boundary": {
+              "id": 408,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 309,
+            "side": "north",
+            "boundary": {
+              "id": 409,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 301,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

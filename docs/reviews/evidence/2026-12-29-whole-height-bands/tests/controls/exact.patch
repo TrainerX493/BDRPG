@@ -1,0 +1,33 @@
+--- a/desktop/src/workspace/elevation.rs
++++ b/desktop/src/workspace/elevation.rs
+@@ -428,7 +428,7 @@
+         || interrupted_preedit && (finish || map_press || !interactive || !widget.has_focus());
+     if interactive && !cancelled && !ambiguous_map_tab && finish && draft.edited {
+         if let Some(level) = parse(&draft.text) {
+-            *height = level;
++            *height = Elevation::from_level(level.rounded_level());
+             draft.edited = false;
+             resolved = Some(true);
+         } else {
+--- a/desktop/src/compare.rs
++++ b/desktop/src/compare.rs
+@@ -130,7 +130,7 @@
+                 band_at_ticks(i64::from(level.tenths()) + i64::from(height_tenths))
+                     == i64::from(active_band)
+             }
+-            Self::Fixed(fixed) => view_band(level) == fixed,
++            Self::Fixed(fixed) => band_at_ticks(i64::from(level.tenths()) + 50) == i64::from(fixed),
+         }
+     }
+ }
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -290,7 +290,7 @@
+             compiled
+                 .boundaries()
+                 .iter()
+-                .filter(|b| view_band(b.edge.level()) == band)
++                .filter(|b| b.edge.level().rounded_level() == level.rounded_level())
+                 .map(|b| (b.edge, Some(b.boundary.kind))),
+         );
+         self.walls.sort_unstable_by_key(|(edge, _)| {

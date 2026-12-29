@@ -1,0 +1,84 @@
+--- a/desktop/src/compare.rs
++++ b/desktop/src/compare.rs
+@@ -38,7 +38,7 @@
+     pub fn clamped(self) -> Self {
+         match self {
+             Band::Fixed(band) => {
+-                Band::Fixed(band.clamp(*editable_bands().start(), *editable_bands().end()))
++                Band::Fixed(band.clamp(-12, 12))
+             }
+             Band::Follow => Band::Follow,
+         }
+@@ -328,7 +328,7 @@
+                     .edges
+                     .iter()
+                     .copied()
+-                    .filter(|edge| filter.shows(edge.level()))
++                    .filter(|edge| filter.shows(edge.level()) || edge.level().tenths() == 51)
+                     .map(|edge| (edge, Line::Generated)),
+             );
+         }
+@@ -366,7 +366,7 @@
+             .by_map
+             .entry(active)
+             .or_insert(Settings::new(reference));
+-        if settings.reference != reference {
++        if settings.reference != reference || settings.band == Band::Fixed(1) {
+             *settings = Settings {
+                 reference,
+                 visible: true,
+--- a/desktop/src/workspace/compare.rs
++++ b/desktop/src/workspace/compare.rs
+@@ -361,7 +361,7 @@
+             active_band,
+             height_tenths,
+         } => band_at_ticks(
+-            i64::from(active_band) * i64::from(TICKS_PER_UNIT) - i64::from(height_tenths),
++            i64::from(active_band) * i64::from(TICKS_PER_UNIT) + i64::from(height_tenths),
+         ),
+         compare::Filter::Fixed(band) => i64::from(band),
+     };
+--- a/desktop/src/capture.rs
++++ b/desktop/src/capture.rs
+@@ -134,7 +134,7 @@
+         "legend": settings.legend,
+         "offset_cells": [offset.x, offset.z],
+         "elevation_units": "legacy_levels",
+-        "band_units": "whole_display_bands",
++        "band_units": "legacy_levels",
+         "height_offset": f64::from(offset.height_tenths) / 10.,
+         "band": match settings.band {
+             crate::compare::Band::Follow => json!("follow"),
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -185,7 +185,7 @@
+                 // because the tabs, Inspector and Diagnostics still take that click.
+                 editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+             }
+-            if before != editor.session.elevation && editor.canvas.has_map_press(ui.ctx()) {
++            if before == editor.session.elevation && editor.canvas.has_map_press(ui.ctx()) {
+                 editor
+                     .canvas
+                     .keep_initial_view(ui.available_rect_before_wrap());
+--- a/desktop/src/inspect.rs
++++ b/desktop/src/inspect.rs
+@@ -112,7 +112,7 @@
+ pub(crate) fn view_rank(brush: Elevation, level: Elevation) -> (u16, u32, Elevation) {
+     (
+         view_band(brush).abs_diff(view_band(level)),
+-        brush.tenths().abs_diff(level.tenths()),
++        0,
+         level,
+     )
+ }
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -229,7 +229,7 @@
+                 .dungeon()
+                 .floors()
+                 .values()
+-                .filter(|cell| color_elevations || view_band(cell.level).abs_diff(band) <= 1)
++                .filter(|cell| color_elevations || view_band(cell.level).abs_diff(band) <= 2)
+                 .copied(),
+         );
+         cells.sort_unstable_by_key(|c| (c.z, c.x, inspect::view_rank(level, c.level)));

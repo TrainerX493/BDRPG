@@ -999,7 +999,7 @@ fn fill_previews_the_same_occupied_or_empty_seed_as_enter() {
                     );
                     assert_eq!(seed, if hole { empty } else { floor });
                     assert_eq!(*sample.get_or_insert((floor, seed)), (floor, seed));
-                    h.get_by_label("Band -1.2");
+                    h.get_by_label("Band -1");
                     assert!(caption(
                         &h,
                         if hole {
@@ -1133,7 +1133,7 @@ fn pending_band_colors_the_grid_but_only_committed_floors_frame_it() {
             let s = &mut h.state_mut().session;
             s.begin_stroke((0.5, 0.5));
             assert!(s.finish_stroke().unwrap());
-            s.elevation = "0.6".parse().unwrap();
+            s.elevation = "6.3".parse().unwrap();
             for x in [1.5, 21.5] {
                 s.begin_stroke((x, 0.5));
                 assert!(s.finish_stroke().unwrap());
@@ -1142,11 +1142,11 @@ fn pending_band_colors_the_grid_but_only_committed_floors_frame_it() {
             h.state_mut().canvas.switch_map(None);
             h.run();
             let active = map_pixel(&h, tile_center(&h, 0, 0));
-            begin_elevation_input(&mut h, "0.06");
+            begin_elevation_input(&mut h, "0.63");
             h.run();
             h.set_size(vec2(1280., 720.) / scale);
             h.run();
-            h.get_by_label("Band 0.1");
+            h.get_by_label("Band 1");
             let (frame, view) = h.state().canvas.drawn.unwrap();
             assert_eq!(view.center, vec2(0.5, 0.5));
             assert_eq!(map_pixel(&h, tile_center(&h, 1, 0)), active);
@@ -1167,7 +1167,7 @@ fn pending_band_colors_the_grid_but_only_committed_floors_frame_it() {
                     s.map().dungeon().at(Cell {
                         x: 0,
                         z: 0,
-                        level: "0.6".parse().unwrap()
+                        level: "6.3".parse().unwrap()
                     }),
                     Some(NodeId(1))
                 );
@@ -1287,7 +1287,7 @@ fn first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heigh
         let mut h = elevation_harness(root.path(), scale);
         let s = &mut h.state_mut().session;
         let second = s.add_map("Loft").unwrap();
-        let lower = Elevation::from_tenths(5).unwrap();
+        let lower = Elevation::from_tenths(51).unwrap();
         s.elevation = lower;
         s.begin_stroke((0.5, 0.5));
         assert!(s.finish_stroke().unwrap());
@@ -1298,9 +1298,9 @@ fn first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heigh
                 z: 0,
                 level: lower,
             },
-            Elevation::from_tenths(14).unwrap(),
+            Elevation::from_tenths(63).unwrap(),
         );
-        s.elevation = "0.5".parse().unwrap();
+        s.elevation = "5.1".parse().unwrap();
         h.run();
         h.get_by_role_and_label(Role::Button, "2  Loft").focus();
         h.run();
@@ -1310,18 +1310,18 @@ fn first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heigh
         h.run();
         begin_elevation_input(&mut h, "−1.17");
         h.run();
-        h.get_by_label("Band -1.2");
+        h.get_by_label("Band -1");
         h.get_by_label("2 · Loft").click();
         h.run();
         assert_eq!(h.state().session.map_id(), second);
         h.get_by_label("Band 0");
         h.get_by_label("1 · Map 1").click();
         h.run();
-        h.get_by_label("Band 0.1");
-        assert_eq!(h.state().session.elevation.tenths(), 5);
+        h.get_by_label("Band 1");
+        assert_eq!(h.state().session.elevation.tenths(), 51);
         h.get_by_label("Outliner").click();
         h.run();
-        begin_elevation_input(&mut h, "0.14");
+        begin_elevation_input(&mut h, "0.63");
         h.run();
         let at = tile_center(&h, 0, 0);
         for id in [2, 1] {
@@ -1334,8 +1334,197 @@ fn first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heigh
                 e.canvas.inspection.current(&e.session),
                 Some(Target::Tile(NodeId(id)))
             );
-            assert_eq!(e.session.elevation.tenths(), 14);
+            assert_eq!(e.session.elevation.tenths(), 63);
             assert_eq!(e.session.revision(), 2);
+        }
+    }
+}
+
+#[test]
+fn whole_band_switching_and_exact_paint_fill_erase_save_reopen() {
+    use bdrpg::dungeon::{Dungeon, Edit};
+
+    // A stepped row includes the upper-inclusive half boundaries on both
+    // signs. Stack an editable brush target below a read-only floor, and
+    // include a different cell where ordinary Floor paint must move its ID.
+    let cells = [
+        (-4, 0, -151),
+        (-3, 0, -150),
+        (-2, 0, -51),
+        (-1, 0, -50),
+        (0, 0, 50),
+        (1, 0, 51),
+        (2, 0, 60),
+        (3, 0, 150),
+        (4, 0, 151),
+        (0, 2, 150),
+        (2, 2, 60),
+    ];
+    for pixels in [vec2(1280., 720.), vec2(1366., 768.)] {
+        for scale in [1., 1.5] {
+            let root = tempfile::tempdir().unwrap();
+            let edits: Vec<_> = cells
+                .into_iter()
+                .enumerate()
+                .map(|(i, (x, z, ticks))| {
+                    Edit::Paint(
+                        NodeId(i as u64 + 1),
+                        Cell {
+                            x,
+                            z,
+                            level: Elevation::from_tenths(ticks).unwrap(),
+                        },
+                    )
+                })
+                .collect();
+            let original = Dungeon::default().edited(&edits).unwrap();
+            let path = root.path().join("whole-bands");
+            std::fs::create_dir(&path).unwrap();
+            let mut editor = crate::shortcuts::tests::editor(root.path());
+            editor.session = crate::authored_fixture::open(&path, &original);
+            let mut h = paint_height_harness_for_editor(editor, scale);
+            h.set_size(pixels / scale);
+            h.state_mut()
+                .canvas
+                .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 16.));
+            h.state_mut().canvas.show_grid = false;
+            h.state_mut().canvas.show_generated = false;
+            h.run();
+            let view = h.state().canvas.drawn.unwrap().1;
+            let revision = h.state().session.revision();
+            let enter = |h: &mut Harness<'_, Editor>, text, ticks, band: &str| {
+                begin_elevation_input(h, text);
+                h.run();
+                h.get_by_label(band);
+                h.key_press(Key::Enter);
+                h.run();
+                assert_eq!(h.state().session.elevation.tenths(), ticks);
+                h.get_by_label(band);
+            };
+            let pixel = |h: &Harness<'_, Editor>, x| {
+                let at = tile_center(h, x, 0);
+                assert!(h.state().canvas.drawn.unwrap().0.contains(at));
+                map_pixel(h, at)
+            };
+            let empty = pixel(&h, 5);
+            enter(&mut h, "0.50", 50, "Band 0");
+            let full = pixel(&h, 0);
+            let below = pixel(&h, -1);
+            let above = pixel(&h, 1);
+            assert_ne!(full, empty);
+            assert_ne!(below, full);
+            assert_ne!(above, full);
+            assert_ne!(above, below);
+            assert_eq!(pixel(&h, -3), empty);
+            assert_eq!(pixel(&h, 4), empty);
+            assert_eq!(pixel(&h, 2), above);
+            assert_eq!(pixel(&h, 3), above);
+
+            enter(&mut h, "0.51", 51, "Band 1");
+            assert_eq!([pixel(&h, 1), pixel(&h, 2), pixel(&h, 3)], [full; 3]);
+            assert_eq!(pixel(&h, 0), below);
+            assert_eq!(pixel(&h, 4), above);
+            assert_eq!(pixel(&h, -1), empty);
+            h.state_mut().canvas.color_elevations = true;
+            h.run();
+            let colored = pixel(&h, 1);
+            assert_eq!([pixel(&h, 2), pixel(&h, 3)], [colored; 2]);
+            assert_ne!(pixel(&h, -4), empty);
+            assert_ne!(pixel(&h, 4), colored);
+            h.state_mut().canvas.color_elevations = false;
+            h.run();
+
+            enter(&mut h, "-0.50", -50, "Band -1");
+            assert_eq!([pixel(&h, -2), pixel(&h, -1)], [full; 2]);
+            assert_eq!(pixel(&h, -3), below);
+            assert_eq!(pixel(&h, 0), above);
+            assert_eq!(pixel(&h, 1), empty);
+            enter(&mut h, "-0.49", -49, "Band 0");
+
+            // The view also labels and groups stored read-only heights; they
+            // cannot be authored by selecting their bands.
+            for (ticks, band) in [
+                (150, "Band 1"),
+                (151, "Band 2"),
+                (-150, "Band -2"),
+                (-151, "Band -2"),
+            ] {
+                h.state_mut().session.elevation = Elevation::from_tenths(ticks).unwrap();
+                h.run();
+                h.get_by_label(band);
+                assert!(!h.state().session.editable());
+            }
+            let s = &h.state().session;
+            assert_eq!(s.map().dungeon(), &original);
+            assert_eq!(s.revision(), revision);
+            assert!(!s.can_undo() && !s.unsaved());
+            let drawn = h.state().canvas.drawn.unwrap().1;
+            assert_eq!((drawn.center, drawn.zoom), (view.center, view.zoom));
+
+            // Compose an editable draft again and paint at the exact .63 on
+            // the same visible band as a distant read-only floor.
+            h.state_mut().session.elevation = Elevation::from_level(0);
+            h.run();
+            enter(&mut h, "0.63", 63, "Band 1");
+            let exact = Cell {
+                x: 0,
+                z: 2,
+                level: Elevation::from_tenths(63).unwrap(),
+            };
+            let readonly = Cell {
+                level: Elevation::from_tenths(150).unwrap(),
+                ..exact
+            };
+            let click = |h: &mut Harness<'_, Editor>, x, z| {
+                let at = tile_center(h, x, z);
+                for pressed in [true, false] {
+                    elevation_button(h, at, pressed);
+                    h.run();
+                }
+            };
+            click(&mut h, 0, 2);
+            let s = &h.state().session;
+            let fresh = s.map().dungeon().at(exact).unwrap();
+            assert_eq!(s.map().dungeon().at(readonly), Some(NodeId(10)));
+            assert_ne!(fresh, NodeId(10));
+            assert_eq!(s.revision(), revision + 1);
+            let old = Cell {
+                x: 2,
+                z: 2,
+                level: Elevation::from_tenths(60).unwrap(),
+            };
+            let moved = Cell {
+                level: exact.level,
+                ..old
+            };
+            click(&mut h, 2, 2);
+            assert_eq!(
+                h.state().session.map().dungeon().at(moved),
+                Some(NodeId(11))
+            );
+            assert_eq!(h.state().session.map().dungeon().at(old), None);
+            assert_eq!(h.state().session.revision(), revision + 2);
+            let authored = h.state().session.map().dungeon().clone();
+
+            // Edit operations remain exact-height, not whole-band erases.
+            for tool in [Tool::Erase, Tool::Fill] {
+                h.state_mut().session.tool = tool;
+                h.run();
+                click(&mut h, 0, 2);
+                let s = &mut h.state_mut().session;
+                assert_eq!(s.map().dungeon().at(exact), None);
+                assert_eq!(s.map().dungeon().at(readonly), Some(NodeId(10)));
+                assert_eq!(s.map().dungeon().at(moved), Some(NodeId(11)));
+                assert!(s.undo());
+                assert_eq!(s.map().dungeon(), &authored);
+            }
+            let s = &mut h.state_mut().session;
+            s.save().unwrap();
+            let reopened = Session::open(&path, None).unwrap();
+            assert_eq!(reopened.map().dungeon().at(exact), Some(fresh));
+            assert_eq!(reopened.map().dungeon().at(readonly), Some(NodeId(10)));
+            assert_eq!(reopened.map().dungeon().at(moved), Some(NodeId(11)));
+            assert_eq!(reopened.map().dungeon().records(), authored.records());
         }
     }
 }

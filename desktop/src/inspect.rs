@@ -1,3 +1,4 @@
+use crate::elevation::view_band;
 use bdrpg::dungeon::{BoundaryId, Dungeon, NodeId, TransitionId};
 use bdrpg::layout::SurfaceId;
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
@@ -110,7 +111,7 @@ pub(crate) fn representative(map: &Dungeon, edge: Edge) -> Option<(Cell, Side)> 
 // The drawn surface and the first hit must agree, even across a rounding boundary.
 pub(crate) fn view_rank(brush: Elevation, level: Elevation) -> (u16, u32, Elevation) {
     (
-        brush.rounded_level().abs_diff(level.rounded_level()),
+        view_band(brush).abs_diff(view_band(level)),
         brush.tenths().abs_diff(level.tenths()),
         level,
     )
@@ -269,7 +270,7 @@ mod tests {
 
     #[test]
     fn view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties() {
-        let edits: Vec<_> = [4, 5, 7, 9, 13, 15, -4, 25]
+        let edits: Vec<_> = [50, 51, 70, 90, 130, 151, -49, 251]
             .into_iter()
             .enumerate()
             .map(|(i, ticks)| {
@@ -292,10 +293,16 @@ mod tests {
                 32.,
             )
         };
-        assert_eq!(pick(5), [2, 3, 4, 5, 1, 7, 6, 8].map(|id| Tile(NodeId(id))));
-        assert_eq!(pick(8), [3, 4, 2, 5, 1, 6, 7, 8].map(|id| Tile(NodeId(id))));
         assert_eq!(
-            pick(14),
+            pick(51),
+            [2, 3, 4, 5, 1, 7, 6, 8].map(|id| Tile(NodeId(id)))
+        );
+        assert_eq!(
+            pick(80),
+            [3, 4, 2, 5, 1, 6, 7, 8].map(|id| Tile(NodeId(id)))
+        );
+        assert_eq!(
+            pick(140),
             [5, 4, 3, 2, 6, 1, 7, 8].map(|id| Tile(NodeId(id)))
         );
     }

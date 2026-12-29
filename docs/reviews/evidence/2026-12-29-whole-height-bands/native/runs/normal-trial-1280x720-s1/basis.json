@@ -1,0 +1,14 @@
+{
+  "role": "trial",
+  "key": "1280x720-s1",
+  "binary_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+  "anchor_px": [
+    564,
+    322
+  ],
+  "paint_px": [
+    564,
+    466
+  ],
+  "view": "2.5,1,24"
+}
