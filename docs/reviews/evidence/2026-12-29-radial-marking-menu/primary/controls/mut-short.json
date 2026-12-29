@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "14f38e1f0ff7ca7e579c5004b06a9f682234515b9e5591a44d6e74eeda95804e",
+  "log_sha256": "225789234388bbc090bf6c1a44cfe4bea42be675e0f3f444086932e98a495721",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1518",
+      "assertion": "assertion failed: h.state().inspected().is_none()"
+    }
+  ]
+}

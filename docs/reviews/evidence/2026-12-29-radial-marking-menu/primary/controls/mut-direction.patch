@@ -1,0 +1,11 @@
+--- a/desktop/src/shortcuts.rs
++++ b/desktop/src/shortcuts.rs
+@@ -679,7 +679,7 @@
+         // Egui already derived directional focus movement from the raw
+         // input. Removing Tab/arrow events alone would still move focus and
+         // its suffix could activate a newly focused numeric/control widget.
+-        ctx.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
++        
+         let escape = ctx.input(|i| i.events.iter().any(crate::workspace::escape_press));
+         ctx.input_mut(|i| {
+             i.events.retain(|e| {

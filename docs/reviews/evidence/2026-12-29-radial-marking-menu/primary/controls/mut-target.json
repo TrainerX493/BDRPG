@@ -1,0 +1,34 @@
+{
+  "patch_sha256": "8fcc58e3eba5f6ede8a837eabf2e56c1a996bc77616edb1ae00540a639bf3938",
+  "log_sha256": "1de5d0dd8b09cb16edda8cb02fae33dd8c4ad9d1bec3b15c1617946ce8e785f6",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1457",
+      "assertion": "assertion `left == right` failed: Tile(NodeId(1))"
+    },
+    {
+      "test": "workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "322",
+      "assertion": "assertion `left == right` failed: short right-click inspects the actual current pasted tile"
+    },
+    {
+      "test": "input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2052",
+      "assertion": "assertion `left == right` failed"
+    },
+    {
+      "test": "input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2421",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

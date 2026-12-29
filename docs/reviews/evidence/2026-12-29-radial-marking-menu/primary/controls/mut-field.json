@@ -1,0 +1,20 @@
+{
+  "patch_sha256": "14330ac76a5da1017918753fe630936d84ae1639a72ad0576d0163ff038c614e",
+  "log_sha256": "78c71c1fcf57797cb317f0ec1aa12e91a8d0f9ae99c966aa6d9e70a2f6e0b996",
+  "cases": [
+    {
+      "test": "input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other",
+      "verdict": "survived",
+      "location": null,
+      "line": null,
+      "assertion": null
+    },
+    {
+      "test": "workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold",
+      "verdict": "survived",
+      "location": null,
+      "line": null,
+      "assertion": null
+    }
+  ]
+}

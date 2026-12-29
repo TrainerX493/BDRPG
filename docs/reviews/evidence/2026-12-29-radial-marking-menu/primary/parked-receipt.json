@@ -1,0 +1,628 @@
+{
+  "head": "72ccd5524dc3a0dc9c8708f701ddc8e72eed5d9c",
+  "base": "52fd2dda5117b7be4bf296a6a7db146021a9797f",
+  "trial": "894fc3b478a49d1324aaf321255881f73626c03e",
+  "tree": "613837557130832e6114807ddbe185c888864451",
+  "source_status": "clean",
+  "focused": 161,
+  "additional": 104,
+  "overlap": 0,
+  "distinct": 265,
+  "specimens": 37,
+  "control_verdict_counts": {
+    "assertion failure": 57,
+    "survived": 14
+  },
+  "assertion_failure_tests": 27,
+  "controls": {
+    "input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author": [
+      {
+        "specimen": "mut-imeprefix.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2403",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-numowner.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-target.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2421",
+        "assertion": "assertion `left == right` failed"
+      }
+    ],
+    "input::raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal": [
+      {
+        "specimen": "mut-direction.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2484",
+        "assertion": "false false false: focus changed to Some(Id::new(\"left\").with(\"__resize\"))"
+      }
+    ],
+    "input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other": [
+      {
+        "specimen": "mut-field-owner.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-field.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-fieldsuffix.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-imeprefix.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2287",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-numowner.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      }
+    ],
+    "input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release": [
+      {
+        "specimen": "mut-deadline.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2196",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-map.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2182",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-rotate.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2182",
+        "assertion": "assertion `left == right` failed"
+      }
+    ],
+    "input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery": [
+      {
+        "specimen": "mut-mixed.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2110",
+        "assertion": "assertion failed: h.interrupted()"
+      },
+      {
+        "specimen": "mut-pick.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2053",
+        "assertion": "assertion failed: !e.canvas.palette_open() && !e.canvas.inspection.picking"
+      },
+      {
+        "specimen": "mut-target.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2052",
+        "assertion": "assertion `left == right` failed"
+      }
+    ],
+    "input::raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner": [
+      {
+        "specimen": "mut-tab.json",
+        "verdict": "assertion failure",
+        "location": "src/input.rs",
+        "line": "2563",
+        "assertion": "earlier Tab still traverses focus"
+      }
+    ],
+    "palette::persistent_menu_fits_each_corner_and_selects_the_same_sector": [
+      {
+        "specimen": "mut-click.json",
+        "verdict": "assertion failure",
+        "location": "src/palette.rs",
+        "line": "590",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-corner.json",
+        "verdict": "assertion failure",
+        "location": "src/palette.rs",
+        "line": "577",
+        "assertion": "[[205.0 43.0] - [419.0 257.0]]"
+      }
+    ],
+    "palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor": [
+      {
+        "specimen": "mut-center.json",
+        "verdict": "assertion failure",
+        "location": "src/palette.rs",
+        "line": "511",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-corner.json",
+        "verdict": "assertion failure",
+        "location": "src/palette.rs",
+        "line": "505",
+        "assertion": "[[210.0 48.0] - [623.0 444.0]]: [[205.0 43.0] - [419.0 257.0]]"
+      },
+      {
+        "specimen": "mut-order.json",
+        "verdict": "assertion failure",
+        "location": "src/palette.rs",
+        "line": "536",
+        "assertion": "assertion `left == right` failed"
+      }
+    ],
+    "shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click": [
+      {
+        "specimen": "mut-click.json",
+        "verdict": "assertion failure",
+        "location": "src/shortcuts.rs",
+        "line": "2681",
+        "assertion": "assertion `left == right` failed"
+      }
+    ],
+    "shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures": [
+      {
+        "specimen": "mut-pick.json",
+        "verdict": "assertion failure",
+        "location": "src/shortcuts.rs",
+        "line": "2541",
+        "assertion": "assertion failed: !editor.canvas.inspection.picking"
+      }
+    ],
+    "shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map": [
+      {
+        "specimen": "mut-click.json",
+        "verdict": "assertion failure",
+        "location": "src/shortcuts.rs",
+        "line": "2736",
+        "assertion": "assertion failed: !e.canvas.palette_open() && e.session.tool == Tool::Floor"
+      },
+      {
+        "specimen": "mut-dismiss.json",
+        "verdict": "assertion failure",
+        "location": "src/shortcuts.rs",
+        "line": "2726",
+        "assertion": "assertion failed: !e.canvas.palette_open() && e.session.tool == Tool::Wall"
+      }
+    ],
+    "workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting": [
+      {
+        "specimen": "mut-click.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/inventory.rs",
+        "line": "2646",
+        "assertion": "assertion failed: !h.state().canvas.inspection.picking && !h.state().canvas.palette_open()"
+      }
+    ],
+    "workspace::tests::map_view::map_tabs_and_popup_keep_their_input_separate_from_map_navigation": [
+      {
+        "specimen": "mut-hold.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/map_view.rs",
+        "line": "262",
+        "assertion": "assertion failed: h.state().canvas.palette_open()"
+      }
+    ],
+    "workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo": [
+      {
+        "specimen": "mut-cancel.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "2053",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-movement.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "2009",
+        "assertion": "assertion `left == right` failed"
+      }
+    ],
+    "workspace::tests::selection::focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection": [
+      {
+        "specimen": "mut-field-owner.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-pick.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1912",
+        "assertion": "assertion failed: !h.state().canvas.inspection.picking"
+      }
+    ],
+    "workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales": [
+      {
+        "specimen": "mut-corner.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1614",
+        "assertion": "[[218.0 75.0] - [913.0 689.0]] [[704.0 275.0] - [918.0 489.0]]"
+      },
+      {
+        "specimen": "mut-hold.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1608",
+        "assertion": "[1280.0 720.0] 1 false Floor"
+      },
+      {
+        "specimen": "mut-stationary.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1653",
+        "assertion": "assertion `left == right` failed"
+      }
+    ],
+    "workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input": [
+      {
+        "specimen": "mut-first.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1767",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-firstheld.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-heldtimer.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-map.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1777",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-timer.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      }
+    ],
+    "workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold": [
+      {
+        "specimen": "mut-field-owner.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1973",
+        "assertion": "assertion failed: !h.state().canvas.palette_open()"
+      },
+      {
+        "specimen": "mut-field.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-passive.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1930",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-pick.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1934",
+        "assertion": "assertion failed: !h.state().canvas.inspection.picking"
+      }
+    ],
+    "workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture": [
+      {
+        "specimen": "mut-active.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "2084",
+        "assertion": "assertion failed: h.state().canvas.right_active() && !h.state().canvas.selecting.paste_pressed()"
+      },
+      {
+        "specimen": "mut-passive.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "2082",
+        "assertion": "assertion failed: h.state().canvas.right_active()"
+      },
+      {
+        "specimen": "mut-timer.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "2096",
+        "assertion": "assertion failed: !h.state().canvas.selecting.pasting()"
+      }
+    ],
+    "workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating": [
+      {
+        "specimen": "mut-copy.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-dismiss.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "625",
+        "assertion": "assertion failed: !h.state().canvas.palette_open()"
+      },
+      {
+        "specimen": "mut-palette.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      }
+    ],
+    "workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation": [
+      {
+        "specimen": "mut-activate.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "2220",
+        "assertion": "assertion failed: !h.state().canvas.palette_open()"
+      },
+      {
+        "specimen": "mut-outline.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "2194",
+        "assertion": "focused sector has an actual focus outline"
+      }
+    ],
+    "workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes": [
+      {
+        "specimen": "mut-shortcut.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1842",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-stroke.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1799",
+        "assertion": "assertion failed: h.state().session.stroke().is_none()"
+      }
+    ],
+    "workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step": [
+      {
+        "specimen": "mut-copy.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "328",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-palette.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "322",
+        "assertion": "assertion `left == right` failed: short right-click inspects the actual current pasted tile"
+      },
+      {
+        "specimen": "mut-release.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "322",
+        "assertion": "assertion `left == right` failed: short right-click inspects the actual current pasted tile"
+      },
+      {
+        "specimen": "mut-rotate.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "271",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-target.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "322",
+        "assertion": "assertion `left == right` failed: short right-click inspects the actual current pasted tile"
+      }
+    ],
+    "workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry": [
+      {
+        "specimen": "mut-cancel.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1557",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-center.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1557",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-hold.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1543",
+        "assertion": "assertion failed: h.state().canvas.palette_open()"
+      },
+      {
+        "specimen": "mut-short.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1518",
+        "assertion": "assertion failed: h.state().inspected().is_none()"
+      }
+    ],
+    "workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste": [
+      {
+        "specimen": "mut-deadline.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1705",
+        "assertion": "assertion failed: !h.state().canvas.selecting.pasting()"
+      },
+      {
+        "specimen": "mut-ghost.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1684",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-rotate.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1697",
+        "assertion": "assertion `left == right` failed"
+      },
+      {
+        "specimen": "mut-timer.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1714",
+        "assertion": "assertion failed: !h.state().canvas.selecting.pasting()"
+      }
+    ],
+    "workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model": [
+      {
+        "specimen": "mut-pick.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1459",
+        "assertion": "assertion failed: !h.state().canvas.inspection.picking"
+      },
+      {
+        "specimen": "mut-target.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1457",
+        "assertion": "assertion `left == right` failed: Tile(NodeId(1))"
+      }
+    ],
+    "workspace::tests::selection::the_palette_and_inspection_stop_placing_but_keep_the_copy": [
+      {
+        "specimen": "mut-copy.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      },
+      {
+        "specimen": "mut-dismiss.json",
+        "verdict": "assertion failure",
+        "location": "src/workspace/tests/selection.rs",
+        "line": "1218",
+        "assertion": "assertion failed: !h.state().canvas.palette_open()"
+      },
+      {
+        "specimen": "mut-palette.json",
+        "verdict": "survived",
+        "location": null,
+        "line": null,
+        "assertion": null
+      }
+    ]
+  },
+  "trial_sha256": "042bbbe07e73e2fbfeec4ed73f3bc645817cb60240314a47307658bd04a33115",
+  "base_sha256": "631a711c963f9f4128e15606242774c728425e8f874eee724b8d862632e9a49b",
+  "native_calibration": [
+    {
+      "name": "cal1-base-1280x720-s1",
+      "status": "interrupted",
+      "step": "open the editor",
+      "reason": "no reason recorded: still running, or killed before it could finish",
+      "editor_sha256": "631a711c963f9f4128e15606242774c728425e8f874eee724b8d862632e9a49b",
+      "project_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "8.5,5,11",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "2abb5060751558a7cb7eb0861a6ad8ecc3c39961281fc922957e3930b5d69b47"
+    },
+    {
+      "name": "cal1-trial-1280x720-s1",
+      "status": "passed",
+      "step": "open the editor",
+      "reason": null,
+      "editor_sha256": "042bbbe07e73e2fbfeec4ed73f3bc645817cb60240314a47307658bd04a33115",
+      "project_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "8.5,5,11",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "2abb5060751558a7cb7eb0861a6ad8ecc3c39961281fc922957e3930b5d69b47",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    }
+  ],
+  "status": "REVIEW INCOMPLETE: ordinary execution usage limit during native calibration"
+}

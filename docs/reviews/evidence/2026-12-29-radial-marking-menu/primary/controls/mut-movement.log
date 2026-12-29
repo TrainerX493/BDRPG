@@ -1,0 +1,27 @@
+Running as unit: run-p2140393-i2125649.scope; invocation ID: e8a3f672a61d42249763bebc3dcf5036
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-movement/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-movement/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-movement/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.15s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-movement/target/debug/build/bdrpg-editor/355982c62277247c/out/bdrpg_editor-355982c62277247c)
+
+running 1 test
+test workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo ... FAILED
+
+failures:
+
+---- workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo stdout ----
+
+thread 'workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo' (2140591) panicked at src/workspace/tests/selection.rs:2009:5:
+assertion `left == right` failed
+  left: None
+ right: Some(Tile(NodeId(1)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.14s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

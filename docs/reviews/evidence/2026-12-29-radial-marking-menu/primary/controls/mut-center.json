@@ -1,0 +1,20 @@
+{
+  "patch_sha256": "756bbd19f90d444947cbff61c5109f12fe88ceaf4eafa2ca2305ef2869e9f0cc",
+  "log_sha256": "4963fb4fc0158152e1a06dfe33623106eb9c547e78602cae02f0d0f4a5478547",
+  "cases": [
+    {
+      "test": "palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor",
+      "verdict": "assertion failure",
+      "location": "src/palette.rs",
+      "line": "511",
+      "assertion": "assertion `left == right` failed"
+    },
+    {
+      "test": "workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1557",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

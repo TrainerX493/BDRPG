@@ -1,0 +1,30 @@
+{
+  "patch_sha256": "c639c6faf29255e51ba824e66c1c92e83d004ad661414969ca6f5dce7959533a",
+  "log_sha256": "422f47c7178727e15a80dbad09e51f3711f53845285f639afe7efaaacded2bb2",
+  "cases": [
+    {
+      "test": "palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor",
+      "verdict": "assertion failure",
+      "location": "src/palette.rs",
+      "line": "505",
+      "assertion": "[[210.0 48.0] - [623.0 444.0]]: [[205.0 43.0] - [419.0 257.0]]",
+      "checked": "custom assert! message matches source and intended behavior"
+    },
+    {
+      "test": "palette::persistent_menu_fits_each_corner_and_selects_the_same_sector",
+      "verdict": "assertion failure",
+      "location": "src/palette.rs",
+      "line": "577",
+      "assertion": "[[205.0 43.0] - [419.0 257.0]]",
+      "checked": "custom assert! message matches source and intended behavior"
+    },
+    {
+      "test": "workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1614",
+      "assertion": "[[218.0 75.0] - [913.0 689.0]] [[704.0 275.0] - [918.0 489.0]]",
+      "checked": "custom assert! message matches source and intended behavior"
+    }
+  ]
+}

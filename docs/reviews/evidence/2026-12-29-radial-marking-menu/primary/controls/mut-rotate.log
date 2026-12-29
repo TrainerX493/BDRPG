@@ -1,0 +1,45 @@
+Running as unit: run-p2138992-i2129698.scope; invocation ID: 5edeb424d0b946e6b909d68bc5cc0ade
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-rotate/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-rotate/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-rotate/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.44s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-rotate/target/debug/build/bdrpg-editor/dcc595e09d68aa9e/out/bdrpg_editor-dcc595e09d68aa9e)
+
+running 3 tests
+test input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release ... FAILED
+test workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step ... FAILED
+test workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste ... FAILED
+
+failures:
+
+---- input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release stdout ----
+
+thread 'input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release' (2139164) panicked at src/input.rs:2182:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step stdout ----
+
+thread 'workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step' (2139173) panicked at src/workspace/tests/selection.rs:271:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+
+---- workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste stdout ----
+
+thread 'workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste' (2139174) panicked at src/workspace/tests/selection.rs:1697:5:
+assertion `left == right` failed
+  left: Some(Clipboard { width: 3, depth: 2, floors: [ClipFloor { x: 0, z: 0, rise: 0, smooth_uphill: false }, ClipFloor { x: 0, z: 1, rise: 0, smooth_uphill: false }, ClipFloor { x: 1, z: 0, rise: 0, smooth_uphill: false }, ClipFloor { x: 1, z: 1, rise: 0, smooth_uphill: false }, ClipFloor { x: 2, z: 0, rise: 0, smooth_uphill: false }, ClipFloor { x: 2, z: 1, rise: 0, smooth_uphill: false }], boundaries: [ClipBoundary { a: (0, 0), b: (0, 1), rise: 0, kind: Wall }], portals: [], finishes: [], left_out: LeftOut { portals: 0, surfaces: 0, anchors: 0, start: false } })
+ right: Some(Clipboard { width: 2, depth: 3, floors: [ClipFloor { x: 0, z: 0, rise: 0, smooth_uphill: false }, ClipFloor { x: 0, z: 1, rise: 0, smooth_uphill: false }, ClipFloor { x: 0, z: 2, rise: 0, smooth_uphill: false }, ClipFloor { x: 1, z: 0, rise: 0, smooth_uphill: false }, ClipFloor { x: 1, z: 1, rise: 0, smooth_uphill: false }, ClipFloor { x: 1, z: 2, rise: 0, smooth_uphill: false }], boundaries: [ClipBoundary { a: (1, 3), b: (2, 3), rise: 0, kind: Wall }], portals: [], finishes: [], left_out: LeftOut { portals: 0, surfaces: 0, anchors: 0, start: false } })
+
+
+failures:
+    input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release
+    workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step
+    workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 622 filtered out; finished in 0.32s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

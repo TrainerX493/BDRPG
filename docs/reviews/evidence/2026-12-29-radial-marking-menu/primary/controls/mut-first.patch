@@ -1,0 +1,11 @@
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -712,7 +712,7 @@
+                     button: egui::PointerButton::Primary,
+                     pressed: true,
+                     ..
+-                } if self.selecting.pasting() => return None,
++                } if self.selecting.pasting() => continue,
+                 egui::Event::PointerButton {
+                     pos,
+                     button: egui::PointerButton::Secondary,

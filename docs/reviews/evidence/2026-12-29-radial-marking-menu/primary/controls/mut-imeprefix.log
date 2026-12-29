@@ -1,0 +1,36 @@
+Running as unit: run-p2143932-i2137429.scope; invocation ID: 06ab8bd2bcd94603815ffae4c048b0dc
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-imeprefix/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-imeprefix/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-imeprefix/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.22s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-imeprefix/target/debug/build/bdrpg-editor/d0a1b88ec132f602/out/bdrpg_editor-d0a1b88ec132f602)
+
+running 2 tests
+test input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author ... FAILED
+test input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other ... FAILED
+
+failures:
+
+---- input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author stdout ----
+
+thread 'input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author' (2144090) panicked at src/input.rs:2403:5:
+assertion `left == right` failed
+  left: Elevation(0)
+ right: Elevation(71)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other stdout ----
+
+thread 'input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other' (2144099) panicked at src/input.rs:2287:5:
+assertion `left == right` failed
+  left: Elevation(0)
+ right: Elevation(63)
+
+
+failures:
+    input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author
+    input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 623 filtered out; finished in 0.17s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

@@ -1,0 +1,27 @@
+Running as unit: run-p2139547-i2125564.scope; invocation ID: d2fa0c062991476ba73eb3a5b0b9338e
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-first/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-first/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-first/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.38s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-first/target/debug/build/bdrpg-editor/dd00c64cb5e2ff86/out/bdrpg_editor-dd00c64cb5e2ff86)
+
+running 1 test
+test workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input ... FAILED
+
+failures:
+
+---- workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input stdout ----
+
+thread 'workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input' (2139871) panicked at src/workspace/tests/selection.rs:1767:13:
+assertion `left == right` failed
+  left: false
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.22s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

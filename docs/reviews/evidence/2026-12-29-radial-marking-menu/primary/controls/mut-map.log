@@ -1,0 +1,36 @@
+Running as unit: run-p2137191-i2133177.scope; invocation ID: 3956f7e554c349609b889767b7af9919
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-map/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-map/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-map/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.62s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-map/target/debug/build/bdrpg-editor/ce01fc5018677a46/out/bdrpg_editor-ce01fc5018677a46)
+
+running 2 tests
+test input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release ... FAILED
+test workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input ... FAILED
+
+failures:
+
+---- input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release stdout ----
+
+thread 'input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release' (2137367) panicked at src/input.rs:2182:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input stdout ----
+
+thread 'workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input' (2137376) panicked at src/workspace/tests/selection.rs:1777:13:
+assertion `left == right` failed
+  left: true
+ right: false
+
+
+failures:
+    input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release
+    workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 623 filtered out; finished in 0.37s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

@@ -1,0 +1,11 @@
+--- a/desktop/src/palette.rs
++++ b/desktop/src/palette.rs
+@@ -47,7 +47,7 @@
+         if scale <= 0. {
+             return None;
+         }
+-        let inset = (OUTER + PAD) * scale;
++        let inset = (OUTER - 5.) * scale;
+         let clamp = |x: f32, lo: f32, hi: f32| {
+             if lo + inset >= hi - inset {
+                 (lo + hi) * 0.5

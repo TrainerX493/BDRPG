@@ -1,0 +1,6 @@
+{
+  "complete_local_manifest_sha256": "d74f4d9fe166e684ac0d5274efba1d8b4c173b1eb3a2e9e37cb310ed1bcf3b6b",
+  "complete_original_files": 5851,
+  "selected_original_records": 1367,
+  "excluded": "transient private compositor home/cache and disposable project directories"
+}

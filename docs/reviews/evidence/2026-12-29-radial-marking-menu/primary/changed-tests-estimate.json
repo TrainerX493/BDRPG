@@ -1,0 +1,43 @@
+{
+  "desktop/src/input.rs": [
+    "mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint",
+    "raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author",
+    "raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal",
+    "raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other",
+    "raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release",
+    "raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery",
+    "raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner"
+  ],
+  "desktop/src/palette.rs": [
+    "persistent_menu_fits_each_corner_and_selects_the_same_sector",
+    "seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor"
+  ],
+  "desktop/src/shortcuts.rs": [
+    "a_palette_drag_or_hold_cannot_steal_a_later_click",
+    "losing_and_regaining_focus_in_one_batch_cancels_map_gestures",
+    "palette_dismissals_cannot_pick_another_tool_or_edit_the_map"
+  ],
+  "desktop/src/workspace/inventory.rs": [
+    "dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting"
+  ],
+  "desktop/src/workspace/tests/map_view.rs": [
+    "map_tabs_and_popup_keep_their_input_separate_from_map_navigation"
+  ],
+  "desktop/src/workspace/tests/selection.rs": [
+    "a_click_elsewhere_in_a_slow_frame_never_cuts_or_deletes_from_the_edit_menu",
+    "exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo",
+    "focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection",
+    "marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales",
+    "overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input",
+    "passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold",
+    "passive_turn_focus_cannot_steal_an_already_owned_right_gesture",
+    "paste_again_stops_placing_and_right_click_inspects_without_rotating",
+    "persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation",
+    "right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes",
+    "right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step",
+    "right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry",
+    "right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste",
+    "short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model",
+    "the_palette_and_inspection_stop_placing_but_keep_the_copy"
+  ]
+}

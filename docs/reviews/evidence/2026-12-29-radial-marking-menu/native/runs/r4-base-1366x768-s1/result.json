@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "step": "single-history-undo-redo",
+  "reason": null,
+  "editor_sha256": "631a711c963f9f4128e15606242774c728425e8f874eee724b8d862632e9a49b",
+  "project_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4",
+  "size": "1366x768",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "8.5,5,11",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "off",
+    "--color-elevations",
+    "off"
+  ],
+  "steps_sha256": "7e49ce63e2a2c990d65fcda6c55b6965e31dca149bf82a5786c75e72240d5fb8",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

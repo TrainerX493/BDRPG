@@ -1,0 +1,25 @@
+Running as unit: run-p2141804-i2154623.scope; invocation ID: d8667eb77f90409b83b3f4cc19d2e50c
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-activate/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-activate/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-activate/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.86s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-activate/target/debug/build/bdrpg-editor/892b1ac236c96478/out/bdrpg_editor-892b1ac236c96478)
+
+running 1 test
+test workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation ... FAILED
+
+failures:
+
+---- workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation stdout ----
+
+thread 'workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation' (2142007) panicked at src/workspace/tests/selection.rs:2220:9:
+assertion failed: !h.state().canvas.palette_open()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.11s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

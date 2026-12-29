@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "a2f1ad5c014350dd123835d72029d6738e350e7f042236f6a9c3493fae8414e6",
+  "log_sha256": "ca8ab6f5a54e802509c13202421a7dff5f01d0a88252bfc1bd283887fbbba97b",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "322",
+      "assertion": "assertion `left == right` failed: short right-click inspects the actual current pasted tile"
+    }
+  ]
+}

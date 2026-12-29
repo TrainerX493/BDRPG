@@ -1,0 +1,42 @@
+{"ms": 251162129, "event": "capture", "name": "0-start", "sha256": "be46b49256867b00f8ab3516806c61fedf9ee8aa3e79bd0b0e19672b5d96c3a1"}
+{"ms": 251162137, "event": "case", "role": "trial", "size": "1280x720", "scale": 1.0, "ui": {"map_rect_px": [210, 67, 919, 697], "anchor_px": [565, 300], "brush_sample_px": {"Floor": [90, 261], "Erase": [90, 282], "Wall": [90, 303], "Door": [90, 324], "Clear": [90, 345], "Fill": [90, 366], "Select": [90, 387]}, "inspector_rect_px": [926, 150, 1275, 270], "ring_center_px": [564, 382], "ring_outer_px": 107.0, "ring_inner_px": 25.0, "ring_edge_center_px": [806, 584], "p_ring_center_px": [564, 382]}, "executable_sha256": "042bbbe07e73e2fbfeec4ed73f3bc645817cb60240314a47307658bd04a33115", "fixture_sha256": "0de3e5cc2847f2bb346bb0b7896baabb231d69961d3a653cff8d18d455fc65e4", "fixed_camera": [8.5, 5, 11]}
+{"ms": 251162137, "event": "key", "key": "Ctrl+F"}
+{"ms": 251162350, "event": "capture", "name": "floor", "sha256": "6f627bce38fcc37a1cedd503686e7855b46df32662449601a240995d62f45fa3"}
+{"ms": 251162350, "event": "move", "at": [63, 121]}
+{"ms": 251162569, "event": "pointer-button", "button": "left", "down": true, "dispatch_ms": 251162568.969475, "ack_ms": 251162569.071424}
+{"ms": 251162624, "event": "pointer-button", "button": "left", "down": false, "dispatch_ms": 251162624.314155, "ack_ms": 251162624.497878}
+{"ms": 251162690, "event": "pointer-button", "button": "left", "down": true, "dispatch_ms": 251162689.84201, "ack_ms": 251162690.098247}
+{"ms": 251162745, "event": "pointer-button", "button": "left", "down": false, "dispatch_ms": 251162745.392128, "ack_ms": 251162745.497955}
+{"ms": 251162981, "event": "capture", "name": "second-room", "sha256": "90af306da2030ad04bf0c861ca4f7ade2773ca923e1fbf70c8aed71c238b4a00"}
+{"ms": 251162981, "event": "key", "key": "Escape"}
+{"ms": 251163184, "event": "capture", "name": "tabs", "sha256": "90af306da2030ad04bf0c861ca4f7ade2773ca923e1fbf70c8aed71c238b4a00"}
+{"ms": 251163185, "event": "move", "at": [564, 382]}
+{"ms": 251163333, "event": "key", "key": "P"}
+{"ms": 251163542, "event": "capture", "name": "p-open", "sha256": "583c2584f5872cd513f71b5f9756d314045c6febdcfb56fc7026f2b7be85fa25"}
+{"ms": 251163542, "event": "key", "key": "Tab"}
+{"ms": 251163746, "event": "capture", "name": "p-tab-00", "sha256": "e3a85fa9e6308de37326ff0331bf6bea1e0b5f61f3db621b6225b189b3bfd094"}
+{"ms": 251163746, "event": "key", "key": "Tab"}
+{"ms": 251163950, "event": "capture", "name": "p-tab-01", "sha256": "0ac5354b0c4e8af34baa4d849a72f2d34f131f0fb059cc289ddc776a19b5b694"}
+{"ms": 251163950, "event": "key", "key": "Tab"}
+{"ms": 251164154, "event": "capture", "name": "p-tab-02", "sha256": "5caefff203e09b293a60c16b7d4007444267578d2a8c0ee4eab373d81526e499"}
+{"ms": 251164154, "event": "key", "key": "Tab"}
+{"ms": 251164358, "event": "capture", "name": "p-tab-03", "sha256": "22c08cd226cb235ea814ad324e71b8334a67813711f08e94da9dd0d7ba33db90"}
+{"ms": 251164358, "event": "key", "key": "Tab"}
+{"ms": 251164562, "event": "capture", "name": "p-tab-04", "sha256": "f06dd2eb26d23fc4dd82e08458040d7038d4679df7899180e715e0b3dec26a5c"}
+{"ms": 251164562, "event": "key", "key": "Tab"}
+{"ms": 251164765, "event": "capture", "name": "p-tab-05", "sha256": "3fcd50731ede9c13a0531b2e7718711f379bef36d8582a97b03de2466ed6c027"}
+{"ms": 251164765, "event": "key", "key": "Tab"}
+{"ms": 251164968, "event": "capture", "name": "p-tab-06", "sha256": "98d84d38ca9e864aeb4bdfafbe33af6f340b11bf0fa5dce1ad209ce40274ce96"}
+{"ms": 251164968, "event": "key", "key": "Tab"}
+{"ms": 251165172, "event": "capture", "name": "p-tab-07", "sha256": "96f11ac9e4af63545071d2396d16acb19b6522683b41ca5771911366bdda3f36"}
+{"ms": 251165172, "event": "key", "key": "Tab"}
+{"ms": 251165376, "event": "capture", "name": "p-tab-08", "sha256": "bd8330576eec88e61e41a0d70be55f93061aadc8e62fdd486dfff33765e28bcc"}
+{"ms": 251165376, "event": "key", "key": "Tab"}
+{"ms": 251165580, "event": "capture", "name": "p-tab-09", "sha256": "583c2584f5872cd513f71b5f9756d314045c6febdcfb56fc7026f2b7be85fa25"}
+{"ms": 251165580, "event": "key", "key": "Tab"}
+{"ms": 251165783, "event": "capture", "name": "p-tab-10", "sha256": "1c5796022eea52fc0c4a5b8779f8ca25513561deae7b7e545087664d106b4b47"}
+{"ms": 251165783, "event": "key", "key": "Tab"}
+{"ms": 251165988, "event": "capture", "name": "p-tab-11", "sha256": "bed8f5d2489b98c175bc5149b2ebd72096b39865db9af0675a8d3e77c43a412b"}
+{"ms": 251165988, "event": "key", "key": "Space"}
+{"ms": 251166190, "event": "capture", "name": "p-space", "sha256": "2d232717c2b5dbc49840f8ab60e2cffb15fe6934df868e0a2cfd4bf34f95a1d6"}
+{"ms": 251166191, "event": "key", "key": "Escape"}

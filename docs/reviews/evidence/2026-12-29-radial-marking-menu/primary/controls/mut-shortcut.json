@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "d031d6e119755ed3d627d03ad90f21d77dcf71e7a03caf22fb762282ad99361f",
+  "log_sha256": "7449fe57ed33359ccc1527e51ea8ba72eb18e0e3662fc1cd807a6778e7cff1df",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1842",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

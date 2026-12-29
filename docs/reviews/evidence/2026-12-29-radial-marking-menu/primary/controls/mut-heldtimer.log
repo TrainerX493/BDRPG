@@ -1,0 +1,12 @@
+Running as unit: run-p2144825-i2151476.scope; invocation ID: 4af781bbd34a467f87587e03cfa47db1
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-heldtimer/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-heldtimer/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-heldtimer/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.70s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-heldtimer/target/debug/build/bdrpg-editor/0815f3f67de77578/out/bdrpg_editor-0815f3f67de77578)
+
+running 1 test
+test workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.45s
+

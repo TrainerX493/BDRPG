@@ -1,0 +1,20 @@
+{
+  "patch_sha256": "b335d11058214064c172d248e002e9c38b8ccd0cd5d774643c54111affdabe9b",
+  "log_sha256": "74855881b877b4c5074503fd2a4f4503edb7acfd6ff9c352981635dbc4bf3bfe",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1930",
+      "assertion": "assertion `left == right` failed"
+    },
+    {
+      "test": "workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "2082",
+      "assertion": "assertion failed: h.state().canvas.right_active()"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "patch_sha256": "0a7253582d7ec714a9655646057b4ada32830724c74295f0f78cdcd33642709c",
+  "log_sha256": "52a8b2e45ee0367ac69218109b0b31f444108b876ca57d1fc91cdb62f3718500",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating",
+      "verdict": "survived",
+      "location": null,
+      "line": null,
+      "assertion": null
+    },
+    {
+      "test": "workspace::tests::selection::the_palette_and_inspection_stop_placing_but_keep_the_copy",
+      "verdict": "survived",
+      "location": null,
+      "line": null,
+      "assertion": null
+    },
+    {
+      "test": "workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "322",
+      "assertion": "assertion `left == right` failed: short right-click inspects the actual current pasted tile"
+    }
+  ]
+}

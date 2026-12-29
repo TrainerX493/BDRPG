@@ -1,0 +1,48 @@
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from accept4 import *
+def run(c):
+    role,ui=setup(c)
+    assert role=="trial"
+    sigs=calibrate_brushes(c,ui)
+    c.key("Ctrl+F")
+    at=center_of_rect(ui["map_rect_px"])
+    center=ui["ring_center_px"]
+    c.step("short drag, hold and fresh input")
+    press=hold(c,cell(c,ui,4,5))
+    move_raw(c,cell(c,ui,6,5))
+    wait_after(press,.15);release(c,press,below=250)
+    c.capture("short-drag");brush(c,ui,sigs,"Floor")
+    assert "Boundaries" in inspector_ocr(c,ui)
+    press=hold(c,at)
+    wait_after(press,.105)
+    early=frame(c,"early")
+    assert early["end_ms"]-press[0]<250
+    wait_after(press,.42)
+    late=frame(c,"open")
+    assert late["start_ms"]-press[1]>250
+    c.capture("late")
+    c.key("Tab");c.key("Ctrl+W")
+    c.capture("captured-keys")
+    move_raw(c,sector_point(ui,center,"Door"));time.sleep(.08)
+    release(c,press,above=250);brush(c,ui,sigs,"Door")
+    c.key("Ctrl+F")
+    quick_pick(c,ui,sigs,"fresh",cell(c,ui,4,5),"Tile Space #92")
+    model(c,"after",FIXTURE)
+    c.step("moving and clashing ghost")
+    c.key("Ctrl+M")
+    a=cell(c,ui,1,1);b=cell(c,ui,3,2)
+    c.drag(*a,b[0]-a[0],b[1]-a[1],moves=6)
+    c.key("Ctrl+C");c.key("Ctrl+V")
+    q=world(c,ui,14.25,10.25)
+    press=hold(c,q);wait_after(press,.16)
+    move_raw(c,cell(c,ui,6,4));time.sleep(.10)
+    c.capture("clashing-held");frame(c,"clashing")
+    move_raw(c,q);time.sleep(.11)
+    c.capture("returned-held")
+    paste_shape(c,ui,"moved-back",{"0,0","1,0","2,0","0,1"})
+    release(c,press,above=250,below=1200)
+    c.capture("after-move-release")
+    paste_shape(c,ui,"rotated",{"0,0","1,0","1,1"})
+    c.key("Escape");model(c,"after-paste",FIXTURE)

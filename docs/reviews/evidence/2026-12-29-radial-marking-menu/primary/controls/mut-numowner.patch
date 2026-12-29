@@ -1,0 +1,10 @@
+--- a/desktop/src/shortcuts.rs
++++ b/desktop/src/shortcuts.rs
+@@ -721,6 +721,7 @@
+     let could_click = ctx.input(|i| i.pointer.could_any_button_be_click());
+     let (mut owner, pressed, down) = field_ownership(ctx, editor, number.as_ref(), could_click);
+     if pressed.is_some() {
++        ctx.input_mut(|i| i.events.retain(|e| !matches!(e, Event::Ime(_))));
+         claim_opening_keys(ctx, editor);
+     }
+     let mut actions = Vec::new();

@@ -1,0 +1,11 @@
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -950,7 +950,7 @@
+                             if let Some(ring) = press.ring {
+                                 // At an edge clamping can put the original cursor in a
+                                 // sector: it still takes deliberate movement to choose.
+-                                if let Some(tool) = press.moved.then(|| ring.hit(pos)).flatten() {
++                                if let Some(tool) = press.moved.then(|| ring.hit(pos).or(Some(editor_model::Tool::Floor))).flatten() {
+                                     session.tool = tool;
+                                     self.inspection.set_picking(false);
+                                 }

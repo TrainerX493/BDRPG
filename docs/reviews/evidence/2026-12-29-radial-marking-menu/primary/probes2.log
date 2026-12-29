@@ -1,0 +1,29 @@
+Running as unit: run-p2136672-i2125244.scope; invocation ID: 7f951df081454286b549776dc7c0ccb5
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/independent2/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/independent2/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/independent2/src/crates/editor-model)
+warning: variable does not need to be mutable
+    --> src/input.rs:2603:13
+     |
+2603 |         let mut p=v.to_screen(f,egui::pos2(if matches!(mode,"left"|"right"){4.5}else{0.5},0.5));
+     |             ----^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+error[E0716]: temporary value dropped while borrowed
+    --> src/input.rs:2619:26
+     |
+2619 |                 let egui=h.world_mut().get_mut::<bevy_egui::EguiContext>(ctx).unwrap().get_mut();
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^          - temporary value is freed at the end of this statement
+     |                          |
+     |                          creates a temporary value which is freed while still in use
+2620 |                 let focus=egui.memory(|m|m.focused());
+     |                           ---- borrow later used here
+     |
+     = note: consider using a `let` binding to create a longer lived value
+
+For more information about this error, try `rustc --explain E0716`.
+warning: `bdrpg-editor` (bin "bdrpg-editor" test) generated 1 warning
+error: could not compile `bdrpg-editor` (bin "bdrpg-editor" test) due to 1 previous error; 1 warning emitted

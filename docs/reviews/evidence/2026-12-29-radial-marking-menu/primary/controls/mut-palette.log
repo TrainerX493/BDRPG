@@ -1,0 +1,29 @@
+Running as unit: run-p2142653-i2158736.scope; invocation ID: 50063cde629d4d2e92974700c222a34f
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-palette/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-palette/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-palette/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.54s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-palette/target/debug/build/bdrpg-editor/1db77d330431d765/out/bdrpg_editor-1db77d330431d765)
+
+running 3 tests
+test workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating ... ok
+test workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step ... FAILED
+test workspace::tests::selection::the_palette_and_inspection_stop_placing_but_keep_the_copy ... ok
+
+failures:
+
+---- workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step stdout ----
+
+thread 'workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step' (2142790) panicked at src/workspace/tests/selection.rs:322:5:
+assertion `left == right` failed: short right-click inspects the actual current pasted tile
+  left: None
+ right: Some(Tile(NodeId(8)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 622 filtered out; finished in 0.69s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
