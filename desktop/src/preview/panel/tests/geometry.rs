@@ -433,9 +433,14 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
         let rect = PanelState::load(&h.ctx, id).unwrap().outer_rect;
         assert!(rect.width() <= 171.);
         assert!(rect.height() <= 151.);
-        for label in ["Preview", "Front", "Fit", "Isometric view"] {
+        for (label, caption) in [
+            ("Preview", "Preview"),
+            ("Front", "Front"),
+            ("Fit", "Fit"),
+            ("Isometric view", "Iso"),
+        ] {
             assert!(rect.contains_rect(h.get_by_label(label).rect()));
-            assert!(visible(&h, label), "{label} at scale {scale}");
+            assert!(visible(&h, caption), "{caption} at scale {scale}");
         }
         assert!(image(&h).0.raster[1] < large.raster[1]);
         assert_ne!(image(&h).1, large_texture);
@@ -450,9 +455,14 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
         direction(&h, OrthographicView::Isometric);
         let rect = PanelState::load(&h.ctx, id).unwrap().outer_rect;
         assert!(rect.width() <= 171. && rect.height() <= 151.);
-        for label in ["Preview", "Isometric", "Fit", "Isometric view"] {
+        for (label, caption) in [
+            ("Preview", "Preview"),
+            ("Isometric", "Isometric"),
+            ("Fit", "Fit"),
+            ("Isometric view", "Iso"),
+        ] {
             assert!(rect.contains_rect(h.get_by_label(label).rect()));
-            assert!(visible(&h, label), "{label} at scale {scale}");
+            assert!(visible(&h, caption), "{caption} at scale {scale}");
         }
         assert!(image(&h).0.raster.into_iter().all(|n| n >= 16));
         click(&mut h, "Isometric");
