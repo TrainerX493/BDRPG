@@ -60,11 +60,11 @@ fn rasterize(map: &CompiledMap, view: OrthographicView, size: [usize; 2]) -> Opt
     visit_scene(map, [0.; 3], f64::INFINITY, |block, material, profile| {
         // Each part's box is the tight axis-aligned enclosure of its actual
         // geometry, not an occupancy box extra to the compiled scene.
-        for a in 0..3 {
-            valid &= block.min[a].is_finite()
-                && block.max[a].is_finite()
-                && block.min[a] <= block.max[a];
-        }
+        valid &= block
+            .min
+            .into_iter()
+            .zip(block.max)
+            .all(|(lo, hi)| lo.is_finite() && hi.is_finite() && lo <= hi);
         for point in [block.min, block.max] {
             let screen = view.axes(point);
             for a in 0..2 {
@@ -134,7 +134,7 @@ fn faces(block: Block, profile: Option<Profile>, mut draw: impl FnMut([[f64; 3];
         draw(facet.points);
         return;
     }
-    let mut quad = |[a, b, c, d]| {
+    let mut quad = |[a, b, c, d]: [[f64; 3]; 4]| {
         draw([a, b, c]);
         draw([a, c, d]);
     };
@@ -280,9 +280,7 @@ impl Raster {
             // A floor seen end-on is still visible as its exact projected edge
             // at one pixel resolution. Interpolate depth along those edges; do
             // not broaden the world surface into an extruded slab.
-            for (p, q) in [(a, b), (b, c), (c, a)] {
-                self.line(p, q, paint);
-            }
+            self.edges([a, b, c], paint);
             return;
         }
         let bounds = |axis: usize| {
@@ -292,6 +290,7 @@ impl Raster {
             first.min(self.image.size[axis])..last.min(self.image.size[axis])
         };
         let columns = bounds(0);
+        let mut covered = false;
         for y in bounds(1) {
             for x in columns.clone() {
                 let p = subtract([x as f64 + 0.5, y as f64 + 0.5], a.xy);
@@ -299,9 +298,23 @@ impl Raster {
                 let v = cross(ab, p) / area;
                 // Include shared edges on both triangles despite rounding.
                 if u >= -1e-10 && v >= -1e-10 && u + v <= 1. + 1e-10 {
+                    covered = true;
                     self.pixel([x, y], a.interpolate(b, c, u, v), paint);
                 }
             }
+        }
+        // A sparse fitted map can make an actual, nondegenerate face smaller than a
+        // pixel or position it entirely between pixel centers. Represent its true
+        // projected edges at pixel resolution rather than losing it. This is based
+        // on sample coverage, not z-test success: a fully occluded face stays hidden.
+        if !covered {
+            self.edges([a, b, c], paint);
+        }
+    }
+
+    fn edges(&mut self, [a, b, c]: [Vertex; 3], paint: Paint) {
+        for (p, q) in [(a, b), (b, c), (c, a)] {
+            self.line(p, q, paint);
         }
     }
 
@@ -450,30 +463,28 @@ mod tests {
         // The isolated graded east-west run and the known four-way junction
         // occupy distinct regions. A plain step and door plus authored and
         // generated walls make Front/Top visibility independently observable.
-        let map = Dungeon::default()
-            .edited(&[
-                Edit::SetExteriorWalls(true),
-                tile(1, 0, 0, 0),
-                tile(2, 1, 0, 30),
-                tile(3, 2, 0, 60),
-                Edit::SetSmoothUphill(NodeId(1), true),
-                Edit::SetSmoothUphill(NodeId(2), true),
-                tile(4, -4, 7, 0),
-                tile(5, -4, 6, 30),
-                tile(6, -3, 7, -10),
-                tile(7, -4, 8, 60),
-                tile(8, -5, 7, 20),
-                Edit::PaintFinish(NodeId(4), Finish::Ramp),
-                tile(11, 6, 0, 40),
-                tile(12, 6, 1, 0),
-                side(12, Side::South, BoundaryKind::Opening, 1),
-                tile(13, 9, 0, 0),
-                side(13, Side::South, BoundaryKind::Door, 2),
-                side(13, Side::North, BoundaryKind::Wall, 3),
-                tile(14, 11, 2, 0),
-            ])
-            .unwrap()
-            .compile();
+        let edits = [
+            Edit::SetExteriorWalls(true),
+            tile(1, 0, 0, 0),
+            tile(2, 1, 0, 30),
+            tile(3, 2, 0, 60),
+            Edit::SetSmoothUphill(NodeId(1), true),
+            Edit::SetSmoothUphill(NodeId(2), true),
+            tile(4, -4, 7, 0),
+            tile(5, -4, 6, 30),
+            tile(6, -3, 7, -10),
+            tile(7, -4, 8, 60),
+            tile(8, -5, 7, 20),
+            Edit::PaintFinish(NodeId(4), Finish::Ramp),
+            tile(11, 6, 0, 40),
+            tile(12, 6, 1, 0),
+            side(12, Side::South, BoundaryKind::Opening, 1),
+            tile(13, 9, 0, 0),
+            side(13, Side::South, BoundaryKind::Door, 2),
+            side(13, Side::North, BoundaryKind::Wall, 3),
+            tile(14, 11, 2, 0),
+        ];
+        let map = Dungeon::default().edited(&edits).unwrap().compile();
         assert_eq!(map.ramps().len(), 6);
         assert!(!map.smooth_runs().is_empty());
         assert_eq!(
@@ -527,6 +538,51 @@ mod tests {
         assert_eq!(sample(&front, [3.5, 3.7, 2.]).0, EXTERIOR);
         assert_eq!(sample(&front, [1.5, 3.7, 2.]).0, VOID);
         assert_eq!(sample(&front, [3.5, 4.1, 2.]).0, VOID);
+
+        // Rotate the entire authored fixture 90° clockwise in world space:
+        // (x,z) -> (-z,x), so an integer cell's lower X becomes -z-1.
+        // Side's real near-depth is then the same as the original Front depth.
+        let rotated = edits.map(|edit| match edit {
+            Edit::Paint(id, cell) => Edit::Paint(
+                id,
+                Cell {
+                    x: -cell.z - 1,
+                    z: cell.x,
+                    ..cell
+                },
+            ),
+            Edit::SetBoundary(id, side, boundary) => Edit::SetBoundary(
+                id,
+                match side {
+                    Side::North => Side::East,
+                    Side::East => Side::South,
+                    Side::South => Side::West,
+                    Side::West => Side::North,
+                },
+                boundary,
+            ),
+            other => other,
+        });
+        let rotated = Dungeon::default().edited(&rotated).unwrap().compile();
+        let side = rasterize(&rotated, OrthographicView::Side, SIZE).unwrap();
+        // Same literal step, jamb, lintel, gap, generated wall, and sloped wall silhouette
+        // from the east-facing Side, not a flat top-down floor or a box approximation.
+        for (at, color, depth) in [
+            ([13., 0.5, 2.], RISER, 2.),
+            ([18.2, 1.2, 2.], DOOR, 2.1),
+            ([19.8, 1.2, 2.], DOOR, 2.1),
+            ([19., 2.6, 2.], DOOR, 2.1),
+            ([19., 1.2, 0.], WALL, 0.1),
+            ([23., 1.2, 6.], EXTERIOR, 6.1),
+        ] {
+            let [x, y, z] = at;
+            let (actual, measured) = sample(&side, [-z, y, x]);
+            assert_eq!(actual, color, "{at:?}");
+            close(measured, depth);
+        }
+        assert_eq!(sample(&side, [-2., 3.7, 3.5]).0, EXTERIOR);
+        assert_eq!(sample(&side, [-2., 3.7, 1.5]).0, VOID);
+        assert_eq!(sample(&side, [-2., 4.1, 3.5]).0, VOID);
     }
 
     #[test]
@@ -557,23 +613,71 @@ mod tests {
 
     #[test]
     fn orthographic_near_faces_win_independent_of_scene_part_order() {
-        // Two walls at different distances in each elevation. The authored
-        // wall is visited before the generated one but the latter is closer.
+        // Authored walls are traversed before generated walls. Check both a
+        // nearer authored wall and a nearer generated wall, never just the
+        // case where the nearest face happens to be the last one drawn.
+        for (north, east, expected) in [
+            (Side::North, Side::East, EXTERIOR),
+            (Side::South, Side::West, WALL),
+        ] {
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::SetExteriorWalls(true),
+                    tile(1, 0, 0, 0),
+                    side(1, north, BoundaryKind::Wall, 1),
+                    side(1, east, BoundaryKind::Wall, 2),
+                ])
+                .unwrap()
+                .compile();
+            let front = rasterize(&map, OrthographicView::Front, SIZE).unwrap();
+            let side = rasterize(&map, OrthographicView::Side, SIZE).unwrap();
+            for (raster, at, nearer) in [(&front, [1., 1.5, 1.], 2.1), (&side, [1., 1.5, 1.], 0.1)]
+            {
+                let (color, depth) = sample(raster, at);
+                assert_eq!(color, expected);
+                close(depth, nearer);
+            }
+        }
+    }
+
+    #[test]
+    fn orthographic_sparse_subpixel_faces_remain_in_their_projected_pixels() {
         let map = Dungeon::default()
             .edited(&[
-                Edit::SetExteriorWalls(true),
-                tile(1, 0, 0, 0),
-                side(1, Side::North, BoundaryKind::Wall, 1),
-                side(1, Side::East, BoundaryKind::Wall, 2),
+                Edit::SetExteriorWalls(false),
+                tile(1, 0, 0, -20),
+                tile(2, 1000, 1000, 60),
+                // Farther floor drawn after the nearer floor in the same subpixel footprint.
+                tile(3, 0, 0, -40),
             ])
             .unwrap()
             .compile();
-        let front = rasterize(&map, OrthographicView::Front, SIZE).unwrap();
-        let side = rasterize(&map, OrthographicView::Side, SIZE).unwrap();
-        for (raster, at, nearer) in [(&front, [1., 1.5, 1.], 2.1), (&side, [1., 1.5, 1.], 0.1)] {
-            let (color, depth) = sample(raster, at);
-            assert_eq!(color, EXTERIOR);
-            close(depth, nearer);
+        for (size, regions) in [
+            (SIZE, [[193, 194, 25, 26], [573, 574, 405, 406]]),
+            ([32, 18], [[8, 8, 1, 1], [23, 23, 16, 16]]),
+        ] {
+            let top = rasterize(&map, OrthographicView::Top, size).unwrap();
+            let mut seen = [false; 2];
+            for (index, &color) in top.image.pixels.iter().enumerate() {
+                if color == VOID {
+                    continue;
+                }
+                let (x, y) = (index % size[0], index / size[0]);
+                // These are calculated from the known 2002m extent, 6% margins,
+                // and the two 2m floor squares, not from the projection helper.
+                let region = regions
+                    .iter()
+                    .position(|&[x0, x1, y0, y1]| (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
+                    .expect("subpixel faces cannot paint outside their projected pixels");
+                assert_eq!(color, FLOOR[0]);
+                close(top.depth[index], [-0.5, 1.5][region]);
+                seen[region] = true;
+            }
+            assert_eq!(
+                seen,
+                [true, true],
+                "both sparse floors must remain visible at {size:?}"
+            );
         }
     }
 

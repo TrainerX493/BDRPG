@@ -27,6 +27,38 @@ fn image(h: &Harness<'_, Editor>) -> (crate::preview::panel::geometry::ImageKey,
     (*key, texture.as_ref().unwrap().id())
 }
 
+// Record the actual full texture deltas submitted by the dock. A new handle
+// with a new key but stale pixels must not satisfy the refresh regression.
+type UploadedTextures = std::collections::BTreeMap<TextureId, std::sync::Arc<egui::ColorImage>>;
+#[derive(Clone, Default)]
+struct TextureRecorder(std::rc::Rc<std::cell::RefCell<UploadedTextures>>);
+
+impl egui_kittest::TestRenderer for TextureRecorder {
+    fn handle_delta(&mut self, delta: &mut egui::TexturesDelta) {
+        let mut images = self.0.borrow_mut();
+        let delta = std::mem::take(delta);
+        for (id, change) in delta.set {
+            // Geometry emits whole color images, not partial font-atlas changes.
+            if change.pos.is_none() {
+                let egui::ImageData::Color(image) = change.image;
+                images.insert(id, image);
+            }
+        }
+        for id in delta.free {
+            images.remove(&id);
+        }
+    }
+}
+
+impl TextureRecorder {
+    fn pixels(&self, h: &Harness<'_, Editor>) -> std::sync::Arc<egui::ColorImage> {
+        let (key, id) = image(h);
+        let pixels = self.0.borrow()[&id].clone();
+        assert_eq!(pixels.size, key.raster);
+        pixels
+    }
+}
+
 fn batch(h: &mut Harness<'_, Editor>, events: Vec<Event>) {
     h.input_mut().events.extend(events);
     h.step();
@@ -196,11 +228,56 @@ fn geometry_cycles_in_the_stopped_dock_without_authoring_or_playing() {
 fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
     use OrthographicView::{Front, Side};
     let root = tempfile::tempdir().unwrap();
-    let mut h = harness(corridor(root.path(), Some(NodeId(8))));
+    let mut project = Project::default();
+    let first = Dungeon::default()
+        .edited(&[
+            Edit::SetExteriorWalls(true),
+            Edit::Paint(NodeId(8), Cell::new(3, 2, 0)),
+            Edit::Paint(NodeId(10), Cell::new(3, 1, 0)),
+            Edit::SetStart(Some(NodeId(8))),
+        ])
+        .unwrap();
+    // Same typed IDs but a visibly different long, stacked side silhouette.
+    let second = Dungeon::default()
+        .edited(&[
+            Edit::SetExteriorWalls(true),
+            Edit::Paint(NodeId(8), Cell::new(-2, -3, 0)),
+            Edit::Paint(NodeId(10), Cell::new(-2, 2, 4)),
+            Edit::Paint(NodeId(12), Cell::new(0, 5, -2)),
+            Edit::SetStart(Some(NodeId(8))),
+        ])
+        .unwrap();
+    let unsupported = custom_map();
+    project.add_map("Abbey".into(), first).unwrap();
+    project.add_map("Annex".into(), second).unwrap();
+    let custom = project.add_map("Custom".into(), unsupported).unwrap();
+    project.save(root.path()).unwrap();
+    let e = Editor::new(
+        Session::open(root.path(), None).unwrap(),
+        crate::shortcuts::Keymap::for_capture(),
+        None,
+        None,
+    );
+    let images = TextureRecorder::default();
+    let mut h = Harness::builder()
+        .with_size(egui::vec2(1366., 768.) / 1.5)
+        .with_pixels_per_point(1.5)
+        .with_step_dt(1. / 30.)
+        .with_max_steps(50)
+        .renderer(images.clone())
+        .build_ui_state(
+            |ui, editor| {
+                crate::shortcuts::route(ui.ctx(), editor);
+                crate::workspace::show(ui, editor);
+            },
+            e,
+        );
+    h.run();
     click(&mut h, "Geometry");
     click(&mut h, "Front");
     direction(&h, Side);
     let (initial, initial_texture) = image(&h);
+    let initial_pixels = images.pixels(&h);
     assert_eq!((initial.map, initial.revision), (MapId(1), 0));
 
     let base = h.state().session.map().dungeon().clone();
@@ -217,16 +294,20 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
         (MapId(1), 1, Side)
     );
     assert_ne!(edit_texture, initial_texture);
+    let edit_pixels = images.pixels(&h);
+    assert_ne!(edit_pixels, initial_pixels);
     assert!(h.state_mut().session.undo());
     h.run();
     let (undo, undo_texture) = image(&h);
     assert_eq!(undo, initial);
     assert_ne!(undo_texture, edit_texture);
+    assert_eq!(images.pixels(&h), initial_pixels);
     assert!(h.state_mut().session.redo());
     h.run();
     let (redo, redo_texture) = image(&h);
     assert_eq!(redo, edit);
     assert_ne!(redo_texture, undo_texture);
+    assert_eq!(images.pixels(&h), edit_pixels);
 
     assert!(h.state_mut().session.open_map(MapId(2)));
     h.run();
@@ -236,12 +317,26 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
         (MapId(2), 0, Side)
     );
     assert_ne!(other_texture, redo_texture);
+    let other_pixels = images.pixels(&h);
+    assert_ne!(other_pixels, edit_pixels);
+    assert_ne!(other_pixels, initial_pixels);
     assert!(h.state_mut().session.open_map(MapId(1)));
     h.run();
     assert_eq!(image(&h).0, edit);
     assert_ne!(image(&h).1, other_texture);
+    assert_eq!(images.pixels(&h), edit_pixels);
 
     // Empty and custom maps must not retain the previous map's picture.
+    assert!(h.state_mut().session.open_map(custom));
+    h.run();
+    direction(&h, Side);
+    assert!(h
+        .query_by_label("Geometry needs a map without custom surfaces.")
+        .is_some());
+    assert!(h.state().play.geometry.as_ref().unwrap().image.is_none());
+    assert!(h.state_mut().session.open_map(MapId(2)));
+    h.run();
+    assert_eq!(images.pixels(&h), other_pixels);
     let blank = h.state_mut().session.add_map("Empty").unwrap();
     assert!(h.state_mut().session.open_map(blank));
     h.run();
@@ -251,6 +346,7 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
     assert!(h.state_mut().session.open_map(MapId(2)));
     h.run();
     assert_eq!(image(&h).0.map, MapId(2));
+    assert_eq!(images.pixels(&h), other_pixels);
 
     let next = tempfile::tempdir().unwrap();
     let fresh = corridor(next.path(), Some(NodeId(10))).session;
@@ -262,12 +358,10 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
     assert_eq!(image(&h).0.map, MapId(1));
 }
 
-#[test]
-fn unsupported_geometry_is_explicit_and_return_to_preview_remains_available() {
+fn custom_map() -> Dungeon {
     use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
     use bdrpg::spatial::Elevation;
-    let root = tempfile::tempdir().unwrap();
-    let deck = Dungeon::default()
+    Dungeon::default()
         .edited(&[
             Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
             Edit::Layout(LayoutEdit::AddSurface(
@@ -279,7 +373,13 @@ fn unsupported_geometry_is_explicit_and_return_to_preview_remains_available() {
                 },
             )),
         ])
-        .unwrap();
+        .unwrap()
+}
+
+#[test]
+fn unsupported_geometry_is_explicit_and_return_to_preview_remains_available() {
+    let root = tempfile::tempdir().unwrap();
+    let deck = custom_map();
     let mut h = harness(editor(root.path(), deck.clone()));
     click(&mut h, "Geometry");
     direction(&h, OrthographicView::Front);
@@ -312,7 +412,7 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
         assert!(visible(&h, "Geometry"));
         click(&mut h, "Geometry");
         let id = egui::Id::new("preview_geometry");
-        let large = image(&h).0.raster;
+        let (large, large_texture) = image(&h);
         let mut dock = PanelState::load(&h.ctx, id).unwrap();
         dock.outer_rect.max.y = dock.outer_rect.min.y + 150.;
         h.ctx.data_mut(|d| d.insert_persisted(id, dock));
@@ -324,7 +424,8 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
             assert!(rect.contains_rect(h.get_by_label(label).rect()));
             assert!(visible(&h, label), "{label} at scale {scale}");
         }
-        assert!(image(&h).0.raster[1] <= large[1]);
+        assert!(image(&h).0.raster[1] < large.raster[1]);
+        assert_ne!(image(&h).1, large_texture);
         let before = image(&h).1;
         click(&mut h, "Front");
         direction(&h, OrthographicView::Side);
@@ -536,8 +637,11 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
             h.run();
         }
         // A focused numeric field gets its keys, not a read-only presentation action.
-        h.get_by_role(egui::accesskit::Role::SpinButton).focus();
+        h.get_by_role(egui::accesskit::Role::SpinButton).click();
         h.run();
+        assert!(h
+            .get_by_role(egui::accesskit::Role::SpinButton)
+            .is_focused());
         assert!(h.ctx.text_edit_focused());
         assert!(h.get_by_label("Front").accesskit_node().is_disabled());
         h.get_by_label("Front").click_accesskit();

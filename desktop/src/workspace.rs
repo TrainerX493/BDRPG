@@ -947,7 +947,7 @@ fn right_column(
         }
         let entry_allowed = blocker_input_allowed(ui.ctx(), editor) && !*menu;
         let show_entry = !live && !geometry && editor.tour.is_none();
-        let entry_key = (editor.session.map_id(), editor.session.revision());
+        let entry_key = (editor.session.map_id().0, editor.session.revision());
         let mut entry = None;
         header_row(
             ui,

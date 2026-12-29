@@ -53,7 +53,7 @@ impl Geometry {
             .push_id(
                 (
                     "geometry_controls",
-                    session.map_id(),
+                    session.map_id().0,
                     session.revision(),
                     direction.label(),
                 ),
