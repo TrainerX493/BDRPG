@@ -18,11 +18,11 @@ establish [production refinement][boundary].
 | [MixedTypedTwoMapHistory (M4 D2)][mixed] ([#196 sign-off][mixed-sign]) | For either of two fixed two-map seed profiles, either initially open map and every admitted tape of up to 24 synchronous typed calls, the editor model and the independent reference agree on the initial row and every subsequent row. The commands also include Set Start and Set Start Facing. The subject selects from its own open map, including when both maps have a Tile Space #18. The comparison includes actual selected map, typed result and exact retained histories with map-qualified symbolic identities and revisions. This slice does not allocate IDs or reach the cap. |
 | [Shared typed Wall Height history (R2)][r2] ([#216 sign-off][r2-sign]) | The B3-composed Bend model and independent history reference agree on complete ordered observations over fresh rosters of distinct maps, for every finite admitted sequence with no fixed call limit. This covers opening a known map and already-delivered valid Wall Height, Undo and Redo requests explicitly naming the current map. Observations include typed results, map-qualified revisions, ordered histories and peers. This is model agreement, not Rust or editor correspondence. |
 
-Proved, but **not signed yet**: [MH1][mh1], "every map keeps its own work". For
-every project, every finite list of steps and every map of a Bend model, it says
-what the map holds and what Undo and Redo can bring back there. The steps are
-opening a map, a change of any kind, a drag, a question with its Yes and No,
-Undo and Redo. What a tool draws is given, not proved.
+Signed on 2026-12-29 ([comment][mh1-sign]): [MH1][mh1], "every map keeps its own
+work". For every project, every finite list of steps and every map of a Bend
+model, it says what the map holds and what Undo and Redo can bring back there.
+The steps are opening a map, a change of any kind, a drag, a question with its
+Yes and No, Undo and Redo. What a tool draws is given, not proved.
 
 The slices are complementary, not one theorem about every editor command or
 interleaving. The proof checkpoints record checker acceptance and intended
@@ -175,6 +175,7 @@ persistence remain open. [UW1][uw1] covers which version a save may replace.
 [g-mh1-answers]: ../../verification/map-work-161/README.md#the-model-and-the-real-code
 [g-mh1-evidence]: evidence/2026-12-28-i161-map-work/README.md
 [mh1]: ../../verification/map-work-161/laws/MH1.md
+[mh1-sign]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202274461
 [no-test]: ../../desktop/src/workspace/tests/selection.rs
 [g-mh1-pr]: https://github.com/TrainerX493/BDRPG/pull/387
 [g-mh1-r1]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8168265865

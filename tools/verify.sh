@@ -298,13 +298,14 @@ ROOTS
     diff <(sha256sum answers.bend map.bend subject.bend ../highest-support-162/subject.bend) <(head -n 4 maps.txt)
 )
 
-# MH1 (#161), proved and not signed yet. The same rules, with the answers in histories.txt.
+# MH1 (#161), signed too. The first two are the exact files the owner signed. The same rules,
+# with the answers in histories.txt.
 check_map_work() (
     cd verification/map-work-161 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
 2c96175b7c0722455efd7e63633719bfa8a0086d16e97ab3b21e68df21196680  statements.bend
 e5b5bfb9c86391bd782014ef772f57b36b8a356bc39e2fda8b2f6336ccbe16ce  subject.bend
-9d42f7cff3b17a351f2a94ea8d347d2d3c236e2f211a9af85cb1efa827e0b724  SOURCES.sha256
+b31f4cfca81d26d84bf3188ecd58bfd225293a0a6bca2684954e77fc05e0af4c  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

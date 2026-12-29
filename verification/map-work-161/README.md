@@ -1,6 +1,6 @@
 # Every map keeps its own work (#161)
 
-**Not signed yet.** A Bend proof about a model of how the editor changes the maps of a project. After any list of steps, every map holds what [the eight points of MH1](laws/MH1.md) say: a step changes only the map on the screen, a refused change or a late Yes nothing, and Undo and Redo bring back exactly what was there. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 24 generated histories instead. [MH1](laws/MH1.md) has the exact law, what it leaves out, and where the model and the game differ. Changing the law, or a definition that it uses, needs the owner's signature.
+**Signed by the owner on 2026-12-29** ([comment](https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202274461)). A Bend proof about a model of how the editor changes the maps of a project. After any list of steps, every map holds what [the eight points of MH1](laws/MH1.md) say: a step changes only the map on the screen, a refused change or a late Yes nothing, and Undo and Redo bring back exactly what was there. It proves nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 24 generated histories instead. [MH1](laws/MH1.md) has the exact law, what it leaves out, and where the model and the game differ. Changing the law, or a definition that it uses, needs the owner's signature.
 
 | File | Holds |
 | --- | --- |

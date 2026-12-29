@@ -1,6 +1,6 @@
 # MH1: every map keeps its own work
 
-**Not signed yet.** The proof is complete, for the Bend model. Only the owner signs, in a comment on the pull request.
+**Signed by the owner on 2026-12-29** ([comment](https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202274461)), for the Bend model.
 
 ## In plain words
 
@@ -31,7 +31,7 @@ law every_map_keeps_its_own_work:
 
 `start` is what is on each map of the project, and `history` is everything that was done since it was opened. `Keeps` says what `map` then holds: what it was opened with, or what the last step makes of it by the eight points above. The words of the law go by what the user did and by what each map holds. They never look at a version number, or at the drag and the question that the model remembers.
 
-A signature covers exactly these files:
+The signature covers exactly these files:
 
 | File | SHA-256 |
 | --- | --- |
