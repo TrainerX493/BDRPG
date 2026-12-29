@@ -1,0 +1,63 @@
+{
+  "case": "unknown",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "rustup",
+    "run",
+    "1.100.1",
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--release",
+    "--",
+    "--nocapture",
+    "--test-threads=1",
+    "preview::live::tests::a_custom_surface_refusal_does_not_invent_an_authored_tile",
+    "preview::live::tests::stacked_opposite_walls_do_not_name_a_guess",
+    "preview::live::tests::a_step_never_takes_a_portal_even_one_that_points_the_same_way",
+    "preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear"
+  ],
+  "exit": 101,
+  "patch": "b18dd7f86f16010d07b068704d313b3cf0896965f058a8b35dbacf40678edf26",
+  "log": "bdc897752f591cc4e2c7530a8199326bf3273080c45644fc8896c860d9481397",
+  "binary": "bc9f078d7a78d8e296454c456fe5e1ba42c757b2df7c9cc6a95d54c8d40d8130",
+  "source": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "tests": [
+    {
+      "name": "preview::live::tests::a_custom_surface_refusal_does_not_invent_an_authored_tile",
+      "clean": "test preview::live::tests::a_custom_surface_refusal_does_not_invent_an_authored_tile ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"East: no clearance\", toward: Some(East), blocker: Some(Floor(NodeId(8))) })\n right: Err(Refusal { reason: \"East: no clearance\", toward: Some(East), blocker: None })\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "location": "src/preview/live.rs:565:9",
+      "survived": false
+    },
+    {
+      "name": "preview::live::tests::stacked_opposite_walls_do_not_name_a_guess",
+      "clean": "test preview::live::tests::stacked_opposite_walls_do_not_name_a_guess ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"North: no path this way\", toward: Some(North), blocker: Some(Floor(NodeId(8))) })\n right: Err(Refusal { reason: \"North: no path this way\", toward: Some(North), blocker: None })",
+      "location": "src/preview/live.rs:249:9",
+      "survived": false
+    },
+    {
+      "name": "preview::live::tests::a_step_never_takes_a_portal_even_one_that_points_the_same_way",
+      "clean": "test preview::live::tests::a_step_never_takes_a_portal_even_one_that_points_the_same_way ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"North: no path this way\", toward: Some(North), blocker: Some(Floor(NodeId(8))) })\n right: Err(Refusal { reason: \"North: no path this way\", toward: Some(North), blocker: None })",
+      "location": "src/preview/live.rs:589:9",
+      "survived": false
+    },
+    {
+      "name": "preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear",
+      "clean": "test preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"North: multiple routes this way\", toward: Some(North), blocker: Some(Floor(NodeId(8))) })\n right: Err(Refusal { reason: \"North: multiple routes this way\", toward: Some(North), blocker: None })",
+      "location": "src/preview/live.rs:617:9",
+      "survived": false
+    }
+  ]
+}

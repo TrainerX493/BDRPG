@@ -1,0 +1,22 @@
+Running as unit: run-p2543865-i2542265.scope; invocation ID: 9aa3fe7dd8c84d989a45312a7d226799
+    Finished `release` profile [optimized] target(s) in 0.18s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/3f6835e8537e0d5f/out/bdrpg_editor-3f6835e8537e0d5f)
+
+running 1 test
+test dialogs::save_tests::a_double_click_does_not_close_the_question_that_it_brings_up ... FAILED
+
+failures:
+
+---- dialogs::save_tests::a_double_click_does_not_close_the_question_that_it_brings_up stdout ----
+
+thread 'dialogs::save_tests::a_double_click_does_not_close_the_question_that_it_brings_up' (2543877) panicked at src/dialogs/save_tests.rs:895:5:
+assertion failed: h.state().dialog.is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    dialogs::save_tests::a_double_click_does_not_close_the_question_that_it_brings_up
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 635 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

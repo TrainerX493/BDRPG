@@ -1,0 +1,17 @@
+# New (6)
+preview::live::tests::a_custom_surface_refusal_does_not_invent_an_authored_tile
+preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving
+preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map
+preview::panel::tests::generated_walls_and_missing_routes_never_offer_an_authored_target
+preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks
+preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu
+# Materially strengthened (9)
+preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face
+preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step
+preview::live::tests::ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality
+preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall
+preview::live::tests::stacked_opposite_walls_do_not_name_a_guess
+preview::live::tests::a_lower_wall_can_obstruct_an_existing_link
+preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player
+preview::live::tests::a_step_never_takes_a_portal_even_one_that_points_the_same_way
+preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear

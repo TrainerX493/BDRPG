@@ -1,0 +1,1 @@
+[["click", 70, 160], ["shot", "three"], ["click", 960, 61], ["key", "Up"], ["wait", 0.5], ["shot", "gen-block"], ["key", "Space"], ["click", 960, 82], ["move", 960, 82], ["wait", 1], ["shot", "gen-disabled"]]

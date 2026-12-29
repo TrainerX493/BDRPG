@@ -1,0 +1,1 @@
+[["click", 1050, 61], ["key", "Up"], ["wait", 0.5], ["key", "Space"], ["drag", 1008, 307, 280, 0], ["shot", "narrow"], ["drag", 1270, 383, 0, -250], ["shot", "short"], ["click", 520, 34], ["shot", "stale"], ["move", 1240, 103], ["wait", 1], ["shot", "tip"], ["key", "Ctrl+Z"], ["shot", "back"]]

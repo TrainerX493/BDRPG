@@ -1,0 +1,82 @@
+{
+  "title": "Show exact Preview blockers without editing the map",
+  "base": "62f981871d05b71fc0e14fcea9c1c05e1dc4a4b9",
+  "after": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "createdAt": "2026-12-29T11:16:45.865832+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "wall-1280x720-1",
+      "name": "Wall, 1280x720 @1",
+      "note": "Paused North refusal: Show wall selects exact Wall #7 and frames its north edge. Matched synthetic fixture. Footer cropped identically.",
+      "before": "before/wall-1280x720-1.png",
+      "after": "after/wall-1280x720-1.png",
+      "beforeSHA256": "a8500a9a3eda6184f4a0e4a0de1dbd71c82aef1205a9745848d97f42189e5ef8",
+      "afterSHA256": "7e853327aab4e55f5df2fec9b4b7f7df101833576eb1b387fdea91a769fe2a80",
+      "identical": false,
+      "changedPercent": 18.34,
+      "diff": "diff/wall-1280x720-1.png"
+    },
+    {
+      "id": "door-1280x720-1",
+      "name": "Door, 1280x720 @1",
+      "note": "Paused East refusal: Show door selects exact Door #17 and frames its east edge. Actor stays Tile #8. Identical footer crop.",
+      "before": "before/door-1280x720-1.png",
+      "after": "after/door-1280x720-1.png",
+      "beforeSHA256": "a6f6205aaa35705353debbfe1936ef4b3fdd58df3c04ba674fa6a9c297c6c0a7",
+      "afterSHA256": "cc55fb33989a5a2d77a0e5a8bdc01587778b3dc73183d88e80fe943dbf0f3267",
+      "identical": false,
+      "changedPercent": 18.78,
+      "diff": "diff/door-1280x720-1.png"
+    },
+    {
+      "id": "tile-1280x720-1",
+      "name": "Tile, 1280x720 @1",
+      "note": "Paused West refusal: Show tile selects exact overhead Tile #21, while active elevation remains 0. Identical footer crop.",
+      "before": "before/tile-1280x720-1.png",
+      "after": "after/tile-1280x720-1.png",
+      "beforeSHA256": "daa20bff7015f2f0824cd6131ef84f5fc914595afb8e7eb1a03e4ffe25c76576",
+      "afterSHA256": "09d214e6fdea241b693c840528104ad7186d7e6ad377f997dc2892ebf51bc5b4",
+      "identical": false,
+      "changedPercent": 18.78,
+      "diff": "diff/tile-1280x720-1.png"
+    },
+    {
+      "id": "door-1366x768-1",
+      "name": "Door, 1366x768 @1",
+      "note": "Exact Door #17 selected at second window size; same fixture and scale. Identical footer crop.",
+      "before": "before/door-1366x768-1.png",
+      "after": "after/door-1366x768-1.png",
+      "beforeSHA256": "d8bcab63d52e1c12e3344da548bc7cdaeced0dfdf8c55a8492221c18bc38d2db",
+      "afterSHA256": "6c7ec758c2caea887a3e7ae2af43f78593c163cfdd5e04c8d85a3ee29967f103",
+      "identical": false,
+      "changedPercent": 16.46,
+      "diff": "diff/door-1366x768-1.png"
+    },
+    {
+      "id": "tile-1280x720-1-5",
+      "name": "Tile, 1280x720 @1.5",
+      "note": "Overhead Tile #21 selected and framed at display scale 1.5, brush and active elevation unchanged. Identical footer crop.",
+      "before": "before/tile-1280x720-1-5.png",
+      "after": "after/tile-1280x720-1-5.png",
+      "beforeSHA256": "c7b3d6b8f72cd49e35c19221049bc5618b8cc2a31e9463adcd4a4bfd1fa2df57",
+      "afterSHA256": "24fe4350bc6702c73d2172f831893d8903fcd6c8956954f2930e936da4ba2f77",
+      "identical": false,
+      "changedPercent": 16.9,
+      "diff": "diff/tile-1280x720-1-5.png"
+    },
+    {
+      "id": "wall-1366x768-1-5",
+      "name": "Wall, 1366x768 @1.5",
+      "note": "Wall #7 selected and framed at larger window size and scale 1.5. Identical footer crop.",
+      "before": "before/wall-1366x768-1-5.png",
+      "after": "after/wall-1366x768-1-5.png",
+      "beforeSHA256": "1b161ecfb370fc19ef1d2d12c5f34ec3e76f5a3352341efb6aaf536c2bf7fb4f",
+      "afterSHA256": "95c79468514baf4906b4ef85d1bd8a67d77303d4a1ec61df6926378ea4d40aac",
+      "identical": false,
+      "changedPercent": 19.08,
+      "diff": "diff/wall-1366x768-1-5.png"
+    }
+  ]
+}

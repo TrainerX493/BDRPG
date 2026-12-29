@@ -1,0 +1,39 @@
+{
+  "case": "fallback",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "rustup",
+    "run",
+    "1.100.1",
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--release",
+    "--",
+    "--nocapture",
+    "--test-threads=1",
+    "preview::panel::tests::generated_walls_and_missing_routes_never_offer_an_authored_target"
+  ],
+  "exit": 101,
+  "patch": "f3f8f3f08bc8cfcff9b24c96bbb54230766e14ff94d5994d5651a48799d8fbaf",
+  "log": "3d14cd02f4e3953a8e416af17b1d0acc1362e0fdf7b8b3a6bf37aecc289af578",
+  "binary": "af2343a8d9b481aba1f9c97ab06450f4d1569e52a6cd16a7ccb060b084be0fd0",
+  "source": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "tests": [
+    {
+      "name": "preview::panel::tests::generated_walls_and_missing_routes_never_offer_an_authored_target",
+      "clean": "test preview::panel::tests::generated_walls_and_missing_routes_never_offer_an_authored_target ... ok",
+      "failure": "assertion failed: h.get_by_label(\"Show blocker\").accesskit_node().is_disabled()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "location": "src/preview/panel/tests.rs:1637:9",
+      "survived": false
+    }
+  ]
+}

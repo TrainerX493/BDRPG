@@ -1,0 +1,37 @@
+2026-12-29T10:39:02Z fmt $TRIAL/desktop ['rustup', 'run', '1.100.1', 'cargo', 'fmt', '--', '--check'] free=18511073280
+2026-12-29T10:39:03Z fmt exit=0 minfree=18511073280 free=18511073280
+2026-12-29T10:39:05Z default $TRIAL/desktop ['env', 'CARGO_TARGET_DIR=$REVIEW_R1/type', 'systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--locked', '--offline', '--all-targets'] free=18511073280
+2026-12-29T10:40:31Z default exit=0 minfree=18107400192 free=18107400192
+2026-12-29T10:40:43Z remote $TRIAL/desktop ['env', 'CARGO_TARGET_DIR=$REVIEW_R1/type', 'systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--locked', '--offline', '--all-targets', '--features', 'remote'] free=18107400192
+2026-12-29T10:41:32Z remote exit=0 minfree=17910370304 free=17910370304
+2026-12-29T10:43:47Z refs $TRIAL ['python3', '$REVIEW_R1/refs.py'] free=18504327168
+2026-12-29T10:43:48Z refs exit=0 minfree=18504327168 free=18504327168
+2026-12-29T10:43:50Z release $TRIAL ['tools/build-desktop.sh'] free=18504327168
+2026-12-29T10:54:44Z release exit=0 minfree=17756631040 free=17756631040
+2026-12-29T10:54:47Z binary $TRIAL ['python3', '$REVIEW_R1/binary.py'] free=17756631040
+2026-12-29T10:54:48Z binary exit=0 minfree=17756631040 free=17756631040
+2026-12-29T10:54:51Z targeted $TRIAL/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--release', '--locked', '--offline', 'preview::', 'workspace::inventory::', 'selection::', 'input::'] free=17756631040
+2026-12-29T10:54:52Z targeted exit=1 minfree=17756631040 free=17679269888
+2026-12-29T10:54:57Z scope $TRIAL/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--release', '--locked', '--offline', '--', 'preview::', 'workspace::inventory::', 'selection::', 'input::'] free=17679269888
+2026-12-29T10:55:55Z scope exit=0 minfree=17647366144 free=17647366144
+2026-12-29T10:55:58Z verify $TRIAL ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'tools/verify-desktop.sh'] free=17647366144
+2026-12-29T10:56:22Z verify exit=101 minfree=17647366144 free=17644154880
+2026-12-29T10:56:50Z long-path $TRIAL/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', 'dialogs::save_tests::a_double_click_does_not_close_the_question_that_it_brings_up', '--', '--exact'] free=17644154880
+2026-12-29T10:56:51Z long-path exit=101 minfree=17644154880 free=17644154880
+2026-12-29T10:56:54Z short-path $TRIAL/desktop ['env', '-u', 'TMPDIR', 'systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', 'dialogs::save_tests::a_double_click_does_not_close_the_question_that_it_brings_up', '--', '--exact'] free=17643876352
+2026-12-29T10:56:55Z short-path exit=0 minfree=17643876352 free=17643876352
+2026-12-29T10:56:59Z verify-normal $TRIAL ['env', '-u', 'TMPDIR', '65124'] free=17643876352
+2026-12-29T10:57:00Z verify-normal exit=127 minfree=17643876352 free=17643876352
+2026-12-29T10:57:04Z verify-stock $TRIAL ['env', '-u', 'TMPDIR', 'systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'tools/verify-desktop.sh'] free=17643876352
+2026-12-29T10:57:44Z verify-stock exit=0 minfree=17643790336 free=17643790336
+2026-12-29T10:57:48Z probe-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R1/mutate.py', 'probe'] free=17643790336
+2026-12-29T10:57:50Z probe-mutate exit=0 minfree=17643790336 free=17643790336
+2026-12-29T10:57:50Z probe-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R1/seed.py', 'probe'] free=17643790336
+2026-12-29T10:57:53Z probe-seed exit=0 minfree=17623703552 free=17623703552
+2026-12-29T10:57:53Z probe $WORKTREES/review-i155-cd58a29-probe/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'literal_probe'] free=17623703552
+2026-12-29T10:58:08Z probe exit=101 minfree=17623703552 free=17623711744
+STOP safety refusal after probe compile E0308 at literal_probe.rs:100. Probe correction staged only in scratch probe.rs. No second probe, mutation or native runs. Cleanup command rustup run 1.100.1 cargo clean --offline --target-dir ../review-i155-cd58a29-probe/desktop/target exit=101.
+error: cannot clean `$TRIAL/../review-i155-cd58a29-probe/desktop/target`: missing or invalid `CACHEDIR.TAG` file
+  |
+  = note: cleaning has been aborted to prevent accidental deletion of unrelated files
+No retry or workaround. Retain disposable probe target and normal release target. Full source, logs and receipts in this directory. CI summary and base provenance in ci-summary.txt and base.log. Typed checks passed, release build passed, 296 targeted tests passed (15/15), verify-stock passed 636 tests and probes. Long TMPDIR verify failed on dialogs/save_tests.rs:895, isolated long failed, isolated default passed. First targeted invocation rejected by cargo argument parser, verify-normal invoked invalid command name due to scratch variable collision, verify-stock executed correct command.

@@ -1,0 +1,74 @@
+{
+  "case": "a",
+  "result": {
+    "status": "passed",
+    "step": "end",
+    "reason": null,
+    "editor_sha256": "6e9082cca79a06ce6df978c2e110e3118d057b671986befaaa41d328ca479f97",
+    "project_sha256": "56c792ffa1b4dfb5bf28d2da9ec9613ae3190caa738c38c64169f0fd66ad7494",
+    "size": "1280x720",
+    "scale": 1.0,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": "083a1621d7daa6280802ab92245fc77901dbd4207551aeff3344a50b89f24443",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "captures": {
+    "0-start": "88a14ab6c4e3ca367be1d96f4c04a78f9598e8f0e25ef12e0b604e24a8ba31c4",
+    "before": "4d9248317eb0be476c1bfc87a76332273965586a71d69903436befec3a23648a",
+    "wall": "a498f545d4e1e28e44920684be16f390ab7b2175cf27a53c251f8bd8de86d3a3",
+    "paused": "6ff704cd1aa8b358f9751d5a38b31b1fe899cbd66ea41c7157f896143054149f",
+    "wall-show": "ebce4b521a2eac79ce0c5ad95d156f97f1229965c52cd6407654b56d88265b1c",
+    "door": "f41f300d33b08d929f12eda0a0682f926256b45093ccb87378b72b16341cad86",
+    "door-pause": "cbf6649c836d0a1c6a9392d3e63b351fe150f5cf4fa25970ce043d2b942fcd14",
+    "door-show": "f7446e0a9eb907b9ce8d73892ee9f56d5d7cb3d02394a33e0c71146294cba737",
+    "tile": "c3ccd461b86eff94c4e45e1551c1268b4bc39bff1b50ddcec4128dff06c47eea",
+    "tile-pause": "64a9ab06622a9b0f32187bacb2211faf26fcc8933ba0e0c172f8874bd6a7335a",
+    "tile-show": "64a9ab06622a9b0f32187bacb2211faf26fcc8933ba0e0c172f8874bd6a7335a",
+    "redo": "04866259e19b195f7716a73baf891c5504e69c30ddb8599c48d3163c591c4fbe",
+    "undo": "6da22c15314d5c868f013069675c65d70dd823701a68f66f1ae998ae9b615c78",
+    "reset": "885a214cf6a46c9e38551aadd9b5714b85ed76b98aae12becb80e91c3f3db31b",
+    "west": "9e4a9b4b8d162caafa94ebf8583216d3e533edc9ef6382234e6a1cd93bf83743",
+    "west-pause": "c6b9f7d6533dfeb333ead50d978e551681f68572947a2218704563ab4952e270",
+    "west-show": "70e7c3b2caa70a2f8f720cc776c403798cf3e7bc7dae262b7be5480bf4d36643",
+    "stop": "853748828e6258f33e266ad7ad520dada89a36834c1f4665bee48dba23d3a85b"
+  },
+  "models": {
+    "before": "5b501802668eab6a26149fef80c75ffeba997df912c130f1a7b062ad97b95c88",
+    "after-wall": "5b501802668eab6a26149fef80c75ffeba997df912c130f1a7b062ad97b95c88",
+    "after-door": "5b501802668eab6a26149fef80c75ffeba997df912c130f1a7b062ad97b95c88",
+    "after-tile": "5b501802668eab6a26149fef80c75ffeba997df912c130f1a7b062ad97b95c88",
+    "redo-model": "8bd203a2f65509e49b401f85a75ba55b233468c20405e2c5c76268270578b5bc",
+    "undo-model": "5b501802668eab6a26149fef80c75ffeba997df912c130f1a7b062ad97b95c88"
+  },
+  "steps": {
+    "steps-0.json": "a8803cd777c0d5181b9abdf039dacf7e75c4a14c9f05f829635b989d8ad32eff",
+    "steps-1.json": "070afdfba8fccb34d9e12a2224e0050881fe5c1b315c138d16f5d44d27411cea",
+    "steps-2.json": "948398820ff45eb36be35b716bf6660799b958e4e7177a6ed24025d6f080f28d",
+    "steps-3.json": "bb5b1c99278d9046ccf48909dc2c09665b605a5cdc3dbd2f1b42c01b45a011cb",
+    "steps-4.json": "5bca448663056661d8c3db54b398cc2171dd66b3e66fc9f0af17a9bc1a555624"
+  },
+  "actions_sha256": "ee3e6c8cf659db67bfa8d27abc51834251bee501a6f8ca368b4334ad1a284494",
+  "acks": 193,
+  "focus": [
+    {
+      "ms": 273470633,
+      "event": "sway-focus",
+      "tag": "start",
+      "windows": [
+        {
+          "focused": true,
+          "pid": 2547280,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "app_id": null,
+          "id": 5
+        }
+      ]
+    }
+  ]
+}

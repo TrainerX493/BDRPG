@@ -1,0 +1,1 @@
+[["click", 960, 82], ["move", 740, 710], ["shot", "wall-show"], ["save", "after-wall"], ["equal", "before", "after-wall"], ["key", "Space"], ["key", "Right"], ["wait", 0.4], ["key", "Up"], ["wait", 0.5], ["shot", "door"], ["key", "Space"], ["shot", "door-pause"], ["click", 960, 82], ["move", 740, 710], ["shot", "door-show"]]

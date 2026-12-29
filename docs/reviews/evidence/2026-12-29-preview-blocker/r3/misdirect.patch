@@ -1,0 +1,13 @@
+diff --git c/desktop/src/preview/panel.rs w/desktop/src/preview/panel.rs
+index 5811bcb8..f345b963 100644
+--- c/desktop/src/preview/panel.rs
++++ w/desktop/src/preview/panel.rs
+@@ -610,7 +610,7 @@ impl Walk {
+                     button: Primary,
+                     pos,
+                     ..
+-                } => !button.interact_rect.contains(*pos),
++                } => false,
+                 Event::PointerButton { .. } | Event::PointerGone => true,
+                 _ => false,
+             }) {

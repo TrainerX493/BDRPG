@@ -1,0 +1,61 @@
+{
+  "case": "b4",
+  "result": {
+    "status": "passed",
+    "step": "end",
+    "reason": null,
+    "editor_sha256": "0cab547a307d28999c77eb65aa57d4b3f78f4a988f60be9179982f0c057d0eac",
+    "project_sha256": "56c792ffa1b4dfb5bf28d2da9ec9613ae3190caa738c38c64169f0fd66ad7494",
+    "size": "1366x768",
+    "scale": 1.5,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": "083a1621d7daa6280802ab92245fc77901dbd4207551aeff3344a50b89f24443",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "captures": {
+    "0-start": "b9b3c985ec2d60b23064d758868ae1593a4106129a8234a51fff6b2c48c3d8ce",
+    "before": "d7e2b820bc0a86a9497724f33181730938b587e63c168638ee43c42db46a4eb7",
+    "empty": "4cb5a8e579a7977945e20f99a85301f00a12d75e8857d249c294612e22e5d2a3",
+    "wall": "0fe2e6c371a841a1f8826a3ffa53df394e8a82a16ff77fdf6b231784e29cb832",
+    "wall-pause": "4cb5a8e579a7977945e20f99a85301f00a12d75e8857d249c294612e22e5d2a3",
+    "door": "468ca13cf8571e18c985f912d481831b575785fcdb10913691a2504b0303afc4",
+    "door-pause": "d04db9bac851635df550d0347ddee1a3e4a9f31c11cfaaf21305ee919b4fde63",
+    "tile": "206a437c380fcd1eccf187bb7c92abaa712bec66af5214deedb913006dddc388",
+    "tile-pause": "2c23470ff283b94263fbc756a0d7086bce564cfad225552003223c10303e1ebe",
+    "redo": "3ac090b77856e30a897623d11c51a5282f378927a7d6f92a0d752107679028c4",
+    "undo": "68395c104bc4ebe96ad667b9aadf2e0f3173b8d403553c6568a445878bb4cee7",
+    "stop": "7abdd3806d87da716bb91fd3ffd2e4ad83210de28e272779faedf4facacbd159"
+  },
+  "models": {
+    "before": "d33e42c5617a6a931d3650d2de8fed3cdc062f364ce465fcb48d2988b6c7a5e7",
+    "redo-model": "ad9ed294834717c8baa3d0082b15c37f716555f880c3092169160ec212f2cad2",
+    "undo-model": "d33e42c5617a6a931d3650d2de8fed3cdc062f364ce465fcb48d2988b6c7a5e7"
+  },
+  "steps": {
+    "steps-0.json": "5a7ee7048e35a5a99dab86ca722b54cf2ef54190e2deedfd3f5b4b57ba6cb2de"
+  },
+  "actions_sha256": "c10fb38e378c3116567fab0b437db889518aecc5ee69e4f00d000396da0ab327",
+  "acks": 137,
+  "focus": [
+    {
+      "ms": 273707243,
+      "event": "sway-focus",
+      "tag": "start",
+      "windows": [
+        {
+          "focused": true,
+          "pid": 2550020,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 910,
+            "height": 512
+          },
+          "app_id": null,
+          "id": 5
+        }
+      ]
+    }
+  ]
+}

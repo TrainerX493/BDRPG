@@ -1,0 +1,8 @@
+# Preserve exact archived reviewer artifacts and patch context.
+*.patch -whitespace
+*.log -whitespace
+*.py -whitespace
+*.txt -whitespace
+*.jsonl -whitespace
+r1-review.md -whitespace
+r3-review.md -whitespace

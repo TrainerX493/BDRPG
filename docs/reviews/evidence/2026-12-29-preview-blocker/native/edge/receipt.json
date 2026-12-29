@@ -1,0 +1,204 @@
+{
+  "case": "edge",
+  "result": {
+    "status": "passed",
+    "step": "end",
+    "reason": null,
+    "editor_sha256": "6e9082cca79a06ce6df978c2e110e3118d057b671986befaaa41d328ca479f97",
+    "project_sha256": "56c792ffa1b4dfb5bf28d2da9ec9613ae3190caa738c38c64169f0fd66ad7494",
+    "size": "1280x720",
+    "scale": 1.0,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": "083a1621d7daa6280802ab92245fc77901dbd4207551aeff3344a50b89f24443",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "captures": {
+    "0-start": "88a14ab6c4e3ca367be1d96f4c04a78f9598e8f0e25ef12e0b604e24a8ba31c4",
+    "generated": "4d7f2b68f69ee91808fd3d743475f0fe421a0cadc2d1eb2f8dc1aa93765422e0",
+    "generated-block": "40e1e3a2ea8faeb1f40e7e08fc7ba62833b714ffdfedc15cc096fa694b0eeb28",
+    "generated-disabled": "eb44b77e541b2a0ba143d31a45c16be88fca56338bc6d2274b593967213d7fbe",
+    "map3": "08221d162fea5c3ba745bf9a9ab340dc0ea994bbd927cde3c3d93ccdd1435579",
+    "open3": "08221d162fea5c3ba745bf9a9ab340dc0ea994bbd927cde3c3d93ccdd1435579",
+    "maps": "48ca9d19169d7b5452adc3fe6a7381b7e8ab6628567d7f2807b7937ba3585129",
+    "three": "ca5b7c68f151e0478afd5c47a5fc73475edf0b864ebe1b1d442135e227a00a2a",
+    "gen-block": "3c0c832c40facf8234f945fde11c0b86abbe7703690c3c81e050611f404e6ab0",
+    "gen-disabled": "3d2da21d15e0c4589e8c9f20e636b2e08f261fd06338d58fbfd0ebb3e672255d",
+    "gen-help": "5e817e5060672d79f8cedd8bc7855768c3071408623fad7826befe9c85a654e3",
+    "four": "889a7ce136b294a461f6024be07b0c66e81bed282b5cafc07f96228635fe4fe4",
+    "none-block": "70afeb977edb697e6af02083d7ee49ed010cc805bdd3debd4c3d859a92410d9e",
+    "none-disabled": "14ff5159f95ff58f353954fc58a11ce09c5d5c7ff1d9319119b6e96f37598e15",
+    "none-help": "f182539da3c6ce44af33f322b889bb86bc174b60ebbf7c559a30112933de546d",
+    "returned": "ca6b0a47a77fb5c5aa7670a4165d7957664d5d474134fad161b70d2d1ef1794a",
+    "narrow": "62c802b38df3c9f958de1784c8d24aa4f759fabddcd8d804f7c64a9c598940a4",
+    "short": "9e2e41cf229cb423fb2818170125d2d4dca1caefd5bd2c0f1f0da99f7cd05430",
+    "after-right": "fc4d38edcef32b061afbb3205bf126a8485a79beb6e6621facc7204cf1c09dd3",
+    "stale": "b04c56ad4fef87033e588c61c19da5cf00c128d9e4a2a10dc3b6e1bf36e4d5ff",
+    "stale-help": "ddbb93a8d1d7679976bdd0cd8ed6e6cf71aa71c39f9f5b63c9f44cffd3b77fe9",
+    "restored": "9e2e41cf229cb423fb2818170125d2d4dca1caefd5bd2c0f1f0da99f7cd05430",
+    "held-edited": "bd90acd0e1fe96e2d146abe38ffee5d1db1bd68da002b3888b1d6a45fd048fe1",
+    "held-undone": "4b7c493156e75abe60637a0601514bddaecd15dc40039e14b9b8d215052ce1ba",
+    "released": "82325815a8dd145ae330ed8f95b7db4f17b828da8afd07a7774186da96fe5c95",
+    "clear": "fae709b5546872c4c36ef024deb7f168b4f03b8e8313dbde74a80d3a160bff66",
+    "undo-clear": "4ded82b4a6c3820776361c48c1be048ca4a2df0ae4eef9fad915220096febe28",
+    "focus-release": "9485c96a19a328625488e08d09e61b7f33712230c791ae432b4dd0d4e9cb29a1",
+    "key1": "99151de31083d4860ad14a0cc0c8a985d0bfa1c357c56ebba6238ea0cbc9dac2",
+    "key2": "4554d0504236ac33bded76b5423bba2a07f7f26d1eb66b44812f769d42ac0c8b",
+    "esc": "99151de31083d4860ad14a0cc0c8a985d0bfa1c357c56ebba6238ea0cbc9dac2",
+    "prev": "99151de31083d4860ad14a0cc0c8a985d0bfa1c357c56ebba6238ea0cbc9dac2",
+    "next": "4554d0504236ac33bded76b5423bba2a07f7f26d1eb66b44812f769d42ac0c8b",
+    "activated": "c1218c6da8088a1830555daac7693522f0189ea889c34b81744fe6db354c11be",
+    "after-key": "c1218c6da8088a1830555daac7693522f0189ea889c34b81744fe6db354c11be",
+    "menu": "17ac866016d4b1db82a57bc3e490476cf28563c31cdbfba57210e25cca7bf677",
+    "dismissed": "df246fc7c72af3369fa186facedd11cc20c79ac4ee9d1e7d8039793ec3003be9",
+    "fresh": "3463964d3e9289670e36aa3dff23cddcd3271245186fa0a26690c3bbb4f89f29",
+    "focus-button": "99151de31083d4860ad14a0cc0c8a985d0bfa1c357c56ebba6238ea0cbc9dac2",
+    "key-activation": "41b542ee1fb0b81378bf7751ba313c0182b1a6a4fcdbe96fea0c1f7b2e08dcb2",
+    "same-ids": "1feba86abe15a8cef16210e01cbefd9399f3ae240ee507fa78edbb810f04d4b0",
+    "pause2": "781421902a49f0506b40ca2dfed4c87975b851f0fe6dd5361542c358a7fb1a8f",
+    "tab1": "c47f9164c4f08e6a7da7f5800e532e9fedf0fadef03102dbc176c5bf309cae00",
+    "tab2": "112fad4f1da67452c9f3b8dc39e9b557945b0a5fa8bdef966cde16db79f276a2",
+    "tab3": "046ca2d34637a64f8613615ecb90c63ee5019e8ea7ef4dcf36bde12df41c2069",
+    "down": "e36c74176b49248f89330ce4eb4ef83bbdab80eebaf27053362901a1fbe2e549",
+    "right": "5aa151196e09fd6a35e5cbc1866cb6f94d6b3123eb138008c3301358dc9acfaf",
+    "left": "e36c74176b49248f89330ce4eb4ef83bbdab80eebaf27053362901a1fbe2e549",
+    "down2": "f864d3d6a1cb9c38eeffc7d46730c3bd0302b3758ac44db5b899937b0c058ec9",
+    "k-focus": "ea603cb28e768d30983e2c46f22f7173ec98957274b52051c368eacbd3371adc",
+    "entered": "ea603cb28e768d30983e2c46f22f7173ec98957274b52051c368eacbd3371adc",
+    "off": "77586495a6e5370c6b742683b04585b2d0153f4ff812bfd688902fff26cb0f92",
+    "off-space": "db63c7162b12883da64663c25c366e866e532281af9f9dd03bdb78a368a49d51",
+    "show2": "edab196de1f856ac8074fa4e96746807400a54e2873724a13ed58d7b6544ae0d",
+    "tabshow": "c68b04b58197b0639bee6ec2ecbacd64af7b72194cb1967677157e5fbf2ac678",
+    "backtab": "edab196de1f856ac8074fa4e96746807400a54e2873724a13ed58d7b6544ae0d",
+    "space2": "edab196de1f856ac8074fa4e96746807400a54e2873724a13ed58d7b6544ae0d",
+    "tab4": "f762c0f73bf57f267329f43454b367f0dc1cb2daa7ed98550f8b339164a7eb12",
+    "tab5": "a136d3b5181273f12d70ed6200ed9bb43437c42e446062dd8f92565ba93c98df",
+    "tab6": "3634113ed0187670a60e8ea1fc8e2df723ee1bbaf408f166108687e2ebdcfd24",
+    "tab7": "e3803a61c2b5b5a121d11660bf406c050b08662064bd009b3e42abb6bb63b410",
+    "outliner": "8dbf978af5613e29d8c740fd5ef997616d833b41fc79b583d910943bc77491ec",
+    "filter": "747714f1d43956bc4173986114049dd8f22d4f123a4812c130bba7dd28442c76",
+    "collapsed": "1f0ca462da9263d75ea7008d973b8a5d36082119722e90aba28aca4424e377b2",
+    "collapsed-show": "7b2d4e8c3028cce69b7323a91560b3efea877be77c84138649060cd9b07886b3",
+    "expanded": "8d7649526ba911dc2d4296e0cce1c737676281701bfcc748ced08233fca16ab4",
+    "target25": "3c0868cd53b59223915ef57aff6691685a1c4ec7e6e214eb8f139603f4655647",
+    "teleported": "1ddb4c9fb001531325bb914df8a53f682ff42290801263f57a30c06cee16a64c",
+    "stopped": "14aab5a45c448b7489b5bf354568ade3570cb1acb3b70c3bf8ad570e300ad7e8",
+    "select": "a755e0f1946a669cec26d9503911de147f322a1ac68c8a2e190e9228ecc4bf32",
+    "selpaused": "adb6869203a738a3d32385ce1730ab6205f86c4fb30c98cfd446540bd40902af",
+    "paste": "2b08de17f5550c22f22422def469074b76e9c5c2cbca4904f79fed4b3e4e603c",
+    "paste-refused": "2b08de17f5550c22f22422def469074b76e9c5c2cbca4904f79fed4b3e4e603c",
+    "cancelled": "a3ac9ce4046dcabeca0e093874a2bbcc5c82243598fed79926bab496b6f5eaf2",
+    "fresh2": "0a3c91277aa014d1ba0d26f395abb4225c38bc0b6d44f28bbf88c85bf7ddc210",
+    "paste2": "f17131c32cffe1df70dd316f2534ddc259f3288a55e16904b92e6b3ab27e97ba"
+  },
+  "models": {
+    "clear-model": "25576893d24f7731f02571ee48882aebdcee02ba231562bef056259173bfb9e8",
+    "undo-clear-model": "e6eca9b85790811f1ff743c595f8bf1d5bea3b0fc4af79cae1ba9a74efd481ae",
+    "final-model": "e6eca9b85790811f1ff743c595f8bf1d5bea3b0fc4af79cae1ba9a74efd481ae"
+  },
+  "steps": {
+    "steps-0.json": "3faee365e203f8317e816a4654b41f7b2da4ca851106ed697db34688490a5b69",
+    "steps-1.json": "07687566118b9fb0b380589d3a8c9ea380acbdfbfff6075a02aa498405c945de",
+    "steps-10.json": "a8bdaf6b79276214086a2e2f41709f575413cdbc25f5293c5f6ac434aceaa129",
+    "steps-11.json": "8d1479eee3ee4fffc5b6134ab01cb256079748ed0527e0af6bcd098b295d5e43",
+    "steps-12.json": "82f75754bcadf4baa34f3ac013284875e69d83ff1968273edad09d69eae2188d",
+    "steps-13.json": "d7a18dd8384be5902242e0ccdf2381fc86016992286623d23c9ef93a04837e69",
+    "steps-14.json": "e1407d2d3385108abbcc753d04a0001b273ef587b344e39883c4ebb5494d3adb",
+    "steps-15.json": "9621b5db2fcb59fdf74b51aa682f7c38c6d34023c7bb25810e4e6d748fb6fd42",
+    "steps-16.json": "7e23ea4a37bc7d89dd8b4c8adb5df27af359369b9a8c4ef6c152c4198d704955",
+    "steps-17.json": "9e8206a75ff2c90357c3d2545532ccad69ca178fdde097f65519712953d1fbdd",
+    "steps-18.json": "9772f5e2f5ac320aa6875bd6797acafe39fc9ac13615c66f58893aa10b6f5b74",
+    "steps-19.json": "d2a733daba43d5b3821509c2b0ff753cece269fc141144b6edc1f81d59ee1380",
+    "steps-2.json": "8ce97399d604d9229700c6489ed4e2b73dee5ede6d30146f96442134405de273",
+    "steps-20.json": "78037d2723e606d494db81e4f862572e5a8c0b0749ab881d633afe3e2f915670",
+    "steps-21.json": "4987ccd1abfa6f2e9997ff476b32a66e1a3cb88f0a503de96c713b6d05ac1870",
+    "steps-22.json": "49171c3f321ff3099d2f3f860389e7206c77a94d6c99fabc9396b9160236b192",
+    "steps-3.json": "4ed40f87285c7aa33bc330c678774a314d5273ae9a28f70e7ebf5ba1e61f4f9a",
+    "steps-4.json": "c32cf7c59ee9db6d0baaf1af6f685c26f534dd32073e6cf6bb6c6b764651d8ae",
+    "steps-5.json": "bb91102969f707823c365a3c0a01866ae91a8cee488a64011798f4f924249eb3",
+    "steps-6.json": "63ca330a977cded3ea87af46eb0def7d1c52730cf9515e918969c56a9d9d764b",
+    "steps-7.json": "fb7bd5ea73d6f396a26180a13b6b1d50e3224f311ee63998ca02b097de16329c",
+    "steps-8.json": "ae0bb698ea4f321112b6b22aaea75a5e606a697c7346976db3e2b1016aef3e72",
+    "steps-9.json": "7e114f3ca7e529c4e820d192ecbed88824d635dc0b43f94f9f48da02db8e868b"
+  },
+  "actions_sha256": "fd5a2cef55aa608d1b065ca2bebe94cb0fe6af1bd9572f4e5861410a689c0eb1",
+  "acks": 473,
+  "focus": [
+    {
+      "ms": 273726177,
+      "event": "sway-focus",
+      "tag": "start",
+      "windows": [
+        {
+          "focused": true,
+          "pid": 2550293,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "app_id": null,
+          "id": 5
+        }
+      ]
+    },
+    {
+      "ms": 273802195,
+      "event": "sway-focus",
+      "tag": "held",
+      "windows": [
+        {
+          "focused": true,
+          "pid": 2550293,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "app_id": null,
+          "id": 5
+        }
+      ]
+    },
+    {
+      "ms": 273802599,
+      "event": "sway-focus",
+      "tag": "away",
+      "windows": [
+        {
+          "focused": false,
+          "pid": 2550293,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "app_id": null,
+          "id": 5
+        }
+      ]
+    },
+    {
+      "ms": 273803002,
+      "event": "sway-focus",
+      "tag": "back",
+      "windows": [
+        {
+          "focused": true,
+          "pid": 2550293,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "app_id": null,
+          "id": 5
+        }
+      ]
+    }
+  ]
+}

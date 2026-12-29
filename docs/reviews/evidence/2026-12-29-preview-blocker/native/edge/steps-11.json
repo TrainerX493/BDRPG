@@ -1,0 +1,1 @@
+[["move", 1150, 82], ["button", 1], ["wait", 0.3], ["key", "Escape"], ["button", 0], ["settle"], ["move", 700, 710], ["shot", "esc"], ["key", "Shift+Tab"], ["shot", "prev"], ["key", "Tab"], ["shot", "next"], ["key", "Space"], ["shot", "activated"]]

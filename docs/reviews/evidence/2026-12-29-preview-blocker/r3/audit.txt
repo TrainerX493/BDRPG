@@ -1,0 +1,29 @@
+4 fallback src/preview/panel/tests.rs:1637:9 assertion failed: h.get_by_label("Show blocker").accesskit_node().is_disabled()
+fallback patch f3f8f3f08bc8cfcff9b24c96bbb54230766e14ff94d5994d5651a48799d8fbaf log 3d14cd02f4e3953a8e416af17b1d0acc1362e0fdf7b8b3a6bf37aecc289af578 binary af2343a8d9b481aba1f9c97ab06450f4d1569e52a6cd16a7ccb060b084be0fd0
+2 frame src/preview/panel/tests.rs:1552:13 assertion `left == right` failed
+frame patch e1a7210eaeab9bf5454359848e15866df151c71e1b966fc34d0ac2811ac27bfe log cf790edcf2508bf81e4354c1577dffb7eb363dbf57421bdf02c161fdf45ab715 binary 1542b8afd55a03c93d7916758dbf27b20980b2f074c82848946fe48dae2ee58d
+5 gestures src/preview/panel/tests.rs:1744:9 assertion failed: h.get_by_label("Show door").accesskit_node().is_disabled()
+6 gestures src/preview/panel/tests.rs:1833:9 assertion failed: h.get_by_label("Show door").accesskit_node().is_disabled()
+gestures patch 7012735d577337051fb73879075a19360bdad6070539b657772d1aee55a8a34f log cb0fc0ae7e2fc4539427795c305ff7121e55e7590dacba8f8c73a388e1d603ae binary 007829489428314a36dd111f269638ca6bbd463469d3b91d0e81514bc8830ee5
+5 misdirect src/preview/panel/tests.rs:1679:13 assertion `left == right` failed
+misdirect patch 846fca6fa3cfdf8c739ec6a69bbb36825141c2f7fb732802921d34c13e448dad log 210ecf5182be101940e3fb1ceda6e7e20430d3dd955cbfddcbec5431eeb33797 binary f03255615b6d254d6d50b791a6d36e9680ff03733947eb85b86d0adaeca704cb
+7 obstruction src/preview/live.rs:249:9 assertion `left == right` failed
+8 obstruction src/preview/live.rs:249:9 assertion `left == right` failed
+9 obstruction src/preview/live.rs:249:9 assertion `left == right` failed
+10 obstruction src/preview/live.rs:249:9 assertion `left == right` failed
+12 obstruction src/preview/live.rs:249:9 assertion `left == right` failed
+13 obstruction src/preview/live.rs:523:17 assertion `left == right` failed
+15 obstruction src/preview/live.rs:249:9 assertion `left == right` failed
+obstruction patch 56cc0505c90239481ade15615ff92e304ef2b6e7f3d86cb15ad151239093c0a9 log 6800981559c39a22edc5641f264f1cdec2ad341455382465635f9d0c12d5da25 binary eed48ef503b52bc174f51976f084b189ee3e6169f1ca6ac6e714ca0724da746f
+3 other src/preview/panel/tests.rs:1618:5 assertion failed: e.play.blocking_target(&e.session).is_err()
+other patch 91255b1a13250291a881be7e2483e68ee73de5289dfff5f32f5d170342bab82c log 550db19b9d9e787f7ff9c1929bdebb81a8c21b4f277fd7125c650c353ef45561 binary 649958e4cc4cf12dcbdb9a2cf3c2c47efd24dd1d5a5b9c1729c0002fd3dbf43a
+2 pick src/preview/panel/tests.rs:1550:13 assertion `left == right` failed
+pick patch 115b1e4a1d137cbeb91fbcfee43bb0319219daf929c1254a94389d1f6a01fa5d log 1489429654298d0085c412657544c26bc70d69b7411369ea8868a10952c171ea binary a1af5ae29e9b0ca1b90a2c1237c2b2681d4e52f6ee7e3388b74fc77691993f0b
+3 stale src/preview/panel/tests.rs:1599:5 assertion failed: current.play.blocking_target(s).is_err()
+stale patch e1d2102847da09c845c43767272897f7cdbbdf54c28ad139700a457c87870252 log f5eeb5e5e4fa30201c76ba1d0fc939a42bc48c686747b89f0f286f7f5e2185af binary 69a0ece3bdc11b93403dab7184efdb91c30a97b364ea591eb8ee0523025ee107
+1 unknown src/preview/live.rs:565:9 assertion `left == right` failed
+11 unknown src/preview/live.rs:249:9 assertion `left == right` failed
+14 unknown src/preview/live.rs:589:9 assertion `left == right` failed
+15 unknown src/preview/live.rs:617:9 assertion `left == right` failed
+unknown patch b18dd7f86f16010d07b068704d313b3cf0896965f058a8b35dbacf40678edf26 log bdc897752f591cc4e2c7530a8199326bf3273080c45644fc8896c860d9481397 binary bc9f078d7a78d8e296454c456fe5e1ba42c757b2df7c9cc6a95d54c8d40d8130
+distinct 15 of 15 missing []

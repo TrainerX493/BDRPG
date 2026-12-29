@@ -1,0 +1,45 @@
+Running as unit: run-p2632072-i2624739.scope; invocation ID: 9232e994e38344d2a6e85790a59b374e
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-unknown)
+   Compiling bdrpg-editor v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-unknown/desktop)
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-unknown/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 49.60s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/060bac4a0c0e51da/out/bdrpg_editor-060bac4a0c0e51da)
+
+running 4 tests
+test preview::live::tests::a_custom_surface_refusal_does_not_invent_an_authored_tile ... 
+thread 'preview::live::tests::a_custom_surface_refusal_does_not_invent_an_authored_tile' (2632468) panicked at src/preview/live.rs:565:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "East: no clearance", toward: Some(East), blocker: Some(Floor(NodeId(8))) })
+ right: Err(Refusal { reason: "East: no clearance", toward: Some(East), blocker: None })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test preview::live::tests::a_step_never_takes_a_portal_even_one_that_points_the_same_way ... 
+thread 'preview::live::tests::a_step_never_takes_a_portal_even_one_that_points_the_same_way' (2632469) panicked at src/preview/live.rs:589:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "North: no path this way", toward: Some(North), blocker: Some(Floor(NodeId(8))) })
+ right: Err(Refusal { reason: "North: no path this way", toward: Some(North), blocker: None })
+FAILED
+test preview::live::tests::stacked_opposite_walls_do_not_name_a_guess ... 
+thread 'preview::live::tests::stacked_opposite_walls_do_not_name_a_guess' (2632470) panicked at src/preview/live.rs:249:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "North: no path this way", toward: Some(North), blocker: Some(Floor(NodeId(8))) })
+ right: Err(Refusal { reason: "North: no path this way", toward: Some(North), blocker: None })
+FAILED
+test preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear ... 
+thread 'preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear' (2632471) panicked at src/preview/live.rs:617:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "North: multiple routes this way", toward: Some(North), blocker: Some(Floor(NodeId(8))) })
+ right: Err(Refusal { reason: "North: multiple routes this way", toward: Some(North), blocker: None })
+FAILED
+
+failures:
+
+failures:
+    preview::live::tests::a_custom_surface_refusal_does_not_invent_an_authored_tile
+    preview::live::tests::a_step_never_takes_a_portal_even_one_that_points_the_same_way
+    preview::live::tests::stacked_opposite_walls_do_not_name_a_guess
+    preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 632 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

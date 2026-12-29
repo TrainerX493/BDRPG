@@ -1,0 +1,39 @@
+{
+  "case": "other",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "rustup",
+    "run",
+    "1.100.1",
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--release",
+    "--",
+    "--nocapture",
+    "--test-threads=1",
+    "preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map"
+  ],
+  "exit": 101,
+  "patch": "91255b1a13250291a881be7e2483e68ee73de5289dfff5f32f5d170342bab82c",
+  "log": "550db19b9d9e787f7ff9c1929bdebb81a8c21b4f277fd7125c650c353ef45561",
+  "binary": "649958e4cc4cf12dcbdb9a2cf3c2c47efd24dd1d5a5b9c1729c0002fd3dbf43a",
+  "source": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "tests": [
+    {
+      "name": "preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map",
+      "clean": "test preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map ... ok",
+      "failure": "assertion failed: e.play.blocking_target(&e.session).is_err()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "location": "src/preview/panel/tests.rs:1618:5",
+      "survived": false
+    }
+  ]
+}

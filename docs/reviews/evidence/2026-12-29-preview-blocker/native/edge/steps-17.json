@@ -1,0 +1,1 @@
+[["move", 1148, 82], ["button", 1], ["wait", 0.3], ["move", 1090, 82], ["button", 0], ["settle"], ["shot", "off"], ["key", "Space"], ["shot", "off-space"]]
