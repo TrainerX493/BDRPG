@@ -1516,7 +1516,8 @@ impl Canvas {
                 }
             }
         }
-        self.selecting
+        let reserved = self
+            .selecting
             .paint(&painter, frame, view, session, hover, brush);
         if self.inspection.picking || self.selecting.pasting() {
             return;
@@ -1551,7 +1552,13 @@ impl Canvas {
                     // edge, before placing the readout. No egui widget owns input.
                     let target =
                         floor_hover::hover_target(frame, view, point, brush, session.finish_only());
-                    floor_hover::label_position(painter.clip_rect(), target, cursor, text.size())
+                    floor_hover::label_position(
+                        painter.clip_rect(),
+                        target,
+                        cursor,
+                        text.size(),
+                        &reserved,
+                    )
                 } else {
                     // Preserve existing non-Floor hints and their placement.
                     let mut pos = frame.left_bottom() + vec2(8., -text.size().y - 8.);
@@ -1561,14 +1568,16 @@ impl Canvas {
                     {
                         pos.y = cursor.y - text.size().y - 12.;
                     }
-                    pos
+                    Some(pos)
                 };
-                painter.rect_filled(
-                    Rect::from_min_size(pos, text.size()).expand(4.),
-                    2.,
-                    BACKGROUND,
-                );
-                painter.galley(pos, text, HOVER_SIDE);
+                if let Some(pos) = pos {
+                    painter.rect_filled(
+                        Rect::from_min_size(pos, text.size()).expand(4.),
+                        2.,
+                        BACKGROUND,
+                    );
+                    painter.galley(pos, text, HOVER_SIDE);
+                }
             }
         }
         match hover {

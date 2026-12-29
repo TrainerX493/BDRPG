@@ -227,11 +227,48 @@ pub(super) fn hover_target(
 }
 
 /// The hint is only painter output. Try all sides of the target, then all
-/// sides of the pointer when the entire target cannot be kept clear.
-pub(super) fn label_position(frame: Rect, target: Rect, cursor: Pos2, size: Vec2) -> Pos2 {
+/// sides of the pointer when the entire target cannot be kept clear. Never
+/// obscure a previous selection caption just to fit this transient readout.
+pub(super) fn label_position(
+    frame: Rect,
+    target: Rect,
+    cursor: Pos2,
+    size: Vec2,
+    reserved: &[Rect],
+) -> Option<Pos2> {
     let inner = frame.shrink(4.);
     let max = (inner.max - size).max(inner.min);
     let clamp = |at: Pos2| at.clamp(inner.min, max);
+    let clear = |pos, avoid: Option<Rect>| {
+        let background = Rect::from_min_size(pos, size).expand(4.);
+        !avoid.is_some_and(|r| r.intersects(background))
+            && reserved.iter().all(|r| !r.intersects(background))
+            && (reserved.is_empty() || frame.contains_rect(background))
+    };
+    let preferred = cursor + vec2(12., 12.);
+    // If the natural near-cursor sites collide with an older caption, try the
+    // bounded spaces beside its actual background. Include both clip edges:
+    // a small free slot away from the cursor should beat obscuring a label.
+    let gap_position = |avoid: Option<Rect>| {
+        if reserved.is_empty() {
+            return None;
+        }
+        let mut xs = vec![inner.left(), max.x, preferred.x];
+        let mut ys = vec![inner.top(), max.y, preferred.y];
+        for rect in reserved.iter().copied().chain(avoid) {
+            // One point of clearance beyond the four-point background.
+            xs.extend([rect.left() - size.x - 5., rect.right() + 5.]);
+            ys.extend([rect.top() - size.y - 5., rect.bottom() + 5.]);
+        }
+        xs.into_iter()
+            .flat_map(|x| ys.iter().map(move |&y| pos2(x, y)))
+            .map(clamp)
+            .filter(|&pos| clear(pos, avoid))
+            .min_by(|a, b| {
+                a.distance_sq(preferred)
+                    .total_cmp(&b.distance_sq(preferred))
+            })
+    };
     for avoid in [target, Rect::from_center_size(cursor, Vec2::splat(8.))] {
         let gap = 8.;
         for at in [
@@ -241,14 +278,22 @@ pub(super) fn label_position(frame: Rect, target: Rect, cursor: Pos2, size: Vec2
             pos2(cursor.x + gap, avoid.top() - gap - size.y),
         ] {
             let pos = clamp(at);
-            if !Rect::from_min_size(pos, size).expand(4.).intersects(avoid) {
-                return pos;
+            if clear(pos, Some(avoid)) {
+                return Some(pos);
             }
         }
+        if let Some(pos) = gap_position(Some(avoid)) {
+            return Some(pos);
+        }
     }
-    // A tiny/short frame may not even fit the text. The existing clipped
-    // painter keeps it inside the map and never creates a hit target.
-    clamp(cursor + vec2(12., 12.))
+    if reserved.is_empty() {
+        // A tiny/short frame may not even fit the text. The existing clipped
+        // painter keeps it inside the map and never creates a hit target.
+        Some(clamp(preferred))
+    } else {
+        // Only suppress the transient hint when no available slot remains.
+        gap_position(None)
+    }
 }
 
 #[cfg(test)]
@@ -457,7 +502,7 @@ mod tests {
                 frame.center(),
             ] {
                 let target = Rect::from_center_size(center, vec2(26., 26.));
-                let pos = label_position(frame, target, center, text);
+                let pos = label_position(frame, target, center, text, &[]).unwrap();
                 let label = Rect::from_min_size(pos, text).expand(4.);
                 assert!(frame.contains_rect(label), "{frame:?} {label:?}");
                 assert!(!label.intersects(target), "{target:?} {label:?}");
@@ -469,15 +514,59 @@ mod tests {
         let frame = Rect::from_min_size(pos2(10., 20.), vec2(100., 70.));
         let cursor = frame.center();
         let label = Rect::from_min_size(
-            label_position(frame, frame, cursor, vec2(55., 15.)),
+            label_position(frame, frame, cursor, vec2(55., 15.), &[]).unwrap(),
             vec2(55., 15.),
         )
         .expand(4.);
         assert!(frame.contains_rect(label) && !label.contains(cursor));
         // Even an oversized text box is positioned without a negative clamp
         // interval; the painter clips what physically cannot fit.
-        let pos = label_position(frame, frame, cursor, vec2(120., 100.));
+        let pos = label_position(frame, frame, cursor, vec2(120., 100.), &[]).unwrap();
         assert_eq!(pos, frame.min + Vec2::splat(4.));
+    }
+
+    #[test]
+    fn readout_layout_reserves_selection_caption_before_using_available_space() {
+        let frame = Rect::from_min_size(Pos2::ZERO, vec2(350., 180.));
+        let cursor = frame.center();
+        let target = Rect::from_center_size(cursor, Vec2::splat(36.));
+        let size = vec2(280., 30.);
+        // A typical selection summary below the selected cell. The natural
+        // lower hover site would cover it; the same readout fits above.
+        let summary = Rect::from_min_size(pos2(154., 111.), vec2(170., 21.));
+        let original = label_position(frame, target, cursor, size, &[]).unwrap();
+        assert!(Rect::from_min_size(original, size)
+            .expand(4.)
+            .intersects(summary));
+        let pos = label_position(frame, target, cursor, size, &[summary]).unwrap();
+        let background = Rect::from_min_size(pos, size).expand(4.);
+        assert!(frame.contains_rect(background));
+        assert!(!background.intersects(target) && !background.intersects(summary));
+        assert!(background.bottom() < target.top());
+
+        // When a caption also prevents the natural top site, another clear
+        // slot still wins if it exists. A fully reserved view has none.
+        let top = Rect::from_min_size(pos2(0., 0.), vec2(350., 32.));
+        let pos = label_position(frame, target, cursor, size, &[summary, top]).unwrap();
+        let background = Rect::from_min_size(pos, size).expand(4.);
+        assert!(
+            frame.contains_rect(background)
+                && !background.intersects(target)
+                && !background.intersects(summary)
+                && !background.intersects(top)
+        );
+        assert!(label_position(frame, target, cursor, size, &[frame]).is_none());
+    }
+
+    fn caption_background(output: &egui::FullOutput, expected: &str) -> Rect {
+        let index = output.shapes.iter().position(|shape| {
+            matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == expected)
+        }).expect("caption painted");
+        let egui::Shape::Rect(background) = &output.shapes[index.checked_sub(1).unwrap()].shape
+        else {
+            panic!("caption background painted immediately before the text");
+        };
+        background.rect
     }
 
     fn rendered_hints(output: &egui::FullOutput) -> Vec<(&egui::epaint::TextShape, Rect)> {
@@ -512,6 +601,8 @@ mod tests {
             s.begin_stroke((x, 0.5));
             assert!(s.finish_stroke().unwrap());
         }
+        let redo_map = s.map().dungeon().clone();
+        let redo_revision = s.revision();
         assert!(s.undo());
         assert!(s.can_undo() && s.can_redo());
         s.save().unwrap();
@@ -544,6 +635,8 @@ mod tests {
                     ..Default::default()
                 },
                 |ui| {
+                    // A separate toolbar-sized region above the Map View.
+                    ui.allocate_space(vec2(ui.available_width(), 18.));
                     canvas.show(ui, s, &mut None, &keys, false, None);
                 },
             )
@@ -565,8 +658,29 @@ mod tests {
             assert!(!text.visual_bounding_rect().intersects(
                 view.rect_to_screen(frame, Rect::from_min_size(pos2(0., 0.), Vec2::splat(1.)))
             ));
+            // Real painted backgrounds, not merely the text shapes: the
+            // existing selected-area label must stay visible under hover.
+            let summary = caption_background(&out, "1 × 1 · 1 floor · 0 sides");
+            let hint = caption_background(&out, expected);
+            assert!(clip.contains_rect(summary) && clip.contains_rect(hint));
+            assert!(!summary.intersects(hint), "{summary:?} {hint:?}");
             out.drop_without_applying_deltas();
         }
+        // Empty world column, then a pointer move into the non-map area.
+        // The hint is not latched to its last successful tile.
+        let empty_column = view.to_screen(frame, pos2(0.5, -0.5));
+        assert!(frame.contains(empty_column));
+        let out = draw(&mut canvas, &mut s, vec![Event::PointerMoved(empty_column)]);
+        assert!(rendered_hints(&out).is_empty());
+        out.drop_without_applying_deltas();
+        let out = draw(&mut canvas, &mut s, vec![Event::PointerMoved(west)]);
+        assert_eq!(rendered_hints(&out).len(), 1);
+        out.drop_without_applying_deltas();
+        let other_area = pos2(frame.center().x, frame.top() - 6.);
+        assert!(screen.contains(other_area) && !frame.contains(other_area));
+        let out = draw(&mut canvas, &mut s, vec![Event::PointerMoved(other_area)]);
+        assert!(rendered_hints(&out).is_empty());
+        out.drop_without_applying_deltas();
         let out = draw(&mut canvas, &mut s, vec![Event::PointerGone]);
         assert!(rendered_hints(&out).is_empty());
         out.drop_without_applying_deltas();
@@ -602,6 +716,17 @@ mod tests {
             std::fs::read(root.path().join("project.json")).unwrap(),
             saved
         );
+
+        // Check the actual retained branch, not just the enabled Redo flag.
+        assert!(s.redo());
+        assert_eq!(s.map().dungeon(), &redo_map);
+        assert_eq!(s.revision(), redo_revision);
+        assert!(s.undo());
+        assert_eq!(s.map().dungeon(), &before);
+        assert_eq!(s.revision(), revision);
+        assert!(!s.unsaved());
+        assert_eq!(s.clipboard(), Some(&clipboard));
+        assert_eq!(s.orientation(), orientation);
 
         // A normal map click at a point currently covered by the painted hint
         // must go through to the map, not a new interactive widget.
