@@ -109,33 +109,60 @@ fn finish_only_first_map_press_uses_pending_exact_height_and_refuses_invalid_dra
             // Same-band nonexact height, so a bad elevation target must not merely
             // pick the nearest floor rendered under the cursor.
             for split in [false, true] {
-                let root = tempfile::tempdir().unwrap();
-                let (mut h, before) = finish_harness(root.path(), scale, 5);
-                h.get_by_label("Finish only").click();
-                h.run();
-                h.get_by_label("Steps").click();
-                h.run();
-                assert!(h.state().session.smooth_paint_default());
                 let (x, input, anchor, side) = if from_upper {
                     (-0.08, "0.43", cell(-1, 0, 43), Side::East)
                 } else {
                     (0.08, "0.13", cell(0, 0, 13), Side::West)
                 };
+                let root = tempfile::tempdir().unwrap();
+                let (mut h, before) = finish_harness(root.path(), scale, anchor.level.tenths());
+                h.get_by_label("Finish only").click();
+                h.run();
+                h.get_by_label("Steps").click();
+                h.run();
+                assert!(h.state().session.smooth_paint_default());
                 let expected = changed(&before);
-                for invalid in ["0.123", "0.05"] {
-                    begin_elevation_input(&mut h, invalid);
-                    if split {
-                        h.run();
-                    }
-                    let at = world(&h, x, 0.5);
-                    elevation_button(&mut h, at, true);
-                    elevation_button(&mut h, at, false);
+                // The committed height would change this edge, so falling back
+                // to it after typing an invalid draft must not start a stroke.
+                let at = world(&h, x, 0.5);
+                assert!(h.state().session.would_change((x, 0.5)));
+                begin_elevation_input(&mut h, "0.123");
+                if split {
                     h.run();
-                    let s = &h.state().session;
-                    assert_eq!(s.map().dungeon(), &before);
-                    assert_eq!(s.revision(), 0);
-                    assert!(s.stroke().is_none());
                 }
+                elevation_button(&mut h, at, true);
+                h.step();
+                let s = &h.state().session;
+                assert_eq!(s.elevation, anchor.level);
+                assert!(s.stroke().is_none());
+                assert_eq!(s.map().dungeon(), &before);
+                assert_eq!(s.revision(), 0);
+                elevation_button(&mut h, at, false);
+                h.run();
+                let s = &h.state().session;
+                assert!(s.stroke().is_none());
+                assert_eq!(s.map().dungeon(), &before);
+                assert_eq!(s.revision(), 0);
+
+                // A valid but nonexact height in the same band is allowed
+                // to commit as a cursor setting, but yields no edge edits.
+                begin_elevation_input(&mut h, "0.05");
+                if split {
+                    h.run();
+                }
+                let at = world(&h, x, 0.5);
+                elevation_button(&mut h, at, true);
+                h.step();
+                let s = &h.state().session;
+                assert_eq!(s.elevation.tenths(), 5);
+                assert!(s.stroke().unwrap().edges().is_empty());
+                assert_eq!(s.map().dungeon(), &before);
+                assert_eq!(s.revision(), 0);
+                elevation_button(&mut h, at, false);
+                h.run();
+                assert!(h.state().session.stroke().is_none());
+                assert_eq!(h.state().session.map().dungeon(), &before);
+                assert_eq!(h.state().session.revision(), 0);
                 begin_elevation_input(&mut h, input);
                 if split {
                     h.run();
@@ -238,28 +265,43 @@ fn finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_rep
                     assert!(h.get_by_label(label).is_focused());
                 }
                 let case = format!("{scale}× finish={start_finish_only} batch_release={batch_release} new_press={new_press}");
-                let at = if start_finish_only {
-                    world(&h, 0.08, 0.5)
+                let (at, end) = if start_finish_only {
+                    // Drag along the shared edge, crossing a grid corner but
+                    // retaining that same supported edge in the preview.
+                    (world(&h, 0.04, 0.15), world(&h, 0.04, 0.92))
                 } else {
-                    world(&h, 0.5, 0.5)
+                    (world(&h, 0.5, 0.5), world(&h, 0.5, 1.5))
                 };
-                let next = world(&h, 0.5, 1.5);
+                let next = world(&h, 0.5, -0.5);
                 elevation_button(&mut h, at, true);
                 h.step();
                 assert!(h.get_by_label("Finish only").is_focused(), "{case}");
-                assert!(h.ctx.input(|i| i.pointer.primary_down()), "{case}");
+                h.input_mut().events.push(egui::Event::PointerMoved(end));
+                h.step();
+                assert!(h.get_by_label("Finish only").is_focused(), "{case}");
+                // A genuine moved drag, not a click whose release would
+                // surrender the checkbox's focus through normal egui input.
+                assert!(
+                    h.ctx
+                        .input(|i| i.pointer.primary_down() && i.pointer.is_decidedly_dragging()),
+                    "{case}"
+                );
                 let s = &h.state().session;
                 let stroke = s.stroke().unwrap();
                 if start_finish_only {
                     assert_eq!(stroke.edges(), [cell(0, 0, 13).edge(Side::West)], "{case}");
                 } else {
-                    assert_eq!(stroke.cells(), [(0, 0)], "{case}");
+                    assert_eq!(stroke.cells().len(), 2, "{case}");
+                    assert!(
+                        stroke.cells().contains(&(0, 0)) && stroke.cells().contains(&(0, 1)),
+                        "{case}"
+                    );
                 }
                 assert_eq!(s.map().dungeon(), &before, "{case}");
                 h.input_mut().events.push(egui::Event::Text(" ".into()));
                 elevation_keys(&mut h, &[Key::Space]);
                 if batch_release {
-                    elevation_button(&mut h, at, false);
+                    elevation_button(&mut h, end, false);
                 }
                 if new_press {
                     elevation_button(&mut h, next, true);
@@ -271,7 +313,7 @@ fn finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_rep
                 assert_eq!(s.map().dungeon(), &before, "{case}");
                 assert_eq!(s.revision(), 0, "{case}");
                 if !batch_release || new_press {
-                    elevation_button(&mut h, if new_press { next } else { at }, false);
+                    elevation_button(&mut h, if new_press { next } else { end }, false);
                 }
                 h.run();
                 let s = &h.state().session;
@@ -301,6 +343,98 @@ fn finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_rep
                 assert_eq!(s.revision(), 1, "{case}");
                 assert_eq!(s.map().retained_undo_depth(), 1, "{case}");
             }
+        }
+    }
+}
+
+#[test]
+fn finish_only_stationary_click_release_with_space_keeps_stock_focus_and_original_stroke() {
+    for scale in [1., 1.5] {
+        for start_finish_only in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let (mut h, before) = finish_harness(root.path(), scale, 13);
+            if start_finish_only {
+                h.get_by_label("Finish only").click();
+                h.run();
+            }
+            h.get_by_label("Steps").click();
+            h.run();
+            begin_elevation_input(&mut h, "0.13");
+            h.run();
+            for label in ["Auto Wall", "Ramps", "Finish only"] {
+                h.key_press(Key::Tab);
+                h.run();
+                assert!(h.get_by_label(label).is_focused());
+            }
+            assert_eq!(
+                h.ctx
+                    .options(|options| options.input_options.surrender_focus_on),
+                egui::SurrenderFocusOn::Clicks
+            );
+            let at = if start_finish_only {
+                world(&h, 0.08, 0.5)
+            } else {
+                world(&h, 0.5, 0.5)
+            };
+            elevation_button(&mut h, at, true);
+            h.step();
+            assert!(h.get_by_label("Finish only").is_focused());
+            assert!(h
+                .ctx
+                .input(|input| input.pointer.could_any_button_be_click()));
+            assert!(h.state().session.stroke().is_some());
+            assert_eq!(h.state().session.map().dungeon(), &before);
+            // Distinguish this from a real drag. Egui 0.36.2 defaults to
+            // surrender on clicks. Checkbox::ui reads its previous response
+            // for styling before allocating the real checkbox; on this
+            // release outside, that read relinquishes focus, so the batched
+            // Space isn't an accepted checkbox activation.
+            h.input_mut().events.push(egui::Event::Text(" ".into()));
+            elevation_keys(&mut h, &[Key::Space]);
+            elevation_button(&mut h, at, false);
+            h.step();
+            assert!(h.ctx.input(|input| input.pointer.any_click()));
+            assert!(!h.get_by_label("Finish only").is_focused());
+            let s = &mut h.state_mut().session;
+            let posted = changed(&before);
+            assert_eq!(s.finish_only(), start_finish_only);
+            assert!(s.stroke().is_none());
+            assert_eq!(s.map().dungeon(), &posted);
+            assert_eq!(s.revision(), 1);
+            assert_eq!(s.map().retained_undo_depth(), 1);
+            assert!(s.undo());
+            assert_eq!(s.map().dungeon(), &before);
+            assert!(!s.can_undo());
+            assert!(s.redo());
+            assert_eq!(s.map().dungeon(), &posted);
+            h.run();
+            // An actual fresh activation still works, without changing the
+            // model until the fresh stroke in the newly selected mode.
+            h.get_by_label("Finish only").click();
+            h.run();
+            assert_eq!(h.state().session.finish_only(), !start_finish_only);
+            assert_eq!(h.state().session.revision(), 1);
+            let (fresh, expected) = if start_finish_only {
+                let id = posted.next_node_id().unwrap();
+                (
+                    world(&h, 0.5, 1.5),
+                    posted
+                        .edited(&[
+                            Edit::Paint(id, cell(0, 1, 13)),
+                            Edit::PaintFinish(id, Finish::Ramp),
+                        ])
+                        .unwrap(),
+                )
+            } else {
+                h.get_by_label("Ramps").click();
+                h.run();
+                (world(&h, 0.08, 0.5), before)
+            };
+            elevation_button(&mut h, fresh, true);
+            elevation_button(&mut h, fresh, false);
+            h.run();
+            assert_eq!(h.state().session.map().dungeon(), &expected);
+            assert_eq!(h.state().session.revision(), 2);
         }
     }
 }

@@ -424,6 +424,189 @@ fn finish_only_remembers_level_and_walled_pairs_and_respects_read_only_anchor() 
 }
 
 #[test]
+fn finish_only_keeps_door_opening_permissions_and_roof_clearance() {
+    use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
+    use bdrpg::navigation::{LinkId::Neighbor, Obstruction, Travel, Traversal};
+
+    let [low, high] = [NodeId(1), NodeId(2)];
+    let boundary_id = BoundaryId(18);
+    let roof = SurfaceId(1);
+    for kind in [Some(BoundaryKind::Door), Some(BoundaryKind::Opening), None] {
+        let dir = TestDir::new();
+        let top = if kind.is_none() { 70 } else { 30 };
+        let mut edits = vec![
+            Edit::SetExteriorWalls(true),
+            Edit::SetFinish(low, high, Finish::Step),
+        ];
+        let (travel, verdict) = if let Some(kind) = kind {
+            // A wide/tall authored doorway is traversable at either finish;
+            // its ID and authorization still belong to the same ordinary link.
+            edits.extend([
+                Edit::SetDimensions(bdrpg::metrics::Dimensions {
+                    wall_height_mm: 4000,
+                    door_height_mm: 3000,
+                    ..Default::default()
+                }),
+                Edit::SetBoundary(
+                    low,
+                    Side::East,
+                    Boundary {
+                        id: boundary_id,
+                        kind,
+                    },
+                ),
+            ]);
+            let travel = if kind == BoundaryKind::Door {
+                Travel::Door(boundary_id)
+            } else {
+                Travel::Walk
+            };
+            (travel, Traversal::Walk)
+        } else {
+            // Same obstructed ordinary pair as ordinary_elevation_routes.rs:
+            // both centers are clear, but the admitted .70 route hits a roof.
+            edits.extend([
+                Edit::Layout(LayoutEdit::SetSubdivisions(20)),
+                Edit::Layout(LayoutEdit::AddSurface(
+                    roof,
+                    Surface {
+                        min: [19, 0],
+                        max: [21, 20],
+                        level: Elevation::from_tenths(80).unwrap(),
+                    },
+                )),
+            ]);
+            (
+                Travel::Walk,
+                Traversal::Blocked(Obstruction::Surface(SurfaceRef::Custom(roof))),
+            )
+        };
+        let mut editor = session_with(
+            &dir,
+            &[fractional_cell(0, 0, 0), fractional_cell(1, 0, top)],
+            &edits,
+        );
+        let before = editor.map().dungeon().clone();
+        let baseline = before.compile();
+        editor.set_finish_only(true);
+        for (finish, ticks, point) in [
+            (Finish::Ramp, 0, (0.92, 0.5)),
+            (Finish::Step, top, (1.08, 0.5)),
+        ] {
+            editor.elevation = Elevation::from_tenths(ticks).unwrap();
+            editor.set_smooth_paint_default(finish == Finish::Ramp);
+            assert!(
+                click(&mut editor, Tool::Floor, point),
+                "{kind:?} {finish:?}"
+            );
+            let expected = before
+                .edited(&[Edit::SetFinish(low, high, finish)])
+                .unwrap();
+            assert_eq!(editor.map().dungeon(), &expected);
+            let compiled = editor.compiled();
+            assert_eq!(compiled.links(), baseline.links());
+            assert_eq!(
+                compiled.ramps().contains_key(&(low, high)),
+                finish == Finish::Ramp
+            );
+            for (a, b) in [(low, high), (high, low)] {
+                let link = Neighbor(a, b);
+                assert_eq!(compiled.links()[&link].travel, travel);
+                assert_eq!(
+                    compiled.traversal(link),
+                    Some(&verdict),
+                    "{kind:?} {finish:?} {link:?}"
+                );
+                let mut player = compiled.try_preview_at(a).unwrap();
+                if travel == Travel::Door(boundary_id) {
+                    assert_eq!(player.try_follow(link, |_| false), Err(FollowError::Denied));
+                    assert_eq!(player.current(), a);
+                }
+                match verdict {
+                    Traversal::Walk => {
+                        player.try_follow(link, |_| true).unwrap();
+                        assert_eq!(player.current(), b);
+                    }
+                    Traversal::Blocked(cause) => {
+                        assert_eq!(
+                            player.try_follow(link, |_| true),
+                            Err(FollowError::Blocked(cause))
+                        );
+                        assert_eq!(player.current(), a);
+                    }
+                    Traversal::Portal => unreachable!(),
+                }
+            }
+        }
+        assert_eq!(editor.map().dungeon(), &before);
+    }
+}
+
+#[test]
+fn finish_only_axis_locked_stroke_skips_unsupported_edges_and_off_axis_pair() {
+    for shape in [BrushShape::Freehand, BrushShape::Line] {
+        let dir = TestDir::new();
+        let mut editor = session(
+            &dir,
+            &[
+                fractional_cell(0, 0, 13),
+                fractional_cell(1, 0, 43),
+                fractional_cell(0, 1, 13),
+                fractional_cell(1, 1, 84), // .71, unsupported
+                fractional_cell(0, 2, 13),
+                fractional_cell(1, 2, 43),
+                fractional_cell(2, 2, 13), // eligible off-axis edge from #6 to #7
+            ],
+        );
+        let before = editor.map().dungeon().clone();
+        editor.elevation = Elevation::from_tenths(13).unwrap();
+        editor.set_finish_only(true);
+        editor.set_smooth_paint_default(true);
+        editor.brush_shape = shape;
+        let start = (0.99, 0.08);
+        let end = (2.85, 2.92);
+        editor.begin_stroke_with_axis(start, true);
+        editor.extend_stroke((0.99, 1.08)); // lock to Z first
+        editor.extend_stroke(end); // cross far enough toward x=2 to hit an otherwise valid side
+        let stroke = editor.stroke().unwrap();
+        assert_eq!(
+            stroke.edges(),
+            [0, 2].map(|z| fractional_cell(0, z, 13).edge(Side::East)),
+            "{shape:?}"
+        );
+        assert!(stroke.cells().is_empty());
+        assert_eq!(editor.map().dungeon(), &before);
+        assert!(editor.finish_stroke().unwrap());
+        let expected = before
+            .edited(&[
+                Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
+                Edit::SetFinish(NodeId(5), NodeId(6), Finish::Ramp),
+            ])
+            .unwrap();
+        assert_eq!(editor.map().dungeon(), &expected);
+        assert_eq!(editor.revision(), 1);
+        assert!(editor.undo());
+        assert!(!editor.can_undo());
+        assert_eq!(editor.map().dungeon(), &before);
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon(), &expected);
+        assert!(editor.undo());
+        // Independently show that the off-axis pair is reachable, not an
+        // invalid target hidden by the fixture. An unconstrained Freehand
+        // walk travels east after the first vertical segment.
+        editor.brush_shape = BrushShape::Freehand;
+        editor.begin_stroke(start);
+        editor.extend_stroke((0.99, 1.08));
+        editor.extend_stroke(end);
+        let off_axis = fractional_cell(2, 2, 13).edge(Side::West);
+        assert!(editor.stroke().unwrap().edges().contains(&off_axis));
+        editor.cancel_stroke();
+        assert_eq!(editor.map().dungeon(), &before);
+        assert!(editor.can_redo());
+    }
+}
+
+#[test]
 fn finish_only_side_shapes_latch_finish_and_commit_one_stroke() {
     for shape in [
         BrushShape::Freehand,
