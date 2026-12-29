@@ -9,6 +9,7 @@ pub(in crate::preview) enum OrthographicView {
     Front,
     Side,
     Top,
+    Isometric,
 }
 
 impl OrthographicView {
@@ -16,7 +17,7 @@ impl OrthographicView {
         match self {
             Self::Front => Self::Side,
             Self::Side => Self::Top,
-            Self::Top => Self::Front,
+            Self::Top | Self::Isometric => Self::Front,
         }
     }
 
@@ -25,16 +26,23 @@ impl OrthographicView {
             Self::Front => "Front",
             Self::Side => "Side",
             Self::Top => "Top",
+            Self::Isometric => "Isometric",
         }
     }
 
     // Right, down and depth towards the eye, respectively:
-    // North-facing Front, East-facing Side, North-up Top.
+    // North-facing Front, East-facing Side, North-up Top; the Isometric
+    // eye is above the southeast corner, looking toward the northwest.
     fn axes(self, [x, y, z]: [f64; 3]) -> [f64; 3] {
         match self {
             Self::Front => [x, -y, z],
             Self::Side => [z, -y, -x],
             Self::Top => [x, z, y],
+            Self::Isometric => [
+                (x - z) * std::f64::consts::FRAC_1_SQRT_2,
+                (x + z - 2. * y) / 6_f64.sqrt(),
+                (x + y + z) / 3_f64.sqrt(),
+            ],
         }
     }
 }
@@ -172,11 +180,30 @@ fn rasterize_camera(
             .into_iter()
             .zip(block.max)
             .all(|(lo, hi)| lo.is_finite() && hi.is_finite() && lo <= hi);
-        for point in [block.min, block.max] {
+        let mut include = |point| {
             let screen = view.axes(point);
             for a in 0..2 {
                 min[a] = min[a].min(screen[a]);
                 max[a] = max[a].max(screen[a]);
+            }
+        };
+        if view == OrthographicView::Isometric {
+            // An oblique projection mixes signed world axes. The extrema can
+            // lie at mixed corners, not at min/max of the 3D box. Enclose all
+            // actual faces conservatively, including sloped parts, but draw
+            // only the existing real faces below (never the fit box).
+            for x in [block.min[0], block.max[0]] {
+                for y in [block.min[1], block.max[1]] {
+                    for z in [block.min[2], block.max[2]] {
+                        include([x, y, z]);
+                    }
+                }
+            }
+        } else {
+            // The signed cardinal permutations need only the two opposite
+            // corners. Preserve their established fitting path exactly.
+            for point in [block.min, block.max] {
+                include(point);
             }
         }
         parts.push((block, material, profile));
@@ -768,6 +795,226 @@ mod tests {
         );
     }
 
+    // Independent literal isometric projection for the test's geometry and
+    // pixel-centre oracles, rather than asking the renderer where to sample.
+    fn isometric_literal([x, y, z]: [f64; 3]) -> [f64; 3] {
+        let s = 2_f64.sqrt();
+        let t = 6_f64.sqrt();
+        let n = 3_f64.sqrt();
+        [
+            x / s - z / s,
+            x / t - 2. * y / t + z / t,
+            x / n + y / n + z / n,
+        ]
+    }
+
+    #[test]
+    fn isometric_axes_and_fit_include_mixed_signed_corners() {
+        let view = OrthographicView::Isometric;
+        // Literal southeast/above viewpoint: E goes down-right, S goes
+        // down-left, up goes straight up, all three equally foreshortened.
+        let a = 0.5_f64.sqrt();
+        let b = (1. / 6_f64).sqrt();
+        let c = (1. / 3_f64).sqrt();
+        let basis = [
+            (view.axes([1., 0., 0.]), [a, b, c]),
+            (view.axes([0., 1., 0.]), [0., -2. * b, c]),
+            (view.axes([0., 0., 1.]), [-a, b, c]),
+        ];
+        for (actual, expected) in basis {
+            for (got, want) in actual.into_iter().zip(expected) {
+                close(got, want);
+            }
+            close(actual[0].hypot(actual[1]), (2. / 3_f64).sqrt());
+            close(actual.iter().map(|n| n * n).sum(), 1.);
+        }
+        assert_eq!(view.next(), OrthographicView::Front);
+        assert_eq!(view.label(), "Isometric");
+
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetExteriorWalls(false),
+                tile(1, -2, -1, -20),
+                tile(2, 0, 2, 30),
+                tile(3, 4, -3, 60),
+            ])
+            .unwrap()
+            .compile();
+        let raster = rasterize(&map, view, SIZE).unwrap();
+        // The literal boxes are [-4,-.5,-2]..[-2,-.5,0],
+        // [0,.75,4]..[2,.75,6], [8,1.5,-6]..[10,1.5,-4].
+        // In the oblique right axis, the farthest left and right corners
+        // are (x,z)=(0,6) and (10,-6), *neither* a min or max 3D corner.
+        let min = [-6. * a, -5. * b];
+        let extent = [22. * a, 11.5 * b];
+        for axis in 0..2 {
+            close(raster.fit.min[axis], min[axis]);
+            close(raster.fit.extent[axis], extent[axis]);
+        }
+        let ppm = (0.88 * SIZE[0] as f64 / extent[0]).min(0.88 * SIZE[1] as f64 / extent[1]);
+        close(raster.fit.pixels_per_meter, ppm);
+        // Each literal tile has visible interior, and every visible pixel
+        // remains inside the usual 6% margins (with rounding allowance).
+        for (point, color) in [
+            ([-3., -0.5, -1.], FLOOR[1]),
+            ([1., 0.75, 5.], FLOOR[0]),
+            ([9., 1.5, -5.], FLOOR[1]),
+        ] {
+            let projected = isometric_literal(point);
+            let [x, y] = std::array::from_fn(|axis| {
+                (SIZE[axis] as f64 * 0.5 + (projected[axis] - min[axis] - extent[axis] * 0.5) * ppm)
+                    .floor() as usize
+            });
+            assert_eq!(raster.image[(x, y)], color, "{point:?}");
+            let v = min[1] + extent[1] * 0.5 + (y as f64 + 0.5 - SIZE[1] as f64 * 0.5) / ppm;
+            // On y=height, x+z=sqrt(6)*v+2*height.
+            close(
+                raster.depth[y * SIZE[0] + x],
+                2_f64.sqrt() * v + 3_f64.sqrt() * point[1],
+            );
+        }
+        for (i, &color) in raster.image.pixels.iter().enumerate() {
+            if color != VOID {
+                let (x, y) = (i % SIZE[0], i / SIZE[0]);
+                assert!(x > 44 && x < 724, "horizontal margin: {x}");
+                assert!(y > 24 && y < 408, "vertical margin: {y}");
+            }
+        }
+    }
+
+    #[test]
+    fn isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders() {
+        let view = OrthographicView::Isometric;
+        let size = [81, 61];
+        // Translating a floor by (+2,+2,+2)m is along the eye direction:
+        // its silhouette is identical, but it must fully occlude the far
+        // floor. Assign IDs in both depth orders to check either draw order.
+        for [first, second] in [
+            [tile(1, 0, 0, 0), tile(2, 1, 1, 80)],
+            [tile(1, 1, 1, 80), tile(2, 0, 0, 0)],
+        ] {
+            let map = Dungeon::default()
+                .edited(&[Edit::SetExteriorWalls(false), first, second])
+                .unwrap()
+                .compile();
+            let (_, fitted) = render_orthographic(&map, view, size, None).unwrap();
+            let [u, v, _] = isometric_literal([3., 2., 3.]);
+            // At this manual zoom the whole viewport lies inside the diamond
+            // of each projected floor, despite every quad vertex being outside.
+            let span = 0.5;
+            let raster = rasterize_camera(
+                &map,
+                view,
+                size,
+                Some(OrthographicCamera {
+                    center: [u, v],
+                    span,
+                    ..fitted
+                }),
+            )
+            .unwrap();
+            for y in 0..size[1] {
+                let at_v = v + (y as f64 + 0.5 - size[1] as f64 * 0.5) * span / size[1] as f64;
+                let near = 2_f64.sqrt() * at_v + 2. * 3_f64.sqrt();
+                for x in 0..size[0] {
+                    assert_eq!(raster.image[(x, y)], FLOOR[0]);
+                    close(raster.depth[y * size[0] + x], near);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn isometric_manual_clipping_keeps_real_ramp_step_door_gap_and_wall() {
+        let view = OrthographicView::Isometric;
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetExteriorWalls(false),
+                tile(1, 0, 0, 0),
+                tile(2, 1, 0, 30),
+                tile(3, 2, 0, 60),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetSmoothUphill(NodeId(2), true),
+                tile(11, 6, 0, 40),
+                tile(12, 6, 1, 0),
+                tile(13, 9, 0, 0),
+                side(13, Side::South, BoundaryKind::Door, 2),
+                tile(14, 11, 2, 0),
+                side(14, Side::South, BoundaryKind::Wall, 3),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.ramps().len(), 2);
+        assert!(!map.step_risers().is_empty());
+        // Odd raster dimensions put the literal projected world point at the
+        // exact centre of a real pixel, independent of screen rounding.
+        let size = [81, 61];
+        let (_, fitted) = render_orthographic(&map, view, size, None).unwrap();
+        let span = 0.5;
+        let manual = |world| {
+            let [u, v, _] = isometric_literal(world);
+            rasterize_camera(
+                &map,
+                view,
+                size,
+                Some(OrthographicCamera {
+                    center: [u, v],
+                    span,
+                    ..fitted
+                }),
+            )
+            .unwrap()
+        };
+        // True ramp y=.375*(x-1), extending x=1..5 and z=0..2. At
+        // this zoom every pixel is inside the ramp, and all four projected
+        // external vertices are outside. Solve the actual ramp intersection
+        // from each pixel centre, including checker transitions after clip.
+        let ramp_center = [3.5, 0.9375, 1.];
+        let ramp = manual(ramp_center);
+        let [u, v, _] = isometric_literal(ramp_center);
+        let mut checker_seen = [false; 2];
+        for y in 0..size[1] {
+            for x in 0..size[0] {
+                let u = u + (x as f64 + 0.5 - size[0] as f64 * 0.5) * span / size[1] as f64;
+                let v = v + (y as f64 + 0.5 - size[1] as f64 * 0.5) * span / size[1] as f64;
+                let wx = (6_f64.sqrt() * v + 2_f64.sqrt() * u - 0.75) / 1.25;
+                let wz = wx - 2_f64.sqrt() * u;
+                let wy = (wx - 1.) * 0.375;
+                assert!((1. ..5.).contains(&wx) && (0. ..2.).contains(&wz));
+                close(ramp.depth[y * size[0] + x], (wx + wy + wz) / 3_f64.sqrt());
+                // Avoid choosing a side at the mathematically shared checker
+                // seam, but demand color/depth everywhere else on both cells.
+                let tile = wx / 2.;
+                if (tile - tile.round()).abs() > 1e-8 {
+                    let checker = tile.floor() as usize % 2;
+                    assert_eq!(ramp.image[(x, y)], FLOOR[checker]);
+                    checker_seen[checker] = true;
+                }
+            }
+        }
+        assert_eq!(checker_seen, [true, true]);
+        // South-facing step at z=2 (not a solid floor), the real door
+        // jamb/lintel at z=2.1, and the floor seen *through* its opening.
+        // The floor point [18.65,0,1.45] has a ray through the opening at
+        // [19.3,.65,2.1], not through its jamb or opaque lintel. A separate
+        // authored south wall at z=6.1 retains its real front depth.
+        for (point, paint) in [
+            ([13., 0.5, 2.], RISER),
+            ([19.8, 1.1, 2.1], DOOR),
+            ([19., 2.6, 2.1], DOOR),
+            ([18.65, 0., 1.45], FLOOR[1]),
+            ([23., 1.2, 6.1], WALL),
+        ] {
+            let raster = manual(point);
+            let pixel = [size[0] / 2, size[1] / 2];
+            assert_eq!(raster.image[(pixel[0], pixel[1])], paint, "{point:?}");
+            close(
+                raster.depth[pixel[1] * size[0] + pixel[0]],
+                point.into_iter().sum::<f64>() / 3_f64.sqrt(),
+            );
+        }
+    }
+
     #[test]
     fn orthographic_real_runs_facets_steps_walls_and_door_openings() {
         // The isolated graded east-west run and the known four-way junction
@@ -1027,8 +1274,8 @@ mod tests {
             ])
             .unwrap()
             .compile();
-        use OrthographicView::{Front, Side, Top};
-        for view in [Front, Side, Top] {
+        use OrthographicView::{Front, Isometric, Side, Top};
+        for view in [Front, Side, Top, Isometric] {
             for size in [[768, 432], [205, 310]] {
                 let (fitted, original) = render_orthographic(&map, view, size, None).unwrap();
                 for (anchor, factor) in [
@@ -1049,6 +1296,11 @@ mod tests {
                         Front => [u, -v, 0.],
                         Side => [0., -v, u],
                         Top => [u, 0., v],
+                        Isometric => [
+                            u / 2_f64.sqrt() + v / 6_f64.sqrt(),
+                            -2. * v / 6_f64.sqrt(),
+                            -u / 2_f64.sqrt() + v / 6_f64.sqrt(),
+                        ],
                     };
                     assert!(camera.zoom_about(size, anchor, factor));
                     close(camera.span, original.span / factor);

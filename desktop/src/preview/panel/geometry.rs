@@ -204,6 +204,7 @@ enum Action {
     Back,
     Cycle,
     Fit,
+    Isometric,
 }
 
 impl Default for Geometry {
@@ -642,6 +643,7 @@ impl Geometry {
             OrthographicView::Front => "Looking north; east is right and height is up.",
             OrthographicView::Side => "Looking east; south is right and height is up.",
             OrthographicView::Top => "Looking down; north is up and east is right.",
+            OrthographicView::Isometric => "Looking northwest and down from above southeast.",
         };
         let action = ui
             .push_id(
@@ -665,17 +667,39 @@ impl Geometry {
                         let fit = ui
                             .add_enabled(allowed, Button::new("Fit"))
                             .on_hover_text("Fit the current map in this view.");
+                        let iso = ui.add_enabled(
+                            allowed,
+                            Button::new("Iso").selected(direction == OrthographicView::Isometric),
+                        );
+                        iso.widget_info(|| {
+                            egui::WidgetInfo::selected(
+                                egui::WidgetType::Button,
+                                iso.enabled(),
+                                direction == OrthographicView::Isometric,
+                                "Isometric view",
+                            )
+                        });
+                        let iso = iso.on_hover_text(concat!(
+                            "Isometric view from above southeast, looking northwest and down. ",
+                            "Use the direction button to return to Front."
+                        ));
                         if allowed && ui.is_enabled() {
                             match owned_click(
                                 held,
-                                &[&back, &cycle, &fit],
+                                &[&back, &cycle, &fit, &iso],
                                 cancelled_primary,
                                 native_mouse_held,
                             ) {
                                 Some(id) if id == back.id => Some(Action::Back),
                                 Some(id) if id == cycle.id => Some(Action::Cycle),
-                                Some(_) => Some(Action::Fit),
-                                None => None,
+                                Some(id) if id == fit.id => Some(Action::Fit),
+                                Some(id)
+                                    if id == iso.id && direction != OrthographicView::Isometric =>
+                                {
+                                    Some(Action::Isometric)
+                                }
+                                // Choosing the active Isometric view is a no-op, not Fit.
+                                _ => None,
                             }
                         } else {
                             *held = None;
@@ -694,6 +718,7 @@ impl Geometry {
                 }
                 Action::Cycle => self.direction = direction.next(),
                 Action::Fit => {}
+                Action::Isometric => self.direction = OrthographicView::Isometric,
             }
             self.release_drag(ui.ctx());
             self.fit();
