@@ -1,0 +1,10 @@
+$REVIEW/native-scaffold target=None sha256sum -c SHA256SUMS
+make_fixture.py: OK
+fixture/project.json: OK
+route.json: OK
+model_assert.py: OK
+native_steps.py: OK
+calibrate.py: OK
+route_assert.py: OK
+PLAN.md: OK
+exit 0

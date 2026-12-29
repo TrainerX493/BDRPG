@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "1f1b25e6cdc9db297798d0786cf57bb771340efdb0bb08adce25688f02110af9",
+  "log_sha256": "5ce5dbf442b92237f709a9ed507ca3bf21bcb92ca01d5a541e6c5c4c4e36f30d",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1767",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

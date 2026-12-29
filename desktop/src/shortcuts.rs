@@ -628,12 +628,89 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         crate::numeric_draft::claim_click_text(ctx, owner);
     }
     let can_open_elevation = input_allowed
-        && !editor.canvas.palette_open()
+        && !editor.canvas.palette_owns_input()
         && editor.session.stroke().is_none()
         && !egui::Popup::is_any_open(ctx);
     let elevation_click = can_open_elevation
         && crate::workspace::claim_elevation_click_text(ctx, editor.session.map_id());
-    if !input_allowed || elevation_click || ctx.egui_wants_keyboard_input() {
+    let pass = ctx.cumulative_pass_nr();
+    // Actual current/previous text and numeric focus keeps its input. An
+    // ordinary focused button alone is not an input owner. Once admitted,
+    // a right gesture keeps ownership of map clicks and keys across passes.
+    let field_focus = ctx.text_edit_focused()
+        || editor
+            .number_fields
+            .iter()
+            .copied()
+            .chain([crate::workspace::find_id()])
+            .any(|id| ctx.memory(|mem| mem.has_focus(id) || mem.had_focus_last_frame(id)));
+    let external = egui::Popup::is_any_open(ctx)
+        || ctx.input(|i| {
+            !i.focused
+                || i.events.iter().any(|e| {
+                    matches!(
+                        e,
+                        Event::WindowFocused(false) | Event::AccessKitActionRequest(_)
+                    )
+                })
+        });
+    let keyboard_focus = ctx.egui_wants_keyboard_input();
+    let secondary_candidate = editor.canvas.secondary_map_press(ctx);
+    let new_right = secondary_candidate.is_some_and(|index| {
+        ctx.input(|input| {
+            !input.events[..index].iter().any(|e| {
+                // A preceding Tab already owns focus traversal. A focused
+                // control also keeps its earlier deliberate keyboard action.
+                crate::workspace::tab_press(e)
+                    || keyboard_focus
+                        && (crate::workspace::keyboard_edit(e) || matches!(e, Event::Ime(_)))
+            })
+        })
+    });
+    let right_owns = input_allowed
+        && !external
+        && !elevation_click
+        && !field_focus
+        && number.is_none()
+        && !editor.canvas.right_has_other_control_press(ctx)
+        && (editor.canvas.right_active() || new_right);
+    if right_owns {
+        editor.canvas.claim_right_pass(pass);
+        // Egui already derived directional focus movement from the raw
+        // input. Removing Tab/arrow events alone would still move focus and
+        // its suffix could activate a newly focused numeric/control widget.
+        ctx.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
+        let escape = ctx.input(|i| i.events.iter().any(crate::workspace::escape_press));
+        ctx.input_mut(|i| {
+            i.events.retain(|e| {
+                !matches!(
+                    e,
+                    Event::Key { pressed: true, .. }
+                        | Event::Text(_)
+                        | Event::Ime(_)
+                        | Event::Copy
+                        | Event::Cut
+                        | Event::Paste(_)
+                )
+            });
+        });
+        if escape {
+            editor.canvas.blocked_map_press_pass = Some(pass);
+            editor.canvas.cancel_right();
+            editor.session.cancel_stroke();
+            editor.canvas.selecting.escape();
+        }
+        editor.play.hold(&editor.session, None);
+        return;
+    }
+    // A recognized but refused fresh secondary must not gain ownership
+    // later in layout after the real earlier key/field changes focus. A
+    // left-first paste never produces a secondary candidate here.
+    if secondary_candidate.is_some() {
+        editor.canvas.block_right_input(pass);
+    }
+    if !input_allowed || elevation_click || keyboard_focus {
+        editor.canvas.block_right_input(pass);
         editor.play.hold(&editor.session, None);
         if ctx.text_edit_focused() && !matches!(editor.dialog, Some(dialogs::Dialog::Shortcuts(_)))
         {
@@ -647,7 +724,14 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         claim_opening_keys(ctx, editor);
     }
     let mut actions = Vec::new();
-    let pass = ctx.cumulative_pass_nr();
+    if owner.is_some()
+        || pressed.is_some()
+        || !down.is_empty()
+        || external
+        || editor.canvas.right_active()
+    {
+        editor.canvas.block_right_input(pass);
+    }
     let was_drawing = editor.session.stroke().is_some()
         || editor.canvas.selecting.marquee_active()
         || editor.canvas.selecting.paste_pressed();
@@ -695,6 +779,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
             }
             if press(event).is_some_and(|key| key.logical_key == Key::Escape) {
                 editor.canvas.blocked_map_press_pass = Some(pass);
+                editor.canvas.cancel_right();
                 editor.session.cancel_stroke();
                 editor.canvas.selecting.escape();
                 return true;
@@ -2440,6 +2525,7 @@ pub(crate) mod tests {
         frame(&mut app, &[focus(false), focus(true)]);
         frame(&mut app, &[right(ButtonState::Released)]);
         assert!(!app.world().resource::<Editor>().canvas.palette_open());
+        assert!(app.world().resource::<Editor>().inspected().is_none());
         frame(&mut app, &[right(ButtonState::Pressed)]);
         frame(&mut app, &[focus(false), focus(true)]);
         frame(
@@ -2447,8 +2533,13 @@ pub(crate) mod tests {
             &[right(ButtonState::Released), right(ButtonState::Pressed)],
         );
         assert!(!app.world().resource::<Editor>().canvas.palette_open());
+        assert!(app.world().resource::<Editor>().inspected().is_none());
         frame(&mut app, &[right(ButtonState::Released)]);
-        assert!(app.world().resource::<Editor>().canvas.palette_open());
+        let editor = app.world().resource::<Editor>();
+        assert!(!editor.canvas.palette_open());
+        assert!(editor.inspected().is_some());
+        assert!(!editor.canvas.inspection.picking);
+        assert_eq!(editor.session.tool, Tool::Erase);
         frame(&mut app, &[focus(false), focus(true)]);
         unchanged(&app);
 
@@ -2569,8 +2660,9 @@ pub(crate) mod tests {
             let mut e = editor(root.path());
             e.session.tool = Tool::Wall;
             let ctx = egui::Context::default();
-            let erase = open_palette(&ctx, &mut e).center() - egui::vec2(0., 46.);
-            let floor = erase - egui::vec2(60., 0.);
+            let ring = open_palette(&ctx, &mut e);
+            let erase = crate::palette::brush_point(ring, Tool::Erase);
+            let floor = crate::palette::brush_point(ring, Tool::Floor);
             let mut press = vec![primary(erase, true)];
             if drag {
                 press.push(Event::PointerMoved(floor));
@@ -2601,7 +2693,8 @@ pub(crate) mod tests {
             workspace_batch(&ctx, e, events).drop_without_applying_deltas()
         };
         let rect = open_palette(&ctx, &mut e);
-        let erase = rect.center() - vec2(0., 46.);
+        let erase = crate::palette::brush_point(rect, Tool::Erase);
+        let floor = crate::palette::brush_point(rect, Tool::Floor);
         frame(&mut e, vec![primary(erase, true)]);
         let esc = input(Modifiers::NONE, Key::Escape).events;
         let output = workspace_batch(&ctx, &mut e, [esc, vec![primary(erase, false)]].concat());
@@ -2639,7 +2732,7 @@ pub(crate) mod tests {
         assert_ne!(e.session.map().dungeon().exterior_walls(), walls);
 
         open_palette(&ctx, &mut e);
-        frame(&mut e, click(erase - vec2(34., 0.), erase - vec2(26., 0.)));
+        frame(&mut e, click(floor, erase));
         assert!(!e.canvas.palette_open() && e.session.tool == Tool::Floor);
     }
 

@@ -1,0 +1,18 @@
+Running as unit: run-p2949375-i2943704.scope; invocation ID: 643920f32bf741c88dc02df3cfc8b25e
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera' (2949377) panicked at src/preview/panel/tests/geometry.rs:1229:9:
+assertion `left == right` failed
+  left: None
+ right: Some(OrthographicCamera { center: [2.121320343559643, 4.4907311951024935], span: 4.786644397535295, min_span: 0.24493581186435937, max_span: 62.703567837276 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.04s
+

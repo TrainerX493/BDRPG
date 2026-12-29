@@ -1,0 +1,10 @@
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -1139,6 +1139,7 @@
+                         height
+                     }
+                 });
++                let level = if session.finish_only() { level.or(Some(session.elevation)) } else { level };
+                 if level.is_none() {
+                     // Do not perform an elevation-dependent edit at the previous level.
+                     editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());

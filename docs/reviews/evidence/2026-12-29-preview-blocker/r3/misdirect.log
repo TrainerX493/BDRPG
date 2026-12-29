@@ -1,0 +1,33 @@
+Running as unit: run-p2672126-i2672679.scope; invocation ID: 13499c000ff54b618a61e32b0953dfc3
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-misdirect)
+   Compiling bdrpg-editor v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-misdirect/desktop)
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-misdirect/crates/editor-model)
+warning: unused variable: `pos`
+   --> src/preview/panel.rs:611:21
+    |
+611 |                     pos,
+    |                     ^^^ help: try ignoring the field: `pos: _`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bdrpg-editor` (bin "bdrpg-editor" test) generated 1 warning (run `cargo fix --bin "bdrpg-editor" -p bdrpg-editor --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 51.09s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/06edae6938a8048b/out/bdrpg_editor-06edae6938a8048b)
+
+running 1 test
+test preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks ... 
+thread 'preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks' (2672489) panicked at src/preview/panel/tests.rs:1679:13:
+assertion `left == right` failed
+  left: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, BoundaryId(7)))
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 635 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

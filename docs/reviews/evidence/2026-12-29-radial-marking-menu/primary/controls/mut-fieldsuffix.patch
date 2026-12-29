@@ -1,0 +1,10 @@
+--- a/desktop/src/shortcuts.rs
++++ b/desktop/src/shortcuts.rs
+@@ -707,6 +707,7 @@
+     // later in layout after the real earlier key/field changes focus. A
+     // left-first paste never produces a secondary candidate here.
+     if secondary_candidate.is_some() {
++        if field_focus { ctx.memory_mut(|m| { if let Some(id) = m.focused() { m.surrender_focus(id); } }); }
+         editor.canvas.block_right_input(pass);
+     }
+     if !input_allowed || elevation_click || keyboard_focus {

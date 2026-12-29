@@ -1,0 +1,39 @@
+Running as unit: run-p2037512-i2044954.scope; invocation ID: d589875df7aa45cf97f0264ae22feb25
+
+running 4 tests
+test canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability ... 
+thread 'canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability' (2037513) panicked at src/canvas.rs:1783:5:
+assertion `left == right` failed
+  left: [#4A_46_3E_FF, #29_3D_4E_FF, #29_3D_4E_FF, #18_1A_1F_FF, #18_1A_1F_FF, #18_1A_1F_FF]
+ right: [#4A_46_3E_FF, #4A_46_3E_FF, #29_3D_4E_FF, #18_1A_1F_FF, #18_1A_1F_FF, #18_1A_1F_FF]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height ... 
+thread 'canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height' (2037514) panicked at src/canvas.rs:1659:9:
+assertion `left == right` failed
+  left: [#4A_46_3E_FF, #4A_46_3E_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #18_1A_1F_FF]
+ right: [#29_3D_4E_FF, #4A_46_3E_FF, #4A_46_3E_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #18_1A_1F_FF]
+FAILED
+test canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors ... 
+thread 'canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors' (2037515) panicked at src/canvas.rs:1621:5:
+assertion `left == right` failed
+  left: [#3D_2C_2A_FF, #29_3D_4E_FF, #3D_2C_2A_FF, #3D_2C_2A_FF, #29_3D_4E_FF, #3D_2C_2A_FF]
+ right: [#3D_2C_2A_FF, #29_3D_4E_FF, #3D_2C_2A_FF, #4A_46_3E_FF, #29_3D_4E_FF, #3D_2C_2A_FF]
+FAILED
+test workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band ... 
+thread 'workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band' (2037516) panicked at src/workspace/tests/compare.rs:1028:9:
+assertion `left == right` failed: Map View
+  left: Fixed(-1)
+ right: Fixed(0)
+FAILED
+
+failures:
+
+failures:
+    canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability
+    canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height
+    canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors
+    workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 604 filtered out; finished in 0.28s
+

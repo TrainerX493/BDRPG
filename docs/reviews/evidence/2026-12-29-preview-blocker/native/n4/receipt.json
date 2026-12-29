@@ -1,0 +1,80 @@
+{
+  "case": "n4",
+  "result": {
+    "status": "passed",
+    "step": "end",
+    "reason": null,
+    "editor_sha256": "6e9082cca79a06ce6df978c2e110e3118d057b671986befaaa41d328ca479f97",
+    "project_sha256": "56c792ffa1b4dfb5bf28d2da9ec9613ae3190caa738c38c64169f0fd66ad7494",
+    "size": "1366x768",
+    "scale": 1.5,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": "083a1621d7daa6280802ab92245fc77901dbd4207551aeff3344a50b89f24443",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "captures": {
+    "0-start": "b9b3c985ec2d60b23064d758868ae1593a4106129a8234a51fff6b2c48c3d8ce",
+    "narrow": "07120fc78d9cd44ef45a641866b48264fe2ea137d19549fe4e4c3c80c74cdcca",
+    "short": "5f9a47b8d2595e4d61438d73217cae099f3dd88f261900007dcdc23cd28d1516",
+    "stale": "5f9a47b8d2595e4d61438d73217cae099f3dd88f261900007dcdc23cd28d1516",
+    "help": "5f9a47b8d2595e4d61438d73217cae099f3dd88f261900007dcdc23cd28d1516",
+    "undo": "29b71a9982ee9d04e22abb97653c8f0f649e1384cf72ce1fd2b340e8c954e29a",
+    "tall": "43495f0ee228ddab3ab1c0450eae4659ea0317457609ae0212e1ef098c5e1a3a",
+    "tight": "fd4a6dc88a9b7d9e48515975f7bdd77ba0e1db39f7c8b180b997dc32abbeae55",
+    "tight2": "28aaa6803c0a57ed005eb2d3ec95b626e57c97f9cb03b5953045cf95bdcc85a3",
+    "short2": "539c10be695727c9025ea86a71ee7dfb8ab448345265c53b5a9de6f16af008b9",
+    "stale2": "9b360571581e0c6c1c8c31e1f27650d718b096ff9c9bf7a7fbdcffc69fe2d19e",
+    "show": "9d66a4e75711c1858f1106c43a498c05b85f85262a5859f2e46c778741998526",
+    "brush": "40b6c5d942a2495e58a2541f31037a33870da55fed9a482ce39b97a5e8d61740",
+    "select": "9d66a4e75711c1858f1106c43a498c05b85f85262a5859f2e46c778741998526",
+    "tab": "5c604eef1ee7c31889713d6fa7f6dd8f025ca1297c2a20425489a13457e46681",
+    "space": "2355f70370a9fea9c47b3092941b899750599cb2f2d0821e2d544f0841909042",
+    "f1": "494126b83f56283a1b69d6545733a16a46702f0cd0835cb1238ff56f575c30f3",
+    "f2": "2e001d3f5952d78c3380b7a1d58be563bfc9e851017253060a31e0e4e0580a4e",
+    "f3": "01bac498de8ac956c62d224d3e637105605cc243ea6b9c08b99cf2be0c33b8c4",
+    "f4": "494126b83f56283a1b69d6545733a16a46702f0cd0835cb1238ff56f575c30f3",
+    "f5": "2e001d3f5952d78c3380b7a1d58be563bfc9e851017253060a31e0e4e0580a4e",
+    "f6": "01bac498de8ac956c62d224d3e637105605cc243ea6b9c08b99cf2be0c33b8c4",
+    "f7": "494126b83f56283a1b69d6545733a16a46702f0cd0835cb1238ff56f575c30f3",
+    "f8": "2e001d3f5952d78c3380b7a1d58be563bfc9e851017253060a31e0e4e0580a4e",
+    "held-tab": "cee9bad2e0b2c576890e27c2a7a14bf76c6f89cb686a143cedf474ff34cd746f",
+    "released-tab": "01bac498de8ac956c62d224d3e637105605cc243ea6b9c08b99cf2be0c33b8c4",
+    "second-tab": "494126b83f56283a1b69d6545733a16a46702f0cd0835cb1238ff56f575c30f3",
+    "enter": "216ed4c25910f56731d6d0ccaa03791f855d5cad69cbea69303f8d3ceeaf4d74",
+    "last-tab": "d5ab258901b580b1d048983fce4b05f0894d91ecddd4e8c71a5005d41a988142"
+  },
+  "models": {},
+  "steps": {
+    "steps-0.json": "0cb9be9ca41d0303533ae833c85aa8f0e08cf014e73b64b7642d78e6fc18e887",
+    "steps-1.json": "2418b0cd494a69f2264e96c02a722425566c40b53a4f73a8e64d16a18718c730",
+    "steps-2.json": "b0710a776c264d1cc5ab45d991e4e302dc945db4f24d7540bd3349854e8384d3",
+    "steps-3.json": "a19f0c19928ff3947d56edfd8916011c63e6b6446ac2cc1d357242fab8ee1599",
+    "steps-4.json": "edfa00d4e20fe7273342d13adcb7efdc5c280440dcfe5919a81ef6a6bbc8add5",
+    "steps-5.json": "a9272e2dfbb85b9b25009b66bb023ae027b2fe4ff404c67437db1c7118c0b349",
+    "steps-6.json": "c066220a6a37581705c68f7943d7e562cb68b7d7bc44365304df9c619853617e"
+  },
+  "actions_sha256": "759ee6cec5609864947e4b77c83c92f66a5acb503aea6f208afcccc73f13c4f4",
+  "acks": 269,
+  "focus": [
+    {
+      "ms": 273946839,
+      "event": "sway-focus",
+      "tag": "start",
+      "windows": [
+        {
+          "focused": true,
+          "pid": 2552068,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 910,
+            "height": 512
+          },
+          "app_id": null,
+          "id": 5
+        }
+      ]
+    }
+  ]
+}

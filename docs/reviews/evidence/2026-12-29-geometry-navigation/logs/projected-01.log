@@ -1,0 +1,16 @@
+Running as unit: run-p2823362-i2831010.scope; invocation ID: a38aa52c9cd949c795ed45662bf37471
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::orthographic_clipped_faces_keep_actual_depth_and_ramp_checker_in_either_order' (2823364) panicked at src/preview/scene/orthographic.rs:696:9:
+32.44444444444444 != 11.5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::orthographic_clipped_faces_keep_actual_depth_and_ramp_checker_in_either_order ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::orthographic_clipped_faces_keep_actual_depth_and_ramp_checker_in_either_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.00s
+

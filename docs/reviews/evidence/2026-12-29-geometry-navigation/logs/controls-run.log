@@ -1,0 +1,54 @@
+2026-12-29T18:07:11+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:07:11+00:00 Btrfs min 10014547968 available RAM MemAvailable:   24462844 kB
+2026-12-29T18:07:12+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12643328000 forecast 0.7 GiB above 6 GiB floor
+2026-12-29T18:07:12+00:00 projected-checkout cwd=<worktrees>/review-i395-e52c3371-trial ['git', 'worktree', 'add', '--detach', '<worktrees>/review-i395-e52c3371-projected', '0add997f07f086eebf72d0ffd2946f438157e9d7'] free=12643328000
+2026-12-29T18:07:12+00:00 projected-checkout exit=0 duration=0.5s minfree=12643328000 free=12610691072
+2026-12-29T18:07:13+00:00 projected patch 905e4a0daa3ba75902b18100eb3b9e4ef671d6d8f14209eb057138fd7ba2f8c9
+2026-12-29T18:07:13+00:00 projected-init cwd=<worktrees>/review-i395-e52c3371-projected ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--locked', '--offline', '-p', 'bdrpg', '--lib', '--target-dir', '<worktrees>/review-i395-e52c3371-projected/desktop/target'] free=12610691072
+2026-12-29T18:07:16+00:00 projected-init exit=0 duration=3.5s minfree=12610691072 free=12610691072
+2026-12-29T18:07:16+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:07:16+00:00 Btrfs min 9981911040 available RAM MemAvailable:   24772516 kB
+2026-12-29T18:07:17+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12610691072 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T18:07:25+00:00 projected reflink 4426 registry files 2251370449 bytes, manifest d9a66d4aad03ba13622063c332070db89ea3c38b0fd0b100493d7f00cc043a3f
+2026-12-29T18:07:25+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:07:25+00:00 Btrfs min 9914015744 available RAM MemAvailable:   25652096 kB
+2026-12-29T18:07:26+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12542795776 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T18:07:26+00:00 projected-build cwd=<worktrees>/review-i395-e52c3371-projected/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--release', '--locked', '--offline', '--no-run'] free=12542795776
+2026-12-29T18:08:16+00:00 projected-build exit=0 duration=50.0s minfree=12525158400 free=12525158400
+2026-12-29T18:08:17+00:00 projected executable <worktrees>/review-i395-e52c3371-projected/desktop/target/release/build/bdrpg-editor/6add74087266c546/out/bdrpg_editor-6add74087266c546 7d9b69eb3c47009b525aaf9de93b373b22ec1bd5ed6ef27d4e7547a5902660b7 116188016 bytes compiled 3
+2026-12-29T18:08:17+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:08:17+00:00 Btrfs min 9896378368 available RAM MemAvailable:   24958940 kB
+2026-12-29T18:08:18+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12525158400 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T18:08:18+00:00 projected-03 cwd=<worktrees>/review-i395-e52c3371-projected/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i395-e52c3371-projected/desktop/target/release/build/bdrpg-editor/6add74087266c546/out/bdrpg_editor-6add74087266c546', '--exact', 'preview::scene::orthographic::tests::orthographic_manual_extreme_navigation_is_bounded_and_fit_restores_sparse_map', '--nocapture'] free=12525158400
+2026-12-29T18:08:19+00:00 projected-03 exit=101 duration=0.5s minfree=12525158400 free=12525158400
+2026-12-29T18:08:19+00:00 projected-03 preview::scene::orthographic::tests::orthographic_manual_extreme_navigation_is_bounded_and_fit_restores_sparse_map src/preview/scene/orthographic.rs:696:9:
+0.75 != 0.5
+
+2026-12-29T18:08:19+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:08:19+00:00 Btrfs min 9896378368 available RAM MemAvailable:   24490316 kB
+2026-12-29T18:08:20+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12525158400 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T18:08:20+00:00 projected-04 cwd=<worktrees>/review-i395-e52c3371-projected/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i395-e52c3371-projected/desktop/target/release/build/bdrpg-editor/6add74087266c546/out/bdrpg_editor-6add74087266c546', '--exact', 'preview::scene::orthographic::tests::orthographic_manual_view_clips_real_ramp_step_and_door_openings', '--nocapture'] free=12525158400
+2026-12-29T18:08:20+00:00 projected-04 exit=101 duration=0.5s minfree=12525158400 free=12525158400
+2026-12-29T18:08:20+00:00 projected-04 preview::scene::orthographic::tests::orthographic_manual_view_clips_real_ramp_step_and_door_openings src/preview/scene/orthographic.rs:696:9:
+0.5062500000000001 != 0.5648437500000001
+
+2026-12-29T18:08:20+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:08:20+00:00 Btrfs min 9896378368 available RAM MemAvailable:   24490700 kB
+2026-12-29T18:08:21+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12480008192 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T18:08:21+00:00 projected-05 cwd=<worktrees>/review-i395-e52c3371-projected/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i395-e52c3371-projected/desktop/target/release/build/bdrpg-editor/6add74087266c546/out/bdrpg_editor-6add74087266c546', '--exact', 'preview::scene::orthographic::tests::orthographic_pan_zoom_anchor_and_fit_use_metric_coordinates_in_all_views', '--nocapture'] free=12480008192
+2026-12-29T18:08:22+00:00 projected-05 exit=101 duration=0.5s minfree=12480008192 free=12480008192
+2026-12-29T18:08:22+00:00 projected-05 preview::scene::orthographic::tests::orthographic_pan_zoom_anchor_and_fit_use_metric_coordinates_in_all_views src/preview/scene/orthographic.rs:696:9:
+38.40000000000009 != 153.60000000000002
+
+2026-12-29T18:08:22+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:08:22+00:00 Btrfs min 9851228160 available RAM MemAvailable:   24223964 kB
+2026-12-29T18:08:23+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12480008192 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T18:08:23+00:00 projected-06 cwd=<worktrees>/review-i395-e52c3371-projected/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i395-e52c3371-projected/desktop/target/release/build/bdrpg-editor/6add74087266c546/out/bdrpg_editor-6add74087266c546', '--exact', 'preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers', '--nocapture'] free=12480008192
+2026-12-29T18:08:24+00:00 projected-06 exit=0 duration=0.5s minfree=12480008192 free=12480008192

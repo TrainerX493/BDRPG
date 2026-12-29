@@ -41,8 +41,14 @@ impl Playback {
     ) -> bool {
         let walk = self.walk.as_ref().filter(|walk| walk.on_map(session));
         match command {
-            Command::Play => walk.is_none() && from_start(session).is_ok(),
-            Command::PlayHere => walk.is_none() && from_selection(session, selection).is_ok(),
+            Command::Play => {
+                self.geometry.is_none() && walk.is_none() && from_start(session).is_ok()
+            }
+            Command::PlayHere => {
+                self.geometry.is_none()
+                    && walk.is_none()
+                    && from_selection(session, selection).is_ok()
+            }
             Command::Pause => walk.is_some_and(|walk| !walk.paused),
             Command::Resume => walk.is_some_and(|walk| walk.paused),
             Command::Stop => walk.is_some(),
@@ -72,9 +78,11 @@ impl Playback {
         let dimensions = self.dimensions(session);
         match (command, &mut self.walk) {
             (Command::Play, walk) => {
+                self.geometry_press = None;
                 *walk = from_start(session).ok().map(|p| Walk::start(session, p));
             }
             (Command::PlayHere, walk) => {
+                self.geometry_press = None;
                 let player = from_selection(session, selection);
                 *walk = player.ok().map(|p| Walk::start(session, p));
             }

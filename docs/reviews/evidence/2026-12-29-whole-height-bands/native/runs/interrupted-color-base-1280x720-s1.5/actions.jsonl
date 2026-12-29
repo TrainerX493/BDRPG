@@ -1,0 +1,3 @@
+{"ms": 234112605, "event": "capture", "name": "0-start", "sha256": "28117d8ca52a6cdcb0ba5f4a50398c2f795967c94869f0c94a083ec9494dd3b2"}
+{"ms": 234112609, "event": "review-case", "role": "base", "size": "1280x720", "scale": 1.5, "binary_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea", "ui": {"field_px": [577, 51]}, "fixture_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775"}
+{"ms": 234112609, "event": "move", "at": [640, 717]}

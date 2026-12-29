@@ -1,6 +1,6 @@
 use super::*;
 
-use egui::{Event, Modifiers, MouseWheelUnit, PointerButton, Pos2, TouchPhase, Vec2};
+use egui::{Event, Modifiers, MouseWheelUnit, Pos2, TouchPhase, Vec2};
 
 const CTRL: Modifiers = Modifiers {
     ctrl: true,
@@ -166,7 +166,15 @@ fn map_tabs_and_popup_keep_their_input_separate_from_map_navigation() {
     let mut h = Harness::builder()
         .with_size(vec2(1366., 768.) / 1.5)
         .with_pixels_per_point(1.5)
-        .build_ui_state(show, editor);
+        .build_ui_state(
+            |ui, editor| {
+                crate::shortcuts::route(ui.ctx(), editor);
+                let lost = ui.input(|i| i.events.contains(&Event::WindowFocused(false)));
+                crate::settle(ui.ctx(), editor, lost);
+                show(ui, editor);
+            },
+            editor,
+        );
     h.run();
 
     let (frame, before) = h.state().canvas.drawn.unwrap();
@@ -196,14 +204,14 @@ fn map_tabs_and_popup_keep_their_input_separate_from_map_navigation() {
     let (frame, before) = h.state().canvas.drawn.unwrap();
     let pos = frame.center();
     h.hover_at(pos);
-    for pressed in [true, false] {
-        h.event(Event::PointerButton {
-            pos,
-            button: PointerButton::Secondary,
-            pressed,
-            modifiers: Modifiers::NONE,
-        });
+    // A tab may have retained ordinary button focus. This navigation test
+    // uses the unfocused P shortcut; keyboard sector focus is tested below
+    // through the actual workspace separately.
+    if let Some(id) = h.ctx.memory(|m| m.focused()) {
+        h.ctx.memory_mut(|m| m.surrender_focus(id));
     }
+    h.run();
+    h.key_press(egui::Key::P);
     h.run();
     assert!(h.state().canvas.palette_open());
     h.hover_at(frame.right_bottom() - vec2(12., 12.));
@@ -223,6 +231,45 @@ fn map_tabs_and_popup_keep_their_input_separate_from_map_navigation() {
     let after = h.state().canvas.drawn.unwrap().1;
     assert_eq!((after.center, after.zoom), (before.center, before.zoom));
     assert_eq!(h.state().session.map_id(), MapId(4));
+    // The captured right-held menu also freezes map navigation, including
+    // the pending phase before the ring is shown. Exercise actual events
+    // with the observation clock rather than setting the menu state.
+    let (frame, before) = h.state().canvas.drawn.unwrap();
+    let pos = frame.center();
+    let start = h.ctx.input(|i| i.time) + 1.;
+    let button = |pressed| Event::PointerButton {
+        pos,
+        pressed,
+        button: egui::PointerButton::Secondary,
+        modifiers: Modifiers::NONE,
+    };
+    h.input_mut().time = Some(start);
+    h.input_mut()
+        .events
+        .extend([Event::PointerMoved(pos), button(true)]);
+    h.step();
+    h.input_mut().time = Some(start + 0.249);
+    h.input_mut()
+        .events
+        .push(wheel(MouseWheelUnit::Point, vec2(6., 3.), Modifiers::NONE));
+    h.step();
+    assert!(h.state().canvas.right_active() && !h.state().canvas.palette_open());
+    h.input_mut().time = Some(start + 0.250);
+    h.input_mut()
+        .events
+        .push(wheel(MouseWheelUnit::Point, vec2(0., 20.), CTRL));
+    h.step();
+    assert!(h.state().canvas.palette_open());
+    h.input_mut().time = Some(start + 0.300);
+    h.input_mut().events.push(button(false));
+    h.step();
+    h.input_mut().time = None;
+    assert!(!h.state().canvas.palette_open() && !h.state().canvas.right_active());
+    let (next, after) = h.state().canvas.drawn.unwrap();
+    assert_eq!(
+        (next, after.center, after.zoom),
+        (frame, before.center, before.zoom)
+    );
     assert_eq!(h.state().session.revision(), 0);
 }
 

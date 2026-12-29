@@ -1,0 +1,36 @@
+Running as unit: run-p2141029-i2151001.scope; invocation ID: 0e4450b4aa464b8c840aa92d5d50555a
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-center/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-center/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-center/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.76s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-center/target/debug/build/bdrpg-editor/82b4a200630fcc3a/out/bdrpg_editor-82b4a200630fcc3a)
+
+running 2 tests
+test palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor ... FAILED
+test workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry ... FAILED
+
+failures:
+
+---- palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor stdout ----
+
+thread 'palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor' (2141170) panicked at src/palette.rs:511:13:
+assertion `left == right` failed
+  left: Some(Select)
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry stdout ----
+
+thread 'workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry' (2141171) panicked at src/workspace/tests/selection.rs:1557:5:
+assertion `left == right` failed
+  left: Fill
+ right: Erase
+
+
+failures:
+    palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor
+    workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 623 filtered out; finished in 0.12s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

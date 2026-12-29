@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "step": "open the editor",
+  "reason": null,
+  "editor_sha256": "f79c07accb65761fa99ed13e15319fc9714c113a6c7115e344e12d915083dce6",
+  "project_sha256": "734d9b172fd1911747478ee9d5d08e01fb8fd959619cbae627e8e7acccd584f3",
+  "size": "1280x720",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "0e78f7c187531d8a8a7e0acaa812eecdbf75ea26257afc25c66dd7021012a16e",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

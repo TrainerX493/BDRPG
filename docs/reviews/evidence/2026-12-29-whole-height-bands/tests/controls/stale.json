@@ -1,0 +1,11 @@
+{
+  "exit": 101,
+  "failed": [
+    "workspace::tests::compare::a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen"
+  ],
+  "passed": [],
+  "invoked": [
+    "workspace::tests::compare::a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen"
+  ],
+  "exe_sha": "aa9a308fc24c870941b418d42b92a5c510a47e7cf17521eaf4dea0d7dfb35d61"
+}

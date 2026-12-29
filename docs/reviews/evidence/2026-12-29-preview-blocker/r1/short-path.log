@@ -1,0 +1,9 @@
+Running as unit: run-p2543892-i2538402.scope; invocation ID: 3a489009aca84ab0a8396567cfb4feae
+    Finished `release` profile [optimized] target(s) in 0.18s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/3f6835e8537e0d5f/out/bdrpg_editor-3f6835e8537e0d5f)
+
+running 1 test
+test dialogs::save_tests::a_double_click_does_not_close_the_question_that_it_brings_up ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 635 filtered out; finished in 0.01s
+

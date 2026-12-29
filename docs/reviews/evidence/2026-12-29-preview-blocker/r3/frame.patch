@@ -1,0 +1,13 @@
+diff --git c/desktop/src/workspace.rs w/desktop/src/workspace.rs
+index f479eab2..1e1d3aa5 100644
+--- c/desktop/src/workspace.rs
++++ w/desktop/src/workspace.rs
+@@ -894,7 +894,7 @@ fn show_blocker(ctx: &egui::Context, editor: &mut Editor, target: crate::inspect
+         .canvas
+         .inspection
+         .reveal_target(editor.session.map_id(), target);
+-    editor.canvas.frame_selection(bounds);
++    let _ = bounds;
+     ctx.request_repaint();
+ }
+ 

@@ -1,0 +1,182 @@
+{"ms": 273662180, "event": "capture", "name": "0-start", "sha256": "3ff2f464a2498aba925801e51181a61a7686cd888637bd67626bfbd01cfe65db"}
+{"ms": 273662191, "event": "sway-focus", "tag": "start", "windows": [{"focused": true, "pid": 2549400, "rect": {"x": 0, "y": 0, "width": 853, "height": 480}, "app_id": null, "id": 5}]}
+{"ms": 273664853, "event": "key", "key": "Ctrl+E"}
+{"ms": 273664853, "event": "ack", "op": "key", "args": [29, true]}
+{"ms": 273664853, "event": "ack", "op": "key", "args": [18, true]}
+{"ms": 273664853, "event": "ack", "op": "modifiers", "args": [4]}
+{"ms": 273664883, "event": "ack", "op": "key", "args": [18, false]}
+{"ms": 273664883, "event": "ack", "op": "key", "args": [29, false]}
+{"ms": 273664884, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273665068, "event": "click", "at": [550, 449], "button": "left"}
+{"ms": 273665068, "event": "ack", "op": "move", "args": [[550, 449]]}
+{"ms": 273665169, "event": "ack", "op": "button", "args": ["left", true]}
+{"ms": 273665239, "event": "ack", "op": "button", "args": ["left", false]}
+{"ms": 273665493, "event": "click", "at": [520, 433], "button": "left"}
+{"ms": 273665494, "event": "ack", "op": "move", "args": [[520, 433]]}
+{"ms": 273665594, "event": "ack", "op": "button", "args": ["left", true]}
+{"ms": 273665665, "event": "ack", "op": "button", "args": ["left", false]}
+{"ms": 273665918, "event": "key", "key": "Ctrl+Z"}
+{"ms": 273665918, "event": "ack", "op": "key", "args": [29, true]}
+{"ms": 273665918, "event": "ack", "op": "key", "args": [44, true]}
+{"ms": 273665918, "event": "ack", "op": "modifiers", "args": [4]}
+{"ms": 273665948, "event": "ack", "op": "key", "args": [44, false]}
+{"ms": 273665948, "event": "ack", "op": "key", "args": [29, false]}
+{"ms": 273665948, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273666146, "event": "key", "key": "Ctrl+M"}
+{"ms": 273666146, "event": "ack", "op": "key", "args": [29, true]}
+{"ms": 273666146, "event": "ack", "op": "key", "args": [50, true]}
+{"ms": 273666146, "event": "ack", "op": "modifiers", "args": [4]}
+{"ms": 273666176, "event": "ack", "op": "key", "args": [50, false]}
+{"ms": 273666176, "event": "ack", "op": "key", "args": [29, false]}
+{"ms": 273666176, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273666393, "event": "drag", "at": [520, 417], "by": [15, 16], "button": "left"}
+{"ms": 273666394, "event": "ack", "op": "move", "args": [[520, 417]]}
+{"ms": 273666494, "event": "ack", "op": "button", "args": ["left", true]}
+{"ms": 273666695, "event": "ack", "op": "move", "args": [[521, 418]]}
+{"ms": 273666745, "event": "ack", "op": "move", "args": [[522, 419]]}
+{"ms": 273666796, "event": "ack", "op": "move", "args": [[523, 421]]}
+{"ms": 273666846, "event": "ack", "op": "move", "args": [[525, 422]]}
+{"ms": 273666896, "event": "ack", "op": "move", "args": [[526, 423]]}
+{"ms": 273666947, "event": "ack", "op": "move", "args": [[527, 425]]}
+{"ms": 273666997, "event": "ack", "op": "move", "args": [[528, 426]]}
+{"ms": 273667047, "event": "ack", "op": "move", "args": [[530, 427]]}
+{"ms": 273667098, "event": "ack", "op": "move", "args": [[531, 429]]}
+{"ms": 273667148, "event": "ack", "op": "move", "args": [[532, 430]]}
+{"ms": 273667199, "event": "ack", "op": "move", "args": [[533, 431]]}
+{"ms": 273667249, "event": "ack", "op": "move", "args": [[535, 433]]}
+{"ms": 273667299, "event": "ack", "op": "button", "args": ["left", false]}
+{"ms": 273667580, "event": "key", "key": "Ctrl+C"}
+{"ms": 273667580, "event": "ack", "op": "key", "args": [29, true]}
+{"ms": 273667580, "event": "ack", "op": "key", "args": [46, true]}
+{"ms": 273667580, "event": "ack", "op": "modifiers", "args": [4]}
+{"ms": 273667611, "event": "ack", "op": "key", "args": [46, false]}
+{"ms": 273667611, "event": "ack", "op": "key", "args": [29, false]}
+{"ms": 273667611, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273667871, "event": "key", "key": "R"}
+{"ms": 273667872, "event": "ack", "op": "key", "args": [19, true]}
+{"ms": 273667872, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273667902, "event": "ack", "op": "key", "args": [19, false]}
+{"ms": 273667902, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273668086, "event": "key", "key": "Ctrl+S"}
+{"ms": 273668086, "event": "ack", "op": "key", "args": [29, true]}
+{"ms": 273668086, "event": "ack", "op": "key", "args": [31, true]}
+{"ms": 273668086, "event": "ack", "op": "modifiers", "args": [4]}
+{"ms": 273668117, "event": "ack", "op": "key", "args": [31, false]}
+{"ms": 273668117, "event": "ack", "op": "key", "args": [29, false]}
+{"ms": 273668117, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273668303, "event": "save", "name": "before", "sha256": "d33e42c5617a6a931d3650d2de8fed3cdc062f364ce465fcb48d2988b6c7a5e7", "allocations": [{"nodes": 25, "boundaries": 17, "transitions": null}, {"nodes": 25, "boundaries": 17, "transitions": null}, {"nodes": 8, "boundaries": null, "transitions": null}, {"nodes": 8, "boundaries": null, "transitions": null}]}
+{"ms": 273668360, "event": "capture", "name": "before", "sha256": "88452da6e9b1816919393c5f1b5bcd0c5de80e961bdd2410e739006e0637f869"}
+{"ms": 273668360, "event": "click", "at": [804, 92], "button": "left"}
+{"ms": 273668360, "event": "ack", "op": "move", "args": [[804, 92]]}
+{"ms": 273668460, "event": "ack", "op": "button", "args": ["left", true]}
+{"ms": 273668531, "event": "ack", "op": "button", "args": ["left", false]}
+{"ms": 273668786, "event": "key", "key": "Space"}
+{"ms": 273668786, "event": "ack", "op": "key", "args": [57, true]}
+{"ms": 273668786, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273668817, "event": "ack", "op": "key", "args": [57, false]}
+{"ms": 273668817, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273669054, "event": "capture", "name": "empty", "sha256": "24b67a95c06a550b7116fb0ec3483cf7df47dc20ee2407995d36b2bde3616bf1"}
+{"ms": 273669055, "event": "key", "key": "Space"}
+{"ms": 273669055, "event": "ack", "op": "key", "args": [57, true]}
+{"ms": 273669055, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273669085, "event": "ack", "op": "key", "args": [57, false]}
+{"ms": 273669085, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273669268, "event": "key", "key": "Up"}
+{"ms": 273669269, "event": "ack", "op": "key", "args": [103, true]}
+{"ms": 273669269, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273669299, "event": "ack", "op": "key", "args": [103, false]}
+{"ms": 273669299, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273670277, "event": "capture", "name": "wall", "sha256": "2e5e23b9d361b48b2dd1df717edb7ded9b2460698aeb691b3ba7c75b98e64091"}
+{"ms": 273670278, "event": "key", "key": "Space"}
+{"ms": 273670278, "event": "ack", "op": "key", "args": [57, true]}
+{"ms": 273670278, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273670308, "event": "ack", "op": "key", "args": [57, false]}
+{"ms": 273670308, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273670547, "event": "capture", "name": "wall-pause", "sha256": "24b67a95c06a550b7116fb0ec3483cf7df47dc20ee2407995d36b2bde3616bf1"}
+{"ms": 273670547, "event": "key", "key": "Space"}
+{"ms": 273670547, "event": "ack", "op": "key", "args": [57, true]}
+{"ms": 273670547, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273670577, "event": "ack", "op": "key", "args": [57, false]}
+{"ms": 273670577, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273670761, "event": "key", "key": "Right"}
+{"ms": 273670761, "event": "ack", "op": "key", "args": [106, true]}
+{"ms": 273670761, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273670791, "event": "ack", "op": "key", "args": [106, false]}
+{"ms": 273670791, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273671608, "event": "key", "key": "Up"}
+{"ms": 273671608, "event": "ack", "op": "key", "args": [103, true]}
+{"ms": 273671608, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273671639, "event": "ack", "op": "key", "args": [103, false]}
+{"ms": 273671639, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273672617, "event": "capture", "name": "door", "sha256": "a472b3637483d65dc4556114168585ca2f2b1b4056c1bba4fb9554f6c2841058"}
+{"ms": 273672617, "event": "key", "key": "Space"}
+{"ms": 273672617, "event": "ack", "op": "key", "args": [57, true]}
+{"ms": 273672617, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273672648, "event": "ack", "op": "key", "args": [57, false]}
+{"ms": 273672648, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273672886, "event": "capture", "name": "door-pause", "sha256": "dd9ab5c42e8ead6f6d77e259d4be4088f362582bce10805bb94c1e1e81f799f8"}
+{"ms": 273672886, "event": "key", "key": "Space"}
+{"ms": 273672886, "event": "ack", "op": "key", "args": [57, true]}
+{"ms": 273672886, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273672916, "event": "ack", "op": "key", "args": [57, false]}
+{"ms": 273672916, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273673100, "event": "key", "key": "Right"}
+{"ms": 273673100, "event": "ack", "op": "key", "args": [106, true]}
+{"ms": 273673100, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273673131, "event": "ack", "op": "key", "args": [106, false]}
+{"ms": 273673131, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273673947, "event": "key", "key": "Right"}
+{"ms": 273673947, "event": "ack", "op": "key", "args": [106, true]}
+{"ms": 273673947, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273673978, "event": "ack", "op": "key", "args": [106, false]}
+{"ms": 273673978, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273674795, "event": "key", "key": "Up"}
+{"ms": 273674795, "event": "ack", "op": "key", "args": [103, true]}
+{"ms": 273674795, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273674826, "event": "ack", "op": "key", "args": [103, false]}
+{"ms": 273674826, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273675728, "event": "capture", "name": "tile", "sha256": "4fc5800c92ac3dc150d47377753cc0abdf74bcbdac9001b4dba23696be9b0ae6"}
+{"ms": 273675728, "event": "key", "key": "Space"}
+{"ms": 273675728, "event": "ack", "op": "key", "args": [57, true]}
+{"ms": 273675728, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273675758, "event": "ack", "op": "key", "args": [57, false]}
+{"ms": 273675759, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273675997, "event": "capture", "name": "tile-pause", "sha256": "9433a426505fa1032aa5f66e97ec8585517c34b8ac5b69c0fef094cca19bacea"}
+{"ms": 273675997, "event": "key", "key": "Ctrl+Y"}
+{"ms": 273675997, "event": "ack", "op": "key", "args": [29, true]}
+{"ms": 273675997, "event": "ack", "op": "key", "args": [21, true]}
+{"ms": 273675997, "event": "ack", "op": "modifiers", "args": [4]}
+{"ms": 273676027, "event": "ack", "op": "key", "args": [21, false]}
+{"ms": 273676027, "event": "ack", "op": "key", "args": [29, false]}
+{"ms": 273676028, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273676269, "event": "capture", "name": "redo", "sha256": "043430e50104c6bc89ab1217662d169fcdb7c8cf69ecde0958f4e3d5ea5d216c"}
+{"ms": 273676269, "event": "key", "key": "Ctrl+S"}
+{"ms": 273676269, "event": "ack", "op": "key", "args": [29, true]}
+{"ms": 273676270, "event": "ack", "op": "key", "args": [31, true]}
+{"ms": 273676270, "event": "ack", "op": "modifiers", "args": [4]}
+{"ms": 273676300, "event": "ack", "op": "key", "args": [31, false]}
+{"ms": 273676300, "event": "ack", "op": "key", "args": [29, false]}
+{"ms": 273676300, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273676487, "event": "save", "name": "redo-model", "sha256": "ad9ed294834717c8baa3d0082b15c37f716555f880c3092169160ec212f2cad2", "allocations": [{"nodes": 25, "boundaries": 17, "transitions": null}, {"nodes": 25, "boundaries": 17, "transitions": null}, {"nodes": 8, "boundaries": null, "transitions": null}, {"nodes": 8, "boundaries": null, "transitions": null}]}
+{"ms": 273676487, "event": "key", "key": "Ctrl+Z"}
+{"ms": 273676487, "event": "ack", "op": "key", "args": [29, true]}
+{"ms": 273676487, "event": "ack", "op": "key", "args": [44, true]}
+{"ms": 273676487, "event": "ack", "op": "modifiers", "args": [4]}
+{"ms": 273676518, "event": "ack", "op": "key", "args": [44, false]}
+{"ms": 273676518, "event": "ack", "op": "key", "args": [29, false]}
+{"ms": 273676518, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273676759, "event": "capture", "name": "undo", "sha256": "f860eef2fbd53b2d4640a2c8d39a7fbd91ff24f2ade94cd491ba498a1d6a5f49"}
+{"ms": 273676760, "event": "key", "key": "Ctrl+S"}
+{"ms": 273676760, "event": "ack", "op": "key", "args": [29, true]}
+{"ms": 273676760, "event": "ack", "op": "key", "args": [31, true]}
+{"ms": 273676760, "event": "ack", "op": "modifiers", "args": [4]}
+{"ms": 273676790, "event": "ack", "op": "key", "args": [31, false]}
+{"ms": 273676790, "event": "ack", "op": "key", "args": [29, false]}
+{"ms": 273676790, "event": "ack", "op": "modifiers", "args": [0]}
+{"ms": 273676977, "event": "save", "name": "undo-model", "sha256": "d33e42c5617a6a931d3650d2de8fed3cdc062f364ce465fcb48d2988b6c7a5e7", "allocations": [{"nodes": 25, "boundaries": 17, "transitions": null}, {"nodes": 25, "boundaries": 17, "transitions": null}, {"nodes": 8, "boundaries": null, "transitions": null}, {"nodes": 8, "boundaries": null, "transitions": null}]}
+{"ms": 273676978, "event": "equal-models", "names": ["before", "undo-model"]}
+{"ms": 273676978, "event": "click", "at": [940, 92], "button": "left"}
+{"ms": 273676978, "event": "ack", "op": "move", "args": [[940, 92]]}
+{"ms": 273677078, "event": "ack", "op": "button", "args": ["left", true]}
+{"ms": 273677149, "event": "ack", "op": "button", "args": ["left", false]}
+{"ms": 273677462, "event": "capture", "name": "stop", "sha256": "e184a567df5b88c560f35e2b4eadd55ff90841ff424cf65f2b6268c2408d1d71"}

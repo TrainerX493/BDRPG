@@ -1401,6 +1401,481 @@ fn a_long_wall_id_and_the_controls_are_readable_on_hover() {
     assert!(visible(&h, "W/S move · Q/E strafe · A/D turn"));
 }
 
+// Real authored obstructions, not a reason string or a fabricated hit. The ceiling
+// is higher than the ordinary step limit but low enough to block the tall body.
+fn blocked_hall(root: &Path, kind: Option<bdrpg::dungeon::BoundaryKind>) -> (Editor, Target) {
+    use bdrpg::{
+        dungeon::{Boundary, BoundaryId},
+        metrics::Dimensions,
+    };
+    let start = Cell::new(0, 0, 0);
+    let mut edits = vec![
+        Edit::Paint(NodeId(8), start),
+        Edit::Paint(NodeId(10), Cell::new(0, -1, 0)),
+        Edit::SetStart(Some(NodeId(8))),
+    ];
+    let target = if let Some(kind) = kind {
+        edits.extend([
+            Edit::SetBoundary(
+                NodeId(8),
+                Side::North,
+                Boundary {
+                    id: BoundaryId(7),
+                    kind,
+                },
+            ),
+            Edit::SetDimensions(Dimensions {
+                door_height_mm: 1799,
+                ..Dimensions::default()
+            }),
+        ]);
+        Target::Boundary(start.edge(Side::North), BoundaryId(7))
+    } else {
+        edits.extend([
+            Edit::Paint(NodeId(11), Cell::new(0, -1, 8)),
+            Edit::SetDimensions(Dimensions {
+                body_height_mm: 2100,
+                ..Dimensions::default()
+            }),
+        ]);
+        Target::Tile(NodeId(11))
+    };
+    let dungeon = Dungeon::default().edited(&edits).unwrap();
+    (editor(root, dungeon), target)
+}
+
+fn block_and_pause(h: &mut Harness<'_, Editor>, label: &str) {
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    assert!(h.state().play.walk.as_ref().unwrap().blocked.is_some());
+    assert!(h.query_by_label(label).is_none());
+    h.get_by_label("Pause").click();
+    h.run();
+    assert!(h.state().play.walk.as_ref().unwrap().paused);
+    h.get_by_label(label);
+}
+
+#[test]
+fn show_authored_blockers_selects_and_frames_without_authoring_or_moving() {
+    use bdrpg::dungeon::BoundaryKind;
+    use editor_model::Tool;
+    use egui::containers::panel::PanelState;
+
+    for scale in [1., 1.5] {
+        for (kind, label, picking) in [
+            (Some(BoundaryKind::Wall), "Show wall", false),
+            (Some(BoundaryKind::Door), "Show door", true),
+            (None, "Show tile", false),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let (mut e, target) = blocked_hall(root.path(), kind);
+            let map = e.session.map_id();
+            let manifest = root.path().join("project.json");
+            let saved = std::fs::read(&manifest).unwrap();
+            let original = e.session.map().dungeon().clone();
+            // Pre-existing history must survive, not just remain absent.
+            // Extending the wall height above the unchanged doorway/body
+            // clearance and changing Auto Wall don't allocate any identities.
+            // The second edit is undone before Play.
+            let dimensions = original.dimensions();
+            assert!(e
+                .session
+                .set_wall_height(map, dimensions.wall_height_mm + 100)
+                .unwrap());
+            assert!(e
+                .session
+                .set_exterior_walls(!original.exterior_walls())
+                .unwrap());
+            let next = e.session.map().dungeon().clone();
+            let next_revision = e.session.revision();
+            assert!(e.session.undo());
+            assert!(e.session.unsaved() && e.session.can_undo() && e.session.can_redo());
+            let dungeon = e.session.map().dungeon().clone();
+            let revision = e.session.revision();
+            let elevation = e.session.elevation;
+            assert_ne!(dungeon, original);
+            assert_ne!(dungeon, next);
+            // Keep a rectangular selection, a rotated copy and the previous brush.
+            e.session.tool = Tool::Select;
+            e.canvas.selecting.begin_marquee(map, (0, 0));
+            e.canvas.selecting.extend_marquee((0, -1));
+            let _ = e.canvas.selecting.finish_marquee(&e.session);
+            let selected = e.canvas.selecting.selection(map).unwrap();
+            assert!(e.session.copy(&selected));
+            assert!(e.session.rotate_clipboard());
+            let copied = e.session.clipboard().unwrap().clone();
+            let orientation = e.session.orientation();
+            e.canvas.inspection.select(map, Target::Tile(NodeId(8)));
+            e.canvas.inspection.set_picking(picking);
+            if picking {
+                e.inventory = Some(Default::default());
+            }
+            let mut h = harness_at(e, scale);
+            block_and_pause(&mut h, label);
+            // Check the separate Show row even in the narrowest dock.
+            let right = egui::Id::new("right");
+            let mut column = PanelState::load(&h.ctx, right).unwrap();
+            column.outer_rect.min.x = column.outer_rect.max.x - 170.;
+            h.ctx.data_mut(|d| d.insert_persisted(right, column));
+            h.run();
+            let dock = PanelState::load(&h.ctx, "preview_playing".into())
+                .unwrap()
+                .outer_rect;
+            assert!(dock.width() <= 171.);
+            for label in ["Resume", "Stop", "Teleport", label] {
+                assert!(dock.contains_rect(h.get_by_label(label).rect()));
+                assert!(visible(&h, label), "{label} at {scale}");
+            }
+            let walk = h.state().play.walk.as_ref().unwrap();
+            let (player, pose) = (walk.player, walk.pose);
+            assert_eq!(player.node, NodeId(8));
+            assert_eq!(walk.blocking_target(&h.state().session), Ok(target));
+            assert!(!h.get_by_label(label).accesskit_node().is_disabled());
+
+            h.get_by_label(label).click();
+            h.run();
+            let e = h.state();
+            let walk = e.play.walk.as_ref().unwrap();
+            assert!(walk.paused);
+            assert_eq!(
+                (walk.player, walk.pose, walk.revision),
+                (player, pose, revision)
+            );
+            assert!(walk.motion.is_none() && walk.bump.is_none());
+            assert_eq!(walk.blocking_target(&e.session), Ok(target));
+            assert!(e.inventory.is_some());
+            assert_eq!(e.canvas.inspection.current(&e.session), Some(target));
+            assert_eq!(e.canvas.inspection.picking, picking);
+            let bounds = target.bounds(e.session.map().dungeon()).unwrap();
+            assert_eq!(e.canvas.drawn.unwrap().1.center, bounds.center().to_vec2());
+            assert_eq!(e.canvas.selecting.selection(map), Some(selected));
+            assert_eq!(e.session.clipboard(), Some(&copied));
+            assert_eq!(e.session.orientation(), orientation);
+            assert_eq!(
+                (e.session.tool, e.session.elevation),
+                (Tool::Select, elevation)
+            );
+            assert_eq!(e.session.map().dungeon(), &dungeon);
+            assert_eq!(e.session.revision(), revision);
+            assert!(e.session.unsaved() && e.session.can_undo() && e.session.can_redo());
+            assert_eq!(std::fs::read(&manifest).unwrap(), saved);
+
+            // Both original branches still contain their exact models.
+            let s = &mut h.state_mut().session;
+            assert!(s.undo());
+            assert_eq!(s.map().dungeon(), &original);
+            assert!(!s.unsaved() && !s.can_undo() && s.can_redo());
+            assert!(s.redo());
+            assert_eq!(s.revision(), revision);
+            assert_eq!(s.map().dungeon(), &dungeon);
+            assert!(s.redo());
+            assert_eq!(s.revision(), next_revision);
+            assert_eq!(s.map().dungeon(), &next);
+            assert!(!s.can_redo());
+            assert_eq!(std::fs::read(&manifest).unwrap(), saved);
+        }
+    }
+}
+
+#[test]
+fn show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map() {
+    use bdrpg::{dungeon::BoundaryKind, project::MapId};
+    use egui::Event::PointerMoved;
+    let root = tempfile::tempdir().unwrap();
+    let (e, expected) = blocked_hall(root.path(), Some(BoundaryKind::Wall));
+    let mut h = harness(e);
+    block_and_pause(&mut h, "Show wall");
+    let at = h.get_by_label("Show wall").rect().center();
+    h.input_mut()
+        .events
+        .extend([PointerMoved(at), native::primary(at, true)]);
+    h.step();
+    let current = h.state_mut();
+    let s = &mut current.session;
+    let exterior = s.map().dungeon().exterior_walls();
+    assert!(s.set_exterior_walls(!exterior).unwrap());
+    assert!(current.play.blocking_target(s).is_err());
+    h.step();
+    assert!(h.get_by_label("Show wall").accesskit_node().is_disabled());
+    // Undo restores the walk's exact revision, but not its held button press.
+    assert!(h.state_mut().session.undo());
+    h.step();
+    assert!(!h.get_by_label("Show wall").accesskit_node().is_disabled());
+    h.input_mut().events.push(native::primary(at, false));
+    h.run();
+    let e = h.state();
+    assert_eq!(e.canvas.inspection.current(&e.session), None);
+    assert_eq!(e.play.blocking_target(&e.session), Ok(expected));
+    h.get_by_label("Show wall").click();
+    h.run();
+    let e = h.state_mut();
+    assert_eq!(e.canvas.inspection.current(&e.session), Some(expected));
+    assert!(e.session.open_map(MapId(2)));
+    // Annex has exactly the same typed IDs and geometry as Abbey; don't follow them.
+    assert!(expected.bounds(e.session.map().dungeon()).is_some());
+    assert!(e.play.blocking_target(&e.session).is_err());
+    h.run();
+    assert!(!h.state().play.active());
+    assert!(h.query_by_label("Show wall").is_none());
+}
+
+#[test]
+fn generated_walls_and_missing_routes_never_offer_an_authored_target() {
+    for exterior in [true, false] {
+        let root = tempfile::tempdir().unwrap();
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(8), Cell::new(0, 0, 0)),
+                Edit::SetStart(Some(NodeId(8))),
+                Edit::SetExteriorWalls(exterior),
+            ])
+            .unwrap();
+        let mut h = harness(editor(root.path(), dungeon));
+        block_and_pause(&mut h, "Show blocker");
+        assert!(h
+            .get_by_label("Show blocker")
+            .accesskit_node()
+            .is_disabled());
+        h.get_by_label("Show blocker").click();
+        h.run();
+        let e = h.state();
+        assert!(e.play.blocking_target(&e.session).is_err());
+        assert_eq!(e.canvas.inspection.current(&e.session), None);
+        assert!(e.inventory.is_none());
+        assert_eq!(e.session.revision(), 0);
+        h.get_by_label("Resume").click();
+        h.run();
+        h.key_press(Key::ArrowRight);
+        h.run();
+        h.get_by_label("Pause").click();
+        h.run();
+        assert!(h.query_by_label("Show blocker").is_none());
+    }
+}
+
+#[test]
+fn show_blocker_rejects_interrupted_and_misdirected_primary_clicks() {
+    use bdrpg::dungeon::BoundaryKind;
+    use egui::Event::{PointerMoved, WindowFocused};
+
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let (e, expected) = blocked_hall(root.path(), Some(BoundaryKind::Door));
+        let mut h = harness_at(e, scale);
+        block_and_pause(&mut h, "Show door");
+        let at = h.get_by_label("Show door").rect().center();
+        let resume = h.get_by_label("Resume").rect().center();
+        let batch = |h: &mut Harness<'_, Editor>, events: Vec<egui::Event>| {
+            h.input_mut().events.extend(events);
+            h.step();
+        };
+        let press = || vec![PointerMoved(at), native::primary(at, true)];
+        let release = || vec![native::primary(at, false)];
+        let check = |h: &Harness<'_, Editor>| {
+            let e = h.state();
+            assert!(e.play.walk.as_ref().unwrap().paused);
+            assert_eq!(e.canvas.inspection.current(&e.session), None);
+            assert_eq!(e.session.revision(), 0);
+        };
+        for (start, end) in [(resume, at), (at, resume)] {
+            batch(
+                &mut h,
+                vec![
+                    PointerMoved(start),
+                    native::primary(start, true),
+                    native::primary(start, false),
+                    PointerMoved(end),
+                ],
+            );
+            check(&h);
+        }
+        // Split press/release on different controls is not a Show or Resume.
+        batch(&mut h, press());
+        batch(
+            &mut h,
+            vec![PointerMoved(resume), native::primary(resume, false)],
+        );
+        check(&h);
+
+        for key in [Key::Escape, Key::Tab] {
+            batch(&mut h, press());
+            h.key_press(key);
+            h.step();
+            batch(&mut h, release());
+            check(&h);
+        }
+
+        batch(&mut h, press());
+        h.input_mut().focused = false;
+        batch(&mut h, vec![WindowFocused(false)]);
+        h.input_mut().focused = true;
+        batch(&mut h, [vec![WindowFocused(true)], release()].concat());
+        check(&h);
+
+        // A separate primary press on the map must not be combined with Show.
+        // Use Select so an otherwise valid map click cannot author architecture.
+        h.state_mut().session.tool = editor_model::Tool::Select;
+        let (frame, view) = h.state().canvas.drawn.unwrap();
+        let map_at = view.to_screen(frame, egui::pos2(0.5, 0.5));
+        assert!(frame.contains(map_at));
+        batch(
+            &mut h,
+            vec![
+                PointerMoved(map_at),
+                native::primary(map_at, true),
+                native::primary(map_at, false),
+                PointerMoved(at),
+                native::primary(at, true),
+                native::primary(at, false),
+            ],
+        );
+        check(&h);
+
+        // Paste owns the map even when its next click would be outside the canvas.
+        let e = h.state_mut();
+        e.canvas.selecting.begin_marquee(e.session.map_id(), (0, 0));
+        let _ = e.canvas.selecting.finish_marquee(&e.session);
+        let selection = e.canvas.selecting.selection(e.session.map_id()).unwrap();
+        assert!(e.session.copy(&selection));
+        e.canvas.selecting.start_pasting();
+        h.run();
+        assert!(h.get_by_label("Show door").accesskit_node().is_disabled());
+        h.get_by_label("Show door").click();
+        h.run();
+        check(&h);
+        assert!(h.state().canvas.selecting.pasting());
+        h.state_mut().canvas.selecting.stop_pasting();
+        h.run();
+        h.get_by_label("Show door").click();
+        h.run();
+        let e = h.state();
+        assert_eq!(e.canvas.inspection.current(&e.session), Some(expected));
+        assert!(e.play.walk.as_ref().unwrap().paused);
+        assert_eq!(e.session.revision(), 0);
+    }
+}
+
+#[test]
+fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
+    use bdrpg::dungeon::BoundaryKind;
+    use editor_model::Tool;
+    use egui::Event::PointerMoved;
+
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let (e, expected) = blocked_hall(root.path(), Some(BoundaryKind::Door));
+        let mut h = harness_at(e, scale);
+        block_and_pause(&mut h, "Show door");
+        let before = h.state().session.map().dungeon().clone();
+        let check = |h: &Harness<'_, Editor>| {
+            let e = h.state();
+            assert!(e.play.walk.as_ref().unwrap().paused);
+            assert_eq!(e.canvas.inspection.current(&e.session), None);
+            assert_eq!(e.session.revision(), 0);
+            assert_eq!(e.session.map().dungeon(), &before);
+        };
+        let batch = |h: &mut Harness<'_, Editor>, events: Vec<egui::Event>| {
+            h.input_mut().events.extend(events);
+            h.step();
+        };
+
+        // An actual held Erase stroke already owns the primary button. An
+        // accessibility activation does not release it or give Show that input.
+        // Erasing an existing floor has no new allocations, so Undo restores
+        // the entire original dungeon including its allocation cursors.
+        h.state_mut().session.tool = Tool::Erase;
+        let (frame, view) = h.state().canvas.drawn.unwrap();
+        let floor_at = view.to_screen(frame, egui::pos2(0.5, -0.5));
+        assert!(frame.contains(floor_at));
+        batch(
+            &mut h,
+            vec![PointerMoved(floor_at), native::primary(floor_at, true)],
+        );
+        assert!(h.state().session.stroke().is_some());
+        h.step();
+        assert!(h.get_by_label("Show door").accesskit_node().is_disabled());
+        h.get_by_label("Show door").click_accesskit();
+        h.step();
+        check(&h);
+        assert!(h.state().session.stroke().is_some());
+        batch(&mut h, vec![native::primary(floor_at, false)]);
+        h.run();
+        assert!(h.state().session.stroke().is_none());
+        assert_eq!(
+            h.state().session.map().dungeon().floors().len(),
+            before.floors().len() - 1
+        );
+        assert!(!h
+            .state()
+            .session
+            .map()
+            .dungeon()
+            .floors()
+            .contains_key(&NodeId(10)));
+        assert_eq!(h.state().session.revision(), 1);
+        assert!(h.state_mut().session.undo());
+        h.run();
+        check(&h);
+
+        // A real held selection marquee likewise finishes in its own tool.
+        h.state_mut().session.tool = Tool::Select;
+        let (frame, view) = h.state().canvas.drawn.unwrap();
+        let start_at = view.to_screen(frame, egui::pos2(0.5, 0.5));
+        assert!(frame.contains(start_at));
+        batch(
+            &mut h,
+            vec![PointerMoved(start_at), native::primary(start_at, true)],
+        );
+        assert!(h.state().canvas.selecting.marquee_active());
+        h.step();
+        assert!(h.get_by_label("Show door").accesskit_node().is_disabled());
+        h.get_by_label("Show door").click_accesskit();
+        h.step();
+        check(&h);
+        assert!(h.state().canvas.selecting.marquee_active());
+        batch(&mut h, vec![native::primary(start_at, false)]);
+        h.run();
+        let e = h.state();
+        assert!(!e.canvas.selecting.marquee_active());
+        let selected = e.canvas.selecting.selection(e.session.map_id()).unwrap();
+        assert_eq!(e.session.selected(&selected).floors, vec![NodeId(8)]);
+        check(&h);
+
+        // The popup owns its input; a click to dismiss it cannot also Show.
+        h.get_by_label("View").click();
+        h.run();
+        assert!(egui::Popup::is_any_open(&h.ctx));
+        assert!(h.get_by_label("Show door").accesskit_node().is_disabled());
+        h.get_by_label("Show door").click();
+        h.run();
+        check(&h);
+        if egui::Popup::is_any_open(&h.ctx) {
+            h.key_press(Key::Escape);
+            h.run();
+        }
+        assert!(!egui::Popup::is_any_open(&h.ctx));
+        assert!(!h.get_by_label("Show door").accesskit_node().is_disabled());
+
+        // A deliberate keyboard action on the actual focused Show button works.
+        h.get_by_label("Show door").focus();
+        h.run();
+        assert!(h.get_by_label("Show door").is_focused());
+        h.key_press(Key::Space);
+        h.run();
+        let e = h.state();
+        assert_eq!(e.canvas.inspection.current(&e.session), Some(expected));
+        assert_eq!(
+            e.canvas.selecting.selection(e.session.map_id()),
+            Some(selected)
+        );
+        assert!(e.play.walk.as_ref().unwrap().paused);
+        assert_eq!(e.session.revision(), 0);
+        assert_eq!(e.session.map().dungeon(), &before);
+    }
+}
+
 #[test]
 fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
     let root = tempfile::tempdir().unwrap();
@@ -1432,7 +1907,7 @@ fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
         assert_eq!(walk.camera(length), anchor);
         assert_eq!(walk.camera(0.48), anchor);
         assert!(walk.bump.is_none());
-        assert_eq!(walk.blocked.as_deref(), Some(reason));
+        assert_eq!(walk.blocked_reason(), Some(reason));
         assert_eq!(walk.player, player);
     }
 }
@@ -1460,7 +1935,7 @@ fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
     play.pause();
     play.command(&s, Control::Back);
     let walk = play.walk.as_mut().unwrap();
-    assert_eq!(walk.blocked.as_deref(), Some("North: exterior wall"));
+    assert_eq!(walk.blocked_reason(), Some("North: exterior wall"));
     assert_eq!(walk.camera(0.31), landed);
     walk.set_paused(false);
     assert_eq!(walk.camera(0.32), landed);
@@ -1487,7 +1962,7 @@ fn assert_refusal_cue(
     let anchor = play.walk.as_ref().unwrap().pose;
     play.command(session, control);
     let walk = play.walk.as_mut().unwrap();
-    assert_eq!(walk.blocked.as_deref(), Some(reason));
+    assert_eq!(walk.blocked_reason(), Some(reason));
     assert_eq!(walk.player, player);
     assert_eq!(walk.pose, anchor);
     assert!(walk.held == Some(control) && walk.motion.is_none());
@@ -1505,14 +1980,14 @@ fn assert_refusal_cue(
     assert_eq!(walk.camera(0.24), anchor);
     assert!(walk.bump.is_none());
     assert_eq!(walk.pose, anchor);
-    assert_eq!(walk.blocked.as_deref(), Some(reason));
+    assert_eq!(walk.blocked_reason(), Some(reason));
     // Keep holding: the same nudge again, once per step's time.
     let interval = if control == Control::Run { 0.12 } else { 0.24 };
     for now in [1., 2.] {
         play.hold(session, Some(control));
         let walk = play.walk.as_mut().unwrap();
         assert_eq!(walk.held, Some(control));
-        assert_eq!(walk.blocked.as_deref(), Some(reason));
+        assert_eq!(walk.blocked_reason(), Some(reason));
         assert_eq!((walk.player, walk.pose), (player, anchor));
         assert!(walk.motion.is_none());
         assert_eq!(walk.bump.as_ref().unwrap().interval, interval);
@@ -1575,7 +2050,7 @@ fn a_held_run_nudges_again_and_again_at_a_missing_route() {
     for now in [1., 2., 3.] {
         play.hold(session, Some(Control::Run));
         let walk = play.walk.as_mut().unwrap();
-        assert_eq!(walk.blocked.as_deref(), Some("North: no path this way"));
+        assert_eq!(walk.blocked_reason(), Some("North: no path this way"));
         assert_eq!(walk.held, Some(Control::Run));
         assert_eq!(walk.camera(now), arrived);
         assert!(walk.camera(now + 0.04).eye[2] < arrived.eye[2]);
@@ -1686,7 +2161,7 @@ fn holding_into_a_confirmed_wall_repeats_at_walk_or_run_cadence() {
                 play.hold(session, Some(control));
                 let walk = play.walk.as_mut().unwrap();
                 assert_eq!(walk.held, Some(control));
-                assert_eq!(walk.blocked.as_deref(), Some(reason));
+                assert_eq!(walk.blocked_reason(), Some(reason));
                 assert_eq!(walk.bump.as_ref().unwrap().interval, interval);
                 assert_eq!(walk.player, player);
                 assert!(walk.motion.is_none());
@@ -1819,7 +2294,7 @@ fn a_turn_clears_blocked_feedback_and_paused_input_does_not_cue() {
     let mut play = playing(session, player);
     play.command(session, Control::Back);
     let walk = play.walk.as_ref().unwrap();
-    assert_eq!(walk.blocked.as_deref(), Some("South: no path this way"));
+    assert_eq!(walk.blocked_reason(), Some("South: no path this way"));
     assert!(walk.bump.is_some());
     play.command(session, Control::Right);
     let walk = play.walk.as_ref().unwrap();
@@ -1849,7 +2324,7 @@ fn stale_preview_anchor_does_not_pulse() {
         for _ in 0..3 {
             play.hold(session, Some(control));
             let walk = play.walk.as_ref().unwrap();
-            assert_eq!(walk.blocked.as_deref(), Some("Restart Preview"));
+            assert_eq!(walk.blocked_reason(), Some("Restart Preview"));
             assert!(walk.bump.is_none() && walk.held.is_none());
             assert_eq!(walk.pose, anchor);
         }
@@ -1857,4 +2332,5 @@ fn stale_preview_anchor_does_not_pulse() {
 }
 
 mod commands;
+mod geometry;
 mod native;

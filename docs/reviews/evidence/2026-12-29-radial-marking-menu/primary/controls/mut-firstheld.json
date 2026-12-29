@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "e979b1d1e6e484f6bd9647185dd5a67fde55656eb64f01dd2eaf7445e120958b",
+  "log_sha256": "06a221f208f482498cb577134fe4cdcfacc4bc9e1347503296355817dcab4145",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input",
+      "verdict": "survived",
+      "location": null,
+      "line": null,
+      "assertion": null
+    }
+  ]
+}

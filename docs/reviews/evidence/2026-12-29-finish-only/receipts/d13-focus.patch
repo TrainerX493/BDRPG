@@ -1,0 +1,10 @@
+--- a/desktop/src/workspace/brush_controls.rs
++++ b/desktop/src/workspace/brush_controls.rs
+@@ -84,6 +84,7 @@
+             ui.add_space((widest - shown).max(0.));
+         }
+         if self.tool == Tool::Floor {
++            if ui.input(|i| i.pointer.any_click() && i.key_pressed(egui::Key::Space)) { ui.ctx().options_mut(|o| o.input_options.surrender_focus_on = egui::SurrenderFocusOn::Never); }
+             ui.checkbox(&mut self.finish_only, "Finish only")
+                 .on_hover_text("Paint shared connections like sides, from either end at the exact active elevation. Never move or add floors.");
+         }

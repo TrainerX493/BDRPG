@@ -1,0 +1,24 @@
+$REVIEW/d12-replace/src/desktop target=$REVIEW/d12-replace/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_replacement -- --nocapture --test-threads=1
+Running as unit: run-p2312489-i2322826.scope; invocation ID: 28bbd4469a01403a843f1dccb42599bc
+   Compiling bdrpg v0.1.0 ($REVIEW/d12-replace/src)
+   Compiling bdrpg-editor v0.1.0 ($REVIEW/d12-replace/src/desktop)
+   Compiling editor-model v0.1.0 ($REVIEW/d12-replace/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.83s
+     Running unittests src/main.rs ($REVIEW/d12-replace/target/debug/build/bdrpg-editor/53daabeb483cdbe6/out/bdrpg_editor-53daabeb483cdbe6)
+
+running 1 test
+test workspace::tests::finish_only::finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_replacement ... 
+thread 'workspace::tests::finish_only::finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_replacement' (2312674) panicked at src/workspace/tests/finish_only.rs:312:17:
+1× finish=false batch_release=true new_press=true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::finish_only::finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_replacement
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 629 filtered out; finished in 0.35s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
+exit 101

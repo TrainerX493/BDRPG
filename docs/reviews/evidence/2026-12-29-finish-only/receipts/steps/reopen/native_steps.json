@@ -1,0 +1,30 @@
+{
+  "world": {
+    "center": [
+      570,
+      434
+    ],
+    "cell_px": 84
+  },
+  "controls": {
+    "height": [
+      575,
+      51
+    ],
+    "steps_ramps": [
+      456,
+      82
+    ],
+    "neutral": [
+      404,
+      753
+    ],
+    "finish_only": [
+      546,
+      82
+    ]
+  },
+  "scenario": "reopen_ramp",
+  "candidate": true,
+  "initial_project_sha256": "b3e21daa7b76dd02950bf6e224e3da786400d620c30a0c7ded714117e99bdd26"
+}

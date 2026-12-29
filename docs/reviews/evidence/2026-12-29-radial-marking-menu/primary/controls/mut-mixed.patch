@@ -1,0 +1,11 @@
+--- a/desktop/src/input.rs
++++ b/desktop/src/input.rs
+@@ -378,7 +378,7 @@
+         productive && (!stock.is_empty() || raw.iter().any(|event| contract.slot(event).is_some()));
+     let interrupted = bridge.is_err() && mixed;
+     if let Err(reason) = &bridge {
+-        if mixed {
++        if mixed && false {
+             start.interrupted = true;
+             bevy::log::warn!("BDRPG input adapter discarded an ambiguous mixed-input frame: {reason}; {} raw events, {} stock slots. Release held input and try again.",
+                 raw.len(), stock.len());

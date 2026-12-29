@@ -1,0 +1,48 @@
+2026-12-29T11:01:21Z refs $TRIAL ['python3', '$REVIEW_R2/refs.py'] free=17616982016
+2026-12-29T11:01:23Z refs exit=0 minfree=17616982016 free=17616982016
+2026-12-29T11:01:25Z a $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/a', '--size', '1280x720', '--scale', '1', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17616982016
+2026-12-29T11:02:26Z a exit=0 minfree=17616982016 free=17617145856
+2026-12-29T11:02:31Z p1 $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/p1', '--size', '1280x720', '--scale', '1', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17617145856
+2026-12-29T11:02:56Z p1 exit=0 minfree=17613647872 free=17613647872
+2026-12-29T11:02:58Z b1 $TRIAL ['tools/native-check.py', '$BASE_COLD_DONOR/desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/b1', '--size', '1280x720', '--scale', '1', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17613647872
+2026-12-29T11:03:15Z b1 exit=0 minfree=17606926336 free=17606926336
+2026-12-29T11:03:15Z p2 $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/p2', '--size', '1366x768', '--scale', '1', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17606926336
+2026-12-29T11:03:37Z p2 exit=0 minfree=17606926336 free=17606926336
+2026-12-29T11:03:41Z b2 $TRIAL ['tools/native-check.py', '$BASE_COLD_DONOR/desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/b2', '--size', '1366x768', '--scale', '1', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17603239936
+2026-12-29T11:03:59Z b2 exit=0 minfree=17603239936 free=17603239936
+2026-12-29T11:03:59Z p3 $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/p3', '--size', '1280x720', '--scale', '1.5', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17603239936
+2026-12-29T11:04:33Z p3 exit=0 minfree=17596551168 free=17596551168
+2026-12-29T11:04:37Z b3 $TRIAL ['tools/native-check.py', '$BASE_COLD_DONOR/desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/b3', '--size', '1280x720', '--scale', '1.5', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17596551168
+2026-12-29T11:04:57Z b3 exit=0 minfree=17592360960 free=17592360960
+2026-12-29T11:04:57Z p4 $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/p4', '--size', '1366x768', '--scale', '1.5', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17592360960
+2026-12-29T11:05:22Z p4 exit=0 minfree=17584144384 free=17584144384
+2026-12-29T11:05:22Z b4 $TRIAL ['tools/native-check.py', '$BASE_COLD_DONOR/desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/b4', '--size', '1366x768', '--scale', '1.5', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17584144384
+2026-12-29T11:05:41Z b4 exit=0 minfree=17584144384 free=17584144384
+2026-12-29T11:05:41Z edge $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/edge', '--size', '1280x720', '--scale', '1', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17584144384
+2026-12-29T11:08:31Z edge exit=0 minfree=17566117888 free=17566904320
+2026-12-29T11:08:37Z n3 $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/n3', '--size', '1280x720', '--scale', '1.5', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17566904320
+2026-12-29T11:09:18Z n3 exit=0 minfree=17560903680 free=17560903680
+2026-12-29T11:09:21Z n4 $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/n4', '--size', '1366x768', '--scale', '1.5', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17560903680
+2026-12-29T11:10:29Z n4 exit=0 minfree=17552941056 free=17551458304
+2026-12-29T11:10:33Z n2 $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/n2', '--size', '1366x768', '--scale', '1', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17551458304
+2026-12-29T11:11:07Z n2 exit=0 minfree=17546534912 free=17546534912
+2026-12-29T11:11:13Z delete $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/delete', '--size', '1280x720', '--scale', '1', '--limit', '1400', '--steps', '$REVIEW_R2/walk.py'] free=17546534912
+2026-12-29T11:11:29Z delete exit=0 minfree=17546534912 free=17546534912
+2026-12-29T11:11:33Z finalrefs $TRIAL ['python3', '$REVIEW_R2/refs.py'] free=17546534912
+2026-12-29T11:11:35Z finalrefs exit=0 minfree=17546534912 free=17541103616
+2026-12-29T11:11:39Z smoke $TRIAL ['tools/native-check.py', 'desktop/target/release/bdrpg-editor', '$TRANSFER/native-scaffold/fixture', '$REVIEW_R2/smoke'] free=17541103616
+2026-12-29T11:11:46Z smoke exit=0 minfree=17541103616 free=17541103616
+2026-12-29T11:12:19Z probe2-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R2/mutate.py', 'probe2'] free=17539284992
+2026-12-29T11:12:20Z probe2-mutate exit=0 minfree=17539284992 free=17539284992
+2026-12-29T11:12:20Z probe2-check $WORKTREES/review-i155-cd58a29-r2-probe2/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=17539284992
+2026-12-29T11:12:39Z native-seal $TRIAL ['python3', '$REVIEW_R2/seal.py', 'a', 'p1', 'p2', 'p3', 'p4', 'b1', 'b2', 'b3', 'b4', 'edge', 'n2', 'n3', 'n4', 'delete', 'smoke'] free=17398423552
+2026-12-29T11:13:44Z probe2-check exit=0 minfree=17106714624 free=17106714624
+2026-12-29T11:13:44Z probe2-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R2/seed.py', 'probe2'] free=17106714624
+2026-12-29T11:13:47Z probe2-seed exit=0 minfree=17050427392 free=17050427392
+2026-12-29T11:13:47Z probe2 $WORKTREES/review-i155-cd58a29-r2-probe2/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'literal_probe'] free=17050427392
+2026-12-29T11:14:39Z probe2 exit=0 minfree=17010499584 free=17010499584
+2026-12-29T11:14:43Z sealed $TRIAL ['python3', '$REVIEW_R2/seal.py', 'a', 'p1', 'p2', 'p3', 'p4', 'b1', 'b2', 'b3', 'b4', 'edge', 'n2', 'n3', 'n4', 'delete', 'smoke'] free=16978038784
+2026-12-29T11:14:44Z sealed exit=0 minfree=16978038784 free=16978038784
+2026-12-29T11:14:44Z obstruction-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R2/mutate.py', 'obstruction'] free=16978038784
+2026-12-29T11:14:45Z obstruction-mutate exit=0 minfree=16978038784 free=16978038784
+2026-12-29T11:14:45Z obstruction-check $WORKTREES/review-i155-cd58a29-r2-obstruction/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=16978038784

@@ -1,0 +1,16 @@
+Running as unit: run-p2755922-i2765407.scope; invocation ID: ce65ca08788b48f8bda2659b7a4e9113
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::unsupported_geometry_is_explicit_and_return_to_preview_remains_available' (2755923) panicked at src/preview/panel/tests/geometry.rs:399:5:
+assertion failed: h.query_by_label("Geometry needs a map without custom surfaces.").is_some()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::unsupported_geometry_is_explicit_and_return_to_preview_remains_available ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::unsupported_geometry_is_explicit_and_return_to_preview_remains_available
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.01s
+

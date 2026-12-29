@@ -21,6 +21,7 @@ pub(super) struct BrushControls {
     pub tool: Tool,
     pub exterior: bool,
     pub smooth: bool,
+    pub finish_only: bool,
     /// Ramps can only be chosen at an editable elevation.
     pub smooth_enabled: bool,
     pub shape: BrushShape,
@@ -41,6 +42,7 @@ impl BrushControls {
             tool: session.tool,
             exterior: session.map().dungeon().exterior_walls(),
             smooth: session.smooth_paint_default(),
+            finish_only: session.finish_only(),
             smooth_enabled: level.is_some_and(editor_model::editable_elevation),
             shape: session.brush_shape,
             size: session.brush_size,
@@ -62,7 +64,11 @@ impl BrushControls {
                 self.smooth_enabled,
                 egui::Checkbox::new(&mut self.smooth, finish),
             )
-            .on_hover_text("Floor paint sets all four connections to Steps or Ramps. Repaint either end to change a connection. Stacked choices stay unchanged.")
+            .on_hover_text(if self.tool == Tool::Floor && self.finish_only {
+                "Set the shared finish of the highlighted connection. Stacked choices stay unchanged."
+            } else {
+                "Floor paint sets all four connections to Steps or Ramps. Repaint either end to change a connection. Stacked choices stay unchanged."
+            })
             .on_disabled_hover_text("Choose an editable elevation first.");
             // Steps and Ramps differ in width; keep the wider so a toggle leaves the toolbar still.
             let font = egui::TextStyle::Button.resolve(ui.style());
@@ -76,6 +82,10 @@ impl BrushControls {
             let widest = width("Steps").max(width("Ramps"));
             let shown = width(finish);
             ui.add_space((widest - shown).max(0.));
+        }
+        if self.tool == Tool::Floor {
+            ui.checkbox(&mut self.finish_only, "Finish only")
+                .on_hover_text("Paint shared connections like sides, from either end at the exact active elevation. Never move or add floors.");
         }
         ui.separator();
         match self.tool {

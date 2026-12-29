@@ -1,0 +1,152 @@
+[
+  {
+    "source": "base-0/centre-east-ramp-hover.png",
+    "original_sha256": "08bdaf6326aba71d9e29be14ea2523d9999703239ec27ac45b22e09d4fda7ea1",
+    "source_size": [
+      1280,
+      720
+    ],
+    "crop": [
+      0,
+      0,
+      1280,
+      680
+    ],
+    "output": "base-0.png",
+    "output_sha256": "8b40a586f5221311a7a29f596933e98b48fac457421ceab5a6bd5dff77cc8951"
+  },
+  {
+    "source": "trial-0/centre-east-ramp-hover.png",
+    "original_sha256": "fccc6974975537e9fd01d25065baad4c18f0497eaa80676929f4b65da4701229",
+    "source_size": [
+      1280,
+      720
+    ],
+    "crop": [
+      0,
+      0,
+      1280,
+      680
+    ],
+    "output": "trial-0.png",
+    "output_sha256": "94d307f5d1fd2595d184acca4880a7679338470a0b49fda8416566d09c4aa6e5"
+  },
+  {
+    "source": "base-1/centre-east-ramp-hover.png",
+    "original_sha256": "d5853643a20ceb5babfac7758caf4adf1ddb64a85cc5b6f36d7959d7fb04c6b9",
+    "source_size": [
+      1280,
+      720
+    ],
+    "crop": [
+      0,
+      0,
+      1280,
+      680
+    ],
+    "output": "base-1.png",
+    "output_sha256": "fe65c1892654d0667f66e1634e8ca6dc9c0971551fd1bbc499147a50dfbade20"
+  },
+  {
+    "source": "trial-1/centre-east-ramp-hover.png",
+    "original_sha256": "b95ba098c3dea24fd408ab8988ca11c808b7f2dcfff5b4856cd2f0f357a870bd",
+    "source_size": [
+      1280,
+      720
+    ],
+    "crop": [
+      0,
+      0,
+      1280,
+      680
+    ],
+    "output": "trial-1.png",
+    "output_sha256": "55ae1907c5c05b22ff4dffdb52012a468840a6ae3335e15cbb59633719308052"
+  },
+  {
+    "source": "base-2/centre-east-ramp-hover.png",
+    "original_sha256": "d192ded6a489d854701bfcb766c99c0e902bf1aaf279bcdcc48dd0c7babcf615",
+    "source_size": [
+      1366,
+      768
+    ],
+    "crop": [
+      0,
+      0,
+      1366,
+      728
+    ],
+    "output": "base-2.png",
+    "output_sha256": "7fee0d118916b38bd6a212f29b32be74ed4d2e21299db3d6d7ed206af281b0c1"
+  },
+  {
+    "source": "trial-2/centre-east-ramp-hover.png",
+    "original_sha256": "8a2208e110ad237abfacc442f9d8a94f0c4cf4963cd0eb0c090a548fc6a26f88",
+    "source_size": [
+      1366,
+      768
+    ],
+    "crop": [
+      0,
+      0,
+      1366,
+      728
+    ],
+    "output": "trial-2.png",
+    "output_sha256": "540a236825bbc51b9b8bca273550f58aea9910f761e90f0464afd3926cb1005f"
+  },
+  {
+    "source": "base-3/centre-east-ramp-hover.png",
+    "original_sha256": "181f8ad0b4877882cc36d65ea8951189efd8ca8799c19d049c5eac055d54acce",
+    "source_size": [
+      1366,
+      768
+    ],
+    "crop": [
+      0,
+      0,
+      1366,
+      728
+    ],
+    "output": "base-3.png",
+    "output_sha256": "03dc7b3eb50a4014d192a72e279e9e3d68d55aa2e19edd25f5ee726c14956ffc"
+  },
+  {
+    "source": "trial-3/centre-east-ramp-hover.png",
+    "original_sha256": "6977cb08a349d6f213eb49a120ab8ff54f1d331bb892287e8e49e55d47067797",
+    "source_size": [
+      1366,
+      768
+    ],
+    "crop": [
+      0,
+      0,
+      1366,
+      728
+    ],
+    "output": "trial-3.png",
+    "output_sha256": "c4d92a3b738fae58afeaecc4998cc84c8e658d3e95f4250754490fa0c58617ec"
+  },
+  {
+    "source": "tour-base-ramp/take/0012.png",
+    "original_sha256": "1f6cc1609799fd6029b68b1f3bada1e916e9e4863c288a1f707a92b281b1b516",
+    "source_size": [
+      1366,
+      768
+    ],
+    "crop": null,
+    "output": "preview-base.png",
+    "output_sha256": "16f813b706055db5fc7b1bd574cc988ca41f877a1a4ed425db3b26010d6b50bd"
+  },
+  {
+    "source": "tour-trial-ramp/take/0012.png",
+    "original_sha256": "6414478ffa219f4e2c777fdfb5b124fbb6e1c3f225f4423bb876502aabf77460",
+    "source_size": [
+      1366,
+      768
+    ],
+    "crop": null,
+    "output": "preview-trial.png",
+    "output_sha256": "46fd82aa75048ea629b5b50e18afbfb0e4e77923d8d799840c124030467882a8"
+  }
+]

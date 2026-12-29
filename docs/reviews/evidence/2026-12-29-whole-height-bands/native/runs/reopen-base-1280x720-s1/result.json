@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "step": "new-process-reopens-precise-paint",
+  "reason": null,
+  "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+  "project_sha256": "05ef4dd2949e14477efbf1694f70907d0f6a4339f27481c79b72c10d8c32c59b",
+  "size": "1280x720",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--map",
+    "1",
+    "--elevation",
+    "6.3",
+    "--view",
+    "2.5,1,24",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "off",
+    "--color-elevations",
+    "off"
+  ],
+  "steps_sha256": "f7fbe18a35ba9d2f163a6345a3e78405b406189ef1a076702a6d1f790628992b",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

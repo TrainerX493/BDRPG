@@ -1,0 +1,6 @@
+Running as unit: run-p2540730-i2537954.scope; invocation ID: eca7396ab5e449fdb7c3e614011858a2
+error: unexpected argument 'workspace::inventory::' found
+
+Usage: cargo test [OPTIONS] [TESTNAME] [-- [ARGS]...]
+
+For more information, try '--help'.

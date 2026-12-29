@@ -1,0 +1,3 @@
+$WORKTREES/review-i334-f7b7866a-primary target=None git log -1 '--format=%H %T %P'
+f7b7866a92fd077ee574c5138a5aa59690548ab6 d552eebf78df8374eb6169190735937c07f16cb8 a8507da41220918e08474ab4a9f2fd6a9bfabd39
+exit 0

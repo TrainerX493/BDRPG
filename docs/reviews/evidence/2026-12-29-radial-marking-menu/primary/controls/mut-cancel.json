@@ -1,0 +1,20 @@
+{
+  "patch_sha256": "06c281a5d43f655c66d2dc4ef25a643ad1d95dedc38c8c2825d3ce4c8d66bbe7",
+  "log_sha256": "1555382a8ade9c4bdfbb999076ac3a02a37430583d819d015707534605a1b4f6",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1557",
+      "assertion": "assertion `left == right` failed"
+    },
+    {
+      "test": "workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "2053",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

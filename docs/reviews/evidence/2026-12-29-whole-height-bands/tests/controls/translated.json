@@ -1,0 +1,32 @@
+{
+  "exit": 101,
+  "failed": [
+    "canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors",
+    "capture::comparison_flags_need_a_reference_and_keep_exact_heights",
+    "compare::tests::a_fixed_band_ignores_the_active_band_and_the_height_offset",
+    "compare::tests::following_draws_the_exact_heights_that_land_on_the_active_band",
+    "compare::tests::only_floors_and_boundaries_at_the_filtered_heights_are_drawn",
+    "workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band",
+    "workspace::tests::compare::comparison_settings_never_touch_revisions_history_or_saved_files",
+    "workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it"
+  ],
+  "passed": [
+    "canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height",
+    "workspace::tests::compare::strata_lines_up_on_the_landing_and_refuses_the_annex_units",
+    "workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen"
+  ],
+  "invoked": [
+    "canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height",
+    "canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors",
+    "capture::comparison_flags_need_a_reference_and_keep_exact_heights",
+    "compare::tests::a_fixed_band_ignores_the_active_band_and_the_height_offset",
+    "compare::tests::following_draws_the_exact_heights_that_land_on_the_active_band",
+    "compare::tests::only_floors_and_boundaries_at_the_filtered_heights_are_drawn",
+    "workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band",
+    "workspace::tests::compare::comparison_settings_never_touch_revisions_history_or_saved_files",
+    "workspace::tests::compare::strata_lines_up_on_the_landing_and_refuses_the_annex_units",
+    "workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it",
+    "workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen"
+  ],
+  "exe_sha": "ec594a7624db318b56dfb0c222d9cb365b5a232bcbc8270345e679e55b50bdc5"
+}

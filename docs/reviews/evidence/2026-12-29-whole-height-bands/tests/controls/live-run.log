@@ -1,0 +1,18 @@
+Running as unit: run-p2036980-i2044861.scope; invocation ID: 55c487a5f9ac477cbfbacf5f6c7b493e
+
+running 1 test
+test workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band ... 
+thread 'workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band' (2036981) panicked at src/workspace/tests/compare.rs:991:5:
+assertion `left == right` failed
+  left: Fixed(0)
+ right: Fixed(-1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.21s
+

@@ -1,0 +1,1006 @@
+Running as unit: run-p2129570-i2135530.scope; invocation ID: 0be930bd90604fe493f291351d9ed6ce
+   Compiling cfg-if v1.0.5
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling bytemuck v1.25.2
+   Compiling log v0.4.35
+   Compiling smallvec v1.16.6
+   Compiling once_cell v1.21.4
+   Compiling pin-project-lite v0.2.19
+   Compiling libm v0.2.16
+   Compiling foldhash v0.2.0
+   Compiling thiserror v2.0.21
+   Compiling hashbrown v0.17.2
+   Compiling num-traits v0.2.19
+   Compiling parking v2.2.1
+   Compiling futures-core v0.3.34
+   Compiling arrayvec v0.7.9
+   Compiling getrandom v0.4.3
+   Compiling crossbeam-utils v0.8.23
+   Compiling futures-io v0.3.34
+   Compiling fastrand v2.5.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling allocator-api2 v0.2.22
+   Compiling concurrent-queue v2.5.0
+   Compiling bitflags v2.13.2
+   Compiling serde v1.0.229
+   Compiling hashbrown v0.16.1
+   Compiling futures-lite v2.7.0
+   Compiling event-listener v5.4.2
+   Compiling indexmap v2.14.2
+   Compiling event-listener-strategy v0.5.4
+   Compiling uuid v1.29.3
+   Compiling rustix v1.1.6
+   Compiling slab v0.4.12
+   Compiling raw-window-handle v0.6.2
+   Compiling rustc-hash v1.1.0
+   Compiling async-channel v2.5.0
+   Compiling naga-types v30.0.2
+   Compiling static_assertions v1.1.0
+   Compiling typewit v1.15.2
+   Compiling rand_core v0.10.1
+   Compiling rand v0.10.4
+   Compiling const_panic v0.2.17
+   Compiling wgpu-types v30.0.2
+   Compiling derive_more v2.1.1
+   Compiling spin v0.12.3
+   Compiling encase v0.12.1
+   Compiling bevy_platform v0.20.1
+   Compiling typeid v1.0.3
+   Compiling smol_str v0.2.2
+   Compiling approx v0.5.1
+   Compiling thread_local v1.1.10
+   Compiling foldhash v0.1.5
+   Compiling async-task v4.7.1
+   Compiling hashbrown v0.15.5
+   Compiling glam v0.33.12
+   Compiling fixedbitset v0.5.9
+   Compiling atomic-waker v1.1.2
+   Compiling disqualified v1.1.0
+   Compiling bevy_utils v0.20.1
+   Compiling petgraph v0.8.3
+   Compiling erased-serde v0.4.11
+   Compiling downcast-rs v2.0.2
+   Compiling bevy_ptr v0.20.1
+   Compiling inventory v0.3.25
+   Compiling polling v3.11.0
+   Compiling zerocopy v0.8.66
+   Compiling async-executor v1.14.1
+   Compiling tracing-core v0.1.36
+   Compiling tracing v0.1.44
+   Compiling slotmap v1.1.1
+   Compiling crossbeam-queue v0.3.14
+   Compiling nonmax v0.5.5
+   Compiling bevy_tasks v0.20.1
+   Compiling nix v0.32.0
+   Compiling bumpalo v3.20.4
+   Compiling ctrlc v3.5.3
+   Compiling libloading v0.8.9
+   Compiling either v1.19.0
+   Compiling async-io v2.6.0
+   Compiling piper v0.2.5
+   Compiling async-lock v3.5.0
+   Compiling half v2.7.1
+   Compiling blocking v1.7.0
+   Compiling crossbeam-channel v0.5.17
+   Compiling async-broadcast v0.7.2
+   Compiling futures-task v0.3.34
+   Compiling constant_time_eq v0.6.2
+   Compiling futures-util v0.3.34
+   Compiling sysinfo v0.39.6
+   Compiling cpufeatures v0.3.1
+   Compiling const-fnv1a-hash v1.1.0
+   Compiling simd-adler32 v0.3.10
+   Compiling blake3 v1.8.9
+   Compiling bevy_reflect v0.20.1
+   Compiling async-fs v2.2.0
+   Compiling ron v0.12.3
+   Compiling stackfuture v0.3.1
+   Compiling euclid v0.22.14
+   Compiling adler2 v2.0.1
+   Compiling atomicow v1.2.0
+   Compiling guillotiere v0.7.0
+   Compiling regex-syntax v0.8.12
+   Compiling crc32fast v1.5.6
+   Compiling miniz_oxide v0.9.1
+   Compiling miniz_oxide v0.8.9
+   Compiling flate2 v1.1.11
+   Compiling fdeflate v0.3.7
+   Compiling itertools v0.14.0
+   Compiling pxfm v0.1.30
+   Compiling regex-automata v0.4.19
+   Compiling png v0.18.1
+   Compiling zerofrom v0.1.8
+   Compiling stable_deref_trait v1.2.1
+   Compiling byteorder-lite v0.1.0
+   Compiling const_soft_float v0.1.4
+   Compiling constgebra v0.1.4
+   Compiling moxcms v0.7.11
+   Compiling yoke v0.8.4
+   Compiling rand_distr v0.6.0
+   Compiling twox-hash v2.1.5
+   Compiling ruzstd v0.9.1
+   Compiling bevy_ecs v0.20.1
+   Compiling bevy_math v0.20.1
+   Compiling bevy_curve v0.20.1
+   Compiling image v0.25.9
+   Compiling bevy_color v0.20.1
+   Compiling bevy_shape v0.20.1
+   Compiling hexasphere v19.0.0
+   Compiling ktx2 v0.5.0
+   Compiling bevy_mikktspace v1.0.0
+   Compiling lazy_static v1.5.1
+   Compiling rectangle-pack v0.4.2
+   Compiling zerovec v0.11.9
+   Compiling sharded-slab v0.1.7
+   Compiling matchers v0.2.0
+   Compiling dlib v0.5.3
+   Compiling tracing-log v0.2.0
+   Compiling nu-ansi-term v0.50.3
+   Compiling writeable v0.6.4
+   Compiling unicode-width v0.2.3
+   Compiling tracing-subscriber v0.3.23
+   Compiling wayland-sys v0.31.11
+   Compiling tinystr v0.8.5
+   Compiling downcast-rs v1.2.1
+   Compiling litemap v0.8.3
+   Compiling scoped-tls v1.0.1
+   Compiling lexical-util v1.0.7
+   Compiling icu_locale_core v2.4.0
+   Compiling wayland-backend v0.3.17
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling scopeguard v1.2.0
+   Compiling utf_types v1.0.0
+   Compiling lock_api v0.4.14
+   Compiling utf8_iter v1.1.0
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_collections v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling bevy_app v0.20.1
+   Compiling parking_lot v0.12.5
+   Compiling wayland-client v0.31.15
+   Compiling lexical-parse-integer v1.0.6
+   Compiling lexical-write-integer v1.0.6
+   Compiling itertools v0.15.0
+   Compiling bevy_time v0.20.1
+   Compiling bevy_transform v0.20.1
+   Compiling bevy_input v0.20.1
+   Compiling bevy_diagnostic v0.20.1
+   Compiling bevy_log v0.20.1
+   Compiling bevy_asset v0.20.1
+   Compiling memmap2 v0.9.12
+   Compiling font-types v0.12.7
+   Compiling lexical-write-float v1.0.6
+   Compiling read-fonts v0.41.0
+   Compiling lexical-parse-float v1.0.6
+   Compiling bit-vec v0.9.1
+   Compiling linebender_resource_handle v0.1.1
+   Compiling anstyle v1.0.15
+   Compiling profiling v1.0.18
+   Compiling bit-set v0.10.0
+   Compiling lexical-core v1.0.6
+   Compiling icu_properties_data v2.4.0
+   Compiling codespan-reporting v0.13.1
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-parse v1.0.1
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling naga v30.0.2
+   Compiling bevy_mesh v0.20.1
+   Compiling bevy_image v0.20.1
+   Compiling icu_properties v2.4.0
+   Compiling bevy_window v0.20.1
+   Compiling lexical v7.0.5
+   Compiling logos v0.16.1
+   Compiling lalrpop-util v0.23.2
+   Compiling icu_normalizer_data v2.4.0
+   Compiling ash v0.38.0+1.3.281
+   Compiling bevy_camera v0.20.1
+   Compiling annotate-snippets v0.12.18
+   Compiling wgsl-types v0.6.0
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle-query v1.1.6
+   Compiling colorchoice v1.0.6
+   Compiling presser v0.3.1
+   Compiling anstream v1.0.1
+   Compiling icu_normalizer v2.4.0
+   Compiling wgsl-parse v0.6.0
+   Compiling wgpu-naga-bridge v30.0.2
+   Compiling skrifa v0.44.0
+   Compiling wayland-protocols v0.32.13
+   Compiling ordered-float v5.5.1
+   Compiling renderdoc-sys v1.1.0
+   Compiling glob v0.3.4
+   Compiling wesl-core v0.1.0
+   Compiling harfrust v0.12.0
+   Compiling gpu-allocator v0.28.0
+   Compiling wgpu-hal v30.0.2
+   Compiling wesl v0.6.0
+   Compiling wgpu-core-deps-windows-linux-android v30.0.2
+   Compiling icu_locale_fallback_data v2.4.0
+   Compiling accesskit v0.24.1
+   Compiling percent-encoding v2.3.2
+   Compiling bevy_gizmos v0.20.1
+   Compiling icu_locale_fallback v2.4.0
+   Compiling wgpu-core v30.0.2
+   Compiling icu_segmenter_data v2.4.0
+   Compiling parlance v0.1.2
+   Compiling fontique v0.11.1
+   Compiling icu_segmenter v2.4.0
+   Compiling wgpu v30.0.2
+   Compiling bevy_light v0.20.1
+   Compiling bevy_extract v0.20.1
+   Compiling bevy_picking v0.20.1
+   Compiling parley_data v0.11.1
+   Compiling offset-allocator v0.2.0
+   Compiling weak-table v0.4.0
+   Compiling yazi v0.2.2
+   Compiling bevy_shader v0.20.1
+   Compiling bevy_material v0.20.1
+   Compiling linux-raw-sys v0.4.15
+   Compiling xkeysym v0.2.1
+   Compiling xcursor v0.3.11
+   Compiling cursor-icon v1.2.0
+   Compiling zeno v0.3.3
+   Compiling swash v0.2.10
+   Compiling wayland-csd-frame v0.3.0
+   Compiling wayland-cursor v0.31.14
+   Compiling rustix v0.38.44
+   Compiling bevy_render v0.20.1
+   Compiling thiserror v1.0.69
+   Compiling parley v0.11.1
+   Compiling zmij v1.0.23
+   Compiling wayland-protocols-wlr v0.3.12
+   Compiling bevy_clipboard v0.20.1
+   Compiling itoa v1.0.19
+   Compiling sys-locale v0.3.2
+   Compiling serde_json v1.0.154
+   Compiling bevy_text v0.20.1
+   Compiling calloop v0.13.0
+   Compiling ahash v0.8.15
+   Compiling arrayref v0.3.9
+   Compiling strict-num v0.1.1
+   Compiling ttf-parser v0.25.1
+   Compiling radsort v0.1.1
+   Compiling tiny-skia-path v0.11.4
+   Compiling calloop-wayland-source v0.3.0
+   Compiling gethostname v1.1.0
+   Compiling polycool v0.4.0
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling tap v1.0.1
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling x11rb-protocol v0.13.2
+   Compiling bevy_sprite v0.20.1
+   Compiling owned_ttf_parser v0.25.1
+   Compiling ab_glyph v0.2.32
+   Compiling wyz v0.5.1
+   Compiling kurbo v0.13.1
+   Compiling smithay-client-toolkit v0.19.2
+   Compiling tiny-skia v0.11.4
+   Compiling proc-macro2 v1.0.107
+   Compiling radium v0.7.0
+   Compiling bevy_input_focus v0.20.1
+   Compiling bevy_a11y v0.20.1
+   Compiling color v0.3.3
+   Compiling bevy_core_pipeline v0.20.1
+   Compiling funty v2.0.0
+   Compiling bitvec v1.1.1
+   Compiling x11rb v0.13.2
+   Compiling peniko v0.6.1
+   Compiling sctk-adwaita v0.10.1
+   Compiling quote v1.0.47
+   Compiling x11-dl v2.21.0
+   Compiling gltf-json v1.4.1
+   Compiling inotify-sys v0.1.8
+   Compiling xkbcommon-dl v0.4.2
+   Compiling wayland-protocols-plasma v0.3.12
+   Compiling taffy v0.14.0
+   Compiling dpi v0.1.2
+   Compiling byteorder v1.5.1
+   Compiling fearless_simd v0.4.1
+   Compiling gltf v1.4.1
+   Compiling bevy_ui v0.20.1
+   Compiling winit v0.30.13
+   Compiling bevy_animation v0.20.1
+   Compiling vello_common v0.1.0
+   Compiling inotify v0.11.5
+   Compiling syn v3.0.10
+   Compiling bevy_sprite_render v0.20.1
+   Compiling libudev-sys v0.1.4
+   Compiling nix v0.31.4
+   Compiling bevy_world_serialization v0.20.1
+   Compiling errno v0.3.15
+   Compiling emath v0.36.2
+   Compiling base64 v0.23.1
+   Compiling vec_map v0.8.2
+   Compiling gilrs-core v0.6.8
+   Compiling bevy_gltf v0.20.1
+   Compiling ecolor v0.36.2
+   Compiling signal-hook-registry v1.4.9
+   Compiling zvariant_utils v4.2.0
+   Compiling accesskit_winit v0.33.2
+   Compiling vello_cpu v0.1.0
+   Compiling unicode-general-category v1.1.0
+   Compiling enumflags2 v0.7.12
+   Compiling idna_adapter v1.2.2
+   Compiling calloop v0.14.5
+   Compiling zcheapstr v1.4.0
+   Compiling nohash-hasher v0.2.0
+   Compiling self_cell v1.3.0
+   Compiling epaint_default_fonts v0.36.2
+   Compiling epaint v0.36.2
+   Compiling calloop-wayland-source v0.4.1
+   Compiling zvariant v5.15.1
+   Compiling idna v1.1.0
+   Compiling bevy_ui_render v0.20.1
+   Compiling bevy_pbr v0.20.1
+   Compiling bevy_winit v0.20.1
+   Compiling async-signal v0.2.15
+   Compiling gilrs v0.11.2
+   Compiling form_urlencoded v1.2.3
+   Compiling wayland-protocols-misc v0.3.12
+   Compiling wayland-protocols-experimental v20250721.0.1
+   Compiling bevy_state v0.20.1
+   Compiling bevy_scene v0.20.1
+   Compiling smithay-client-toolkit v0.20.0
+   Compiling url v2.5.9
+   Compiling bevy_gilrs v0.20.1
+   Compiling async-process v2.6.0
+   Compiling zbus_names v4.3.5
+   Compiling egui v0.36.2
+   Compiling bevy_ui_widgets v0.20.1
+   Compiling bevy_gizmos_render v0.20.1
+   Compiling bevy_anti_alias v0.20.1
+   Compiling bevy_post_process v0.20.1
+   Compiling accesskit_consumer v0.35.0
+   Compiling ordered-stream v0.2.0
+   Compiling hex v0.4.3
+   Compiling kittest v0.4.0
+   Compiling zbus v5.19.0
+   Compiling bevy_internal v0.20.1
+   Compiling webbrowser v1.2.8
+   Compiling smithay-clipboard v0.7.3
+   Compiling arboard v3.7.0
+   Compiling bdrpg v0.1.0 ($HEAD_WORKTREE)
+   Compiling futures-channel v0.3.34
+   Compiling bevy_egui v0.43.1
+   Compiling editor-model v0.1.0 ($HEAD_WORKTREE/crates/editor-model)
+   Compiling ashpd v0.13.13
+   Compiling bevy v0.20.1
+   Compiling egui_kittest v0.36.2
+   Compiling tempfile v3.27.0
+   Compiling bdrpg-editor v0.1.0 ($HEAD_WORKTREE/desktop)
+    Finished `test` profile [unoptimized] target(s) in 2m 44s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/debug/debug/build/bdrpg-editor/c0d8cce855ce79d3/out/bdrpg_editor-c0d8cce855ce79d3)
+bench::benchmark_strokes_stay_visible_at_the_smallest_supported_size: test
+canvas::adjacent_elevations_are_faint_and_do_not_extend_framing_or_erase: test
+canvas::elevation_colors_keep_paint_and_erase_previews_legible: test
+canvas::elevation_colors_use_absolute_heights_without_changing_framing: test
+canvas::framing_sparse_maps_includes_both_extremes_and_zooms_in_gradually: test
+canvas::inspect_wheel::click_and_scroll_in_one_pass_are_safe_even_at_overview_zoom: test
+canvas::inspect_wheel::held_inspect_press_owns_view_until_release: test
+canvas::inspect_wheel::inspect_release_is_not_retargeted_by_same_pass_scroll: test
+canvas::opening_scale_depends_only_on_the_viewport_and_zoom_keeps_the_cursor_anchored: test
+canvas::paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints: test
+canvas::paint_hover_says_when_the_whole_click_is_refused: test
+canvas::view_band_extreme_neighbors_do_not_wrap_or_round_into_editability: test
+canvas::view_band_frames_whole_groups_but_erase_only_previews_the_exact_height: test
+canvas::view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides: test
+canvas::view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors: test
+canvas::zoom_in_the_same_frame_cannot_enable_or_retarget_a_press: test
+capture::a_comparison_capture_fingerprints_the_reference_and_records_its_settings: test
+capture::a_staged_capture_shows_the_selection_and_the_turned_preview: test
+capture::capture_elevation_accepts_whole_levels_and_exact_tenths: test
+capture::capture_has_explicit_defaults_and_never_runs_the_benchmark: test
+capture::comparison_flags_need_a_reference_and_keep_exact_heights: test
+capture::comparison_metadata_preserves_the_legacy_overlays_shape: test
+capture::graded_capture_keeps_script_units_and_records_the_display_separately: test
+capture::output::tests::checks_the_destination_before_rendering: test
+capture::output::tests::completed_trace_is_never_replaced: test
+capture::output::tests::refuses_names_taken_while_rendering: test
+capture::output::tests::writes_png_and_json_beside_each_other: test
+close_tests::close_waits_for_shortcuts_even_on_a_clean_project: test
+close_tests::close_waits_for_the_path_then_asks_once_about_map_edits: test
+compare::tests::a_fixed_band_ignores_the_active_band_and_the_height_offset: test
+compare::tests::a_fixed_band_is_kept_to_the_editable_levels: test
+compare::tests::choosing_a_new_reference_resets_alignment_but_keeps_display_choices: test
+compare::tests::different_cell_widths_or_elevation_steps_are_reported_not_drawn: test
+compare::tests::floors_merge_into_row_runs_with_one_outline_around_the_footprint: test
+compare::tests::following_draws_the_exact_heights_that_land_on_the_active_band: test
+compare::tests::generated_walls_match_compile_and_give_way_to_authored_boundaries: test
+compare::tests::heights_and_numbers_print_the_way_the_controls_show_them: test
+compare::tests::offsets_clamp_to_the_drawable_range: test
+compare::tests::offsets_parse_whole_cells_and_heights_with_one_decimal_place: test
+compare::tests::only_floors_and_boundaries_at_the_filtered_heights_are_drawn: test
+compare::tests::outlines_keep_canonical_endpoints_and_hatch_parity_at_map_extent: test
+compare::tests::pruning_forgets_comparisons_with_a_deleted_map_and_names_the_active_ones: test
+compare::tests::replacement_and_pruning_release_only_the_unreferenced_cache: test
+compare::tests::stopping_the_last_comparison_releases_the_cache_but_a_hidden_sharer_keeps_it: test
+compare::tests::the_plan_rebuilds_only_when_its_key_changes: test
+compare::tests::translated_reference_uses_active_projection_without_changing_hatch_phase: test
+compare::tests::visible_outline_dashes_keep_their_phase_when_clipped: test
+compare::tests::whole_bands_obey_the_signed_half_open_interval_even_out_of_range: test
+diagnoses::tests::a_narrow_door_and_two_portals_to_a_blocked_floor_clear_without_removing_links: test
+diagnoses::tests::isolated_standing_floor_and_start_have_separate_diagnostics: test
+diagnoses::tests::missing_start_and_failed_edits_never_point_to_nonexistent_objects: test
+diagnoses::tests::surfaces_and_parallel_portals_never_alias_matching_floor_ids: test
+diagnoses::tests::the_gate_is_not_the_lower_wall_and_permission_is_not_an_obstruction: test
+dialogs::save_tests::a_busy_project_keeps_the_edits_and_does_not_quit: test
+dialogs::save_tests::a_damaged_file_that_changed_is_asked_about_and_kept_as_it_is_now: test
+dialogs::save_tests::a_double_click_answers_only_one_question: test
+dialogs::save_tests::a_double_click_does_not_close_the_question_that_it_brings_up: test
+dialogs::save_tests::a_held_or_early_key_does_not_answer_a_save_as_question: test
+dialogs::save_tests::a_project_from_an_earlier_version_is_neither_opened_nor_replaced: test
+dialogs::save_tests::a_question_about_a_file_that_is_gone_asks_before_saving_there: test
+dialogs::save_tests::a_question_whose_folder_can_no_longer_be_saved_in_says_why: test
+dialogs::save_tests::a_refused_save_as_says_that_a_copy_may_be_left: test
+dialogs::save_tests::a_save_over_a_project_changed_outside_warns_and_writes_nothing: test
+dialogs::save_tests::a_synced_save_over_a_damaged_project_names_the_kept_file_in_the_status_bar: test
+dialogs::save_tests::a_synced_save_still_carries_on_without_a_warning: test
+dialogs::save_tests::an_unconfirmed_sync_that_the_save_reports_shows_the_warning: test
+dialogs::save_tests::close_cannot_override_the_choice_to_switch_projects_or_stay: test
+dialogs::save_tests::deferred_close_offers_a_choice_when_save_as_sync_is_unconfirmed: test
+dialogs::save_tests::escape_or_a_click_outside_the_warning_stays_in_the_editor: test
+dialogs::save_tests::keep_a_copy_asks_again_when_the_damaged_file_became_a_project: test
+dialogs::save_tests::new_project_is_refused_in_a_busy_or_taken_folder: test
+dialogs::save_tests::replace_asks_again_when_the_project_there_was_saved_meanwhile: test
+dialogs::save_tests::save_as_asks_about_a_project_that_appeared_before_it_saved: test
+dialogs::save_tests::save_as_over_a_damaged_project_keeps_the_old_file_and_warns: test
+dialogs::save_tests::save_as_to_a_busy_folder_says_so_and_can_be_tried_again: test
+dialogs::save_tests::save_as_without_a_pending_action_shows_the_warning_alone: test
+dialogs::save_tests::save_before_opening_or_creating_offers_to_carry_on_or_stay: test
+dialogs::save_tests::save_before_quitting_asks_whether_to_quit: test
+dialogs::save_tests::save_without_a_pending_action_shows_the_warning_alone: test
+dialogs::save_tests::save_writes_every_height_in_place_and_keeps_history_and_selection: test
+dialogs::tests::a_cancel_press_never_acts_on_a_replacement_prompt: test
+dialogs::tests::a_click_elsewhere_in_a_slow_frame_never_presses_a_shortcuts_button: test
+dialogs::tests::a_press_outside_held_while_the_prompt_changes_never_closes_the_next_prompt: test
+dialogs::tests::delete_map_needs_the_press_and_the_release_on_delete: test
+dialogs::tests::keyboard_still_presses_a_guarded_dialog_button: test
+dialogs::tests::save_shortcuts_is_offered_after_a_load_change_and_clears_its_notice: test
+dialogs::wall_height::a_click_and_keys_in_one_batch_reach_the_field_in_the_full_workspace: test
+dialogs::wall_height::a_new_project_still_accepts_a_fine_wall_height: test
+dialogs::wall_height::a_wall_between_hundredths_waits_for_a_new_height: test
+dialogs::wall_height::accessibility_steps_to_next_tenth_and_accepts_hundredths: test
+dialogs::wall_height::arrow_after_tab_keeps_the_wall_focus_target: test
+dialogs::wall_height::canceling_wall_height_preserves_pending_redo: test
+dialogs::wall_height::dragging_the_height_stays_a_draft_until_apply: test
+dialogs::wall_height::explicit_wall_height_apply_survives_an_unrelated_pointer_press: test
+dialogs::wall_height::fine_brush_and_wall_heights_are_independent: test
+dialogs::wall_height::forward_tab_skips_disabled_apply_for_invalid_or_unchanged_wall_drafts: test
+dialogs::wall_height::inspector_button_opens_named_wall_height_dialog_and_applies_one_revision: test
+dialogs::wall_height::keys_after_tab_or_enter_in_one_batch_leave_the_field_alone: test
+dialogs::wall_height::mismatched_stock_modal_release_preserves_draft_and_prompt: test
+dialogs::wall_height::moving_the_caret_during_preedit_cannot_leave_a_candidate_in_wall_height: test
+dialogs::wall_height::nudges_and_drags_follow_the_floor_field: test
+dialogs::wall_height::only_explicit_apply_changes_the_named_map: test
+dialogs::wall_height::opening_reverse_tab_forwards_space_to_the_native_cancel_control: test
+dialogs::wall_height::opening_shift_tab_with_keys_reaches_the_split_workspace_predecessor: test
+dialogs::wall_height::opening_wall_click_preserves_the_caret_across_the_next_text_batch: test
+dialogs::wall_height::raw_window_ime_and_nudge_order_reaches_wall_apply: test
+dialogs::wall_height::raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus: test
+dialogs::wall_height::raw_window_wall_completed_prefix_new_preedit_and_external_hold: test
+dialogs::wall_height::raw_window_wall_opening_click_only_owns_later_keys: test
+dialogs::wall_height::raw_window_wall_terminal_and_caret_match_ordered_oracle: test
+dialogs::wall_height::replacing_pending_wall_reverse_tab_with_other_or_no_modal_purges_old_focus: test
+dialogs::wall_height::routed::a_step_on_the_wrong_map_shows_at_that_step: test
+dialogs::wall_height::routed::mixed_steps_on_two_maps_reach_the_right_one: test
+dialogs::wall_height::shift_tab_back_into_the_field_selects_the_number: test
+dialogs::wall_height::tab_or_a_click_then_typing_in_one_batch_types_into_the_field: test
+dialogs::wall_height::the_arrows_step_the_height_and_stop_at_the_range: test
+dialogs::wall_height::typing_tab_and_nudges_in_one_batch_apply_in_order: test
+dialogs::wall_height::undo_steps_back_through_a_nudge: test
+dialogs::wall_height::up_and_down_adjust_the_typed_height_by_a_tenth: test
+dialogs::wall_height::wall_accepts_hundredths_and_reopens_without_rounding: test
+dialogs::wall_height::wall_external_press_quarantines_late_ime_until_release: test
+dialogs::wall_height::wall_focused_caret_ime_submit_and_navigation_have_native_successors: test
+dialogs::wall_height::wall_fresh_ime_after_an_ordinary_caret_click_is_not_an_interruption: test
+dialogs::wall_height::wall_fresh_owned_press_accepts_direct_and_deferred_ime_before_release: test
+dialogs::wall_height::wall_height_apply_and_keyboard_history_follow_the_open_map: test
+dialogs::wall_height::wall_heights_accept_exact_representable_hundredths: test
+dialogs::wall_height::wall_held_selection_drag_interrupts_an_active_preedit_before_terminal: test
+dialogs::wall_height::wall_interrupted_preedit_does_not_poison_a_new_edit_session: test
+dialogs::wall_height::wall_interrupted_preedit_releases_the_terminal_guard_in_order: test
+dialogs::wall_height::wall_live_preedit_stays_a_draft_and_cannot_escape_its_prompt: test
+dialogs::wall_height::wall_native_and_deferred_commit_before_new_preedit_and_pointer_preserves_latest_draft: test
+dialogs::wall_height::wall_native_and_deferred_same_field_interruption_uses_single_terminal_rule: test
+dialogs::wall_height::wall_native_composition_undo_never_recovers_a_long_lived_preedit_candidate: test
+dialogs::wall_height::wall_new_preedit_after_native_commit_preserves_the_latest_draft_on_exit: test
+dialogs::wall_height::wall_numeric_draft_orders_ime_commits_nudges_and_tab_in_the_workspace: test
+dialogs::wall_height::wall_opening_reverse_tab_suffix_is_not_replayed_into_a_replaced_prompt: test
+dialogs::wall_height::wall_pointer_blur_preserves_closed_prefix_before_live_preedit: test
+dialogs::wall_height::wall_same_field_pointer_interrupts_preedit_without_applying_candidate: test
+dialogs::wall_height::wall_uncommitted_preedit_enter_then_commit_does_not_enable_apply: test
+input::a_long_hold_keeps_each_modifier_state_once_with_the_current_one_last: test
+input::batched_shortcuts_keep_their_modifiers_and_do_not_type_over_a_selection: test
+input::digit_repeats_and_releases_follow_the_original_press: test
+input::mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint: test
+input::motion_after_a_release_waits_for_the_next_frame: test
+input::pointer_contract_matches_nonfinite_stock_sentinels_without_relabeling: test
+input::pointer_contract_rejects_entire_mismatched_sequence: test
+input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author: test
+input::raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal: test
+input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other: test
+input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release: test
+input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery: test
+input::raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner: test
+input::rejected_input_cannot_toggle_grid_on_release: test
+input::system_shortcuts_do_not_steal_releases_or_turn_repeats_into_presses: test
+input::window_input_ime_order_does_not_change_pointer_modifiers_or_focus_loss: test
+input::window_input_interleaves_validated_stock_slots_for_all_pointer_buttons: test
+input::window_input_interleaving_preserves_held_hover_prefix_and_second_press: test
+input::window_input_keeps_ime_preedit_commit_and_keys_in_order_once: test
+input::window_input_pointer_bridge_respects_foreign_unsupported_and_writer_gates: test
+input::window_input_respects_global_context_and_mapping_ime_gates: test
+inspect::tests::a_link_hits_at_either_endpoint_but_only_once_on_stacked_floors: test
+inspect::tests::custom_surfaces_have_their_own_fractional_bounds_and_identity: test
+inspect::tests::only_nearby_authored_sides_precede_the_floor: test
+inspect::tests::outer_faces_keep_their_support_at_the_grid_limits: test
+inspect::tests::remembered_boundary_follows_its_live_identity_after_floor_replacement: test
+inspect::tests::stacked_floors_put_the_active_elevation_first_then_the_nearest_lower_on_a_tie: test
+inspect::tests::view_band_prefers_its_own_floors_then_neighbours_with_exact_lower_ties: test
+palette::persistent_menu_fits_each_corner_and_selects_the_same_sector: test
+palette::seven_equal_sectors_fit_each_corner_and_keep_the_original_anchor: test
+preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player: test
+preview::live::tests::a_lower_wall_can_obstruct_an_existing_link: test
+preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face: test
+preview::live::tests::a_step_never_takes_a_portal_even_one_that_points_the_same_way: test
+preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step: test
+preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall: test
+preview::live::tests::ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality: test
+preview::live::tests::stacked_opposite_walls_do_not_name_a_guess: test
+preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear: test
+preview::live::tests::turn_and_step_from_an_inspected_tile_space_without_a_start: test
+preview::panel::camera_checks::a_height_is_kept_inside_the_body_on_any_map: test
+preview::panel::camera_checks::a_typed_or_nudged_height_reads_back_in_elevation_and_meters: test
+preview::panel::camera_checks::escape_returns_to_the_height_before_typing: test
+preview::panel::camera_checks::hints_give_both_units_and_leave_the_other_numbers_in_view: test
+preview::panel::camera_checks::low_camera_shows_the_next_flat_tile_at_two_preview_widths: test
+preview::panel::camera_checks::preview_starts_high_and_its_menu_changes_only_the_view_until_a_new_project: test
+preview::panel::camera_checks::the_hint_for_high_says_when_a_map_keeps_it_lower: test
+preview::panel::camera_checks::the_mark_at_eye_elevation_crosses_the_middle_of_a_level_picture: test
+preview::panel::look_checks::default_limited_is_exact_and_full_covers_the_rear_continuously: test
+preview::panel::look_checks::each_limit_bounds_its_own_direction_and_drags_add_up_to_it: test
+preview::panel::look_checks::isolated_free_look_menu_selects_one_mode_and_reset_keeps_the_preference: test
+preview::panel::look_checks::isolated_look_releases_outside_and_motion_needs_a_fresh_press_after_mode_change: test
+preview::panel::look_checks::the_nearest_side_changes_halfway_between_two: test
+preview::panel::look_preferences::tests::a_preference_with_anything_unknown_is_refused_whole: test
+preview::panel::look_preferences::tests::preview_look_preference_is_per_user_and_does_not_touch_projects: test
+preview::panel::look_preferences::tests::preview_look_preference_refuses_bad_values_and_a_current_project_destination: test
+preview::panel::ordinary_launch_reopens_saved_start_facing: test
+preview::panel::tests::a_further_edit_replaces_a_refusal_with_the_plain_offer: test
+preview::panel::tests::a_held_run_nudges_again_and_again_at_a_missing_route: test
+preview::panel::tests::a_long_wall_id_and_the_controls_are_readable_on_hover: test
+preview::panel::tests::a_refused_reload_gives_way_in_a_crowded_status_bar: test
+preview::panel::tests::a_refused_reload_keeps_the_walk_playing_and_teleport_recovers: test
+preview::panel::tests::a_refused_reload_leaves_a_step_in_flight_playing_or_paused: test
+preview::panel::tests::a_refused_reload_leaves_the_message_and_verdict_their_room: test
+preview::panel::tests::a_turn_clears_blocked_feedback_and_paused_input_does_not_cue: test
+preview::panel::tests::ambiguous_and_out_of_range_steps_repeat_their_nudge: test
+preview::panel::tests::back_never_takes_over_a_held_forward_or_the_other_way_round: test
+preview::panel::tests::blocked_steps_pulse_toward_the_attempt_in_each_cardinal_direction: test
+preview::panel::tests::camera_menu_hints_leave_its_numbers_in_view_at_a_large_ui_scale: test
+preview::panel::tests::collapsing_the_dock_pauses_instead_of_moving_offscreen: test
+preview::panel::tests::commands::a_control_key_batched_with_another_shortcut_acts_in_order: test
+preview::panel::tests::commands::a_disabled_or_missing_control_ignores_its_key: test
+preview::panel::tests::commands::a_refused_reload_by_key_explains_itself_like_the_button: test
+preview::panel::tests::commands::a_row_too_narrow_for_its_keys_shows_them_on_hover: test
+preview::panel::tests::commands::each_key_leaves_the_same_walk_as_its_button: test
+preview::panel::tests::commands::one_key_can_play_pause_and_resume_but_nothing_else_is_shared: test
+preview::panel::tests::commands::preview_keys_wait_for_text_fields_dialogs_menus_strokes_and_the_palette: test
+preview::panel::tests::commands::preview_keys_wait_while_a_height_is_typed: test
+preview::panel::tests::commands::preview_keys_work_while_shift_is_down_to_run: test
+preview::panel::tests::commands::r_does_nothing_while_reload_is_on_offer_but_has_to_wait: test
+preview::panel::tests::commands::r_turns_a_copy_being_placed_and_otherwise_reloads_an_edited_map: test
+preview::panel::tests::commands::rebinding_reload_moves_its_key_and_its_hint: test
+preview::panel::tests::commands::space_after_a_click_elsewhere_still_plays: test
+preview::panel::tests::commands::stop_and_teleport_start_blank_and_take_a_key_from_the_dialog: test
+preview::panel::tests::commands::view_keys_step_through_the_camera_and_menu_choices: test
+preview::panel::tests::forward_door_refusal_keeps_its_identity_and_pulses: test
+preview::panel::tests::holding_into_a_confirmed_wall_repeats_at_walk_or_run_cadence: test
+preview::panel::tests::inspector_starts_halfway_down_while_walking: test
+preview::panel::tests::live_dock_does_not_shrink_each_time_the_camera_moves: test
+preview::panel::tests::native::a_key_down_since_before_focus_returned_waits_for_a_fresh_press: test
+preview::panel::tests::native::a_native_back_hold_changes_nudge_pace_with_shift: test
+preview::panel::tests::native::a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace: test
+preview::panel::tests::native::a_remapped_hold_needs_a_fresh_press_after_an_interruption: test
+preview::panel::tests::native::a_tap_on_the_paused_view_resumes: test
+preview::panel::tests::native::an_interrupted_press_on_the_paused_view_does_not_resume: test
+preview::panel::tests::native::captured_preview_look_ends_at_the_window_edge_not_the_image_edge: test
+preview::panel::tests::native::clicking_the_paused_view_resumes_a_step_where_it_froze: test
+preview::panel::tests::native::deferred_close_does_not_undo_a_saved_edit_on_the_exit_frame: test
+preview::panel::tests::native::dragging_the_live_image_looks_either_way_without_turning_or_stepping: test
+preview::panel::tests::native::focus_loss_ends_a_back_nudge_held_against_a_wall: test
+preview::panel::tests::native::focus_loss_ends_a_look_without_pausing_or_restarting_it: test
+preview::panel::tests::native::focus_loss_keeps_playing_and_lets_go_of_the_held_key: test
+preview::panel::tests::native::holding_back_retraces_each_step_but_holding_a_turn_acts_once: test
+preview::panel::tests::native::leaving_again_forgets_keys_whose_release_went_to_another_window: test
+preview::panel::tests::native::looking::a_limit_of_zero_leaves_nothing_to_undo: test
+preview::panel::tests::native::looking::a_look_during_a_turn_goes_on_from_the_view_drawn: test
+preview::panel::tests::native::looking::a_new_press_in_the_batch_that_ends_a_drag_starts_straight_ahead: test
+preview::panel::tests::native::looking::a_quick_second_press_never_makes_the_view_jump: test
+preview::panel::tests::native::looking::a_step_toward_the_view_climbs_smooth_rises: test
+preview::panel::tests::native::looking::a_turn_sweeps_the_short_way_round: test
+preview::panel::tests::native::looking::a_view_that_stays_survives_pause_focus_loss_the_window_edge_and_reload: test
+preview::panel::tests::native::looking::a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go: test
+preview::panel::tests::native::looking::a_wall_in_view_needs_a_fresh_press_after_arrival_to_turn_and_nudge: test
+preview::panel::tests::native::looking::another_mode_faces_forward: test
+preview::panel::tests::native::looking::back_and_turns_follow_the_heading_and_also_bring_the_view_back: test
+preview::panel::tests::native::looking::movement_letters_walk_and_run_one_link_without_turning_or_queueing: test
+preview::panel::tests::native::looking::running_toward_the_view_works_in_limited_too_and_its_cone_reaches_a_side: test
+preview::panel::tests::native::looking::tapping_forward_down_a_passage_in_view_keeps_the_view_along_it: test
+preview::panel::tests::native::looking::teleporting_faces_forward: test
+preview::panel::tests::native::looking::the_click_that_closes_the_look_menu_leaves_the_map_and_the_paused_picture_alone: test
+preview::panel::tests::native::looking::the_last_movement_counts_when_the_release_comes_with_it: test
+preview::panel::tests::native::looking::the_menu_sets_limits_with_the_picture_in_view_and_keeps_them_when_the_drag_ends: test
+preview::panel::tests::native::looking::walking_turns_to_the_side_in_view_and_the_view_faces_forward_again: test
+preview::panel::tests::native::looking::with_a_key_the_view_stays_turned_until_v_and_steps_keep_the_heading: test
+preview::panel::tests::native::looking_needs_a_fresh_press_inside_preview_after_each_interruption: test
+preview::panel::tests::native::native_cancelled_touch_allows_only_a_fresh_explicit_preview_click: test
+preview::panel::tests::native::native_mouse_up_unblocks_preview_after_touch_cancel: test
+preview::panel::tests::native::native_pause_blocks_explicit_clicks_during_real_pointer_holds: test
+preview::panel::tests::native::native_run_continues_through_shift_changes_but_not_another_modifier: test
+preview::panel::tests::native::native_split_mouse_click_still_runs_the_bound_paused_command: test
+preview::panel::tests::native::native_super_interrupts_run_without_a_focus_change: test
+preview::panel::tests::native::native_tap_and_alias_release_take_only_one_step: test
+preview::panel::tests::native::native_touch_can_use_the_preview_controls: test
+preview::panel::tests::native::native_touch_cancels_a_paused_command_instead_of_retargeting: test
+preview::panel::tests::native::native_touch_does_not_complete_a_mouse_press: test
+preview::panel::tests::native::only_a_plain_click_inside_the_paused_view_resumes: test
+preview::panel::tests::native::passing_through_back_on_a_shared_key_ends_a_hold: test
+preview::panel::tests::native::releasing_forward_finishes_the_step_without_queueing_another: test
+preview::panel::tests::native::setting_the_camera_height_leaves_the_walk_alone: test
+preview::panel::tests::native::setting_the_camera_height_while_paused_does_not_resume: test
+preview::panel::tests::native::shift_changes_pace_only_after_the_step_or_nudge_finishes: test
+preview::panel::tests::native::shift_ends_a_hold_unless_it_leads_straight_to_forward_or_run: test
+preview::panel::tests::native::space_held_through_a_window_switch_pauses_once: test
+preview::panel::tests::native::space_pauses_a_repeating_nudge_while_up_stays_down: test
+preview::panel::tests::native::teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release: test
+preview::panel::tests::native::the_click_that_closes_the_camera_menu_leaves_the_map_alone: test
+preview::panel::tests::native::the_paused_view_says_it_can_be_clicked: test
+preview::panel::tests::native::vertical_look_follows_the_same_eye_path_on_smooth_rises: test
+preview::panel::tests::native::vertical_look_limits_each_direction_and_releases_outside_without_stepping: test
+preview::panel::tests::only_a_different_map_or_project_ends_play: test
+preview::panel::tests::only_the_inspected_tile_can_launch_without_a_start: test
+preview::panel::tests::pause_freezes_the_in_flight_camera_without_queueing_a_step: test
+preview::panel::tests::plane_camera_cannot_launch_or_follow_at_old_center_headroom: test
+preview::panel::tests::plane_camera_launches_stops_turns_and_resumes_on_the_shared_profile: test
+preview::panel::tests::play_here_uses_the_clear_upper_tile_when_start_is_blocked: test
+preview::panel::tests::play_walk_pause_resume_and_stop_leave_the_map_alone: test
+preview::panel::tests::preview_speed_scales_steps_but_not_turns_or_motion_in_progress: test
+preview::panel::tests::reload_carries_the_walk_to_the_edited_map_without_touching_the_project: test
+preview::panel::tests::reload_finishes_a_step_whose_route_was_erased: test
+preview::panel::tests::reload_refuses_a_tile_with_no_room_to_stand: test
+preview::panel::tests::remapped_movement_uses_only_fresh_keys_during_play: test
+preview::panel::tests::stale_preview_anchor_does_not_pulse: test
+preview::panel::tests::teleport_needs_a_clear_inspected_tile_and_never_moves_start: test
+preview::panel::tests::teleport_rejects_interrupted_and_misdirected_clicks_in_a_narrow_dock: test
+preview::panel::tests::teleport_snaps_a_frozen_run_or_turn_to_the_committed_heading: test
+preview::panel::tests::the_click_that_closes_the_camera_menu_still_switches_tabs: test
+preview::panel::tests::the_recovery_advice_fits_a_tile_space_removed_by_undo: test
+preview::panel::tests::view_selects_one_preview_speed_without_stealing_movement_keys: test
+preview::panel::tests::wall_contact_nudges_only_the_camera_then_returns_exactly: test
+preview::panel::tests::wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step: test
+preview::pure_pitch_refreshes_the_same_dock_texture_and_release_restores_the_frame: test
+preview::readback_waits_for_the_pose_that_will_be_published: test
+preview::route::tests::a_low_eye_rises_before_the_upper_floor_and_descends_in_reverse: test
+preview::route::tests::archive_replays_the_committed_actor_and_the_presented_camera: test
+preview::route::tests::obstruction_precedes_permission_and_parallel_links_have_no_winner: test
+preview::route::tests::ordinary_step_door_and_portal_tape_bytes_stay_unchanged: test
+preview::route::tests::plane_camera_matches_the_supported_position_even_when_stopped_or_turning: test
+preview::route::tests::plane_camera_preserves_a_step_before_a_smooth_run: test
+preview::route::tests::plane_camera_reaches_a_raised_side_anchor_without_a_snap: test
+preview::route::tests::plane_camera_reports_the_upper_lintel_before_permission_and_stays_put: test
+preview::route::tests::rejects_unbounded_or_invalid_scripts_and_missing_start: test
+preview::scene::ramp_fronts::tests::a_ramp_is_closed_down_or_up_to_the_floors_beside_it: test
+preview::scene::ramp_fronts::tests::a_ramps_side_is_teal_up_to_its_slope_and_no_further: test
+preview::scene::ramp_fronts::tests::no_background_shows_beside_a_ramp_or_on_a_step: test
+preview::scene::ramp_fronts::tests::only_one_floor_within_a_step_closes_a_ramps_side: test
+preview::scene::tests::a_door_beside_a_ramp_keeps_its_doorway: test
+preview::scene::tests::a_raised_wall_stays_below_a_junction_across_its_whole_thickness: test
+preview::scene::tests::a_ramp_wall_never_newly_pierces_a_floor_above: test
+preview::scene::tests::a_ramp_wall_never_newly_pierces_a_ramp_crossing_above: test
+preview::scene::tests::a_roof_counts_on_the_side_that_covers_the_wall: test
+preview::scene::tests::a_steeper_ramp_above_keeps_the_wall_top_level: test
+preview::scene::tests::a_wall_between_two_floors_reaches_the_lower_and_clears_the_higher: test
+preview::scene::tests::adjacent_authored_and_generated_walls_share_signed_guide_phase: test
+preview::scene::tests::authored_flanks_and_local_stacks_keep_the_original_blocks: test
+preview::scene::tests::both_flank_silhouettes_follow_the_same_line_in_both_finishes: test
+preview::scene::tests::both_inside_walls_cover_the_join_with_the_smooth_finish: test
+preview::scene::tests::both_wall_faces_meet_the_ramp_and_leave_the_air_below_it_open: test
+preview::scene::tests::clockwise_turn_reveals_the_east_door_in_front_of_the_far_wall: test
+preview::scene::tests::courses_follow_world_elevation_across_a_corner_at_the_grid_limit: test
+preview::scene::tests::generated_wall_contact_and_wall_above_use_the_same_guides: test
+preview::scene::tests::isolated_steps_keep_level_feet_under_a_straight_wall_top: test
+preview::scene::tests::looking_straight_up_or_down_puts_that_surface_square_across_the_picture: test
+preview::scene::tests::looking_up_converges_vertical_edges_and_keeps_guides_at_world_heights: test
+preview::scene::tests::moving_a_floor_moves_the_ramp_wall_with_it: test
+preview::scene::tests::no_daylight_at_the_wall_base_from_either_normal_eye_approach: test
+preview::scene::tests::oblique_wall_guides_resolve_on_the_near_region_without_false_far_lines: test
+preview::scene::tests::oblique_wall_guides_use_both_screen_axes_on_both_mirrors: test
+preview::scene::tests::one_planar_floor_replaces_both_wedges_and_the_middle_landing: test
+preview::scene::tests::only_walls_beyond_reach_lose_their_slope: test
+preview::scene::tests::openings_and_steps_stay_as_they_are: test
+preview::scene::tests::painted_ramp_walls_leave_no_gap_from_inside_outside_or_a_tilted_view: test
+preview::scene::tests::pitching_down_hits_the_smooth_plane_or_the_stepped_front: test
+preview::scene::tests::ramp_walls_leave_walls_and_air_at_other_levels_unchanged: test
+preview::scene::tests::ramp_walls_stand_on_the_floor_at_full_height_in_every_direction: test
+preview::scene::tests::sloped_walls_look_the_same_through_a_barely_tilted_camera: test
+preview::scene::tests::smooth_uphill_projects_a_thin_plane_with_real_open_space_below: test
+preview::scene::tests::step_fronts_join_only_the_two_levels_in_all_four_directions: test
+preview::scene::tests::vertical_look_projects_the_floor_ceiling_and_rays_beyond_the_zenith: test
+preview::scene::tests::wall_guide_fade_loses_minors_before_majors_without_adding_lines: test
+preview::scene::tests::wall_guides_count_ten_intervals_in_one_displayed_unit: test
+preview::scene::tests::wall_guides_do_not_shade_door_jambs_or_either_kind_of_riser: test
+preview::scene::tests::wall_tops_beside_a_ramp_run_on_over_an_equal_step: test
+preview::scene::tests::whole_level_steps_keep_the_original_blocks: test
+preview::the_capped_dock_refreshes_for_physical_pixels_not_just_texture_size_or_pose: test
+preview::the_dock_also_fades_unresolved_whole_guides_at_the_painted_size: test
+preview::the_dock_fades_unresolved_minors_at_the_painted_size: test
+preview::the_dock_stays_stable_between_frame_readbacks: test
+preview::the_dock_updates_one_texture_only_when_the_pose_or_pixel_width_changes: test
+redraw_tests::the_editor_redraws_only_while_pipelines_compile: test
+remote::tests::only_a_non_empty_value_other_than_zero_turns_it_on: test
+selection::tests::a_label_below_the_map_view_moves_up_into_it_and_clear_of_others: test
+selection::tests::a_label_with_no_room_under_the_copy_goes_over_it: test
+shortcuts::tests::a_brush_button_cannot_retarget_an_earlier_map_click: test
+shortcuts::tests::a_failed_marker_write_keeps_the_saved_keys_and_can_be_retried: test
+shortcuts::tests::a_map_click_cannot_use_a_stale_brush_after_a_panel_press: test
+shortcuts::tests::a_menu_cannot_act_behind_the_palette: test
+shortcuts::tests::a_palette_drag_or_hold_cannot_steal_a_later_click: test
+shortcuts::tests::a_preview_control_with_no_free_key_is_left_blank_instead_of_refusing_the_file: test
+shortcuts::tests::a_shortcut_dismissing_the_palette_cannot_paint_through_it: test
+shortcuts::tests::an_older_file_keeps_its_keys_and_new_actions_move_aside_with_a_notice: test
+shortcuts::tests::brush_shortcuts_need_a_fresh_map_press: test
+shortcuts::tests::brushes_default_to_ctrl_and_two_add_shift_beside_open_copy_and_clear: test
+shortcuts::tests::cancelling_a_batched_stroke_preserves_both_history_branches: test
+shortcuts::tests::capture_rejects_conflicts_and_the_rebound_brush_survives_restart: test
+shortcuts::tests::fields_pending_rename_and_modals_keep_their_keys: test
+shortcuts::tests::history_save_and_folder_shortcuts_use_exact_modifiers: test
+shortcuts::tests::inactive_preview_leaves_arrow_keys_for_widgets: test
+shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures: test
+shortcuts::tests::old_preview_bindings_keep_their_keys_when_shift_up_is_taken: test
+shortcuts::tests::old_shortcuts_gain_preview_arrows_without_stealing_existing_keys: test
+shortcuts::tests::older_files_keep_keys_that_preview_controls_now_use_by_default: test
+shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map: test
+shortcuts::tests::preview_controls_start_with_the_owners_keys_and_leave_movement_its_own: test
+shortcuts::tests::rejects_project_paths_and_preserves_invalid_preferences: test
+shortcuts::tests::retired_opening_shortcut_does_not_replace_clear_or_reset_other_bindings: test
+shortcuts::tests::saved_plain_brush_letters_move_to_ctrl_unless_taken_and_a_clash_is_reported: test
+shortcuts::tests::select_uses_ctrl_alt_when_six_older_bindings_use_m: test
+workspace::clear_checks::clear_brush_keeps_a_generated_gap_through_history_and_reopen: test
+workspace::clear_checks::clear_brush_opens_shared_wall_without_changing_another_door: test
+workspace::compare::switching_to_fixed_uses_the_signed_reference_band_and_editable_clamp: test
+workspace::diagnostics::custom_surface_tests::custom_cause_inspects_and_frames_its_own_map_local_surface_without_writes: test
+workspace::diagnostics::custom_surface_tests::inspect_brings_a_surface_into_view_even_when_the_blocked_path_already_is: test
+workspace::diagnostics::custom_surface_tests::the_row_menu_outlines_and_frames_the_surface_it_names: test
+workspace::diagnostics::tests::a_rejection_refreshes_without_a_revision_and_a_missing_start_inspects_the_open_map: test
+workspace::diagnostics::tests::filtering_keeps_the_diagnosis_and_a_map_switch_never_reuses_its_row_number: test
+workspace::diagnostics::tests::filters_and_independent_overlay_switches_change_the_drawing_not_the_map: test
+workspace::diagnostics::tests::map_tabs_keep_the_directed_problem_when_inspecting_its_destination: test
+workspace::diagnostics::tests::map_tabs_replace_the_graph_even_with_both_sidebars_closed: test
+workspace::diagnostics::tests::map_tabs_restore_the_explicit_diagnostic_when_widening_a_filter: test
+workspace::diagnostics::tests::rows_reveal_the_inspector_and_shared_markers_cycle_without_stealing_brush_strokes: test
+workspace::elevation::tests::brush_accepts_hundredths_and_steps_to_whole_tenths: test
+workspace::elevation::tests::denied_elevation_accessibility_actions_never_change_or_advertise_a_height: test
+workspace::elevation::tests::opening_tab_suffix_reaches_its_native_neighbor_and_never_a_later_click: test
+workspace::elevation::tests::paint_elevation_accessibility_actions_use_the_same_display_units: test
+workspace::elevation::tests::paint_elevation_display_round_trips_every_editable_tick_but_not_script_units: test
+workspace::elevation::tests::paint_elevation_nudge_preserves_selection_edges_for_every_tick: test
+workspace::elevation::tests::paint_elevation_tab_keeps_native_focus_and_passes_the_suffix_on: test
+workspace::inventory::custom_surface_inspection_does_not_imply_an_outliner_row: test
+workspace::inventory::custom_surface_inspector_uses_authored_bounds_and_its_own_id: test
+workspace::inventory::start_facing_controls_follow_the_editable_elevations: test
+workspace::inventory::start_facing_group_is_accessible_without_painting_a_heading: test
+workspace::inventory::tests::a_negative_inspected_height_keeps_its_exact_custom_dimensions: test
+workspace::inventory::tests::a_tile_menu_targets_its_own_row_and_refuses_a_read_only_or_missing_tile: test
+workspace::inventory::tests::both_ends_show_a_saved_ramp_while_a_stack_prevents_editing_it: test
+workspace::inventory::tests::browsing_the_open_map_preserves_the_map_list_brush_and_project: test
+workspace::inventory::tests::clearing_the_search_brings_a_selection_far_down_the_list_back_into_view: test
+workspace::inventory::tests::dense_map_reveals_the_last_row_and_choosing_the_same_palette_tool_resumes_painting: test
+workspace::inventory::tests::find_by_id_matches_whole_ids_and_keeps_shared_numbers_apart: test
+workspace::inventory::tests::find_compact_reaches_heading_and_result_without_expanding_project: test
+workspace::inventory::tests::find_does_not_steal_shortcuts_from_other_targets_or_before_its_press: test
+workspace::inventory::tests::find_existing_word_is_replaced_once_across_redraws: test
+workspace::inventory::tests::find_finishes_typing_before_the_next_click: test
+workspace::inventory::tests::find_keeps_both_digits_when_a_double_click_spans_input_batches: test
+workspace::inventory::tests::find_never_replays_into_another_control_or_map: test
+workspace::inventory::tests::find_owns_quick_clicks_and_exposed_clicks_that_close_a_context_menu: test
+workspace::inventory::tests::find_press_owns_typing_in_the_same_pass: test
+workspace::inventory::tests::find_refocus_places_the_caret_before_replaying_ordered_text: test
+workspace::inventory::tests::find_refuses_a_paste_that_would_search_a_different_id_after_truncation: test
+workspace::inventory::tests::find_single_click_drag_and_cancel_keep_native_editing: test
+workspace::inventory::tests::find_undo_restores_a_cleared_query_but_not_one_from_another_outliner: test
+workspace::inventory::tests::groups_by_elevation_and_shows_each_authored_side_and_directed_link_once: test
+workspace::inventory::tests::map_picks_walk_the_stack_reveal_the_row_and_never_change_the_paint_level: test
+workspace::inventory::tests::map_tabs_restore_local_targets_restart_picking_and_drop_the_hidden_index: test
+workspace::inventory::tests::moving_the_start_clears_its_selection_even_after_undo: test
+workspace::inventory::tests::refreshes_on_edits_undo_redo_and_same_numbered_maps_in_a_new_project: test
+workspace::inventory::tests::smooth_uphill_belongs_to_the_inspected_tile_and_undo_keeps_the_selection: test
+workspace::inventory::tests::smooth_uphill_includes_the_unpainted_step_in_a_mixed_row: test
+workspace::inventory::tests::the_outliner_frames_a_tile_and_only_an_explicit_edit_moves_the_start: test
+workspace::inventory::tests::typing_an_id_filters_the_rows_and_never_moves_the_selection_or_runs_a_shortcut: test
+workspace::tests::a_new_map_starts_renaming_and_enter_keeps_the_typed_name: test
+workspace::tests::arrow_after_tab_keeps_the_elevation_focus_target: test
+workspace::tests::auto_wall_activation_cancels_held_stroke_and_blocks_new_press_in_the_pass: test
+workspace::tests::brush_drag_and_arrows_show_the_resulting_height: test
+workspace::tests::brush_focus_exit_commits_only_valid_drafts_without_a_mode: test
+workspace::tests::brush_precision_fill_at_a_tenth_preserves_a_fine_floor_in_its_band: test
+workspace::tests::brush_precision_keeps_fine_layer_editable_without_erasing_the_other_layer: test
+workspace::tests::brush_types_fine_text_before_first_paint_without_a_mode: test
+workspace::tests::brushes_have_no_height_toggle_and_clear_title_in_narrowest_column: test
+workspace::tests::caret_keys_during_preedit_cannot_change_the_first_painted_height: test
+workspace::tests::clicking_a_brush_selects_its_tool: test
+workspace::tests::compare::a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen: test
+workspace::tests::compare::a_drag_on_the_map_waits_until_layers_is_closed: test
+workspace::tests::compare::a_fixed_band_stays_within_the_editable_levels: test
+workspace::tests::compare::closing_the_reference_tab_keeps_the_comparison_and_deleting_the_map_ends_it: test
+workspace::tests::compare::comparison_number_keys_step_by_one_cell_tick_or_band: test
+workspace::tests::compare::comparison_settings_never_touch_revisions_history_or_saved_files: test
+workspace::tests::compare::each_map_keeps_its_own_comparison_across_tab_switches: test
+workspace::tests::compare::opening_another_project_clears_every_comparison: test
+workspace::tests::compare::show_and_opacity_set_how_strongly_the_reference_draws: test
+workspace::tests::compare::strata_lines_up_on_the_landing_and_refuses_the_annex_units: test
+workspace::tests::compare::the_click_that_closes_layers_leaves_the_map_alone: test
+workspace::tests::compare::the_comparison_bar_keeps_each_control_on_one_line_when_narrow: test
+workspace::tests::compare::the_layers_choose_fill_outline_and_walls: test
+workspace::tests::compare::the_reference_draws_where_its_offset_puts_it: test
+workspace::tests::compare::the_reference_never_tints_the_open_maps_floors: test
+workspace::tests::compare::the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking: test
+workspace::tests::compare::unsaved_edits_undo_and_renames_on_the_reference_show_at_once: test
+workspace::tests::delete_is_enabled_when_another_map_remains: test
+workspace::tests::draw_size_is_one_button_that_cycles_one_two_three: test
+workspace::tests::elevation_field_fits_minus_twelve_hundredths_and_grows_only_for_a_wider_height: test
+workspace::tests::elevation_spinner_wraps_without_hiding_either_arrow_at_wide_preview_widths: test
+workspace::tests::elevation_stepper_accesskit_return_to_base_updates_the_focused_draft_before_paint: test
+workspace::tests::elevation_stepper_buttons_use_exact_tenths_and_clamp_at_limits: test
+workspace::tests::elevation_stepper_uses_valid_draft_and_never_steps_from_invalid_text: test
+workspace::tests::floor_focused_caret_ime_tab_activates_the_native_successor: test
+workspace::tests::floor_focused_press_accepts_ime_before_matching_release: test
+workspace::tests::floor_fresh_ime_after_an_ordinary_caret_click_uses_that_caret: test
+workspace::tests::floor_native_and_deferred_same_field_single_terminal_then_fresh_paint: test
+workspace::tests::floor_same_caret_batch_rejects_old_terminal_and_accepts_fresh_submit: test
+workspace::tests::floor_same_field_pointer_interrupts_preedit_before_paint: test
+workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_acts_on_the_map_menu: test
+workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_adds_a_map: test
+workspace::tests::guards::a_click_elsewhere_in_a_slow_frame_never_picks_a_brush: test
+workspace::tests::guards::adding_a_map_while_naming_one_keeps_the_typed_name: test
+workspace::tests::guards::map_list_commands_cancel_stroke_and_block_the_pass: test
+workspace::tests::guards::map_list_commands_respect_other_input_owners_without_touching_the_stroke: test
+workspace::tests::guards::map_list_widgets_use_guarded_commands: test
+workspace::tests::guards::renaming_another_map_from_its_menu_keeps_the_typed_name: test
+workspace::tests::guards::unavailable_map_menu_commands_do_not_claim_input: test
+workspace::tests::inspector_keeps_counts_visible_and_shows_long_names_on_hover: test
+workspace::tests::long_map_names_leave_status_and_warnings_visible: test
+workspace::tests::map_name_undo_stays_in_the_current_edit: test
+workspace::tests::map_tabs_and_rows_release_keyboard_focus_for_save_and_undo: test
+workspace::tests::map_tabs_count_the_click_that_finishes_a_name: test
+workspace::tests::map_tabs_do_not_pair_a_release_with_the_next_click: test
+workspace::tests::map_tabs_double_click_keeps_the_outgoing_inspection: test
+workspace::tests::map_tabs_ignore_the_old_row_bounds_when_a_name_wraps: test
+workspace::tests::map_tabs_open_only_on_a_pair_of_clicks_on_the_same_row: test
+workspace::tests::map_tabs_rejecting_a_blank_name_does_not_count_as_a_row_click: test
+workspace::tests::map_tabs_restore_the_view_elevation_and_inspected_row_without_editing: test
+workspace::tests::map_tabs_reveal_the_active_map_and_reset_with_the_project: test
+workspace::tests::map_tabs_time_the_two_clicks_on_that_row: test
+workspace::tests::map_view::ctrl_scroll_anchors_at_cursor_without_panning: test
+workspace::tests::map_view::map_tabs_and_popup_keep_their_input_separate_from_map_navigation: test
+workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was: test
+workspace::tests::map_view::two_axis_scroll_pans_without_zoom_on_touchpad_and_mouse: test
+workspace::tests::map_view::zoom_buttons_are_accessible_centered_and_do_not_edit_at_both_scales: test
+workspace::tests::native_floor_preedit_external_press_and_held_terminal_leave_map_unchanged: test
+workspace::tests::opening_deferred_preedit_blocks_the_immediately_following_map_press: test
+workspace::tests::opening_floor_live_preedit_does_not_discard_the_closed_prefix_before_tab: test
+workspace::tests::paint_elevation_blur_commits_to_the_same_press_without_enter: test
+workspace::tests::paint_elevation_blur_fills_only_at_the_new_height: test
+workspace::tests::paint_elevation_blur_keeps_exact_boundary_and_erase_targets: test
+workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed: test
+workspace::tests::paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height: test
+workspace::tests::paint_elevation_blur_validates_an_inspector_edit_before_applying_it: test
+workspace::tests::paint_elevation_escape_discards_draft_without_forwarding_a_batched_press: test
+workspace::tests::paint_elevation_live_preedit_never_becomes_an_authored_height: test
+workspace::tests::paint_elevation_new_preedit_retains_the_prior_native_commit: test
+workspace::tests::paint_elevation_nudge_keeps_directed_selection_for_first_fill: test
+workspace::tests::paint_elevation_nudge_keeps_end_caret_through_carry_and_sign_changes: test
+workspace::tests::paint_elevation_nudge_preserves_initial_selection_when_sign_appears: test
+workspace::tests::paint_elevation_nudge_preserves_start_and_place_value_carets: test
+workspace::tests::paint_elevation_nudge_resizes_whole_selection_in_both_directions: test
+workspace::tests::paint_elevation_nudges_leave_map_wheel_and_other_focus_alone: test
+workspace::tests::paint_elevation_nudges_never_fall_back_to_an_old_height_for_invalid_text: test
+workspace::tests::paint_elevation_nudges_the_typed_number_before_the_first_stroke: test
+workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type: test
+workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits: test
+workspace::tests::paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill: test
+workspace::tests::paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field: test
+workspace::tests::paint_elevation_orders_ime_commits_nudges_and_tab_before_the_first_stroke: test
+workspace::tests::paint_elevation_reopens_whole_levels_and_exact_hundredths: test
+workspace::tests::paint_elevation_tab_activates_exterior_walls_only_after_navigation: test
+workspace::tests::paint_elevation_tab_commits_only_the_preceding_edits: test
+workspace::tests::paint_elevation_tab_refuses_an_invalid_draft_without_authoring_at_the_previous_level: test
+workspace::tests::paint_elevation_tab_repeats_preserve_the_edit_before_the_first_tab: test
+workspace::tests::paint_elevation_tab_uses_the_submitted_edits_for_floor_and_fill: test
+workspace::tests::paint_elevation_takes_exact_hundredths_and_one_tenth_per_arrow: test
+workspace::tests::pending::a_resized_toolbar_uses_the_spinner_that_was_visible_when_clicked: test
+workspace::tests::pending::a_spinner_drag_without_a_click_leaves_external_shortcuts_alone: test
+workspace::tests::pending::a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release: test
+workspace::tests::pending::escape_cancels_owned_elevation_text_without_arming_fill: test
+workspace::tests::pending::escape_does_not_release_the_spinner_digit_to_a_rebound_shortcut: test
+workspace::tests::pending::escape_releases_only_the_post_cancel_shortcut_on_spinner_opening: test
+workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter: test
+workspace::tests::pending::first_elevation_click_keeps_the_sign_through_key_release_and_paint: test
+workspace::tests::pending::first_elevation_text_undoes_locally_and_an_interruption_discards_the_draft: test
+workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights: test
+workspace::tests::pending::invalid_drafts_cannot_advertise_or_apply_an_old_fill: test
+workspace::tests::pending::native_fill_uses_the_tab_prefix_on_press_and_commits_only_once: test
+workspace::tests::pending::native_map_press_uses_the_owned_tab_prefix_or_refuses_the_edit: test
+workspace::tests::pending::opening_tab_and_next_update_tab_take_both_native_focus_steps: test
+workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it: test
+workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit: test
+workspace::tests::pending::side_preview_and_links_use_the_draft_and_revert_on_escape: test
+workspace::tests::pending::spinner_release_keeps_activation_on_the_correct_side_of_tab: test
+workspace::tests::pending::spinner_release_submits_text_before_native_enter_or_tab_navigation: test
+workspace::tests::pending::spinner_release_transfers_from_exterior_or_find_before_editing_the_sign: test
+workspace::tests::pending::the_spinner_owns_a_rebound_digit_from_its_press: test
+workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen: test
+workspace::tests::preview_column_keeps_the_launch_reserve_but_separator_grabs_stay_separate: test
+workspace::tests::preview_column_uses_sixty_percent_of_the_full_window_when_dragged: test
+workspace::tests::raw_window_floor_terminal_and_first_paint_match_ordered_oracle: test
+workspace::tests::raw_window_ime_and_nudge_order_reaches_first_floor_paint: test
+workspace::tests::raw_window_ime_tab_space_reaches_floor_successor_and_first_paint: test
+workspace::tests::selection::a_click_elsewhere_in_a_slow_frame_never_cuts_or_deletes_from_the_edit_menu: test
+workspace::tests::selection::a_paste_that_adds_nothing_says_so_and_changes_nothing: test
+workspace::tests::selection::a_press_on_a_menu_over_a_field_leaves_the_key_to_the_map: test
+workspace::tests::selection::a_right_click_while_a_paste_is_held_does_not_turn_it: test
+workspace::tests::selection::a_selection_drag_never_paints_and_escape_drops_only_the_drag: test
+workspace::tests::selection::copying_and_cutting_say_which_portals_came_along: test
+workspace::tests::selection::cutting_a_room_with_its_own_portal_needs_no_question_but_deleting_it_does: test
+workspace::tests::selection::deleting_a_kept_floors_wall_on_the_selections_edge_asks_first: test
+workspace::tests::selection::deleting_a_wall_that_a_kept_floor_shares_asks_first: test
+workspace::tests::selection::deleting_floors_without_their_wall_asks_first_and_cancel_changes_nothing: test
+workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo: test
+workspace::tests::selection::find_owns_the_keys_from_a_press_that_follows_another_click: test
+workspace::tests::selection::focus_loss_a_dialog_a_brush_or_a_map_switch_cannot_place_a_held_paste: test
+workspace::tests::selection::focus_loss_ends_a_number_fields_hold_whose_release_never_arrives: test
+workspace::tests::selection::focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection: test
+workspace::tests::selection::keys_before_escape_stay_in_a_field_and_keys_after_it_reach_the_map: test
+workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales: test
+workspace::tests::selection::number_fields_keep_a_key_or_paste_sent_with_their_opening_click: test
+workspace::tests::selection::number_fields_keep_delete_and_cut_from_the_first_click: test
+workspace::tests::selection::number_fields_type_keys_sent_while_held_and_a_drag_drops_them: test
+workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input: test
+workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold: test
+workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture: test
+workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating: test
+workspace::tests::selection::paste_previews_the_draft_elevation_before_the_first_click: test
+workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation: test
+workspace::tests::selection::range_endpoints_use_the_same_hundredths_as_elevation: test
+workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes: test
+workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step: test
+workspace::tests::selection::right_menu_exact_deadline_late_timer_and_drag_cancel_preserve_geometry: test
+workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste: test
+workspace::tests::selection::selection_and_clash_readouts_fit_the_narrow_map_view: test
+workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model: test
+workspace::tests::selection::tab_or_a_focus_request_keeps_the_rest_of_its_update_from_the_map: test
+workspace::tests::selection::text_fields_keep_copy_and_paste_and_a_dismissed_palette_selects_nothing: test
+workspace::tests::selection::the_palette_and_inspection_stop_placing_but_keep_the_copy: test
+workspace::tests::selection::undo_and_redo_cancel_a_marquee_or_held_paste_without_moving_history: test
+workspace::tests::smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing: test
+workspace::tests::smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill: test
+workspace::tests::the_last_map_cannot_be_deleted_from_its_menu: test
+workspace::tests::the_open_map_can_be_deleted_when_another_remains: test
+workspace::tests::toolbar_alignment_after_a_sidebar_resize_never_turns_a_fill_into_an_erase: test
+workspace::tests::toolbar_alignment_keeps_a_long_draft_from_extending_a_stroke_after_pan_and_zoom: test
+workspace::tests::toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid: test
+workspace::tests::toolbar_alignment_keeps_the_clicked_cell_when_the_band_changes_width: test
+workspace::tests::unfinished_preedit_blocks_fill_until_a_fresh_gesture: test
+workspace::tests::unfinished_preedit_blocks_inspector_press_and_matching_release: test
+workspace::tests::view_band_picks_and_cycles_the_drawn_stack_without_moving_the_brush: test
+workspace::tests::view_toggles_elevation_colors_without_editing_the_map: test
+workspace::tests::zoom_buttons_match_add_map_and_the_label_reads_zoom: test
+
+625 tests, 0 benchmarks

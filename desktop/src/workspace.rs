@@ -11,7 +11,7 @@ mod tabs;
 
 pub use brush_controls::OptionsBar;
 
-use crate::canvas::{MapViewControls, ZoomStep};
+use crate::canvas::{MapInteraction, MapViewControls, ZoomStep};
 use crate::dialogs::Dialog;
 use crate::elevation::{display_elevation, editable_display_range};
 use crate::shortcuts::Action;
@@ -89,12 +89,39 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     if !editor.left_open {
         editor.tabs.list_clicks = MapListClicks::default();
     }
+    // A fresh map-right press is recognized before layout. Draw other panels
+    // normally but disable their actions for this claimed pass (including
+    // controls that use egui's aggregate click/focus flags). The central map
+    // itself stays enabled to finish the captured gesture.
+    let marking = editor.canvas.right_claimed(root.ctx().cumulative_pass_nr());
+    // A proven Geometry middle press owns its previous visible image before
+    // egui panels can act on a false final-position divider drag.
+    let geometry_visible = editor.play.geometry_direction().is_some()
+        && editor.right_open
+        && editor.tour.is_none()
+        && editor.dialog.is_none()
+        && editor.was_focused
+        && root.is_enabled()
+        && !marking
+        && !editor.canvas.palette_owns_input();
+    let geometry_allowed = geometry_visible && blocker_input_allowed(root.ctx(), editor);
+    editor.play.begin_geometry_workspace(
+        root.ctx(),
+        &editor.session,
+        geometry_visible,
+        geometry_allowed,
+    );
     // A foreground menu would receive the palette's outside click before the canvas.
-    if editor.canvas.palette_open() {
+    if editor.canvas.palette_owns_input() || marking {
         egui::Popup::close_all(root.ctx());
     }
     let look_menu = egui::Panel::top("menu")
-        .show(root, |ui| menu_bar(ui, editor))
+        .show(root, |ui| {
+            if marking {
+                ui.disable();
+            }
+            menu_bar(ui, editor)
+        })
         .inner;
     egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
 
@@ -111,6 +138,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .default_size(210.0)
             .size_range(150.0..=420.0),
         |ui, expanded| {
+            if marking {
+                ui.disable();
+            }
             if expanded {
                 left_column(ui, editor, &mut toggle)
             } else {
@@ -150,6 +180,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .default_size(right_default)
             .size_range(right_min..=right_max),
         |ui, expanded| {
+            if marking {
+                ui.disable();
+            }
             if expanded {
                 right_column(ui, editor, &mut toggle, &mut menu)
             } else {
@@ -161,6 +194,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     .inner;
     editor.right_open = open != toggle;
     if !editor.right_open {
+        editor.play.release_geometry_drag(root.ctx());
         editor.play.pause();
     }
 
@@ -168,6 +202,8 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         let before = editor.session.elevation;
         let (controls, layers_menu) = egui::Panel::top("tool_options")
             .show(ui, |ui| {
+                // The elevation field must still run its shared focus/draft
+                // lifecycle. tool_options guards its non-field commands.
                 tabs::show(ui, editor);
                 let controls = tool_options(ui, editor);
                 let layers_menu = compare::bar(ui, editor, controls.elevation);
@@ -190,7 +226,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
                     .canvas
                     .keep_initial_view(ui.available_rect_before_wrap());
             }
-            let picked_marker = editor.canvas.show(
+            let interaction = editor.canvas.show(
                 ui,
                 &mut editor.session,
                 &mut editor.message,
@@ -203,16 +239,31 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             } else if editor.right_open {
                 editor.play.marker(ui, &editor.canvas, &editor.session);
             }
-            if picked_marker {
-                editor.right_open = true;
+            match interaction {
+                MapInteraction::None => {}
+                MapInteraction::Marker => editor.right_open = true,
+                MapInteraction::RightSelection => {
+                    // Reuse the Outliner/Inspector selection without changing the
+                    // active brush or entering persistent Inspect mode. Empty
+                    // map space clears an existing selection, not the brush.
+                    if editor.canvas.inspection.current(&editor.session).is_some() {
+                        editor.inventory.get_or_insert_default();
+                        editor.right_open = true;
+                    }
+                }
             }
         });
     });
     elevation::restore_opening_click_focus_policy(root.ctx());
     // Tab switches and canvas edits happen after the dock.
-    editor.play.sync(&editor.session);
+    if editor.play.sync(&editor.session) {
+        root.ctx().request_repaint();
+    }
+    editor
+        .play
+        .finish_geometry_workspace(root.ctx(), editor.right_open && editor.tour.is_none());
     // Put the outside-click target above the workspace, below the foreground palette.
-    if editor.canvas.palette_open() {
+    if editor.canvas.palette_owns_input() {
         // A menu click and the palette shortcut can arrive in the same pass.
         egui::Popup::close_all(root.ctx());
         root.interact(
@@ -837,6 +888,39 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
         });
 }
 
+fn blocker_input_allowed(ctx: &egui::Context, editor: &Editor) -> bool {
+    inventory::allowed(ctx, editor)
+        && editor.session.stroke().is_none()
+        && !editor.canvas.selecting.marquee_active()
+        && !editor.canvas.selecting.pasting()
+        && !editor.canvas.selecting.paste_pressed()
+        && !editor.canvas.has_map_press(ctx)
+        && !ctx.text_edit_focused()
+        && !egui::Popup::is_any_open(ctx)
+        && ctx.input(|i| i.focused && !i.events.contains(&egui::Event::WindowFocused(false)))
+}
+
+fn show_blocker(ctx: &egui::Context, editor: &mut Editor, target: crate::inspect::Target) {
+    if !blocker_input_allowed(ctx, editor)
+        || editor.play.blocking_target(&editor.session) != Ok(target)
+    {
+        return;
+    }
+    let Some(bounds) = target.bounds(editor.session.map().dungeon()) else {
+        return;
+    };
+    // The selection belongs to the active map, but doesn't change the active brush, its
+    // elevation, Inspect mode, the rectangular selection, or the walking revision.
+    editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+    editor.inventory.get_or_insert_default();
+    editor
+        .canvas
+        .inspection
+        .reveal_target(editor.session.map_id(), target);
+    editor.canvas.frame_selection(bounds);
+    ctx.request_repaint();
+}
+
 fn right_column(
     ui: &mut egui::Ui,
     editor: &mut Editor,
@@ -845,21 +929,30 @@ fn right_column(
 ) -> Option<inventory::TileEdit> {
     editor.play.sync(&editor.session);
     let live = editor.play.active();
-    let reserve = if editor.tour.is_some() || live {
+    let geometry_before = editor.play.geometry_direction();
+    let geometry = geometry_before.is_some();
+    let expanded = live || geometry;
+    let reserve = if editor.tour.is_some() || expanded {
         184.0
     } else {
         140.0
     };
     let max = (ui.available_height() - reserve).max(80.0);
-    let dock = egui::Panel::top(if live { "preview_playing" } else { "preview" })
-        .frame(egui::Frame::new());
+    let dock = egui::Panel::top(if live {
+        "preview_playing"
+    } else if geometry {
+        "preview_geometry"
+    } else {
+        "preview"
+    })
+    .frame(egui::Frame::new());
     // A capture has no resize input. Don't feed the image's rounded height back into the next frame.
     let dock = if editor.tour.is_some() {
         dock.resizable(false)
             .exact_size((ui.available_width() * 9. / 16. + 58.).min(max))
-    } else if live {
-        // While walking, Preview takes the column down to half the window, so Inspector
-        // starts halfway down the screen.
+    } else if expanded {
+        // Walking and Geometry each have a separate, resizable image dock starting halfway
+        // down the window, leaving the stopped Preview layout as it was.
         let half = ui.ctx().content_rect().height() * 0.5 - ui.cursor().top();
         dock.resizable(true)
             .default_size(half.clamp(150.0_f32.min(max), max))
@@ -870,14 +963,20 @@ fn right_column(
             .size_range(100.0_f32.min(max)..=max)
     };
     dock.show(ui, |ui| {
-        if live {
+        if expanded {
             ui.take_available_height();
         }
+        let entry_allowed = blocker_input_allowed(ui.ctx(), editor) && !*menu;
+        let show_entry = !live && !geometry && editor.tour.is_none();
+        let entry_key = (editor.session.map_id().0, editor.session.revision());
+        let mut entry = None;
         header_row(
             ui,
             |ui| {
                 if editor.tour.is_some() {
                     ui.strong("Preview");
+                } else if geometry {
+                    ui.strong("Geometry");
                 } else {
                     let fields = &mut editor.number_fields;
                     *menu |= editor
@@ -890,6 +989,17 @@ fn right_column(
                     .small_button("\u{25b6}")
                     .on_hover_text("Hide Preview, Inspector and Diagnostics")
                     .clicked();
+                if show_entry {
+                    entry = Some(
+                        ui.push_id(("geometry_entry", entry_key), |ui| {
+                            ui.add_enabled(entry_allowed, egui::Button::new("Geometry").small())
+                                .on_hover_text(
+                                    "Inspect the current map's geometry without walking.",
+                                )
+                        })
+                        .inner,
+                    );
+                }
             },
         );
         if let Some(tour) = &mut editor.tour {
@@ -901,9 +1011,34 @@ fn right_column(
             && !*menu // The click that closes it is spent on it.
             && editor.session.stroke().is_none()
             && !egui::Popup::is_any_open(ui.ctx());
-        editor
-            .play
-            .show(ui, &editor.session, selection, &editor.keymap, allow_look);
+        let allow_blocker = allow_look && blocker_input_allowed(ui.ctx(), editor);
+        if let Some(response) = &entry {
+            editor
+                .play
+                .enter_geometry(response, allow_blocker && !*collapse && ui.is_enabled());
+            if editor.play.geometry_direction().is_some() {
+                // The entry release belongs to the old stopped dock. The new panel and its
+                // controls appear together on the next pass.
+                editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+                return;
+            }
+        }
+        let allow_dock_action = allow_blocker && (!geometry || !*collapse);
+        if let Some(target) = editor.play.show(
+            ui,
+            &editor.session,
+            selection,
+            &editor.keymap,
+            allow_look,
+            allow_dock_action,
+        ) {
+            if allow_blocker {
+                show_blocker(ui.ctx(), editor, target);
+            }
+        }
+        if editor.play.geometry_direction() != geometry_before {
+            editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+        }
     });
     let max = (ui.available_height() - 70.0).max(60.0);
     diagnostics::refresh(editor);
@@ -1018,9 +1153,19 @@ fn add_map_button_width(ui: &egui::Ui) -> f32 {
 }
 
 fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
+    let marking = editor.canvas.right_claimed(ui.ctx().cumulative_pass_nr());
+    let secondary_enabled = editor.was_focused
+        && editor.dialog.is_none()
+        && editor.renaming.is_none()
+        && !ui.ctx().text_edit_focused()
+        && !egui::Popup::is_any_open(ui.ctx())
+        && editor
+            .canvas
+            .right_input_allowed(ui.ctx().cumulative_pass_nr());
     let navigation_enabled = editor.was_focused
         && editor.dialog.is_none()
-        && !editor.canvas.palette_open()
+        && !editor.canvas.palette_owns_input()
+        && !marking
         && !egui::Popup::is_any_open(ui.ctx())
         && ui.input(|i| i.focused && !i.events.contains(&egui::Event::WindowFocused(false)));
     let mut zoom = None;
@@ -1134,16 +1279,19 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
                 }
                 if editor.canvas.selecting.pasting() {
                     let (turn, mirror) = paste_options(ui, Some(&editor.keymap));
-                    if turn {
+                    if turn && !marking {
                         session.rotate_clipboard();
                     }
-                    if mirror {
+                    if mirror && !marking {
                         session.mirror_clipboard();
                     }
                     return (level, tallest);
                 }
                 let before = controls;
                 controls.show(ui, &mut editor.number_fields);
+                if marking {
+                    return (level, tallest);
+                }
                 if controls.exterior != before.exterior {
                     // A focused checkbox also takes Space during a held paint gesture.
                     // Its accepted edit owns this pass, not the unfinished stroke.
@@ -1156,6 +1304,12 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
                 }
                 if controls.smooth != before.smooth {
                     session.set_smooth_paint_default(controls.smooth);
+                }
+                if controls.finish_only != before.finish_only {
+                    // Switching between cell and side painting abandons the old
+                    // stroke and prevents this input pass from starting another.
+                    session.set_finish_only(controls.finish_only);
+                    editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
                 }
                 session.brush_shape = controls.shape;
                 session.brush_size = controls.size;
@@ -1182,6 +1336,7 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         elevation: level,
         zoom,
         navigation_enabled,
+        secondary_enabled,
     }
 }
 
@@ -1450,6 +1605,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
 #[cfg(test)]
 mod tests {
     mod compare;
+    mod finish_only;
     mod guards;
     mod map_view;
     mod pending;
@@ -2122,17 +2278,18 @@ mod tests {
         for scale in [1., 1.5] {
             let root = tempfile::tempdir().unwrap();
             let mut h = elevation_harness(root.path(), scale);
-            let upper = "0.6".parse().unwrap();
+            let upper = Elevation::from_tenths(63).unwrap();
             let session = &mut h.state_mut().session;
             session.begin_stroke((0.5, 0.5));
             assert!(session.finish_stroke().unwrap());
-            session.elevation = "1.4".parse().unwrap();
+            session.elevation = Elevation::from_tenths(84).unwrap();
             session.begin_stroke((20.5, 0.5));
             assert!(session.finish_stroke().unwrap());
             session.elevation = Elevation::from_level(0);
             h.state_mut().canvas.switch_map(None);
             h.run();
-            begin_elevation_input(&mut h, "0.06");
+            // Cross from band 0 to band 1 without moving the pointer or framing.
+            begin_elevation_input(&mut h, "0.63");
             let same_cell = tile_center(&h, 0, 0);
             elevation_button(&mut h, same_cell, true);
             elevation_button(&mut h, same_cell, false);
@@ -2149,7 +2306,7 @@ mod tests {
                 .at(Cell {
                     x: 20,
                     z: 0,
-                    level: "1.4".parse().unwrap()
+                    level: Elevation::from_tenths(84).unwrap()
                 })
                 .is_some());
             // Paint has moved the nearby floor in the clicked column, not
@@ -4715,7 +4872,7 @@ mod tests {
                 )));
             }
 
-            begin_elevation_input(&mut h, "0.14");
+            begin_elevation_input(&mut h, "0.64");
             h.run();
             assert!(h.query_by_label("Ramps").is_none());
             let freehand = h.get_by_label("Freehand").rect();
@@ -4725,8 +4882,8 @@ mod tests {
             assert!(h.query_by_label("Steps").is_none());
             assert_eq!(h.get_by_label("Freehand").rect(), freehand);
             assert!(h.get_by_label("Ramps").accesskit_node().toggled() == Some(Toggled::True));
-            h.get_by_label("Band 0.1");
-            assert_eq!(h.state().session.elevation.tenths(), 14);
+            h.get_by_label("Band 1");
+            assert_eq!(h.state().session.elevation.tenths(), 64);
             brush(&h, "Erase").click();
             h.run();
             assert!(h.query_by_label("Steps").is_none() && h.query_by_label("Ramps").is_none());
@@ -4755,7 +4912,7 @@ mod tests {
             h.run();
             h.get_by_role_and_label(Role::Button, "1 · Map 1").click();
             h.run();
-            assert_eq!(h.state().session.elevation.tenths(), 14);
+            assert_eq!(h.state().session.elevation.tenths(), 64);
             assert!(!checked(&h));
             let s = &h.state().session;
             assert!(!s.unsaved() && !s.can_undo());
@@ -4851,7 +5008,7 @@ mod tests {
         for scale in [1., 1.5] {
             let root = tempfile::tempdir().unwrap();
             let mut edits = vec![Edit::SetExteriorWalls(true)];
-            for (i, (ticks, kind)) in [(4, BoundaryKind::Door), (14, BoundaryKind::Wall)]
+            for (i, (ticks, kind)) in [(50, BoundaryKind::Door), (60, BoundaryKind::Wall)]
                 .into_iter()
                 .enumerate()
             {
@@ -4888,15 +5045,15 @@ mod tests {
             };
             let (door, wall) = (side(1), side(2));
             let revision = session.revision();
-            session.elevation = "0.5".parse().unwrap();
+            session.elevation = "5.1".parse().unwrap();
             session.tool = Tool::Erase;
             h.run();
             let center = tile_center(&h, 0, 0);
             h.hover_at(center);
             h.run();
             assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
-                egui::Shape::Text(text) if text.galley.text().contains("#2 at 0.14")
-                    && text.galley.text().contains("Empty at 0.05")
+                egui::Shape::Text(text) if text.galley.text().contains("#2 at 0.6")
+                    && text.galley.text().contains("Empty at 0.51")
                     && shape.clip_rect.contains_rect(text.visual_bounding_rect())
             )));
             for tool in [Tool::Erase, Tool::Fill, Tool::Clear] {
@@ -4908,7 +5065,7 @@ mod tests {
                     h.hover_at(at);
                     h.run();
                     assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
-                        egui::Shape::Text(text) if text.galley.text() == "Wall #2 at 0.14 · Brush 0.05"
+                        egui::Shape::Text(text) if text.galley.text() == "Wall #2 at 0.6 · Brush 0.51"
                     )));
                 }
                 elevation_button(&mut h, at, true);
@@ -4919,7 +5076,7 @@ mod tests {
 
             h.get_by_label("Outliner").click();
             h.run();
-            h.get_by_label("Band 0.1");
+            h.get_by_label("Band 1");
             let lower = Tile(NodeId(1));
             let upper = Tile(NodeId(2));
             for (offset, expected) in [
@@ -4942,12 +5099,12 @@ mod tests {
                     editor.canvas.inspection.current(&editor.session),
                     Some(expected)
                 );
-                assert_eq!(editor.session.elevation.tenths(), 5);
+                assert_eq!(editor.session.elevation.tenths(), 51);
                 assert_eq!(editor.session.revision(), revision);
             }
             assert!(h.query_by_label("Frame selection").is_none());
             assert!(h.query_by_label("Frame").is_none());
-            h.get_by_label("Wall #2 · Elev. 0.14").click_secondary();
+            h.get_by_label("Wall #2 · Elev. 0.6").click_secondary();
             h.run();
             h.get_by_label("Frame selection").click();
             h.run();
@@ -4957,7 +5114,7 @@ mod tests {
                 editor.canvas.inspection.current(&editor.session),
                 Some(wall)
             );
-            assert_eq!(editor.session.elevation.tenths(), 5);
+            assert_eq!(editor.session.elevation.tenths(), 51);
             assert_eq!(editor.session.revision(), revision);
         }
     }
@@ -5096,7 +5253,7 @@ mod tests {
         editor.session.save().unwrap();
         let view = View::new(vec2(5.0, 6.0), 24.);
         editor.canvas.set_view(view);
-        editor.session.elevation = "3.1".parse().unwrap();
+        editor.session.elevation = "6.1".parse().unwrap();
         harness.run();
         let single = harness.state().canvas.drawn.unwrap().0;
 
@@ -5113,7 +5270,7 @@ mod tests {
         assert!(editor.session.compiled().floors().is_empty());
         let other = View::new(vec2(-10., 30.), 55.);
         editor.canvas.set_view(other);
-        editor.session.elevation = "-4.5".parse().unwrap();
+        editor.session.elevation = "-5".parse().unwrap();
         harness
             .get_by_role_and_label(Role::Button, "3  Keep")
             .click();
@@ -5128,8 +5285,8 @@ mod tests {
         harness.run();
         let editor = harness.state();
         assert_eq!((editor.session.map_id(), editor.selected), (first, first));
-        assert_eq!(editor.session.elevation, "3.1".parse().unwrap());
-        harness.get_by_label("Band 0.3");
+        assert_eq!(editor.session.elevation, "6.1".parse().unwrap());
+        harness.get_by_label("Band 1");
         let (rect, restored) = editor.canvas.drawn.unwrap();
         assert!(rect.top() > single.top());
         assert_eq!((restored.center, restored.zoom), (view.center, view.zoom));
@@ -5144,8 +5301,8 @@ mod tests {
         harness.run();
         let editor = harness.state();
         assert_eq!((editor.session.map_id(), editor.selected), (quay, keep));
-        assert_eq!(editor.session.elevation, "-4.5".parse().unwrap());
-        harness.get_by_label("Band -0.5");
+        assert_eq!(editor.session.elevation, "-5".parse().unwrap());
+        harness.get_by_label("Band -1");
         let (_, restored) = editor.canvas.drawn.unwrap();
         assert_eq!((restored.center, restored.zoom), (other.center, other.zoom));
         harness.get_by_role_and_label(Role::Button, "×").click();

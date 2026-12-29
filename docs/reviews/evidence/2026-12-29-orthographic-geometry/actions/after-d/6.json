@@ -1,0 +1,1 @@
+[["key","Ctrl+W"],["move",670,765],["capture","before-wall"],["drag",718,540,41,0],["move",670,765],["capture","wall"],["save","wall-record"],["key","Ctrl+Z"],["capture","undo"],["save","undo-record"],["key","Ctrl+Y"],["capture","redo"],["save","redo-record"]]

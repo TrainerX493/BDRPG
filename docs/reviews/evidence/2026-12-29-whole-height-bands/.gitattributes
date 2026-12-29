@@ -1,0 +1,6 @@
+# Preserve byte-exact reviewer artifacts and patch context.
+*.patch -whitespace
+*.log -whitespace
+*.py -whitespace
+*.txt -whitespace
+*.jsonl -whitespace

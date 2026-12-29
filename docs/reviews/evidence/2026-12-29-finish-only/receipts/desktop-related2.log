@@ -1,0 +1,69 @@
+$WORKTREES/review-i334-f7b7866a-primary/desktop target=$REVIEW/debug systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -- auto_wall_activation toolbar_alignment raw_window_floor raw_window_ime raw_right_input raw_batched_field raw_claimed_right raw_tab_before pending:: whole_bands switching_brushes marking_menu_every_sector right_capture_cancels passive_toolbar_button_focus persistent_radial_sectors smooth_brush paint_elevation_blur draw_size_is_one mismatched_stock_input paint_elevation_ordered brush_types_fine_text elevation_spinner_wraps paint_elevation_takes_exact
+Running as unit: run-p2303053-i2314299.scope; invocation ID: 35aef62201f94b619044df1bc1ca58af
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/main.rs ($REVIEW/debug/debug/build/bdrpg-editor/7d1dbd83d96e85e8/out/bdrpg_editor-7d1dbd83d96e85e8)
+
+running 59 tests
+test compare::tests::whole_bands_obey_the_signed_half_open_interval_even_out_of_range ... ok
+test input::raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner ... ok
+test input::mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint ... ok
+test input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery ... ok
+test workspace::tests::brush_types_fine_text_before_first_paint_without_a_mode ... ok
+test input::raw_batched_field_opening_ime_and_secondary_press_cannot_retarget_or_author ... ok
+test dialogs::wall_height::raw_window_ime_and_nudge_order_reaches_wall_apply ... ok
+test dialogs::wall_height::raw_window_ime_tab_space_reaches_wall_successor_without_stale_refocus ... ok
+test workspace::tests::draw_size_is_one_button_that_cycles_one_two_three ... ok
+test workspace::tests::elevation_spinner_wraps_without_hiding_either_arrow_at_wide_preview_widths ... ok
+test workspace::tests::paint_elevation_blur_commits_to_the_same_press_without_enter ... ok
+test workspace::tests::paint_elevation_blur_keeps_exact_boundary_and_erase_targets ... ok
+test workspace::tests::paint_elevation_ordered_edit_preserves_horizontal_drag_and_click_to_type ... ok
+test workspace::tests::paint_elevation_blur_preserves_the_visible_canvas_cell_when_auto_framed ... ok
+test workspace::tests::auto_wall_activation_cancels_held_stroke_and_blocks_new_press_in_the_pass ... ok
+test workspace::tests::paint_elevation_blur_fills_only_at_the_new_height ... ok
+test workspace::tests::paint_elevation_ordered_selection_and_key_repeat_stay_with_the_field ... ok
+test workspace::tests::paint_elevation_blur_rejects_invalid_paint_instead_of_using_old_height ... ok
+test workspace::tests::paint_elevation_ordered_partial_edit_observes_the_nudged_digits ... ok
+test input::raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal ... ok
+test workspace::tests::pending::a_spinner_drag_without_a_click_leaves_external_shortcuts_alone ... ok
+test workspace::tests::pending::a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release ... ok
+test workspace::tests::paint_elevation_takes_exact_hundredths_and_one_tenth_per_arrow ... ok
+test workspace::tests::pending::a_resized_toolbar_uses_the_spinner_that_was_visible_when_clicked ... ok
+test workspace::tests::paint_elevation_ordered_replacement_uses_the_following_text_for_floor_and_fill ... ok
+test workspace::tests::paint_elevation_blur_validates_an_inspector_edit_before_applying_it ... ok
+test workspace::tests::pending::first_elevation_text_undoes_locally_and_an_interruption_discards_the_draft ... ok
+test workspace::tests::pending::escape_releases_only_the_post_cancel_shortcut_on_spinner_opening ... ok
+test workspace::tests::pending::invalid_drafts_cannot_advertise_or_apply_an_old_fill ... ok
+test workspace::tests::pending::first_stack_pick_uses_the_visible_draft_and_tabs_only_restore_committed_heights ... ok
+test workspace::tests::pending::native_fill_uses_the_tab_prefix_on_press_and_commits_only_once ... ok
+test workspace::tests::pending::first_elevation_click_keeps_the_sign_through_key_release_and_paint ... ok
+test workspace::tests::pending::escape_does_not_release_the_spinner_digit_to_a_rebound_shortcut ... ok
+test workspace::tests::pending::side_preview_and_links_use_the_draft_and_revert_on_escape ... ok
+test workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit ... ok
+test workspace::tests::pending::pending_band_colors_the_grid_but_only_committed_floors_frame_it ... ok
+test workspace::tests::pending::escape_cancels_owned_elevation_text_without_arming_fill ... ok
+test workspace::tests::pending::spinner_release_keeps_activation_on_the_correct_side_of_tab ... ok
+test workspace::tests::pending::spinner_release_submits_text_before_native_enter_or_tab_navigation ... ok
+test workspace::tests::pending::fill_previews_the_same_occupied_or_empty_seed_as_enter ... ok
+test workspace::tests::pending::the_spinner_owns_a_rebound_digit_from_its_press ... ok
+test workspace::tests::raw_window_ime_and_nudge_order_reaches_first_floor_paint ... ok
+test workspace::tests::raw_window_ime_tab_space_reaches_floor_successor_and_first_paint ... ok
+test workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold ... ok
+test workspace::tests::pending::spinner_release_transfers_from_exterior_or_find_before_editing_the_sign ... ok
+test workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation ... ok
+test workspace::tests::pending::whole_band_switching_and_exact_paint_fill_erase_save_reopen ... ok
+test workspace::tests::smooth_brush_is_shared_by_floor_fill_bands_and_tabs_without_editing ... ok
+test workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes ... ok
+test workspace::tests::raw_window_floor_terminal_and_first_paint_match_ordered_oracle ... ok
+test workspace::tests::selection::marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales ... ok
+test workspace::tests::toolbar_alignment_keeps_a_long_draft_from_extending_a_stroke_after_pan_and_zoom ... ok
+test workspace::tests::smooth_brush_tab_and_first_typed_press_create_one_undoable_floor_or_fill ... ok
+test workspace::tests::toolbar_alignment_keeps_the_clicked_cell_when_the_band_changes_width ... ok
+test workspace::tests::toolbar_alignment_keeps_erase_and_side_ties_on_the_displayed_grid ... ok
+test workspace::tests::pending::native_map_press_uses_the_owned_tab_prefix_or_refuses_the_edit ... ok
+test workspace::tests::toolbar_alignment_after_a_sidebar_resize_never_turns_a_fill_into_an_erase ... ok
+test workspace::tests::pending::opening_tab_and_next_update_tab_take_both_native_focus_steps ... ok
+test workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 571 filtered out; finished in 19.74s
+
+exit 0

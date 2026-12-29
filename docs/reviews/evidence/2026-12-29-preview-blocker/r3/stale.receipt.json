@@ -1,0 +1,39 @@
+{
+  "case": "stale",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "rustup",
+    "run",
+    "1.100.1",
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--release",
+    "--",
+    "--nocapture",
+    "--test-threads=1",
+    "preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map"
+  ],
+  "exit": 101,
+  "patch": "e1d2102847da09c845c43767272897f7cdbbdf54c28ad139700a457c87870252",
+  "log": "f5eeb5e5e4fa30201c76ba1d0fc939a42bc48c686747b89f0f286f7f5e2185af",
+  "binary": "69a0ece3bdc11b93403dab7184efdb91c30a97b364ea591eb8ee0523025ee107",
+  "source": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "tests": [
+    {
+      "name": "preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map",
+      "clean": "test preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map ... ok",
+      "failure": "assertion failed: current.play.blocking_target(s).is_err()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "location": "src/preview/panel/tests.rs:1599:5",
+      "survived": false
+    }
+  ]
+}

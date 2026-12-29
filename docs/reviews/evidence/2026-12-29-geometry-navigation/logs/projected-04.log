@@ -1,0 +1,16 @@
+Running as unit: run-p2822973-i2809474.scope; invocation ID: c1cd5c3d473d4a85b6b064e1f3bad817
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::orthographic_manual_view_clips_real_ramp_step_and_door_openings' (2822975) panicked at src/preview/scene/orthographic.rs:696:9:
+0.5062500000000001 != 0.5648437500000001
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::orthographic_manual_view_clips_real_ramp_step_and_door_openings ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::orthographic_manual_view_clips_real_ramp_step_and_door_openings
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.00s
+

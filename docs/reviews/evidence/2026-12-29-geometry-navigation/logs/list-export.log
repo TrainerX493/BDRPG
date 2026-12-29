@@ -1,0 +1,54 @@
+Running as unit: run-p2860041-i2854774.scope; invocation ID: 938e952652174bc8b265eb5240bd7d1f
+runs [Ramp { from: NodeId(30), to: NodeId(32), ascent: East, bounds: Block { min: [1.0, 0.0, 0.0], max: [5.0, 1.0, 2.0] } }]
+risers [Block { min: [-4.0, 0.0, 4.0], max: [-2.0, 0.75, 4.0] }]
+ walls [PlanBoundary { edge: Edge { start: [-4, 3], end: [-4, 4], level: Elevation(0) }, boundary: Boundary { id: BoundaryId(104), kind: Door }, blocks: [Block { min: [-8.1, 0.0, 6.0], max: [-7.9, 3.0, 6.4] }, Block { min: [-8.1, 0.0, 7.6], max: [-7.9, 3.0, 8.0] }, Block { min: [-8.1, 2.2, 6.4], max: [-7.9, 3.0, 7.6] }] }, PlanBoundary { edge: Edge { start: [-3, 3], end: [-3, 4], level: Elevation(0) }, boundary: Boundary { id: BoundaryId(105), kind: Wall }, blocks: [Block { min: [-6.1, 0.0, 6.0], max: [-5.9, 3.0, 8.0] }] }, PlanBoundary { edge: Edge { start: [-2, 3], end: [-1, 3], level: Elevation(0) }, boundary: Boundary { id: BoundaryId(101), kind: Opening }, blocks: [] }, PlanBoundary { edge: Edge { start: [3, -3], end: [4, -3], level: Elevation(0) }, boundary: Boundary { id: BoundaryId(106), kind: Wall }, blocks: [Block { min: [6.0, 0.0, -6.1], max: [8.0, 3.0, -5.9] }] }, PlanBoundary { edge: Edge { start: [4, 1], end: [5, 1], level: Elevation(0) }, boundary: Boundary { id: BoundaryId(103), kind: Wall }, blocks: [Block { min: [8.0, 0.0, 1.9], max: [10.0, 3.0, 2.1] }] }, PlanBoundary { edge: Edge { start: [4, 2], end: [5, 2], level: Elevation(0) }, boundary: Boundary { id: BoundaryId(102), kind: Door }, blocks: [Block { min: [8.0, 0.0, 3.9], max: [8.4, 3.0, 4.1] }, Block { min: [9.6, 0.0, 3.9], max: [10.0, 3.0, 4.1] }, Block { min: [8.4, 2.2, 3.9], max: [9.6, 3.0, 4.1] }] }]
+ generated {Edge { start: [-4, -2], end: [-4, -1], level: Elevation(0) }: Block { min: [-8.1, 0.0, -4.0], max: [-7.9, 3.0, -2.0] }, Edge { start: [-4, -2], end: [-4, -1], level: Elevation(160) }: Block { min: [-8.1, 4.0, -4.0], max: [-7.9, 7.0, -2.0] }, Edge { start: [-4, -2], end: [-3, -2], level: Elevation(0) }: Block { min: [-8.0, 0.0, -4.1], max: [-6.0, 3.0, -3.9] }, Edge { start: [-4, -2], end: [-3, -2], level: Elevation(160) }: Block { min: [-8.0, 4.0, -4.1], max: [-6.0, 7.0, -3.9] }, Edge { start: [-4, -1], end: [-3, -1], level: Elevation(0) }: Block { min: [-8.0, 0.0, -2.1], max: [-6.0, 3.0, -1.9] }, Edge { start: [-4, -1], end: [-3, -1], level: Elevation(160) }: Block { min: [-8.0, 4.0, -2.1], max: [-6.0, 7.0, -1.9] }, Edge { start: [-4, 3], end: [-3, 3], level: Elevation(0) }: Block { min: [-8.0, 0.0, 5.9], max: [-6.0, 3.0, 6.1] }, Edge { start: [-4, 4], end: [-3, 4], level: Elevation(0) }: Block { min: [-8.0, 0.0, 7.9], max: [-6.0, 3.0, 8.1] }, Edge { start: [-3, -2], end: [-3, -1], level: Elevation(0) }: Block { min: [-6.1, 0.0, -4.0], max: [-5.9, 3.0, -2.0] }, Edge { start: [-3, -2], end: [-3, -1], level: Elevation(160) }: Block { min: [-6.1, 4.0, -4.0], max: [-5.9, 7.0, -2.0] }, Edge { start: [-2, 1], end: [-2, 2], level: Elevation(30) }: Block { min: [-4.1, 0.75, 2.0], max: [-3.9, 3.75, 4.0] }, Edge { start: [-2, 1], end: [-1, 1], level: Elevation(30) }: Block { min: [-4.0, 0.75, 1.9], max: [-2.0, 3.75, 2.1] }, Edge { start: [-2, 2], end: [-2, 3], level: Elevation(0) }: Block { min: [-4.1, 0.0, 4.0], max: [-3.9, 3.0, 6.0] }, Edge { start: [-1, 1], end: [-1, 2], level: Elevation(30) }: Block { min: [-2.1, 0.75, 2.0], max: [-1.9, 3.75, 4.0] }, Edge { start: [-1, 2], end: [-1, 3], level: Elevation(0) }: Block { min: [-2.1, 0.0, 4.0], max: [-1.9, 3.0, 6.0] }, Edge { start: [0, -4], end: [0, -3], level: Elevation(0) }: Block { min: [-0.1, 0.0, -8.0], max: [0.1, 3.0, -6.0] }, Edge { start: [0, -4], end: [1, -4], level: Elevation(0) }: Block { min: [0.0, 0.0, -8.1], max: [2.0, 3.0, -7.9] }, Edge { start: [0, -3], end: [0, -2], level: Elevation(0) }: Block { min: [-0.1, 0.0, -6.0], max: [0.1, 3.0, -4.0] }, Edge { start: [0, -2], end: [0, -1], level: Elevation(0) }: Block { min: [-0.1, 0.0, -4.0], max: [0.1, 3.0, -2.0] }, Edge { start: [0, -1], end: [1, -1], level: Elevation(0) }: Block { min: [0.0, 0.0, -2.1], max: [2.0, 3.0, -1.9] }, Edge { start: [0, 0], end: [0, 1], level: Elevation(0) }: Block { min: [-0.1, 0.0, 0.0], max: [0.1, 3.0, 2.0] }, Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }: Block { min: [0.0, 0.0, -0.1], max: [2.0, 3.0, 0.1] }, Edge { start: [0, 1], end: [1, 1], level: Elevation(0) }: Block { min: [0.0, 0.0, 1.9], max: [2.0, 3.0, 2.1] }, Edge { start: [1, -4], end: [1, -3], level: Elevation(0) }: Block { min: [1.9, 0.0, -8.0], max: [2.1, 3.0, -6.0] }, Edge { start: [1, -3], end: [1, -2], level: Elevation(0) }: Block { min: [1.9, 0.0, -6.0], max: [2.1, 3.0, -4.0] }, Edge { start: [1, -2], end: [1, -1], level: Elevation(0) }: Block { min: [1.9, 0.0, -4.0], max: [2.1, 3.0, -2.0] }, Edge { start: [1, 0], end: [2, 0], level: Elevation(20) }: Block { min: [2.0, 0.5, -0.1], max: [4.0, 3.5, 0.1] }, Edge { start: [1, 1], end: [2, 1], level: Elevation(20) }: Block { min: [2.0, 0.5, 1.9], max: [4.0, 3.5, 2.1] }, Edge { start: [2, 0], end: [3, 0], level: Elevation(40) }: Block { min: [4.0, 1.0, -0.1], max: [6.0, 4.0, 0.1] }, Edge { start: [2, 1], end: [3, 1], level: Elevation(40) }: Block { min: [4.0, 1.0, 1.9], max: [6.0, 4.0, 2.1] }, Edge { start: [3, -3], end: [3, -2], level: Elevation(0) }: Block { min: [5.9, 0.0, -6.0], max: [6.1, 3.0, -4.0] }, Edge { start: [3, -2], end: [4, -2], level: Elevation(0) }: Block { min: [6.0, 0.0, -4.1], max: [8.0, 3.0, -3.9] }, Edge { start: [3, 0], end: [3, 1], level: Elevation(40) }: Block { min: [5.9, 1.0, 0.0], max: [6.1, 4.0, 2.0] }, Edge { start: [4, -3], end: [5, -3], level: Elevation(0) }: Block { min: [8.0, 0.0, -6.1], max: [10.0, 3.0, -5.9] }, Edge { start: [4, -2], end: [5, -2], level: Elevation(0) }: Block { min: [8.0, 0.0, -4.1], max: [10.0, 3.0, -3.9] }, Edge { start: [4, 1], end: [4, 2], level: Elevation(0) }: Block { min: [7.9, 0.0, 2.0], max: [8.1, 3.0, 4.0] }, Edge { start: [5, -3], end: [5, -2], level: Elevation(0) }: Block { min: [9.9, 0.0, -6.0], max: [10.1, 3.0, -4.0] }, Edge { start: [5, 1], end: [5, 2], level: Elevation(0) }: Block { min: [9.9, 0.0, 2.0], max: [10.1, 3.0, 4.0] }}
+MapId(1) Hall floors=14
+MapId(2) Loft floors=8
+MapId(3) Empty floors=0
+MapId(4) Deck floors=1
+MapId(5) Wheel-00 floors=0
+MapId(6) Wheel-01 floors=0
+MapId(7) Wheel-02 floors=0
+MapId(8) Wheel-03 floors=0
+MapId(9) Wheel-04 floors=0
+MapId(10) Wheel-05 floors=0
+MapId(11) Wheel-06 floors=0
+MapId(12) Wheel-07 floors=0
+MapId(13) Wheel-08 floors=0
+MapId(14) Wheel-09 floors=0
+MapId(15) Wheel-10 floors=0
+MapId(16) Wheel-11 floors=0
+MapId(17) Wheel-12 floors=0
+MapId(18) Wheel-13 floors=0
+MapId(19) Wheel-14 floors=0
+MapId(20) Wheel-15 floors=0
+MapId(21) Wheel-16 floors=0
+MapId(22) Wheel-17 floors=0
+MapId(23) Wheel-18 floors=0
+MapId(24) Wheel-19 floors=0
+MapId(25) Wheel-20 floors=0
+MapId(26) Wheel-21 floors=0
+MapId(27) Wheel-22 floors=0
+MapId(28) Wheel-23 floors=0
+MapId(29) Wheel-24 floors=0
+MapId(30) Wheel-25 floors=0
+MapId(31) Wheel-26 floors=0
+MapId(32) Wheel-27 floors=0
+MapId(33) Wheel-28 floors=0
+MapId(34) Wheel-29 floors=0
+MapId(35) Wheel-30 floors=0
+MapId(36) Wheel-31 floors=0
+MapId(37) Wheel-32 floors=0
+MapId(38) Wheel-33 floors=0
+MapId(39) Wheel-34 floors=0
+MapId(40) Wheel-35 floors=0
+MapId(41) Wheel-36 floors=0
+MapId(42) Wheel-37 floors=0
+MapId(43) Wheel-38 floors=0
+MapId(44) Wheel-39 floors=0
+MapId(45) Wheel-40 floors=0
+MapId(46) Wheel-41 floors=0
+MapId(47) Wheel-42 floors=0
+MapId(48) Wheel-43 floors=0
+MapId(49) Wheel-44 floors=0

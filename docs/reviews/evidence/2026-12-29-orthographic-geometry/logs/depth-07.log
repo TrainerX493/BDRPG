@@ -1,0 +1,16 @@
+Running as unit: run-p2758369-i2751593.scope; invocation ID: f390296c5852457b8efb8b829d24aef6
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing' (2758370) panicked at src/preview/panel/tests/geometry.rs:12:5:
+assertion failed: !e.play.active()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.01s
+

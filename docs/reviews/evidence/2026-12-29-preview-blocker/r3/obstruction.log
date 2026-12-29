@@ -1,0 +1,75 @@
+Running as unit: run-p2626497-i2616690.scope; invocation ID: bf95f49cfb08447dba3b33149c59f756
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i155-cd58a29-r2-obstruction)
+   Compiling bdrpg-editor v0.1.0 ($WORKTREES/review-i155-cd58a29-r2-obstruction/desktop)
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i155-cd58a29-r2-obstruction/crates/editor-model)
+warning: unused variable: `edge`
+  --> src/preview/live.rs:66:34
+   |
+66 |     fn boundary(direction: Side, edge: Edge, boundary: Boundary) -> Self {
+   |                                  ^^^^ help: if this is intentional, prefix it with an underscore: `_edge`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bdrpg-editor` (bin "bdrpg-editor" test) generated 1 warning (run `cargo fix --bin "bdrpg-editor" -p bdrpg-editor --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 47.02s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/6853ea1bfa7c6c46/out/bdrpg_editor-6853ea1bfa7c6c46)
+
+running 7 tests
+test preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player ... 
+thread 'preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player' (2626910) panicked at src/preview/live.rs:523:17:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "East: blocked by Door #7", toward: Some(East), blocker: None })
+ right: Err(Refusal { reason: "East: blocked by Door #7", toward: Some(East), blocker: Some(Boundary(Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, Boundary { id: BoundaryId(7), kind: Door })) })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test preview::live::tests::a_lower_wall_can_obstruct_an_existing_link ... 
+thread 'preview::live::tests::a_lower_wall_can_obstruct_an_existing_link' (2626911) panicked at src/preview/live.rs:249:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "North: blocked by Wall #1", toward: Some(North), blocker: None })
+ right: Err(Refusal { reason: "North: blocked by Wall #1", toward: Some(North), blocker: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, Boundary { id: BoundaryId(1), kind: Wall })) })
+FAILED
+test preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face ... 
+thread 'preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face' (2626912) panicked at src/preview/live.rs:249:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "North: blocked by Wall #1", toward: Some(North), blocker: None })
+ right: Err(Refusal { reason: "North: blocked by Wall #1", toward: Some(North), blocker: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, Boundary { id: BoundaryId(1), kind: Wall })) })
+FAILED
+test preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step ... 
+thread 'preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step' (2626913) panicked at src/preview/live.rs:249:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "South: blocked by Wall #1", toward: Some(South), blocker: None })
+ right: Err(Refusal { reason: "South: blocked by Wall #1", toward: Some(South), blocker: Some(Boundary(Edge { start: [0, 1], end: [1, 1], level: Elevation(10) }, Boundary { id: BoundaryId(1), kind: Wall })) })
+FAILED
+test preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall ... 
+thread 'preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall' (2626914) panicked at src/preview/live.rs:249:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "North: blocked by Wall #1", toward: Some(North), blocker: None })
+ right: Err(Refusal { reason: "North: blocked by Wall #1", toward: Some(North), blocker: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(10) }, Boundary { id: BoundaryId(1), kind: Wall })) })
+FAILED
+test preview::live::tests::ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality ... 
+thread 'preview::live::tests::ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality' (2626915) panicked at src/preview/live.rs:249:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "North: blocked by Wall #1", toward: Some(North), blocker: None })
+ right: Err(Refusal { reason: "North: blocked by Wall #1", toward: Some(North), blocker: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, Boundary { id: BoundaryId(1), kind: Wall })) })
+FAILED
+test preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear ... 
+thread 'preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear' (2626916) panicked at src/preview/live.rs:249:9:
+assertion `left == right` failed
+  left: Err(Refusal { reason: "North: no clearance", toward: Some(North), blocker: None })
+ right: Err(Refusal { reason: "North: no clearance", toward: Some(North), blocker: Some(Floor(NodeId(3))) })
+FAILED
+
+failures:
+
+failures:
+    preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player
+    preview::live::tests::a_lower_wall_can_obstruct_an_existing_link
+    preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face
+    preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step
+    preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall
+    preview::live::tests::ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality
+    preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear
+
+test result: FAILED. 0 passed; 7 failed; 0 ignored; 0 measured; 629 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

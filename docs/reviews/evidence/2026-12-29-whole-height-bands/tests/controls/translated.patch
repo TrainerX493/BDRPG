@@ -1,0 +1,57 @@
+--- a/desktop/src/compare.rs
++++ b/desktop/src/compare.rs
+@@ -127,10 +127,10 @@
+                 active_band,
+                 height_tenths,
+             } => {
+-                band_at_ticks(i64::from(level.tenths()) + i64::from(height_tenths))
++                band_at_ticks(i64::from(level.tenths()))
+                     == i64::from(active_band)
+             }
+-            Self::Fixed(fixed) => view_band(level) == fixed,
++            Self::Fixed(fixed) => level.rounded_level() == fixed,
+         }
+     }
+ }
+--- a/desktop/src/workspace/compare.rs
++++ b/desktop/src/workspace/compare.rs
+@@ -298,7 +298,7 @@
+                                     // Parse the whole draft on exit, not its integer
+                                     // prefix while the user types a rejected decimal.
+                                     .update_while_editing(false)
+-                                    .custom_parser(|text| text.trim().parse::<i16>().ok().map(f64::from)),
++                                    .custom_parser(|text| text.trim().parse::<f64>().ok()),
+                             )
+                             .labelled_by(band_label)
+                             .on_hover_text(
+--- a/desktop/src/main.rs
++++ b/desktop/src/main.rs
+@@ -182,7 +182,7 @@
+                     n => compare::Band::Fixed(
+                         n.parse()
+                             .ok()
+-                            .filter(|n| elevation::editable_bands().contains(n))
++                            .filter(|n| editor_model::EDITABLE_ELEVATIONS.contains(n))
+                             .ok_or(bad("--compare-band"))?,
+                     ),
+                 };
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -207,7 +207,7 @@
+         color_elevations: bool,
+         show_generated: bool,
+     ) {
+-        let frame_band = view_band(session.elevation);
++        let frame_band = view_band(level);
+         let key = (
+             session.map_id(),
+             session.revision(),
+@@ -393,7 +393,7 @@
+ 
+ fn elevation_color(level: Elevation) -> Color32 {
+     // The golden angle gives consecutive heights distinct hues without a short repeating palette.
+-    let hue = (0.1 + f32::from(view_band(level)) * 0.381_966).rem_euclid(1.);
++    let hue = (0.1 + f32::from(level.rounded_level()) * 0.381_966).rem_euclid(1.);
+     egui::ecolor::Hsva::new(hue, 0.72, 0.16, 1.).into()
+ }
+ 

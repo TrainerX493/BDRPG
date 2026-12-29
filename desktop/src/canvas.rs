@@ -1,6 +1,6 @@
-use crate::elevation::display_elevation;
+use crate::elevation::{display_elevation, view_band};
 use crate::inspect::{self, Target};
-use crate::palette::Outcome;
+use crate::palette::{self, Outcome, Ring};
 use bdrpg::dungeon::{BoundaryKind, Dungeon, EditError};
 use bdrpg::project::{MapEditError, MapId};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
@@ -92,6 +92,7 @@ pub(crate) struct MapViewControls {
     pub elevation: Option<Elevation>,
     pub zoom: Option<ZoomStep>,
     pub navigation_enabled: bool,
+    pub secondary_enabled: bool,
 }
 
 // Canvas-only tests supply a preview elevation without a workspace toolbar.
@@ -102,6 +103,7 @@ impl From<Option<Elevation>> for MapViewControls {
             elevation,
             zoom: None,
             navigation_enabled: true,
+            secondary_enabled: true,
         }
     }
 }
@@ -207,7 +209,7 @@ impl Plan {
         color_elevations: bool,
         show_generated: bool,
     ) {
-        let frame_band = session.elevation.rounded_level();
+        let frame_band = view_band(session.elevation);
         let key = (
             session.map_id(),
             session.revision(),
@@ -220,7 +222,7 @@ impl Plan {
             return;
         }
         self.key = Some(key);
-        let band = level.rounded_level();
+        let band = view_band(level);
         let cells = &mut self.columns;
         cells.clear();
         cells.extend(
@@ -229,7 +231,7 @@ impl Plan {
                 .dungeon()
                 .floors()
                 .values()
-                .filter(|cell| color_elevations || cell.level.rounded_level().abs_diff(band) <= 1)
+                .filter(|cell| color_elevations || view_band(cell.level).abs_diff(band) <= 1)
                 .copied(),
         );
         cells.sort_unstable_by_key(|c| (c.z, c.x, inspect::view_rank(level, c.level)));
@@ -245,7 +247,7 @@ impl Plan {
                 pos2(first.x as f32, first.z as f32),
                 pos2(last.x as f32 + 1.0, first.z as f32 + 1.0),
             );
-            if first.level.rounded_level() == band {
+            if view_band(first.level) == band {
                 self.floors.push((rect, first.level));
             } else {
                 let color = if color_elevations {
@@ -270,7 +272,7 @@ impl Plan {
                 .dungeon()
                 .floors()
                 .values()
-                .filter(|c| c.level.rounded_level() == frame_band)
+                .filter(|c| view_band(c.level) == frame_band)
                 .map(|c| Rect::from_min_size(pos2(c.x as f32, c.z as f32), Vec2::splat(1.)))
                 .reduce(Rect::union)
         };
@@ -282,7 +284,7 @@ impl Plan {
                 compiled
                     .generated_walls()
                     .keys()
-                    .filter(|edge| edge.level().rounded_level() == band)
+                    .filter(|edge| view_band(edge.level()) == band)
                     .map(|&edge| (edge, None)),
             );
         }
@@ -290,7 +292,7 @@ impl Plan {
             compiled
                 .boundaries()
                 .iter()
-                .filter(|b| b.edge.level().rounded_level() == band)
+                .filter(|b| view_band(b.edge.level()) == band)
                 .map(|b| (b.edge, Some(b.boundary.kind))),
         );
         self.walls.sort_unstable_by_key(|(edge, _)| {
@@ -307,6 +309,12 @@ impl Plan {
     ) -> Option<String> {
         let map = session.map().dungeon();
         let brush_height = display_elevation(brush);
+        // Finish-only highlights the chosen edge rather than offering a floor
+        // move, allocation, or boundary edit at the pointer.
+        if session.tool == Tool::Floor && session.finish_only() {
+            return (!session.would_change_at(point, brush))
+                .then(|| format!("Finish only · No change at {brush_height}"));
+        }
         if session.tool.paints_boundaries() {
             let side = nearest_edge(point, brush).endpoints();
             let i = self
@@ -362,7 +370,7 @@ impl Plan {
             .binary_search_by_key(&column, |c| (c.z, c.x))
             .ok()
             .map(|i| self.columns[i])
-            .filter(|cell| cell.level.rounded_level() == brush.rounded_level());
+            .filter(|cell| view_band(cell.level) == view_band(brush));
         if let Some(cell) = cell {
             let id = map.at(cell)?.0;
             if cell.level != brush {
@@ -393,7 +401,7 @@ fn segment(edge: Edge, color: Color32, style: Style) -> Segment {
 
 fn elevation_color(level: Elevation) -> Color32 {
     // The golden angle gives consecutive heights distinct hues without a short repeating palette.
-    let hue = (0.1 + f32::from(level.rounded_level()) * 0.381_966).rem_euclid(1.);
+    let hue = (0.1 + f32::from(view_band(level)) * 0.381_966).rem_euclid(1.);
     egui::ecolor::Hsva::new(hue, 0.72, 0.16, 1.).into()
 }
 
@@ -416,6 +424,48 @@ enum Palette {
     Closed,
     Requested,
     Open(crate::palette::Popup),
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum RightMode {
+    Mark,
+    Paste,
+    // A long paste hold has stopped placing, but the release still belongs
+    // to this press, not to the newly visible brush.
+    Cancelled,
+}
+
+struct RightPress {
+    mode: RightMode,
+    origin: Pos2,
+    position: Pos2,
+    world: Pos2,
+    zoom: f32,
+    frame: Rect,
+    map: MapId,
+    revision: u64,
+    level: Elevation,
+    deadline: f64,
+    moved: bool,
+    ring: Option<Ring>,
+}
+
+impl RightPress {
+    fn motion(&mut self, at: Pos2) -> bool {
+        if !at.is_finite() {
+            return false;
+        }
+        self.position = at;
+        self.moved |= self.origin.distance(at) > palette::MOVE_LIMIT;
+        true
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum MapInteraction {
+    None,
+    Marker,
+    RightSelection,
 }
 
 #[derive(Default)]
@@ -462,6 +512,13 @@ impl Inspection {
         self.targets.insert(map, target);
     }
 
+    /// Select an exact object for inspection without arming the Inspect brush.
+    pub(crate) fn reveal_target(&mut self, map: MapId, target: Target) {
+        self.previous = None;
+        self.targets.insert(map, target);
+        self.reveal = true;
+    }
+
     pub fn select_map(&mut self, map: MapId) {
         self.set_picking(true);
         self.targets.remove(&map);
@@ -490,7 +547,9 @@ pub struct Canvas {
     pub inspection: Inspection,
     pub diagnostics: crate::workspace::Diagnostics,
     palette: Palette,
-    cancelled_secondary: bool,
+    right_press: Option<RightPress>,
+    blocked_secondary_pass: Option<u64>,
+    claimed_right_pass: Option<u64>,
     pub show_grid: bool,
     pub show_generated: bool,
     pub color_elevations: bool,
@@ -514,7 +573,9 @@ impl Canvas {
             inspection: Inspection::default(),
             diagnostics: crate::workspace::Diagnostics::default(),
             palette: Palette::Closed,
-            cancelled_secondary: false,
+            right_press: None,
+            blocked_secondary_pass: None,
+            claimed_right_pass: None,
             show_grid: true,
             show_generated: true,
             color_elevations: false,
@@ -564,6 +625,18 @@ impl Canvas {
 
     pub fn palette_open(&self) -> bool {
         !matches!(self.palette, Palette::Closed)
+            || self
+                .right_press
+                .as_ref()
+                .is_some_and(|press| press.ring.is_some())
+    }
+
+    pub(crate) fn right_active(&self) -> bool {
+        self.right_press.is_some()
+    }
+
+    pub(crate) fn palette_owns_input(&self) -> bool {
+        self.palette_open() || self.right_active()
     }
 
     pub fn request_palette(&mut self) {
@@ -572,6 +645,109 @@ impl Canvas {
 
     pub fn close_palette(&mut self) {
         self.palette = Palette::Closed;
+        self.right_press = None;
+    }
+
+    pub(crate) fn cancel_right(&mut self) {
+        self.right_press = None;
+    }
+
+    /// Other input owners can be recognized before the workspace is drawn.
+    /// Cancel an already-owned gesture without replaying a press behind it.
+    pub(crate) fn block_right_input(&mut self, pass: u64) {
+        self.blocked_secondary_pass = Some(pass);
+        if self.right_active() {
+            self.blocked_map_press_pass = Some(pass);
+            self.claim_right_pass(pass);
+            self.cancel_right();
+        }
+    }
+
+    pub(crate) fn claim_right_pass(&mut self, pass: u64) {
+        self.claimed_right_pass = Some(pass);
+    }
+
+    pub(crate) fn right_claimed(&self, pass: u64) -> bool {
+        self.claimed_right_pass == Some(pass) || self.right_active()
+    }
+
+    pub(crate) fn right_input_allowed(&self, pass: u64) -> bool {
+        self.blocked_secondary_pass != Some(pass)
+    }
+
+    /// Before layout/action dispatch, admit only presses on the map the user saw.
+    /// A paste placement already owned by the primary button keeps that owner.
+    pub(crate) fn secondary_map_press(&self, ctx: &egui::Context) -> Option<usize> {
+        if self.palette_open()
+            || self.selecting.paste_pressed()
+            || self.drawn.is_none()
+            || !ctx.input(|i| {
+                i.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        egui::Event::PointerButton {
+                            button: egui::PointerButton::Secondary,
+                            pressed: true,
+                            ..
+                        }
+                    )
+                })
+            })
+        {
+            return None;
+        }
+        let map = ctx.read_response(MAP_VIEW.into())?;
+        if !map.enabled() {
+            return None;
+        }
+        let on_map = |pos: Pos2| {
+            pos.is_finite()
+                && map.interact_rect.contains(pos)
+                && ctx.layer_id_at(pos) == Some(map.layer_id)
+        };
+        // Snapshot the events before hit testing: Context::input holds the
+        // context lock, and layer_id_at also accesses the context.
+        let events = ctx.input(|i| i.events.clone());
+        // A primary press/release on a different control keeps that owner.
+        if events.iter().any(|event| {
+            matches!(*event,
+                egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, .. }
+                    if !on_map(pos))
+                || matches!(event, egui::Event::AccessKitActionRequest(_))
+        }) {
+            return None;
+        }
+        // In paste mode the first primary/secondary map press owns the
+        // placement or rotation/cancel gesture, respectively.
+        for (index, event) in events.into_iter().enumerate() {
+            match event {
+                egui::Event::PointerButton {
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    ..
+                } if self.selecting.pasting() => return None,
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Secondary,
+                    pressed: true,
+                    ..
+                } if on_map(pos) => return Some(index),
+                _ => {}
+            }
+        }
+        None
+    }
+
+    pub(crate) fn right_has_other_control_press(&self, ctx: &egui::Context) -> bool {
+        self.right_press.as_ref().is_some_and(|press| {
+            ctx.input(|input| {
+                input.events.iter().any(|event| {
+                    matches!(*event, egui::Event::PointerButton {
+                        pos, button: egui::PointerButton::Primary, pressed: true, ..
+                    } if !press.frame.contains(pos))
+                })
+            })
+        })
     }
 
     // Shortcuts run before layout. Test each press against the map the user saw,
@@ -606,8 +782,244 @@ impl Canvas {
             })
     }
 
-    /// A marker click also reopens the right column.
-    pub fn show(
+    /// Right gestures own the whole map pass, not the aggregate egui click
+    /// flag (which may describe a different press/release later in the batch).
+    /// Return None only if this pass was never owned by a right gesture.
+    #[allow(clippy::too_many_arguments)]
+    fn right_input(
+        &mut self,
+        ui: &egui::Ui,
+        response: &egui::Response,
+        frame: Rect,
+        session: &mut Session,
+        message: &mut Option<String>,
+        keys: &crate::shortcuts::Keymap,
+        allowed: bool,
+        blocked: bool,
+    ) -> Option<(MapInteraction, Option<Pos2>)> {
+        use egui::{
+            Event,
+            PointerButton::{Primary, Secondary},
+        };
+        let ctx = ui.ctx();
+        let mut owned = self.right_claimed(ctx.cumulative_pass_nr());
+        if !owned
+            && !ui.input(|i| {
+                i.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        Event::PointerButton {
+                            button: Secondary,
+                            pressed: true,
+                            ..
+                        }
+                    )
+                })
+            })
+        {
+            return None;
+        }
+        let (now, events, down, escape, focused) = ui.input(|input| {
+            (
+                input.time,
+                input.events.clone(),
+                input.pointer.secondary_down(),
+                input.key_pressed(egui::Key::Escape),
+                input.focused && !input.events.contains(&Event::WindowFocused(false)),
+            )
+        });
+        if blocked || !allowed || !focused || escape {
+            self.cancel_right();
+            return owned.then_some((MapInteraction::None, None));
+        }
+        let on_map = |pos: Pos2| {
+            pos.is_finite()
+                && response.interact_rect.contains(pos)
+                && ctx.layer_id_at(pos) == Some(response.layer_id)
+        };
+        if self.right_press.as_ref().is_some_and(|press| {
+            press.frame != frame
+                || press.map != session.map_id()
+                || press.revision != session.revision()
+                || press.level != session.elevation
+                || (press.mode == RightMode::Paste) != self.selecting.pasting()
+        }) {
+            self.cancel_right();
+            return Some((MapInteraction::None, None));
+        }
+        // Preserve a held primary paste's displayed placement. Likewise refuse a
+        // new secondary gesture alongside a primary press on a different panel.
+        let accept_press = !self.selecting.paste_pressed()
+            && !events.iter().any(|event| {
+                matches!(*event, Event::PointerButton { pos, button: Primary, .. }
+                if !on_map(pos))
+                    || matches!(event, Event::AccessKitActionRequest(_))
+            });
+        let mut earlier_primary_press = false;
+        let mut result = MapInteraction::None;
+        let mut paste_hover = None;
+        for event in events {
+            match event {
+                Event::PointerButton {
+                    pos,
+                    button: Secondary,
+                    pressed: true,
+                    ..
+                } => {
+                    if self.right_press.is_some() {
+                        self.cancel_right();
+                        continue;
+                    }
+                    if !accept_press
+                        || !on_map(pos)
+                        || self.claimed_right_pass != Some(ctx.cumulative_pass_nr())
+                        || (self.selecting.pasting() && earlier_primary_press)
+                    {
+                        continue;
+                    }
+                    let Some((seen, old_view)) = self.drawn else {
+                        continue;
+                    };
+                    if seen != frame || !seen.contains(pos) {
+                        continue;
+                    }
+                    owned = true;
+                    let paste = self.selecting.pasting() && session.clipboard().is_some();
+                    if !paste {
+                        session.cancel_stroke();
+                        self.drawing = false;
+                        self.selecting.interrupt();
+                    }
+                    // There are no per-event timestamps in the ordered native batch.
+                    // The observed press and a split-pass release use egui's monotonic
+                    // time; a press+release first seen together is a short click.
+                    self.right_press = Some(RightPress {
+                        mode: if paste {
+                            RightMode::Paste
+                        } else {
+                            RightMode::Mark
+                        },
+                        origin: pos,
+                        position: pos,
+                        world: old_view.to_world(seen, pos),
+                        zoom: old_view.zoom,
+                        frame,
+                        map: session.map_id(),
+                        revision: session.revision(),
+                        level: session.elevation,
+                        deadline: now
+                            + if paste {
+                                palette::CANCEL_PASTE_AFTER
+                            } else {
+                                palette::OPEN_AFTER
+                            },
+                        moved: false,
+                        ring: None,
+                    });
+                }
+                Event::PointerButton {
+                    button: Primary,
+                    pressed: true,
+                    ..
+                } => {
+                    earlier_primary_press = true;
+                }
+                Event::PointerMoved(pos) => {
+                    if self
+                        .right_press
+                        .as_mut()
+                        .is_some_and(|press| !press.motion(pos))
+                    {
+                        self.cancel_right();
+                    }
+                }
+                Event::PointerGone => self.cancel_right(),
+                Event::PointerButton {
+                    pos,
+                    button: Secondary,
+                    pressed: false,
+                    ..
+                } => {
+                    let Some(mut press) = self.right_press.take() else {
+                        continue;
+                    };
+                    if !press.motion(pos) {
+                        continue;
+                    }
+                    match press.mode {
+                        RightMode::Cancelled => {}
+                        RightMode::Paste => {
+                            // Check time on release too: the scheduled repaint may
+                            // not have run yet. Long release can never rotate.
+                            if now >= press.deadline {
+                                self.selecting.stop_pasting();
+                                *message = Some("Stopped pasting".into());
+                            } else {
+                                session.rotate_clipboard();
+                                paste_hover = on_map(pos).then_some(pos);
+                            }
+                        }
+                        RightMode::Mark => {
+                            if let Some(ring) = press.ring {
+                                // At an edge clamping can put the original cursor in a
+                                // sector: it still takes deliberate movement to choose.
+                                if let Some(tool) = press.moved.then(|| ring.hit(pos)).flatten() {
+                                    session.tool = tool;
+                                    self.inspection.set_picking(false);
+                                }
+                            } else if now < press.deadline && !press.moved && on_map(pos) {
+                                self.inspection.pick(session, press.world, press.zoom);
+                                result = MapInteraction::RightSelection;
+                            }
+                            // A delayed release at/after the deadline, before the
+                            // menu actually appeared, is canceled, never a short click.
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        // Lost release: stop, rather than promoting a dead press into a menu.
+        if !down {
+            self.cancel_right();
+        }
+        if let Some(press) = &mut self.right_press {
+            match press.mode {
+                RightMode::Paste if now >= press.deadline => {
+                    self.selecting.stop_pasting();
+                    *message = Some("Stopped pasting".into());
+                    press.mode = RightMode::Cancelled;
+                }
+                RightMode::Mark if now >= press.deadline => {
+                    if press.ring.is_none() {
+                        press.ring = Ring::new(frame, press.origin);
+                    }
+                    if let Some(ring) = press.ring {
+                        let hot = press.moved.then(|| ring.hit(press.position)).flatten();
+                        palette::draw(ctx, frame, ring, session.tool, hot, keys, false);
+                    }
+                }
+                RightMode::Mark | RightMode::Paste => {
+                    if press.mode == RightMode::Paste {
+                        paste_hover = on_map(press.position).then_some(press.position);
+                    }
+                    ctx.request_repaint_after_secs((press.deadline - now) as f32);
+                }
+                RightMode::Cancelled => {}
+            }
+        }
+        if owned {
+            // The first returned repaint also reveals the changed Inspector.
+            if result == MapInteraction::RightSelection {
+                ctx.request_repaint();
+            }
+            return Some((result, paste_hover));
+        }
+        None
+    }
+
+    /// A marker or right selection also reopens the relevant workspace panels.
+    pub(crate) fn show(
         &mut self,
         ui: &mut egui::Ui,
         session: &mut Session,
@@ -615,9 +1027,11 @@ impl Canvas {
         keys: &crate::shortcuts::Keymap,
         outliner_open: bool,
         controls: impl Into<MapViewControls>,
-    ) -> bool {
+    ) -> MapInteraction {
         let controls = controls.into();
-        if self.selecting.pasting() && (self.palette_open() || self.inspection.picking) {
+        if self.selecting.pasting()
+            && (!matches!(self.palette, Palette::Closed) || self.inspection.picking)
+        {
             self.selecting.stop_pasting();
             *message = Some("Stopped pasting".into());
         }
@@ -648,34 +1062,20 @@ impl Canvas {
 
         // Input in this pass still belongs to the map the user saw.
         if switched || !ui.is_enabled() {
+            self.close_palette();
             self.paint(ui, frame, view, session, None, layers);
-            return false;
+            return MapInteraction::None;
         }
         // A shortcut may already have dismissed the palette before this drag's release.
         let blocked = self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr());
-        // Escape or focus loss can precede the right-button release by several passes.
-        let cancelled = ui.input(|i| {
-            // A new press can share the cancelled release's click flag.
-            let stale = self.cancelled_secondary
-                && (i.pointer.secondary_down() || !i.pointer.could_any_button_be_click());
-            let cancel = blocked || (self.cancelled_secondary && !i.pointer.secondary_pressed());
-            self.cancelled_secondary = cancel && i.pointer.secondary_down();
-            cancel || stale
-        });
-        let secondary =
-            !cancelled && matches!(self.palette, Palette::Closed) && response.secondary_clicked();
-        // While pasting, a right-click turns the copy instead of opening the palette.
-        let rotating = secondary && self.selecting.pasting() && session.clipboard().is_some();
-        let opening = matches!(self.palette, Palette::Requested) || (secondary && !rotating);
+        let opening = matches!(self.palette, Palette::Requested);
         if opening || blocked {
             session.cancel_stroke();
             self.drawing = false;
             self.selecting.interrupt();
         }
-        if rotating && !self.selecting.paste_pressed() {
-            session.rotate_clipboard();
-        }
         if opening {
+            self.cancel_right();
             let anchor = response.hover_pos().unwrap_or(frame.center());
             self.palette = Palette::Open(crate::palette::Popup::new(anchor));
         }
@@ -690,7 +1090,26 @@ impl Canvas {
                 Outcome::Open => {}
             }
             self.paint(ui, frame, view, session, None, layers);
-            return false;
+            return MapInteraction::None;
+        }
+        if let Some((outcome, paste_hover)) = self.right_input(
+            ui,
+            &response,
+            frame,
+            session,
+            message,
+            keys,
+            controls.secondary_enabled,
+            blocked,
+        ) {
+            // Preserve the live ghost at the owning press/motion/release.
+            // This is only a read-only placement preview, not map input.
+            let hover = paste_hover
+                .filter(|_| self.selecting.pasting())
+                .map(|pos| view.to_world(frame, pos))
+                .map(|pos| (pos.x, pos.y));
+            self.paint(ui, frame, view, session, hover, layers);
+            return outcome;
         }
 
         let (events, down) = ui.input(|i| {
@@ -784,7 +1203,11 @@ impl Canvas {
                 ui.ctx().request_repaint();
             }
             self.paint(ui, frame, view, session, None, layers);
-            return picked_marker;
+            return if picked_marker {
+                MapInteraction::Marker
+            } else {
+                MapInteraction::None
+            };
         }
 
         // A drag across a sparse overview could otherwise expand to billions of cells.
@@ -797,7 +1220,7 @@ impl Canvas {
                 egui::FontId::proportional(14.0),
                 HOVER_SIDE,
             );
-            return false;
+            return MapInteraction::None;
         }
         let pointer = |pos: Pos2| {
             let world = view.to_world(frame, pos);
@@ -916,7 +1339,7 @@ impl Canvas {
             .map(pointer)
             .or(self.scripted_pointer);
         self.paint(ui, frame, view, session, hover, layers);
-        false
+        MapInteraction::None
     }
 
     pub fn grid_visible(&self, view: View) -> bool {
@@ -1042,6 +1465,7 @@ impl Canvas {
                 Tool::Wall => boundary_look(BoundaryKind::Wall),
                 Tool::Door => boundary_look(BoundaryKind::Door),
                 Tool::Opening => boundary_look(BoundaryKind::Opening),
+                Tool::Floor => (STROKE_PAINT, Style::Thin),
                 _ => (STROKE_CLEAR, Style::Thin),
             };
             stroke
@@ -1165,7 +1589,7 @@ impl Canvas {
             }
         }
         match hover {
-            Some(point) if session.tool.paints_boundaries() && session.stroke().is_none() => {
+            Some(point) if session.paints_sides() && session.stroke().is_none() => {
                 let preview = session.preview_stroke_at(point, brush);
                 let edges = preview.as_ref().map_or(&[][..], |stroke| stroke.edges());
                 if edges.is_empty() {
@@ -1175,7 +1599,7 @@ impl Canvas {
                     outline(edge, HOVER_SIDE);
                 }
             }
-            Some((x, z)) if !session.tool.paints_boundaries() => {
+            Some((x, z)) if !session.paints_sides() => {
                 let size =
                     if session.tool == Tool::Fill || session.brush_shape == BrushShape::Rectangle {
                         BrushSize::One
@@ -1446,7 +1870,7 @@ fn stacked_row(path: &std::path::Path) -> Session {
         columns.into_iter().enumerate().flat_map(|(x, levels)| {
             levels
                 .iter()
-                .map(move |&level| (x as i32, Elevation::from_level(level)))
+                .map(move |&band| (x as i32, Elevation::from_level(10 * band)))
         }),
     );
     session.elevation = Elevation::from_level(0);
@@ -1603,7 +2027,15 @@ fn paint_hover_says_when_the_whole_click_is_refused() {
 #[test]
 fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
     let root = tempfile::tempdir().unwrap();
-    let cells = [(0, -5), (1, 5), (2, 5), (2, -5), (3, -4), (4, 10), (5, -11)];
+    let cells = [
+        (0, -50),
+        (1, 51),
+        (2, 51),
+        (2, -50),
+        (3, -49),
+        (4, 150),
+        (5, -149),
+    ];
     let mut session = authored_row(
         root.path(),
         cells.map(|(x, ticks)| (x, Elevation::from_tenths(ticks).unwrap())),
@@ -1627,8 +2059,18 @@ fn view_band_zero_spans_both_signs_and_neighbours_use_their_own_colors() {
 fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
     for sign in [-1, 1] {
         let root = tempfile::tempdir().unwrap();
-        let height = |n: i32| Elevation::from_tenths(sign * n).unwrap();
-        let cells = [(0, 4), (1, 5), (2, 14), (2, 4), (3, 15), (4, 24), (5, 25)];
+        // Mirror integer ticks about the half-tick to preserve the upper-
+        // inclusive convention on both sides: 0.51 -> -0.50, 1.50 -> -1.49.
+        let height = |n: i32| Elevation::from_tenths(if sign == 1 { n } else { 1 - n }).unwrap();
+        let cells = [
+            (0, 50),
+            (1, 51),
+            (2, 150),
+            (2, 50),
+            (3, 151),
+            (4, 250),
+            (5, 251),
+        ];
         let mut session = authored_row(root.path(), cells.map(|(x, n)| (x, height(n))));
         let mut canvas = Canvas::new(None);
         let (low, high) = if sign == 1 {
@@ -1636,7 +2078,7 @@ fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
         } else {
             (ABOVE, BELOW)
         };
-        session.elevation = height(5);
+        session.elevation = height(51);
         let row = floor_row(&mut canvas, &mut session);
         assert_eq!(row, [low, FLOOR, FLOOR, high, high, BACKGROUND]);
         assert_eq!(canvas.drawn.unwrap().1.center, vec2(2., 0.5));
@@ -1655,12 +2097,12 @@ fn view_band_frames_whole_groups_but_erase_only_previews_the_exact_height() {
         canvas.color_elevations = true;
         canvas.frame_map();
         let colored = floor_row(&mut canvas, &mut session);
-        assert_eq!(colored[1], elevation_color(height(5)));
+        assert_eq!(colored[1], elevation_color(height(51)));
         assert_eq!(colored[2], colored[1]);
         assert_ne!(colored[5], BACKGROUND);
         assert_eq!(canvas.drawn.unwrap().1.center, vec2(2., 0.5));
 
-        session.elevation = height(15);
+        session.elevation = height(151);
         canvas.frame_map();
         canvas.color_elevations = false;
         assert_eq!(
@@ -1677,10 +2119,10 @@ fn view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides()
     use bdrpg::dungeon::{Boundary, BoundaryId, Edit, NodeId};
     let mut edits = vec![Edit::SetExteriorWalls(true)];
     for (i, (ticks, kind)) in [
-        (4, Some(BoundaryKind::Door)),
-        (5, Some(BoundaryKind::Opening)),
-        (14, Some(BoundaryKind::Wall)),
-        (10, None),
+        (50, Some(BoundaryKind::Door)),
+        (51, Some(BoundaryKind::Opening)),
+        (150, Some(BoundaryKind::Wall)),
+        (101, None),
     ]
     .into_iter()
     .enumerate()
@@ -1709,12 +2151,12 @@ fn view_band_walls_project_one_side_and_hiding_generated_reveals_painted_sides()
     canvas.show_grid = false;
     let revision = session.revision();
     for (ticks, show_generated, expected) in [
-        (6, true, OPENING),
-        (10, true, GENERATED_WALL),
-        (10, false, WALL),
-        (10, true, GENERATED_WALL),
-        (4, true, DOOR),
-        (15, true, BELOW),
+        (60, true, OPENING),
+        (101, true, GENERATED_WALL),
+        (101, false, WALL),
+        (101, true, GENERATED_WALL),
+        (50, true, DOOR),
+        (151, true, BELOW),
     ] {
         session.elevation = Elevation::from_tenths(ticks).unwrap();
         canvas.show_generated = show_generated;
@@ -1736,7 +2178,7 @@ fn view_band_extreme_neighbors_do_not_wrap_or_round_into_editability() {
     let root = tempfile::tempdir().unwrap();
     let min = Elevation::MIN_TENTHS;
     let max = Elevation::MAX_TENTHS;
-    let edits: Vec<_> = [min, min + 5, min + 15, max - 15, max - 5, max]
+    let edits: Vec<_> = [min, min + 30, min + 31, max - 20, max - 19, max]
         .into_iter()
         .enumerate()
         .map(|(x, ticks)| {

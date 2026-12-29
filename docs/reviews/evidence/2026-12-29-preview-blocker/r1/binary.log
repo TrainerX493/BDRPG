@@ -1,0 +1,16 @@
+sha256 6e9082cca79a06ce6df978c2e110e3118d057b671986befaaa41d328ca479f97 size 202299168
+2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2
+	linux-vdso.so.1 (0x00007f2010039000)
+	libudev.so.1 => /usr/lib/libudev.so.1 (0x00007f200ffb1000)
+	libgcc_s.so.1 => /usr/lib/libgcc_s.so.1 (0x00007f2008bd3000)
+	libm.so.6 => /usr/lib/libm.so.6 (0x00007f2008a9c000)
+	libc.so.6 => /usr/lib/libc.so.6 (0x00007f2008800000)
+	/lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007f201003b000)
+
+compile records 443
+lock 53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e
+target 2.4G	desktop/target
+
+embedded clean? desktop/src/capture.rs:92:    let dirty = env!("BDRPG_DIRTY").parse::<bool>().ok();
+desktop/src/capture.rs:94:        "commit": env!("BDRPG_COMMIT"),
+

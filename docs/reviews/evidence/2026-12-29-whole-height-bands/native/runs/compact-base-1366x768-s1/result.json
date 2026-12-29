@@ -1,0 +1,26 @@
+{
+  "status": "failed",
+  "step": "switch-positive-half",
+  "reason": "AssertionError: positive-half: [(2, -2, (24, 26, 31), (74, 70, 62)), (1, 1, (24, 26, 31), (74, 70, 62)), (0, 1, (74, 70, 62), (24, 26, 31)), (0, 1, 'north-wall', True, False), (0, 2, (74, 70, 62), (24, 26, 31)), (0, 2, 'north-wall', True, False), (1, 2, (74, 70, 62), (24, 26, 31)), (1, 2, 'north-wall', True, False), (2, 2, (41, 61, 78), (24, 26, 31)), (0, -1, (74, 70, 62), (24, 26, 31)), (0, -1, 'north-wall', True, False)]; inspect PNG/trace, coordinate calibration, renderer; do not silently weaken or assume product failure.",
+  "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+  "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+  "size": "1366x768",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "2.5,1,24",
+    "--grid",
+    "on",
+    "--generated-walls",
+    "off",
+    "--color-elevations",
+    "off"
+  ],
+  "steps_sha256": "e5fde35c5d7929fc9b3d7ba296108a7b70f13f06802714bf2229889739fad143",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

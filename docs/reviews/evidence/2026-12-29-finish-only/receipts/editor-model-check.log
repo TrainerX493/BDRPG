@@ -1,0 +1,6 @@
+$WORKTREES/review-i334-f7b7866a-primary target=$REVIEW/root systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline -p editor-model --all-targets
+Running as unit: run-p2278919-i2275529.scope; invocation ID: f239ebb9c3ed428bbbe83579c2b7633d
+    Checking bdrpg v0.1.0 ($WORKTREES/review-i334-f7b7866a-primary)
+    Checking editor-model v0.1.0 ($WORKTREES/review-i334-f7b7866a-primary/crates/editor-model)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.35s
+exit 0

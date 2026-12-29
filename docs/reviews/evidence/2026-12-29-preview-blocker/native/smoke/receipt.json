@@ -1,0 +1,28 @@
+{
+  "case": "smoke",
+  "result": {
+    "status": "passed",
+    "step": "4-zoom",
+    "reason": null,
+    "editor_sha256": "6e9082cca79a06ce6df978c2e110e3118d057b671986befaaa41d328ca479f97",
+    "project_sha256": "56c792ffa1b4dfb5bf28d2da9ec9613ae3190caa738c38c64169f0fd66ad7494",
+    "size": "1280x720",
+    "scale": 1,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": null,
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "captures": {
+    "0-start": "a5870fd87c42a03add79cfdca2cb82dac8f447c7855bcc4fbf077d2ecf0424af",
+    "1-empty": "a5870fd87c42a03add79cfdca2cb82dac8f447c7855bcc4fbf077d2ecf0424af",
+    "1-paint": "2617ed3b0554e2ab7d8c324cd8dd377d60c1ac9e50c4d24e3461c82f094f822e",
+    "3-pan": "d55dc857d919698407db456177ab67d8d77788e523bd34498db3597815276ee0",
+    "4-zoom": "c52f003483f15e967ac237bfe62111e420c7a5a1581331b9755b310130e133ba"
+  },
+  "models": {},
+  "steps": {},
+  "actions_sha256": "f79735304bef73d475f63c1fbe4ef069604b9a87a75f26d0220def393a51de2e",
+  "acks": 0,
+  "focus": []
+}

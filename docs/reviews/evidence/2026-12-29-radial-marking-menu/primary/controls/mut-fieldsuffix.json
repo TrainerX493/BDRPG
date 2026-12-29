@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "82cc3e4090231a7eeaeb678e36c11c1bbfaf1786b92a2710a62e5f211981f432",
+  "log_sha256": "6ee212858a5d2529972930a1127362165c73b4169a9210d39360ab491c38b672",
+  "cases": [
+    {
+      "test": "input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other",
+      "verdict": "survived",
+      "location": null,
+      "line": null,
+      "assertion": null
+    }
+  ]
+}

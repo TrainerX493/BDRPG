@@ -1,0 +1,34 @@
+Running as unit: run-p2138328-i2140066.scope; invocation ID: 05a01239ac7946f993f96c1a30bb734c
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-passive/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-passive/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-passive/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.08s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-passive/target/debug/build/bdrpg-editor/ff429bc12657fe46/out/bdrpg_editor-ff429bc12657fe46)
+
+running 2 tests
+test workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold ... FAILED
+test workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture ... FAILED
+
+failures:
+
+---- workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold stdout ----
+
+thread 'workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold' (2138522) panicked at src/workspace/tests/selection.rs:1930:5:
+assertion `left == right` failed
+  left: None
+ right: Some(Tile(NodeId(1)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture stdout ----
+
+thread 'workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture' (2138523) panicked at src/workspace/tests/selection.rs:2082:5:
+assertion failed: h.state().canvas.right_active()
+
+
+failures:
+    workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold
+    workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 623 filtered out; finished in 0.19s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

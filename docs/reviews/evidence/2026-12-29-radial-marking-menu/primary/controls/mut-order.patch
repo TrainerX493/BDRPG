@@ -1,0 +1,14 @@
+--- a/desktop/src/palette.rs
++++ b/desktop/src/palette.rs
+@@ -16,9 +16,9 @@
+ const PAD: f32 = 6.;
+ const TOOLS: [Tool; 7] = [
+     Tool::Floor,
++    Tool::Fill,
++    Tool::Wall,
+     Tool::Erase,
+-    Tool::Wall,
+-    Tool::Fill,
+     Tool::Select,
+     Tool::Door,
+     Tool::Opening,

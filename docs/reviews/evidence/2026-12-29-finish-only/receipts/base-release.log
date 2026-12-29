@@ -1,0 +1,8 @@
+$WORKTREES/review-i334-f7b7866a-base target=None tools/build-desktop.sh
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Running as unit: run-p2296516-i2306308.scope; invocation ID: 1ee2a3ae862d463a9b5668bbbdeab697
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i334-f7b7866a-base)
+   Compiling bdrpg-editor v0.1.0 ($WORKTREES/review-i334-f7b7866a-base/desktop)
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i334-f7b7866a-base/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 30.57s
+exit 0

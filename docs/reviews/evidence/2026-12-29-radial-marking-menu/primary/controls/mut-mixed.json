@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "d7c60d7624508903a418120ec1eba734939e1727881328c70489c66ef4715cd1",
+  "log_sha256": "061565d514a9668ee49836bf119da88c06b61f128c9f9a23375f5a7df5770b0c",
+  "cases": [
+    {
+      "test": "input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2110",
+      "assertion": "assertion failed: h.interrupted()"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -942,7 +942,7 @@
+                                 self.selecting.stop_pasting();
+                                 *message = Some("Stopped pasting".into());
+                             } else {
+-                                session.rotate_clipboard();
++                                session.mirror_clipboard();
+                                 paste_hover = on_map(pos).then_some(pos);
+                             }
+                         }

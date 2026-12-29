@@ -1,0 +1,26 @@
+$REVIEW/d11-hover/src/desktop target=$REVIEW/d11-hover/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge -- --nocapture --test-threads=1
+Running as unit: run-p2312317-i2301862.scope; invocation ID: 01d196d235744b1bace93a64de747937
+   Compiling bdrpg v0.1.0 ($REVIEW/d11-hover/src)
+   Compiling bdrpg-editor v0.1.0 ($REVIEW/d11-hover/src/desktop)
+   Compiling editor-model v0.1.0 ($REVIEW/d11-hover/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.83s
+     Running unittests src/main.rs ($REVIEW/d11-hover/target/debug/build/bdrpg-editor/2fedf9ed961f6766/out/bdrpg_editor-2fedf9ed961f6766)
+
+running 1 test
+test workspace::tests::finish_only::finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge ... 
+thread 'workspace::tests::finish_only::finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge' (2312481) panicked at src/workspace/tests/finish_only.rs:237:9:
+assertion `left == right` failed: 1×: []
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::finish_only::finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 629 filtered out; finished in 0.11s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
+exit 101

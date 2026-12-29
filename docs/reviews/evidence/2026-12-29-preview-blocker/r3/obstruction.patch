@@ -1,0 +1,22 @@
+diff --git c/desktop/src/preview/live.rs w/desktop/src/preview/live.rs
+index 6690c700..183f8e05 100644
+--- c/desktop/src/preview/live.rs
++++ w/desktop/src/preview/live.rs
+@@ -66,7 +66,7 @@ impl Refusal {
+     fn boundary(direction: Side, edge: Edge, boundary: Boundary) -> Self {
+         let reason = format!("blocked by {:?} #{}", boundary.kind, boundary.id.0);
+         Self {
+-            blocker: Some(Blocker::Boundary(edge, boundary)),
++            blocker: None,
+             ..Self::step(direction, &reason)
+         }
+     }
+@@ -74,7 +74,7 @@ impl Refusal {
+     fn surface(direction: Side, surface: SurfaceRef) -> Self {
+         Self {
+             blocker: match surface {
+-                SurfaceRef::Floor(id) => Some(Blocker::Floor(id)),
++                SurfaceRef::Floor(_) => None,
+                 SurfaceRef::Custom(_) => None,
+             },
+             ..Self::step(direction, "no clearance")

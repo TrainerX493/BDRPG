@@ -1,0 +1,25 @@
+Running as unit: run-p2139877-i2129809.scope; invocation ID: c7a9d34ce5af454a9893e74c347af05a
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-stroke/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-stroke/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-stroke/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.30s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-stroke/target/debug/build/bdrpg-editor/4c96f5ffbdf60f80/out/bdrpg_editor-4c96f5ffbdf60f80)
+
+running 1 test
+test workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes ... FAILED
+
+failures:
+
+---- workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes stdout ----
+
+thread 'workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes' (2140056) panicked at src/workspace/tests/selection.rs:1799:5:
+assertion failed: h.state().session.stroke().is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::right_capture_cancels_stroke_and_drops_conflicting_shortcuts_without_history_or_tool_changes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

@@ -1,0 +1,11 @@
+--- a/src/dungeon.rs
++++ b/src/dungeon.rs
+@@ -245,7 +245,7 @@
+             floors.next().is_none().then_some(first)
+         };
+         let (other, to) = unique(self.floors.get(&id)?.neighbor(side)?)?;
+-        unique(other.neighbor(side.opposite())?).map(|_| to)
++        let _ = other; Some(to)
+     }
+ 
+     pub fn exterior_walls(&self) -> bool {

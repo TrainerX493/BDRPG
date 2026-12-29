@@ -1,0 +1,18 @@
+Running as unit: run-p2758366-i2751592.scope; invocation ID: 4dde5135f5254e94b53c62a8c1631169
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::orthographic_near_faces_win_independent_of_scene_part_order' (2758367) panicked at src/preview/scene/orthographic.rs:637:17:
+assertion `left == right` failed
+  left: #8F_9F_B2_FF
+ right: #A6_B4_C8_FF
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::orthographic_near_faces_win_independent_of_scene_part_order ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::orthographic_near_faces_win_independent_of_scene_part_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 647 filtered out; finished in 0.01s
+

@@ -1,0 +1,53 @@
+Running as unit: run-p2140062-i2140260.scope; invocation ID: 297367ba1e9f40749be560d3802c371a
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-pick/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-pick/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-pick/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.99s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-pick/target/debug/build/bdrpg-editor/e8f9df1cc1534b22/out/bdrpg_editor-e8f9df1cc1534b22)
+
+running 5 tests
+test input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery ... FAILED
+test shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures ... FAILED
+test workspace::tests::selection::focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection ... FAILED
+test workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold ... FAILED
+test workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model ... FAILED
+
+failures:
+
+---- input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery stdout ----
+
+thread 'input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery' (2140198) panicked at src/input.rs:2053:9:
+assertion failed: !e.canvas.palette_open() && !e.canvas.inspection.picking
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures stdout ----
+
+thread 'shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures' (2140207) panicked at src/shortcuts.rs:2541:9:
+assertion failed: !editor.canvas.inspection.picking
+
+---- workspace::tests::selection::focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection stdout ----
+
+thread 'workspace::tests::selection::focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection' (2140208) panicked at src/workspace/tests/selection.rs:1912:9:
+assertion failed: !h.state().canvas.inspection.picking
+
+---- workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold stdout ----
+
+thread 'workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold' (2140209) panicked at src/workspace/tests/selection.rs:1934:5:
+assertion failed: !h.state().canvas.inspection.picking
+
+---- workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model stdout ----
+
+thread 'workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model' (2140211) panicked at src/workspace/tests/selection.rs:1459:9:
+assertion failed: !h.state().canvas.inspection.picking
+
+
+failures:
+    input::raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery
+    shortcuts::tests::losing_and_regaining_focus_in_one_batch_cancels_map_gestures
+    workspace::tests::selection::focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection
+    workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold
+    workspace::tests::selection::short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_model
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 620 filtered out; finished in 0.45s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

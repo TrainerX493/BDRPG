@@ -1,0 +1,20 @@
+{
+  "patch_sha256": "604a015f62edf55fadb882c52f974e5d513f0f1a434b0bd2f2ba2e658bdb2ff7",
+  "log_sha256": "32dfecf63b3be859ff437b1be7f3cb1ff4d5ccb4f95c6b226a533653e0d57037",
+  "cases": [
+    {
+      "test": "input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2182",
+      "assertion": "assertion `left == right` failed"
+    },
+    {
+      "test": "workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1777",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "33d167368b5f063b34ceecfe6f12e59fb534d16ff723449fd19308f3db62443b",
+  "log_sha256": "3547ef86131f896ca41def445d54d7d73ee1a64e44d33d7fefa50b24c0aea285",
+  "cases": [
+    {
+      "test": "input::raw_claimed_right_input_drops_tab_direction_and_productive_suffix_before_focus_traversal",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2484",
+      "assertion": "false false false: focus changed to Some(Id::new(\"left\").with(\"__resize\"))"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/desktop/src/palette.rs
++++ b/desktop/src/palette.rs
+@@ -348,7 +348,7 @@
+                 // Keyboard/accessibility focus is a separate visible cue from
+                 // the current brush and the pointer-hot sector. Captured
+                 // right-hold wedges are not keyboard targets.
+-                if clickable && response.has_focus() {
++                if clickable && response.has_focus() && false {
+                     painter.rect_stroke(
+                         response.rect.expand(scale),
+                         3. * scale,

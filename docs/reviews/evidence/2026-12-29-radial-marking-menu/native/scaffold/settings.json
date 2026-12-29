@@ -1,0 +1,467 @@
+{
+  "binary_sha256": {
+    "base": "631a711c963f9f4128e15606242774c728425e8f874eee724b8d862632e9a49b",
+    "trial": "042bbbe07e73e2fbfeec4ed73f3bc645817cb60240314a47307658bd04a33115"
+  },
+  "ui": {
+    "1280x720-s1": {
+      "base": {
+        "map_rect_px": [
+          210,
+          67,
+          919,
+          697
+        ],
+        "anchor_px": [
+          565,
+          300
+        ],
+        "brush_sample_px": {
+          "Floor": [
+            90,
+            261
+          ],
+          "Erase": [
+            90,
+            282
+          ],
+          "Wall": [
+            90,
+            303
+          ],
+          "Door": [
+            90,
+            324
+          ],
+          "Clear": [
+            90,
+            345
+          ],
+          "Fill": [
+            90,
+            366
+          ],
+          "Select": [
+            90,
+            387
+          ]
+        },
+        "inspector_rect_px": [
+          926,
+          150,
+          1275,
+          270
+        ]
+      },
+      "trial": {
+        "map_rect_px": [
+          210,
+          67,
+          919,
+          697
+        ],
+        "anchor_px": [
+          565,
+          300
+        ],
+        "brush_sample_px": {
+          "Floor": [
+            90,
+            261
+          ],
+          "Erase": [
+            90,
+            282
+          ],
+          "Wall": [
+            90,
+            303
+          ],
+          "Door": [
+            90,
+            324
+          ],
+          "Clear": [
+            90,
+            345
+          ],
+          "Fill": [
+            90,
+            366
+          ],
+          "Select": [
+            90,
+            387
+          ]
+        },
+        "inspector_rect_px": [
+          926,
+          150,
+          1275,
+          270
+        ],
+        "ring_center_px": [
+          564,
+          382
+        ],
+        "ring_outer_px": 107.0,
+        "ring_inner_px": 25.0,
+        "ring_edge_center_px": [
+          806,
+          584
+        ],
+        "p_ring_center_px": [
+          564,
+          382
+        ]
+      }
+    },
+    "1280x720-s1.5": {
+      "base": {
+        "map_rect_px": [
+          316,
+          164,
+          738,
+          686
+        ],
+        "anchor_px": [
+          527,
+          301
+        ],
+        "brush_sample_px": {
+          "Floor": [
+            135,
+            391
+          ],
+          "Erase": [
+            135,
+            423
+          ],
+          "Wall": [
+            135,
+            455
+          ],
+          "Door": [
+            135,
+            486
+          ],
+          "Clear": [
+            135,
+            518
+          ],
+          "Fill": [
+            135,
+            550
+          ],
+          "Select": [
+            135,
+            581
+          ]
+        },
+        "inspector_rect_px": [
+          748,
+          225,
+          1275,
+          405
+        ]
+      },
+      "trial": {
+        "map_rect_px": [
+          316,
+          164,
+          738,
+          686
+        ],
+        "anchor_px": [
+          527,
+          301
+        ],
+        "brush_sample_px": {
+          "Floor": [
+            135,
+            391
+          ],
+          "Erase": [
+            135,
+            423
+          ],
+          "Wall": [
+            135,
+            455
+          ],
+          "Door": [
+            135,
+            486
+          ],
+          "Clear": [
+            135,
+            518
+          ],
+          "Fill": [
+            135,
+            550
+          ],
+          "Select": [
+            135,
+            581
+          ]
+        },
+        "inspector_rect_px": [
+          748,
+          225,
+          1275,
+          405
+        ],
+        "ring_center_px": [
+          527,
+          426
+        ],
+        "ring_outer_px": 160.5,
+        "ring_inner_px": 37.5,
+        "ring_edge_center_px": [
+          568,
+          516
+        ],
+        "p_ring_center_px": [
+          527,
+          426
+        ]
+      }
+    },
+    "1366x768-s1": {
+      "base": {
+        "map_rect_px": [
+          210,
+          46,
+          1005,
+          745
+        ],
+        "anchor_px": [
+          608,
+          313
+        ],
+        "brush_sample_px": {
+          "Floor": [
+            90,
+            261
+          ],
+          "Erase": [
+            90,
+            282
+          ],
+          "Wall": [
+            90,
+            303
+          ],
+          "Door": [
+            90,
+            324
+          ],
+          "Clear": [
+            90,
+            345
+          ],
+          "Fill": [
+            90,
+            366
+          ],
+          "Select": [
+            90,
+            387
+          ]
+        },
+        "inspector_rect_px": [
+          1012,
+          150,
+          1361,
+          270
+        ]
+      },
+      "trial": {
+        "map_rect_px": [
+          210,
+          46,
+          1005,
+          745
+        ],
+        "anchor_px": [
+          608,
+          313
+        ],
+        "brush_sample_px": {
+          "Floor": [
+            90,
+            261
+          ],
+          "Erase": [
+            90,
+            282
+          ],
+          "Wall": [
+            90,
+            303
+          ],
+          "Door": [
+            90,
+            324
+          ],
+          "Clear": [
+            90,
+            345
+          ],
+          "Fill": [
+            90,
+            366
+          ],
+          "Select": [
+            90,
+            387
+          ]
+        },
+        "inspector_rect_px": [
+          1012,
+          150,
+          1361,
+          270
+        ],
+        "ring_center_px": [
+          608,
+          396
+        ],
+        "ring_outer_px": 107.0,
+        "ring_inner_px": 25.0,
+        "ring_edge_center_px": [
+          892,
+          632
+        ],
+        "p_ring_center_px": [
+          608,
+          396
+        ]
+      }
+    },
+    "1366x768-s1.5": {
+      "base": {
+        "map_rect_px": [
+          316,
+          132,
+          823,
+          734
+        ],
+        "anchor_px": [
+          570,
+          310
+        ],
+        "brush_sample_px": {
+          "Floor": [
+            135,
+            391
+          ],
+          "Erase": [
+            135,
+            423
+          ],
+          "Wall": [
+            135,
+            455
+          ],
+          "Door": [
+            135,
+            486
+          ],
+          "Clear": [
+            135,
+            518
+          ],
+          "Fill": [
+            135,
+            550
+          ],
+          "Select": [
+            135,
+            581
+          ]
+        },
+        "inspector_rect_px": [
+          833,
+          225,
+          1361,
+          405
+        ]
+      },
+      "trial": {
+        "map_rect_px": [
+          316,
+          132,
+          823,
+          734
+        ],
+        "anchor_px": [
+          570,
+          310
+        ],
+        "brush_sample_px": {
+          "Floor": [
+            135,
+            391
+          ],
+          "Erase": [
+            135,
+            423
+          ],
+          "Wall": [
+            135,
+            455
+          ],
+          "Door": [
+            135,
+            486
+          ],
+          "Clear": [
+            135,
+            518
+          ],
+          "Fill": [
+            135,
+            550
+          ],
+          "Select": [
+            135,
+            581
+          ]
+        },
+        "inspector_rect_px": [
+          833,
+          225,
+          1361,
+          405
+        ],
+        "ring_center_px": [
+          570,
+          434
+        ],
+        "ring_outer_px": 160.5,
+        "ring_inner_px": 37.5,
+        "ring_edge_center_px": [
+          654,
+          564
+        ],
+        "p_ring_center_px": [
+          570,
+          434
+        ]
+      }
+    }
+  },
+  "case_fields": {
+    "map_rect_px": "Actual Map View [left, top, right, bottom] from observed screenshots",
+    "brush_sample_px": "Seven interior uniform selected-row sample points keyed by exact labels",
+    "anchor_px": "Observed center of isolated fixture floor #1 (x8,z-3)",
+    "ring_center_px": "Trial: actual center of visible menu for a hold at map center",
+    "ring_edge_center_px": "Trial: actual center for hold at bottom-right edge",
+    "ring_outer_px": "Trial: actual outer radius at scale (from final source and observed screenshot)",
+    "ring_inner_px": "Trial: actual inner dead zone radius at scale",
+    "p_ring_center_px": "Trial: actual center after P while cursor over map center",
+    "inspector_rect_px": "Trial: actual Inspector content rectangle only; excludes Preview (which also displays Start)"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "patch_sha256": "9f2c312d46bcf8abb8d2cf00fb25e22c82d627571a6c0897d2ecbca0716ed537",
+  "log_sha256": "6ac8bfc299964f458b27ffe94d220010cad5a88f630efd646d47458f3236cf50",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1705",
+      "assertion": "assertion failed: !h.state().canvas.selecting.pasting()"
+    },
+    {
+      "test": "input::raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release",
+      "verdict": "assertion failure",
+      "location": "src/input.rs",
+      "line": "2196",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

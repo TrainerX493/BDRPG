@@ -1,0 +1,12 @@
+{"ms": 293557571, "event": "capture", "name": "0-start", "sha256": "5ef4ad5373f35d483e2e0aac09dad19e0fffcdf326dcd3cb7dc5a799d8349754"}
+{"ms": 293557573, "event": "saved-project", "name": "initial", "sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819", "maps": [["Hall", 14, 6, "50da2d33d43d35395911f2834a1c8b19c887e03a7d28ce416f761c2a1655ba1c"], ["Loft", 8, 1, "6d49929f6b13fc9fece2a00e11f299860a8d2693fdc548095dc650364e44277a"], ["Empty", 0, 0, "dab346a0f90fdd482a9001686a6b1011d1c3a31a1a1f4f83f2b7b5410feef375"], ["Deck", 1, 0, "20b0912d90a6b3cf8f4558a5bb79285de82e06a3f4d6b2aa51f7da7e8c04c082"]]}
+{"ms": 293557774, "event": "move", "at": [670, 765]}
+{"ms": 293557985, "event": "key", "key": "Space"}
+{"ms": 293558211, "event": "capture", "name": "play", "sha256": "7bdbd1ab549ef0c13f49c5131a6cf0da942361b390b6e1cb592e7ce47f2ecdf7"}
+{"ms": 293558211, "event": "key", "key": "Up"}
+{"ms": 293558691, "event": "capture", "name": "step", "sha256": "d3c240b5a30d093f9ac9232c0d9a936ac74081f7d9b90b622cb7a1105efc81a1"}
+{"ms": 293558692, "event": "key", "key": "Space"}
+{"ms": 293558899, "event": "capture", "name": "pause", "sha256": "97e7db59b2ee83ac72c934989bad1c863ae7939a1fe4cfe9a0463ffead253041"}
+{"ms": 293563521, "event": "click", "at": [1139, 61], "button": "left"}
+{"ms": 293563888, "event": "move", "at": [670, 765]}
+{"ms": 293564066, "event": "capture", "name": "stopped", "sha256": "5ef4ad5373f35d483e2e0aac09dad19e0fffcdf326dcd3cb7dc5a799d8349754"}

@@ -1,0 +1,77 @@
+{"ms": 305812644, "event": "capture", "name": "0-start", "sha256": "f00b0ec90252ac53b46f9949f609e726db36f01a945532a22b1a69a0009bfc0b"}
+{"ms": 305812645, "event": "click", "at": [1202, 38], "button": "left"}
+{"ms": 305813022, "event": "move", "at": [640, 717]}
+{"ms": 305813209, "event": "capture", "name": "fit", "sha256": "cb8436b880b71c436ed98c56e04a0ec0da5e813940dd0d535d912e02f4f01e5b"}
+{"ms": 305813209, "event": "move", "at": [1138, 237]}
+{"ms": 305813357, "event": "wheel", "at": [1138, 237], "steps": -126, "modifier": null}
+{"ms": 305813725, "event": "capture", "name": "ramp", "sha256": "911e9cc8b61ce92f6f88d2ee51597b8701dcb9cabf5bbf2d7ba6662796ace917"}
+{"ms": 305813725, "event": "click", "at": [1058, 61], "button": "left"}
+{"ms": 305814096, "event": "move", "at": [1035, 267]}
+{"ms": 305814239, "event": "wheel", "at": [1035, 267], "steps": -132, "modifier": null}
+{"ms": 305814602, "event": "capture", "name": "step", "sha256": "c72d4ae6872c6c2f19680aab9caac0bc272a85fdc211d5967f2e5411eb93087c"}
+{"ms": 305814602, "event": "click", "at": [1058, 61], "button": "left"}
+{"ms": 305814972, "event": "move", "at": [1233, 257]}
+{"ms": 305815112, "event": "wheel", "at": [1233, 257], "steps": -120, "modifier": null}
+{"ms": 305815473, "event": "capture", "name": "door", "sha256": "b691b680f15a26ab5899a1f7804c292191aede44b1568d89372e89cb00244bcd"}
+{"ms": 305815473, "event": "drag", "at": [1130, 220], "by": [-248, 10], "button": "middle"}
+{"ms": 305816309, "event": "capture", "name": "door-cut", "sha256": "b01d9b05b01367626b4cf48401fb8f7ad761c4303d6542f7119da4b89547aa09"}
+{"ms": 305816309, "event": "click", "at": [1058, 61], "button": "left"}
+{"ms": 305816679, "event": "click", "at": [1006, 61], "button": "left"}
+{"ms": 305817058, "event": "move", "at": [1232, 256]}
+{"ms": 305817197, "event": "wheel", "at": [1232, 256], "steps": -110, "modifier": null}
+{"ms": 305817571, "event": "capture", "name": "side-door", "sha256": "eb9b41d49dca6dbf380bd886d9b68cad83d500c8a8d889cfe1f16a76a906c0f6"}
+{"ms": 305817571, "event": "key", "key": "Tab"}
+{"ms": 305817777, "event": "capture", "name": "focus", "sha256": "46e9e2e90650f819ba3cda99a639db7314a1e1cc41ff6c1a57f2cb5d706e122c"}
+{"ms": 305817777, "event": "key", "key": "Enter"}
+{"ms": 305818234, "event": "capture", "name": "enter", "sha256": "b3a293488040075e2302dbb79b7e2850b6c2a18d6b26f2cea84442b202ecf1f6"}
+{"ms": 305818234, "event": "click", "at": [1006, 61], "button": "left"}
+{"ms": 305818598, "event": "move", "at": [1132, 232]}
+{"ms": 305818741, "event": "wheel", "at": [1132, 232], "steps": -122, "modifier": null}
+{"ms": 305819109, "event": "capture", "name": "top-ramp", "sha256": "df1a4e81d7cf74968d618985e7bd8c19317248bf1f87f78176ec5f435ca4c42d"}
+{"ms": 305819109, "event": "drag", "at": [1100, 220], "by": [78, -120], "button": "middle"}
+{"ms": 305819886, "event": "capture", "name": "top-cut", "sha256": "38b7ebeeb70c3009c0ded7159bb089eb538a80c1d1edc5c6217a3e7e707267d2"}
+{"ms": 305819886, "event": "click", "at": [1006, 61], "button": "left"}
+{"ms": 305820314, "event": "move", "at": [1112, 211]}
+{"ms": 305820455, "event": "wheel", "at": [1112, 211], "steps": -36, "modifier": null}
+{"ms": 305820782, "event": "key", "key": "Ctrl+M"}
+{"ms": 305820956, "event": "drag", "at": [648, 312], "by": [28, 0], "button": "left"}
+{"ms": 305822125, "event": "key", "key": "Ctrl+C"}
+{"ms": 305822298, "event": "move", "at": [712, 452]}
+{"ms": 305822438, "event": "key", "key": "Ctrl+V"}
+{"ms": 305822611, "event": "move", "at": [1100, 216]}
+{"ms": 305822792, "event": "capture", "name": "paste", "sha256": "0840ce644714aea0ae8dfbc2e9fd01b72a2f979f11d8b5db267948f11e0515e7"}
+{"ms": 305822792, "event": "wheel", "at": [1100, 216], "steps": -60, "modifier": null}
+{"ms": 305823155, "event": "capture", "name": "paste-wheel", "sha256": "0840ce644714aea0ae8dfbc2e9fd01b72a2f979f11d8b5db267948f11e0515e7"}
+{"ms": 305823155, "event": "move", "at": [1100, 216]}
+{"ms": 305823281, "event": "middle-down", "at": [1100, 216]}
+{"ms": 305823282, "event": "seat-move", "at": [921, 216]}
+{"ms": 305823489, "event": "capture", "name": "paste-held", "sha256": "0840ce644714aea0ae8dfbc2e9fd01b72a2f979f11d8b5db267948f11e0515e7"}
+{"ms": 305823489, "event": "middle-up", "at": [921, 216]}
+{"ms": 305823716, "event": "capture", "name": "paste-released", "sha256": "92affd7914185d0595b96a518b07c8b7e07b26a51eaa3089a43f9a8b316037d3"}
+{"ms": 305823716, "event": "key", "key": "Escape"}
+{"ms": 305823884, "event": "move", "at": [712, 452]}
+{"ms": 305824024, "event": "key", "key": "Ctrl+V"}
+{"ms": 305824233, "event": "capture", "name": "clipboard", "sha256": "142ec3f4933fd1fb1b8851d268cd6408a3246b55130e2c0546447694fa98e80c"}
+{"ms": 305824233, "event": "key", "key": "Escape"}
+{"ms": 305824401, "event": "key", "key": "Ctrl+F"}
+{"ms": 305824574, "event": "click", "at": [648, 424], "button": "left"}
+{"ms": 305824972, "event": "capture", "name": "paint", "sha256": "1fb6b04e8dec9099922408d021804a2f91c34d1cd465b51d12bbf0da94e6c948"}
+{"ms": 305824972, "event": "move", "at": [1100, 216]}
+{"ms": 305825121, "event": "hold", "key": "Ctrl"}
+{"ms": 305825121, "event": "key-down", "key": "Z"}
+{"ms": 305825121, "event": "middle-down", "at": [1100, 216]}
+{"ms": 305825121, "event": "seat-move", "at": [921, 216]}
+{"ms": 305825299, "event": "capture", "name": "undo-held", "sha256": "3b5f88a40d23c13d3862bdede910d51e5004dfc18abbf8fe195d0da5797d0b7f"}
+{"ms": 305825299, "event": "key-up", "key": "Z"}
+{"ms": 305825299, "event": "release", "key": "Ctrl"}
+{"ms": 305825299, "event": "middle-up", "at": [921, 216]}
+{"ms": 305825526, "event": "capture", "name": "undo-release", "sha256": "f971f3ccf751b9a663bca63e1307f75575931bba14fdeed27567d35961c249db"}
+{"ms": 305825526, "event": "key", "key": "Ctrl+Y"}
+{"ms": 305825735, "event": "capture", "name": "redo", "sha256": "8c6ffc3b4bac02aa2acc86545b1b24eec2501e06702f7d5eba3ae93b0c0148d2"}
+{"ms": 305825735, "event": "key", "key": "Ctrl+Z"}
+{"ms": 305825940, "event": "capture", "name": "undo", "sha256": "f971f3ccf751b9a663bca63e1307f75575931bba14fdeed27567d35961c249db"}
+{"ms": 305825940, "event": "key", "key": "Ctrl+S"}
+{"ms": 305826619, "event": "move", "at": [640, 717]}
+{"ms": 305826802, "event": "capture", "name": "saved", "sha256": "d48699b3638e6c003690700353c7e3778c24df27917c48c516ac8c86f082d5c0"}
+{"ms": 305826802, "event": "drag", "at": [919, 252], "by": [80, 0], "button": "left"}
+{"ms": 305827950, "event": "capture", "name": "fresh-primary", "sha256": "4dbfab8aee5275ce81dac0aae8a07f228590f99c88531776c616ca5e17e40f01"}

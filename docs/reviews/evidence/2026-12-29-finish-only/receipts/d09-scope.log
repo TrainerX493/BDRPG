@@ -1,0 +1,26 @@
+$REVIEW/d09-scope/src/desktop target=$REVIEW/d09-scope/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline finish_only_checkbox_keeps_wrapped_toolbar_height_tab_order_and_tool_scope -- --nocapture --test-threads=1
+Running as unit: run-p2311770-i2311577.scope; invocation ID: 3023f6c2124e4fe993e6f2c301a47d58
+   Compiling bdrpg v0.1.0 ($REVIEW/d09-scope/src)
+   Compiling bdrpg-editor v0.1.0 ($REVIEW/d09-scope/src/desktop)
+   Compiling editor-model v0.1.0 ($REVIEW/d09-scope/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.49s
+     Running unittests src/main.rs ($REVIEW/d09-scope/target/debug/build/bdrpg-editor/1ade366117158700/out/bdrpg_editor-1ade366117158700)
+
+running 1 test
+test workspace::tests::finish_only::finish_only_checkbox_keeps_wrapped_toolbar_height_tab_order_and_tool_scope ... 
+thread 'workspace::tests::finish_only::finish_only_checkbox_keeps_wrapped_toolbar_height_tab_order_and_tool_scope' (2312063) panicked at src/workspace/tests/finish_only.rs:93:17:
+assertion `left == right` failed
+  left: true
+ right: false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::finish_only::finish_only_checkbox_keeps_wrapped_toolbar_height_tab_order_and_tool_scope
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 629 filtered out; finished in 0.13s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
+exit 101

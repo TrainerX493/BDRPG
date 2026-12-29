@@ -1,0 +1,25 @@
+Running as unit: run-p2141606-i2137102.scope; invocation ID: 1c8d607650f748849d3e5045e545ed59
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-outline/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-outline/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-outline/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.87s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-outline/target/debug/build/bdrpg-editor/6bcbef835c346672/out/bdrpg_editor-6bcbef835c346672)
+
+running 1 test
+test workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation ... FAILED
+
+failures:
+
+---- workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation stdout ----
+
+thread 'workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation' (2141797) panicked at src/workspace/tests/selection.rs:2194:9:
+focused sector has an actual focus outline
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::persistent_radial_sectors_show_keyboard_focus_and_allow_keyboard_or_accesskit_activation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 624 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

@@ -1,0 +1,110 @@
+{
+  "commit": "9ddabcbe75c8025bfcdc3d9df3034424bea54b21",
+  "files": [
+    {
+      "file": "after/door-1280x720-1.png",
+      "sha256": "cc55fb33989a5a2d77a0e5a8bdc01587778b3dc73183d88e80fe943dbf0f3267",
+      "bytes": 83914
+    },
+    {
+      "file": "after/door-1366x768-1.png",
+      "sha256": "6c7ec758c2caea887a3e7ae2af43f78593c163cfdd5e04c8d85a3ee29967f103",
+      "bytes": 86553
+    },
+    {
+      "file": "after/tile-1280x720-1-5.png",
+      "sha256": "24fe4350bc6702c73d2172f831893d8903fcd6c8956954f2930e936da4ba2f77",
+      "bytes": 148130
+    },
+    {
+      "file": "after/tile-1280x720-1.png",
+      "sha256": "09d214e6fdea241b693c840528104ad7186d7e6ad377f997dc2892ebf51bc5b4",
+      "bytes": 83415
+    },
+    {
+      "file": "after/wall-1280x720-1.png",
+      "sha256": "7e853327aab4e55f5df2fec9b4b7f7df101833576eb1b387fdea91a769fe2a80",
+      "bytes": 71243
+    },
+    {
+      "file": "after/wall-1366x768-1-5.png",
+      "sha256": "95c79468514baf4906b4ef85d1bd8a67d77303d4a1ec61df6926378ea4d40aac",
+      "bytes": 133265
+    },
+    {
+      "file": "before/door-1280x720-1.png",
+      "sha256": "a6f6205aaa35705353debbfe1936ef4b3fdd58df3c04ba674fa6a9c297c6c0a7",
+      "bytes": 73345
+    },
+    {
+      "file": "before/door-1366x768-1.png",
+      "sha256": "d8bcab63d52e1c12e3344da548bc7cdaeced0dfdf8c55a8492221c18bc38d2db",
+      "bytes": 75918
+    },
+    {
+      "file": "before/tile-1280x720-1-5.png",
+      "sha256": "c7b3d6b8f72cd49e35c19221049bc5618b8cc2a31e9463adcd4a4bfd1fa2df57",
+      "bytes": 121896
+    },
+    {
+      "file": "before/tile-1280x720-1.png",
+      "sha256": "daa20bff7015f2f0824cd6131ef84f5fc914595afb8e7eb1a03e4ffe25c76576",
+      "bytes": 72932
+    },
+    {
+      "file": "before/wall-1280x720-1.png",
+      "sha256": "a8500a9a3eda6184f4a0e4a0de1dbd71c82aef1205a9745848d97f42189e5ef8",
+      "bytes": 71919
+    },
+    {
+      "file": "before/wall-1366x768-1-5.png",
+      "sha256": "1b161ecfb370fc19ef1d2d12c5f34ec3e76f5a3352341efb6aaf536c2bf7fb4f",
+      "bytes": 125109
+    },
+    {
+      "file": "crop-provenance.json",
+      "sha256": "d86d3ad5d2bfd8e5a88044b70e74048319a3430488b3534d73a73470ccb4e2cd",
+      "bytes": 5300
+    },
+    {
+      "file": "diff/door-1280x720-1.png",
+      "sha256": "d8c3d213895c307cc3a85c79d17826f772d4507469eeb760ab1c4bf5ad5e36c3",
+      "bytes": 54284
+    },
+    {
+      "file": "diff/door-1366x768-1.png",
+      "sha256": "3d7fff5e08b7170f208a3d8700c7a1b432e987e84d4982e189011e21e5042928",
+      "bytes": 56749
+    },
+    {
+      "file": "diff/tile-1280x720-1-5.png",
+      "sha256": "233296d5079a6f4ceaf5d632a2e0a62a85ca878a1e1c2befe4bdd92949f2e83c",
+      "bytes": 80093
+    },
+    {
+      "file": "diff/tile-1280x720-1.png",
+      "sha256": "55b4e18a07cd3bbbb57ef75e557977f0af09644e95c272749cf56cfd131f9650",
+      "bytes": 53460
+    },
+    {
+      "file": "diff/wall-1280x720-1.png",
+      "sha256": "d6ef4bc8000849dc2d8fe0aca6480e5383587150753f09d49e4e4183738d77e1",
+      "bytes": 50512
+    },
+    {
+      "file": "diff/wall-1366x768-1-5.png",
+      "sha256": "be1486b67a19806421621104c8e33d98d5c3c59e4319c67b2d88c5677e2aade5",
+      "bytes": 78574
+    },
+    {
+      "file": "manifest.json",
+      "sha256": "a2c7bc6d55ed0951c8c0b83177040a0872dd40369cbf88cb07499e019808ce56",
+      "bytes": 3770
+    },
+    {
+      "file": "report.html",
+      "sha256": "00dd1929e39b285dd27bde0be01db6f381c16641201622824b41a7b70f2e98a8",
+      "bytes": 3570935
+    }
+  ]
+}

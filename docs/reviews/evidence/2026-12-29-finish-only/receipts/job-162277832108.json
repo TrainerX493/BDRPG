@@ -1,0 +1,128 @@
+{
+  "html_url": "https://github.com/TrainerX493/BDRPG/actions/runs/52457397324/job/162277832108",
+  "conclusion": "success",
+  "head_sha": "f7b7866a92fd077ee574c5138a5aa59690548ab6",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-12-29T05:33:58Z",
+      "completed_at": "2026-12-29T05:34:00Z"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-12-29T05:34:00Z",
+      "completed_at": "2026-12-29T05:34:03Z"
+    },
+    {
+      "name": "Install Bevy's Linux packages",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-12-29T05:34:03Z",
+      "completed_at": "2026-12-29T05:34:21Z"
+    },
+    {
+      "name": "Install the pinned Rust toolchain",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-12-29T05:34:21Z",
+      "completed_at": "2026-12-29T05:34:31Z"
+    },
+    {
+      "name": "Restore the Cargo cache",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-12-29T05:34:31Z",
+      "completed_at": "2026-12-29T05:35:50Z"
+    },
+    {
+      "name": "Run cargo fmt --check",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6,
+      "started_at": "2026-12-29T05:35:50Z",
+      "completed_at": "2026-12-29T05:35:50Z"
+    },
+    {
+      "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7,
+      "started_at": "2026-12-29T05:35:50Z",
+      "completed_at": "2026-12-29T05:35:58Z"
+    },
+    {
+      "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8,
+      "started_at": "2026-12-29T05:35:58Z",
+      "completed_at": "2026-12-29T05:36:04Z"
+    },
+    {
+      "name": "Run cargo build --locked",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-12-29T05:36:04Z",
+      "completed_at": "2026-12-29T05:36:11Z"
+    },
+    {
+      "name": "Run cargo test --locked",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10,
+      "started_at": "2026-12-29T05:36:11Z",
+      "completed_at": "2026-12-29T05:38:38Z"
+    },
+    {
+      "name": "Run cargo test --locked --features remote",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11,
+      "started_at": "2026-12-29T05:38:38Z",
+      "completed_at": "2026-12-29T05:41:10Z"
+    },
+    {
+      "name": "Save the Cargo cache",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 12,
+      "started_at": "2026-12-29T05:41:10Z",
+      "completed_at": "2026-12-29T05:41:10Z"
+    },
+    {
+      "name": "Show free disk space",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13,
+      "started_at": "2026-12-29T05:41:10Z",
+      "completed_at": "2026-12-29T05:41:10Z"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26,
+      "started_at": "2026-12-29T05:41:10Z",
+      "completed_at": "2026-12-29T05:41:10Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 27,
+      "started_at": "2026-12-29T05:41:10Z",
+      "completed_at": "2026-12-29T05:41:10Z"
+    }
+  ],
+  "run_id": 52457397324
+}

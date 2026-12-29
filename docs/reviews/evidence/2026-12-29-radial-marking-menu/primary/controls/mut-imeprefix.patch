@@ -1,0 +1,10 @@
+--- a/desktop/src/shortcuts.rs
++++ b/desktop/src/shortcuts.rs
+@@ -631,6 +631,7 @@
+         && !editor.canvas.palette_owns_input()
+         && editor.session.stroke().is_none()
+         && !egui::Popup::is_any_open(ctx);
++    if can_open_elevation { ctx.input_mut(|i| i.events.retain(|e| !matches!(e, Event::Ime(_)))); }
+     let elevation_click = can_open_elevation
+         && crate::workspace::claim_elevation_click_text(ctx, editor.session.map_id());
+     let pass = ctx.cumulative_pass_nr();

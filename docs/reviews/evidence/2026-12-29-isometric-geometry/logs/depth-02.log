@@ -1,0 +1,16 @@
+Running as unit: run-p2946560-i2936648.scope; invocation ID: d2c70040de194b2fa62e7aa29bc710de
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders' (2946562) panicked at src/preview/scene/orthographic.rs:726:9:
+0.8069431050088184 != 4.271044720146572
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.00s
+

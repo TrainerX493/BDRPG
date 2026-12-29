@@ -1,0 +1,14 @@
+{
+  "role": "base",
+  "key": "1280x720-s1.5",
+  "binary_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+  "anchor_px": [
+    527,
+    335
+  ],
+  "paint_px": [
+    527,
+    551
+  ],
+  "view": "2.5,1,24"
+}

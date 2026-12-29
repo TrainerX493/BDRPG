@@ -1,0 +1,27 @@
+{
+  "patch_sha256": "19617916653d26a804a04b114e734a28bf94a09b3f612d2a436cb0a79392d04f",
+  "log_sha256": "ec5bacf3858a8e21067231bf02a399e9aac0ad50c6af585f3d68b1c3bb6b7ed6",
+  "cases": [
+    {
+      "test": "input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other",
+      "verdict": "survived",
+      "location": null,
+      "line": null,
+      "assertion": null
+    },
+    {
+      "test": "workspace::tests::selection::focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection",
+      "verdict": "survived",
+      "location": null,
+      "line": null,
+      "assertion": null
+    },
+    {
+      "test": "workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1973",
+      "assertion": "assertion failed: !h.state().canvas.palette_open()"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+diff --git c/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index 7ab984d1..a69bb2e1 100644
+--- c/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -372,7 +372,7 @@ impl Geometry {
+                 }
+             }
+             Some(current)
+-                if ctx.drag_started_id() == Some(current) && ctx.drag_stopped_id().is_none() =>
++                if allowed && ctx.drag_started_id() == Some(current) && ctx.drag_stopped_id().is_none() =>
+             {
+                 // set_dragged_id initially marks the false final-hover target
+                 // as drag_stopped; a Panel also resizes on that marker. The

@@ -1,0 +1,12 @@
+preview::scene::orthographic::tests::orthographic_axes_fit_asymmetric_signed_geometry_with_one_metric_scale
+preview::scene::orthographic::tests::orthographic_real_runs_facets_steps_walls_and_door_openings
+preview::scene::orthographic::tests::orthographic_open_ramp_side_rises_to_its_plane_not_its_enclosing_box
+preview::scene::orthographic::tests::orthographic_near_faces_win_independent_of_scene_part_order
+preview::scene::orthographic::tests::orthographic_sparse_subpixel_faces_remain_in_their_projected_pixels
+preview::scene::orthographic::tests::orthographic_empty_invalid_and_extreme_bounds_remain_bounded
+preview::panel::tests::geometry::geometry_cycles_in_the_stopped_dock_without_authoring_or_playing
+preview::panel::tests::geometry::geometry_refreshes_exact_active_map_and_revision_and_resets_with_project
+preview::panel::tests::geometry::unsupported_geometry_is_explicit_and_return_to_preview_remains_available
+preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture
+preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners
+preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners

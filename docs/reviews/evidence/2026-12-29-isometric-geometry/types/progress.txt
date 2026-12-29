@@ -1,0 +1,44 @@
+2026-12-29T21:14:33+00:00 Rust pin rustc 1.100.1 (20ddd0171 2026-11-25) {'CARGO_HOME': '<review-cache>/cargo', 'RUSTUP_HOME': '<review-cache>/rustup', 'CARGO_BUILD_JOBS': '4', 'CARGO_NET_OFFLINE': 'true'}
+2026-12-29T21:14:33+00:00 Cold debug output. Prior #396 same manifests and lock, statfs deltas 458076160 default and 111554560 remote. Estimate 1.5 GiB default and 0.5 GiB incremental remote including margin for COW, metadata and transient outputs.
+2026-12-29T21:14:34+00:00 live refs db37bdefaf9c9111b9b4b6ef6ac5853de5524765	refs/heads/master | 5c75337d9cff06f08325318cc127419f0e112231	refs/pull/398/head | d68faca7d9469afabfe829b119c563f1f143f5ab	refs/pull/398/merge
+2026-12-29T21:14:35+00:00 PR {'baseRefOid': 'db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'headRefOid': '5c75337d9cff06f08325318cc127419f0e112231', 'isDraft': True, 'mergeStateStatus': 'CLEAN', 'state': 'OPEN'}
+2026-12-29T21:14:35+00:00 trial parents tree d68faca7d9469afabfe829b119c563f1f143f5ab db37bdefaf9c9111b9b4b6ef6ac5853de5524765 5c75337d9cff06f08325318cc127419f0e112231 30b8193fe68bf6aca8b88e63d460003790b01a98 ## HEAD (no branch) release SHA256 6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db
+2026-12-29T21:14:35+00:00 primary bdrpg-pr398-full-r1b.service ActiveState=inactive SubState=dead ExecMainStatus=0
+2026-12-29T21:14:35+00:00 STOP AssertionError()
+2026-12-29T21:14:48+00:00 Pre-execution scan matched launcher text containing cargo check. No check launched. Inspect executable names and native script processes directly.
+2026-12-29T21:14:48+00:00 Rust pin rustc 1.100.1 (20ddd0171 2026-11-25) {'CARGO_HOME': '<review-cache>/cargo', 'RUSTUP_HOME': '<review-cache>/rustup', 'CARGO_BUILD_JOBS': '4', 'CARGO_NET_OFFLINE': 'true'}
+2026-12-29T21:14:48+00:00 Cold debug output. Prior #396 same manifests and lock, statfs deltas 458076160 default and 111554560 remote. Estimate 1.5 GiB default and 0.5 GiB incremental remote including margin for COW, metadata and transient outputs.
+2026-12-29T21:14:49+00:00 live refs db37bdefaf9c9111b9b4b6ef6ac5853de5524765	refs/heads/master | 5c75337d9cff06f08325318cc127419f0e112231	refs/pull/398/head | d68faca7d9469afabfe829b119c563f1f143f5ab	refs/pull/398/merge
+2026-12-29T21:14:50+00:00 PR {'baseRefOid': 'db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'headRefOid': '5c75337d9cff06f08325318cc127419f0e112231', 'isDraft': True, 'mergeStateStatus': 'CLEAN', 'state': 'OPEN'}
+2026-12-29T21:14:50+00:00 trial parents tree d68faca7d9469afabfe829b119c563f1f143f5ab db37bdefaf9c9111b9b4b6ef6ac5853de5524765 5c75337d9cff06f08325318cc127419f0e112231 30b8193fe68bf6aca8b88e63d460003790b01a98 ## HEAD (no branch) release SHA256 6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db
+2026-12-29T21:14:50+00:00 primary bdrpg-pr398-full-r1b.service ActiveState=inactive SubState=dead ExecMainStatus=0
+2026-12-29T21:14:50+00:00 no competing compiler, Cargo, editor or native reviewer found
+2026-12-29T21:14:50+00:00 allowance [ordinary allowance confirmed positive; private usage omitted]
+2026-12-29T21:14:50+00:00 default preflight bytes RAM=25716690944 statfs=10282459136 Btrfs_min=8190550016 floor=6442450944 forecast=1610612736
+2026-12-29T21:14:50+00:00 default cwd=<worktrees>/review-i397-5c75337d-trial/desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets
+2026-12-29T21:16:17+00:00 default exit=0 duration=86.58s min_RAM=24190382080 min_statfs=9932578816 min_Btrfs=7840669696 SHA256=356b89c0f935b9f9dc0c71be78f1808f87c937e7bbafda0cff1b054b7d19f1ad
+2026-12-29T21:16:17+00:00 default last lines ['    Checking bevy_internal v0.20.1', '    Checking ashpd v0.13.13', '    Checking bevy v0.20.1', '    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 26s']
+2026-12-29T21:16:17+00:00 default debug allocated bytes 1341440000
+2026-12-29T21:16:17+00:00 allowance [ordinary allowance confirmed positive; private usage omitted]
+2026-12-29T21:16:18+00:00 live refs db37bdefaf9c9111b9b4b6ef6ac5853de5524765	refs/heads/master | 5c75337d9cff06f08325318cc127419f0e112231	refs/pull/398/head | d68faca7d9469afabfe829b119c563f1f143f5ab	refs/pull/398/merge
+2026-12-29T21:16:19+00:00 PR {'baseRefOid': 'db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'headRefOid': '5c75337d9cff06f08325318cc127419f0e112231', 'isDraft': True, 'mergeStateStatus': 'CLEAN', 'state': 'OPEN'}
+2026-12-29T21:16:19+00:00 trial parents tree d68faca7d9469afabfe829b119c563f1f143f5ab db37bdefaf9c9111b9b4b6ef6ac5853de5524765 5c75337d9cff06f08325318cc127419f0e112231 30b8193fe68bf6aca8b88e63d460003790b01a98 ## HEAD (no branch) release SHA256 6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db
+2026-12-29T21:16:19+00:00 primary bdrpg-pr398-full-r1b.service ActiveState=inactive SubState=dead ExecMainStatus=0
+2026-12-29T21:16:19+00:00 no competing compiler, Cargo, editor or native reviewer found
+2026-12-29T21:16:23+00:00 live refs db37bdefaf9c9111b9b4b6ef6ac5853de5524765	refs/heads/master | 5c75337d9cff06f08325318cc127419f0e112231	refs/pull/398/head | d68faca7d9469afabfe829b119c563f1f143f5ab	refs/pull/398/merge
+2026-12-29T21:16:23+00:00 PR {'baseRefOid': 'db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'headRefOid': '5c75337d9cff06f08325318cc127419f0e112231', 'isDraft': True, 'mergeStateStatus': 'CLEAN', 'state': 'OPEN'}
+2026-12-29T21:16:24+00:00 trial parents tree d68faca7d9469afabfe829b119c563f1f143f5ab db37bdefaf9c9111b9b4b6ef6ac5853de5524765 5c75337d9cff06f08325318cc127419f0e112231 30b8193fe68bf6aca8b88e63d460003790b01a98 ## HEAD (no branch) release SHA256 6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db
+2026-12-29T21:16:24+00:00 primary bdrpg-pr398-full-r1b.service ActiveState=inactive SubState=dead ExecMainStatus=0
+2026-12-29T21:16:24+00:00 no competing compiler, Cargo, editor or native reviewer found
+2026-12-29T21:16:24+00:00 allowance [ordinary allowance confirmed positive; private usage omitted]
+2026-12-29T21:16:24+00:00 remote preflight bytes RAM=25287696384 statfs=9808244736 Btrfs_min=7716335616 floor=6442450944 forecast=536870912
+2026-12-29T21:16:24+00:00 remote cwd=<worktrees>/review-i397-5c75337d-trial/desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets --features remote
+2026-12-29T21:17:11+00:00 remote exit=0 duration=47.26s min_RAM=23803904000 min_statfs=9698410496 min_Btrfs=7606501376 SHA256=9915e49cd95b9c7a0be3aeab177566a042c349e2574b9e137341a5bccc5911f9
+2026-12-29T21:17:11+00:00 remote last lines ['    Checking bevy v0.20.1', '    Checking bevy_remote v0.20.1', '    Checking bevy_brp_extras v0.24.0', '    Finished `dev` profile [unoptimized + debuginfo] target(s) in 46.79s']
+2026-12-29T21:17:11+00:00 remote debug allocated bytes 1717391360
+2026-12-29T21:17:11+00:00 allowance [ordinary allowance confirmed positive; private usage omitted]
+2026-12-29T21:17:12+00:00 live refs db37bdefaf9c9111b9b4b6ef6ac5853de5524765	refs/heads/master | 5c75337d9cff06f08325318cc127419f0e112231	refs/pull/398/head | d68faca7d9469afabfe829b119c563f1f143f5ab	refs/pull/398/merge
+2026-12-29T21:17:13+00:00 PR {'baseRefOid': 'db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'headRefOid': '5c75337d9cff06f08325318cc127419f0e112231', 'isDraft': True, 'mergeStateStatus': 'CLEAN', 'state': 'OPEN'}
+2026-12-29T21:17:13+00:00 trial parents tree d68faca7d9469afabfe829b119c563f1f143f5ab db37bdefaf9c9111b9b4b6ef6ac5853de5524765 5c75337d9cff06f08325318cc127419f0e112231 30b8193fe68bf6aca8b88e63d460003790b01a98 ## HEAD (no branch) release SHA256 6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db
+2026-12-29T21:17:13+00:00 primary bdrpg-pr398-full-r1b.service ActiveState=inactive SubState=dead ExecMainStatus=0
+2026-12-29T21:17:13+00:00 no competing compiler, Cargo, editor or native reviewer found

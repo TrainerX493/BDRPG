@@ -1,0 +1,6 @@
+Running as unit: run-p2759220-i2768997.scope; invocation ID: b19679ddbcc844f288b2bff963da2eb5
+   Compiling bdrpg v0.1.0 (<worktrees>/review-i393-49bea9ff-pixels)
+   Compiling bdrpg-editor v0.1.0 (<worktrees>/review-i393-49bea9ff-pixels/desktop)
+   Compiling editor-model v0.1.0 (<worktrees>/review-i393-49bea9ff-pixels/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 50.66s
+  Executable unittests src/main.rs (target/release/build/bdrpg-editor/1b18563218f04611/out/bdrpg_editor-1b18563218f04611)

@@ -1,0 +1,13 @@
+diff --git c/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index 7ab984d1..28372767 100644
+--- c/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -351,6 +351,8 @@ impl Geometry {
+         if !allowed {
+             nav.refused_middle = Some(frame);
+         }
++        eprintln!("preclaim: allowed={allowed} active={:?} start={:?} stop={:?} at={:?}", ctx.dragged_id(),ctx.drag_started_id(),ctx.drag_stopped_id(),ctx.input(|i|i.pointer.latest_pos()));
++        if allowed { return; }
+         match ctx.dragged_id() {
+             Some(current)
+                 if current == id && ctx.drag_stopped_id().is_none_or(|stopped| stopped == id) =>

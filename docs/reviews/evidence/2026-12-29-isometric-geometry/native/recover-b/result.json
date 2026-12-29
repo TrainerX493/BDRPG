@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "step": "off-center wheel, pan and repeat",
+  "reason": "AssertionError: ",
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1280x720",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "afd79b263e65ecfff07eb71fe08ec0c61966219aaed9c446386601242d05a944",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

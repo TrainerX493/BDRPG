@@ -1,0 +1,16 @@
+2026-12-29T18:06:57+00:00 live quota [ordinary allowance checked; private usage details omitted]
+WARNING: cannot read detailed chunk info, per-device usage will not be shown, run as root
+2026-12-29T18:06:57+00:00 Btrfs min 10014547968 available RAM MemAvailable:   24865988 kB
+2026-12-29T18:06:58+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'e52c3371deedec2dffca69f5cc768fccb6a29781', 'refs/pull/396/head', '0add997f07f086eebf72d0ffd2946f438157e9d7', 'refs/pull/396/merge'] clean; free 12643328000 forecast 0.7 GiB above 6 GiB floor
+2026-12-29T18:06:58+00:00 projection-checkout cwd=<worktrees>/review-i395-e52c3371-trial ['git', 'worktree', 'add', '--detach', '<worktrees>/review-i395-e52c3371-projection', '0add997f07f086eebf72d0ffd2946f438157e9d7'] free=12643328000
+2026-12-29T18:06:58+00:00 projection-checkout exit=0 duration=0.5s minfree=12643328000 free=12643328000
+Traceback (most recent call last):
+  File "<review-cache>/review-i395-e52c3371-full/controls.py", line 109, in <module>
+    specimen(name,*specs[name])
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "<review-cache>/review-i395-e52c3371-full/controls.py", line 80, in specimen
+    path=prepare(name,changes)
+  File "<review-cache>/review-i395-e52c3371-full/controls.py", line 35, in prepare
+    assert src.count(old)==(2 if old.startswith("camera.pan") else 1),(file,old,src.count(old))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('desktop/src/preview/scene/orthographic.rs', '(anchor[a] - size[a] as f64 * 0.5)', 2)

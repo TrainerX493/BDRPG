@@ -1,0 +1,6 @@
+Running as unit: run-p2821245-i2824454.scope; invocation ID: 5e1fb57a6f814d5e87efec8a12637b02
+0 0 #67_7B_91_FF -0.249023438 expected [103, 123, 145] -0.1240234375
+
+thread 'main' (2821245) panicked at preview/scene/orthographic.rs:1359:9:
+assertion failed: (r.depth[i] - depth).abs() < 1e-7
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

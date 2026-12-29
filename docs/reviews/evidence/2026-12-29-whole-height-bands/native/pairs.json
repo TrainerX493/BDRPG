@@ -1,0 +1,882 @@
+[
+  {
+    "kind": "normal",
+    "size": "1280x720",
+    "scale": "1",
+    "theme": "dark",
+    "grid": "on",
+    "generated": "off",
+    "view": "2.5,1,24",
+    "seed": null,
+    "simulation": null,
+    "base": "35529d274d14f47d0219c3b05956bdbf97dd29a4",
+    "trial": "92196f963261cfbfe3acf29f0712be478b8b310e",
+    "tree": "05340c9a23ed06dfd1f140af204771d452b21d4d",
+    "before": {
+      "status": "passed",
+      "step": "redo-same-id-and-exact-height",
+      "reason": null,
+      "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "8d7dc5624cc32dc12fb8d05a93bcb9de5937217dfc1538d0c4f83c1abddabd04",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "after": {
+      "status": "passed",
+      "step": "redo-same-id-and-exact-height",
+      "reason": null,
+      "editor_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "8d7dc5624cc32dc12fb8d05a93bcb9de5937217dfc1538d0c4f83c1abddabd04",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "pairs": [
+      {
+        "file": "0-start.png",
+        "base": "66e7d0ece53173174e34b3605a39d96527bf09beff7cbeda18e9a03f9e191753",
+        "trial": "4d9957e8d468fbef1eddabe648451a128da763921ad2fa8c5770e2af46312ddf",
+        "changed": 11217
+      },
+      {
+        "file": "fine-draft.png",
+        "base": "dc67cf0cccece4e4d76e67122fbe5ad333947e9ab3f75c3643fa426b9e482c7a",
+        "trial": "0eca3e2917d19b1af8006e574b79e5c8bc365627356f8c99932e8e7fbe6d07fb",
+        "changed": 9307
+      },
+      {
+        "file": "negative-after.png",
+        "base": "9f9840e842fdaa3c8b130f03d2323a86888b0d204df1c93ecf69e5e3071a081c",
+        "trial": "2e726c103bf62912e40ed4ee41faf460c1a43814738414d19c507d4b04a7c710",
+        "changed": 11274
+      },
+      {
+        "file": "negative-before.png",
+        "base": "9bb1460dece86b7f773f31ce144fb08ad2ed4225579f35224ed898a54bde9c32",
+        "trial": "7fd00c37d2ab2371310903dea28a6ccf33e6c3224f4d7410dede843929c8cfa3",
+        "changed": 9351
+      },
+      {
+        "file": "negative-half.png",
+        "base": "73376e1336c1b26df34e2f35a51417b806708da365c2fb449b6c1f1b744cfd22",
+        "trial": "aeef476b13692085e022789adf3182a7ffffbf36796af998bd449872f5b4667c",
+        "changed": 9351
+      },
+      {
+        "file": "opening-band.png",
+        "base": "66e7d0ece53173174e34b3605a39d96527bf09beff7cbeda18e9a03f9e191753",
+        "trial": "4d9957e8d468fbef1eddabe648451a128da763921ad2fa8c5770e2af46312ddf",
+        "changed": 11217
+      },
+      {
+        "file": "painted.png",
+        "base": "6c1aa18893c0e6f150aca56410428f107c589ef36ef192001a35352df951e41f",
+        "trial": "00a5ca7abcda75a726817d2b2b59c7b519ce2d6ff4c22d30c15ed045cb7cda3c",
+        "changed": 8340
+      },
+      {
+        "file": "positive-after.png",
+        "base": "63de8d507fbd8925bc7ee218743c97c38b1d1970ffae3a721d0d10aa3833fd29",
+        "trial": "29bb2dd3637b2d2bde4b4513e4e1a7824bd70a0d49225251ac26ead502fb9f39",
+        "changed": 8982
+      },
+      {
+        "file": "positive-half.png",
+        "base": "e44a7aaed71946d48724b38a6da2138205f77b8cf7a114f73ed3d1ca18e4ebe4",
+        "trial": "035aafb0cd06b9e7a86fa8d56fadca2b34037aa80b5ee672dada5d4e278bb08e",
+        "changed": 9893
+      },
+      {
+        "file": "positive-six.png",
+        "base": "bed91efd08b8aca2174ff9bdfb3cdad96136825695eb8f2cad490854df59a956",
+        "trial": "6f1711b98fd1a598f4e698bfc631e93e5c9424bcb38b3c5eddbc6341edaf1abb",
+        "changed": 8340
+      },
+      {
+        "file": "zero-band.png",
+        "base": "66e7d0ece53173174e34b3605a39d96527bf09beff7cbeda18e9a03f9e191753",
+        "trial": "4d9957e8d468fbef1eddabe648451a128da763921ad2fa8c5770e2af46312ddf",
+        "changed": 11217
+      }
+    ]
+  },
+  {
+    "kind": "normal",
+    "size": "1280x720",
+    "scale": "1.5",
+    "theme": "dark",
+    "grid": "on",
+    "generated": "off",
+    "view": "2.5,1,24",
+    "seed": null,
+    "simulation": null,
+    "base": "35529d274d14f47d0219c3b05956bdbf97dd29a4",
+    "trial": "92196f963261cfbfe3acf29f0712be478b8b310e",
+    "tree": "05340c9a23ed06dfd1f140af204771d452b21d4d",
+    "before": {
+      "status": "passed",
+      "step": "redo-same-id-and-exact-height",
+      "reason": null,
+      "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1280x720",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "8d7dc5624cc32dc12fb8d05a93bcb9de5937217dfc1538d0c4f83c1abddabd04",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "after": {
+      "status": "passed",
+      "step": "redo-same-id-and-exact-height",
+      "reason": null,
+      "editor_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1280x720",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "8d7dc5624cc32dc12fb8d05a93bcb9de5937217dfc1538d0c4f83c1abddabd04",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "pairs": [
+      {
+        "file": "0-start.png",
+        "base": "aa5ee581a65b7ed2a307065e6f331e52444a53fb44386ebf8a9fb6590268b166",
+        "trial": "be2317260b38eb490a7ca4455983a91f150e608f6b6c21d60fb85ca0d189b772",
+        "changed": 20734
+      },
+      {
+        "file": "fine-draft.png",
+        "base": "333e5295981bcd2edf6c234572816d2e7ac0a824d7366791aac2cd909a4f08d8",
+        "trial": "6938f97fc93bb232149a88146a4d809ebb41fd5abace05a991e02028202bfa3a",
+        "changed": 14084
+      },
+      {
+        "file": "negative-after.png",
+        "base": "3a508d660e7289415f7b671bf86c90eab0760eda8f4c943e0158c6aab92b92d3",
+        "trial": "3f642a242505d326ebf660d3576fc96838c798c207a4878ad62ebeecfc477c12",
+        "changed": 20848
+      },
+      {
+        "file": "negative-before.png",
+        "base": "3cba414242d4692de99ca8eae10dfd8a4519dd2bbe15c39ec0c9864910426d5a",
+        "trial": "06d646a935363c95e7ca9d0052cfb6ff5e402be26c71d643414e57c548854806",
+        "changed": 16864
+      },
+      {
+        "file": "negative-half.png",
+        "base": "c3c87c812eef72de989e3f3d51f2123953da53550543c17ea1ec0f28c7e4dbd3",
+        "trial": "34dad7c62061303bea0a82575090a4064842d92a49c8950e415840a4c57a86a9",
+        "changed": 16864
+      },
+      {
+        "file": "opening-band.png",
+        "base": "aa5ee581a65b7ed2a307065e6f331e52444a53fb44386ebf8a9fb6590268b166",
+        "trial": "be2317260b38eb490a7ca4455983a91f150e608f6b6c21d60fb85ca0d189b772",
+        "changed": 20734
+      },
+      {
+        "file": "painted.png",
+        "base": "69dfce0e538b00a8cc86308f4d110a30021d186c8deb3f86943dead74285de4f",
+        "trial": "402d81267630bc26c66c9142118318d9935e48bb21c2d8b721336667bc0c27a1",
+        "changed": 14084
+      },
+      {
+        "file": "positive-after.png",
+        "base": "50bc601f9cb3fcba2a8962cb983525a958cd39302f04c4cda7547130bda5d14f",
+        "trial": "a7f1cd8f2c69d92c5fe163bced4b15d8324755b40368d5e850c438120fe16b13",
+        "changed": 15632
+      },
+      {
+        "file": "positive-half.png",
+        "base": "b5601a9d92114d4427410808902cd2f35702cb3aa15a287c453dc7c38c3e3767",
+        "trial": "af7f53c5f39e6c5cb015b414b0c0191d6ebf6a8e3f697ad2f9d243b18b067b39",
+        "changed": 17750
+      },
+      {
+        "file": "positive-six.png",
+        "base": "8dd8a6b96e70b7080add7b0dc36bde2ed04caaa02855bb40bcf5282135b5730b",
+        "trial": "20e238b947ba98618460c7ec50a85590a8264c060d44dab742118e87481316af",
+        "changed": 14084
+      },
+      {
+        "file": "zero-band.png",
+        "base": "aa5ee581a65b7ed2a307065e6f331e52444a53fb44386ebf8a9fb6590268b166",
+        "trial": "be2317260b38eb490a7ca4455983a91f150e608f6b6c21d60fb85ca0d189b772",
+        "changed": 20734
+      }
+    ]
+  },
+  {
+    "kind": "grouped",
+    "size": "1366x768",
+    "scale": "1",
+    "theme": "dark",
+    "grid": "on",
+    "generated": "off",
+    "view": "2.5,1,24",
+    "seed": null,
+    "simulation": null,
+    "base": "35529d274d14f47d0219c3b05956bdbf97dd29a4",
+    "trial": "92196f963261cfbfe3acf29f0712be478b8b310e",
+    "tree": "05340c9a23ed06dfd1f140af204771d452b21d4d",
+    "before": {
+      "status": "passed",
+      "step": "redo-same-id-and-exact-height",
+      "reason": null,
+      "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1366x768",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "5676271bf176b6fc0ce6f547b669b8d0bd4c4060eef6d5e5d7835556da755882",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "after": {
+      "status": "passed",
+      "step": "redo-same-id-and-exact-height",
+      "reason": null,
+      "editor_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1366x768",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "5676271bf176b6fc0ce6f547b669b8d0bd4c4060eef6d5e5d7835556da755882",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "pairs": [
+      {
+        "file": "0-start.png",
+        "base": "1a83de1550ce742aeb9773ca68aa81da1470f072a152b8296c94fb6f34e18190",
+        "trial": "056b2dac42df3dca2f61727d361f4dd136fc216357dd8299f331dbe28ccbd9ab",
+        "changed": 11074
+      },
+      {
+        "file": "fine-draft.png",
+        "base": "866c4847fb9dce2aa1514e2e0a7c6e3152a33f0f0b2f54bd0c6535274c66f1c0",
+        "trial": "fa68274e97dd1d788bbfe980650bf9c0e0fbab7ba3d16e96f80083b4cf615c99",
+        "changed": 9219
+      },
+      {
+        "file": "negative-after.png",
+        "base": "0e73092703595bc9b7f89734fed2f8bf56306f27141af12e03d124f9d8523553",
+        "trial": "fed165b49fc4572505afe27edb0828eafce9d705393da7fb319ecc9db7cf2089",
+        "changed": 11132
+      },
+      {
+        "file": "negative-before.png",
+        "base": "bd7e33886e6ebde008794f439f7e23acd11b136910617e512004e4327928a320",
+        "trial": "466f983da0e8b9e923a1a10487185ba6385fcb6612bbc5d4c8120636218ac625",
+        "changed": 9205
+      },
+      {
+        "file": "negative-half.png",
+        "base": "5fce121ed8a749a6b042ec66b9bc75a9fd6a3af8643ccc1d895945eff8471854",
+        "trial": "d416e5e5713b4b94489f1bdb2786817ab85216550dc3b947e52434d5cc7a9edc",
+        "changed": 9205
+      },
+      {
+        "file": "opening-band.png",
+        "base": "1a83de1550ce742aeb9773ca68aa81da1470f072a152b8296c94fb6f34e18190",
+        "trial": "056b2dac42df3dca2f61727d361f4dd136fc216357dd8299f331dbe28ccbd9ab",
+        "changed": 11074
+      },
+      {
+        "file": "painted.png",
+        "base": "95006581f29a48a5b96a1106dcfd13c99435e5a5d35570f62579cc609f39c5c9",
+        "trial": "2859e09a3d950500315b37b9be38be4060a0dbed16880818caaed05343f2bb51",
+        "changed": 8199
+      },
+      {
+        "file": "positive-after.png",
+        "base": "a5d521fba226a0246fd90ca8f36e29d2fcff664ac6945ce7ac8c730eb863df3c",
+        "trial": "d36429eea973052ea16a63c40bb4b5929bcd338b4b451d6c3f86462ce508b2b8",
+        "changed": 8837
+      },
+      {
+        "file": "positive-half.png",
+        "base": "f1e60b90f0438b9385c82aabdfd14b3c6ae6f79fb96786bdad24dbf6a7fefa3d",
+        "trial": "c3d23ceb87cf73f49901d69e8221ab043af270e66e7d72524598305c314f2189",
+        "changed": 9745
+      },
+      {
+        "file": "positive-six.png",
+        "base": "30b1d5d797fa9a1900f6f0b3dbf2dd236cc8a74f2040b3faed4dbc869ef430d1",
+        "trial": "18749a1e92678da4aa952f43e823e5f78402809470bf5f79ebba5d6418cccb93",
+        "changed": 8199
+      },
+      {
+        "file": "zero-band.png",
+        "base": "1a83de1550ce742aeb9773ca68aa81da1470f072a152b8296c94fb6f34e18190",
+        "trial": "056b2dac42df3dca2f61727d361f4dd136fc216357dd8299f331dbe28ccbd9ab",
+        "changed": 11074
+      }
+    ]
+  },
+  {
+    "kind": "normal",
+    "size": "1366x768",
+    "scale": "1.5",
+    "theme": "dark",
+    "grid": "on",
+    "generated": "off",
+    "view": "2.5,1,24",
+    "seed": null,
+    "simulation": null,
+    "base": "35529d274d14f47d0219c3b05956bdbf97dd29a4",
+    "trial": "92196f963261cfbfe3acf29f0712be478b8b310e",
+    "tree": "05340c9a23ed06dfd1f140af204771d452b21d4d",
+    "before": {
+      "status": "passed",
+      "step": "redo-same-id-and-exact-height",
+      "reason": null,
+      "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1366x768",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "8d7dc5624cc32dc12fb8d05a93bcb9de5937217dfc1538d0c4f83c1abddabd04",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "after": {
+      "status": "passed",
+      "step": "redo-same-id-and-exact-height",
+      "reason": null,
+      "editor_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1366x768",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "off"
+      ],
+      "steps_sha256": "8d7dc5624cc32dc12fb8d05a93bcb9de5937217dfc1538d0c4f83c1abddabd04",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "pairs": [
+      {
+        "file": "0-start.png",
+        "base": "999f771774db2139478cf57affe1b04abcd52802821cc852a5d817d0ec89f236",
+        "trial": "b179e1864af475b220c636febbf17e8740c5b19bb5c116c713cc2f76c523f055",
+        "changed": 18389
+      },
+      {
+        "file": "fine-draft.png",
+        "base": "43387c54b80aa87076b38712363f6cb94dae8f00b729df5cda6897adc0c9990b",
+        "trial": "2f671a2d59512b067659253e014ef498fc02bbd8d28b21217f7c4b9a53c23f3f",
+        "changed": 11946
+      },
+      {
+        "file": "negative-after.png",
+        "base": "5f7d9ed0075e04dd2c7f2f2eaaf93efa52b218e3f17a12ab761486751b2ceea7",
+        "trial": "1f85f070281fd6cdb431d065d87d2ac0aef038983a1fc7c5cd20c3297eb06a7a",
+        "changed": 18475
+      },
+      {
+        "file": "negative-before.png",
+        "base": "9efe010e5862be092b623c43876db5638a97056d4d1f5c350fb9afd9500351e6",
+        "trial": "ab9bbc190759d9be79ef241e171a3d48af2e26c8aa3ef5b914b7d0a4bf9d3a0b",
+        "changed": 14377
+      },
+      {
+        "file": "negative-half.png",
+        "base": "d6529feb0f514ffec195ff4511901d269b83aed364060454083e9c911da50d84",
+        "trial": "6fc6aa4dc2ff37f8c78a306d30401e2a9680f265c4cc8e83c532258bc4bb0ecb",
+        "changed": 14377
+      },
+      {
+        "file": "opening-band.png",
+        "base": "999f771774db2139478cf57affe1b04abcd52802821cc852a5d817d0ec89f236",
+        "trial": "b179e1864af475b220c636febbf17e8740c5b19bb5c116c713cc2f76c523f055",
+        "changed": 18389
+      },
+      {
+        "file": "painted.png",
+        "base": "0fc2785acfce63a067b27fdc855e09fa84a93e17aacbbc694ea07e67ed0c0edb",
+        "trial": "a1a03f61cd5bb8d9c9a3ed6f04d05ccd196a0f10acbefbb10b894a8a32f5fecc",
+        "changed": 11946
+      },
+      {
+        "file": "positive-after.png",
+        "base": "8733104fedc9616b6241b0dd03997decced9a4abb82d3039852de88ecac58973",
+        "trial": "69d5223ba661d3b618dd95f4589f8a2dfe0dc45d015e8d51fc7d24177f9d1037",
+        "changed": 13489
+      },
+      {
+        "file": "positive-half.png",
+        "base": "b63a14249f38ad605360ad956f03eb7f891be3ae863f110efa11dcca5c305683",
+        "trial": "ecaf7e47a500c70feaab3afbcb5c51b3bf5a1101005f42840edcfd352a3699bb",
+        "changed": 15851
+      },
+      {
+        "file": "positive-six.png",
+        "base": "a94b5ac40e657731fcd78861366193984eeb5a7ee37ec43807a2a2bfef962254",
+        "trial": "1f95333493d5eb0b9fbb9bb608b732f111f0d9e5b160d976041fa5e5e8f9a5e2",
+        "changed": 11946
+      },
+      {
+        "file": "zero-band.png",
+        "base": "999f771774db2139478cf57affe1b04abcd52802821cc852a5d817d0ec89f236",
+        "trial": "b179e1864af475b220c636febbf17e8740c5b19bb5c116c713cc2f76c523f055",
+        "changed": 18389
+      }
+    ]
+  },
+  {
+    "kind": "color",
+    "size": "1280x720",
+    "scale": "1",
+    "theme": "dark",
+    "grid": "on",
+    "generated": "off",
+    "view": "2.5,1,24",
+    "seed": null,
+    "simulation": null,
+    "base": "35529d274d14f47d0219c3b05956bdbf97dd29a4",
+    "trial": "92196f963261cfbfe3acf29f0712be478b8b310e",
+    "tree": "05340c9a23ed06dfd1f140af204771d452b21d4d",
+    "before": {
+      "status": "passed",
+      "step": "color-all-independent-start",
+      "reason": null,
+      "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "6.3",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "8ac1526f686de9507beb3cc3f0202c1443fb8c29cc1967eee82b900e93430845",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "after": {
+      "status": "passed",
+      "step": "color-all-independent-start",
+      "reason": null,
+      "editor_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "6.3",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "8ac1526f686de9507beb3cc3f0202c1443fb8c29cc1967eee82b900e93430845",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "pairs": [
+      {
+        "file": "0-start.png",
+        "base": "563547984d4250abf44db2fb8397215edf0b4026b7f1e323529c173951a4df85",
+        "trial": "f00932c6048f1e8fe812e24333a21ce6b41c4f1504180d38524e574e1ea3a951",
+        "changed": 12580
+      },
+      {
+        "file": "all-height-negative.png",
+        "base": "539d641ae1f045dee175a6246485034393101be5b326a4fc368eeb162b8ded66",
+        "trial": "c74a326c077a39ff89ce4c3baeb9c6934f3dd9907d68309cdafd812a8fd44fa1",
+        "changed": 12512
+      },
+      {
+        "file": "all-height-precise.png",
+        "base": "563547984d4250abf44db2fb8397215edf0b4026b7f1e323529c173951a4df85",
+        "trial": "f00932c6048f1e8fe812e24333a21ce6b41c4f1504180d38524e574e1ea3a951",
+        "changed": 12580
+      }
+    ]
+  },
+  {
+    "kind": "color",
+    "size": "1280x720",
+    "scale": "1.5",
+    "theme": "dark",
+    "grid": "on",
+    "generated": "off",
+    "view": "2.5,1,24",
+    "seed": null,
+    "simulation": null,
+    "base": "35529d274d14f47d0219c3b05956bdbf97dd29a4",
+    "trial": "92196f963261cfbfe3acf29f0712be478b8b310e",
+    "tree": "05340c9a23ed06dfd1f140af204771d452b21d4d",
+    "before": {
+      "status": "passed",
+      "step": "color-all-independent-start",
+      "reason": null,
+      "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1280x720",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "6.3",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "8ac1526f686de9507beb3cc3f0202c1443fb8c29cc1967eee82b900e93430845",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "after": {
+      "status": "passed",
+      "step": "color-all-independent-start",
+      "reason": null,
+      "editor_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1280x720",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "6.3",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "8ac1526f686de9507beb3cc3f0202c1443fb8c29cc1967eee82b900e93430845",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "pairs": [
+      {
+        "file": "0-start.png",
+        "base": "28117d8ca52a6cdcb0ba5f4a50398c2f795967c94869f0c94a083ec9494dd3b2",
+        "trial": "a0ff1a8476756f41cdf63e27f52f6eafbc450488a7b27e8df59a7dc48bac600e",
+        "changed": 23887
+      },
+      {
+        "file": "all-height-negative.png",
+        "base": "979ab46cd741998cda846b7fea7fd03ec91dea0bebdbee1cda53eb24478be5da",
+        "trial": "25716da0f3345342c99f70d7f28e77a29a0ad485419fbb1f04381bc2fd649f0e",
+        "changed": 24208
+      },
+      {
+        "file": "all-height-precise.png",
+        "base": "28117d8ca52a6cdcb0ba5f4a50398c2f795967c94869f0c94a083ec9494dd3b2",
+        "trial": "a0ff1a8476756f41cdf63e27f52f6eafbc450488a7b27e8df59a7dc48bac600e",
+        "changed": 23887
+      }
+    ]
+  },
+  {
+    "kind": "color",
+    "size": "1366x768",
+    "scale": "1",
+    "theme": "dark",
+    "grid": "on",
+    "generated": "off",
+    "view": "2.5,1,24",
+    "seed": null,
+    "simulation": null,
+    "base": "35529d274d14f47d0219c3b05956bdbf97dd29a4",
+    "trial": "92196f963261cfbfe3acf29f0712be478b8b310e",
+    "tree": "05340c9a23ed06dfd1f140af204771d452b21d4d",
+    "before": {
+      "status": "passed",
+      "step": "color-all-independent-start",
+      "reason": null,
+      "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1366x768",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "6.3",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "8ac1526f686de9507beb3cc3f0202c1443fb8c29cc1967eee82b900e93430845",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "after": {
+      "status": "passed",
+      "step": "color-all-independent-start",
+      "reason": null,
+      "editor_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1366x768",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "6.3",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "8ac1526f686de9507beb3cc3f0202c1443fb8c29cc1967eee82b900e93430845",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "pairs": [
+      {
+        "file": "0-start.png",
+        "base": "f7629ac0f1eee4bdad46446b32fdf5d507b605dbe8edf141aee4760d5c0cc0f8",
+        "trial": "3880e1f3ca8b9344dafffe208ac94ece79c6ec635cdfd004bea722ea9406880a",
+        "changed": 12411
+      },
+      {
+        "file": "all-height-negative.png",
+        "base": "49e6a261ca946264b5a88ebc75d4026d8334859ee813124286a52e1db2c5b76e",
+        "trial": "fcf572a30ab64eb830226f24ba065c65b3a465620b5eaabb3dc11ad461966d5e",
+        "changed": 12310
+      },
+      {
+        "file": "all-height-precise.png",
+        "base": "f7629ac0f1eee4bdad46446b32fdf5d507b605dbe8edf141aee4760d5c0cc0f8",
+        "trial": "3880e1f3ca8b9344dafffe208ac94ece79c6ec635cdfd004bea722ea9406880a",
+        "changed": 12411
+      }
+    ]
+  },
+  {
+    "kind": "color",
+    "size": "1366x768",
+    "scale": "1.5",
+    "theme": "dark",
+    "grid": "on",
+    "generated": "off",
+    "view": "2.5,1,24",
+    "seed": null,
+    "simulation": null,
+    "base": "35529d274d14f47d0219c3b05956bdbf97dd29a4",
+    "trial": "92196f963261cfbfe3acf29f0712be478b8b310e",
+    "tree": "05340c9a23ed06dfd1f140af204771d452b21d4d",
+    "before": {
+      "status": "passed",
+      "step": "color-all-independent-start",
+      "reason": null,
+      "editor_sha256": "cb9e155c2f68224882dd83d717b99ef9f2f5e40910b30d04365d3d9de6bf48ea",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1366x768",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "6.3",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "8ac1526f686de9507beb3cc3f0202c1443fb8c29cc1967eee82b900e93430845",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "after": {
+      "status": "passed",
+      "step": "color-all-independent-start",
+      "reason": null,
+      "editor_sha256": "dc44d1ae06aaca308a242b5673aee8c4d2180c5248f75349dce06e279e565322",
+      "project_sha256": "7c99eb4f9f19331051567d5ae7ae3373aee9d92d22349aa31b1eb4a2c3608775",
+      "size": "1366x768",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "6.3",
+        "--view",
+        "2.5,1,24",
+        "--grid",
+        "on",
+        "--generated-walls",
+        "off",
+        "--color-elevations",
+        "on"
+      ],
+      "steps_sha256": "8ac1526f686de9507beb3cc3f0202c1443fb8c29cc1967eee82b900e93430845",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "pairs": [
+      {
+        "file": "0-start.png",
+        "base": "a68e8cda5e776bfd46e2685bbd1877e6ea43d297d340b4b4e5a926cd62c5fc13",
+        "trial": "d51cd986aed7bacc8575334659befe2d6a85b57754ce222369880d538678c80c",
+        "changed": 21992
+      },
+      {
+        "file": "all-height-negative.png",
+        "base": "8377984793350cb5a0351a64750230adbbd3627f12316ab8a7f4f172a393fd02",
+        "trial": "3ff71bc4daa551db273784cc233c1cbdff68eaf4beaf7d8e6e7ed4f971b98eee",
+        "changed": 21864
+      },
+      {
+        "file": "all-height-precise.png",
+        "base": "a68e8cda5e776bfd46e2685bbd1877e6ea43d297d340b4b4e5a926cd62c5fc13",
+        "trial": "d51cd986aed7bacc8575334659befe2d6a85b57754ce222369880d538678c80c",
+        "changed": 21992
+      }
+    ]
+  }
+]

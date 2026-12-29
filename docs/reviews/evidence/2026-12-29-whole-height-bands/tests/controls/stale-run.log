@@ -1,0 +1,18 @@
+Running as unit: run-p2036513-i2034203.scope; invocation ID: 93db9f3fed6f442f9c808ea0e7fe8c58
+
+running 1 test
+test workspace::tests::compare::a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen ... 
+thread 'workspace::tests::compare::a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen' (2036514) panicked at src/workspace/tests/compare.rs:1164:13:
+assertion `left == right` failed: Layers toggle: first cancellation
+  left: Fixed(1)
+ right: Fixed(-1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::compare::a_cancelled_reference_band_draft_cannot_commit_on_immediate_reopen
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 607 filtered out; finished in 0.11s
+

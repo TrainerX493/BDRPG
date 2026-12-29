@@ -1,0 +1,5 @@
+{"file": "pointer-frames/baseline-held.png", "start_ms": 250962256.378785, "end_ms": 250962332.672236, "sha256": "e47384241e0806f1c2d3d55469c46047730098c4aadba4e9d054652393323cc9"}
+{"file": "pointer-frames/paste-long-press.png", "start_ms": 250970805.623747, "end_ms": 250970864.689632, "sha256": "82a31300b94ace050740a7c1f8b13e93c8947fc6e5262e325a8df4cffba86a95"}
+{"file": "pointer-frames/paste-long-before-threshold.png", "start_ms": 250971279.923905, "end_ms": 250971335.143447, "sha256": "82a31300b94ace050740a7c1f8b13e93c8947fc6e5262e325a8df4cffba86a95"}
+{"file": "pointer-frames/paste-long-after-threshold-while-held.png", "start_ms": 250972125.609406, "end_ms": 250972179.931871, "sha256": "82a31300b94ace050740a7c1f8b13e93c8947fc6e5262e325a8df4cffba86a95"}
+{"file": "pointer-frames/paste-long-release.png", "start_ms": 250972439.193685, "end_ms": 250972495.454469, "sha256": "82a31300b94ace050740a7c1f8b13e93c8947fc6e5262e325a8df4cffba86a95"}

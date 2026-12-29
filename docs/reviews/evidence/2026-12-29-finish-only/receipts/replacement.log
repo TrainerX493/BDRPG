@@ -1,0 +1,21 @@
+$WORKTREES/review-i334-f7b7866a-primary target=$REVIEW/root systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p editor-model --test i124_paint_replacement
+Running as unit: run-p2302438-i2306946.scope; invocation ID: 20e1ca61d977475593246d0fb7c94083
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i334-f7b7866a-primary/crates/editor-model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
+     Running tests/i124_paint_replacement.rs ($REVIEW/root/debug/build/editor-model/a3de8ae5218f1810/out/i124_paint_replacement-a3de8ae5218f1810)
+
+running 10 tests
+test different_source_levels_cannot_carry_two_boundary_ids_to_one_destination ... ok
+test a_line_pulled_back_off_an_ambiguous_column_paints ... ok
+test grouped_kernel_move_checks_its_own_destinations ... ok
+test exact_height_occupancy_wins_even_with_other_eligible_floors ... ok
+test moved_ids_and_clear_gap_survive_save_and_reopen ... ok
+test paint_either_end_of_the_mixed_row_and_walk_both_ways ... ok
+test single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side ... ok
+test signed_inclusive_range_stacks_outside_and_exact_occupancy_wins ... ok
+test ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change ... ok
+test paint_gestures_carry_shared_side_once_and_finish_the_moved_floors ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+exit 0

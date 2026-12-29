@@ -1,0 +1,252 @@
+--- a/desktop/src/workspace/tests/selection.rs
++++ b/desktop/src/workspace/tests/selection.rs
+@@ -2231,3 +2231,153 @@
+         assert!(!h.state().session.can_undo());
+     }
+ }
++
++#[test]
++fn primary_review_layout_and_timing() {
++    use crate::inspect::Target;
++    let root = tempfile::tempdir().unwrap();
++    let (mut h, _, _) = workspace(root.path());
++    let before = h.state().session.map().dungeon().clone();
++    let (frame, _) = h.state().canvas.drawn.unwrap();
++    let anchor = frame.center();
++    let mut t = h.ctx.input(|i| i.time) + 1.;
++    let mut step = |h: &mut Harness<'_, Editor>, dt: f64, events: Vec<Event>| {
++        t += dt;
++        h.input_mut().time = Some(t);
++        h.input_mut().events = events;
++        h.step();
++        h.input_mut().time = None;
++    };
++    let button = |pos, pressed| Event::PointerButton {
++        pos, pressed, button: PointerButton::Secondary, modifiers: Modifiers::NONE
++    };
++    for (dx, dy, expected) in [
++        (0.,-80., Tool::Floor), (63.,-50., Tool::Erase), (78.,18., Tool::Wall),
++        (35.,72., Tool::Fill), (-35.,72., Tool::Select), (-78.,18., Tool::Door),
++        (-63.,-50., Tool::Opening),
++    ] {
++        h.state_mut().session.tool = if expected == Tool::Floor { Tool::Wall } else { Tool::Floor };
++        step(&mut h, 1., vec![Event::PointerMoved(anchor), button(anchor,true)]);
++        step(&mut h, 0.249, vec![]);
++        assert!(!h.state().canvas.palette_open());
++        step(&mut h, 0.0011, vec![]);
++        assert!(h.state().canvas.palette_open());
++        let rect = h.ctx.memory(|m| m.area_rect("quick_tools")).unwrap();
++        assert!(rect.center().distance(anchor) < 1.);
++        assert!((rect.width()-214.).abs()<1.);
++        let target = anchor + vec2(dx,dy);
++        step(&mut h, 0.12, vec![Event::PointerMoved(target),button(target,false)]);
++        assert_eq!(h.state().session.tool,expected);
++        println!("destination {dx},{dy}: {expected:?}");
++    }
++    h.state_mut().session.tool = Tool::Wall;
++    for (dy, expected) in [(24.9,Tool::Wall),(25.,Tool::Floor),(107.,Tool::Floor),(107.1,Tool::Wall)] {
++        h.state_mut().session.tool = Tool::Wall;
++        step(&mut h, 1., vec![Event::PointerMoved(anchor),button(anchor,true)]);
++        step(&mut h, 0.25, vec![]);
++        let target=anchor-vec2(0.,dy);
++        step(&mut h, 0.02, vec![button(target,false)]);
++        assert_eq!(h.state().session.tool,expected,"radius {dy}");
++    }
++    let (frame,view) = h.state().canvas.drawn.unwrap();
++    let start = view.to_screen(frame,egui::pos2(0.95,0.5));
++    let end = start+vec2(6.,0.);
++    step(&mut h, 1.,vec![Event::PointerMoved(start),button(start,true),button(end,false)]);
++    assert_eq!(h.state().inspected(),Some(Target::Tile(NodeId(1))));
++    step(&mut h, 1.,vec![button(end,true)]);
++    step(&mut h, 0.25,vec![button(end,false)]);
++    assert_eq!(h.state().inspected(),Some(Target::Tile(NodeId(1))));
++    assert_eq!(h.state().session.map().dungeon(),&before);
++    assert!(!h.state().session.can_undo());
++}
++
++#[test]
++fn primary_review_exact_targets_and_redo() {
++    use crate::inspect::Target;
++    let root = tempfile::tempdir().unwrap();
++    let (mut h,_,_) = workspace_with(root.path(),&[
++        Edit::Paint(NodeId(9), Cell {x:1,z:1,level:Elevation::from_tenths(99).unwrap()}),
++        Edit::SetStart(Some(NodeId(5))),
++        Edit::AddTransition(Transition {id:TransitionId(4),from:NodeId(2),to:NodeId(5),kind:TransitionKind::Portal}),
++    ]);
++    h.state_mut().session.begin_stroke((7.5,2.5));
++    assert!(h.state_mut().session.finish_stroke().unwrap());
++    let added=h.state().session.map().dungeon().clone();
++    assert!(h.state_mut().session.undo());
++    let revision=h.state().session.revision();
++    let before=h.state().session.map().dungeon().clone();
++    h.state_mut().session.tool=Tool::Door;
++    h.run();
++    for want in [Target::Tile(NodeId(5)),Target::Start(NodeId(5)),Target::Link(TransitionId(4)),Target::Tile(NodeId(9)),Target::Tile(NodeId(5))] {
++        let (f,v)=h.state().canvas.drawn.unwrap();
++        let p=v.to_screen(f,egui::pos2(1.5,1.5));
++        h.input_mut().events.push(Event::PointerMoved(p));
++        for pressed in [true,false] {
++            h.input_mut().events.push(Event::PointerButton{pos:p,pressed,button:PointerButton::Secondary,modifiers:Modifiers::NONE});
++        }
++        h.step();
++        h.run();
++        println!("target {:?}",h.state().inspected());
++        assert_eq!(h.state().inspected(),Some(want));
++        assert_eq!(h.state().session.tool,Tool::Door);
++        assert!(!h.state().canvas.inspection.picking);
++        assert!(h.state().inventory.is_some() && h.state().right_open);
++        assert_eq!(h.state().session.map().dungeon(),&before);
++        assert_eq!(h.state().session.revision(),revision);
++        assert!(h.state().session.can_redo() && !h.state().session.can_undo());
++    }
++    assert!(h.state_mut().session.redo());
++    assert_eq!(h.state().session.map().dungeon(),&added);
++}
++
++#[test]
++fn primary_review_paste_ghost() {
++    let root=tempfile::tempdir().unwrap();
++    let (mut h,_,_)=workspace(root.path());
++    h.state_mut().session.tool=Tool::Select;
++    h.run();
++    let a=tile_center(&h,0,0);
++    let b=tile_center(&h,2,0);
++    drag(&mut h,a,b);
++    key(&mut h,Modifiers::COMMAND,egui::Key::C);
++    key(&mut h,Modifiers::COMMAND,egui::Key::V);
++    let (frame,view)=h.state().canvas.drawn.unwrap();
++    let p=view.to_screen(frame,egui::pos2(7.25,2.25));
++    let before=h.state().session.map().dungeon().clone();
++    let mut time=h.ctx.input(|i| i.time)+1.;
++    for (dt,down,turn) in [(0.,Some(true),Some(0)),(1.199,None,Some(0)),(0.,Some(false),Some(90)),(1.,Some(true),Some(90)),(1.199,None,Some(90)),(0.0011,None,None),(0.1,Some(false),None)] {
++        time+=dt;
++        h.input_mut().time=Some(time);
++        if let Some(pressed)=down {
++            h.input_mut().events.extend([Event::PointerMoved(p),Event::PointerButton{pos:p,pressed,button:PointerButton::Secondary,modifiers:Modifiers::NONE}]);
++        }
++        h.step();
++        h.input_mut().time=None;
++        let mut ghost=egui::Rect::NOTHING;
++        let mut label=None;
++        for s in &h.output().shapes {
++            match &s.shape {
++                egui::Shape::Mesh(m) => for v in &m.vertices {
++                    if v.color==egui::Color32::from_rgb(110,214,120).gamma_multiply(0.3) { ghost.extend_with(v.pos); }
++                }
++                egui::Shape::Text(t) if t.galley.text().contains("°") => label=Some(t.galley.text().to_owned()),
++                _=>{}
++            }
++        }
++        println!("{time} {down:?} {label:?} {ghost:?}");
++        assert_eq!(h.state().canvas.selecting.pasting(),turn.is_some());
++        if let Some(turn)=turn {
++            assert_eq!(label,Some(format!("{turn}° · elevation 0")));
++            let expected=if turn==0 {vec2(120.,40.)} else {vec2(40.,120.)};
++            assert_eq!(ghost.size(),expected);
++        } else {
++            assert!(label.is_none() && ghost==egui::Rect::NOTHING);
++        }
++        assert_eq!(h.state().session.map().dungeon(),&before);
++        assert!(!h.state().session.can_undo());
++    }
++    assert_eq!(h.state().session.orientation().turns,1);
++    key(&mut h,Modifiers::COMMAND,egui::Key::V);
++    assert!(h.state().canvas.selecting.pasting());
++    assert_eq!(h.state().session.orientation().turns,1);
++}
+--- a/desktop/src/input.rs
++++ b/desktop/src/input.rs
+@@ -2573,3 +2573,93 @@
+     assert_eq!(e.session.map().dungeon(), &before);
+     assert_eq!(e.session.revision(), revision);
+ }
++
++#[test]
++fn primary_review_raw_order_and_focus() {
++    use crate::{Editor,canvas::View,inspect::Target};
++    use editor_model::{Tool,CellRect,Filter,Levels,Selection};
++    use bdrpg::{spatial::Elevation,dungeon::NodeId};
++    for mode in ["before","after","passive","field","mixed","left","right"] {
++        let temp=tempfile::tempdir().unwrap();
++        let mut e=crate::shortcuts::tests::editor(temp.path());
++        e.session.begin_stroke((0.5,0.5));
++        e.session.finish_stroke().unwrap();
++        e.session.save().unwrap();
++        e.session.tool=Tool::Fill;
++        e.canvas.set_view(View::new(egui::vec2(0.5,0.5),40.));
++        let original=e.session.map().dungeon().clone();
++        let rev=e.session.revision();
++        let number;
++        if matches!(mode,"left"|"right") {
++            assert!(e.session.copy(&Selection{area:CellRect::spanning((0,0),(0,0)),levels:Levels::Active,filter:Filter::default()}));
++            e.canvas.selecting.copied();
++            crate::selection::paste(&mut e);
++        }
++        let mut h=EditorInputHarness::new(e);
++        let w=h.window();
++        h.step_at(1.,vec![]);
++        h.step_at(1.1,vec![]);
++        let (f,v)=h.world().resource::<Editor>().canvas.drawn.unwrap();
++        let mut p=v.to_screen(f,egui::pos2(if matches!(mode,"left"|"right"){4.5}else{0.5},0.5));
++        number=h.world().resource::<Editor>().number_fields[0];
++        let ctx=h.context();
++        let field=h.world_mut().get_mut::<bevy_egui::EguiContext>(ctx).unwrap().get_mut().read_response(number).unwrap().rect.center();
++        let mut actions=vec![];
++        let keys=|code,key| {
++            let down=raw_key(w,code,key);
++            let mut up=down.clone();
++            if let WindowEvent::KeyboardInput(i)=&mut up {i.state=ButtonState::Released;}
++            [down,up]
++        };
++        match mode {
++            "before"=>actions.extend(keys(KeyCode::Tab,Key::Tab)),
++            "passive"=>{
++                let z=h.position("Zoom in");
++                h.step_at(1.2,vec![raw_move(w,z),raw_primary(w,true),raw_primary(w,false)]);
++                h.step_at(1.3,vec![]);
++                let (f,v)=h.world().resource::<Editor>().canvas.drawn.unwrap();
++                p=v.to_screen(f,egui::pos2(0.5,0.5));
++                let focus=h.world_mut().get_mut::<bevy_egui::EguiContext>(ctx).unwrap().get_mut().memory(|m|m.focused());
++                println!("passive focus {focus:?}");
++                assert!(focus.is_some());
++            }
++            "field"|"mixed"=>{
++                actions.extend([raw_move(w,field),raw_primary(w,true),raw_primary(w,false),raw_commit(w,"-0.27")]);
++                if mode=="field"{
++                    h.step_at(1.2,std::mem::take(&mut actions));
++                    h.step_at(1.3,vec![]);
++                }
++            }
++            "left"=>actions.extend([raw_move(w,p),raw_primary(w,true)]),
++            _=>{}
++        }
++        actions.extend([raw_move(w,p),raw_secondary(w,true)]);
++        if mode=="after" {
++            actions.extend(keys(KeyCode::Tab,Key::Tab));
++            actions.extend([raw_commit(w,"0.43"),raw_key(w,KeyCode::KeyP,Key::Character("p".into()))]);
++        }
++        if mode=="right" { actions.extend([raw_primary(w,true),raw_primary(w,false)]); }
++        h.step_at(2.,actions);
++        let focus=h.world_mut().get_mut::<bevy_egui::EguiContext>(ctx).unwrap().get_mut().memory(|m|m.focused());
++        let e=h.world().resource::<Editor>();
++        println!("{mode} focus {focus:?} right {} left {}",e.canvas.right_active(),e.canvas.selecting.paste_pressed());
++        assert_eq!(e.canvas.right_active(),matches!(mode,"passive"|"right"|"after"));
++        assert_eq!(e.canvas.selecting.paste_pressed(),mode=="left");
++        if mode=="after" {assert!(focus.is_none());}
++        if mode=="before" {assert!(focus.is_some());}
++        let mut actions=vec![raw_secondary(w,false)];
++        if mode=="left" {actions.push(raw_primary(w,false));}
++        h.step_at(2.15,actions);
++        if mode=="field" {
++            h.step_at(2.2,keys(KeyCode::Enter,Key::Enter).into());
++            h.step_at(2.3,vec![]);
++            assert_eq!(h.world().resource::<Editor>().session.elevation,Elevation::from_tenths(-27).unwrap());
++        }
++        let e=h.world().resource::<Editor>();
++        assert_eq!(e.inspected(),if matches!(mode,"passive"|"after"){Some(Target::Tile(NodeId(1)))}else{None});
++        assert_eq!(e.session.orientation().turns,if mode=="right"{1}else{0});
++        assert_eq!(e.session.revision(),rev+u64::from(mode=="left"));
++        if mode!="left" {assert_eq!(e.session.map().dungeon(),&original);}
++        else {assert_eq!(e.session.map().dungeon().floors().len(),2);}
++    }
++}

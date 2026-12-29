@@ -1,0 +1,18 @@
+Running as unit: run-p2855461-i2846322.scope; invocation ID: 61c93f9199d349089f6b96aaec255c2a
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit' (2855463) panicked at src/preview/panel/tests/geometry.rs:912:13:
+assertion `left == right` failed
+  left: Some(OrthographicCamera { center: [6.950235086943443, 0.1096722799052702], span: 1.3281552323781478, min_span: 0.1154638490164806, max_span: 29.558745348219034 })
+ right: Some(OrthographicCamera { center: [6.768688688273049, 0.004566324349873377], span: 1.3281552323781478, min_span: 0.1154638490164806, max_span: 29.558745348219034 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.02s
+

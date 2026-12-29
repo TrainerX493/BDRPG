@@ -1,0 +1,40 @@
+52500992594 162422582299 31a85fcd1facf3af1b77e55e6070dcc8a74700bd8f77e53bd86743d77bba7966 cd58a29adb26d87c3d38e7f21173d848a4ebdafc
+fmt --check ##[endgroup]
+clippy --locked --all-targets -- -D warnings     Finished `dev` profile [unoptimized] target(s) in 10.47s
+clippy --locked --all-targets --features remote -- -D warnings     Finished `dev` profile [unoptimized] target(s) in 7.70s
+build --locked     Finished `dev` profile [unoptimized] target(s) in 9.75s
+test --locked 
+test --locked --features remote 
+52500998446 162422601865 510e6d299f4b32fabfb9a2946bf519e55c82701201a98fdd10abb9bc0db8e4c1 2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2
+fmt --check ##[endgroup]
+clippy --locked --all-targets -- -D warnings     Finished `dev` profile [unoptimized] target(s) in 7.53s
+clippy --locked --all-targets --features remote -- -D warnings     Finished `dev` profile [unoptimized] target(s) in 5.74s
+build --locked     Finished `dev` profile [unoptimized] target(s) in 7.11s
+test --locked 
+test --locked --features remote 
+52500992582 162422582330 a76a14f44bb0c1108085258ab8e58eaa1ecc3ef3df74e6a3e5dc137dcf264f11 cd58a29adb26d87c3d38e7f21173d848a4ebdafc
+rustc 1.100.1 (20ddd0171 2026-11-25)
+==> clippy (host)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.53s
+==> clippy (wasm32)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.94s
+==> tests (debug)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.59s
+==> tests (release)
+    Finished `release` profile [optimized] target(s) in 1m 00s
+    Finished `release` profile [optimized] target(s) in 4.17s
+verify: all steps passed
+  3 passed (1.9s)
+52500998618 162422602569 c744dde97a907c40c97c20bfcf4b50f7f0e2ab1cb661a37cb921faa0c0918399 2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2
+rustc 1.100.1 (20ddd0171 2026-11-25)
+==> clippy (host)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.38s
+==> clippy (wasm32)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.92s
+==> tests (debug)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.46s
+==> tests (release)
+    Finished `release` profile [optimized] target(s) in 49.47s
+    Finished `release` profile [optimized] target(s) in 3.35s
+verify: all steps passed
+  3 passed (1.9s)

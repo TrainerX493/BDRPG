@@ -1,0 +1,13 @@
+{
+  "patch_sha256": "07495f7cdbc26cd0caed50b2d124a0396dbb1c840991ed80ee18d4d8b40b27e3",
+  "log_sha256": "4876142f52480d78e226c5e62969667e5951da0bc6bd976bf668ac2ac2891e7d",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::exact_right_movement_threshold_and_moved_outer_cancel_preserve_redo",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "2009",
+      "assertion": "assertion `left == right` failed"
+    }
+  ]
+}

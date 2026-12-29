@@ -1,0 +1,36 @@
+diff --git c/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 5906affa..a69b3746 100644
+--- c/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -141,7 +141,7 @@ fn faces(block: Block, profile: Option<Profile>, mut draw: impl FnMut([[f64; 3];
+     let level = |height| outline.map(|[x, _, z]| [x, height, z]);
+     let (bottom, top) = match profile {
+         Some(Profile::Surface(plane, _)) => {
+-            quad(cap(plane));
++            quad(level(plane.height_at(plane.start)));
+             return;
+         }
+         Some(Profile::Wall { foot, crest }) => (cap(foot), cap(crest)),
+@@ -152,7 +152,12 @@ fn faces(block: Block, profile: Option<Profile>, mut draw: impl FnMut([[f64; 3];
+     if x0 == x1 {
+         quad([bottom[0], bottom[3], top[3], top[0]]);
+     } else if z0 == z1 {
+-        quad([bottom[0], bottom[1], top[1], top[0]]);
++        if let Some(Profile::Wall { .. }) = profile {
++            let flat = level(y1);
++            quad([bottom[0], bottom[1], flat[1], flat[0]]);
++        } else {
++            quad([bottom[0], bottom[1], top[1], top[0]]);
++        }
+     } else if profile.is_none() && y0 == y1 {
+         quad(bottom);
+     } else {
+@@ -307,7 +312,7 @@ impl Raster {
+         // pixel or position it entirely between pixel centers. Represent its true
+         // projected edges at pixel resolution rather than losing it. This is based
+         // on sample coverage, not z-test success: a fully occluded face stays hidden.
+-        if !covered {
++        if !covered && area.abs() < 1e-9 {
+             self.edges([a, b, c], paint);
+         }
+     }

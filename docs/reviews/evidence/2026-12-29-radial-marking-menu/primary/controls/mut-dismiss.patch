@@ -1,0 +1,11 @@
+--- a/desktop/src/palette.rs
++++ b/desktop/src/palette.rs
+@@ -181,7 +181,7 @@
+                 continue;
+             }
+             if !pos.is_finite() || !ring.bounds().contains(pos) {
+-                return Outcome::Dismissed;
++                return Outcome::Open;
+             }
+             let hit = ring.hit(pos);
+             if pressed {

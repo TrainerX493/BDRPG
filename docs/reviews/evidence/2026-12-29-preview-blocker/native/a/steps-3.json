@@ -1,0 +1,1 @@
+[["click", 1053, 61], ["key", "Ctrl+Z"], ["key", "Ctrl+E"], ["shot", "reset"], ["click", 960, 61], ["key", "Left"], ["wait", 0.45], ["key", "Up"], ["wait", 0.5], ["shot", "west"], ["key", "Space"], ["shot", "west-pause"]]

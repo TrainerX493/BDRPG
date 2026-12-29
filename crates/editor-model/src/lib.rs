@@ -133,6 +133,7 @@ pub struct Session {
     pub fill_mode: FillMode,
     pub elevation: Elevation,
     smooth_paint_default: bool,
+    finish_only: bool,
     saved: BTreeMap<MapId, Dungeon>,
     unsaved: BTreeSet<MapId>,
     /// A map was added, renamed or deleted since the last save.
@@ -224,6 +225,7 @@ impl Session {
             fill_mode: FillMode::default(),
             elevation,
             smooth_paint_default: false,
+            finish_only: false,
             saved,
             unsaved: BTreeSet::new(),
             maps_changed: false,
@@ -404,6 +406,25 @@ impl Session {
     /// Affect only future gestures. The preference itself is not an authored edit.
     pub fn set_smooth_paint_default(&mut self, enabled: bool) {
         self.smooth_paint_default = enabled;
+    }
+
+    /// The Floor brush's session-only connection painting option (#334).
+    pub fn finish_only(&self) -> bool {
+        self.finish_only
+    }
+
+    /// Changing the kind of brush gesture abandons an unfinished stroke.
+    pub fn set_finish_only(&mut self, enabled: bool) {
+        if self.finish_only != enabled {
+            self.cancel_stroke();
+            self.finish_only = enabled;
+        }
+    }
+
+    /// Finish-only Floor uses the same cardinal-side gestures as boundary brushes,
+    /// while its commands affect only the selected shared finish.
+    pub fn paints_sides(&self) -> bool {
+        self.tool.paints_boundaries() || (self.tool == Tool::Floor && self.finish_only)
     }
 
     /// Whether brushes may edit the active elevation.

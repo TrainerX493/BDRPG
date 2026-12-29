@@ -1,0 +1,11 @@
+--- a/desktop/src/elevation.rs
++++ b/desktop/src/elevation.rs
+@@ -10,7 +10,7 @@
+ /// heights that do not fit a stored Elevation.
+ pub(super) fn band_at_ticks(ticks: i64) -> i64 {
+     let unit = i64::from(TICKS_PER_UNIT);
+-    ticks.div_euclid(unit) + i64::from(ticks.rem_euclid(unit) > unit / 2)
++    { let tenth = unit / 10; ticks / tenth + (ticks % tenth / (tenth / 2)) }
+ }
+ 
+ pub(super) fn view_band(level: Elevation) -> i16 {

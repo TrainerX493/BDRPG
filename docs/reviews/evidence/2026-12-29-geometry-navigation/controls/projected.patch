@@ -1,0 +1,64 @@
+diff --git c/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index 7ab984d1..7fbca0c7 100644
+--- c/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -163,9 +163,7 @@ impl egui::plugin::Plugin for GeometryWheel {
+         }
+         // A mixed or denied Geometry-related wheel is discarded, not sent to
+         // the wrong pane. All real button releases, motion and keys remain.
+-        input
+-            .events
+-            .retain(|event| !matches!(event, Event::MouseWheel { .. }));
++        if !outside { input.events.retain(|event| !matches!(event, Event::MouseWheel { .. })); }
+     }
+ }
+ 
+diff --git c/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 4a67189f..75a6451b 100644
+--- c/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -119,7 +119,7 @@ impl OrthographicCamera {
+             return false;
+         }
+         let center = std::array::from_fn(|a| {
+-            self.center[a] + (anchor[a] - size[a] as f64 * 0.5) * (self.span - span) / short
++            self.center[a] + (anchor[a] - size[a] as f64 * 0.5) * 0.5 * (self.span - span) / short
+         });
+         let next = Self {
+             center,
+@@ -200,7 +200,7 @@ fn rasterize_camera(
+         depth: vec![f64::NEG_INFINITY; size[0] * size[1]],
+     };
+     for (block, material, profile) in parts {
+-        let color = match material {
++        let color = match material { Material::Other(c) if c == super::DOOR => super::WALL,
+             Material::Wall(color) | Material::Other(color) => color,
+         };
+         let paint = match profile {
+@@ -333,7 +333,7 @@ impl Fit {
+         let camera = OrthographicCamera {
+             center: std::array::from_fn(|a| self.min[a] + self.extent[a] * 0.5),
+             span,
+-            min_span: (span / 16.).min(cell_metres * 0.25).max(MIN_SPAN_METRES),
++            min_span: (span / 16.).min(cell_metres * 0.375).max(MIN_SPAN_METRES),
+             max_span: (span * 16.).min(MAX_CAMERA_METRES),
+         };
+         camera.valid().then_some(camera)
+@@ -382,7 +382,7 @@ impl Vertex {
+     }
+ 
+     fn lerp(self, b: Self, t: f64) -> Self {
+-        let (depth, along) = self.interpolate(b, b, t, 0.);
++        let (depth, along) = self.interpolate(b, b, 0., 0.);
+         Self {
+             xy: std::array::from_fn(|a| self.xy[a] + (b.xy[a] - self.xy[a]) * t),
+             depth,
+@@ -606,7 +606,7 @@ impl Raster {
+ 
+     fn edges(&mut self, [a, b, c]: [Vertex; 3], paint: Paint) {
+         for (p, q) in [(a, b), (b, c), (c, a)] {
+-            self.line(p, q, paint);
++            if p.on_screen(self.image.size) && q.on_screen(self.image.size) { self.line(p, q, paint); }
+         }
+     }
+ 

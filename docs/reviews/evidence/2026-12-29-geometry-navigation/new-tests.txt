@@ -1,0 +1,10 @@
+preview::scene::orthographic::tests::orthographic_clipped_faces_keep_actual_depth_and_ramp_checker_in_either_order
+preview::scene::orthographic::tests::orthographic_clipped_subpixel_edges_never_paint_an_offscreen_border
+preview::scene::orthographic::tests::orthographic_manual_extreme_navigation_is_bounded_and_fit_restores_sparse_map
+preview::scene::orthographic::tests::orthographic_manual_view_clips_real_ramp_step_and_door_openings
+preview::scene::orthographic::tests::orthographic_pan_zoom_anchor_and_fit_use_metric_coordinates_in_all_views
+preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers
+preview::panel::tests::geometry::geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera
+preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit
+preview::panel::tests::geometry::geometry_navigation_wheel_and_middle_have_one_pane_owner
+preview::panel::tests::geometry::geometry_wheel_does_not_scroll_foreign_map_list_or_leave_smoothed_tail

@@ -1,0 +1,36 @@
+Running as unit: run-p2144986-i2151496.scope; invocation ID: efbb3ba710e34d17b337b9e53f3ed65a
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/mut-field-owner/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/mut-field-owner/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/mut-field-owner/src/crates/editor-model)
+warning: unused variable: `field_focus`
+   --> src/shortcuts.rs:640:9
+    |
+640 |     let field_focus = ctx.text_edit_focused()
+    |         ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_field_focus`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bdrpg-editor` (bin "bdrpg-editor" test) generated 1 warning (run `cargo fix --bin "bdrpg-editor" -p bdrpg-editor --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 13.43s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/mut-field-owner/target/debug/build/bdrpg-editor/69ca8319e0baeaad/out/bdrpg_editor-69ca8319e0baeaad)
+
+running 3 tests
+test input::raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other ... ok
+test workspace::tests::selection::focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_selection ... ok
+test workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold ... FAILED
+
+failures:
+
+---- workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold stdout ----
+
+thread 'workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold' (2145157) panicked at src/workspace/tests/selection.rs:1973:5:
+assertion failed: !h.state().canvas.palette_open()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workspace::tests::selection::passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 622 filtered out; finished in 0.63s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

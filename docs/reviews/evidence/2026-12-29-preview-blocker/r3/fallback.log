@@ -1,0 +1,22 @@
+Running as unit: run-p2637720-i2639821.scope; invocation ID: 8f37ebb4169a4610b465c201c695c975
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-fallback)
+   Compiling bdrpg-editor v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-fallback/desktop)
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-fallback/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 50.76s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/6814038fc62e7975/out/bdrpg_editor-6814038fc62e7975)
+
+running 1 test
+test preview::panel::tests::generated_walls_and_missing_routes_never_offer_an_authored_target ... 
+thread 'preview::panel::tests::generated_walls_and_missing_routes_never_offer_an_authored_target' (2638106) panicked at src/preview/panel/tests.rs:1637:9:
+assertion failed: h.get_by_label("Show blocker").accesskit_node().is_disabled()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::generated_walls_and_missing_routes_never_offer_an_authored_target
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 635 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

@@ -1,0 +1,24 @@
+$REVIEW/d10-invalid/src/desktop target=$REVIEW/d10-invalid/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline finish_only_first_map_press_uses_pending_exact_height_and_refuses_invalid_draft -- --nocapture --test-threads=1
+Running as unit: run-p2312082-i2322761.scope; invocation ID: 8c1c86873bf14111bc523d7813dfe730
+   Compiling bdrpg v0.1.0 ($REVIEW/d10-invalid/src)
+   Compiling bdrpg-editor v0.1.0 ($REVIEW/d10-invalid/src/desktop)
+   Compiling editor-model v0.1.0 ($REVIEW/d10-invalid/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.61s
+     Running unittests src/main.rs ($REVIEW/d10-invalid/target/debug/build/bdrpg-editor/6f5a6b00741ea12c/out/bdrpg_editor-6f5a6b00741ea12c)
+
+running 1 test
+test workspace::tests::finish_only::finish_only_first_map_press_uses_pending_exact_height_and_refuses_invalid_draft ... 
+thread 'workspace::tests::finish_only::finish_only_first_map_press_uses_pending_exact_height_and_refuses_invalid_draft' (2312310) panicked at src/workspace/tests/finish_only.rs:137:17:
+assertion failed: s.stroke().is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::finish_only::finish_only_first_map_press_uses_pending_exact_height_and_refuses_invalid_draft
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 629 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
+exit 101

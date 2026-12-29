@@ -1,0 +1,41 @@
+release.log 64fa5b508b50f7287dba608b47b3e504b4390a5d4b5ad9c0fdac73a26ab2953c
+binary.log 055c1a30c44cb291839a9a9cf14c7ccc42ee43e59eb047169582a45099141489
+refs.log de687c80573325a413980457020f770a5473a2f70c3c72ef1420e6f4bc265fe6
+progress.txt 746f0391ef94f84912bf424b1360474f449926ffb1cc083da5574d43069b517d
+base.log f7d83f44e95259ae89a9377ae2978ccc8cf7c4a8fcc496dec338735ebefd55b5
+2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2 62f981871d05b71fc0e14fcea9c1c05e1dc4a4b9 cd58a29adb26d87c3d38e7f21173d848a4ebdafc 9094077d29d649c4bb120a34dac8e6d2348afd44
+cargo:rerun-if-changed=build.rs
+cargo:rerun-if-changed=src
+cargo:rerun-if-changed=Cargo.toml
+cargo:rerun-if-changed=Cargo.lock
+cargo:rerun-if-changed=../src
+cargo:rerun-if-changed=../Cargo.toml
+cargo:rerun-if-changed=../Cargo.lock
+cargo:rerun-if-changed=../crates/editor-model/src
+cargo:rerun-if-changed=../crates/editor-model/Cargo.toml
+cargo:rerun-if-changed=../rust-toolchain.toml
+cargo:rerun-if-changed=<repo>/.git/worktrees/review-i155-cd58a29-trial/HEAD
+cargo:rerun-if-changed=<repo>/.git/worktrees/review-i155-cd58a29-trial/index
+cargo:rustc-env=BDRPG_COMMIT=2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2
+cargo:rustc-env=BDRPG_DIRTY=false
+
+202299168 6e9082cca79a06ce6df978c2e110e3118d057b671986befaaa41d328ca479f97
+linux-vdso.so.1 (0x00007f9b407a4000)
+	libudev.so.1 => /usr/lib/libudev.so.1 (0x00007f9b4071c000)
+	libgcc_s.so.1 => /usr/lib/libgcc_s.so.1 (0x00007f9b406ef000)
+	libm.so.6 => /usr/lib/libm.so.6 (0x00007f9b405b8000)
+	libc.so.6 => /usr/lib/libc.so.6 (0x00007f9b38e00000)
+	/lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007f9b407a6000)
+Cargo.lock 03d0ebdbe2841fa739e64a87af44491c2616a438b1bcb08099fe0c6d848bf13c
+Cargo.toml efedfb253b430766aff0dd2745fb629b9081f163f52624b911b993e21244da3b
+crates/editor-model/Cargo.toml 753e316725a701e86b4b567b9914d18f845622f2ca314b4d9297a0aa752b08fe
+desktop/.cargo/config.toml 3a9aec45eb0360381b5222112dc03b93ac5139aec1fe2c5b6a999701c554016c
+desktop/Cargo.lock 53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e
+desktop/Cargo.toml aaceb246ab855be8da7b49165868e85543ab77e2f8435efaaf51a64e481f65d9
+rust-toolchain.toml 5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3
+tools/build-desktop.sh 86345d7cbe9302a0b7a24e697c264cd8ad706ba57e9083db7e612e005f459e9c
+/usr/lib/ld-linux-x86-64.so.2 0460a979877b7d7c1524d800b38205b70a7b27b294f933f05cbc92a77890b3ff
+/usr/lib/libc.so.6 5884f2c5fdfcfca450fe536c1fba8c36d89d84fb0f851522078343b402bbccd9
+/usr/lib/libgcc_s.so.1 e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a
+/usr/lib/libm.so.6 05ce19136f2bbf9c588abc4a747d09c3adb9a5a1216de344f2609cca50f262e8
+/usr/lib/libudev.so.1.7.15 d48847d3f84674e7ee57c44b9a8e02c781b5160bb1e906003405a2e1a26fc09f

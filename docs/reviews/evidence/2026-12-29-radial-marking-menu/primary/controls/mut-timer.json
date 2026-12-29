@@ -1,0 +1,27 @@
+{
+  "patch_sha256": "4cd2ef0cde6b37bb3750e7171e8cdde11e9ba50b136736089abf8a5dd91bd27e",
+  "log_sha256": "935ff78a77cd1c218020c0bedfe766d602e4ec94bac98d0ce5cb5117fde0f673",
+  "cases": [
+    {
+      "test": "workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1714",
+      "assertion": "assertion failed: !h.state().canvas.selecting.pasting()"
+    },
+    {
+      "test": "workspace::tests::selection::overlapping_left_and_right_paste_gestures_follow_the_first_owner_in_split_and_batched_input",
+      "verdict": "survived",
+      "location": null,
+      "line": null,
+      "assertion": null
+    },
+    {
+      "test": "workspace::tests::selection::passive_turn_focus_cannot_steal_an_already_owned_right_gesture",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "2096",
+      "assertion": "assertion failed: !h.state().canvas.selecting.pasting()"
+    }
+  ]
+}

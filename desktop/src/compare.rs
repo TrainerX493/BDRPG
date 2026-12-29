@@ -4,12 +4,13 @@
 //! Nothing here edits a map. The overlay reads the reference map's authored records and draws
 //! them; it never reaches the session's strokes, fills, inspection, compiled revision, history or
 //! saved files, so painting, picking and Preview behave as if it were absent.
+use crate::elevation::{band_at_ticks, editable_bands, view_band};
 use bdrpg::dungeon::{BoundaryKind, Dungeon};
 use bdrpg::metrics::Dimensions;
 use bdrpg::project::{MapId, Project};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Painter, Pos2, Rect, Vec2};
-use editor_model::{Session, EDITABLE_ELEVATIONS};
+use editor_model::Session;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Reference ink: an azure kept apart from the cyan and violet navigation links, the amber
@@ -37,7 +38,7 @@ impl Band {
     pub fn clamped(self) -> Self {
         match self {
             Band::Fixed(band) => {
-                Band::Fixed(band.clamp(*EDITABLE_ELEVATIONS.start(), *EDITABLE_ELEVATIONS.end()))
+                Band::Fixed(band.clamp(*editable_bands().start(), *editable_bands().end()))
             }
             Band::Follow => Band::Follow,
         }
@@ -125,15 +126,13 @@ impl Filter {
             Self::Lands {
                 active_band,
                 height_tenths,
-            } => band(level.tenths() + height_tenths) == i32::from(active_band),
-            Self::Fixed(fixed) => level.rounded_level() == fixed,
+            } => {
+                band_at_ticks(i64::from(level.tenths()) + i64::from(height_tenths))
+                    == i64::from(active_band)
+            }
+            Self::Fixed(fixed) => view_band(level) == fixed,
         }
     }
-}
-
-/// [`Elevation::rounded_level`] for any tenths, including heights an offset moves out of range.
-pub fn band(tenths: i32) -> i32 {
-    tenths.signum() * ((tenths.abs() + 5) / 10)
 }
 
 /// Why a reference can't be drawn on the active map.
@@ -241,7 +240,8 @@ impl Plan {
         let Some(filter) = filter else {
             return;
         };
-        // Highest floor first in each column, the way the active map shows a band.
+        // The reference is read-only: show its highest filtered floor in
+        // each column, regardless of the active brush's exact edit height.
         let mut cells: Vec<Cell> = map
             .floors()
             .values()
@@ -492,7 +492,7 @@ impl Comparisons {
         };
         let map = reference.dungeon();
         let unsupported = units(session.map().dungeon().dimensions(), map.dimensions()).err();
-        let filter = settings.filter(level.rounded_level());
+        let filter = settings.filter(view_band(level));
         // A hidden reference keeps its plan from the last time it was shown. One whose units
         // differ has none, so nothing of a reference shown before it can be drawn under its name.
         if unsupported.is_some() {
@@ -689,10 +689,8 @@ impl Comparisons {
 /// Which reference heights are drawn and where they land, such as "Reference 0, 0.05 at 0.4, 0.45".
 pub fn heights(shown: &Shown, settings: &Settings) -> String {
     let source = match shown.filter {
-        Filter::Lands { active_band, .. } => {
-            format!("landing in band {}", plain(i32::from(active_band) * 10))
-        }
-        Filter::Fixed(band) => format!("its band {}", plain(i32::from(band) * 10)),
+        Filter::Lands { active_band, .. } => format!("landing in band {active_band}"),
+        Filter::Fixed(band) => format!("its band {band}"),
     };
     if shown.heights.is_empty() {
         return format!("No reference floors {source}");

@@ -1,0 +1,72 @@
+2026-12-29T20:11:46+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:11:46+00:00 Btrfs conservative free 9073528832 statfs 11702308864 RAM 25106872 KiB forecast 1.6 GiB above 6 GiB floor
+2026-12-29T20:11:47+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:11:47+00:00 pin cwd=<worktrees>/review-i395-b7323f05-trial rustup run 1.100.1 rustc -Vv
+2026-12-29T20:11:48+00:00 pin exit=0 duration=0.50s minfree=9073528832
+2026-12-29T20:11:48+00:00 cargo-pin cwd=<worktrees>/review-i395-b7323f05-trial rustup run 1.100.1 cargo -V
+2026-12-29T20:11:48+00:00 cargo-pin exit=0 duration=0.50s minfree=9073528832
+2026-12-29T20:11:48+00:00 fmt cwd=<worktrees>/review-i395-b7323f05-trial/desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo fmt -- --check
+2026-12-29T20:11:49+00:00 fmt exit=0 duration=1.00s minfree=9073528832
+2026-12-29T20:11:49+00:00 correction cwd=<worktrees>/review-i395-b7323f05-trial git diff --no-ext-diff 0add997f07f086eebf72d0ffd2946f438157e9d7 0375590d5b48c1339ab63ee11cba7fa79a159337
+2026-12-29T20:11:50+00:00 correction exit=0 duration=0.50s minfree=9073528832
+2026-12-29T20:11:50+00:00 correction SHA256 c1a93e3b6abcb89d229ea01ac34f57e80e17acda2a6fadb76553994768c95a7b
+2026-12-29T20:11:50+00:00 Cargo.toml efedfb253b430766aff0dd2745fb629b9081f163f52624b911b993e21244da3b
+2026-12-29T20:11:50+00:00 Cargo.lock 03d0ebdbe2841fa739e64a87af44491c2616a438b1bcb08099fe0c6d848bf13c
+2026-12-29T20:11:50+00:00 desktop/Cargo.toml aaceb246ab855be8da7b49165868e85543ab77e2f8435efaaf51a64e481f65d9
+2026-12-29T20:11:50+00:00 desktop/Cargo.lock 53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e
+2026-12-29T20:11:50+00:00 desktop/.cargo/config.toml 3a9aec45eb0360381b5222112dc03b93ac5139aec1fe2c5b6a999701c554016c
+2026-12-29T20:11:50+00:00 crates/editor-model/Cargo.toml 753e316725a701e86b4b567b9914d18f845622f2ca314b4d9297a0aa752b08fe
+2026-12-29T20:11:50+00:00 rust-toolchain.toml 5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3
+2026-12-29T20:11:50+00:00 desktop/build.rs a1b236baa26d205f355e77a27501edfae8b082b8f9f62cb41b08094935f9d968
+2026-12-29T20:11:50+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:11:50+00:00 Btrfs conservative free 9073528832 statfs 11702308864 RAM 24674992 KiB forecast 0.8 GiB above 6 GiB floor
+2026-12-29T20:11:51+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:11:51+00:00 clean-init cwd=<worktrees>/review-i395-b7323f05-trial systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline -p bdrpg --lib --target-dir <worktrees>/review-i395-b7323f05-trial/desktop/target
+2026-12-29T20:11:55+00:00 clean-init exit=0 duration=4.02s minfree=9073528832
+2026-12-29T20:11:55+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:11:55+00:00 Btrfs conservative free 9073528832 statfs 11702308864 RAM 25199244 KiB forecast 0.7 GiB above 6 GiB floor
+2026-12-29T20:11:56+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:12:02+00:00 <worktrees>/review-i395-b7323f05-trial cp -a --reflink=always registry dirs only 427 dirs 4426 files 2251370449 bytes manifest d9a66d4aad03ba13622063c332070db89ea3c38b0fd0b100493d7f00cc043a3f all hashes matched, distinct inodes, nlink=1, mtimes preserved, exit=0 duration=3.39s
+2026-12-29T20:12:02+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:12:02+00:00 Btrfs conservative free 9041362944 statfs 11670142976 RAM 26292116 KiB forecast 0.65 GiB above 6 GiB floor
+2026-12-29T20:12:03+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:12:03+00:00 clean-build cwd=<worktrees>/review-i395-b7323f05-trial/desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run
+2026-12-29T20:12:55+00:00 clean-build exit=0 duration=51.28s minfree=9040441344
+2026-12-29T20:12:55+00:00 clean binary <worktrees>/review-i395-b7323f05-trial/desktop/target/release/build/bdrpg-editor/bc01a7d3a9b6ca83/out/bdrpg_editor-bc01a7d3a9b6ca83 SHA256 e44909f4b76588565db54652133800a1df58e473ae6b5c874c3cb41cddec6089 116140504 bytes embedded trial
+2026-12-29T20:12:55+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:12:55+00:00 Btrfs conservative free 9040441344 statfs 11669221376 RAM 25902000 KiB forecast 0.05 GiB above 6 GiB floor
+2026-12-29T20:12:56+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:12:56+00:00 clean-test cwd=<worktrees>/review-i395-b7323f05-trial/desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- timeout 45 <worktrees>/review-i395-b7323f05-trial/desktop/target/release/build/bdrpg-editor/bc01a7d3a9b6ca83/out/bdrpg_editor-bc01a7d3a9b6ca83 --exact preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers --nocapture
+2026-12-29T20:12:56+00:00 clean-test exit=0 duration=0.50s minfree=9040441344
+2026-12-29T20:12:56+00:00 clean verified exact test log SHA256 601f8cd415c9845eea174220e109b183d41962cf0f0956e1a713246efd99a697
+2026-12-29T20:12:59+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:12:59+00:00 Btrfs conservative free 9040441344 statfs 11669221376 RAM 25420896 KiB forecast 0.85 GiB above 6 GiB floor
+2026-12-29T20:13:00+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:13:00+00:00 checkout cwd=<worktrees>/review-i395-b7323f05-trial git worktree add --detach <worktrees>/review-i395-b7323f05-denied 0375590d5b48c1339ab63ee11cba7fa79a159337
+2026-12-29T20:13:01+00:00 checkout exit=0 duration=0.50s minfree=9040441344
+2026-12-29T20:13:01+00:00 denied.patch 80d32f3da0bc1ddcb944878950842ef22df79eac142db34d861d462f2bf023a4 matches prior production hunk only
+2026-12-29T20:13:01+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:13:01+00:00 Btrfs conservative free 9040437248 statfs 11669217280 RAM 25435112 KiB forecast 0.8 GiB above 6 GiB floor
+2026-12-29T20:13:02+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:13:02+00:00 mutant-init cwd=<worktrees>/review-i395-b7323f05-denied systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline -p bdrpg --lib --target-dir <worktrees>/review-i395-b7323f05-denied/desktop/target
+2026-12-29T20:13:06+00:00 mutant-init exit=0 duration=4.02s minfree=9040437248
+2026-12-29T20:13:06+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:13:06+00:00 Btrfs conservative free 9040437248 statfs 11669217280 RAM 25189420 KiB forecast 0.7 GiB above 6 GiB floor
+2026-12-29T20:13:07+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:13:14+00:00 <worktrees>/review-i395-b7323f05-denied cp -a --reflink=always registry dirs only 427 dirs 4426 files 2251370449 bytes manifest d9a66d4aad03ba13622063c332070db89ea3c38b0fd0b100493d7f00cc043a3f all hashes matched, distinct inodes, nlink=1, mtimes preserved, exit=0 duration=3.01s
+2026-12-29T20:13:14+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:13:14+00:00 Btrfs conservative free 8931676160 statfs 11560456192 RAM 25939312 KiB forecast 0.65 GiB above 6 GiB floor
+2026-12-29T20:13:15+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:13:15+00:00 mutant-build cwd=<worktrees>/review-i395-b7323f05-denied/desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run
+2026-12-29T20:14:06+00:00 mutant-build exit=0 duration=50.26s minfree=8920662016
+2026-12-29T20:14:06+00:00 mutant binary <worktrees>/review-i395-b7323f05-denied/desktop/target/release/build/bdrpg-editor/a87a78618f6538ab/out/bdrpg_editor-a87a78618f6538ab SHA256 16d9821ca112b6f9b70966d419cd4471d2fa23432dc260af8737d37737db794b 116141840 bytes embedded trial
+2026-12-29T20:14:06+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:14:06+00:00 Btrfs conservative free 8920662016 statfs 11549442048 RAM 24871980 KiB forecast 0.05 GiB above 6 GiB floor
+2026-12-29T20:14:07+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:14:07+00:00 mutant-test cwd=<worktrees>/review-i395-b7323f05-denied/desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- timeout 45 <worktrees>/review-i395-b7323f05-denied/desktop/target/release/build/bdrpg-editor/a87a78618f6538ab/out/bdrpg_editor-a87a78618f6538ab --exact preview::panel::tests::geometry::geometry_middle_press_cannot_resize_previous_or_final_hover_dividers --nocapture
+2026-12-29T20:14:08+00:00 mutant-test exit=101 duration=0.50s minfree=8920662016
+2026-12-29T20:14:08+00:00 mutant verified exact test log SHA256 8ea142a3f7867deabe848dce17af0a13eb9d51cfc74d69dbd3f64b9c1eec3e06
+2026-12-29T20:14:08+00:00 quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:14:08+00:00 Btrfs conservative free 8885415936 statfs 11514195968 RAM 24861848 KiB forecast 0.01 GiB above 6 GiB floor
+2026-12-29T20:14:09+00:00 refs ['1202b69735161b305410baf28c04d9da60442207', 'refs/heads/master', 'b7323f05618efd1d1822d670cf6bc0269f20a262', 'refs/pull/396/head', '0375590d5b48c1339ab63ee11cba7fa79a159337', 'refs/pull/396/merge'] clean detached 0375590d5b48c1339ab63ee11cba7fa79a159337 1202b69735161b305410baf28c04d9da60442207 b7323f05618efd1d1822d670cf6bc0269f20a262 7954e1ce6cbe380ba27c2f9671540fe76e1bd619 no competing build/editor
+2026-12-29T20:14:09+00:00 finished clean trial, mutant only desktop/src/preview/panel/geometry.rs

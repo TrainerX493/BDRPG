@@ -1,0 +1,22 @@
+diff --git c/desktop/src/preview/live.rs w/desktop/src/preview/live.rs
+index 6690c700..3bd5d269 100644
+--- c/desktop/src/preview/live.rs
++++ w/desktop/src/preview/live.rs
+@@ -55,7 +55,7 @@ impl Refusal {
+         Self {
+             reason: format!("{direction:?}: {reason}"),
+             toward: Some(direction),
+-            blocker: None,
++            blocker: Some(Blocker::Floor(NodeId(8))),
+         }
+     }
+ 
+@@ -75,7 +75,7 @@ impl Refusal {
+         Self {
+             blocker: match surface {
+                 SurfaceRef::Floor(id) => Some(Blocker::Floor(id)),
+-                SurfaceRef::Custom(_) => None,
++                SurfaceRef::Custom(_) => Some(Blocker::Floor(NodeId(8))),
+             },
+             ..Self::step(direction, "no clearance")
+         }

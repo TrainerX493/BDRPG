@@ -1,0 +1,47 @@
+Running as unit: run-p2136366-i2142484.scope; invocation ID: 9ba1eecfffaf4cc9947f1bd77a6f1ab8
+   Compiling bdrpg v0.1.0 ($PRIMARY_REVIEW/independent/src)
+   Compiling bdrpg-editor v0.1.0 ($PRIMARY_REVIEW/independent/src/desktop)
+   Compiling editor-model v0.1.0 ($PRIMARY_REVIEW/independent/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.49s
+     Running unittests src/main.rs ($PRIMARY_REVIEW/independent/target/debug/build/bdrpg-editor/de8346b8ec5855c2/out/bdrpg_editor-de8346b8ec5855c2)
+
+running 4 tests
+test input::primary_review_raw_order_and_focus ... before focus Some(Id::new(17375969760163413279)) right false left false
+after focus None right true left false
+passive focus None
+
+thread 'input::primary_review_raw_order_and_focus' (2136524) panicked at src/input.rs:2624:17:
+assertion failed: focus.is_some()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test workspace::tests::selection::primary_review_exact_targets_and_redo ... target Some(Tile(NodeId(5)))
+target Some(Start(NodeId(5)))
+target Some(Link(TransitionId(4)))
+target Some(Tile(NodeId(9)))
+target Some(Tile(NodeId(5)))
+ok
+test workspace::tests::selection::primary_review_layout_and_timing ... destination 0,-80: Floor
+destination 63,-50: Erase
+destination 78,18: Wall
+destination 35,72: Fill
+destination -35,72: Select
+destination -78,18: Door
+destination -63,-50: Opening
+ok
+test workspace::tests::selection::primary_review_paste_ghost ... 5.533333335071802 Some(true) Some("0° · elevation 0") [[681.9 435.5] - [801.9 475.5]]
+6.732333335071802 None Some("0° · elevation 0") [[681.9 435.5] - [801.9 475.5]]
+6.732333335071802 Some(false) Some("90° · elevation 0") [[721.9 395.5] - [761.9 515.5]]
+7.732333335071802 Some(true) Some("90° · elevation 0") [[721.9 395.5] - [761.9 515.5]]
+8.931333335071802 None Some("90° · elevation 0") [[721.9 395.5] - [761.9 515.5]]
+8.932433335071801 None None [[inf inf] - [-inf -inf]]
+9.0324333350718 Some(false) None [[inf inf] - [-inf -inf]]
+ok
+
+failures:
+
+failures:
+    input::primary_review_raw_order_and_focus
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 625 filtered out; finished in 0.57s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

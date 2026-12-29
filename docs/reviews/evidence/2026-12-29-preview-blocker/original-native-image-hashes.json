@@ -1,0 +1,2032 @@
+[
+  {
+    "case": "a",
+    "name": "0-start.png",
+    "sha256": "88a14ab6c4e3ca367be1d96f4c04a78f9598e8f0e25ef12e0b604e24a8ba31c4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "before.png",
+    "sha256": "4d9248317eb0be476c1bfc87a76332273965586a71d69903436befec3a23648a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "wall.png",
+    "sha256": "a498f545d4e1e28e44920684be16f390ab7b2175cf27a53c251f8bd8de86d3a3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "paused.png",
+    "sha256": "6ff704cd1aa8b358f9751d5a38b31b1fe899cbd66ea41c7157f896143054149f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "wall-show.png",
+    "sha256": "ebce4b521a2eac79ce0c5ad95d156f97f1229965c52cd6407654b56d88265b1c",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "door.png",
+    "sha256": "f41f300d33b08d929f12eda0a0682f926256b45093ccb87378b72b16341cad86",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "door-pause.png",
+    "sha256": "cbf6649c836d0a1c6a9392d3e63b351fe150f5cf4fa25970ce043d2b942fcd14",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "door-show.png",
+    "sha256": "f7446e0a9eb907b9ce8d73892ee9f56d5d7cb3d02394a33e0c71146294cba737",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "tile.png",
+    "sha256": "c3ccd461b86eff94c4e45e1551c1268b4bc39bff1b50ddcec4128dff06c47eea",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "tile-pause.png",
+    "sha256": "64a9ab06622a9b0f32187bacb2211faf26fcc8933ba0e0c172f8874bd6a7335a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "tile-show.png",
+    "sha256": "64a9ab06622a9b0f32187bacb2211faf26fcc8933ba0e0c172f8874bd6a7335a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "redo.png",
+    "sha256": "04866259e19b195f7716a73baf891c5504e69c30ddb8599c48d3163c591c4fbe",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "undo.png",
+    "sha256": "6da22c15314d5c868f013069675c65d70dd823701a68f66f1ae998ae9b615c78",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "reset.png",
+    "sha256": "885a214cf6a46c9e38551aadd9b5714b85ed76b98aae12becb80e91c3f3db31b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "west.png",
+    "sha256": "9e4a9b4b8d162caafa94ebf8583216d3e533edc9ef6382234e6a1cd93bf83743",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "west-pause.png",
+    "sha256": "c6b9f7d6533dfeb333ead50d978e551681f68572947a2218704563ab4952e270",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "west-show.png",
+    "sha256": "70e7c3b2caa70a2f8f720cc776c403798cf3e7bc7dae262b7be5480bf4d36643",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "a",
+    "name": "stop.png",
+    "sha256": "853748828e6258f33e266ad7ad520dada89a36834c1f4665bee48dba23d3a85b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "0-start.png",
+    "sha256": "88a14ab6c4e3ca367be1d96f4c04a78f9598e8f0e25ef12e0b604e24a8ba31c4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "before.png",
+    "sha256": "eb1e25baa33f5e928083af8e98ba6e900ba9a737f3db082be410a9ccec3aede4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "empty.png",
+    "sha256": "d37eadb435351e5675d4d96d25242cedb51583eef3d4b7d5ab70f727c29cbefa",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "wall.png",
+    "sha256": "8ba1235b1352d1fa2eb3bee89efba016bb3cddd28bc5750aa23006ee3b43d3d8",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "wall-pause.png",
+    "sha256": "4bd954be1af5dc536255308abe04422b3ad188e5a2dfab9fffd0646c8e9edc2c",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "wall-show.png",
+    "sha256": "a5c7f3125ac712a43dbf93be1aad5e63510c67f5c2ef7cda95da0bc82bf14769",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "door.png",
+    "sha256": "d92e07d2c4bfa0db3cd6bcda960505cd6f4db428e04e613714ed8ec30690a75b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "door-pause.png",
+    "sha256": "ced6d8e592797877a0692e4b6b0c478a527299936c3d58eee8380caafa801c97",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "door-show.png",
+    "sha256": "52afd0acd258f390247107b4f0c584f196e2bf043c2e6c7320f2fe621f8ade42",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "tile.png",
+    "sha256": "8233966fb39586aa2dbac22643eee21fc33524a23e084977bac1bc36f6983bec",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "tile-pause.png",
+    "sha256": "a0f44ae5f764ccd28dae22441d37dbc869fc32aa2ea5948e1e9cb533e1e48f69",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "tile-show.png",
+    "sha256": "73eebf56da67512f79e03c83ec93e08f1a2ef778646d1e75cc9ea294427be9d4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "redo.png",
+    "sha256": "4838d8a35e61e7ff20be8f0ea97675118d1afe248b61000c4dc74843984b55fc",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "undo.png",
+    "sha256": "1c3e277bf142ac04175acee452009958987d828040121f7381282c306e130d38",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p1",
+    "name": "stop.png",
+    "sha256": "8f08f08625c2bd61e537e43b0b89f2e5c92b273c4cc9fd8c87f6f942d07c17e9",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "0-start.png",
+    "sha256": "48348fe47aa94453dbeba50079ff9b8372d820ff1a3cffd59621d7aeb4191f39",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "before.png",
+    "sha256": "9500b0c07ac4a5101d666d689112a8256eea9293992eab52dce9f8efa0f25ba0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "empty.png",
+    "sha256": "19227fd1055c086817cf402e3e7651dcb837e1892adc198f16be9f963c1740be",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "wall.png",
+    "sha256": "f013041a920865b9f5c3ef594de9e2692b0b899676e0f326f5556b4b5a402e77",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "wall-pause.png",
+    "sha256": "ed3e02e542ca042a856b807b42c932c8e6d9afa2c0ce11c6b56e6fd3abfb7a37",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "wall-show.png",
+    "sha256": "df43fc701487a26ec4976962e75858cda807b05e85b5b8995f31fc5c5e8c5834",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "door.png",
+    "sha256": "ffcd0793cad8c910577ee32b155423c50bb2793cbaa4d465a247fe61125b9559",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "door-pause.png",
+    "sha256": "80c990c8a58dbc528888f52e64234afbdf5bedfdfc76d6aa97c411196aff008e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "door-show.png",
+    "sha256": "f7adff442469ddfb9fb634a950cb2fe53c418e1f0be14b47edc757f7679768e9",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "tile.png",
+    "sha256": "a19eb4624407a2abbd671eb1234c757e2000293da6243281c56be8bd9675ab6f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "tile-pause.png",
+    "sha256": "343e0aff5d36e7a73b9ce0d69d324ac93b3f611b3aa43e8b411e9da80e9ea2c3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "tile-show.png",
+    "sha256": "f4772410b91fa8ba817e6e66f80e68bbea2ea3e387913b7e4c56409827ec60d7",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "redo.png",
+    "sha256": "a2b7cacb4ad4bad9d7f8171294fe1a7f7a9f99bd7dcbd93ccdd652dac177da92",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "undo.png",
+    "sha256": "2c3cdb05837f063c3e81385bd32596d3ec06f0cbfa3fca431a5f8641cad4919a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p2",
+    "name": "stop.png",
+    "sha256": "788282ec92c5a751f2ab277aff62a592f618cad871efe7d87d2d1747b70852ce",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "0-start.png",
+    "sha256": "3ff2f464a2498aba925801e51181a61a7686cd888637bd67626bfbd01cfe65db",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "before.png",
+    "sha256": "42eca28782c33f76c80b9b625306e10fcde2d03cbc6b4f21010a2e14eb649b85",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "empty.png",
+    "sha256": "5576721e79b183ef3a1f5e580254d78ff1a9f39e18fca7180e49973a20c3a338",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "wall.png",
+    "sha256": "8808c1831fd27fdba9b59a794bf67472f665182d68739129b95b1571bbfe267f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "wall-pause.png",
+    "sha256": "197a4afc3de922ab9bda485c63380e46bd4a95b55ec21740b15c322b4ea1a139",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "wall-show.png",
+    "sha256": "9578b4812194f0b1f3a9787292632027f2723706bc982cd191b09685d60f62e8",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "door.png",
+    "sha256": "1846a2e829655692c768c9078766c179615132ae836d55582e8674a6bccda806",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "door-pause.png",
+    "sha256": "a21bf42733256ee96205f7c18638f942592e73be0b7bc6b22e28e6340f6b0129",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "door-show.png",
+    "sha256": "6b98378baba7eb8687c2a344e701e7a971e16a43e78bec07a6055ff33afbab6f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "tile.png",
+    "sha256": "41b8a1defabde8126ae51adcd52a67b241325789dac6e817c750cc903fb97a19",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "tile-pause.png",
+    "sha256": "7698b4e6f4b251341db525224df922a8910a63afd3a370c967a27089dc968fc5",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "tile-show.png",
+    "sha256": "98d26b165b0e2c8dfa0639af7b19f99d5a7aa2b3eb108d2cad75e27192d06e07",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "redo.png",
+    "sha256": "685e1a7b0985d1fd9f7926a470d0b9b04669acfa8e6a5465e2d53be37e0b367f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "undo.png",
+    "sha256": "980ab3b6ffd9a81a49d8e1568a46ef3e27843ff5f22f2b409565bba88e354e52",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p3",
+    "name": "stop.png",
+    "sha256": "3876ea4f4c404701d3530b50516301f63c06723d8d960e5524849a73495c41d0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "0-start.png",
+    "sha256": "2ef7cd5c19a101551e51003b10c802ca264938be62109192f9046828c2693fe0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "before.png",
+    "sha256": "48e4f1cb3f6c7f79b0c1c325c31c61a4bc3cb1b610a7cb1abc4eeffa5e1f1bcc",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "empty.png",
+    "sha256": "ab9ee4f7c88184ed4d6d027c8cd73ac3e46e7513a67c1229c84c062ff3acb008",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "wall.png",
+    "sha256": "1cc945e4c334df031b751e0ab904a9ad37f1b58681fd879eca9abaa040636602",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "wall-pause.png",
+    "sha256": "3c2d620e00221da02e32c77cdf4e4de08a687b3837e662f69a535e43a65801ca",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "wall-show.png",
+    "sha256": "d9d006359a052f3f862d2da33635ac7d65eb9719b704c328546498e3aa2e8a4a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "door.png",
+    "sha256": "7dad99f346e38dc8dcd2d36ed850c49101c3db3284316bab596d96ab670c0957",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "door-pause.png",
+    "sha256": "9f8d25b38b89af958f38839536e4f308aac63873b51e267c1a86ae78888d3ff5",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "door-show.png",
+    "sha256": "8bca14dc3529a582e009023a5e61f63ebc08f2f9ccb76c5194ca7a0568b15931",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "tile.png",
+    "sha256": "0020a4f180b5cbc54f575c85c47b31123560b8b527d631a6899e8cad9849793d",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "tile-pause.png",
+    "sha256": "e5bd9beb105fea4ec287fcbc6573d0278726a5e3e3ee1edc7b381c355f475c17",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "tile-show.png",
+    "sha256": "1d069d611828897cb741f329e322717f66fb0c52f6d9038dda6ad984988a23d8",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "redo.png",
+    "sha256": "b92b8e5d44ba3ecfd41506d306421215fefdad9126d208fdb7d4f77829acaa08",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "undo.png",
+    "sha256": "c69dacba51fdf7a4e8de612c1fe824e5b7a037f8f2123e9ca61ffa02e195637c",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "p4",
+    "name": "stop.png",
+    "sha256": "368780ddc91e92b7ef27a6e2340534d2cc1c58c0bdfd025ced0470ec9e684dc9",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "0-start.png",
+    "sha256": "88a14ab6c4e3ca367be1d96f4c04a78f9598e8f0e25ef12e0b604e24a8ba31c4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "before.png",
+    "sha256": "f2ac91b36ccfd93bfe0fbefbea9f6a712fba35e9568800cd19608ba7f8ea033b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "empty.png",
+    "sha256": "1ce41eeba9b17e6be459dd809f0103ddb65f571fda6a11466359bef58d1f1d3b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "wall.png",
+    "sha256": "db831185908eab187c8423cee3e30921f6ef0adc6fbd53c06b4127f1382b0d9d",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "wall-pause.png",
+    "sha256": "1ce41eeba9b17e6be459dd809f0103ddb65f571fda6a11466359bef58d1f1d3b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "door.png",
+    "sha256": "8c8e18993a0908042a022dd9ae8063fd668f5811f834c4d0f3789d3b8f3b97e6",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "door-pause.png",
+    "sha256": "16e31bc97092347385b3fbedfcd91c2e468915d6080df2968084ce1a4c81f02c",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "tile.png",
+    "sha256": "f9fcf891a0e4b48971827236587ba9e551dfc78cbea14cd87b430d454308b87b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "tile-pause.png",
+    "sha256": "933f4716f08d0e78f04eba3796a7abb462c54f7d2b2e081638aad890ae40029e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "redo.png",
+    "sha256": "f6be2c7039dc9e6032e2bd9c9b2c6238323e2fb6ee61c505da4912e2b58c4c41",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "undo.png",
+    "sha256": "6131047c316d025bdebac8c763a0e39f2f39411faf0f4d28e300eabd796ab5d4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b1",
+    "name": "stop.png",
+    "sha256": "7f8f0b88a2886496f20536f62f16e4195e0d42657078e85877023a8f656e3d9a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "0-start.png",
+    "sha256": "48348fe47aa94453dbeba50079ff9b8372d820ff1a3cffd59621d7aeb4191f39",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "before.png",
+    "sha256": "7b6bc7e544da8038b7ee41ab38352b44a4a41057dcd33159626a6ad3b7e1c6ae",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "empty.png",
+    "sha256": "bbb5ac52ebe1249da3dd15d80bc06e5458645018c6bf42efb263f590df7b387e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "wall.png",
+    "sha256": "d9ba56c7a7235682581f1716d7f58080a7e4573ed98893a4e3503e0114c47420",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "wall-pause.png",
+    "sha256": "bbb5ac52ebe1249da3dd15d80bc06e5458645018c6bf42efb263f590df7b387e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "door.png",
+    "sha256": "4ea404091a681ec9694d6fee05900b9b3e3c9fe6b9e73e76375383455829c201",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "door-pause.png",
+    "sha256": "95ae18d292d315456c8a87ad52c963cd0c728910b0043ef032dd0860f7e8d045",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "tile.png",
+    "sha256": "2ad54130546e81f37379ee571cee866595309d4e8cd7f4a0e9272cf9477a3c99",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "tile-pause.png",
+    "sha256": "9e086dcc0e032753e2961fb4baa16575e04c8c4f6a9cbe5121e3b69bb9ad678e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "redo.png",
+    "sha256": "b993ffe16a65d5cb68b089e163c98c4db2640a90925bce2cbd6ba5b4d3abced8",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "undo.png",
+    "sha256": "c99a047dd602425a75708362b7d6f7dfc4f56269d1f98721104f4b992cc31e13",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b2",
+    "name": "stop.png",
+    "sha256": "225649591be6fbf7d5134b6e5aae43de4bb6843e3a1f8cfed1d88ec847921807",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "0-start.png",
+    "sha256": "3ff2f464a2498aba925801e51181a61a7686cd888637bd67626bfbd01cfe65db",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "before.png",
+    "sha256": "88452da6e9b1816919393c5f1b5bcd0c5de80e961bdd2410e739006e0637f869",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "empty.png",
+    "sha256": "24b67a95c06a550b7116fb0ec3483cf7df47dc20ee2407995d36b2bde3616bf1",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "wall.png",
+    "sha256": "2e5e23b9d361b48b2dd1df717edb7ded9b2460698aeb691b3ba7c75b98e64091",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "wall-pause.png",
+    "sha256": "24b67a95c06a550b7116fb0ec3483cf7df47dc20ee2407995d36b2bde3616bf1",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "door.png",
+    "sha256": "a472b3637483d65dc4556114168585ca2f2b1b4056c1bba4fb9554f6c2841058",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "door-pause.png",
+    "sha256": "dd9ab5c42e8ead6f6d77e259d4be4088f362582bce10805bb94c1e1e81f799f8",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "tile.png",
+    "sha256": "4fc5800c92ac3dc150d47377753cc0abdf74bcbdac9001b4dba23696be9b0ae6",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "tile-pause.png",
+    "sha256": "9433a426505fa1032aa5f66e97ec8585517c34b8ac5b69c0fef094cca19bacea",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "redo.png",
+    "sha256": "043430e50104c6bc89ab1217662d169fcdb7c8cf69ecde0958f4e3d5ea5d216c",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "undo.png",
+    "sha256": "f860eef2fbd53b2d4640a2c8d39a7fbd91ff24f2ade94cd491ba498a1d6a5f49",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b3",
+    "name": "stop.png",
+    "sha256": "e184a567df5b88c560f35e2b4eadd55ff90841ff424cf65f2b6268c2408d1d71",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "0-start.png",
+    "sha256": "b9b3c985ec2d60b23064d758868ae1593a4106129a8234a51fff6b2c48c3d8ce",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "before.png",
+    "sha256": "d7e2b820bc0a86a9497724f33181730938b587e63c168638ee43c42db46a4eb7",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "empty.png",
+    "sha256": "4cb5a8e579a7977945e20f99a85301f00a12d75e8857d249c294612e22e5d2a3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "wall.png",
+    "sha256": "0fe2e6c371a841a1f8826a3ffa53df394e8a82a16ff77fdf6b231784e29cb832",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "wall-pause.png",
+    "sha256": "4cb5a8e579a7977945e20f99a85301f00a12d75e8857d249c294612e22e5d2a3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "door.png",
+    "sha256": "468ca13cf8571e18c985f912d481831b575785fcdb10913691a2504b0303afc4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "door-pause.png",
+    "sha256": "d04db9bac851635df550d0347ddee1a3e4a9f31c11cfaaf21305ee919b4fde63",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "tile.png",
+    "sha256": "206a437c380fcd1eccf187bb7c92abaa712bec66af5214deedb913006dddc388",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "tile-pause.png",
+    "sha256": "2c23470ff283b94263fbc756a0d7086bce564cfad225552003223c10303e1ebe",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "redo.png",
+    "sha256": "3ac090b77856e30a897623d11c51a5282f378927a7d6f92a0d752107679028c4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "undo.png",
+    "sha256": "68395c104bc4ebe96ad667b9aadf2e0f3173b8d403553c6568a445878bb4cee7",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "b4",
+    "name": "stop.png",
+    "sha256": "7abdd3806d87da716bb91fd3ffd2e4ad83210de28e272779faedf4facacbd159",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "0-start.png",
+    "sha256": "88a14ab6c4e3ca367be1d96f4c04a78f9598e8f0e25ef12e0b604e24a8ba31c4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "generated.png",
+    "sha256": "4d7f2b68f69ee91808fd3d743475f0fe421a0cadc2d1eb2f8dc1aa93765422e0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "generated-block.png",
+    "sha256": "40e1e3a2ea8faeb1f40e7e08fc7ba62833b714ffdfedc15cc096fa694b0eeb28",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "generated-disabled.png",
+    "sha256": "eb44b77e541b2a0ba143d31a45c16be88fca56338bc6d2274b593967213d7fbe",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "map3.png",
+    "sha256": "08221d162fea5c3ba745bf9a9ab340dc0ea994bbd927cde3c3d93ccdd1435579",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "open3.png",
+    "sha256": "08221d162fea5c3ba745bf9a9ab340dc0ea994bbd927cde3c3d93ccdd1435579",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "maps.png",
+    "sha256": "48ca9d19169d7b5452adc3fe6a7381b7e8ab6628567d7f2807b7937ba3585129",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "three.png",
+    "sha256": "ca5b7c68f151e0478afd5c47a5fc73475edf0b864ebe1b1d442135e227a00a2a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "gen-block.png",
+    "sha256": "3c0c832c40facf8234f945fde11c0b86abbe7703690c3c81e050611f404e6ab0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "gen-disabled.png",
+    "sha256": "3d2da21d15e0c4589e8c9f20e636b2e08f261fd06338d58fbfd0ebb3e672255d",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "gen-help.png",
+    "sha256": "5e817e5060672d79f8cedd8bc7855768c3071408623fad7826befe9c85a654e3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "four.png",
+    "sha256": "889a7ce136b294a461f6024be07b0c66e81bed282b5cafc07f96228635fe4fe4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "none-block.png",
+    "sha256": "70afeb977edb697e6af02083d7ee49ed010cc805bdd3debd4c3d859a92410d9e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "none-disabled.png",
+    "sha256": "14ff5159f95ff58f353954fc58a11ce09c5d5c7ff1d9319119b6e96f37598e15",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "none-help.png",
+    "sha256": "f182539da3c6ce44af33f322b889bb86bc174b60ebbf7c559a30112933de546d",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "returned.png",
+    "sha256": "ca6b0a47a77fb5c5aa7670a4165d7957664d5d474134fad161b70d2d1ef1794a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "narrow.png",
+    "sha256": "62c802b38df3c9f958de1784c8d24aa4f759fabddcd8d804f7c64a9c598940a4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "short.png",
+    "sha256": "9e2e41cf229cb423fb2818170125d2d4dca1caefd5bd2c0f1f0da99f7cd05430",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "after-right.png",
+    "sha256": "fc4d38edcef32b061afbb3205bf126a8485a79beb6e6621facc7204cf1c09dd3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "stale.png",
+    "sha256": "b04c56ad4fef87033e588c61c19da5cf00c128d9e4a2a10dc3b6e1bf36e4d5ff",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "stale-help.png",
+    "sha256": "ddbb93a8d1d7679976bdd0cd8ed6e6cf71aa71c39f9f5b63c9f44cffd3b77fe9",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "restored.png",
+    "sha256": "9e2e41cf229cb423fb2818170125d2d4dca1caefd5bd2c0f1f0da99f7cd05430",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "held-edited.png",
+    "sha256": "bd90acd0e1fe96e2d146abe38ffee5d1db1bd68da002b3888b1d6a45fd048fe1",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "held-undone.png",
+    "sha256": "4b7c493156e75abe60637a0601514bddaecd15dc40039e14b9b8d215052ce1ba",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "released.png",
+    "sha256": "82325815a8dd145ae330ed8f95b7db4f17b828da8afd07a7774186da96fe5c95",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "clear.png",
+    "sha256": "fae709b5546872c4c36ef024deb7f168b4f03b8e8313dbde74a80d3a160bff66",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "undo-clear.png",
+    "sha256": "4ded82b4a6c3820776361c48c1be048ca4a2df0ae4eef9fad915220096febe28",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "focus-release.png",
+    "sha256": "9485c96a19a328625488e08d09e61b7f33712230c791ae432b4dd0d4e9cb29a1",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "key1.png",
+    "sha256": "99151de31083d4860ad14a0cc0c8a985d0bfa1c357c56ebba6238ea0cbc9dac2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "key2.png",
+    "sha256": "4554d0504236ac33bded76b5423bba2a07f7f26d1eb66b44812f769d42ac0c8b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "esc.png",
+    "sha256": "99151de31083d4860ad14a0cc0c8a985d0bfa1c357c56ebba6238ea0cbc9dac2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "prev.png",
+    "sha256": "99151de31083d4860ad14a0cc0c8a985d0bfa1c357c56ebba6238ea0cbc9dac2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "next.png",
+    "sha256": "4554d0504236ac33bded76b5423bba2a07f7f26d1eb66b44812f769d42ac0c8b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "activated.png",
+    "sha256": "c1218c6da8088a1830555daac7693522f0189ea889c34b81744fe6db354c11be",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "after-key.png",
+    "sha256": "c1218c6da8088a1830555daac7693522f0189ea889c34b81744fe6db354c11be",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "menu.png",
+    "sha256": "17ac866016d4b1db82a57bc3e490476cf28563c31cdbfba57210e25cca7bf677",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "dismissed.png",
+    "sha256": "df246fc7c72af3369fa186facedd11cc20c79ac4ee9d1e7d8039793ec3003be9",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "fresh.png",
+    "sha256": "3463964d3e9289670e36aa3dff23cddcd3271245186fa0a26690c3bbb4f89f29",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "focus-button.png",
+    "sha256": "99151de31083d4860ad14a0cc0c8a985d0bfa1c357c56ebba6238ea0cbc9dac2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "key-activation.png",
+    "sha256": "41b542ee1fb0b81378bf7751ba313c0182b1a6a4fcdbe96fea0c1f7b2e08dcb2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "same-ids.png",
+    "sha256": "1feba86abe15a8cef16210e01cbefd9399f3ae240ee507fa78edbb810f04d4b0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "pause2.png",
+    "sha256": "781421902a49f0506b40ca2dfed4c87975b851f0fe6dd5361542c358a7fb1a8f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "tab1.png",
+    "sha256": "c47f9164c4f08e6a7da7f5800e532e9fedf0fadef03102dbc176c5bf309cae00",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "tab2.png",
+    "sha256": "112fad4f1da67452c9f3b8dc39e9b557945b0a5fa8bdef966cde16db79f276a2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "tab3.png",
+    "sha256": "046ca2d34637a64f8613615ecb90c63ee5019e8ea7ef4dcf36bde12df41c2069",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "down.png",
+    "sha256": "e36c74176b49248f89330ce4eb4ef83bbdab80eebaf27053362901a1fbe2e549",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "right.png",
+    "sha256": "5aa151196e09fd6a35e5cbc1866cb6f94d6b3123eb138008c3301358dc9acfaf",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "left.png",
+    "sha256": "e36c74176b49248f89330ce4eb4ef83bbdab80eebaf27053362901a1fbe2e549",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "down2.png",
+    "sha256": "f864d3d6a1cb9c38eeffc7d46730c3bd0302b3758ac44db5b899937b0c058ec9",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "k-focus.png",
+    "sha256": "ea603cb28e768d30983e2c46f22f7173ec98957274b52051c368eacbd3371adc",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "entered.png",
+    "sha256": "ea603cb28e768d30983e2c46f22f7173ec98957274b52051c368eacbd3371adc",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "off.png",
+    "sha256": "77586495a6e5370c6b742683b04585b2d0153f4ff812bfd688902fff26cb0f92",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "off-space.png",
+    "sha256": "db63c7162b12883da64663c25c366e866e532281af9f9dd03bdb78a368a49d51",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "show2.png",
+    "sha256": "edab196de1f856ac8074fa4e96746807400a54e2873724a13ed58d7b6544ae0d",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "tabshow.png",
+    "sha256": "c68b04b58197b0639bee6ec2ecbacd64af7b72194cb1967677157e5fbf2ac678",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "backtab.png",
+    "sha256": "edab196de1f856ac8074fa4e96746807400a54e2873724a13ed58d7b6544ae0d",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "space2.png",
+    "sha256": "edab196de1f856ac8074fa4e96746807400a54e2873724a13ed58d7b6544ae0d",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "tab4.png",
+    "sha256": "f762c0f73bf57f267329f43454b367f0dc1cb2daa7ed98550f8b339164a7eb12",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "tab5.png",
+    "sha256": "a136d3b5181273f12d70ed6200ed9bb43437c42e446062dd8f92565ba93c98df",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "tab6.png",
+    "sha256": "3634113ed0187670a60e8ea1fc8e2df723ee1bbaf408f166108687e2ebdcfd24",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "tab7.png",
+    "sha256": "e3803a61c2b5b5a121d11660bf406c050b08662064bd009b3e42abb6bb63b410",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "outliner.png",
+    "sha256": "8dbf978af5613e29d8c740fd5ef997616d833b41fc79b583d910943bc77491ec",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "filter.png",
+    "sha256": "747714f1d43956bc4173986114049dd8f22d4f123a4812c130bba7dd28442c76",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "collapsed.png",
+    "sha256": "1f0ca462da9263d75ea7008d973b8a5d36082119722e90aba28aca4424e377b2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "collapsed-show.png",
+    "sha256": "7b2d4e8c3028cce69b7323a91560b3efea877be77c84138649060cd9b07886b3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "expanded.png",
+    "sha256": "8d7649526ba911dc2d4296e0cce1c737676281701bfcc748ced08233fca16ab4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "target25.png",
+    "sha256": "3c0868cd53b59223915ef57aff6691685a1c4ec7e6e214eb8f139603f4655647",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "teleported.png",
+    "sha256": "1ddb4c9fb001531325bb914df8a53f682ff42290801263f57a30c06cee16a64c",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "stopped.png",
+    "sha256": "14aab5a45c448b7489b5bf354568ade3570cb1acb3b70c3bf8ad570e300ad7e8",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "select.png",
+    "sha256": "a755e0f1946a669cec26d9503911de147f322a1ac68c8a2e190e9228ecc4bf32",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "selpaused.png",
+    "sha256": "adb6869203a738a3d32385ce1730ab6205f86c4fb30c98cfd446540bd40902af",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "paste.png",
+    "sha256": "2b08de17f5550c22f22422def469074b76e9c5c2cbca4904f79fed4b3e4e603c",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "paste-refused.png",
+    "sha256": "2b08de17f5550c22f22422def469074b76e9c5c2cbca4904f79fed4b3e4e603c",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "cancelled.png",
+    "sha256": "a3ac9ce4046dcabeca0e093874a2bbcc5c82243598fed79926bab496b6f5eaf2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "fresh2.png",
+    "sha256": "0a3c91277aa014d1ba0d26f395abb4225c38bc0b6d44f28bbf88c85bf7ddc210",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "edge",
+    "name": "paste2.png",
+    "sha256": "f17131c32cffe1df70dd316f2534ddc259f3288a55e16904b92e6b3ab27e97ba",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "0-start.png",
+    "sha256": "48348fe47aa94453dbeba50079ff9b8372d820ff1a3cffd59621d7aeb4191f39",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "narrow.png",
+    "sha256": "2f9769edc040a74da3bf88252712200fa89df8d4c640d549b001c7798ee69c58",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "short.png",
+    "sha256": "780ad8a2dac51e4c9b477f4f523cf7345a214a4cd207795c587985ba111336a0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "stale.png",
+    "sha256": "9885a0b10ae15ec596872eacdf4b19909f16b349e2179e11af0034d5f35f5f73",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tip.png",
+    "sha256": "8865a4e48d8b11a4ad794469750107c18a3eff318e7faae63dff2e71c1d9d571",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "back.png",
+    "sha256": "780ad8a2dac51e4c9b477f4f523cf7345a214a4cd207795c587985ba111336a0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "ft.png",
+    "sha256": "dcc5d09d062b3d833d51da7e4b6c955dbd69933503cc00f3d66f0d72dc2e7e9a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "ft2.png",
+    "sha256": "361c58dad1790d5a369aee3405fdc43c86e55a8cfa7793a8032caff3b810f1b2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "ft3.png",
+    "sha256": "58645f030b00a423f650157e865f5dc40663d8a705a9f5db1da8aa37792411d3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "ft4.png",
+    "sha256": "36a97671ce60183e9bc2023e43eb4acbc1a714193471c8aa35d76eef397bc479",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab5.png",
+    "sha256": "eac7b0aa1297ed975dbc35c22a56777b52cf371d17bee70f5fbe94915779e3b2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab6.png",
+    "sha256": "9940f13e21be3955b6a485004768e3d100046e353ae1ca849bfe478637291312",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab7.png",
+    "sha256": "9940f13e21be3955b6a485004768e3d100046e353ae1ca849bfe478637291312",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab8.png",
+    "sha256": "a10c77df317c51daace2199fbff622286b117a776748b2205dfc9ac49b8c0b4d",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab9.png",
+    "sha256": "8b43b769d13f958dd36d950f03bc0c6ad35a682fbaf15541ea7b75b446b348e0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab10.png",
+    "sha256": "d6aafd1f978f116aa281ce6942c36f26f66569cbcffe5ff125270741b964d777",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab11.png",
+    "sha256": "d76b42c39ac3be39411bf29e65e436f0bbf4694c0834153c6ae04597f894315a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab12.png",
+    "sha256": "136804fd7f168ae03a5f797e0dd1d847b3c8e2b69930d22a7d29afd667846c8f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab13.png",
+    "sha256": "0dc1bbfe5aa67c025713747ad2c7d4976c90718497298faa66e6a02d9f6c8aa4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab14.png",
+    "sha256": "b332cf5fcd140f6b9aaedf08fd64cd3792bad9635c310e7f61a9c2e76444700a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab15.png",
+    "sha256": "9940f13e21be3955b6a485004768e3d100046e353ae1ca849bfe478637291312",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab16.png",
+    "sha256": "d5e50f2df52018979609599b73be74543efafcefaf29d9e2a27a278bdf63be85",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab17.png",
+    "sha256": "3cd79ea1d9ad6cd720537545f5f1dde8c176eff1d0d7bd346d260a27777469a2",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab18.png",
+    "sha256": "d6dc356da786df25b3b40bd2d045ec129d989214e8c8e0bf5fb665be92fca21e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab19.png",
+    "sha256": "39d52a1a40a08fc6ce83ca6acdd253c36f551e794c0585acc519e36961c53a6b",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "tab20.png",
+    "sha256": "fea0e796e2df24e70a9be50bd4ae7bf1844fa45ab3001dc1c19364fd5fb13c61",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n2",
+    "name": "keyboard.png",
+    "sha256": "ed984b4b9fb562ce82ae33e63be1f77e056bab60306e8ac912564a766aa849d5",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "0-start.png",
+    "sha256": "1fabbcf98123e9ff8e6d60c3e5a9acc65dc6bbcea4689783144ea8fb6551778a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "narrow.png",
+    "sha256": "fe4a3ca0303e88c737eabba682acef0460230caaf028bf44afb87da71a02a8eb",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "short.png",
+    "sha256": "34231e289ebed933effd58b4f9121ec30ffa4f2be18f9e8938e82c823947671e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "stale.png",
+    "sha256": "f8b38d522fc8e08b9a2218e06e11ba850dfeabfcfb78235bb0bb8c4b4f26d100",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "edit.png",
+    "sha256": "f86bd2cb2e69bade26438f8d970a216923195003bf95cab4ae0e47e61cf5a776",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "why.png",
+    "sha256": "f86bd2cb2e69bade26438f8d970a216923195003bf95cab4ae0e47e61cf5a776",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "map.png",
+    "sha256": "5421f0ba30608884ecdc12d5d29b6825a3be0ad10f50b2c014bfc9788dd1bf12",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "stale-short.png",
+    "sha256": "89a08a158a052b87038e76f9bd7fe072be623c8f0dbef4e63112b46678acf533",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "held.png",
+    "sha256": "65d32550f7143ab81b5b39cc54cb58306c49200dd6b07dead53b6bc3459f643f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "held-over.png",
+    "sha256": "e26232ec89ffa3d050de20747d2dfa7c79549c3088c7d2316fa0b27df5af97c6",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "released.png",
+    "sha256": "afdf0ea450d87fbfa9486d6b5c5d3f2166bf239a3482d533fdfe7499e1a79696",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "erase-held.png",
+    "sha256": "6da28792a0e4e82e710737f94fea0604b8d1b1326d4d4368bece562dcb01666f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "erase-release.png",
+    "sha256": "f4d04cc81c2fc891b30ebad06a5b79e8b89c20745b4c97d2fdfe21cb746c1da1",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "reload.png",
+    "sha256": "e8a38b34182ac8c44d0c94ad36335a83e3ffdb362114e93110fb50e75228d7db",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "repaused.png",
+    "sha256": "42e452c8d901590ff6322642471c286e7b1018ec866a7ff1da3bc2659e25fd43",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "observed.png",
+    "sha256": "d189534f05d18b6216e8c0d78159af84602a346baa28d4f9c2e52095bca54b48",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "t1.png",
+    "sha256": "dd8349cbd4c366efcc54cd4aa65c8fb505be77ee10bcbe101d0e09ab0d4e84d4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "t2.png",
+    "sha256": "ec7772df1ae56198575e8a599224596c7eb51f271c0c5c064fc2b290e7745c47",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "t3.png",
+    "sha256": "4be8ecf0cfb6508dfcdddd7de4695ee4d9ce8017a94160b06c5dd797c80f0216",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n3",
+    "name": "space.png",
+    "sha256": "74a604f6a6bdd1b91878d5a59956beba46a95412e2475955e9cf5595184bb4ed",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "0-start.png",
+    "sha256": "b9b3c985ec2d60b23064d758868ae1593a4106129a8234a51fff6b2c48c3d8ce",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "narrow.png",
+    "sha256": "07120fc78d9cd44ef45a641866b48264fe2ea137d19549fe4e4c3c80c74cdcca",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "short.png",
+    "sha256": "5f9a47b8d2595e4d61438d73217cae099f3dd88f261900007dcdc23cd28d1516",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "stale.png",
+    "sha256": "5f9a47b8d2595e4d61438d73217cae099f3dd88f261900007dcdc23cd28d1516",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "help.png",
+    "sha256": "5f9a47b8d2595e4d61438d73217cae099f3dd88f261900007dcdc23cd28d1516",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "undo.png",
+    "sha256": "29b71a9982ee9d04e22abb97653c8f0f649e1384cf72ce1fd2b340e8c954e29a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "tall.png",
+    "sha256": "43495f0ee228ddab3ab1c0450eae4659ea0317457609ae0212e1ef098c5e1a3a",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "tight.png",
+    "sha256": "fd4a6dc88a9b7d9e48515975f7bdd77ba0e1db39f7c8b180b997dc32abbeae55",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "tight2.png",
+    "sha256": "28aaa6803c0a57ed005eb2d3ec95b626e57c97f9cb03b5953045cf95bdcc85a3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "short2.png",
+    "sha256": "539c10be695727c9025ea86a71ee7dfb8ab448345265c53b5a9de6f16af008b9",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "stale2.png",
+    "sha256": "9b360571581e0c6c1c8c31e1f27650d718b096ff9c9bf7a7fbdcffc69fe2d19e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "show.png",
+    "sha256": "9d66a4e75711c1858f1106c43a498c05b85f85262a5859f2e46c778741998526",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "brush.png",
+    "sha256": "40b6c5d942a2495e58a2541f31037a33870da55fed9a482ce39b97a5e8d61740",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "select.png",
+    "sha256": "9d66a4e75711c1858f1106c43a498c05b85f85262a5859f2e46c778741998526",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "tab.png",
+    "sha256": "5c604eef1ee7c31889713d6fa7f6dd8f025ca1297c2a20425489a13457e46681",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "space.png",
+    "sha256": "2355f70370a9fea9c47b3092941b899750599cb2f2d0821e2d544f0841909042",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "f1.png",
+    "sha256": "494126b83f56283a1b69d6545733a16a46702f0cd0835cb1238ff56f575c30f3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "f2.png",
+    "sha256": "2e001d3f5952d78c3380b7a1d58be563bfc9e851017253060a31e0e4e0580a4e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "f3.png",
+    "sha256": "01bac498de8ac956c62d224d3e637105605cc243ea6b9c08b99cf2be0c33b8c4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "f4.png",
+    "sha256": "494126b83f56283a1b69d6545733a16a46702f0cd0835cb1238ff56f575c30f3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "f5.png",
+    "sha256": "2e001d3f5952d78c3380b7a1d58be563bfc9e851017253060a31e0e4e0580a4e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "f6.png",
+    "sha256": "01bac498de8ac956c62d224d3e637105605cc243ea6b9c08b99cf2be0c33b8c4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "f7.png",
+    "sha256": "494126b83f56283a1b69d6545733a16a46702f0cd0835cb1238ff56f575c30f3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "f8.png",
+    "sha256": "2e001d3f5952d78c3380b7a1d58be563bfc9e851017253060a31e0e4e0580a4e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "held-tab.png",
+    "sha256": "cee9bad2e0b2c576890e27c2a7a14bf76c6f89cb686a143cedf474ff34cd746f",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "released-tab.png",
+    "sha256": "01bac498de8ac956c62d224d3e637105605cc243ea6b9c08b99cf2be0c33b8c4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "second-tab.png",
+    "sha256": "494126b83f56283a1b69d6545733a16a46702f0cd0835cb1238ff56f575c30f3",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "enter.png",
+    "sha256": "216ed4c25910f56731d6d0ccaa03791f855d5cad69cbea69303f8d3ceeaf4d74",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "n4",
+    "name": "last-tab.png",
+    "sha256": "d5ab258901b580b1d048983fce4b05f0894d91ecddd4e8c71a5005d41a988142",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "delete",
+    "name": "0-start.png",
+    "sha256": "88a14ab6c4e3ca367be1d96f4c04a78f9598e8f0e25ef12e0b604e24a8ba31c4",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "delete",
+    "name": "select.png",
+    "sha256": "58c6b91864bd738283197e7f204ac6c2c8234fe57b26dfeac5aac5400cd93db1",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "delete",
+    "name": "delete.png",
+    "sha256": "18ccdcd790665da025245beb20688bd2e8dfde8ce127b9eeadf53740594de800",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "delete",
+    "name": "deleted.png",
+    "sha256": "23b5de3657b2217547d7915e56aec8747acd430c7fa27636aab5b0f944db9b92",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "delete",
+    "name": "refused.png",
+    "sha256": "47a9e266a3b6e67d6c131b0d6af603d5a63a308394ec6498f6aae2cd12a24673",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "delete",
+    "name": "restored.png",
+    "sha256": "b61292281fbe59eb12351317c54d7a5098a848326523a0dd17f9d62e6a5e0ce7",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "delete",
+    "name": "valid.png",
+    "sha256": "599c240218ca8395ba2ede49ce95b8e88a346d1651a7441765d06524a54c265e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "smoke",
+    "name": "0-start.png",
+    "sha256": "a5870fd87c42a03add79cfdca2cb82dac8f447c7855bcc4fbf077d2ecf0424af",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "smoke",
+    "name": "1-empty.png",
+    "sha256": "a5870fd87c42a03add79cfdca2cb82dac8f447c7855bcc4fbf077d2ecf0424af",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "smoke",
+    "name": "1-paint.png",
+    "sha256": "2617ed3b0554e2ab7d8c324cd8dd377d60c1ac9e50c4d24e3461c82f094f822e",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "smoke",
+    "name": "3-pan.png",
+    "sha256": "d55dc857d919698407db456177ab67d8d77788e523bd34498db3597815276ee0",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  },
+  {
+    "case": "smoke",
+    "name": "4-zoom.png",
+    "sha256": "c52f003483f15e967ac237bfe62111e420c7a5a1581331b9755b310130e133ba",
+    "retained": false,
+    "reason": "raw path-bearing capture kept private; selected identical crops published separately"
+  }
+]

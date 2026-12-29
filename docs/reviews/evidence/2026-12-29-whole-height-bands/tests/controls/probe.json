@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "passed": [
+    "canvas::independent_stack",
+    "compare::tests::independent_intervals",
+    "workspace::tests::compare::independent_cancellation",
+    "workspace::tests::pending::independent_identity"
+  ],
+  "failed": [],
+  "exe_sha": "bdb3a1f7b8e7c069b67da4aca48a4f6b1dad5fb14f7d2e27aeb3a1c9e520cb26"
+}

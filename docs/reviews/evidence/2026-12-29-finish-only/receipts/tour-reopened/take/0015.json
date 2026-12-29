@@ -1,0 +1,98 @@
+{
+  "camera": {
+    "center": [
+      0.5,
+      0.5
+    ],
+    "viewport_points": [
+      210.0,
+      67.0,
+      746.0,
+      678.0
+    ],
+    "zoom": 56.0
+  },
+  "commit": "0a0fb1a94e50767bae321ae9aee9954897c6733b",
+  "dirty": false,
+  "display_elevation": 0.03,
+  "elevation": 0.3,
+  "map": 1,
+  "map_label": "Fractional finishes",
+  "overlays": {
+    "clearance": null,
+    "collision": null,
+    "color_elevations": true,
+    "diagnostic_markers": true,
+    "generated_walls": true,
+    "grid": true,
+    "grid_visible": true,
+    "navigation": false
+  },
+  "paste": null,
+  "png_blake3": "a8733aa0705bc0ae3d4e775e2a6bb831e8f9b45d6bd99e68aa3b29d765572274",
+  "png_crc32": 2520752616,
+  "preset": "explicit",
+  "preview_3d": {
+    "fps": 12,
+    "frames": 64,
+    "sample": {
+      "actor": {
+        "center_m": [
+          -1.0,
+          0.775,
+          1.0
+        ],
+        "node": 11
+      },
+      "camera": {
+        "eye_m": [
+          -0.29198371790472943,
+          2.425,
+          1.0
+        ],
+        "yaw_rad": -1.5707963267948966
+      },
+      "cause": null,
+      "collision": "walk",
+      "edge": {
+        "from": 10,
+        "kind": "walk",
+        "to": 11
+      },
+      "frame": 15,
+      "input": 11,
+      "permission": true,
+      "sample": 6,
+      "seed": 334,
+      "step": 2,
+      "verdict": "moved"
+    },
+    "script_blake3": "fb2a0e7070c1079ca55c07d657c634ae1d4a3efe4e1e59beaedfdc9f186b7d6f",
+    "viewport_points": [
+      965.0,
+      52.0,
+      393.0,
+      221.0625
+    ]
+  },
+  "project": "$REVIEW/tour-reopened/project",
+  "project_label": "project",
+  "renderer": {
+    "backend": "Vulkan",
+    "driver": "Intel open-source Mesa driver",
+    "driver_info": "Mesa 26.3.1-arch1.3",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+  },
+  "scale": 1.0,
+  "seed": 334,
+  "selection": null,
+  "settle_frames": 12,
+  "shortcuts": "defaults",
+  "simulation_steps": 2,
+  "size": [
+    1366,
+    768
+  ],
+  "theme": "dark",
+  "visible_input_blake3": "a4ce98fe8c848533eed909006cda1013337958fed01707105c777ac7911ef640"
+}

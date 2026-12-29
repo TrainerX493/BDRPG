@@ -1,0 +1,22 @@
+6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db size=202426920 compiled=160
+linux-vdso.so.1 (0x00007fe21b085000)
+	libudev.so.1 => /usr/lib/libudev.so.1 (0x00007fe21affd000)
+	libgcc_s.so.1 => /usr/lib/libgcc_s.so.1 (0x00007fe21afd0000)
+	libm.so.6 => /usr/lib/libm.so.6 (0x00007fe213ac9000)
+	libc.so.6 => /usr/lib/libc.so.6 (0x00007fe213800000)
+	/lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007fe21b087000)
+2.4G	desktop/target
+cargo:rerun-if-changed=build.rs
+cargo:rerun-if-changed=src
+cargo:rerun-if-changed=Cargo.toml
+cargo:rerun-if-changed=Cargo.lock
+cargo:rerun-if-changed=../src
+cargo:rerun-if-changed=../Cargo.toml
+cargo:rerun-if-changed=../Cargo.lock
+cargo:rerun-if-changed=../crates/editor-model/src
+cargo:rerun-if-changed=../crates/editor-model/Cargo.toml
+cargo:rerun-if-changed=../rust-toolchain.toml
+cargo:rerun-if-changed=<repo>/.git/worktrees/review-i397-5c75337d-trial/HEAD
+cargo:rerun-if-changed=<repo>/.git/worktrees/review-i397-5c75337d-trial/index
+cargo:rustc-env=BDRPG_COMMIT=d68faca7d9469afabfe829b119c563f1f143f5ab
+cargo:rustc-env=BDRPG_DIRTY=false

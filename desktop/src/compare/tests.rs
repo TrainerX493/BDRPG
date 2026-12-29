@@ -34,51 +34,77 @@ fn plan(map: &Dungeon, filter: Filter, generated: bool) -> Plan {
 }
 
 #[test]
-fn bands_round_half_away_from_zero_like_elevations_even_out_of_range() {
-    for tenths in Elevation::MIN_TENTHS..=Elevation::MAX_TENTHS {
-        assert_eq!(
-            band(tenths),
-            i32::from(at(tenths).rounded_level()),
-            "{tenths}"
-        );
+fn whole_bands_obey_the_signed_half_open_interval_even_out_of_range() {
+    for (ticks, expected) in [
+        (-151, -2),
+        (-150, -2),
+        (-149, -1),
+        (-60, -1),
+        (-51, -1),
+        (-50, -1),
+        (-49, 0),
+        (0, 0),
+        (49, 0),
+        (50, 0),
+        (51, 1),
+        (60, 1),
+        (149, 1),
+        (150, 1),
+        (151, 2),
+    ] {
+        assert_eq!(view_band(at(ticks)), expected, "{ticks}");
     }
-    assert_eq!(
-        band(Elevation::MAX_TENTHS + 15),
-        band(Elevation::MAX_TENTHS) + 2
-    );
-    assert_eq!(
-        band(Elevation::MIN_TENTHS - 15),
-        band(Elevation::MIN_TENTHS) - 2
-    );
+    let interval = |ticks: i64, band: i64| {
+        // An independent oracle based on the interval, not the division that
+        // implements it. Widen so testing a signed extreme cannot overflow.
+        let center = i128::from(band) * 100;
+        let h = i128::from(ticks);
+        assert!(center - 50 < h && h <= center + 50, "{ticks} in {band}");
+    };
+    for ticks in Elevation::MIN_TENTHS..=Elevation::MAX_TENTHS {
+        let band = i64::from(view_band(at(ticks)));
+        interval(i64::from(ticks), band);
+    }
+    for ticks in [
+        i64::MIN,
+        i64::MAX,
+        i64::from(Elevation::MAX_TENTHS) + i64::from(MAX_HEIGHT_TENTHS),
+        i64::from(Elevation::MIN_TENTHS) - i64::from(MAX_HEIGHT_TENTHS),
+    ] {
+        interval(ticks, band_at_ticks(ticks));
+    }
+    assert_eq!(editable_bands(), -1..=1);
 }
 
 #[test]
 fn following_draws_the_exact_heights_that_land_on_the_active_band() {
     let mut settings = Settings::new(MapId(2));
-    // Without an offset, band 4 is 3.5 up to 4.4.
-    let shown = |s: &Settings| {
-        (25..=55)
-            .filter(|&t| s.filter(4).shows(at(t)))
+    let shown = |s: &Settings, active, from, to| {
+        (from..=to)
+            .filter(|&t| s.filter(active).shows(at(t)))
             .collect::<Vec<_>>()
     };
-    assert_eq!(shown(&settings), (35..=44).collect::<Vec<_>>());
-    // Lifted by 2.5, the reference's 1.0 to 1.9 lands on 3.5 to 4.4.
+    // Band 1 is 0.51 through 1.50, including read-only heights.
+    assert_eq!(shown(&settings, 1, 25, 175), (51..=150).collect::<Vec<_>>());
+    // An exact fractional offset can split a reference's own band.
     settings.offset.height_tenths = 25;
-    assert_eq!(shown(&settings), Vec::<i32>::new());
-    assert_eq!(
-        (0..=30)
-            .filter(|&t| settings.filter(4).shows(at(t)))
-            .collect::<Vec<_>>(),
-        (10..=19).collect::<Vec<_>>()
-    );
-    // Lowered: the reference's 6.5 to 7.4 lands on band 4.
+    assert_eq!(shown(&settings, 1, 0, 150), (26..=125).collect::<Vec<_>>());
+    // The same half-boundary convention on the negative side, after lowering.
     settings.offset.height_tenths = -30;
     assert_eq!(
-        (50..=80)
-            .filter(|&t| settings.filter(4).shows(at(t)))
-            .collect::<Vec<_>>(),
-        (65..=74).collect::<Vec<_>>()
+        shown(&settings, -1, -150, 0),
+        (-119..=-20).collect::<Vec<_>>()
     );
+
+    // A translated height may be beyond stored Elevation; do not clamp or
+    // wrap it before testing the active band's exact interval.
+    settings.offset.height_tenths = MAX_HEIGHT_TENTHS;
+    assert!(!settings
+        .filter(view_band(at(Elevation::MAX_TENTHS)))
+        .shows(at(Elevation::MAX_TENTHS)));
+    assert!(settings
+        .filter(view_band(at(Elevation::MAX_TENTHS)))
+        .shows(at(Elevation::MIN_TENTHS)));
 }
 
 #[test]
@@ -89,10 +115,10 @@ fn a_fixed_band_ignores_the_active_band_and_the_height_offset() {
     for active in [-3, 0, 9] {
         let filter = settings.filter(active);
         assert_eq!(
-            (-30..=10)
+            (-180..=10)
                 .filter(|&t| filter.shows(at(t)))
                 .collect::<Vec<_>>(),
-            (-14..=-5).collect::<Vec<_>>()
+            (-149..=-50).collect::<Vec<_>>()
         );
     }
 }
@@ -143,7 +169,7 @@ fn choosing_a_new_reference_resets_alignment_but_keeps_display_choices() {
         z: -2,
         height_tenths: 5,
     };
-    s.band = Band::Fixed(2);
+    s.band = Band::Fixed(1);
     let kept = *s;
     // Choosing the same reference again changes nothing.
     assert!(comparisons.set_reference(MapId(1), MapId(2)));
@@ -317,32 +343,41 @@ fn only_floors_and_boundaries_at_the_filtered_heights_are_drawn() {
     let map = map(
         &[
             cell(0, 0, 0),
-            cell(0, 0, 40),
-            cell(1, 0, 45),
-            cell(2, 0, 30),
+            cell(0, 0, 100),
+            cell(1, 0, 150),
+            cell(2, 0, 151),
+            cell(3, 0, 50),
         ],
         &[
             Edit::SetBoundary(NodeId(1), Side::North, wall(1)),
             Edit::SetBoundary(NodeId(2), Side::North, wall(2)),
+            Edit::SetBoundary(NodeId(4), Side::North, wall(3)),
         ],
     );
-    let filter = Settings::new(MapId(2)).filter(4);
+    let filter = Settings::new(MapId(2)).filter(1);
     let plan = plan(&map, filter, false);
-    // 4.0 and 4.5 are band 4 and 5; only the floor at 4.0 is drawn, over the one below it.
-    assert_eq!(plan.exact, BTreeSet::from([40]));
-    assert_eq!(plan.floors, [[[0, 0], [1, 1]]]);
-    assert_eq!(plan.lines, [(cell(0, 0, 40).edge(Side::North), Line::Wall)]);
-    // Lowered by 3.5, 4.0 lands on 0.5, which is band 1, and 4.5 lands on 1.0.
-    let mut lowered = Settings::new(MapId(2));
-    lowered.offset.height_tenths = -35;
-    let plan = self::plan(&map, lowered.filter(1), false);
-    assert_eq!(plan.exact, BTreeSet::from([40, 45]));
+    // 1.00 and 1.50 share band 1, but 1.51 and 0.50 do not.
+    assert_eq!(plan.exact, BTreeSet::from([100, 150]));
     assert_eq!(plan.floors, [[[0, 0], [2, 1]]]);
-    // Lowered by 4.0, only 3.6 to 4.4 land on band 0, so not 3.0 or 4.5.
-    lowered.offset.height_tenths = -40;
+    assert_eq!(
+        plan.lines,
+        [(cell(0, 0, 100).edge(Side::North), Line::Wall)]
+    );
+    // Lowering by 0.50 puts 1.00 in band 0, but 1.50 and 1.51 in band 1.
+    let mut lowered = Settings::new(MapId(2));
+    lowered.offset.height_tenths = -50;
+    let plan = self::plan(&map, lowered.filter(1), false);
+    assert_eq!(plan.exact, BTreeSet::from([150, 151]));
+    assert_eq!(plan.floors, [[[1, 0], [3, 1]]]);
+    assert_eq!(
+        plan.lines,
+        [(cell(2, 0, 151).edge(Side::North), Line::Wall)]
+    );
+    // Lowering by 1.00 puts 1.00 and 1.50 in band 0, not 1.51 or 0.50.
+    lowered.offset.height_tenths = -100;
     assert_eq!(
         self::plan(&map, lowered.filter(0), false).exact,
-        BTreeSet::from([40])
+        BTreeSet::from([100, 150])
     );
 }
 
@@ -358,7 +393,7 @@ fn generated_walls_match_compile_and_give_way_to_authored_boundaries() {
     };
     // Two rooms a step apart, with a door on one outer side and an opening between them.
     let map = map(
-        &[cell(0, 0, 0), cell(1, 0, 0), cell(2, 0, 10), cell(0, 1, 0)],
+        &[cell(0, 0, 0), cell(1, 0, 0), cell(2, 0, 51), cell(0, 1, 0)],
         &[
             Edit::SetBoundary(NodeId(1), Side::West, door),
             Edit::SetBoundary(NodeId(2), Side::East, opening),
@@ -460,9 +495,9 @@ fn offsets_parse_whole_cells_and_heights_with_one_decimal_place() {
 
 #[test]
 fn a_fixed_band_is_kept_to_the_editable_levels() {
-    assert_eq!(Band::Fixed(99).clamped(), Band::Fixed(12));
-    assert_eq!(Band::Fixed(-40).clamped(), Band::Fixed(-12));
-    assert_eq!(Band::Fixed(3).clamped(), Band::Fixed(3));
+    assert_eq!(Band::Fixed(99).clamped(), Band::Fixed(1));
+    assert_eq!(Band::Fixed(-40).clamped(), Band::Fixed(-1));
+    assert_eq!(Band::Fixed(0).clamped(), Band::Fixed(0));
     assert_eq!(Band::Follow.clamped(), Band::Follow);
 }
 

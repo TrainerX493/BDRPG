@@ -1,0 +1,27 @@
+{
+  "patch_sha256": "ad11962a3077fa89f2c0bb1b1a63ccfb585fd12d56775a3284240af18d5ddaf2",
+  "log_sha256": "46ee9a2a03f0c4f13ed50a41847f0f8583be149ffa84a11989c8aa3ef7b069ee",
+  "cases": [
+    {
+      "test": "shortcuts::tests::palette_dismissals_cannot_pick_another_tool_or_edit_the_map",
+      "verdict": "assertion failure",
+      "location": "src/shortcuts.rs",
+      "line": "2726",
+      "assertion": "assertion failed: !e.canvas.palette_open() && e.session.tool == Tool::Wall"
+    },
+    {
+      "test": "workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "625",
+      "assertion": "assertion failed: !h.state().canvas.palette_open()"
+    },
+    {
+      "test": "workspace::tests::selection::the_palette_and_inspection_stop_placing_but_keep_the_copy",
+      "verdict": "assertion failure",
+      "location": "src/workspace/tests/selection.rs",
+      "line": "1218",
+      "assertion": "assertion failed: !h.state().canvas.palette_open()"
+    }
+  ]
+}
