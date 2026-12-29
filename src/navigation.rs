@@ -66,14 +66,14 @@ pub struct PlanBoundary {
     pub blocks: Vec<Block>,
 }
 
-/// `opening` is the floor that a door's opening counts from: the highest one joined through
-/// it (owner decision, 2026-12-28). It moves only the bar's bottom. The jambs and the top stay
-/// with the painted tile, so the frame never blocks a way that a level doorway leaves open.
+/// A door's opening counts from the highest floor joined through it (owner decision,
+/// 2026-12-28). That moves only the bottom of the lintel. The jambs and the frame's top stay
+/// with the painted floor, so the frame blocks nothing that a level doorway leaves open.
 fn boundary_blocks(
     edge: Edge,
     kind: BoundaryKind,
     dimensions: Dimensions,
-    opening: Elevation,
+    highest_joined: Elevation,
 ) -> Vec<Block> {
     let [[x, z], [end_x, _]] = edge.endpoints();
     let along_x = x != end_x;
@@ -106,9 +106,10 @@ fn boundary_blocks(
                 section(0.0, jamb, bottom),
                 section(cell - jamb, cell, bottom),
             ];
-            let bar = dimensions.height_mm10(opening) + i64::from(dimensions.door_height_mm) * 10;
-            if bar < top {
-                blocks.push(section(jamb, cell - jamb, bar));
+            let lintel =
+                dimensions.height_mm10(highest_joined) + i64::from(dimensions.door_height_mm) * 10;
+            if lintel < top {
+                blocks.push(section(jamb, cell - jamb, lintel));
             }
             blocks
         }
@@ -181,8 +182,8 @@ impl Dungeon {
         let mut generated_walls = BTreeMap::new();
         let mut generated = Vec::new();
         let mut stepped_faces = Vec::new();
-        // The highest floor joined through each door that joins any.
-        let mut openings = BTreeMap::new();
+        // For each door that joins floors.
+        let mut highest_joined = BTreeMap::new();
         for (&from, &cell) in self.floors().iter() {
             for side in Side::ALL {
                 let edge = cell.edge(side);
@@ -223,7 +224,7 @@ impl Dungeon {
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
                     joined = true;
                     if boundary.is_some_and(|b| b.kind == BoundaryKind::Door) {
-                        let highest = openings.entry(edge).or_insert(cell.level);
+                        let highest = highest_joined.entry(edge).or_insert(cell.level);
                         *highest = next.level.max(*highest);
                     }
                 }
@@ -253,8 +254,9 @@ impl Dungeon {
         // The links decide how high each door opens, but the order here is the contract:
         // authored boundaries, generated walls, surfaces, ramps.
         for (&edge, &boundary) in self.boundaries().iter() {
-            let opening = openings.get(&edge).copied().unwrap_or(edge.level());
-            let blocks = boundary_blocks(edge, boundary.kind, dimensions, opening);
+            let highest = highest_joined.get(&edge).copied();
+            let highest = highest.unwrap_or(edge.level());
+            let blocks = boundary_blocks(edge, boundary.kind, dimensions, highest);
             for &block in &blocks {
                 insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
             }
@@ -458,7 +460,8 @@ impl CompiledMap {
             .contains(&(from, side.heading().index()))
     }
 
-    /// Every authored boundary in edge order. An opening has no blocks.
+    /// Every authored boundary in edge order. An opening has no blocks. A door has its two
+    /// jambs, then the lintel unless the doorway reaches the top of the frame.
     pub fn boundaries(&self) -> &[PlanBoundary] {
         &self.boundaries
     }

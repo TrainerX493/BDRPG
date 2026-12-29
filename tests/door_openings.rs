@@ -216,13 +216,15 @@ fn only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out() {
 fn an_opening_follows_the_highest_linked_floor_only() {
     let dims = Dimensions::default();
     let east = |ticks| cell(1, 0, ticks);
-    let map = Dungeon::default()
-        .edited(&[
+    let edge = cell(0, 0, 0).edge(Side::East);
+    let map = |edits: &[Edit]| {
+        let painted = [
             Edit::Paint(LOW, cell(0, 0, 0)),
             door(LOW, Side::East, LOWER_DOOR),
-        ])
-        .unwrap();
-    let edge = map.floors()[&LOW].edge(Side::East);
+        ];
+        let edits = [&painted, edits].concat();
+        Dungeon::default().edited(&edits).unwrap()
+    };
     let wall = |id| {
         boundary(
             NodeId(id),
@@ -237,6 +239,8 @@ fn an_opening_follows_the_highest_linked_floor_only() {
         (vec![paint(20, 0)], 1750, 0),
         (vec![paint(20, -10)], 1750, 0),
         (vec![paint(20, 25)], 1750, 25),
+        // Whichever of the two floors has the lower ID.
+        (vec![paint(2, 25)], 1750, 25),
         (vec![paint(20, 25), wall(20)], 1750, 0),
         (vec![paint(20, 71)], 1750, 0),
         // Several floors in the column, and the highest one behind a wall or out of reach.
@@ -249,10 +253,7 @@ fn an_opening_follows_the_highest_linked_floor_only() {
         (vec![paint(20, 31), paint(21, 90)], 2250, 90),
     ] {
         let what = format!("{edits:?} within {limit} mm");
-        let compiled = map
-            .edited(&edits)
-            .unwrap()
-            .compile_with_ordinary_step_mm(limit);
+        let compiled = map(&edits).compile_with_ordinary_step_mm(limit);
         let level = Elevation::from_tenths(opening).unwrap();
         assert!(
             same(blocks(&compiled, edge), &frame(edge, dims, level)),
@@ -261,8 +262,7 @@ fn an_opening_follows_the_highest_linked_floor_only() {
     }
 
     // A level doorway with a second floor over one of its two tiles, seen from both sides.
-    let level = map.edited(&[paint(20, 0), Edit::Paint(NodeId(21), cell(0, 0, 25))]);
-    let compiled = level.unwrap().compile();
+    let compiled = map(&[paint(20, 0), Edit::Paint(NodeId(21), cell(0, 0, 25))]).compile();
     let above = Elevation::from_tenths(25).unwrap();
     assert!(same(blocks(&compiled, edge), &frame(edge, dims, above)));
 }
