@@ -2433,7 +2433,14 @@ fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_
             Cell::new(0, 0, 4),
             Cell::new(2, 0, 0),
         ],
-        &[Edit::SetBoundary(NodeId(1), Side::East, gate)],
+        &[
+            Edit::SetBoundary(NodeId(1), Side::East, gate),
+            // 1 mm too low for the body, whichever floor the doorway counts from.
+            Edit::SetDimensions(bdrpg::metrics::Dimensions {
+                door_height_mm: 1799,
+                ..bdrpg::metrics::Dimensions::default()
+            }),
+        ],
     );
     assert_eq!(editor.diagnostics().next(), Some(MissingStart));
     assert!(editor.set_start(NodeId(1)).unwrap());

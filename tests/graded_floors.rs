@@ -532,20 +532,26 @@ fn stepped_fronts_belong_only_to_unambiguous_ordinary_rises() {
         .unwrap()
         .compile();
     assert_eq!(map.step_risers().len(), 2);
-    // A door on either floor keeps the front (#313), and so does one whose head
-    // is too low to climb through.
+    // A door on either floor keeps the front (#313), and so does one that is too
+    // low to climb through.
     let ordinary = Traversal::Walk;
-    for (rise, floor, side, clear) in [
-        (15, A, Side::North, true),
-        (15, B, Side::South, true),
-        (40, B, Side::South, true),
-        (40, A, Side::North, false),
+    for (rise, floor, side, door_height_mm, clear) in [
+        (15, A, Side::North, 2200, true),
+        (15, B, Side::South, 2200, true),
+        (40, B, Side::South, 2200, true),
+        (40, A, Side::North, 2200, true),
+        (40, A, Side::North, 1799, false),
     ] {
+        let dimensions = Dimensions {
+            door_height_mm,
+            ..Dimensions::default()
+        };
         let map = Dungeon::default()
             .edited(&[
                 Edit::Paint(A, cell(0, 2, 0)),
                 Edit::Paint(B, cell(0, 1, rise)),
                 Edit::SetBoundary(floor, side, boundary(BoundaryKind::Door)),
+                Edit::SetDimensions(dimensions),
             ])
             .unwrap()
             .compile();

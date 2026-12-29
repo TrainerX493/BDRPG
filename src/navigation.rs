@@ -66,20 +66,25 @@ pub struct PlanBoundary {
     pub blocks: Vec<Block>,
 }
 
-fn boundary_blocks(edge: Edge, kind: BoundaryKind, dimensions: Dimensions) -> Vec<Block> {
+/// `opening` is the floor that a door's opening counts from: the highest one joined through
+/// it (owner decision, 2026-12-28). It moves only the bar's bottom. The jambs and the top stay
+/// with the painted tile, so the frame never blocks a way that a level doorway leaves open.
+fn boundary_blocks(
+    edge: Edge,
+    kind: BoundaryKind,
+    dimensions: Dimensions,
+    opening: Elevation,
+) -> Vec<Block> {
     let [[x, z], [end_x, _]] = edge.endpoints();
     let along_x = x != end_x;
     let cell = f64::from(dimensions.cell_mm);
-    let height = i64::from(dimensions.wall_height_mm) * 10;
     let half = f64::from(dimensions.wall_thickness_mm) / 2.0;
-    let (x, y, z) = (
-        x as f64 * cell,
-        dimensions.height_mm10(edge.level()),
-        z as f64 * cell,
-    );
+    let (x, z) = (x as f64 * cell, z as f64 * cell);
+    let bottom = dimensions.height_mm10(edge.level());
+    let top = bottom + i64::from(dimensions.wall_height_mm) * 10;
     let section = |from: f64, to: f64, low: i64| {
-        let low = (y + low) as f64 / 10.0;
-        let high = (y + height) as f64 / 10.0;
+        let low = low as f64 / 10.0;
+        let high = top as f64 / 10.0;
         if along_x {
             Block {
                 min: [x + from, low, z - half],
@@ -94,14 +99,18 @@ fn boundary_blocks(edge: Edge, kind: BoundaryKind, dimensions: Dimensions) -> Ve
     };
     match kind {
         BoundaryKind::Opening => Vec::new(),
-        BoundaryKind::Wall => vec![section(0.0, cell, 0)],
+        BoundaryKind::Wall => vec![section(0.0, cell, bottom)],
         BoundaryKind::Door => {
             let jamb = (cell - f64::from(dimensions.door_width_mm)) / 2.0;
-            vec![
-                section(0.0, jamb, 0),
-                section(cell - jamb, cell, 0),
-                section(jamb, cell - jamb, i64::from(dimensions.door_height_mm) * 10),
-            ]
+            let mut blocks = vec![
+                section(0.0, jamb, bottom),
+                section(cell - jamb, cell, bottom),
+            ];
+            let bar = dimensions.height_mm10(opening) + i64::from(dimensions.door_height_mm) * 10;
+            if bar < top {
+                blocks.push(section(jamb, cell - jamb, bar));
+            }
+            blocks
         }
     }
 }
@@ -170,38 +179,10 @@ impl Dungeon {
         let mut over_limit_steps = BTreeSet::new();
         let mut boundaries = Vec::new();
         let mut generated_walls = BTreeMap::new();
+        let mut generated = Vec::new();
         let mut stepped_faces = Vec::new();
-        let mut solids = Solids::new(dimensions);
-        let exact_grid = (self.smooth_uphill_tiles().next().is_some()
-            || self
-                .finishes()
-                .any(|(_, _, f)| f == crate::dungeon::Finish::Ramp))
-        .then(|| exact::Grid::new(dimensions, self.layout().subdivisions()));
-        let mut exact_solids = Vec::new();
-        for (&edge, &boundary) in self.boundaries().iter() {
-            let blocks = boundary_blocks(edge, boundary.kind, dimensions);
-            for (i, &block) in blocks.iter().enumerate() {
-                let source = Obstruction::AuthoredBoundary(edge, boundary.id);
-                solids.insert_flat(source, block);
-                if let Some(grid) = exact_grid {
-                    let base = dimensions.height_mm10(edge.level());
-                    // Door sections are the two jambs and then the lintel.
-                    let lower = base
-                        + if i == 2 {
-                            i64::from(dimensions.door_height_mm) * 10
-                        } else {
-                            0
-                        };
-                    let upper = base + i64::from(dimensions.wall_height_mm) * 10;
-                    exact_solids.push((source, grid.block(block, lower, upper)));
-                }
-            }
-            boundaries.push(PlanBoundary {
-                edge,
-                boundary,
-                blocks: blocks.into_iter().map(Block::meters).collect(),
-            });
-        }
+        // The highest floor joined through each door that joins any.
+        let mut openings = BTreeMap::new();
         for (&from, &cell) in self.floors().iter() {
             for side in Side::ALL {
                 let edge = cell.edge(side);
@@ -241,25 +222,50 @@ impl Dungeon {
                         .map_or(Travel::Walk, |door| Travel::Door(door.id));
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
                     joined = true;
-                }
-                if self.exterior_walls() && !joined && !authored {
-                    let block = boundary_blocks(edge, BoundaryKind::Wall, dimensions)[0];
-                    generated_walls.insert(edge, block.meters());
-                    let source = Obstruction::GeneratedWall(edge);
-                    solids.insert_flat(source, block);
-                    if let Some(grid) = exact_grid {
-                        let base = dimensions.height_mm10(edge.level());
-                        exact_solids.push((
-                            source,
-                            grid.block(
-                                block,
-                                base,
-                                base + i64::from(dimensions.wall_height_mm) * 10,
-                            ),
-                        ));
+                    if boundary.is_some_and(|b| b.kind == BoundaryKind::Door) {
+                        let highest = openings.entry(edge).or_insert(cell.level);
+                        *highest = next.level.max(*highest);
                     }
                 }
+                if self.exterior_walls() && !joined && !authored {
+                    let block =
+                        boundary_blocks(edge, BoundaryKind::Wall, dimensions, edge.level())[0];
+                    generated_walls.insert(edge, block.meters());
+                    generated.push((Obstruction::GeneratedWall(edge), block));
+                }
             }
+        }
+        let mut solids = Solids::new(dimensions);
+        let exact_grid = (self.smooth_uphill_tiles().next().is_some()
+            || self
+                .finishes()
+                .any(|(_, _, f)| f == crate::dungeon::Finish::Ramp))
+        .then(|| exact::Grid::new(dimensions, self.layout().subdivisions()));
+        let mut exact_solids = Vec::new();
+        let mut insert = |source, block: Block| {
+            solids.insert_flat(source, block);
+            if let Some(grid) = exact_grid {
+                // Whole tenths of a millimeter, so this gives back the exact heights.
+                let [low, high] = [block.min[1], block.max[1]].map(|y| (y * 10.0).round() as i64);
+                exact_solids.push((source, grid.block(block, low, high)));
+            }
+        };
+        // The links decide how high each door opens, but the order here is the contract:
+        // authored boundaries, generated walls, surfaces, ramps.
+        for (&edge, &boundary) in self.boundaries().iter() {
+            let opening = openings.get(&edge).copied().unwrap_or(edge.level());
+            let blocks = boundary_blocks(edge, boundary.kind, dimensions, opening);
+            for &block in &blocks {
+                insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
+            }
+            boundaries.push(PlanBoundary {
+                edge,
+                boundary,
+                blocks: blocks.into_iter().map(Block::meters).collect(),
+            });
+        }
+        for (source, block) in generated {
+            insert(source, block);
         }
         let layout = self.layout();
         let scale = f64::from(dimensions.cell_mm) / f64::from(layout.subdivisions());
