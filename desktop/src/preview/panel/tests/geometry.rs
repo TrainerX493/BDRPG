@@ -157,16 +157,26 @@ fn geometry_cycles_in_the_stopped_dock_without_authoring_or_playing() {
             .shapes
             .iter()
             .find_map(|shape| match &shape.shape {
-                egui::Shape::Mesh(mesh) if mesh.texture_id == id => Some(mesh.calc_bounds()),
+                // Pinned egui paints an unrotated Image as a textured RectShape.
+                egui::Shape::Rect(rect)
+                    if rect
+                        .brush
+                        .as_ref()
+                        .is_some_and(|brush| brush.fill_texture_id == id) =>
+                {
+                    Some(rect.rect.intersect(shape.clip_rect))
+                }
                 _ => None,
             })
             .expect("Geometry texture is actually drawn");
+        assert!(rect.width() > 20. && rect.height() > 12.);
         let at = rect.center();
         batch(
             &mut h,
             vec![Event::PointerMoved(at), native::primary(at, true)],
         );
         let moved = at + egui::vec2(10., 6.);
+        assert!(rect.contains(moved));
         batch(
             &mut h,
             vec![Event::PointerMoved(moved), native::primary(moved, false)],
