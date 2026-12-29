@@ -1,0 +1,100 @@
+{
+  "commit": "668349a900e6594109346afdfd1eca503dcda10d",
+  "files": [
+    {
+      "file": "after/a-1280-720-1-0.png",
+      "sha256": "7f0341d2f898da348766c777b0e167de38d63d6060d92e682848559d1d41562d",
+      "size": 48472
+    },
+    {
+      "file": "after/b-1280-720-1-5.png",
+      "sha256": "327867e9158f616189560848c4f4693e087f5c455a8b5f9b87b23f0c9cca54ea",
+      "size": 88398
+    },
+    {
+      "file": "after/c-1366-768-1-0.png",
+      "sha256": "cb0f3533c5b16b0d59b69a5a7a6dde581400be105675659517a7612f9f55e25f",
+      "size": 49133
+    },
+    {
+      "file": "after/d-1366-768-1-5.png",
+      "sha256": "9a4ebcc37cb0dc402067a8c69535c57c4b4ca4eb32723a03e71c1ab57b41aced",
+      "size": 92581
+    },
+    {
+      "file": "before/a-1280-720-1-0.png",
+      "sha256": "3e28a4ac6ae8a1babc5f5d1371d48c39f692f8d7d722ba5079a0825197d8b49c",
+      "size": 48195
+    },
+    {
+      "file": "before/b-1280-720-1-5.png",
+      "sha256": "3b8704d67b5b342fb6a61ecd6d86fa3190aa76b6c46dd17461ed8d829985b64b",
+      "size": 87846
+    },
+    {
+      "file": "before/c-1366-768-1-0.png",
+      "sha256": "d448cce92b46967666db90565974de5592b10bbdd7210d3691e7e5e873f433fb",
+      "size": 48849
+    },
+    {
+      "file": "before/d-1366-768-1-5.png",
+      "sha256": "8be9e3cc3751d30e1df36f7529a038cd6a28a2dddda1c3cc0a87f5da3c978dc8",
+      "size": 92007
+    },
+    {
+      "file": "candidate-iso/a-1280-720-1-0.png",
+      "sha256": "bc991df0e0f54a1901975bc6e327990c4de2497425657b2875d2dcb1beaea50e",
+      "size": 50193
+    },
+    {
+      "file": "candidate-iso/b-1280-720-1-5.png",
+      "sha256": "23da71c249f141793b07b7fa8e78ce6b74a74b82917fcbf5770c6a4059af2632",
+      "size": 91630
+    },
+    {
+      "file": "candidate-iso/c-1366-768-1-0.png",
+      "sha256": "221df2c9471fdbca9769b25fd25f9588e80df284be6e2410a9d7a5b4625cc94d",
+      "size": 50981
+    },
+    {
+      "file": "candidate-iso/d-1366-768-1-5.png",
+      "sha256": "8be30c1b3ba72efd27557f61c1c87d419139d04bedc17fab57afd4cfacaf5eac",
+      "size": 95937
+    },
+    {
+      "file": "candidate-iso/d-short-iso.png",
+      "sha256": "0b96a64963ed799fba668629ea58bea2257be81e27549f6c9e48e4627f26b7d6",
+      "size": 98196
+    },
+    {
+      "file": "diff/a-1280-720-1-0.png",
+      "sha256": "9983296e7ac022dd2dce46bf8377317aaca061bb0d99b6ac1a2e74a7d4f330a3",
+      "size": 41371
+    },
+    {
+      "file": "diff/b-1280-720-1-5.png",
+      "sha256": "13f416faf0af5b26b0602213e8a5c87c454c26c2c6bbdaa9230135b662651cbe",
+      "size": 63873
+    },
+    {
+      "file": "diff/c-1366-768-1-0.png",
+      "sha256": "7143ace7d26d5f67511814efb0739fa119b3ab412b6f23d8d393cbae04b56402",
+      "size": 42078
+    },
+    {
+      "file": "diff/d-1366-768-1-5.png",
+      "sha256": "3a27e68f33a3f6d9c00144b96e0f888836c930d57037ec8e24191446b877eaee",
+      "size": 66290
+    },
+    {
+      "file": "manifest.json",
+      "sha256": "5365f1d353e503abab00d61485e0f5b9dad97f9c63172933e9dad9e8ffc3f0e6",
+      "size": 2778
+    },
+    {
+      "file": "report.html",
+      "sha256": "926f0fa70d8c7bbbf330fa5af7f47a221bf8128d50dc5c599062ca3b957161f9",
+      "size": 1775964
+    }
+  ]
+}

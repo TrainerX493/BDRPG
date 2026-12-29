@@ -1,0 +1,18 @@
+Running as unit: run-p2945151-i2936473.scope; invocation ID: 9ab584c246214e1a8907f671ca0bbfc7
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders' (2945153) panicked at src/preview/scene/orthographic.rs:923:21:
+assertion `left == right` failed
+  left: #1C_21_2B_FF
+ right: #56_69_7E_FF
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.00s
+

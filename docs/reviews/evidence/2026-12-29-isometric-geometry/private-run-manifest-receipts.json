@@ -1,0 +1,47 @@
+[
+  {
+    "run_manifest": "after-a.sha256",
+    "raw_sha256": "09f25d3b376f062ddb6c3a553f232835e903efdb8fe4adc52e2210d027f878dc",
+    "entries": 156
+  },
+  {
+    "run_manifest": "after-b.sha256",
+    "raw_sha256": "6848d7a7753c32395707fe3b5bd7be02ef665d6aaeced83ff9b21e2ce9b43022",
+    "entries": 127
+  },
+  {
+    "run_manifest": "after-c.sha256",
+    "raw_sha256": "6c320c381d161c413b6b077d3797bfada62d45520997e66c8b73a5b948461c97",
+    "entries": 148
+  },
+  {
+    "run_manifest": "after-d.sha256",
+    "raw_sha256": "dabd1514935b2572ff2119914afcad81d525481418bdf7dae6ee5deff0bc1883",
+    "entries": 148
+  },
+  {
+    "run_manifest": "complete-b.sha256",
+    "raw_sha256": "b4d2dfcae2b6712d23a61ef152a6eb3f930ca4945bb9fb9885af1f13a3d00d49",
+    "entries": 148
+  },
+  {
+    "run_manifest": "lifecycle-a.sha256",
+    "raw_sha256": "9604803a43df26e9497a5099dad34a5893a98aac265b3cf576d3434eb4658674",
+    "entries": 135
+  },
+  {
+    "run_manifest": "recover-b.sha256",
+    "raw_sha256": "e4673ce6519f11a9034f05cd452fb36c9e827b77e8ddd5b56a98a641f4837f72",
+    "entries": 129
+  },
+  {
+    "run_manifest": "reopen-a.sha256",
+    "raw_sha256": "26706fec213d2aef6f73d75daa5cc5fc4d4721eb1ac9c7c2edc41153a00f68ff",
+    "entries": 138
+  },
+  {
+    "run_manifest": "stock.sha256",
+    "raw_sha256": "8887392fc62a7fe412066e16e57c8b797d24dbe6adc234dc09d3e11cc2f277e4",
+    "entries": 128
+  }
+]

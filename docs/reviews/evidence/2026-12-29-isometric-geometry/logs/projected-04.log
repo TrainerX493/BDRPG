@@ -1,0 +1,16 @@
+Running as unit: run-p2945174-i2939715.scope; invocation ID: 59524f10825a4c2b85402860a9c009de
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::orthographic_pan_zoom_anchor_and_fit_use_metric_coordinates_in_all_views' (2945176) panicked at src/preview/scene/orthographic.rs:726:9:
+-76.7999999999999 != 153.60000000000002
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::orthographic_pan_zoom_anchor_and_fit_use_metric_coordinates_in_all_views ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::orthographic_pan_zoom_anchor_and_fit_use_metric_coordinates_in_all_views
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.02s
+

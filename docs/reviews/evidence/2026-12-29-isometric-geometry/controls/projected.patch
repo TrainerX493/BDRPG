@@ -1,0 +1,34 @@
+diff --git c/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 51bb3a5a..7967aeba 100644
+--- c/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -187,7 +187,7 @@ fn rasterize_camera(
+                 max[a] = max[a].max(screen[a]);
+             }
+         };
+-        if view == OrthographicView::Isometric {
++        if false && view == OrthographicView::Isometric {
+             // An oblique projection mixes signed world axes. The extrema can
+             // lie at mixed corners, not at min/max of the 3D box. Enclose all
+             // actual faces conservatively, including sloped parts, but draw
+@@ -215,7 +215,7 @@ fn rasterize_camera(
+         Some(camera) => Fit {
+             view,
+             size,
+-            min: camera.center,
++            min: if view == OrthographicView::Isometric { [0.; 2] } else { camera.center },
+             extent: [0.; 2],
+             pixels_per_meter: camera.pixels_per_meter(size)?,
+         },
+@@ -564,7 +564,10 @@ impl Raster {
+             return;
+         }
+         let i = y * w + x;
+-        if depth > self.depth[i] {
++        if self.fit.view == OrthographicView::Isometric {
++            if self.depth[i] != f64::NEG_INFINITY && depth >= self.depth[i] { return; }
++        }
++        if self.fit.view == OrthographicView::Isometric || depth > self.depth[i] {
+             self.depth[i] = depth;
+             self.image.pixels[i] = paint.color(along);
+         }

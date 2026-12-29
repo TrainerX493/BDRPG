@@ -1,0 +1,16 @@
+Running as unit: run-p2942507-i2942940.scope; invocation ID: 40504459fcaf4182917692d1b3a4c00b
+
+running 1 test
+
+thread 'preview::scene::orthographic::independent_east_door_oblique_ray_grid' (2942509) panicked at src/preview/scene/orthographic.rs:1609:9:
+assertion failed: (fit.min[a] + fit.extent[a] - high[a]).abs() < 1e-10
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::independent_east_door_oblique_ray_grid ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::independent_east_door_oblique_ray_grid
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 661 filtered out; finished in 0.00s
+

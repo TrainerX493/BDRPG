@@ -1,0 +1,16 @@
+Running as unit: run-p2947970-i2947951.scope; invocation ID: 94602e6f7410440f8949f9ca33e5d786
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::isometric_manual_clipping_keeps_real_ramp_step_door_gap_and_wall' (2947972) panicked at src/preview/scene/orthographic.rs:724:9:
+3.76586323460565 != 2.2376695479918314
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::isometric_manual_clipping_keeps_real_ramp_step_door_gap_and_wall ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::isometric_manual_clipping_keeps_real_ramp_step_door_gap_and_wall
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.00s
+

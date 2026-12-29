@@ -1,0 +1,462 @@
+[
+  {
+    "case": "a",
+    "folder": "after-a",
+    "physical_box": [
+      928,
+      73,
+      1272,
+      359
+    ],
+    "actual": [
+      1137,
+      281,
+      1156,
+      324
+    ],
+    "expected": [
+      1136.66,
+      280.59,
+      1157.35,
+      325.1
+    ],
+    "actions": "8edf5a98e557f2c33081b558bba30d5124d88592d2d8377b49def11a0c2d3f14",
+    "result": "3d051c148180c99c6356d208ee5e3062d5d37eab7ea44b44edd98c853cb12608",
+    "iso": "7ecc8f7d93630f1a97bfe8a722946a2451487bcecdf922c03afda6e6ebfe7d6d",
+    "fit": "7ecc8f7d93630f1a97bfe8a722946a2451487bcecdf922c03afda6e6ebfe7d6d",
+    "model": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+    "different": {
+      "zoom": 18288,
+      "pan": 25608,
+      "zoom2": 29932,
+      "manual": 18288
+    },
+    "measurements": [
+      {
+        "ms": 309768369,
+        "event": "actual-extent",
+        "extent": [
+          21,
+          34,
+          322,
+          251
+        ],
+        "expected": [
+          21,
+          34,
+          322,
+          251
+        ]
+      },
+      {
+        "ms": 309769030,
+        "event": "anchor",
+        "at": [
+          1146,
+          302
+        ],
+        "delta": [
+          -2,
+          -4,
+          2,
+          4
+        ]
+      },
+      {
+        "ms": 309770262,
+        "event": "pan",
+        "delta": [
+          -25,
+          16,
+          -25,
+          16
+        ]
+      },
+      {
+        "ms": 309770920,
+        "event": "second",
+        "at": [
+          1113,
+          296
+        ],
+        "delta": [
+          0,
+          0,
+          3,
+          9
+        ]
+      },
+      {
+        "ms": 309776070,
+        "event": "focus",
+        "target": 2,
+        "tabs": 24,
+        "rect": [
+          1060,
+          52,
+          1082,
+          70
+        ],
+        "bright": 20
+      },
+      {
+        "ms": 309784953,
+        "event": "focus",
+        "target": 3,
+        "tabs": 25,
+        "rect": [
+          1068,
+          52,
+          1093,
+          70
+        ],
+        "bright": 23
+      }
+    ]
+  },
+  {
+    "case": "b",
+    "folder": "complete-b",
+    "physical_box": [
+      752,
+      110,
+      1268,
+      359
+    ],
+    "actual": [
+      1047,
+      300,
+      1066,
+      343
+    ],
+    "expected": [
+      1046.82,
+      299.36,
+      1067.59,
+      344.06
+    ],
+    "actions": "21d08a484a7de949750b55c684ffc57b86a52b5ee3a8523c47b648707bcdb79e",
+    "result": "eaf7a60dc4c876dabeee9dfa1ae31ea2817c198a40f9804eb60fc98d4e1f2891",
+    "iso": "90aa656117b03d785f27916b2b5e579e6a5c4dbe5c55d8df373d9f26781123a8",
+    "fit": "90aa656117b03d785f27916b2b5e579e6a5c4dbe5c55d8df373d9f26781123a8",
+    "model": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+    "different": {
+      "zoom": 27170,
+      "pan": 33371,
+      "zoom2": 45771,
+      "manual": 27170
+    },
+    "measurements": [
+      {
+        "ms": 309868216,
+        "event": "actual-extent",
+        "extent": [
+          106,
+          14,
+          409,
+          233
+        ],
+        "expected": [
+          107,
+          15,
+          408,
+          231
+        ]
+      },
+      {
+        "ms": 309869054,
+        "event": "anchor",
+        "at": [
+          1056,
+          321
+        ],
+        "delta": [
+          -3,
+          -5,
+          3,
+          6
+        ]
+      },
+      {
+        "ms": 309870406,
+        "event": "pan",
+        "delta": [
+          -25,
+          -16,
+          -25,
+          -16
+        ]
+      },
+      {
+        "ms": 309871218,
+        "event": "second",
+        "at": [
+          1022,
+          282
+        ],
+        "delta": [
+          0,
+          -1,
+          6,
+          14
+        ]
+      },
+      {
+        "ms": 309877673,
+        "event": "focus",
+        "target": 2,
+        "tabs": 24,
+        "rect": [
+          949,
+          78,
+          984,
+          105
+        ],
+        "bright": 31
+      },
+      {
+        "ms": 309888896,
+        "event": "focus",
+        "target": 3,
+        "tabs": 25,
+        "rect": [
+          962,
+          78,
+          999,
+          105
+        ],
+        "bright": 33
+      }
+    ]
+  },
+  {
+    "case": "c",
+    "folder": "after-c",
+    "physical_box": [
+      1014,
+      73,
+      1358,
+      383
+    ],
+    "actual": [
+      1223,
+      293,
+      1242,
+      336
+    ],
+    "expected": [
+      1222.66,
+      292.59,
+      1243.35,
+      337.1
+    ],
+    "actions": "127818be08d839006f1e3a1b0304a4faa312680da32b02e0fb6d41be1010f558",
+    "result": "5fc59aac47cc1c579a4f3e58a769487ad1c63dc25a0345b2de84ac1220e5cf02",
+    "iso": "a0b1497c802503b16348073aefc7cf12950d2f7aa8e985051969816d3dcb5290",
+    "fit": "a0b1497c802503b16348073aefc7cf12950d2f7aa8e985051969816d3dcb5290",
+    "model": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+    "different": {
+      "zoom": 18288,
+      "pan": 28317,
+      "zoom2": 33974,
+      "manual": 18288
+    },
+    "measurements": [
+      {
+        "ms": 309906238,
+        "event": "actual-extent",
+        "extent": [
+          21,
+          46,
+          322,
+          263
+        ],
+        "expected": [
+          21,
+          46,
+          322,
+          263
+        ]
+      },
+      {
+        "ms": 309906908,
+        "event": "anchor",
+        "at": [
+          1232,
+          314
+        ],
+        "delta": [
+          -2,
+          -4,
+          2,
+          4
+        ]
+      },
+      {
+        "ms": 309908151,
+        "event": "pan",
+        "delta": [
+          -25,
+          -16,
+          -25,
+          -16
+        ]
+      },
+      {
+        "ms": 309908820,
+        "event": "second",
+        "at": [
+          1199,
+          276
+        ],
+        "delta": [
+          0,
+          0,
+          3,
+          9
+        ]
+      },
+      {
+        "ms": 309914003,
+        "event": "focus",
+        "target": 2,
+        "tabs": 24,
+        "rect": [
+          1146,
+          52,
+          1168,
+          70
+        ],
+        "bright": 20
+      },
+      {
+        "ms": 309923000,
+        "event": "focus",
+        "target": 3,
+        "tabs": 25,
+        "rect": [
+          1154,
+          52,
+          1179,
+          70
+        ],
+        "bright": 23
+      }
+    ]
+  },
+  {
+    "case": "d",
+    "folder": "after-d",
+    "physical_box": [
+      837,
+      110,
+      1353,
+      383
+    ],
+    "actual": [
+      1135,
+      319,
+      1156,
+      365
+    ],
+    "expected": [
+      1135.37,
+      317.62,
+      1158.14,
+      366.62
+    ],
+    "actions": "5859bf90bdfe3e0262577149294941ad5a0864f375fe29e279cdd6c9aebb7855",
+    "result": "4d1ededf6ed6459b0f3c8106762dd58514e9d97aef8bfd97b0c5419585a97c01",
+    "iso": "7dc52812894e4d77b795f8c613427ce376ca6d892ad4d2a1077f44eac460a2b3",
+    "fit": "7dc52812894e4d77b795f8c613427ce376ca6d892ad4d2a1077f44eac460a2b3",
+    "model": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+    "different": {
+      "zoom": 32598,
+      "pan": 39694,
+      "zoom2": 52486,
+      "manual": 32598
+    },
+    "measurements": [
+      {
+        "ms": 309936067,
+        "event": "actual-extent",
+        "extent": [
+          91,
+          15,
+          424,
+          255
+        ],
+        "expected": [
+          93,
+          16,
+          422,
+          254
+        ]
+      },
+      {
+        "ms": 309936920,
+        "event": "anchor",
+        "at": [
+          1145,
+          342
+        ],
+        "delta": [
+          -2,
+          -6,
+          4,
+          7
+        ]
+      },
+      {
+        "ms": 309938392,
+        "event": "pan",
+        "delta": [
+          -25,
+          -17,
+          -25,
+          -16
+        ]
+      },
+      {
+        "ms": 309939260,
+        "event": "second",
+        "at": [
+          1111,
+          299
+        ],
+        "delta": [
+          -1,
+          -1,
+          7,
+          16
+        ]
+      },
+      {
+        "ms": 309946160,
+        "event": "focus",
+        "target": 2,
+        "tabs": 24,
+        "rect": [
+          1034,
+          78,
+          1069,
+          105
+        ],
+        "bright": 31
+      },
+      {
+        "ms": 309957508,
+        "event": "focus",
+        "target": 3,
+        "tabs": 25,
+        "rect": [
+          1047,
+          78,
+          1084,
+          105
+        ],
+        "bright": 33
+      }
+    ]
+  }
+]

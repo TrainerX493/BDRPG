@@ -1,0 +1,16 @@
+Running as unit: run-p2945128-i2939708.scope; invocation ID: dc183610e5b449cfa2b4f81fb0f99f45
+
+running 1 test
+
+thread 'preview::scene::orthographic::tests::isometric_axes_and_fit_include_mixed_signed_corners' (2945130) panicked at src/preview/scene/orthographic.rs:726:9:
+-2.8284271247461903 != -4.242640687119286
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::scene::orthographic::tests::isometric_axes_and_fit_include_mixed_signed_corners ... FAILED
+
+failures:
+
+failures:
+    preview::scene::orthographic::tests::isometric_axes_and_fit_include_mixed_signed_corners
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.00s
+

@@ -1,0 +1,24 @@
+{"ms": 309841028, "event": "capture", "name": "0-start", "sha256": "4cba2cac348cdf5aeb06c131b43b79570d65ce0600c4d7b69337ea5b6a7d3812"}
+{"ms": 309841072, "event": "move", "at": [640, 717]}
+{"ms": 309841391, "event": "capture", "name": "start", "sha256": "4cba2cac348cdf5aeb06c131b43b79570d65ce0600c4d7b69337ea5b6a7d3812"}
+{"ms": 309841409, "event": "click", "at": [1164, 57], "button": "left"}
+{"ms": 309841839, "event": "move", "at": [640, 717]}
+{"ms": 309842089, "event": "capture", "name": "front", "sha256": "43a1be0ded0469a82d1aacf770e64489965a1e4d7b494e6a5eed545b542c9ab6"}
+{"ms": 309842102, "event": "buttons", "rects": [[752, 78, 833, 105], [845, 78, 904, 105], [916, 78, 950, 105], [962, 78, 999, 105]]}
+{"ms": 309842102, "event": "click", "at": [980, 91], "button": "left"}
+{"ms": 309842541, "event": "move", "at": [640, 717]}
+{"ms": 309842784, "event": "capture", "name": "iso", "sha256": "90aa656117b03d785f27916b2b5e579e6a5c4dbe5c55d8df373d9f26781123a8"}
+{"ms": 309842798, "event": "fit", "bounds": [752, 111, 1268, 358], "pixels": 20234}
+{"ms": 309842800, "event": "actual-extent", "extent": [106, 14, 409, 233], "expected": [107, 15, 408, 231]}
+{"ms": 309842803, "event": "door", "name": "iso", "box": [1047, 300, 1066, 343], "count": 434}
+{"ms": 309842803, "event": "move", "at": [1056, 321]}
+{"ms": 309842991, "event": "wheel", "at": [1056, 321], "steps": -32, "modifier": null}
+{"ms": 309843362, "event": "move", "at": [640, 717]}
+{"ms": 309843601, "event": "capture", "name": "zoom", "sha256": "0266dd85f10084f871917400c186407e9148e440681999580b04016389a42e05"}
+{"ms": 309843616, "event": "door", "name": "zoom", "box": [1044, 295, 1069, 349], "count": 751}
+{"ms": 309843616, "event": "anchor", "at": [1056, 321], "delta": [-3, -5, 3, 6]}
+{"ms": 309843616, "event": "drag", "at": [1010, 234], "by": [-25, 16], "button": "middle"}
+{"ms": 309844710, "event": "move", "at": [640, 717]}
+{"ms": 309844951, "event": "capture", "name": "pan", "sha256": "50f13abec641d3fe1a9b2d977809e83f97fe68e3255f1c08a61ec6553ce40623"}
+{"ms": 309844964, "event": "door", "name": "pan", "box": [1019, 311, 1044, 357], "count": 708}
+{"ms": 309844964, "event": "pan", "delta": [-25, 16, -25, 8]}

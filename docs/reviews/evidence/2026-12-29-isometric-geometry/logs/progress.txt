@@ -1,0 +1,605 @@
+2026-12-29T20:45:43+00:00 review #397/398 Second Lead Russell editor lane. Detached exact trial. Read AGENTS WORKFLOW reviewer prompt Master §7 UI Geometry TEST-PLAN and issue. No subagent tools. Pin rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5 lock 53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e
+2026-12-29T20:45:43+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:45:43+00:00 Btrfs min 9381724160 available RAM MemAvailable:   24379512 kB
+2026-12-29T20:45:44+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 12010504192 forecast 0.02 GiB above 6 GiB floor
+2026-12-29T20:45:44+00:00 fmt cwd=<worktrees>/review-i397-5c75337d-trial/desktop ['rustup', 'run', '1.100.1', 'cargo', 'fmt', '--', '--check'] free=12010504192
+2026-12-29T20:45:45+00:00 fmt exit=0 duration=1.0s minfree=12010504192 free=12010504192
+2026-12-29T20:45:45+00:00 fmt sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-29T20:45:45+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:45:45+00:00 Btrfs min 9381724160 available RAM MemAvailable:   24032232 kB
+2026-12-29T20:45:46+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 12010504192 forecast 2.8 GiB above 6 GiB floor
+2026-12-29T20:45:46+00:00 release cwd=<worktrees>/review-i397-5c75337d-trial ['tools/build-desktop.sh'] free=12010504192
+2026-12-29T20:45:59+00:00 ci-desktop-pull_request-steps cwd=<worktrees>/review-i397-5c75337d-trial ['gh', 'api', 'repos/TrainerX493/BDRPG/actions/jobs/162791808880'] free=12010504192
+2026-12-29T20:46:00+00:00 ci-desktop-pull_request-steps exit=0 duration=1.0s minfree=12010504192 free=12010504192
+2026-12-29T20:46:00+00:00 ci-desktop-pull_request-steps sha256=39886f18f4216106a9bd82ac9ef5513b64d27b32eeafaea678534a856cd57b03
+2026-12-29T20:46:00+00:00 https://github.com/TrainerX493/BDRPG/actions/runs/52608346932/job/162791808880 [('Set up job', 'success'), ('Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'success'), ("Install Bevy's Linux packages", 'success'), ('Install the pinned Rust toolchain', 'success'), ('Restore the Cargo cache', 'success'), ('Run cargo fmt --check', 'success'), ('Run cargo clippy --locked --all-targets -- -D warnings', 'success'), ('Run cargo clippy --locked --all-targets --features remote -- -D warnings', 'success'), ('Run cargo build --locked', 'success'), ('Run cargo test --locked', 'success'), ('Run cargo test --locked --features remote', 'success'), ('Save the Cargo cache', 'skipped'), ('Show free disk space', 'success'), ('Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'success'), ('Complete job', 'success')]
+2026-12-29T20:46:00+00:00 ci-desktop-pull_request cwd=<worktrees>/review-i397-5c75337d-trial ['gh', 'run', 'view', '52608346932', '--job', '162791808880', '--log'] free=12010504192
+2026-12-29T20:46:02+00:00 ci-desktop-pull_request exit=0 duration=1.5s minfree=12010504192 free=12010504192
+2026-12-29T20:46:02+00:00 ci-desktop-pull_request sha256=6b39688e3cdf2b4574d7ba070e002ef162f80481325534e0255a0e04737f0d88
+2026-12-29T20:46:02+00:00 ci-desktop-pull_request checkout d68faca7d9469afabfe829b119c563f1f143f5ab pin checked
+2026-12-29T20:46:02+00:00 ci-desktop-pull_request Run cargo test --locked 661 including all nine exactly once
+2026-12-29T20:46:02+00:00 ci-desktop-pull_request Run cargo test --locked --features remote 667 including all nine exactly once
+2026-12-29T20:46:02+00:00 ci-verify-pull_request-steps cwd=<worktrees>/review-i397-5c75337d-trial ['gh', 'api', 'repos/TrainerX493/BDRPG/actions/jobs/162791808675'] free=12010504192
+2026-12-29T20:46:03+00:00 ci-verify-pull_request-steps exit=0 duration=1.0s minfree=11916906496 free=11916906496
+2026-12-29T20:46:03+00:00 ci-verify-pull_request-steps sha256=69f6d316296740aa4b9d47751fcd252a707e05e34026eb32045a32fd6f7ebc81
+2026-12-29T20:46:03+00:00 https://github.com/TrainerX493/BDRPG/actions/runs/52608346833/job/162791808675 [('Set up job', 'success'), ('Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'success'), ('Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce', 'success'), ('Install the pinned Rust toolchain', 'success'), ('Show Python and Node versions', 'success'), ('Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9', 'success'), ('Run cargo fetch --locked', 'success'), ('Run tools/verify.sh', 'success'), ('Run npm ci', 'success'), ('Run npx playwright install --with-deps --only-shell chromium', 'success'), ('Run npx playwright test', 'success'), ('Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9', 'skipped'), ('Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9', 'success'), ('Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce', 'success'), ('Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'success'), ('Complete job', 'success')]
+2026-12-29T20:46:03+00:00 ci-verify-pull_request cwd=<worktrees>/review-i397-5c75337d-trial ['gh', 'run', 'view', '52608346833', '--job', '162791808675', '--log'] free=11916906496
+2026-12-29T20:46:04+00:00 ci-verify-pull_request exit=0 duration=1.5s minfree=11916906496 free=11916906496
+2026-12-29T20:46:04+00:00 ci-verify-pull_request sha256=8e940b27560ae34982bafa1d25cd30018107ddcdb7a9d4e241de016b561b7357
+2026-12-29T20:46:04+00:00 ci-verify-pull_request checkout d68faca7d9469afabfe829b119c563f1f143f5ab pin checked
+2026-12-29T20:46:04+00:00 ci-verify-pull_request Verify and 3 Chromium ['2026-12-29T20:38:02.6987951Z   ✓  1 [chromium] › tests/browser/workshop.spec.mjs:63:1 › dragging the floor brush paints squares, and undo removes them (792ms)', '2026-12-29T20:38:02.9188615Z   ✓  2 [chromium] › tests/browser/workshop.spec.mjs:86:1 › the wall brush places a wall on a click (219ms)', '2026-12-29T20:38:03.1297909Z   ✓  3 [chromium] › tests/browser/workshop.spec.mjs:99:1 › playtest starts on a painted square and returns to editing (208ms)']
+2026-12-29T20:46:04+00:00 ci-desktop-push-steps cwd=<worktrees>/review-i397-5c75337d-trial ['gh', 'api', 'repos/TrainerX493/BDRPG/actions/jobs/162791779531'] free=11916906496
+2026-12-29T20:46:05+00:00 ci-desktop-push-steps exit=0 duration=1.0s minfree=11916906496 free=11916906496
+2026-12-29T20:46:05+00:00 ci-desktop-push-steps sha256=bc3ebed73366d6bb7460c52a25ee2c58ff05cfd51420039dc46f3fe3433b9b22
+2026-12-29T20:46:05+00:00 https://github.com/TrainerX493/BDRPG/actions/runs/52608338052/job/162791779531 [('Set up job', 'success'), ('Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'success'), ("Install Bevy's Linux packages", 'success'), ('Install the pinned Rust toolchain', 'success'), ('Restore the Cargo cache', 'success'), ('Run cargo fmt --check', 'success'), ('Run cargo clippy --locked --all-targets -- -D warnings', 'success'), ('Run cargo clippy --locked --all-targets --features remote -- -D warnings', 'success'), ('Run cargo build --locked', 'success'), ('Run cargo test --locked', 'success'), ('Run cargo test --locked --features remote', 'success'), ('Save the Cargo cache', 'skipped'), ('Show free disk space', 'success'), ('Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'success'), ('Complete job', 'success')]
+2026-12-29T20:46:05+00:00 ci-desktop-push cwd=<worktrees>/review-i397-5c75337d-trial ['gh', 'run', 'view', '52608338052', '--job', '162791779531', '--log'] free=11916906496
+2026-12-29T20:46:07+00:00 ci-desktop-push exit=0 duration=1.5s minfree=11916906496 free=11916906496
+2026-12-29T20:46:07+00:00 ci-desktop-push sha256=d58fe379ac8665b00aa52a5fab4a932c80c4e02f6993dbc1f7009a39b253d516
+2026-12-29T20:46:07+00:00 ci-desktop-push checkout 5c75337d9cff06f08325318cc127419f0e112231 pin checked
+2026-12-29T20:46:07+00:00 ci-desktop-push Run cargo test --locked 661 including all nine exactly once
+2026-12-29T20:46:07+00:00 ci-desktop-push Run cargo test --locked --features remote 667 including all nine exactly once
+2026-12-29T20:46:07+00:00 ci-verify-push-steps cwd=<worktrees>/review-i397-5c75337d-trial ['gh', 'api', 'repos/TrainerX493/BDRPG/actions/jobs/162791779499'] free=11916906496
+2026-12-29T20:46:08+00:00 ci-verify-push-steps exit=0 duration=1.0s minfree=11916906496 free=11916906496
+2026-12-29T20:46:08+00:00 ci-verify-push-steps sha256=a059d19723ad448c19b4f5b723ae01f306811fa73ea15d1da4ce0e442c907ec9
+2026-12-29T20:46:08+00:00 https://github.com/TrainerX493/BDRPG/actions/runs/52608338061/job/162791779499 [('Set up job', 'success'), ('Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'success'), ('Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce', 'success'), ('Install the pinned Rust toolchain', 'success'), ('Show Python and Node versions', 'success'), ('Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9', 'success'), ('Run cargo fetch --locked', 'success'), ('Run tools/verify.sh', 'success'), ('Run npm ci', 'success'), ('Run npx playwright install --with-deps --only-shell chromium', 'success'), ('Run npx playwright test', 'success'), ('Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9', 'skipped'), ('Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9', 'success'), ('Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce', 'success'), ('Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'success'), ('Complete job', 'success')]
+2026-12-29T20:46:08+00:00 ci-verify-push cwd=<worktrees>/review-i397-5c75337d-trial ['gh', 'run', 'view', '52608338061', '--job', '162791779499', '--log'] free=11916906496
+2026-12-29T20:46:09+00:00 ci-verify-push exit=0 duration=1.5s minfree=11916906496 free=11916906496
+2026-12-29T20:46:09+00:00 ci-verify-push sha256=8633204e45dc802100c554d5a0881ee996a032dffcc744492fa9c1a907056a5c
+2026-12-29T20:46:09+00:00 ci-verify-push checkout 5c75337d9cff06f08325318cc127419f0e112231 pin checked
+2026-12-29T20:46:09+00:00 ci-verify-push Verify and 3 Chromium ['2026-12-29T20:37:37.0689906Z   ✓  1 [chromium] › tests/browser/workshop.spec.mjs:63:1 › dragging the floor brush paints squares, and undo removes them (779ms)', '2026-12-29T20:37:37.2729400Z   ✓  2 [chromium] › tests/browser/workshop.spec.mjs:86:1 › the wall brush places a wall on a click (201ms)', '2026-12-29T20:37:37.4862884Z   ✓  3 [chromium] › tests/browser/workshop.spec.mjs:99:1 › playtest starts on a painted square and returns to editing (212ms)']
+2026-12-29T20:47:32+00:00 baseline product diff c1a93e3b6abcb89d229ea01ac34f57e80e17acda2a6fadb76553994768c95a7b retained SHA f79c07accb65761fa99ed13e15319fc9714c113a6c7115e344e12d915083dce6 fixture.rs dd374e709e667bf9367762d8c7149504539d44e0db72afb6914d15266c2e9fa0 actual input 79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819 native harness c0c75f279aa840afa1e0a1d3d3e0b5133813a844a83953d3db22dd24cd6c8dca
+2026-12-29T20:47:32+00:00 after-a {'status': 'passed', 'step': 'short', 'reason': None, 'editor_sha256': 'f79c07accb65761fa99ed13e15319fc9714c113a6c7115e344e12d915083dce6', 'project_sha256': '79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819', 'size': '1280x720', 'scale': 1.0, 'renderer': 'gles2', 'editor_args': ['--view', '0.5,0,28'], 'steps_sha256': '240d92697e7a08633e4f7215158c723b8bfb1af449e6c6eb64ff805f91c2dd3a', 'gpu': 'Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3'} actions 7ab1ab23a4c281a3066f71f2f78d4492e2c51439bdd8022762c2c3c7151313b1 result 16a49de46b9831b40c8266d533cc44d5666fad1564f7c7d70b98978ed06278d9
+2026-12-29T20:47:32+00:00 front [928, 73, 1272, 359] cb8436b880b71c436ed98c56e04a0ec0da5e813940dd0d535d912e02f4f01e5b crop 7eeae90a5cd45065593117fead5b3b80ace652e19cd726fa13c4350d66cda8ff
+2026-12-29T20:47:32+00:00 side [928, 73, 1272, 359] 708b7cbc0fec9c855ce68b0b0207a75752dbcf1c91642ead8f5f1377bcfdd8fb crop 0ffdcf8c40e476938b1a4c6ea7e65cfca354735b60a1c25107fc929f5f23ddd6
+2026-12-29T20:47:32+00:00 top [928, 73, 1272, 359] c1ba96a1f7a6f5bce803bde892ad8eac793033bd9356d86e5b26eaa744dfaa46 crop ed1592ee4c81e2e52a370615e1c078d27153020e18cabbd0b35645c5bdd9fec3
+2026-12-29T20:47:32+00:00 after-b {'status': 'passed', 'step': 'short', 'reason': None, 'editor_sha256': 'f79c07accb65761fa99ed13e15319fc9714c113a6c7115e344e12d915083dce6', 'project_sha256': '79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819', 'size': '1280x720', 'scale': 1.5, 'renderer': 'gles2', 'editor_args': ['--view', '0.5,0,28'], 'steps_sha256': 'deb51f8c716a689c8c703a11fbc6ffc8fe8c24289494c21d5f3c684b9a39a79d', 'gpu': 'Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3'} actions 3e2f46597be6f348f199fb7b53b346c5c7d3544246b313a278d0a1eaa80c865c result d9b79f85dbc2d0141be8073dd30d77844e1d8dae283c84cd96cea0f7505e16d2
+2026-12-29T20:47:32+00:00 front [752, 111, 1268, 358] 6e20aa830113fdf75742041641e056236f98df7210b6054ea4f84ed7e70943ed crop f21cfdf27493dbf57afa7a06ec06c190cd5d049b3b8df21960848bac8d105e77
+2026-12-29T20:47:33+00:00 side [752, 111, 1268, 358] c9f8406ef0731e7ead6d69896e7f60d6af4988b95ad96e7ffe4436aeb4e807fc crop 1826ad2e0aee338ce8529d7df3674cba9c6f9703a382cf78c7f52f6f84242910
+2026-12-29T20:47:33+00:00 top [752, 111, 1268, 358] 747649d495834ba183d94abb610de899e98548e029bb473900745ce201c2d17c crop dbe0f783f852dfc2c90488d04391f131a4461620eff6266ed14318e1d518c7d8
+2026-12-29T20:47:33+00:00 after-c {'status': 'passed', 'step': 'short', 'reason': None, 'editor_sha256': 'f79c07accb65761fa99ed13e15319fc9714c113a6c7115e344e12d915083dce6', 'project_sha256': '79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819', 'size': '1366x768', 'scale': 1.0, 'renderer': 'gles2', 'editor_args': ['--view', '0.5,0,28'], 'steps_sha256': '256083cd5aa0686d7896fad13cd08096a7360f5f84c5fcd7031c0d95a5a0c832', 'gpu': 'Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3'} actions 64a8d402395b633b1a59aa3e5108e785aa7b02b6156dbef8d9ca72e8f5811dd7 result e3e712734041f922d0014f06714cd2bee696b18b39886f6bfffcb51be07419d9
+2026-12-29T20:47:33+00:00 front [1014, 73, 1358, 383] adf734e99ef4683b1cb84a104ac17167e0daf58df68568aef29df673972be4ec crop 4359b5db69ced62b5262cc6e14d0f651b8793ad71d63f21d8ac6e6bf7a298bb4
+2026-12-29T20:47:33+00:00 side [1014, 73, 1358, 383] b38d566c76395c12d55c791c58401ead1663f0a26ced4cf25de6e2bf59ca35c2 crop 2a97cff00ea3f0e1ff988654949ef5b192c29e630cf478dc0f57e031fa8d7d89
+2026-12-29T20:47:33+00:00 top [1014, 73, 1358, 383] 156cd9346cf18d49051b068c6d303d55897455d90b084ce4009c10d3a7e1157a crop b8ff5f1454201dc33be93ce66b2dcc38b97c384c10d596fa53df9617027d0dd6
+2026-12-29T20:47:33+00:00 after-d {'status': 'passed', 'step': 'short', 'reason': None, 'editor_sha256': 'f79c07accb65761fa99ed13e15319fc9714c113a6c7115e344e12d915083dce6', 'project_sha256': '79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819', 'size': '1366x768', 'scale': 1.5, 'renderer': 'gles2', 'editor_args': ['--view', '0.5,0,28'], 'steps_sha256': '256083cd5aa0686d7896fad13cd08096a7360f5f84c5fcd7031c0d95a5a0c832', 'gpu': 'Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3'} actions 66c3c70202360f689b47375d50a8f81e22389d2758f141680b679a659b84087e result acd9ce0e63889def0f7cafc485b943316860a5dd7966fb2f36a39f5264d76877
+2026-12-29T20:47:33+00:00 front [837, 111, 1353, 382] 3a351caaf7aa30b7030c2c62d0d6bbb6aa37c103108fe1b8abdf65ac18aa5b6f crop 75356ecd5c8cdef40cc6b7b5f80923c69b7837f8cfeb5b0bcb3f4690ac0b43e0
+2026-12-29T20:47:33+00:00 side [837, 111, 1353, 382] a8ad47edab5341850fa5acf2efb394f24b7499dbd2ec214683e4253d0c4085b4 crop d51d693226c4ffb113774febd3fea2da50c07448c3d57fb74861f2b413e59308
+2026-12-29T20:47:33+00:00 top [837, 111, 1353, 382] a1ead4bf6ff7242ec094666fc75650036c55e297aaa31e2e367d3e922b474b92 crop 74d9555c80a269db9b6293d7d1b062e9676234087c6702e30deac083e855a097
+2026-12-29T20:47:33+00:00 CI type coverage via same dev all-target Clippy both features, no standalone cargo check in candidate, matching hosted debug/Verify/Chromium used once. All local build commands pinned offline 4 jobs. Serial release active.
+2026-12-29T20:48:02+00:00 independent probe 2220f3cc35793ec8bbd01bad4656266ca09f6607d078506a775c836fafdc748d
+2026-12-29T20:49:37+00:00 probe with Hall actual fit 21cb17dea789673c83a4a4778a157e480fb4ca73344ba38356338ab1ca4115f3
+2026-12-29T20:50:00+00:00 release interrupted session exit 143, no cause recorded; Dec 29 13:45:46 omarchy systemd[1100]: Started [systemd-run] /usr/bin/env -u CARGO_INCREMENTAL -u CARGO_BUILD_INCREMENTAL -u CARGO_PROFILE_RELEASE_INCREMENTAL -u CARGO_TARGET_DIR -u CARGO_BUILD_TARGET_DIR -u CARGO_BUILD_BUILD_DIR -u CARGO_BUILD_TARGET CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true rustup run 1.100.1 cargo build --manifest-path desktop/Cargo.toml --release --locked --offline --jobs 4 --target-dir <worktrees>/review-i397-5c75337d-trial/desktop/target.
+Dec 29 13:49:42 omarchy systemd[1100]: run-p2925413-i2936985.scope: Consumed 15min 37.146s CPU time over 3min 55.618s wall clock time, 3G memory peak. partial SHA 5fa576c6eb770a10239edf14491dac88cece21cb724b48dbac31cb797c0c8309 298 compiling lines, MemoryMax=6442450944 MemorySwapMax=0. One WORKFLOW retry same private target.
+2026-12-29T20:50:00+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:50:00+00:00 Btrfs min 8926740480 available RAM MemAvailable:   24156864 kB
+2026-12-29T20:50:01+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 11555520512 forecast 2.8 GiB above 6 GiB floor
+2026-12-29T20:50:01+00:00 release-retry cwd=<worktrees>/review-i397-5c75337d-trial ['tools/build-desktop.sh'] free=11555520512
+2026-12-29T20:51:27+00:00 independent oracle expected counts [1072, 1150, 695, 1088, 2500, 5716]
+2026-12-29T20:51:38+00:00 steps.py drafted c065a21da968278a2c0f2cbbce43481cab845f0738fb8b1dd10f1a6ad52a9d95
+2026-12-29T20:57:10+00:00 release-retry exit=0 duration=428.6s minfree=11255701504 free=11255701504
+2026-12-29T20:57:10+00:00 release-retry sha256=0e5fb7d5b277b8b33442f1aa62dedf4f0e598063fe932053731b3fa4664af98d
+2026-12-29T20:57:10+00:00 6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db size=202426920 compiled=160
+linux-vdso.so.1 (0x00007fe21b085000)
+	libudev.so.1 => /usr/lib/libudev.so.1 (0x00007fe21affd000)
+	libgcc_s.so.1 => /usr/lib/libgcc_s.so.1 (0x00007fe21afd0000)
+	libm.so.6 => /usr/lib/libm.so.6 (0x00007fe213ac9000)
+	libc.so.6 => /usr/lib/libc.so.6 (0x00007fe213800000)
+	/lib64/ld-linux-x86-64.so.2 => /usr/lib64/ld-linux-x86-64.so.2 (0x00007fe21b087000)
+2.4G	desktop/target
+cargo:rerun-if-changed=build.rs
+cargo:rerun-if-changed=src
+cargo:rerun-if-changed=Cargo.toml
+cargo:rerun-if-changed=Cargo.lock
+cargo:rerun-if-changed=../src
+cargo:rerun-if-changed=../Cargo.toml
+cargo:rerun-if-changed=../Cargo.lock
+cargo:rerun-if-changed=../crates/editor-model/src
+cargo:rerun-if-changed=../crates/editor-model/Cargo.toml
+cargo:rerun-if-changed=../rust-toolchain.toml
+cargo:rerun-if-changed=<repo>/.git/worktrees/review-i397-5c75337d-trial/HEAD
+cargo:rerun-if-changed=<repo>/.git/worktrees/review-i397-5c75337d-trial/index
+cargo:rustc-env=BDRPG_COMMIT=d68faca7d9469afabfe829b119c563f1f143f5ab
+cargo:rustc-env=BDRPG_DIRTY=false
+
+2026-12-29T20:57:10+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:57:10+00:00 Btrfs min 8626921472 available RAM MemAvailable:   24150100 kB
+2026-12-29T20:57:11+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 11255701504 forecast 0.55 GiB above 6 GiB floor
+2026-12-29T20:57:11+00:00 verify cwd=<worktrees>/review-i397-5c75337d-trial ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'tools/verify-desktop.sh'] free=11255701504
+2026-12-29T20:58:36+00:00 verify exit=0 duration=84.5s minfree=11149570048 free=11149570048
+2026-12-29T20:58:36+00:00 verify sha256=c752ca58fe2f15be53384dde9aa0c58fb541d476beb78ce80b9e01eb2965ff63
+2026-12-29T20:58:36+00:00 stock release 9/9 named + ['test result: ok. 661 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.95s']
+2026-12-29T20:58:36+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:58:36+00:00 Btrfs min 8520790016 available RAM MemAvailable:   24492164 kB
+2026-12-29T20:58:37+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 11149570048 forecast 0.01 GiB above 6 GiB floor
+2026-12-29T20:58:41+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:58:41+00:00 Btrfs min 8520790016 available RAM MemAvailable:   24177296 kB
+2026-12-29T20:58:42+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 11149570048 forecast 0.7 GiB above 6 GiB floor
+2026-12-29T20:58:42+00:00 probe-checkout cwd=<worktrees>/review-i397-5c75337d-trial ['git', 'worktree', 'add', '--detach', '<worktrees>/review-i397-5c75337d-probe', 'd68faca7d9469afabfe829b119c563f1f143f5ab'] free=11149570048
+2026-12-29T20:58:43+00:00 probe-checkout exit=0 duration=0.5s minfree=11149570048 free=11149570048
+2026-12-29T20:58:43+00:00 probe-checkout sha256=1c58388e5ff6c6fc36b93ac25e66de2750e308e1d042c86c36a4ab4e68ba1ca2
+2026-12-29T20:58:44+00:00 probe patch 6adb39e2cf18c6f135a662ec2e7bc29c542653966e41ea14cff376470ac3ba2c
+2026-12-29T20:58:44+00:00 probe-init cwd=<worktrees>/review-i397-5c75337d-probe ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--locked', '--offline', '-p', 'bdrpg', '--lib', '--target-dir', '<worktrees>/review-i397-5c75337d-probe/desktop/target'] free=11084779520
+2026-12-29T20:58:48+00:00 probe-init exit=0 duration=4.0s minfree=11084779520 free=11084779520
+2026-12-29T20:58:48+00:00 probe-init sha256=ff7214262c8a10d70706fb5e4eb08f3a531e52bc7b45192b444dbb58f6b4b072
+2026-12-29T20:58:48+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:58:48+00:00 Btrfs min 8992870400 available RAM MemAvailable:   24284408 kB
+2026-12-29T20:58:49+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 11084779520 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T20:58:58+00:00 probe reflink 4426 registry files 2251370449 bytes, manifest ac2c2f3cddf6c604ec34f601437d9fb6b30ac37f52b1f805566d8ad12c6ec5a3
+2026-12-29T20:58:58+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:58:58+00:00 Btrfs min 8958545920 available RAM MemAvailable:   25708612 kB
+2026-12-29T20:58:59+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 11050455040 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T20:58:59+00:00 probe-build cwd=<worktrees>/review-i397-5c75337d-probe/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--release', '--locked', '--offline', '--no-run'] free=11050455040
+2026-12-29T20:59:49+00:00 probe-build exit=0 duration=50.5s minfree=11050455040 free=11050901504
+2026-12-29T20:59:49+00:00 probe-build sha256=633a74b09839bdd298cb28f56fa53a1ad4eca5911e862d608cbf5ea1ef193334
+2026-12-29T20:59:50+00:00 probe executable <worktrees>/review-i397-5c75337d-probe/desktop/target/release/build/bdrpg-editor/a55a9abf3bb13dd5/out/bdrpg_editor-a55a9abf3bb13dd5 b32901353472ab957f0346eb249df0dd77720e4dcf51fe25a5a8557af934b92f 116192632 bytes compiled 3
+2026-12-29T20:59:50+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T20:59:50+00:00 Btrfs min 8958992384 available RAM MemAvailable:   24418156 kB
+2026-12-29T20:59:51+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 11050901504 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T20:59:51+00:00 probe-10 cwd=<worktrees>/review-i397-5c75337d-probe/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-probe/desktop/target/release/build/bdrpg-editor/a55a9abf3bb13dd5/out/bdrpg_editor-a55a9abf3bb13dd5', '--exact', 'preview::scene::orthographic::independent_east_door_oblique_ray_grid', '--nocapture'] free=11050901504
+2026-12-29T20:59:51+00:00 probe-10 exit=101 duration=0.5s minfree=11050901504 free=11050901504
+2026-12-29T20:59:51+00:00 probe-10 sha256=8a2c349300025ea8413deb4ec4da9658301ae6dd056696ff62d58cf64d2c62d8
+2026-12-29T21:00:05+00:00 probe-10 failed fit due reviewer arithmetic: x=-1.9 plus z=8 equals 6.1, not 7.1. Original probe-original.rs and probe.patch retained. Corrected source 6b497f881ad8232fcebdf6b96508c9e64546289c9d24c7fb4168217c922a4f50
+2026-12-29T21:00:05+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:00:05+00:00 Btrfs min 8958992384 available RAM MemAvailable:   24389476 kB
+2026-12-29T21:00:06+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 11050901504 forecast 0.7 GiB above 6 GiB floor
+2026-12-29T21:00:06+00:00 probe2-checkout cwd=<worktrees>/review-i397-5c75337d-trial ['git', 'worktree', 'add', '--detach', '<worktrees>/review-i397-5c75337d-probe2', 'd68faca7d9469afabfe829b119c563f1f143f5ab'] free=11050901504
+2026-12-29T21:00:07+00:00 probe2-checkout exit=0 duration=1.0s minfree=11050901504 free=11032199168
+2026-12-29T21:00:07+00:00 probe2-checkout sha256=1c58388e5ff6c6fc36b93ac25e66de2750e308e1d042c86c36a4ab4e68ba1ca2
+2026-12-29T21:00:07+00:00 probe2 patch 649adcbec2a29686dd0e1aa11e00e5ef16d766096047951bf8944665e2500897
+2026-12-29T21:00:07+00:00 probe2-init cwd=<worktrees>/review-i397-5c75337d-probe2 ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--locked', '--offline', '-p', 'bdrpg', '--lib', '--target-dir', '<worktrees>/review-i397-5c75337d-probe2/desktop/target'] free=11032199168
+2026-12-29T21:00:11+00:00 probe2-init exit=0 duration=4.0s minfree=11008327680 free=11008327680
+2026-12-29T21:00:11+00:00 probe2-init sha256=a69cf01a75f4e61224d528ade9ccc9e9672a89788c30f7d5708ebdca7bcf4287
+2026-12-29T21:00:11+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:00:11+00:00 Btrfs min 8916418560 available RAM MemAvailable:   24276900 kB
+2026-12-29T21:00:13+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 11008327680 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:00:20+00:00 probe2 reflink 4426 registry files 2251370449 bytes, manifest ac2c2f3cddf6c604ec34f601437d9fb6b30ac37f52b1f805566d8ad12c6ec5a3
+2026-12-29T21:00:20+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:00:20+00:00 Btrfs min 8847142912 available RAM MemAvailable:   25619912 kB
+2026-12-29T21:00:21+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10939052032 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:00:21+00:00 probe2-build cwd=<worktrees>/review-i397-5c75337d-probe2/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--release', '--locked', '--offline', '--no-run'] free=10939052032
+2026-12-29T21:01:11+00:00 probe2-build exit=0 duration=50.0s minfree=10910535680 free=10910535680
+2026-12-29T21:01:11+00:00 probe2-build sha256=1c7bc13adee1355e991d6c13b486bf3befe303a0ef9714c0586c9570780db2fc
+2026-12-29T21:01:11+00:00 probe2 executable <worktrees>/review-i397-5c75337d-probe2/desktop/target/release/build/bdrpg-editor/c1a2b42746fd660b/out/bdrpg_editor-c1a2b42746fd660b c110d6218d3c37d0b8d1d2591e22719a3930a9266d85ee6f914646cf2c6e70af 116192104 bytes compiled 3
+2026-12-29T21:01:11+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:01:11+00:00 Btrfs min 8818626560 available RAM MemAvailable:   24572680 kB
+2026-12-29T21:01:13+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10910535680 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:01:13+00:00 probe2-10 cwd=<worktrees>/review-i397-5c75337d-probe2/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-probe2/desktop/target/release/build/bdrpg-editor/c1a2b42746fd660b/out/bdrpg_editor-c1a2b42746fd660b', '--exact', 'preview::scene::orthographic::independent_east_door_oblique_ray_grid', '--nocapture'] free=10910535680
+2026-12-29T21:01:13+00:00 probe2-10 exit=0 duration=0.5s minfree=10910535680 free=10910535680
+2026-12-29T21:01:13+00:00 probe2-10 sha256=595a1e0cb33b6731d235e8cccc7952da2f8efc45c000ee25fa0ce2512f278bbb
+2026-12-29T21:01:13+00:00 Running as unit: run-p2943820-i2936304.scope; invocation ID: b6558dc14a624f58b8636c9220067097
+
+running 1 test
+min=[-8.485281374238571, -0.8573214099741124] max=[-5.586143571373725, 2.4903145718295643] ppm=26.550079065679128 counts near jambs/lintel, returns, floor, void=[1072, 1150, 695, 1088, 2500, 5716] max_error=0.0000000000000026645352591003757
+Hall parts=66 bounds=[[-11.384419177103416, 11.384419177103416], [-10.655280381106826, 5.756300895540469]]
+Hall size=[344, 286] ppm=13.295364273341095 image bounds=[21, 34, 322, 251]
+Hall size=[516, 247] ppm=13.244305733615711 image bounds=[107, 15, 408, 231]
+Hall size=[344, 310] ppm=13.295364273341095 image bounds=[21, 46, 322, 263]
+Hall size=[516, 271] ppm=14.531201837286872 image bounds=[93, 16, 422, 254]
+test preview::scene::orthographic::independent_east_door_oblique_ray_grid ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 661 filtered out; finished in 0.01s
+
+
+2026-12-29T21:01:13+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:01:13+00:00 Btrfs min 8818626560 available RAM MemAvailable:   24677180 kB
+2026-12-29T21:01:14+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10910535680 forecast 0.01 GiB above 6 GiB floor
+2026-12-29T21:01:17+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:01:17+00:00 Btrfs min 8782761984 available RAM MemAvailable:   24536872 kB
+2026-12-29T21:01:18+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10874671104 forecast 0.7 GiB above 6 GiB floor
+2026-12-29T21:01:18+00:00 projected-checkout cwd=<worktrees>/review-i397-5c75337d-trial ['git', 'worktree', 'add', '--detach', '<worktrees>/review-i397-5c75337d-projected', 'd68faca7d9469afabfe829b119c563f1f143f5ab'] free=10874671104
+2026-12-29T21:01:18+00:00 projected-checkout exit=0 duration=0.5s minfree=10874671104 free=10874671104
+2026-12-29T21:01:18+00:00 projected-checkout sha256=1c58388e5ff6c6fc36b93ac25e66de2750e308e1d042c86c36a4ab4e68ba1ca2
+2026-12-29T21:01:19+00:00 projected patch bd958429ec180918fee2aad79e7a8e18743e019a242656a9c5089f2ab4db04be
+2026-12-29T21:01:19+00:00 projected-init cwd=<worktrees>/review-i397-5c75337d-projected ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--locked', '--offline', '-p', 'bdrpg', '--lib', '--target-dir', '<worktrees>/review-i397-5c75337d-projected/desktop/target'] free=10874671104
+2026-12-29T21:01:23+00:00 projected-init exit=0 duration=4.0s minfree=10874671104 free=10874671104
+2026-12-29T21:01:23+00:00 projected-init sha256=9655fb7d40de08132cc0781c60aba9b5e61f7c06fc429f38ba41496421f40cc9
+2026-12-29T21:01:23+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:01:23+00:00 Btrfs min 8782761984 available RAM MemAvailable:   24022900 kB
+2026-12-29T21:01:24+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10874671104 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:01:30+00:00 native steps 253900eaf85d8ba0d6390a4830c19b191b32aec028db2d33b006a8798ee271f0
+2026-12-29T21:01:31+00:00 projected reflink 4426 registry files 2251370449 bytes, manifest ac2c2f3cddf6c604ec34f601437d9fb6b30ac37f52b1f805566d8ad12c6ec5a3
+2026-12-29T21:01:31+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:01:31+00:00 Btrfs min 8704380928 available RAM MemAvailable:   25196156 kB
+2026-12-29T21:01:32+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10796290048 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:01:32+00:00 projected-build cwd=<worktrees>/review-i397-5c75337d-projected/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--release', '--locked', '--offline', '--no-run'] free=10796290048
+2026-12-29T21:02:23+00:00 projected-build exit=0 duration=51.0s minfree=10776129536 free=10776748032
+2026-12-29T21:02:23+00:00 projected-build sha256=67f8ff41231c55efbbcd6ced14f23cd084f90af3d665567fd006a9c39986f560
+2026-12-29T21:02:23+00:00 projected executable <worktrees>/review-i397-5c75337d-projected/desktop/target/release/build/bdrpg-editor/052730a132723d12/out/bdrpg_editor-052730a132723d12 ba2e651a02c9cb8747b2e84db736b867309c89c0c58d28a3217fa3f88802f2d0 116201552 bytes compiled 3
+2026-12-29T21:02:23+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:02:23+00:00 Btrfs min 8684838912 available RAM MemAvailable:   24724756 kB
+2026-12-29T21:02:25+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10776748032 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:02:25+00:00 projected-01 cwd=<worktrees>/review-i397-5c75337d-projected/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-projected/desktop/target/release/build/bdrpg-editor/052730a132723d12/out/bdrpg_editor-052730a132723d12', '--exact', 'preview::scene::orthographic::tests::isometric_axes_and_fit_include_mixed_signed_corners', '--nocapture'] free=10776748032
+2026-12-29T21:02:25+00:00 projected-01 exit=101 duration=0.5s minfree=10776748032 free=10776748032
+2026-12-29T21:02:25+00:00 projected-01 sha256=2e9a18b626fdf519fbbc95a903e6da0cc1bd1bd57c036d58392669e4136c1a04
+2026-12-29T21:02:25+00:00 projected-01 preview::scene::orthographic::tests::isometric_axes_and_fit_include_mixed_signed_corners src/preview/scene/orthographic.rs:726:9:
+-2.8284271247461903 != -4.242640687119286
+
+2026-12-29T21:02:25+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:02:25+00:00 Btrfs min 8684838912 available RAM MemAvailable:   24733108 kB
+2026-12-29T21:02:26+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10776748032 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:02:26+00:00 projected-02 cwd=<worktrees>/review-i397-5c75337d-projected/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-projected/desktop/target/release/build/bdrpg-editor/052730a132723d12/out/bdrpg_editor-052730a132723d12', '--exact', 'preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders', '--nocapture'] free=10776748032
+2026-12-29T21:02:27+00:00 projected-02 exit=101 duration=0.5s minfree=10776748032 free=10776748032
+2026-12-29T21:02:27+00:00 projected-02 sha256=dcd8c7225c7a61e4ecd9e2933727c5f082030c194d88f1a941c4c41c73c76cc0
+2026-12-29T21:02:27+00:00 projected-02 preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders src/preview/scene/orthographic.rs:923:21:
+assertion `left == right` failed
+  left: #1C_21_2B_FF
+ right: #56_69_7E_FF
+
+2026-12-29T21:02:27+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:02:27+00:00 Btrfs min 8684838912 available RAM MemAvailable:   24731340 kB
+2026-12-29T21:02:28+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10776748032 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:02:28+00:00 projected-04 cwd=<worktrees>/review-i397-5c75337d-projected/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-projected/desktop/target/release/build/bdrpg-editor/052730a132723d12/out/bdrpg_editor-052730a132723d12', '--exact', 'preview::scene::orthographic::tests::orthographic_pan_zoom_anchor_and_fit_use_metric_coordinates_in_all_views', '--nocapture'] free=10776748032
+2026-12-29T21:02:29+00:00 projected-04 exit=101 duration=0.5s minfree=10776748032 free=10776748032
+2026-12-29T21:02:29+00:00 projected-04 sha256=8fd64d517a0b02042c713268067fb4ae6a22b7624d85d9df72ccf10f1dacc3f2
+2026-12-29T21:02:29+00:00 projected-04 preview::scene::orthographic::tests::orthographic_pan_zoom_anchor_and_fit_use_metric_coordinates_in_all_views src/preview/scene/orthographic.rs:726:9:
+-76.7999999999999 != 153.60000000000002
+
+2026-12-29T21:02:29+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:02:29+00:00 Btrfs min 8684838912 available RAM MemAvailable:   24725564 kB
+2026-12-29T21:02:30+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10776748032 forecast 0.01 GiB above 6 GiB floor
+2026-12-29T21:02:34+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:02:34+00:00 Btrfs min 8684838912 available RAM MemAvailable:   24147824 kB
+2026-12-29T21:02:35+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10776748032 forecast 0.7 GiB above 6 GiB floor
+2026-12-29T21:02:35+00:00 depth-checkout cwd=<worktrees>/review-i397-5c75337d-trial ['git', 'worktree', 'add', '--detach', '<worktrees>/review-i397-5c75337d-depth', 'd68faca7d9469afabfe829b119c563f1f143f5ab'] free=10776748032
+2026-12-29T21:02:35+00:00 depth-checkout exit=0 duration=0.5s minfree=10776748032 free=10736525312
+2026-12-29T21:02:35+00:00 depth-checkout sha256=1c58388e5ff6c6fc36b93ac25e66de2750e308e1d042c86c36a4ab4e68ba1ca2
+2026-12-29T21:02:36+00:00 depth patch 854dc381366945e2849f3b604e74cb37f0913b5df2b01cf0807bdd508bce7978
+2026-12-29T21:02:36+00:00 depth-init cwd=<worktrees>/review-i397-5c75337d-depth ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--locked', '--offline', '-p', 'bdrpg', '--lib', '--target-dir', '<worktrees>/review-i397-5c75337d-depth/desktop/target'] free=10736525312
+2026-12-29T21:02:40+00:00 depth-init exit=0 duration=4.0s minfree=10736525312 free=10736525312
+2026-12-29T21:02:40+00:00 depth-init sha256=acc6c6879ee16f67259f6754a5ab8d0f65a7b8f62861897f671532826163ebd6
+2026-12-29T21:02:40+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:02:40+00:00 Btrfs min 8644616192 available RAM MemAvailable:   24167936 kB
+2026-12-29T21:02:41+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10736525312 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:02:48+00:00 depth reflink 4426 registry files 2251370449 bytes, manifest ac2c2f3cddf6c604ec34f601437d9fb6b30ac37f52b1f805566d8ad12c6ec5a3
+2026-12-29T21:02:48+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:02:48+00:00 Btrfs min 8547438592 available RAM MemAvailable:   25559176 kB
+2026-12-29T21:02:49+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10639347712 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:02:49+00:00 depth-build cwd=<worktrees>/review-i397-5c75337d-depth/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--release', '--locked', '--offline', '--no-run'] free=10639347712
+2026-12-29T21:03:40+00:00 depth-build exit=0 duration=51.5s minfree=10639347712 free=10639626240
+2026-12-29T21:03:40+00:00 depth-build sha256=f2bfc8d8ac9409fdf0fa36a6a800a9a50819d865d0960a90f3810d9855784b3f
+2026-12-29T21:03:41+00:00 depth executable <worktrees>/review-i397-5c75337d-depth/desktop/target/release/build/bdrpg-editor/5e292f761cee9751/out/bdrpg_editor-5e292f761cee9751 12f93114b349863682eb19fe8ddfb74b34cabf3724ecba42dd3213996e5fdcdc 116198944 bytes compiled 3
+2026-12-29T21:03:41+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:03:41+00:00 Btrfs min 8547717120 available RAM MemAvailable:   24759856 kB
+2026-12-29T21:03:42+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10639626240 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:03:42+00:00 depth-02 cwd=<worktrees>/review-i397-5c75337d-depth/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-depth/desktop/target/release/build/bdrpg-editor/5e292f761cee9751/out/bdrpg_editor-5e292f761cee9751', '--exact', 'preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders', '--nocapture'] free=10639626240
+2026-12-29T21:03:42+00:00 depth-02 exit=101 duration=0.5s minfree=10639626240 free=10639626240
+2026-12-29T21:03:42+00:00 depth-02 sha256=66b17b57b85cf0e8bdf91c44f9c80fba7ed81b7ddf651930654a072e562198e2
+2026-12-29T21:03:42+00:00 depth-02 preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders src/preview/scene/orthographic.rs:726:9:
+0.8069431050088184 != 4.271044720146572
+
+2026-12-29T21:03:42+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:03:42+00:00 Btrfs min 8547717120 available RAM MemAvailable:   24752064 kB
+2026-12-29T21:03:44+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10639626240 forecast 0.01 GiB above 6 GiB floor
+2026-12-29T21:03:48+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:03:48+00:00 Btrfs min 8547717120 available RAM MemAvailable:   24410272 kB
+2026-12-29T21:03:49+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10639626240 forecast 0.7 GiB above 6 GiB floor
+2026-12-29T21:03:49+00:00 ramp-checkout cwd=<worktrees>/review-i397-5c75337d-trial ['git', 'worktree', 'add', '--detach', '<worktrees>/review-i397-5c75337d-ramp', 'd68faca7d9469afabfe829b119c563f1f143f5ab'] free=10639626240
+2026-12-29T21:03:49+00:00 ramp-checkout exit=0 duration=0.5s minfree=10639626240 free=10602196992
+2026-12-29T21:03:49+00:00 ramp-checkout sha256=1c58388e5ff6c6fc36b93ac25e66de2750e308e1d042c86c36a4ab4e68ba1ca2
+2026-12-29T21:03:50+00:00 ramp patch ae8d7cf75f7f63871c3696c8abc2d7b3a13a7134eff1b973568de444c3332677
+2026-12-29T21:03:50+00:00 ramp-init cwd=<worktrees>/review-i397-5c75337d-ramp ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--locked', '--offline', '-p', 'bdrpg', '--lib', '--target-dir', '<worktrees>/review-i397-5c75337d-ramp/desktop/target'] free=10537668608
+2026-12-29T21:03:54+00:00 ramp-init exit=0 duration=4.0s minfree=10537668608 free=10537668608
+2026-12-29T21:03:54+00:00 ramp-init sha256=a1aabff0afc63c05f8c08ec4181ac10b14d5467e0eaf851f701ecf06ed5dde3b
+2026-12-29T21:03:54+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:03:54+00:00 Btrfs min 8445759488 available RAM MemAvailable:   24096184 kB
+2026-12-29T21:03:55+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10537668608 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:04:02+00:00 ramp reflink 4426 registry files 2251370449 bytes, manifest ac2c2f3cddf6c604ec34f601437d9fb6b30ac37f52b1f805566d8ad12c6ec5a3
+2026-12-29T21:04:02+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:04:02+00:00 Btrfs min 8430276608 available RAM MemAvailable:   25883816 kB
+2026-12-29T21:04:03+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10522185728 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:04:03+00:00 ramp-build cwd=<worktrees>/review-i397-5c75337d-ramp/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--release', '--locked', '--offline', '--no-run'] free=10522185728
+2026-12-29T21:04:54+00:00 ramp-build exit=0 duration=51.5s minfree=10494103552 free=10499936256
+2026-12-29T21:04:54+00:00 ramp-build sha256=481421af0fc9636131045c237b69db9a7637df0ccc1b60f560b5af8b99a791e7
+2026-12-29T21:04:55+00:00 ramp executable <worktrees>/review-i397-5c75337d-ramp/desktop/target/release/build/bdrpg-editor/35be83656fecc306/out/bdrpg_editor-35be83656fecc306 20aac6460911eb289ad25245a3997e7703720412257cda23dbf8d9f545e687f4 116204240 bytes compiled 3
+2026-12-29T21:04:55+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:04:55+00:00 Btrfs min 8408027136 available RAM MemAvailable:   25112192 kB
+2026-12-29T21:04:56+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10499936256 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:04:56+00:00 ramp-03 cwd=<worktrees>/review-i397-5c75337d-ramp/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-ramp/desktop/target/release/build/bdrpg-editor/35be83656fecc306/out/bdrpg_editor-35be83656fecc306', '--exact', 'preview::scene::orthographic::tests::isometric_manual_clipping_keeps_real_ramp_step_door_gap_and_wall', '--nocapture'] free=10499936256
+2026-12-29T21:04:57+00:00 ramp-03 exit=101 duration=0.5s minfree=10499936256 free=10499936256
+2026-12-29T21:04:57+00:00 ramp-03 sha256=71c04234b54fdf0f6fc9d105ecfede83facd23eae34090be82b637b89470ee73
+2026-12-29T21:04:57+00:00 ramp-03 preview::scene::orthographic::tests::isometric_manual_clipping_keeps_real_ramp_step_door_gap_and_wall src/preview/scene/orthographic.rs:724:9:
+3.76586323460565 != 2.2376695479918314
+
+2026-12-29T21:04:57+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:04:57+00:00 Btrfs min 8408027136 available RAM MemAvailable:   25355424 kB
+2026-12-29T21:04:58+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10499936256 forecast 0.01 GiB above 6 GiB floor
+2026-12-29T21:04:58+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:04:58+00:00 Btrfs min 8408027136 available RAM MemAvailable:   25355020 kB
+2026-12-29T21:04:59+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10499936256 forecast 0.7 GiB above 6 GiB floor
+2026-12-29T21:04:59+00:00 panel-checkout cwd=<worktrees>/review-i397-5c75337d-trial ['git', 'worktree', 'add', '--detach', '<worktrees>/review-i397-5c75337d-panel', 'd68faca7d9469afabfe829b119c563f1f143f5ab'] free=10499936256
+2026-12-29T21:05:00+00:00 panel-checkout exit=0 duration=0.5s minfree=10499936256 free=10499670016
+2026-12-29T21:05:00+00:00 panel-checkout sha256=1c58388e5ff6c6fc36b93ac25e66de2750e308e1d042c86c36a4ab4e68ba1ca2
+2026-12-29T21:05:00+00:00 panel patch eedf6e0cdba79aedff446b121a49cbff31df204fc6a3462f4558012ed0a389ac
+2026-12-29T21:05:00+00:00 panel-init cwd=<worktrees>/review-i397-5c75337d-panel ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--locked', '--offline', '-p', 'bdrpg', '--lib', '--target-dir', '<worktrees>/review-i397-5c75337d-panel/desktop/target'] free=10499670016
+2026-12-29T21:05:04+00:00 panel-init exit=0 duration=4.0s minfree=10461077504 free=10461077504
+2026-12-29T21:05:04+00:00 panel-init sha256=6aba5e3d539d39cca48d65d159154c9df4c18a7b411a4b0527ef5aae7c102f16
+2026-12-29T21:05:04+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:05:04+00:00 Btrfs min 8369168384 available RAM MemAvailable:   25436136 kB
+2026-12-29T21:05:05+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10461077504 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:05:12+00:00 panel reflink 4426 registry files 2251370449 bytes, manifest ac2c2f3cddf6c604ec34f601437d9fb6b30ac37f52b1f805566d8ad12c6ec5a3
+2026-12-29T21:05:12+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:05:12+00:00 Btrfs min 8298844160 available RAM MemAvailable:   25795920 kB
+2026-12-29T21:05:13+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10390753280 forecast 0.6 GiB above 6 GiB floor
+2026-12-29T21:05:13+00:00 panel-build cwd=<worktrees>/review-i397-5c75337d-panel/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--release', '--locked', '--offline', '--no-run'] free=10390753280
+2026-12-29T21:06:04+00:00 panel-build exit=0 duration=51.0s minfree=10360946688 free=10360946688
+2026-12-29T21:06:04+00:00 panel-build sha256=da1443df1366936ffca5374505692bfc2d9252d3388123f6c0b47861b69058af
+2026-12-29T21:06:04+00:00 panel executable <worktrees>/review-i397-5c75337d-panel/desktop/target/release/build/bdrpg-editor/ec6f08ee3cc255b1/out/bdrpg_editor-ec6f08ee3cc255b1 f067c35a8b7d5d27d8a665e1a43214dcc0dfbafd9b6fd075c354961d2f55fb66 116191376 bytes compiled 3
+2026-12-29T21:06:04+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:06:04+00:00 Btrfs min 8269037568 available RAM MemAvailable:   25456932 kB
+2026-12-29T21:06:05+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10360946688 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:06:05+00:00 panel-05 cwd=<worktrees>/review-i397-5c75337d-panel/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-panel/desktop/target/release/build/bdrpg-editor/ec6f08ee3cc255b1/out/bdrpg_editor-ec6f08ee3cc255b1', '--exact', 'preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture', '--nocapture'] free=10360946688
+2026-12-29T21:06:06+00:00 panel-05 exit=101 duration=0.5s minfree=10360946688 free=10360946688
+2026-12-29T21:06:06+00:00 panel-05 sha256=e6ff73891c557c353276b1bf0d05f344cbe1d10cb5b280a774fd30b30f59e98f
+2026-12-29T21:06:06+00:00 panel-05 preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture src/preview/panel/tests/geometry.rs:434:9:
+assertion failed: rect.width() <= 171.
+
+2026-12-29T21:06:06+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:06:06+00:00 Btrfs min 8269037568 available RAM MemAvailable:   25458068 kB
+2026-12-29T21:06:07+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10360946688 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:06:07+00:00 panel-06 cwd=<worktrees>/review-i397-5c75337d-panel/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-panel/desktop/target/release/build/bdrpg-editor/ec6f08ee3cc255b1/out/bdrpg_editor-ec6f08ee3cc255b1', '--exact', 'preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners', '--nocapture'] free=10360946688
+2026-12-29T21:06:08+00:00 panel-06 exit=101 duration=0.5s minfree=10360946688 free=10360946688
+2026-12-29T21:06:08+00:00 panel-06 sha256=97597f4cddf8a2e4b55106bd6b617fb1ebe259dd850d80237191992343976b6f
+2026-12-29T21:06:08+00:00 panel-06 preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners src/preview/panel/tests/geometry.rs:10:5:
+assertion `left == right` failed
+  left: Some("Isometric")
+ right: Some("Side")
+
+2026-12-29T21:06:08+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:06:08+00:00 Btrfs min 8269037568 available RAM MemAvailable:   25434812 kB
+2026-12-29T21:06:09+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10360946688 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:06:09+00:00 panel-07 cwd=<worktrees>/review-i397-5c75337d-panel/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-panel/desktop/target/release/build/bdrpg-editor/ec6f08ee3cc255b1/out/bdrpg_editor-ec6f08ee3cc255b1', '--exact', 'preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners', '--nocapture'] free=10360946688
+2026-12-29T21:06:10+00:00 panel-07 exit=101 duration=0.5s minfree=10360946688 free=10360946688
+2026-12-29T21:06:10+00:00 panel-07 sha256=1b7c2dc0272382f242e815158495ce46a85e5c753203d5b9beaebefb4212c7b6
+2026-12-29T21:06:10+00:00 panel-07 preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners src/preview/panel/tests/geometry.rs:827:9:
+assertion failed: h.get_by_label(label).accesskit_node().is_disabled()
+
+2026-12-29T21:06:10+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:06:10+00:00 Btrfs min 8269037568 available RAM MemAvailable:   25434844 kB
+2026-12-29T21:06:11+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10360946688 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:06:11+00:00 panel-08 cwd=<worktrees>/review-i397-5c75337d-panel/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-panel/desktop/target/release/build/bdrpg-editor/ec6f08ee3cc255b1/out/bdrpg_editor-ec6f08ee3cc255b1', '--exact', 'preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit', '--nocapture'] free=10360946688
+2026-12-29T21:06:11+00:00 panel-08 exit=101 duration=0.5s minfree=10360946688 free=10360946688
+2026-12-29T21:06:11+00:00 panel-08 sha256=733331e26006453109bd77e84d132023d42aca194f092bb55a6d14352b546242
+2026-12-29T21:06:11+00:00 panel-08 preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit src/preview/panel/tests/geometry.rs:1029:17:
+assertion `left == right` failed
+  left: ImageKey { map: MapId(1), revision: 1, direction: Isometric, raster: [342, 278], camera: None }
+ right: ImageKey { map: MapId(1), revision: 1, direction: Isometric, raster: [342, 278], camera: Some(OrthographicCamera { center: [1.4382303884684555, 4.628380714187526], span: 3.5283474943777344, min_span: 0.24493581186435937, max_span: 62.703567
+2026-12-29T21:06:11+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:06:11+00:00 Btrfs min 8269037568 available RAM MemAvailable:   25443320 kB
+2026-12-29T21:06:13+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10360946688 forecast 0.04 GiB above 6 GiB floor
+2026-12-29T21:06:13+00:00 panel-09 cwd=<worktrees>/review-i397-5c75337d-panel/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'timeout', '45', '<worktrees>/review-i397-5c75337d-panel/desktop/target/release/build/bdrpg-editor/ec6f08ee3cc255b1/out/bdrpg_editor-ec6f08ee3cc255b1', '--exact', 'preview::panel::tests::geometry::geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera', '--nocapture'] free=10360946688
+2026-12-29T21:06:13+00:00 panel-09 exit=101 duration=0.5s minfree=10360946688 free=10360946688
+2026-12-29T21:06:13+00:00 panel-09 sha256=6e8a1cffa4a2b23266fd90b28d5d038e78c856493bbeb8d43cdac47ac90d604e
+2026-12-29T21:06:13+00:00 panel-09 preview::panel::tests::geometry::geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera src/preview/panel/tests/geometry.rs:1229:9:
+assertion `left == right` failed
+  left: None
+ right: Some(OrthographicCamera { center: [2.121320343559643, 4.4907311951024935], span: 4.786644397535295, min_span: 0.24493581186435937, max_span: 62.703567837276 })
+
+2026-12-29T21:06:13+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:06:13+00:00 Btrfs min 8269037568 available RAM MemAvailable:   25445956 kB
+2026-12-29T21:06:15+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10360946688 forecast 0.01 GiB above 6 GiB floor
+2026-12-29T21:06:20+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:06:20+00:00 Btrfs min 8269037568 available RAM MemAvailable:   25035652 kB
+2026-12-29T21:06:21+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10360946688 forecast 0.07 GiB above 6 GiB floor
+2026-12-29T21:06:21+00:00 after-a driver 28a7b6256ec136c8c91b314b345e512461e620a7bfbf903d3e6c4192c53a93c9
+2026-12-29T21:06:21+00:00 after-a cwd=<worktrees>/review-i397-5c75337d-trial ['python3', 'tools/native-check.py', '<worktrees>/review-i397-5c75337d-trial/desktop/target/release/bdrpg-editor', '<review-cache>/review-i397-5c75337d-full/project', '<review-cache>/review-i397-5c75337d-full/after-a', '--steps', '<review-cache>/review-i397-5c75337d-full/steps.py', '--size', '1280x720', '--scale', '1.0', '--', '--view', '0.5,0,28'] free=10360946688
+2026-12-29T21:06:54+00:00 after-a exit=1 duration=32.5s minfree=10325749760 free=10325749760
+2026-12-29T21:06:54+00:00 after-a sha256=686c1d8f966fabe3a760d1bd366323320d68d03b26c3d02c86f03c70b2de4ad8
+2026-12-29T21:06:54+00:00 after-a manifest 09f25d3b376f062ddb6c3a553f232835e903efdb8fe4adc52e2210d027f878dc 156 files {
+  "status": "failed",
+  "step": "same map dirty edit and map changes",
+  "reason": "AssertionError: ",
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1280x720",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "28a7b6256ec136c8c91b314b345e512461e620a7bfbf903d3e6c4192c53a93c9",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
+
+2026-12-29T21:07:04+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:07:04+00:00 Btrfs min 8233857024 available RAM MemAvailable:   24914680 kB
+2026-12-29T21:07:06+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10325766144 forecast 0.07 GiB above 6 GiB floor
+2026-12-29T21:07:06+00:00 after-b driver 28a7b6256ec136c8c91b314b345e512461e620a7bfbf903d3e6c4192c53a93c9
+2026-12-29T21:07:06+00:00 after-b cwd=<worktrees>/review-i397-5c75337d-trial ['python3', 'tools/native-check.py', '<worktrees>/review-i397-5c75337d-trial/desktop/target/release/bdrpg-editor', '<review-cache>/review-i397-5c75337d-full/project', '<review-cache>/review-i397-5c75337d-full/after-b', '--steps', '<review-cache>/review-i397-5c75337d-full/steps.py', '--size', '1280x720', '--scale', '1.5', '--', '--view', '0.5,0,28'] free=10325766144
+2026-12-29T21:07:12+00:00 after-b exit=1 duration=6.0s minfree=10325766144 free=10325766144
+2026-12-29T21:07:12+00:00 after-b sha256=c1ba1f3cfe09b15b3e165b37f97cf9ee2f6c425543ca2f60a868030b78c68835
+2026-12-29T21:07:12+00:00 after-b manifest 6848d7a7753c32395707fe3b5bd7be02ef665d6aaeced83ff9b21e2ce9b43022 127 files {
+  "status": "failed",
+  "step": "calibrate and enter",
+  "reason": "AssertionError: ",
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1280x720",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "28a7b6256ec136c8c91b314b345e512461e620a7bfbf903d3e6c4192c53a93c9",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
+
+2026-12-29T21:07:34+00:00 A clean cardinal and Iso navigation, edit/undo/redo passed, map row failed to switch. B earlier front 0 diff. B scale 1.5 actual top edge y110 and bottom edge y358 partially covered, interior y111..357. Fit silhouette differs from nominal raster extent by up to 2px. Recheck at physical scale and preserve full frames. afd79b263e65ecfff07eb71fe08ec0c61966219aaed9c446386601242d05a944
+2026-12-29T21:07:34+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:07:35+00:00 Btrfs min 8229339136 available RAM MemAvailable:   24036756 kB
+2026-12-29T21:07:36+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10321248256 forecast 0.07 GiB above 6 GiB floor
+2026-12-29T21:07:36+00:00 recover-b driver afd79b263e65ecfff07eb71fe08ec0c61966219aaed9c446386601242d05a944
+2026-12-29T21:07:36+00:00 recover-b cwd=<worktrees>/review-i397-5c75337d-trial ['python3', 'tools/native-check.py', '<worktrees>/review-i397-5c75337d-trial/desktop/target/release/bdrpg-editor', '<review-cache>/review-i397-5c75337d-full/project', '<review-cache>/review-i397-5c75337d-full/recover-b', '--steps', '<review-cache>/review-i397-5c75337d-full/steps.py', '--size', '1280x720', '--scale', '1.5', '--', '--view', '0.5,0,28'] free=10321248256
+2026-12-29T21:07:43+00:00 recover-b exit=1 duration=7.5s minfree=10321248256 free=10321248256
+2026-12-29T21:07:43+00:00 recover-b sha256=470139c03513e4671e3382648e0e7f5f8c4941c4605c869ea4b26aaf30d1c5e8
+2026-12-29T21:07:43+00:00 recover-b manifest e4673ce6519f11a9034f05cd452fb36c9e827b77e8ddd5b56a98a641f4837f72 129 files {
+  "status": "failed",
+  "step": "off-center wheel, pan and repeat",
+  "reason": "AssertionError: ",
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1280x720",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "afd79b263e65ecfff07eb71fe08ec0c61966219aaed9c446386601242d05a944",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
+
+2026-12-29T21:08:00+00:00 recover-b measured upper door corner -25,+16 but lower edge clipped at y357. Change drag direction for full marker, retain clipped first run.
+2026-12-29T21:08:00+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:08:00+00:00 Btrfs min 8227065856 available RAM MemAvailable:   24391508 kB
+2026-12-29T21:08:01+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10318974976 forecast 0.07 GiB above 6 GiB floor
+2026-12-29T21:08:01+00:00 complete-b driver 89ee4731659cf651e402988cadee3c673043d5f6dc286437c2fcb19dc4b6f798
+2026-12-29T21:08:01+00:00 complete-b cwd=<worktrees>/review-i397-5c75337d-trial ['python3', 'tools/native-check.py', '<worktrees>/review-i397-5c75337d-trial/desktop/target/release/bdrpg-editor', '<review-cache>/review-i397-5c75337d-full/project', '<review-cache>/review-i397-5c75337d-full/complete-b', '--steps', '<review-cache>/review-i397-5c75337d-full/steps.py', '--size', '1280x720', '--scale', '1.5', '--', '--view', '0.5,0,28'] free=10318974976
+2026-12-29T21:08:34+00:00 complete-b exit=0 duration=32.5s minfree=10313510912 free=10313510912
+2026-12-29T21:08:34+00:00 complete-b sha256=9b8eafb8ae0f961fbd6da4ee6bddf01fab8b490270b7738695f2dd377da70987
+2026-12-29T21:08:34+00:00 complete-b manifest b4d2dfcae2b6712d23a61ef152a6eb3f930ca4945bb9fb9885af1f13a3d00d49 148 files {
+  "status": "passed",
+  "step": "narrow and short",
+  "reason": null,
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1280x720",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "89ee4731659cf651e402988cadee3c673043d5f6dc286437c2fcb19dc4b6f798",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
+
+2026-12-29T21:08:38+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:08:38+00:00 Btrfs min 8221601792 available RAM MemAvailable:   24105296 kB
+2026-12-29T21:08:39+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10313510912 forecast 0.07 GiB above 6 GiB floor
+2026-12-29T21:08:40+00:00 after-c driver 89ee4731659cf651e402988cadee3c673043d5f6dc286437c2fcb19dc4b6f798
+2026-12-29T21:08:40+00:00 after-c cwd=<worktrees>/review-i397-5c75337d-trial ['python3', 'tools/native-check.py', '<worktrees>/review-i397-5c75337d-trial/desktop/target/release/bdrpg-editor', '<review-cache>/review-i397-5c75337d-full/project', '<review-cache>/review-i397-5c75337d-full/after-c', '--steps', '<review-cache>/review-i397-5c75337d-full/steps.py', '--size', '1366x768', '--scale', '1.0', '--', '--view', '0.5,0,28'] free=10313510912
+2026-12-29T21:09:08+00:00 after-c exit=0 duration=28.0s minfree=10310012928 free=10310012928
+2026-12-29T21:09:08+00:00 after-c sha256=e21b955ba46b2b6ae86f22987f6631f30f4cd0d31746a8406e8f376a0b3ba876
+2026-12-29T21:09:08+00:00 after-c manifest 6c320c381d161c413b6b077d3797bfada62d45520997e66c8b73a5b948461c97 148 files {
+  "status": "passed",
+  "step": "narrow and short",
+  "reason": null,
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1366x768",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "89ee4731659cf651e402988cadee3c673043d5f6dc286437c2fcb19dc4b6f798",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
+
+2026-12-29T21:09:08+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:09:08+00:00 Btrfs min 8218103808 available RAM MemAvailable:   24665036 kB
+2026-12-29T21:09:09+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10310012928 forecast 0.07 GiB above 6 GiB floor
+2026-12-29T21:09:09+00:00 after-d driver 89ee4731659cf651e402988cadee3c673043d5f6dc286437c2fcb19dc4b6f798
+2026-12-29T21:09:09+00:00 after-d cwd=<worktrees>/review-i397-5c75337d-trial ['python3', 'tools/native-check.py', '<worktrees>/review-i397-5c75337d-trial/desktop/target/release/bdrpg-editor', '<review-cache>/review-i397-5c75337d-full/project', '<review-cache>/review-i397-5c75337d-full/after-d', '--steps', '<review-cache>/review-i397-5c75337d-full/steps.py', '--size', '1366x768', '--scale', '1.5', '--', '--view', '0.5,0,28'] free=10310012928
+2026-12-29T21:09:43+00:00 after-d exit=0 duration=34.0s minfree=10307887104 free=10307887104
+2026-12-29T21:09:43+00:00 after-d sha256=251d31aad7d2aefb02c6a0935b06a3c3a4917c6f59022185304a251af1faed3a
+2026-12-29T21:09:43+00:00 after-d manifest dabd1514935b2572ff2119914afcad81d525481418bdf7dae6ee5deff0bc1883 148 files {
+  "status": "passed",
+  "step": "narrow and short",
+  "reason": null,
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1366x768",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "89ee4731659cf651e402988cadee3c673043d5f6dc286437c2fcb19dc4b6f798",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
+
+2026-12-29T21:09:47+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:09:47+00:00 Btrfs min 8215977984 available RAM MemAvailable:   23910580 kB
+2026-12-29T21:09:48+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10307887104 forecast 0.07 GiB above 6 GiB floor
+2026-12-29T21:09:48+00:00 lifecycle-a driver 2e190a105e2374520006a557f0605b35401585dacffc94059f41d4062d123c81
+2026-12-29T21:09:48+00:00 lifecycle-a cwd=<worktrees>/review-i397-5c75337d-trial ['python3', 'tools/native-check.py', '<worktrees>/review-i397-5c75337d-trial/desktop/target/release/bdrpg-editor', '<review-cache>/review-i397-5c75337d-full/project', '<review-cache>/review-i397-5c75337d-full/lifecycle-a', '--steps', '<review-cache>/review-i397-5c75337d-full/lifecycle.py', '--size', '1280x720', '--scale', '1.0', '--', '--view', '0.5,0,28'] free=10307887104
+2026-12-29T21:09:58+00:00 lifecycle-a exit=1 duration=10.0s minfree=10307887104 free=10307887104
+2026-12-29T21:09:58+00:00 lifecycle-a sha256=2b354500473cef16aa8df9bc218fc6dfaa75ec207d3395a01fb01b8edfdf3fdb
+2026-12-29T21:09:58+00:00 lifecycle-a manifest 9604803a43df26e9497a5099dad34a5893a98aac265b3cf576d3434eb4658674 135 files {
+  "status": "failed",
+  "step": "return to Preview and reopen",
+  "reason": "AssertionError: ",
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1280x720",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "2e190a105e2374520006a557f0605b35401585dacffc94059f41d4062d123c81",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
+
+2026-12-29T21:10:26+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:10:26+00:00 Btrfs min 8211152896 available RAM MemAvailable:   24324452 kB
+2026-12-29T21:10:27+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10303062016 forecast 0.07 GiB above 6 GiB floor
+2026-12-29T21:10:27+00:00 reopen-a driver 65ceb4ad791a9e2df3b45aaac343d480d04c02e83b38e32ff4830f7140c6d61a
+2026-12-29T21:10:27+00:00 reopen-a cwd=<worktrees>/review-i397-5c75337d-trial ['python3', 'tools/native-check.py', '<worktrees>/review-i397-5c75337d-trial/desktop/target/release/bdrpg-editor', '<review-cache>/review-i397-5c75337d-full/project', '<review-cache>/review-i397-5c75337d-full/reopen-a', '--steps', '<review-cache>/review-i397-5c75337d-full/reopen.py', '--size', '1280x720', '--scale', '1.0', '--', '--view', '0.5,0,28'] free=10303062016
+2026-12-29T21:10:39+00:00 reopen-a exit=0 duration=12.0s minfree=10298494976 free=10298494976
+2026-12-29T21:10:39+00:00 reopen-a sha256=97d1341bec3f1fa0b0288d918fa34d26e905f6feba64164ed221da7d8b05d1ec
+2026-12-29T21:10:39+00:00 reopen-a manifest 26706fec213d2aef6f73d75daa5cc5fc4d4721eb1ac9c7c2edc41153a00f68ff 138 files {
+  "status": "passed",
+  "step": "narrow and short",
+  "reason": null,
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1280x720",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--view",
+    "0.5,0,28"
+  ],
+  "steps_sha256": "65ceb4ad791a9e2df3b45aaac343d480d04c02e83b38e32ff4830f7140c6d61a",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
+
+2026-12-29T21:11:02+00:00 verified cardinal entire physical crops, fit, repeat, keyboard, primary, cycle, navigation hashes. Measurements 3abfa4573abc7ba66a53556dcea01cff171ee395e54c5354395dd143816428a6
+2026-12-29T21:11:16+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:11:16+00:00 Btrfs min 8205815808 available RAM MemAvailable:   24048256 kB
+2026-12-29T21:11:17+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10297724928 forecast 0.07 GiB above 6 GiB floor
+2026-12-29T21:11:17+00:00 stock cwd=<worktrees>/review-i397-5c75337d-trial ['python3', 'tools/native-check.py', '<worktrees>/review-i397-5c75337d-trial/desktop/target/release/bdrpg-editor', '<review-cache>/review-i397-5c75337d-full/project', '<review-cache>/review-i397-5c75337d-full/stock'] free=10297724928
+2026-12-29T21:11:24+00:00 stock exit=0 duration=7.0s minfree=10297724928 free=10297724928
+2026-12-29T21:11:24+00:00 stock sha256=4a5ea835ed54c4f66103b168a82578eec86999406dbb6e75c0908434a23a8bf0
+2026-12-29T21:11:24+00:00 stock manifest 8887392fc62a7fe412066e16e57c8b797d24dbe6adc234dc09d3e11cc2f277e4 128 files {
+  "status": "passed",
+  "step": "4-zoom",
+  "reason": null,
+  "editor_sha256": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "project_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "size": "1280x720",
+  "scale": 1,
+  "renderer": "gles2",
+  "editor_args": [],
+  "steps_sha256": null,
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
+
+2026-12-29T21:11:24+00:00 live quota [ordinary allowance checked; private usage details omitted]
+2026-12-29T21:11:24+00:00 Btrfs min 8205815808 available RAM MemAvailable:   24184936 kB
+2026-12-29T21:11:25+00:00 refs ['db37bdefaf9c9111b9b4b6ef6ac5853de5524765', 'refs/heads/master', '5c75337d9cff06f08325318cc127419f0e112231', 'refs/pull/398/head', 'd68faca7d9469afabfe829b119c563f1f143f5ab', 'refs/pull/398/merge'] clean; free 10297724928 forecast 0.01 GiB above 6 GiB floor
+2026-12-29T21:11:25+00:00 final clean ## HEAD (no branch) d68faca7d9469afabfe829b119c563f1f143f5ab db37bdefaf9c9111b9b4b6ef6ac5853de5524765 5c75337d9cff06f08325318cc127419f0e112231 30b8193fe68bf6aca8b88e63d460003790b01a98
+2026-12-29T21:11:39+00:00 Stock width by harness convention [24, 24, 30] saved Hall floors 15, actions 200edb4e3002420023d91b2e3ded63d86cc4e6b5e47d53e7ad273949e3ef5ae2 result bb6fbd08e1b8b919df213686c019370361045065b4a6bbaf1185e29144e945c1 model cdb37094ebb5b1268e57656db9ec27fdf8cdc0914ad5235c9eb64d0d0065dcd4
+2026-12-29T21:12:17+00:00 PASS report sealed 2116474c24c7e8963013212db1aa39cba6a2dc95c13b1a380fc8ed4d180f1070 identical report.md 2116474c24c7e8963013212db1aa39cba6a2dc95c13b1a380fc8ed4d180f1070

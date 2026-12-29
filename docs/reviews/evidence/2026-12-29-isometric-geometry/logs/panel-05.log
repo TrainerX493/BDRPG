@@ -1,0 +1,16 @@
+Running as unit: run-p2949246-i2953959.scope; invocation ID: bb626cf5aeb9483e9308d7c26611268e
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture' (2949248) panicked at src/preview/panel/tests/geometry.rs:434:9:
+assertion failed: rect.width() <= 171.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.01s
+

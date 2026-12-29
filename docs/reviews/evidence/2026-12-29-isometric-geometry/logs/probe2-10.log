@@ -1,0 +1,13 @@
+Running as unit: run-p2943820-i2936304.scope; invocation ID: b6558dc14a624f58b8636c9220067097
+
+running 1 test
+min=[-8.485281374238571, -0.8573214099741124] max=[-5.586143571373725, 2.4903145718295643] ppm=26.550079065679128 counts near jambs/lintel, returns, floor, void=[1072, 1150, 695, 1088, 2500, 5716] max_error=0.0000000000000026645352591003757
+Hall parts=66 bounds=[[-11.384419177103416, 11.384419177103416], [-10.655280381106826, 5.756300895540469]]
+Hall size=[344, 286] ppm=13.295364273341095 image bounds=[21, 34, 322, 251]
+Hall size=[516, 247] ppm=13.244305733615711 image bounds=[107, 15, 408, 231]
+Hall size=[344, 310] ppm=13.295364273341095 image bounds=[21, 46, 322, 263]
+Hall size=[516, 271] ppm=14.531201837286872 image bounds=[93, 16, 422, 254]
+test preview::scene::orthographic::independent_east_door_oblique_ray_grid ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 661 filtered out; finished in 0.01s
+

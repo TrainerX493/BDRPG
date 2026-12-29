@@ -1,0 +1,6 @@
+preview::scene::orthographic::tests::orthographic_pan_zoom_anchor_and_fit_use_metric_coordinates_in_all_views
+preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture
+preview::panel::tests::geometry::geometry_rejects_interrupted_and_misdirected_pointer_owners
+preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners
+preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit
+preview::panel::tests::geometry::geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera

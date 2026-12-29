@@ -1,0 +1,18 @@
+Running as unit: run-p2949331-i2951200.scope; invocation ID: 3f6482b8b3ab4911afe48ebfc39a92f6
+
+running 1 test
+
+thread 'preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit' (2949333) panicked at src/preview/panel/tests/geometry.rs:1029:17:
+assertion `left == right` failed
+  left: ImageKey { map: MapId(1), revision: 1, direction: Isometric, raster: [342, 278], camera: None }
+ right: ImageKey { map: MapId(1), revision: 1, direction: Isometric, raster: [342, 278], camera: Some(OrthographicCamera { center: [1.4382303884684555, 4.628380714187526], span: 3.5283474943777344, min_span: 0.24493581186435937, max_span: 62.703567837276 }) }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit ... FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::geometry::geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 660 filtered out; finished in 0.04s
+

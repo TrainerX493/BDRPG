@@ -1,0 +1,3 @@
+preview::scene::orthographic::tests::isometric_axes_and_fit_include_mixed_signed_corners
+preview::scene::orthographic::tests::isometric_coincident_projection_clips_and_keeps_near_depth_in_both_orders
+preview::scene::orthographic::tests::isometric_manual_clipping_keeps_real_ramp_step_door_gap_and_wall

@@ -1,0 +1,52 @@
+[
+  {
+    "job": "desktop-push",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52607794866/job/162789924187",
+    "checkout": "fbfc846d2d5a31f4bc5355efeb257c113b4598b1",
+    "raw_log_sha256": "617b38ed5c347519b3cfdfa2f6365a3cddef3d0d80c1827c4a8a756b37ed2a03",
+    "checks": {
+      "default": {
+        "passed": 660,
+        "failed": "preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture",
+        "assertion": "Isometric view at scale 1",
+        "named_passed": 8
+      },
+      "remote": "not run after default fail"
+    }
+  },
+  {
+    "job": "desktop-pr",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52607801979/job/162789952648",
+    "checkout": "d70feccb2e0fd5078200e713c45e9e7d41d25cbf",
+    "raw_log_sha256": "8040d44a418200060a2ea07838befebb310186602bc3cc561ec7b11244ec05c2",
+    "checks": {
+      "default": {
+        "passed": 660,
+        "failed": "preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture",
+        "assertion": "Isometric view at scale 1",
+        "named_passed": 8
+      },
+      "remote": "not run after default fail"
+    }
+  },
+  {
+    "job": "verify-push",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52607794767/job/162789923820",
+    "checkout": "fbfc846d2d5a31f4bc5355efeb257c113b4598b1",
+    "raw_log_sha256": "92e884aec40abd5a15f5901a24c40bedd6e5867fdd81bbf1e5290232cbaecbe7",
+    "checks": {
+      "tools/verify.sh": "pass",
+      "Chromium": 3
+    }
+  },
+  {
+    "job": "verify-pr",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52607801978/job/162789952140",
+    "checkout": "d70feccb2e0fd5078200e713c45e9e7d41d25cbf",
+    "raw_log_sha256": "a20129ea3cb3ce60894975664176346092d26e7283781042070f06b5abbf4487",
+    "checks": {
+      "tools/verify.sh": "pass",
+      "Chromium": 3
+    }
+  }
+]
