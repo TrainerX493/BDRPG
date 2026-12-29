@@ -1,0 +1,1 @@
+[["click", 520, 34], ["key", "Ctrl+E"], ["click", 604, 421], ["key", "Ctrl+Z"], ["key", "Ctrl+M"], ["drag", 551, 369, 53, 52], ["key", "Ctrl+C"], ["key", "R"], ["save", "before"], ["shot", "before"], ["click", 960, 61], ["key", "Up"], ["wait", 0.5], ["shot", "wall"], ["key", "Space"], ["shot", "paused"]]

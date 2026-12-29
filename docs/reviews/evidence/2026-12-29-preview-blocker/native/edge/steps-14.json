@@ -1,0 +1,1 @@
+[["click", 1140, 61], ["key", "Up"], ["wait", 0.5], ["key", "Space"], ["shot", "pause2"], ["key", "Tab"], ["shot", "tab1"], ["key", "Tab"], ["shot", "tab2"], ["key", "Tab"], ["shot", "tab3"]]

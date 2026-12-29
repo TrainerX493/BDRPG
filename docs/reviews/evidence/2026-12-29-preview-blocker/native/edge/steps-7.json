@@ -1,0 +1,1 @@
+[["drag", 1180, 359, 0, -230], ["shot", "short"], ["move", 1150, 82], ["button", 1], ["wait", 0.3], ["click", 520, 58, "right"], ["button", 0], ["shot", "after-right"]]

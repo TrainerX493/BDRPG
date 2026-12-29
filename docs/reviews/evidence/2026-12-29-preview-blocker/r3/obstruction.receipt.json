@@ -1,0 +1,87 @@
+{
+  "case": "obstruction",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "rustup",
+    "run",
+    "1.100.1",
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--release",
+    "--",
+    "--nocapture",
+    "--test-threads=1",
+    "preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face",
+    "preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step",
+    "preview::live::tests::ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality",
+    "preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall",
+    "preview::live::tests::a_lower_wall_can_obstruct_an_existing_link",
+    "preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player",
+    "preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear"
+  ],
+  "exit": 101,
+  "patch": "56cc0505c90239481ade15615ff92e304ef2b6e7f3d86cb15ad151239093c0a9",
+  "log": "6800981559c39a22edc5641f264f1cdec2ad341455382465635f9d0c12d5da25",
+  "binary": "eed48ef503b52bc174f51976f084b189ee3e6169f1ca6ac6e714ca0724da746f",
+  "source": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "tests": [
+    {
+      "name": "preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face",
+      "clean": "test preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"North: blocked by Wall #1\", toward: Some(North), blocker: None })\n right: Err(Refusal { reason: \"North: blocked by Wall #1\", toward: Some(North), blocker: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, Boundary { id: BoundaryId(1), kind: Wall })) })",
+      "location": "src/preview/live.rs:249:9",
+      "survived": false
+    },
+    {
+      "name": "preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step",
+      "clean": "test preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"South: blocked by Wall #1\", toward: Some(South), blocker: None })\n right: Err(Refusal { reason: \"South: blocked by Wall #1\", toward: Some(South), blocker: Some(Boundary(Edge { start: [0, 1], end: [1, 1], level: Elevation(10) }, Boundary { id: BoundaryId(1), kind: Wall })) })",
+      "location": "src/preview/live.rs:249:9",
+      "survived": false
+    },
+    {
+      "name": "preview::live::tests::ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality",
+      "clean": "test preview::live::tests::ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"North: blocked by Wall #1\", toward: Some(North), blocker: None })\n right: Err(Refusal { reason: \"North: blocked by Wall #1\", toward: Some(North), blocker: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, Boundary { id: BoundaryId(1), kind: Wall })) })",
+      "location": "src/preview/live.rs:249:9",
+      "survived": false
+    },
+    {
+      "name": "preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall",
+      "clean": "test preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"North: blocked by Wall #1\", toward: Some(North), blocker: None })\n right: Err(Refusal { reason: \"North: blocked by Wall #1\", toward: Some(North), blocker: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(10) }, Boundary { id: BoundaryId(1), kind: Wall })) })",
+      "location": "src/preview/live.rs:249:9",
+      "survived": false
+    },
+    {
+      "name": "preview::live::tests::a_lower_wall_can_obstruct_an_existing_link",
+      "clean": "test preview::live::tests::a_lower_wall_can_obstruct_an_existing_link ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"North: blocked by Wall #1\", toward: Some(North), blocker: None })\n right: Err(Refusal { reason: \"North: blocked by Wall #1\", toward: Some(North), blocker: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, Boundary { id: BoundaryId(1), kind: Wall })) })",
+      "location": "src/preview/live.rs:249:9",
+      "survived": false
+    },
+    {
+      "name": "preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player",
+      "clean": "test preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"East: blocked by Door #7\", toward: Some(East), blocker: None })\n right: Err(Refusal { reason: \"East: blocked by Door #7\", toward: Some(East), blocker: Some(Boundary(Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, Boundary { id: BoundaryId(7), kind: Door })) })\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "location": "src/preview/live.rs:523:17",
+      "survived": false
+    },
+    {
+      "name": "preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear",
+      "clean": "test preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear ... ok",
+      "failure": "assertion `left == right` failed\n  left: Err(Refusal { reason: \"North: no clearance\", toward: Some(North), blocker: None })\n right: Err(Refusal { reason: \"North: no clearance\", toward: Some(North), blocker: Some(Floor(NodeId(3))) })",
+      "location": "src/preview/live.rs:249:9",
+      "survived": false
+    }
+  ]
+}

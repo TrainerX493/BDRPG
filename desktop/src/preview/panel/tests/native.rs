@@ -962,7 +962,7 @@ fn a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace() {
             );
         }
         assert_eq!(p.walk().held, Some(control));
-        assert_eq!(p.walk().blocked.as_deref(), Some("North: exterior wall"));
+        assert_eq!(p.walk().blocked_reason(), Some("North: exterior wall"));
 
         p.step([p.up(Released)]);
         assert!(paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 60).is_empty());
@@ -987,7 +987,7 @@ fn a_native_back_hold_changes_nudge_pace_with_shift() {
             assert!((pair[1].0 - pair[0].0).abs_diff(16) <= 1, "{begun:?}");
         }
         assert_eq!(p.walk().held, Some(Control::Back));
-        assert_eq!(p.walk().blocked.as_deref(), Some("South: exterior wall"));
+        assert_eq!(p.walk().blocked_reason(), Some("South: exterior wall"));
 
         p.step([if end == "release" {
             down(&p, Released)

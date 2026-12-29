@@ -10,11 +10,11 @@ pub(crate) use self::commands::Command;
 use self::commands::Hints;
 use self::look::Look;
 use self::look_preferences::{LookMode, LookPreferences, LookSettings, Return};
-use super::live::{Control, Player};
+use super::live::{Blocker, Control, Player, Refusal};
 use super::{Pose, View};
 use crate::inspect::Target;
 use crate::shortcuts::Keymap;
-use bdrpg::dungeon::{Dungeon, NodeId};
+use bdrpg::dungeon::{BoundaryKind, Dungeon, NodeId};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{CompiledMap, LinkId};
 use bdrpg::project::MapId;
@@ -69,7 +69,7 @@ struct Walk {
     paused: bool,
     held: Option<Control>,
     paused_press: Option<PausedPress>,
-    blocked: Option<String>,
+    blocked: Option<Refusal>,
     motion: Option<Motion>,
     bump: Option<Bump>,
     look: Look,
@@ -274,6 +274,7 @@ fn ctrl_click(input: &egui::InputState) -> bool {
 struct PointerFacts {
     /// Nothing else, such as a dialog, has the input.
     allowed: bool,
+    allow_blocker: bool,
     cancelled_primary: bool,
     native_mouse_held: Option<bool>,
 }
@@ -283,6 +284,7 @@ struct PausedCommand {
     stop: bool,
     reload: bool,
     hint: String,
+    show_blocker: Option<Target>,
 }
 
 // Seconds for a quarter turn.
@@ -374,6 +376,38 @@ impl Walk {
 
     fn outdated(&self, session: &Session) -> bool {
         self.revision != session.revision()
+    }
+
+    fn blocked_reason(&self) -> Option<&str> {
+        self.blocked.as_ref().map(|refusal| refusal.reason.as_str())
+    }
+
+    // Only identify what was actually in the way, on the revision being walked. Unlike
+    // remembered Outliner selections, a blocker does not follow a moved boundary's ID.
+    fn blocking_target(&self, session: &Session) -> Result<Target, &'static str> {
+        if !self.paused {
+            return Err("Pause Preview first.");
+        }
+        if !self.on_map(session) || self.outdated(session) {
+            return Err("Preview is on another map or revision. Reload and try the step again.");
+        }
+        let blocker = self.blocked.as_ref().and_then(|refusal| refusal.blocker);
+        let map = session.map().dungeon();
+        let target = match blocker {
+            Some(Blocker::Boundary(edge, boundary))
+                if boundary.kind != BoundaryKind::Opening
+                    && map.boundaries().get(&edge) == Some(&boundary) =>
+            {
+                Target::Boundary(edge, boundary.id)
+            }
+            Some(Blocker::Floor(id)) if map.floors().contains_key(&id) => Target::Tile(id),
+            Some(_) => return Err("The recorded blocker is no longer in the open map."),
+            None => return Err("No selectable authored wall, door or Tile Space was identified."),
+        };
+        target
+            .bounds(map)
+            .map(|_| target)
+            .ok_or("The recorded blocker is no longer in the open map.")
     }
 
     // Why the last Reload refused the map that is open now from where the player stands.
@@ -601,6 +635,50 @@ impl Walk {
         })
     }
 
+    fn blocker_button(
+        &self,
+        ui: &mut Ui,
+        session: &Session,
+        allowed: bool,
+    ) -> Option<egui::Response> {
+        let refusal = self.blocked.as_ref()?;
+        let (label, key, details) = match refusal.blocker {
+            Some(Blocker::Boundary(edge, boundary)) => {
+                let (label, kind) = match boundary.kind {
+                    BoundaryKind::Wall => ("Show wall", 1),
+                    BoundaryKind::Door => ("Show door", 2),
+                    BoundaryKind::Opening => ("Show blocker", 3),
+                };
+                (
+                    label,
+                    Some((kind, boundary.id.0, edge.endpoints(), edge.level().tenths())),
+                    refusal.reason.clone(),
+                )
+            }
+            Some(Blocker::Floor(id)) => (
+                "Show tile",
+                Some((4, id.0, [[0; 2]; 2], 0)),
+                format!("{} · Tile Space #{}", refusal.reason, id.0),
+            ),
+            None => ("Show blocker", None, refusal.reason.clone()),
+        };
+        let target = self.blocking_target(session);
+        let button = ui
+            .push_id(("show-blocker", self.map.0, self.revision, key), |ui| {
+                ui.add_enabled(allowed && target.is_ok(), Button::new(label))
+            })
+            .inner;
+        Some(match target {
+            Err(reason) => button.on_disabled_hover_text(format!("{details}\n{reason}")),
+            Ok(_) if !allowed => button.on_disabled_hover_text(
+                "Finish or cancel the other input before showing the blocker.",
+            ),
+            Ok(_) => button.on_hover_text(format!(
+                "{details}\nSelect and frame in Map View without moving the player."
+            )),
+        })
+    }
+
     fn paused_controls(
         &mut self,
         ui: &mut Ui,
@@ -610,32 +688,40 @@ impl Walk {
         pointer: PointerFacts,
         reload: Option<&egui::Response>,
     ) -> PausedCommand {
-        if ui.available_width() < 170. {
-            ui.spacing_mut().item_spacing.x = 4.;
-            ui.spacing_mut().button_padding.x = 3.;
-        }
-        let row = [
-            ("Resume", Command::Resume),
-            ("Stop", Command::Stop),
-            ("Teleport", Command::Teleport),
-        ];
-        let hints = Hints::new(ui, keys, &row);
-        let resume = hints.button(ui, "Resume", Command::Resume, true);
-        let stop = hints.button(ui, "Stop", Command::Stop, true);
         let target = inspected(session, selection);
-        // A press for one destination must not follow a changing selection.
-        let key = target.ok().map(|player| player.node.0);
-        let button = ui
-            .push_id(("teleport", key), |ui| {
-                let enabled = pointer.allowed && target.is_ok();
-                hints.button(ui, "Teleport", Command::Teleport, enabled)
+        let (resume, stop, button) = ui
+            .horizontal(|ui| {
+                if ui.available_width() < 170. {
+                    ui.spacing_mut().item_spacing.x = 4.;
+                    ui.spacing_mut().button_padding.x = 3.;
+                }
+                let row = [
+                    ("Resume", Command::Resume),
+                    ("Stop", Command::Stop),
+                    ("Teleport", Command::Teleport),
+                ];
+                let hints = Hints::new(ui, keys, &row);
+                let resume = hints.button(ui, "Resume", Command::Resume, true);
+                let stop = hints.button(ui, "Stop", Command::Stop, true);
+                // A press for one destination must not follow a changing selection.
+                let key = target.ok().map(|player| player.node.0);
+                let button = ui
+                    .push_id(("teleport", key), |ui| {
+                        let enabled = pointer.allowed && target.is_ok();
+                        hints.button(ui, "Teleport", Command::Teleport, enabled)
+                    })
+                    .inner;
+                (resume, stop, button)
             })
             .inner;
+        // Keep the existing row within a narrow dock. A blocked step adds its own row.
+        let show = self.blocker_button(ui, session, pointer.allowed && pointer.allow_blocker);
         // The picture as the user last saw it: it is drawn below these buttons, later this frame.
         let view = ui.ctx().read_response(paused_view());
         let view = view.filter(|_| pointer.allowed && !ui.input(ctrl_click));
         let mut buttons = vec![&stop, &resume, &button];
         buttons.extend(reload);
+        buttons.extend(&show);
         buttons.extend(&view);
         let command = self.paused_click(
             &buttons,
@@ -664,6 +750,17 @@ impl Walk {
             stop: command == Some(stop.id),
             reload: command.is_some() && command == reload.map(|r| r.id),
             hint,
+            // Recheck the recorded identity at acceptance, not just at widget creation.
+            show_blocker: if pointer.allowed
+                && pointer.allow_blocker
+                && show
+                    .as_ref()
+                    .is_some_and(|button| command == Some(button.id))
+            {
+                self.blocking_target(session).ok()
+            } else {
+                None
+            },
         }
     }
 
@@ -728,7 +825,7 @@ impl Walk {
             Some(key) if turned => format!("{key} faces forward · {controls}"),
             _ => controls,
         };
-        let label = match &self.blocked {
+        let label = match self.blocked_reason() {
             Some(reason) => egui::RichText::new(reason).color(ui.visuals().warn_fg_color),
             None => egui::RichText::new(&controls),
         };
@@ -968,12 +1065,12 @@ impl Playback {
                     }
                     None => {}
                 }
-                walk.blocked = Some(refusal.reason);
                 walk.bump = refusal.toward.map(|toward| Bump {
                     toward,
                     interval: STEP / speed,
                     started: None,
                 });
+                walk.blocked = Some(refusal);
                 // Without a nudge there is nothing to repeat.
                 walk.held = walk.bump.is_some().then_some(control);
             }
@@ -986,6 +1083,14 @@ impl Playback {
         }
     }
 
+    // The workspace applies the returned selection, with its own current input guard.
+    pub(crate) fn blocking_target(&self, session: &Session) -> Result<Target, &'static str> {
+        self.walk
+            .as_ref()
+            .ok_or("Preview is stopped.")?
+            .blocking_target(session)
+    }
+
     pub(crate) fn show(
         &mut self,
         ui: &mut Ui,
@@ -993,7 +1098,8 @@ impl Playback {
         selection: Option<Target>,
         keys: &Keymap,
         allow_input: bool,
-    ) {
+        allow_blocker: bool,
+    ) -> Option<Target> {
         let frame = ui.ctx().cumulative_frame_nr();
         let native_mouse_held = self.native_mouse_held;
         let cancelled_primary = ui.input(|i| self.pointer.cancelled_primary(frame, i));
@@ -1002,34 +1108,35 @@ impl Playback {
                 self.walk = Some(Walk::start(session, player));
                 ui.ctx().request_repaint();
             }
-            return;
+            return None;
         };
         let paused = walk.paused;
         let reload = walk
             .outdated(session)
             .then(|| reload_row(ui, walk, session, keys));
-        let (toggle, stop, reloaded, paused_hint) = ui
-            .horizontal(|ui| {
-                if paused {
-                    let command = walk.paused_controls(
-                        ui,
-                        session,
-                        selection,
-                        keys,
-                        PointerFacts {
-                            allowed: allow_input,
-                            cancelled_primary,
-                            native_mouse_held,
-                        },
-                        reload.as_ref(),
-                    );
-                    return (
-                        command.resume,
-                        command.stop,
-                        command.reload,
-                        Some(command.hint),
-                    );
-                }
+        let (toggle, stop, reloaded, paused_hint, show_blocker) = if paused {
+            let command = walk.paused_controls(
+                ui,
+                session,
+                selection,
+                keys,
+                PointerFacts {
+                    allowed: allow_input,
+                    allow_blocker,
+                    cancelled_primary,
+                    native_mouse_held,
+                },
+                reload.as_ref(),
+            );
+            (
+                command.resume,
+                command.stop,
+                command.reload,
+                Some(command.hint),
+                command.show_blocker,
+            )
+        } else {
+            ui.horizontal(|ui| {
                 let row = [("Pause", Command::Pause), ("Stop", Command::Stop)];
                 let hints = Hints::new(ui, keys, &row);
                 let pause = press(&hints.button(ui, "Pause", Command::Pause, true));
@@ -1043,13 +1150,14 @@ impl Playback {
                     }
                     clicked
                 });
-                (pause, stop, reloaded, None)
+                (pause, stop, reloaded, None, None)
             })
-            .inner;
+            .inner
+        };
         if stop {
             self.walk = None;
             ui.ctx().request_repaint();
-            return;
+            return None;
         }
         if reloaded {
             walk.reload(session);
@@ -1067,6 +1175,7 @@ impl Playback {
             allow_input,
             paused_hint.as_deref(),
         );
+        show_blocker
     }
 }
 

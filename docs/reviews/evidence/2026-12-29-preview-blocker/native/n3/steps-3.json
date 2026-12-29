@@ -1,0 +1,1 @@
+[["save", "erased"], ["click", 1090, 91], ["shot", "reload"], ["key", "Up"], ["wait", 0.4], ["key", "Space"], ["shot", "repaused"], ["click", 1090, 123], ["shot", "observed"], ["move", 780, 600], ["key", "Tab"], ["shot", "t1"], ["key", "Tab"], ["shot", "t2"], ["key", "Tab"], ["shot", "t3"], ["key", "Space"], ["shot", "space"], ["end"]]

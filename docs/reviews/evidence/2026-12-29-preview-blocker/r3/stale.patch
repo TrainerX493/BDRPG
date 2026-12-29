@@ -1,0 +1,13 @@
+diff --git c/desktop/src/preview/panel.rs w/desktop/src/preview/panel.rs
+index 5811bcb8..1b952597 100644
+--- c/desktop/src/preview/panel.rs
++++ w/desktop/src/preview/panel.rs
+@@ -388,7 +388,7 @@ impl Walk {
+         if !self.paused {
+             return Err("Pause Preview first.");
+         }
+-        if !self.on_map(session) || self.outdated(session) {
++        if !self.on_map(session) {
+             return Err("Preview is on another map or revision. Reload and try the step again.");
+         }
+         let blocker = self.blocked.as_ref().and_then(|refusal| refusal.blocker);

@@ -1,0 +1,1 @@
+[["click", 520, 58], ["shot", "stale"], ["move", 1150, 102], ["wait", 1], ["shot", "stale-help"], ["key", "Ctrl+Z"], ["shot", "restored"], ["move", 1150, 82], ["button", 1], ["wait", 0.4], ["key", "Ctrl+Y"], ["shot", "held-edited"], ["key", "Ctrl+Z"], ["shot", "held-undone"], ["button", 0], ["settle"], ["shot", "released"]]

@@ -1,0 +1,67 @@
+{
+  "case": "p3",
+  "result": {
+    "status": "passed",
+    "step": "end",
+    "reason": null,
+    "editor_sha256": "6e9082cca79a06ce6df978c2e110e3118d057b671986befaaa41d328ca479f97",
+    "project_sha256": "56c792ffa1b4dfb5bf28d2da9ec9613ae3190caa738c38c64169f0fd66ad7494",
+    "size": "1280x720",
+    "scale": 1.5,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": "083a1621d7daa6280802ab92245fc77901dbd4207551aeff3344a50b89f24443",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "captures": {
+    "0-start": "3ff2f464a2498aba925801e51181a61a7686cd888637bd67626bfbd01cfe65db",
+    "before": "42eca28782c33f76c80b9b625306e10fcde2d03cbc6b4f21010a2e14eb649b85",
+    "empty": "5576721e79b183ef3a1f5e580254d78ff1a9f39e18fca7180e49973a20c3a338",
+    "wall": "8808c1831fd27fdba9b59a794bf67472f665182d68739129b95b1571bbfe267f",
+    "wall-pause": "197a4afc3de922ab9bda485c63380e46bd4a95b55ec21740b15c322b4ea1a139",
+    "wall-show": "9578b4812194f0b1f3a9787292632027f2723706bc982cd191b09685d60f62e8",
+    "door": "1846a2e829655692c768c9078766c179615132ae836d55582e8674a6bccda806",
+    "door-pause": "a21bf42733256ee96205f7c18638f942592e73be0b7bc6b22e28e6340f6b0129",
+    "door-show": "6b98378baba7eb8687c2a344e701e7a971e16a43e78bec07a6055ff33afbab6f",
+    "tile": "41b8a1defabde8126ae51adcd52a67b241325789dac6e817c750cc903fb97a19",
+    "tile-pause": "7698b4e6f4b251341db525224df922a8910a63afd3a370c967a27089dc968fc5",
+    "tile-show": "98d26b165b0e2c8dfa0639af7b19f99d5a7aa2b3eb108d2cad75e27192d06e07",
+    "redo": "685e1a7b0985d1fd9f7926a470d0b9b04669acfa8e6a5465e2d53be37e0b367f",
+    "undo": "980ab3b6ffd9a81a49d8e1568a46ef3e27843ff5f22f2b409565bba88e354e52",
+    "stop": "3876ea4f4c404701d3530b50516301f63c06723d8d960e5524849a73495c41d0"
+  },
+  "models": {
+    "before": "d33e42c5617a6a931d3650d2de8fed3cdc062f364ce465fcb48d2988b6c7a5e7",
+    "after-wall": "d33e42c5617a6a931d3650d2de8fed3cdc062f364ce465fcb48d2988b6c7a5e7",
+    "after-door": "d33e42c5617a6a931d3650d2de8fed3cdc062f364ce465fcb48d2988b6c7a5e7",
+    "after-tile": "d33e42c5617a6a931d3650d2de8fed3cdc062f364ce465fcb48d2988b6c7a5e7",
+    "redo-model": "ad9ed294834717c8baa3d0082b15c37f716555f880c3092169160ec212f2cad2",
+    "undo-model": "d33e42c5617a6a931d3650d2de8fed3cdc062f364ce465fcb48d2988b6c7a5e7"
+  },
+  "steps": {
+    "steps-0.json": "e6de50e4006ddd1f0a12b6c8b8159b48fdf0c4942db3e056d9b480e6f57fc394"
+  },
+  "actions_sha256": "9f4f9e6757f177ffb0cbe5051c81b971f09156b0330e8494b567d2a954dfe66c",
+  "acks": 167,
+  "focus": [
+    {
+      "ms": 273624827,
+      "event": "sway-focus",
+      "tag": "start",
+      "windows": [
+        {
+          "focused": true,
+          "pid": 2549060,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 853,
+            "height": 480
+          },
+          "app_id": null,
+          "id": 5
+        }
+      ]
+    }
+  ]
+}

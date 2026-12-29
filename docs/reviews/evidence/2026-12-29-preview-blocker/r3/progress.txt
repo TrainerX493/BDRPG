@@ -1,0 +1,76 @@
+2026-12-29T14:46:23Z obstruction-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R3/seed.py', 'obstruction'] free=16410468352
+2026-12-29T14:46:26Z obstruction-seed exit=0 minfree=16409976832 free=16409976832
+2026-12-29T14:46:26Z obstruction $WORKTREES/review-i155-cd58a29-r2-obstruction/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'preview::live::tests::a_missing_link_needs_a_wall_on_the_attempted_face', 'preview::live::tests::an_opposite_wall_needs_a_floor_across_the_step', 'preview::live::tests::ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality', 'preview::live::tests::an_out_of_range_stack_does_not_hide_an_eligible_authored_wall', 'preview::live::tests::a_lower_wall_can_obstruct_an_existing_link', 'preview::live::tests::a_door_needs_clearance_before_permission_and_neither_refusal_moves_the_player', 'preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear'] free=16409976832
+2026-12-29T14:47:14Z obstruction exit=101 minfree=16407040000 free=16407040000
+2026-12-29T14:47:25Z unknown-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R3/mutate.py', 'unknown'] free=16372461568
+2026-12-29T14:47:26Z unknown-mutate exit=0 minfree=16372461568 free=16372461568
+2026-12-29T14:47:26Z unknown-check $WORKTREES/review-i155-cd58a29-r3-unknown/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=16372461568
+2026-12-29T14:48:49Z unknown-check exit=0 minfree=16009682944 free=16009682944
+2026-12-29T14:48:49Z unknown-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R3/seed.py', 'unknown'] free=16009682944
+2026-12-29T14:48:51Z unknown-seed exit=0 minfree=15886348288 free=15886348288
+2026-12-29T14:48:51Z unknown $WORKTREES/review-i155-cd58a29-r3-unknown/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'preview::live::tests::a_custom_surface_refusal_does_not_invent_an_authored_tile', 'preview::live::tests::stacked_opposite_walls_do_not_name_a_guess', 'preview::live::tests::a_step_never_takes_a_portal_even_one_that_points_the_same_way', 'preview::live::tests::stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear'] free=15886348288
+2026-12-29T14:49:41Z unknown exit=101 minfree=15852601344 free=15852601344
+2026-12-29T14:49:41Z unidentified-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R3/mutate.py', 'unidentified'] free=15852601344
+2026-12-29T14:49:42Z unidentified-mutate exit=1 minfree=15852601344 free=15852601344
+2026-12-29T14:50:03Z fallback-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R3/mutate.py', 'fallback'] free=15815196672
+2026-12-29T14:50:04Z fallback-mutate exit=0 minfree=15815196672 free=15815196672
+2026-12-29T14:50:04Z fallback-check $WORKTREES/review-i155-cd58a29-r3-fallback/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=15815196672
+2026-12-29T14:51:31Z fallback-check exit=0 minfree=15360446464 free=15360446464
+2026-12-29T14:51:31Z fallback-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R3/seed.py', 'fallback'] free=15360446464
+2026-12-29T14:51:33Z fallback-seed exit=0 minfree=15303962624 free=15303962624
+2026-12-29T14:51:33Z fallback $WORKTREES/review-i155-cd58a29-r3-fallback/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'preview::panel::tests::generated_walls_and_missing_routes_never_offer_an_authored_target'] free=15303962624
+2026-12-29T14:52:24Z fallback exit=101 minfree=15301496832 free=15301496832
+2026-12-29T14:52:24Z stale-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R3/mutate.py', 'stale'] free=15301496832
+2026-12-29T14:52:25Z stale-mutate exit=0 minfree=15301496832 free=15301496832
+2026-12-29T14:52:25Z stale-check $WORKTREES/review-i155-cd58a29-r3-stale/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=15301496832
+2026-12-29T14:53:52Z stale-check exit=0 minfree=14903955456 free=14903955456
+2026-12-29T14:53:52Z stale-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R3/seed.py', 'stale'] free=14903955456
+2026-12-29T14:53:54Z stale-seed exit=0 minfree=14768136192 free=14768136192
+2026-12-29T14:53:54Z stale $WORKTREES/review-i155-cd58a29-r3-stale/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map'] free=14768136192
+2026-12-29T14:54:45Z stale exit=101 minfree=14726250496 free=14726250496
+2026-12-29T14:54:45Z other-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R3/mutate.py', 'other'] free=14726250496
+2026-12-29T14:54:46Z other-mutate exit=0 minfree=14726250496 free=14726250496
+2026-12-29T14:54:46Z other-check $WORKTREES/review-i155-cd58a29-r3-other/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=14726250496
+2026-12-29T14:56:12Z other-check exit=0 minfree=14275551232 free=14275551232
+2026-12-29T14:56:12Z other-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R3/seed.py', 'other'] free=14275551232
+2026-12-29T14:56:13Z other-seed exit=0 minfree=14275551232 free=14178930688
+2026-12-29T14:56:13Z other $WORKTREES/review-i155-cd58a29-r3-other/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map'] free=14178930688
+2026-12-29T14:57:04Z other exit=101 minfree=14160400384 free=14160400384
+2026-12-29T14:57:04Z pick-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R3/mutate.py', 'pick'] free=14160400384
+2026-12-29T14:57:05Z pick-mutate exit=0 minfree=14160400384 free=14160400384
+2026-12-29T14:57:05Z pick-check $WORKTREES/review-i155-cd58a29-r3-pick/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=14160400384
+2026-12-29T14:58:33Z pick-check exit=0 minfree=13674491904 free=13674491904
+2026-12-29T14:58:34Z pick-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R3/seed.py', 'pick'] free=13674491904
+2026-12-29T14:58:36Z pick-seed exit=0 minfree=13622202368 free=13622202368
+2026-12-29T14:58:36Z pick $WORKTREES/review-i155-cd58a29-r3-pick/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving'] free=13622202368
+2026-12-29T14:59:27Z pick exit=101 minfree=13584744448 free=13584744448
+2026-12-29T14:59:27Z frame-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R3/mutate.py', 'frame'] free=13584744448
+2026-12-29T14:59:28Z frame-mutate exit=0 minfree=13584744448 free=13584744448
+2026-12-29T14:59:28Z frame-check $WORKTREES/review-i155-cd58a29-r3-frame/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=13584744448
+2026-12-29T15:00:54Z frame-check exit=0 minfree=13102493696 free=13102493696
+2026-12-29T15:00:54Z frame-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R3/seed.py', 'frame'] free=13102493696
+2026-12-29T15:00:56Z frame-seed exit=0 minfree=13066403840 free=13066403840
+2026-12-29T15:00:56Z frame $WORKTREES/review-i155-cd58a29-r3-frame/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving'] free=13066403840
+2026-12-29T15:01:48Z frame exit=101 minfree=13042839552 free=13042839552
+2026-12-29T15:01:48Z gestures-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R3/mutate.py', 'gestures'] free=13042839552
+2026-12-29T15:01:49Z gestures-mutate exit=0 minfree=13042839552 free=13042839552
+2026-12-29T15:01:49Z gestures-check $WORKTREES/review-i155-cd58a29-r3-gestures/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=13042839552
+2026-12-29T15:03:20Z gestures-check exit=0 minfree=12597477376 free=12597477376
+2026-12-29T15:03:20Z gestures-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R3/seed.py', 'gestures'] free=12597477376
+2026-12-29T15:03:22Z gestures-seed exit=0 minfree=12472373248 free=12472172544
+2026-12-29T15:03:22Z gestures $WORKTREES/review-i155-cd58a29-r3-gestures/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks', 'preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu'] free=12472172544
+2026-12-29T15:04:14Z gestures exit=101 minfree=12432527360 free=12432527360
+2026-12-29T15:04:14Z misdirect-mutate $TRIAL ['/usr/bin/python3', '$REVIEW_R3/mutate.py', 'misdirect'] free=12432527360
+2026-12-29T15:04:15Z misdirect-mutate exit=0 minfree=12432527360 free=12432527360
+2026-12-29T15:04:15Z misdirect-check $WORKTREES/review-i155-cd58a29-r3-misdirect/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'check', '--all-targets', '--locked', '--offline'] free=12432527360
+2026-12-29T15:05:40Z misdirect-check exit=0 minfree=11858735104 free=11858735104
+2026-12-29T15:05:40Z misdirect-seed $TRIAL ['/usr/bin/python3', '$REVIEW_R3/seed.py', 'misdirect'] free=11858735104
+2026-12-29T15:05:42Z misdirect-seed exit=0 minfree=11858731008 free=11858731008
+2026-12-29T15:05:43Z misdirect $WORKTREES/review-i155-cd58a29-r3-misdirect/desktop ['systemd-run', '--user', '--scope', '-p', 'MemoryMax=6G', '-p', 'MemorySwapMax=0', '--', 'rustup', 'run', '1.100.1', 'cargo', 'test', '--locked', '--offline', '--release', '--', '--nocapture', '--test-threads=1', 'preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks'] free=11858731008
+2026-12-29T15:06:35Z misdirect exit=101 minfree=11832745984 free=11832745984
+2026-12-29T15:07:01Z final clean
+62f981871d05b71fc0e14fcea9c1c05e1dc4a4b9	refs/heads/master
+cd58a29adb26d87c3d38e7f21173d848a4ebdafc	refs/pull/392/head
+2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2	refs/pull/392/merge
+2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2 9094077d29d649c4bb120a34dac8e6d2348afd44 62f981871d05b71fc0e14fcea9c1c05e1dc4a4b9 cd58a29adb26d87c3d38e7f21173d848a4ebdafc
+audit exit=0 15/15 19 intended failures 0 survivors sha256=ef2b2e851b4703e37aec1c336605e59b0656e2bb848620deb37e38ca17770adc free=11797372928

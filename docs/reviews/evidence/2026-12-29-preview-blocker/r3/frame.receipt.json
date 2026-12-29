@@ -1,0 +1,39 @@
+{
+  "case": "frame",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "rustup",
+    "run",
+    "1.100.1",
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--release",
+    "--",
+    "--nocapture",
+    "--test-threads=1",
+    "preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving"
+  ],
+  "exit": 101,
+  "patch": "e1a7210eaeab9bf5454359848e15866df151c71e1b966fc34d0ac2811ac27bfe",
+  "log": "cf790edcf2508bf81e4354c1577dffb7eb363dbf57421bdf02c161fdf45ab715",
+  "binary": "1542b8afd55a03c93d7916758dbf27b20980b2f074c82848946fe48dae2ee58d",
+  "source": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "tests": [
+    {
+      "name": "preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving",
+      "clean": "test preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving ... ok",
+      "failure": "assertion `left == right` failed\n  left: [0.5 0.0]\n right: [0.5 -0.5]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "location": "src/preview/panel/tests.rs:1552:13",
+      "survived": false
+    }
+  ]
+}

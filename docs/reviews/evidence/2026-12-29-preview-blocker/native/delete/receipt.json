@@ -1,0 +1,56 @@
+{
+  "case": "delete",
+  "result": {
+    "status": "passed",
+    "step": "end",
+    "reason": null,
+    "editor_sha256": "6e9082cca79a06ce6df978c2e110e3118d057b671986befaaa41d328ca479f97",
+    "project_sha256": "56c792ffa1b4dfb5bf28d2da9ec9613ae3190caa738c38c64169f0fd66ad7494",
+    "size": "1280x720",
+    "scale": 1.0,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": "083a1621d7daa6280802ab92245fc77901dbd4207551aeff3344a50b89f24443",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "captures": {
+    "0-start": "88a14ab6c4e3ca367be1d96f4c04a78f9598e8f0e25ef12e0b604e24a8ba31c4",
+    "select": "58c6b91864bd738283197e7f204ac6c2c8234fe57b26dfeac5aac5400cd93db1",
+    "delete": "18ccdcd790665da025245beb20688bd2e8dfde8ce127b9eeadf53740594de800",
+    "deleted": "23b5de3657b2217547d7915e56aec8747acd430c7fa27636aab5b0f944db9b92",
+    "refused": "47a9e266a3b6e67d6c131b0d6af603d5a63a308394ec6498f6aae2cd12a24673",
+    "restored": "b61292281fbe59eb12351317c54d7a5098a848326523a0dd17f9d62e6a5e0ce7",
+    "valid": "599c240218ca8395ba2ede49ce95b8e88a346d1651a7441765d06524a54c265e"
+  },
+  "models": {
+    "deleted-model": "b904e61c269a9515e7cc09e5554ea492b2b4fe0dd7ec500d4a1e55323440e631",
+    "restored": "e6eca9b85790811f1ff743c595f8bf1d5bea3b0fc4af79cae1ba9a74efd481ae"
+  },
+  "steps": {
+    "steps-0.json": "5ea64192d17d41564d6fa4331e3d9bd12ed64f47a1046e6a9e32e2d736332a28",
+    "steps-1.json": "b63e3c1762e059052170a20d01742471cbb34f035c6184042c3d38c187d5f6f6"
+  },
+  "actions_sha256": "e99d64c86224cbd05b29a16db78e4b4c7315dc4dc1b59807a85498ae970c3ab2",
+  "acks": 52,
+  "focus": [
+    {
+      "ms": 274057867,
+      "event": "sway-focus",
+      "tag": "start",
+      "windows": [
+        {
+          "focused": true,
+          "pid": 2554360,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 720
+          },
+          "app_id": null,
+          "id": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "case": "gestures",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "rustup",
+    "run",
+    "1.100.1",
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--release",
+    "--",
+    "--nocapture",
+    "--test-threads=1",
+    "preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks",
+    "preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu"
+  ],
+  "exit": 101,
+  "patch": "7012735d577337051fb73879075a19360bdad6070539b657772d1aee55a8a34f",
+  "log": "cb0fc0ae7e2fc4539427795c305ff7121e55e7590dacba8f8c73a388e1d603ae",
+  "binary": "007829489428314a36dd111f269638ca6bbd463469d3b91d0e81514bc8830ee5",
+  "source": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "tests": [
+    {
+      "name": "preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks",
+      "clean": "test preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks ... ok",
+      "failure": "assertion failed: h.get_by_label(\"Show door\").accesskit_node().is_disabled()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "location": "src/preview/panel/tests.rs:1744:9",
+      "survived": false
+    },
+    {
+      "name": "preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu",
+      "clean": "test preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu ... ok",
+      "failure": "assertion failed: h.get_by_label(\"Show door\").accesskit_node().is_disabled()",
+      "location": "src/preview/panel/tests.rs:1833:9",
+      "survived": false
+    }
+  ]
+}

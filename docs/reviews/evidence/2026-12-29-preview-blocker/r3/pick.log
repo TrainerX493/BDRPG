@@ -1,0 +1,36 @@
+Running as unit: run-p2655603-i2653074.scope; invocation ID: 2d665b7cc8094b16841643e2b6b43215
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-pick)
+   Compiling bdrpg-editor v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-pick/desktop)
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-pick/crates/editor-model)
+warning: method `reveal_target` is never used
+   --> src/canvas.rs:516:19
+    |
+479 | impl Inspection {
+    | --------------- method in this implementation
+...
+516 |     pub(crate) fn reveal_target(&mut self, map: MapId, target: Target) {
+    |                   ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bdrpg-editor` (bin "bdrpg-editor" test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 50.81s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/e8c67e7595281528/out/bdrpg_editor-e8c67e7595281528)
+
+running 1 test
+test preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving ... 
+thread 'preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving' (2655999) panicked at src/preview/panel/tests.rs:1550:13:
+assertion `left == right` failed
+  left: true
+ right: false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 635 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

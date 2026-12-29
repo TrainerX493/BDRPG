@@ -255,7 +255,7 @@ fn a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go() {
         p.step([p.up(Pressed)]);
         assert_eq!((p.node(), p.walk().player.facing), (1, side));
         let reason = format!("{side:?}: exterior wall");
-        assert_eq!(p.walk().blocked.as_deref(), Some(reason.as_str()));
+        assert_eq!(p.walk().blocked_reason(), Some(reason.as_str()));
         let eye = p.unturned().eye;
         let mut nudges = 0;
         let mut leaning = false;
@@ -710,7 +710,7 @@ fn a_wall_in_view_needs_a_fresh_press_after_arrival_to_turn_and_nudge() {
         p.step([p.up(Pressed)]);
         views.push(p.view());
         assert_eq!((p.node(), p.walk().player.facing), (2, Side::East));
-        assert_eq!(p.walk().blocked.as_deref(), Some("East: exterior wall"));
+        assert_eq!(p.walk().blocked_reason(), Some("East: exterior wall"));
         p.step([p.up(Released)]);
         views.push(p.view());
         views.extend(p.settle());

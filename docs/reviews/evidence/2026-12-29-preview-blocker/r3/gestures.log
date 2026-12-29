@@ -1,0 +1,27 @@
+Running as unit: run-p2666679-i2660231.scope; invocation ID: b95eb1043e034b5388561aa8494d692d
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-gestures)
+   Compiling bdrpg-editor v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-gestures/desktop)
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-gestures/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 51.11s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/a690d4bb462c8655/out/bdrpg_editor-a690d4bb462c8655)
+
+running 2 tests
+test preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks ... 
+thread 'preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks' (2667064) panicked at src/preview/panel/tests.rs:1744:9:
+assertion failed: h.get_by_label("Show door").accesskit_node().is_disabled()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu ... 
+thread 'preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu' (2667065) panicked at src/preview/panel/tests.rs:1833:9:
+assertion failed: h.get_by_label("Show door").accesskit_node().is_disabled()
+FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks
+    preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 634 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

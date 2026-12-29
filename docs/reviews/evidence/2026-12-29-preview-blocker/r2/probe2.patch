@@ -1,0 +1,530 @@
+diff --git c/desktop/src/preview/panel/tests/literal.json w/desktop/src/preview/panel/tests/literal.json
+new file mode 100644
+index 00000000..0759217b
+--- /dev/null
++++ w/desktop/src/preview/panel/tests/literal.json
+@@ -0,0 +1,340 @@
++{
++  "format": "bendy-dungeon-project",
++  "project_version": 2,
++  "last_map_id": 4,
++  "maps": [
++    {
++      "id": 1,
++      "name": "Blockers",
++      "records": {
++        "dimensions": {
++          "cell_mm": 2000,
++          "wall_height_mm": 3000,
++          "wall_thickness_mm": 200,
++          "elevation_mm": 250,
++          "door_width_mm": 1200,
++          "door_height_mm": 1799,
++          "step_mm": 250,
++          "eye_mm": 1650,
++          "body_height_mm": 2100,
++          "body_width_mm": 500
++        },
++        "exterior_walls": false,
++        "allocations": {
++          "nodes": 25,
++          "boundaries": 17,
++          "transitions": null
++        },
++        "floors": [
++          [
++            8,
++            {
++              "x": 0,
++              "z": 0,
++              "level_tenths": 0
++            }
++          ],
++          [
++            10,
++            {
++              "x": 0,
++              "z": -1,
++              "level_tenths": 0
++            }
++          ],
++          [
++            12,
++            {
++              "x": 1,
++              "z": 0,
++              "level_tenths": 0
++            }
++          ],
++          [
++            13,
++            {
++              "x": -1,
++              "z": 0,
++              "level_tenths": 0
++            }
++          ],
++          [
++            20,
++            {
++              "x": 0,
++              "z": 1,
++              "level_tenths": 0
++            }
++          ],
++          [
++            21,
++            {
++              "x": -1,
++              "z": 0,
++              "level_tenths": 80
++            }
++          ],
++          [
++            25,
++            {
++              "x": 2,
++              "z": 2,
++              "level_tenths": 0
++            }
++          ]
++        ],
++        "smooth_uphill": [],
++        "boundaries": [
++          {
++            "floor": 8,
++            "side": "north",
++            "boundary": {
++              "id": 7,
++              "kind": "wall"
++            }
++          },
++          {
++            "floor": 8,
++            "side": "east",
++            "boundary": {
++              "id": 17,
++              "kind": "door"
++            }
++          }
++        ],
++        "transitions": [],
++        "start": {
++          "floor": 8,
++          "facing": "north"
++        },
++        "layout": {
++          "subdivisions": 4,
++          "last_surface_id": 0,
++          "last_anchor_id": 0,
++          "surfaces": [],
++          "anchors": []
++        },
++        "finishes": []
++      },
++      "metadata": null
++    },
++    {
++      "id": 2,
++      "name": "Same IDs",
++      "records": {
++        "dimensions": {
++          "cell_mm": 2000,
++          "wall_height_mm": 3000,
++          "wall_thickness_mm": 200,
++          "elevation_mm": 250,
++          "door_width_mm": 1200,
++          "door_height_mm": 1799,
++          "step_mm": 250,
++          "eye_mm": 1650,
++          "body_height_mm": 2100,
++          "body_width_mm": 500
++        },
++        "exterior_walls": false,
++        "allocations": {
++          "nodes": 25,
++          "boundaries": 17,
++          "transitions": null
++        },
++        "floors": [
++          [
++            8,
++            {
++              "x": 0,
++              "z": 0,
++              "level_tenths": 0
++            }
++          ],
++          [
++            10,
++            {
++              "x": 0,
++              "z": -1,
++              "level_tenths": 0
++            }
++          ],
++          [
++            12,
++            {
++              "x": 1,
++              "z": 0,
++              "level_tenths": 0
++            }
++          ],
++          [
++            13,
++            {
++              "x": -1,
++              "z": 0,
++              "level_tenths": 0
++            }
++          ],
++          [
++            20,
++            {
++              "x": 0,
++              "z": 1,
++              "level_tenths": 0
++            }
++          ],
++          [
++            21,
++            {
++              "x": -1,
++              "z": 0,
++              "level_tenths": 80
++            }
++          ],
++          [
++            25,
++            {
++              "x": 2,
++              "z": 2,
++              "level_tenths": 0
++            }
++          ]
++        ],
++        "smooth_uphill": [],
++        "boundaries": [
++          {
++            "floor": 8,
++            "side": "north",
++            "boundary": {
++              "id": 7,
++              "kind": "wall"
++            }
++          },
++          {
++            "floor": 8,
++            "side": "east",
++            "boundary": {
++              "id": 17,
++              "kind": "door"
++            }
++          }
++        ],
++        "transitions": [],
++        "start": {
++          "floor": 8,
++          "facing": "north"
++        },
++        "layout": {
++          "subdivisions": 4,
++          "last_surface_id": 0,
++          "last_anchor_id": 0,
++          "surfaces": [],
++          "anchors": []
++        },
++        "finishes": []
++      },
++      "metadata": null
++    },
++    {
++      "id": 3,
++      "name": "Generated",
++      "records": {
++        "dimensions": {
++          "cell_mm": 2000,
++          "wall_height_mm": 3000,
++          "wall_thickness_mm": 200,
++          "elevation_mm": 250,
++          "door_width_mm": 1200,
++          "door_height_mm": 1799,
++          "step_mm": 250,
++          "eye_mm": 1650,
++          "body_height_mm": 2100,
++          "body_width_mm": 500
++        },
++        "exterior_walls": true,
++        "allocations": {
++          "nodes": 8,
++          "boundaries": null,
++          "transitions": null
++        },
++        "floors": [
++          [
++            8,
++            {
++              "x": 0,
++              "z": 0,
++              "level_tenths": 0
++            }
++          ]
++        ],
++        "smooth_uphill": [],
++        "boundaries": [],
++        "transitions": [],
++        "start": {
++          "floor": 8,
++          "facing": "north"
++        },
++        "layout": {
++          "subdivisions": 4,
++          "last_surface_id": 0,
++          "last_anchor_id": 0,
++          "surfaces": [],
++          "anchors": []
++        },
++        "finishes": []
++      },
++      "metadata": null
++    },
++    {
++      "id": 4,
++      "name": "No route",
++      "records": {
++        "dimensions": {
++          "cell_mm": 2000,
++          "wall_height_mm": 3000,
++          "wall_thickness_mm": 200,
++          "elevation_mm": 250,
++          "door_width_mm": 1200,
++          "door_height_mm": 1799,
++          "step_mm": 250,
++          "eye_mm": 1650,
++          "body_height_mm": 2100,
++          "body_width_mm": 500
++        },
++        "exterior_walls": false,
++        "allocations": {
++          "nodes": 8,
++          "boundaries": null,
++          "transitions": null
++        },
++        "floors": [
++          [
++            8,
++            {
++              "x": 0,
++              "z": 0,
++              "level_tenths": 0
++            }
++          ]
++        ],
++        "smooth_uphill": [],
++        "boundaries": [],
++        "transitions": [],
++        "start": {
++          "floor": 8,
++          "facing": "north"
++        },
++        "layout": {
++          "subdivisions": 4,
++          "last_surface_id": 0,
++          "last_anchor_id": 0,
++          "surfaces": [],
++          "anchors": []
++        },
++        "finishes": []
++      },
++      "metadata": null
++    }
++  ],
++  "metadata": {
++    "synthetic": "i155 exact authored blocker native evidence"
++  }
++}
+diff --git c/desktop/src/preview/panel/tests/literal_probe.rs w/desktop/src/preview/panel/tests/literal_probe.rs
+new file mode 100644
+index 00000000..c89ff7c2
+--- /dev/null
++++ w/desktop/src/preview/panel/tests/literal_probe.rs
+@@ -0,0 +1,167 @@
++use super::*;
++use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, NodeId};
++use bdrpg::project::MapId;
++use bdrpg::spatial::{Cell, Side, Elevation};
++use crate::preview::live::Blocker;
++use editor_model::{Session, Tool};
++use super::super::Target;
++
++fn fixture(map: u64) -> (tempfile::TempDir, Editor) {
++    let root = tempfile::tempdir().unwrap();
++    std::fs::write(root.path().join("project.json"), include_bytes!("literal.json")).unwrap();
++    let s = Session::open(root.path(), Some(MapId(map))).unwrap();
++    let e = Editor::new(s, crate::shortcuts::Keymap::for_capture(), None, None);
++    (root, e)
++}
++
++fn snapshot(e: &Editor) -> Vec<u8> {
++    let tmp = tempfile::tempdir().unwrap();
++    e.session.project().save(tmp.path()).unwrap();
++    std::fs::read(tmp.path().join("project.json")).unwrap()
++}
++
++#[test]
++fn literal_contact_and_selection() {
++    let start = Cell::new(0,0,0);
++    for (control,expected,reason,center) in [
++        (Control::Forward,Target::Boundary(start.edge(Side::North),BoundaryId(7)),"North: blocked by Wall #7",egui::pos2(0.5,0.0)),
++        (Control::StrafeRight,Target::Boundary(start.edge(Side::East),BoundaryId(17)),"East: blocked by Door #17",egui::pos2(1.0,0.5)),
++        (Control::StrafeLeft,Target::Tile(NodeId(21)),"West: no clearance",egui::pos2(-0.5,0.5)),
++    ] {
++        let (_root,mut e) = fixture(1);
++        let s = &mut e.session;
++        let initial = s.map().dungeon().clone();
++        assert!(s.set_exterior_walls(true).unwrap());
++        let edited = s.map().dungeon().clone();
++        assert!(s.undo());
++        assert!(s.can_redo() && !s.can_undo());
++        s.tool=Tool::Erase;
++        s.elevation=Elevation::from_level(0);
++        let rect=&mut e.canvas.selecting;
++        rect.begin_marquee(MapId(1),(0,0));
++        rect.extend_marquee((2,2));
++        let _=rect.finish_marquee(s);
++        let sel=rect.selection(MapId(1)).unwrap();
++        assert!(s.copy(&sel));
++        assert!(s.rotate_clipboard());
++        s.elevation=Elevation::from_level(2);
++        let copy=s.clipboard().unwrap().clone();
++        let orientation=s.orientation();
++        let revision=s.revision();
++        let actor=Player::launch(s.compiled(),None).unwrap();
++        let refusal=actor.clone().act(s.compiled(),control,|_|panic!("permission reached")).unwrap_err();
++        println!("{reason}: {refusal:?}");
++        assert_eq!(refusal.reason,reason);
++        match refusal.blocker.unwrap() {
++            Blocker::Boundary(edge,b) => {
++                let (points,id,kind)=if control==Control::Forward {
++                    ([[0,0],[1,0]],7,BoundaryKind::Wall)
++                } else {
++                    ([[1,0],[1,1]],17,BoundaryKind::Door)
++                };
++                assert_eq!(edge.endpoints(),points);
++                assert_eq!(edge.level(),Elevation::from_level(0));
++                assert_eq!(b,Boundary{id:BoundaryId(id),kind});
++            }
++            Blocker::Floor(id) => {
++                assert_eq!(id,NodeId(21));
++                assert_eq!(initial.floors()[&id], Cell::new(-1,0,8));
++            }
++        }
++        e.play=playing(s,actor);
++        e.play.command(s,control);
++        e.play.pause();
++        e.play.walk.as_mut().unwrap().blocked.as_mut().unwrap().reason="deliberately misleading #25".into();
++        let before=snapshot(&e);
++        let mut p=Preview::new(e).with_mouse().with_touch();
++        p.step([]);
++        let pose=p.rendered();
++        let at=p.position(match control {Control::Forward=>"Show wall",Control::StrafeRight=>"Show door",_=>"Show tile"});
++        p.mouse(at,Pressed);
++        p.step([p.touch(1,TouchPhase::Started,at),p.touch(1,TouchPhase::Ended,at)]);
++        assert!(p.mouse_held());
++        assert_eq!(p.editor().inspected(),None);
++        p.mouse(at,Released);
++        p.step([]);
++        assert_eq!(p.editor().inspected(),None);
++        p.step([p.touch(2,TouchPhase::Started,at)]);
++        p.step([p.touch(2,TouchPhase::Canceled,at)]);
++        p.step([p.touch(2,TouchPhase::Ended,at)]);
++        assert_eq!(p.editor().inspected(),None);
++        p.mouse(at,Pressed);
++        p.mouse(at,Released);
++        p.step([]);
++        let e=p.editor();
++        assert_eq!(e.inspected(),Some(expected));
++        assert_eq!(p.walk().player,actor);
++        assert_eq!(p.rendered(),pose);
++        assert_eq!(p.playback_state(),Some((8,true)));
++        assert_eq!(p.walk().blocked_reason(),Some("deliberately misleading #25"));
++        assert_eq!(e.canvas.drawn.unwrap().1.center,center.to_vec2());
++        assert!(!e.canvas.inspection.picking);
++        assert_eq!(e.session.tool,Tool::Erase);
++        assert_eq!(e.session.elevation,Elevation::from_level(2));
++        assert_eq!(e.canvas.selecting.selection(MapId(1)),Some(sel));
++        assert_eq!(e.session.clipboard(),Some(&copy));
++        assert_eq!(e.session.orientation(),orientation);
++        assert_eq!(snapshot(e),before);
++        let mut e=p.app.world_mut().resource_mut::<Editor>();
++        assert_eq!(e.session.revision(),revision);
++        assert!(!e.session.can_undo() && e.session.can_redo());
++        assert!(e.session.redo());
++        assert_eq!(e.session.map().dungeon(),&edited);
++        assert!(e.session.undo());
++        assert_eq!(e.session.map().dungeon(),&initial);
++        assert_eq!(snapshot(&e),before);
++    }
++}
++
++#[test]
++fn literal_stale_and_unknown() {
++    for (map,reason) in [(3,"North: exterior wall"),(4,"North: no path this way")] {
++        let (_root,mut e)=fixture(map);
++        let s=&e.session;
++        e.play=playing(s,Player::launch(s.compiled(),None).unwrap());
++        e.play.command(s,Control::Forward);
++        e.play.pause();
++        let walk=e.play.walk.as_mut().unwrap();
++        assert_eq!(walk.blocked_reason(),Some(reason));
++        walk.blocked.as_mut().unwrap().reason="North: blocked by Wall #7".into();
++        assert!(walk.blocking_target(s).is_err());
++    }
++    for control in [Control::Forward,Control::StrafeRight,Control::StrafeLeft] {
++        let (_root,mut e)=fixture(1);
++        let s=&mut e.session;
++        e.play=playing(s,Player::launch(s.compiled(),None).unwrap());
++        e.play.command(s,control);
++        assert!(e.play.blocking_target(s).is_err());
++        e.play.pause();
++        let wanted=e.play.blocking_target(s).unwrap();
++        let w=e.play.walk.as_mut().unwrap();
++        let original=w.blocked.as_ref().unwrap().blocker;
++        w.blocked.as_mut().unwrap().blocker=Some(Blocker::Boundary(Cell::new(0,0,0).edge(Side::South),Boundary{id:BoundaryId(7),kind:BoundaryKind::Wall}));
++        assert!(w.blocking_target(s).is_err());
++        w.blocked.as_mut().unwrap().blocker=Some(Blocker::Boundary(Cell::new(0,0,0).edge(Side::North),Boundary{id:BoundaryId(7),kind:BoundaryKind::Door}));
++        assert!(w.blocking_target(s).is_err());
++        w.blocked.as_mut().unwrap().blocker=original;
++        assert!(s.set_exterior_walls(true).unwrap());
++        assert!(w.blocking_target(s).is_err());
++        assert!(s.undo());
++        assert_eq!(w.blocking_target(s),Ok(wanted));
++        assert!(s.open_map(MapId(2)));
++        assert!(w.blocking_target(s).is_err());
++        assert!(s.open_map(MapId(1)));
++        if control==Control::StrafeLeft {
++            w.blocked.as_mut().unwrap().blocker=Some(Blocker::Floor(NodeId(98)));
++            assert!(w.blocking_target(s).is_err());
++            continue;
++        }
++        s.tool=Tool::Clear;
++        s.begin_stroke(if control==Control::Forward {(0.1,0.01)} else {(0.99,0.1)});
++        s.extend_stroke(if control==Control::Forward {(0.95,0.01)} else {(0.99,0.95)});
++        assert!(s.finish_stroke().unwrap());
++        assert!(w.blocking_target(s).is_err());
++        w.revision=s.revision();
++        assert!(w.blocking_target(s).is_err());
++    }
++}
+diff --git c/desktop/src/preview/panel/tests/native.rs w/desktop/src/preview/panel/tests/native.rs
+index 0b796a06..929666f2 100644
+--- c/desktop/src/preview/panel/tests/native.rs
++++ w/desktop/src/preview/panel/tests/native.rs
+@@ -2058,3 +2058,6 @@ fn deferred_close_does_not_undo_a_saved_edit_on_the_exit_frame() {
+     assert!(!p.editor().session.unsaved());
+     assert!(p.editor().session.can_undo());
+ }
++
++#[path = "literal_probe.rs"]
++mod literal_probe;

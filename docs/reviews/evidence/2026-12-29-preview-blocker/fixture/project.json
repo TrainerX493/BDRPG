@@ -1,0 +1,340 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 4,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Blockers",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 1799,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 2100,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 25,
+          "boundaries": 17,
+          "transitions": null
+        },
+        "floors": [
+          [
+            8,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            10,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            20,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": 80
+            }
+          ],
+          [
+            25,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 8,
+            "side": "north",
+            "boundary": {
+              "id": 7,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 8,
+            "side": "east",
+            "boundary": {
+              "id": 17,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 8,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        },
+        "finishes": []
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Same IDs",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 1799,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 2100,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 25,
+          "boundaries": 17,
+          "transitions": null
+        },
+        "floors": [
+          [
+            8,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            10,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            13,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            20,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            21,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": 80
+            }
+          ],
+          [
+            25,
+            {
+              "x": 2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 8,
+            "side": "north",
+            "boundary": {
+              "id": 7,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 8,
+            "side": "east",
+            "boundary": {
+              "id": 17,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 8,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        },
+        "finishes": []
+      },
+      "metadata": null
+    },
+    {
+      "id": 3,
+      "name": "Generated",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 1799,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 2100,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 8,
+          "boundaries": null,
+          "transitions": null
+        },
+        "floors": [
+          [
+            8,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [],
+        "transitions": [],
+        "start": {
+          "floor": 8,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        },
+        "finishes": []
+      },
+      "metadata": null
+    },
+    {
+      "id": 4,
+      "name": "No route",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 1799,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 2100,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 8,
+          "boundaries": null,
+          "transitions": null
+        },
+        "floors": [
+          [
+            8,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [],
+        "transitions": [],
+        "start": {
+          "floor": 8,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        },
+        "finishes": []
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": {
+    "synthetic": "i155 exact authored blocker native evidence"
+  }
+}

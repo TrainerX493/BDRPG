@@ -512,6 +512,13 @@ impl Inspection {
         self.targets.insert(map, target);
     }
 
+    /// Select an exact object for inspection without arming the Inspect brush.
+    pub(crate) fn reveal_target(&mut self, map: MapId, target: Target) {
+        self.previous = None;
+        self.targets.insert(map, target);
+        self.reveal = true;
+    }
+
     pub fn select_map(&mut self, map: MapId) {
         self.set_picking(true);
         self.targets.remove(&map);

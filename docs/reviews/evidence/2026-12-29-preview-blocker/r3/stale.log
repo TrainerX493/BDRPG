@@ -1,0 +1,22 @@
+Running as unit: run-p2643207-i2644028.scope; invocation ID: c0bc15d8b863464d87761cd71d596ceb
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-stale)
+   Compiling bdrpg-editor v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-stale/desktop)
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i155-cd58a29-r3-stale/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 50.82s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/e848243ddc0a2964/out/bdrpg_editor-e848243ddc0a2964)
+
+running 1 test
+test preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map ... 
+thread 'preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map' (2643608) panicked at src/preview/panel/tests.rs:1599:5:
+assertion failed: current.play.blocking_target(s).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    preview::panel::tests::show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 635 filtered out; finished in 0.11s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`

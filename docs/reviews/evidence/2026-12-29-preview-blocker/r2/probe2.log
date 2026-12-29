@@ -1,0 +1,16 @@
+Running as unit: run-p2560495-i2565129.scope; invocation ID: 4067b1d7b03c40de8e316440805ce9dd
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i155-cd58a29-r2-probe2)
+   Compiling bdrpg-editor v0.1.0 ($WORKTREES/review-i155-cd58a29-r2-probe2/desktop)
+   Compiling editor-model v0.1.0 ($WORKTREES/review-i155-cd58a29-r2-probe2/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 50.95s
+     Running unittests src/main.rs (target/release/build/bdrpg-editor/961dcb5308cbee5d/out/bdrpg_editor-961dcb5308cbee5d)
+
+running 2 tests
+test preview::panel::tests::native::literal_probe::literal_contact_and_selection ... North: blocked by Wall #7: Refusal { reason: "North: blocked by Wall #7", toward: Some(North), blocker: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, Boundary { id: BoundaryId(7), kind: Wall })) }
+East: blocked by Door #17: Refusal { reason: "East: blocked by Door #17", toward: Some(East), blocker: Some(Boundary(Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, Boundary { id: BoundaryId(17), kind: Door })) }
+West: no clearance: Refusal { reason: "West: no clearance", toward: Some(West), blocker: Some(Floor(NodeId(21))) }
+ok
+test preview::panel::tests::native::literal_probe::literal_stale_and_unknown ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 636 filtered out; finished in 0.18s
+

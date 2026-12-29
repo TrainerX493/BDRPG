@@ -1,0 +1,39 @@
+{
+  "case": "misdirect",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "-p",
+    "MemoryMax=6G",
+    "-p",
+    "MemorySwapMax=0",
+    "--",
+    "rustup",
+    "run",
+    "1.100.1",
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--release",
+    "--",
+    "--nocapture",
+    "--test-threads=1",
+    "preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks"
+  ],
+  "exit": 101,
+  "patch": "846fca6fa3cfdf8c739ec6a69bbb36825141c2f7fb732802921d34c13e448dad",
+  "log": "210ecf5182be101940e3fb1ceda6e7e20430d3dd955cbfddcbec5431eeb33797",
+  "binary": "f03255615b6d254d6d50b791a6d36e9680ff03733947eb85b86d0adaeca704cb",
+  "source": "2bc12b35bda9fa6c8ab86c7361e5dc35c0f89ed2",
+  "tests": [
+    {
+      "name": "preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks",
+      "clean": "test preview::panel::tests::show_blocker_rejects_interrupted_and_misdirected_primary_clicks ... ok",
+      "failure": "assertion `left == right` failed\n  left: Some(Boundary(Edge { start: [0, 0], end: [1, 0], level: Elevation(0) }, BoundaryId(7)))\n right: None\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "location": "src/preview/panel/tests.rs:1679:13",
+      "survived": false
+    }
+  ]
+}
