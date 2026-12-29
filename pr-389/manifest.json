@@ -1,0 +1,70 @@
+{
+  "title": "Finish only: exact shared connection, no floor move",
+  "base": "005b4cf9f46a5f7132a005a1939452ed368b5b4e",
+  "after": "0a0fb1a94e50767bae321ae9aee9954897c6733b",
+  "createdAt": "2026-12-29T06:07:53.126117+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "1280x720-scale1",
+      "name": "1280x720-scale1",
+      "note": "Matched real OS hover at east side of .03 floor #10, same synthetic fixture and exact height, dark UI, 1280\u00d7720 @ 1.0; ordinary Floor outlines a cell, Finish only outlines one side. Same 40px bottom status crop for privacy.",
+      "before": "before/1280x720-scale1.png",
+      "after": "after/1280x720-scale1.png",
+      "beforeSHA256": "8b40a586f5221311a7a29f596933e98b48fac457421ceab5a6bd5dff77cc8951",
+      "afterSHA256": "94d307f5d1fd2595d184acca4880a7679338470a0b49fda8416566d09c4aa6e5",
+      "identical": false,
+      "changedPercent": 0.48,
+      "diff": "diff/1280x720-scale1.png"
+    },
+    {
+      "id": "1280x720-scale1-5",
+      "name": "1280x720-scale1_5",
+      "note": "Same actual hover at 1280\u00d7720 @ 1.5; checkbox and wrapped toolbar visible, edge only. Identical 40px bottom status crop.",
+      "before": "before/1280x720-scale1-5.png",
+      "after": "after/1280x720-scale1-5.png",
+      "beforeSHA256": "fe65c1892654d0667f66e1634e8ca6dc9c0971551fd1bbc499147a50dfbade20",
+      "afterSHA256": "55ae1907c5c05b22ff4dffdb52012a468840a6ae3335e15cbb59633719308052",
+      "identical": false,
+      "changedPercent": 0.97,
+      "diff": "diff/1280x720-scale1-5.png"
+    },
+    {
+      "id": "1366x768-scale1",
+      "name": "1366x768-scale1",
+      "note": "Same actual hover at 1366\u00d7768 @ 1.0; checkbox fits in row, one shared side. Identical 40px bottom status crop.",
+      "before": "before/1366x768-scale1.png",
+      "after": "after/1366x768-scale1.png",
+      "beforeSHA256": "7fee0d118916b38bd6a212f29b32be74ed4d2e21299db3d6d7ed206af281b0c1",
+      "afterSHA256": "540a236825bbc51b9b8bca273550f58aea9910f761e90f0464afd3926cb1005f",
+      "identical": false,
+      "changedPercent": 0.4,
+      "diff": "diff/1366x768-scale1.png"
+    },
+    {
+      "id": "1366x768-scale1-5",
+      "name": "1366x768-scale1_5",
+      "note": "Same actual hover at 1366\u00d7768 @ 1.5; wrapped controls retain selectable edge. Identical 40px bottom status crop.",
+      "before": "before/1366x768-scale1-5.png",
+      "after": "after/1366x768-scale1-5.png",
+      "beforeSHA256": "03dc7b3eb50a4014d192a72e279e9e3d68d55aa2e19edd25f5ee726c14956ffc",
+      "afterSHA256": "c4d92a3b738fae58afeaecc4998cc84c8e658d3e95f4250754490fa0c58617ec",
+      "identical": false,
+      "changedPercent": 0.9,
+      "diff": "diff/1366x768-scale1-5.png"
+    },
+    {
+      "id": "preview-west-route-sample",
+      "name": "preview-west-route-sample",
+      "note": "Separate scripted Preview (not real mouse input), seed 334, 1366\u00d7768 @ 1.0 frame 12, westward Walk from #10 to #11 after actual centre-east Ramp action; base ordinary stroke ramps both, candidate keeps west Step. Different camera support/preview surface, same Walk link/IDs. Uncropped.",
+      "before": "before/preview-west-route-sample.png",
+      "after": "after/preview-west-route-sample.png",
+      "beforeSHA256": "16f813b706055db5fc7b1bd574cc988ca41f877a1a4ed425db3b26010d6b50bd",
+      "afterSHA256": "46fd82aa75048ea629b5b50e18afbfb0e4e77923d8d799840c124030467882a8",
+      "identical": false,
+      "changedPercent": 0.67,
+      "diff": "diff/preview-west-route-sample.png"
+    }
+  ]
+}
