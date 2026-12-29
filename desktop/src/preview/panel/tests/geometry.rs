@@ -36,15 +36,16 @@ struct TextureRecorder(std::rc::Rc<std::cell::RefCell<UploadedTextures>>);
 impl egui_kittest::TestRenderer for TextureRecorder {
     fn handle_delta(&mut self, delta: &mut egui::TexturesDelta) {
         let mut images = self.0.borrow_mut();
-        let delta = std::mem::take(delta);
-        for (id, change) in delta.set {
+        for (id, changes) in delta.set.drain() {
             // Geometry emits whole color images, not partial font-atlas changes.
-            if change.pos.is_none() {
-                let egui::ImageData::Color(image) = change.image;
-                images.insert(id, image);
+            for change in changes {
+                if change.pos.is_none() {
+                    let egui::ImageData::Color(image) = change.image;
+                    images.insert(id, image);
+                }
             }
         }
-        for id in delta.free {
+        for id in delta.free.drain() {
             images.remove(&id);
         }
     }
@@ -294,6 +295,7 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
         (MapId(1), 1, Side)
     );
     assert_ne!(edit_texture, initial_texture);
+    assert_eq!(edit.raster, initial.raster);
     let edit_pixels = images.pixels(&h);
     assert_ne!(edit_pixels, initial_pixels);
     assert!(h.state_mut().session.undo());
@@ -317,6 +319,7 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
         (MapId(2), 0, Side)
     );
     assert_ne!(other_texture, redo_texture);
+    assert_eq!(other.raster, edit.raster);
     let other_pixels = images.pixels(&h);
     assert_ne!(other_pixels, edit_pixels);
     assert_ne!(other_pixels, initial_pixels);
