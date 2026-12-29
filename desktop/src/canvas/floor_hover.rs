@@ -1,8 +1,8 @@
 //! Read-only Floor/Finish-only hover text. Resolve the existing paint target and
 //! actual connection, never the finish that the brush would apply.
 use super::{
-    display_elevation, nearest_edge, refused, Cell, Elevation, Plan, Rect, Session, Side, Vec2,
-    View,
+    display_elevation, nearest_edge, refused, Cell, Edge, Elevation, Plan, Rect, Session, Side,
+    Vec2, View,
 };
 use bdrpg::dungeon::{Finish, NodeId};
 use bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS;
@@ -208,20 +208,29 @@ impl Plan {
     }
 }
 
-/// The target tile, and (for Finish-only) the other face of the highlighted
-/// edge, should stay visible even when the exact endpoint is across the edge.
-pub(super) fn hover_target(
+/// The hovered edge's two faces and the incident cells of all actual
+/// stamped Finish-only edges should remain visible, even when an endpoint
+/// is on the opposite face or a wider brush highlights a different edge.
+pub(super) fn finish_hover_target(
     frame: Rect,
     view: View,
     point: (f32, f32),
     brush: Elevation,
-    finish_only: bool,
+    edges: &[Edge],
 ) -> Rect {
     let (cell, side) = hover_cell(point, brush);
     let rect = |c: Cell| Rect::from_min_size(pos2(c.x as f32, c.z as f32), Vec2::splat(1.));
     let mut target = rect(cell);
-    if let Some(other) = cell.neighbor(side).filter(|_| finish_only) {
+    if let Some(other) = cell.neighbor(side) {
         target = target.union(rect(other));
+    }
+    for &edge in edges {
+        let [[ax, az], [bx, bz]] = edge.endpoints();
+        // A cardinal edge spans one cell along its length; include a cell
+        // perpendicular to it on each side without choosing either floor.
+        let faces = Rect::from_two_pos(pos2(ax as f32, az as f32), pos2(bx as f32, bz as f32))
+            .expand2(if ax == bx { vec2(1., 0.) } else { vec2(0., 1.) });
+        target = target.union(faces);
     }
     view.rect_to_screen(frame, target)
 }
@@ -585,6 +594,167 @@ mod tests {
                 .then_some((text, shape.clip_rect))
             })
             .collect()
+    }
+
+    /// Real canvas output from a settled pointer on a 36-point cell grid.
+    fn hover_output(
+        session: &mut Session,
+        screen: Vec2,
+        at: Pos2,
+    ) -> (egui::FullOutput, Rect, View) {
+        let mut canvas = Canvas::new(Some(View::new(vec2(0.5, 0.5), 36.)));
+        let ctx = egui::Context::default();
+        let screen = Rect::from_min_size(Pos2::ZERO, screen);
+        let keys = crate::shortcuts::Keymap::for_capture();
+        let mut frame = |session: &mut Session, events| {
+            let out = ctx.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(screen),
+                    events,
+                    ..Default::default()
+                },
+                |ui| {
+                    canvas.show(ui, session, &mut None, &keys, false, None);
+                },
+            );
+            let (frame, view) = canvas.drawn.unwrap();
+            (out, frame, view)
+        };
+        let (initial, bounds, view) = frame(session, vec![]);
+        initial.drop_without_applying_deltas();
+        frame(
+            session,
+            vec![egui::Event::PointerMoved(view.to_screen(bounds, at))],
+        )
+    }
+
+    #[test]
+    fn routed_floor_readout_reserves_the_entire_stock_wide_brush_highlight() {
+        use editor_model::BrushShape;
+
+        let root = tempfile::tempdir().unwrap();
+        let map = Dungeon::default()
+            .edited(&[Edit::Paint(NodeId(1), cell(0, 0, 13))])
+            .unwrap();
+        let mut s = crate::authored_fixture::open(root.path(), &map);
+        for (shape, size, expected_min, width) in [
+            (BrushShape::Freehand, BrushSize::Two, pos2(0., 0.), 2.),
+            (BrushShape::Freehand, BrushSize::Three, pos2(-1., -1.), 3.),
+            (BrushShape::Line, BrushSize::Three, pos2(-1., -1.), 3.),
+            // Rectangle's initial hover is still the stock single cell,
+            // regardless of the stored ordinary brush size.
+            (BrushShape::Rectangle, BrushSize::Three, pos2(0., 0.), 1.),
+        ] {
+            s.brush_shape = shape;
+            s.brush_size = size;
+            let (out, frame, view) = hover_output(&mut s, vec2(700., 400.), pos2(0.5, 0.5));
+            let hints = rendered_hints(&out);
+            assert_eq!(hints.len(), 1);
+            let (text, clip) = hints[0];
+            assert!(text.galley.text().starts_with("Tile Space #1 at 0.13"));
+            let background = caption_background(&out, text.galley.text());
+            let outlines: Vec<_> = out
+                .shapes
+                .iter()
+                .filter_map(|shape| {
+                    let egui::Shape::Rect(rect) = &shape.shape else {
+                        return None;
+                    };
+                    (rect.stroke.color == crate::canvas::HOVER && rect.stroke.width == 1.)
+                        .then_some(rect)
+                })
+                .collect();
+            let expected =
+                view.rect_to_screen(frame, Rect::from_min_size(expected_min, Vec2::splat(width)));
+            assert_eq!(outlines.len(), 1, "{shape:?} {size:?}");
+            // Check the real stock draw command and the opaque readout
+            // background, not just its text or the cell under the cursor.
+            assert_eq!(outlines[0].rect, expected, "{shape:?} {size:?}");
+            assert!(clip.contains_rect(background));
+            assert!(
+                !background.intersects(outlines[0].visual_bounding_rect()),
+                "{shape:?} {size:?}: {background:?} covers {expected:?}"
+            );
+            assert_eq!(s.map().dungeon(), &map);
+            assert_eq!(s.revision(), 0);
+            assert!(s.stroke().is_none() && !s.can_undo());
+            out.drop_without_applying_deltas();
+        }
+    }
+
+    #[test]
+    fn routed_finish_only_readout_reserves_all_stamped_edges_and_incident_cells() {
+        let root = tempfile::tempdir().unwrap();
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), cell(0, 0, 13)),
+                Edit::Paint(NodeId(2), cell(1, 0, 43)),
+                Edit::Paint(NodeId(3), cell(2, 0, 13)),
+                Edit::SetFinish(NodeId(1), NodeId(2), Finish::Step),
+                Edit::SetFinish(NodeId(2), NodeId(3), Finish::Step),
+            ])
+            .unwrap();
+        let mut s = crate::authored_fixture::open(root.path(), &map);
+        s.set_finish_only(true);
+        s.set_smooth_paint_default(true);
+        s.brush_size = BrushSize::Three;
+        let at = pos2(0.92, 0.5);
+        // The exact hovered connection is the first edge. The same actual
+        // wide preview changes one more edge further east, from its other face.
+        let expected_edges = [
+            cell(0, 0, 13).edge(Side::East),
+            cell(2, 0, 13).edge(Side::West),
+        ];
+        let preview = s.preview_stroke_at((at.x, at.y), s.elevation).unwrap();
+        assert_eq!(preview.edges(), expected_edges);
+        let (out, frame, view) = hover_output(&mut s, vec2(1200., 400.), at);
+        let hints = rendered_hints(&out);
+        assert_eq!(hints.len(), 1);
+        let (text, clip) = hints[0];
+        assert_eq!(
+            text.galley.text(),
+            "Finish only · Tile Space #1 at 0.13 · East: Step to #2 at 0.43"
+        );
+        let background = caption_background(&out, text.galley.text());
+        let outlines: Vec<_> = out
+            .shapes
+            .iter()
+            .filter_map(|shape| {
+                let egui::Shape::Rect(rect) = &shape.shape else {
+                    return None;
+                };
+                (rect.stroke.color == crate::canvas::HOVER_SIDE && rect.stroke.width == 1.5)
+                    .then_some(rect)
+            })
+            .collect();
+        assert_eq!(outlines.len(), expected_edges.len());
+        let edges: Vec<_> = expected_edges
+            .into_iter()
+            .map(|edge| {
+                let [[ax, az], [bx, bz]] = edge.endpoints();
+                let a = view.to_screen(frame, pos2(ax as f32, az as f32));
+                let b = view.to_screen(frame, pos2(bx as f32, bz as f32));
+                a.lerp(b, 0.5)
+            })
+            .collect();
+        for expected in edges {
+            assert!(outlines
+                .iter()
+                .any(|rect| (rect.rect.center() - expected).length() < 0.01));
+        }
+        let faces = view.rect_to_screen(frame, Rect::from_min_max(pos2(0., 0.), pos2(3., 1.)));
+        assert!(clip.contains_rect(background));
+        assert!(
+            !background.intersects(faces),
+            "{background:?} covers {faces:?}"
+        );
+        assert!(outlines
+            .iter()
+            .all(|rect| !background.intersects(rect.visual_bounding_rect())));
+        assert_eq!(s.map().dungeon(), &map);
+        assert_eq!(s.revision(), 0);
+        assert!(!s.can_undo() && s.stroke().is_none());
+        out.drop_without_applying_deltas();
     }
 
     #[test]

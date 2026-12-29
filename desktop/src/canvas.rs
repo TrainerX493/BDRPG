@@ -1483,16 +1483,20 @@ impl Canvas {
         self.diagnostics
             .paint(&painter, frame, view, visible, session, brush);
         self.comparisons.legend(&painter, frame, session, active);
-        let outline = |edge: Edge, color| {
+        let outline_rect = |edge: Edge| {
             let [[ax, az], [bx, bz]] = edge.endpoints();
+            Rect::from_two_pos(
+                view.to_screen(frame, pos2(ax as f32, az as f32)),
+                view.to_screen(frame, pos2(bx as f32, bz as f32)),
+            )
+            .expand(thickness / 2.0 + 2.0)
+        };
+        let outline_width = 1.5;
+        let outline = |edge: Edge, color| {
             painter.rect_stroke(
-                Rect::from_two_pos(
-                    view.to_screen(frame, pos2(ax as f32, az as f32)),
-                    view.to_screen(frame, pos2(bx as f32, bz as f32)),
-                )
-                .expand(thickness / 2.0 + 2.0),
+                outline_rect(edge),
                 0.0,
-                egui::Stroke::new(1.5, color),
+                egui::Stroke::new(outline_width, color),
                 egui::StrokeKind::Outside,
             );
         };
@@ -1528,6 +1532,29 @@ impl Canvas {
             }
             return;
         }
+        // Compute the stock hover highlight once. The Floor readout keeps
+        // that same footprint clear, including wider brushes and all actual
+        // stamped Finish-only edges, rather than just the cell under the mouse.
+        let cell_highlight = hover.filter(|_| !session.paints_sides()).map(|point| {
+            let size = if session.tool == Tool::Fill || session.brush_shape == BrushShape::Rectangle
+            {
+                BrushSize::One
+            } else {
+                session.brush_size
+            };
+            let offset = size.offsets().start as f32;
+            let cell = Rect::from_min_size(
+                pos2(point.0.floor() + offset, point.1.floor() + offset),
+                Vec2::splat(size.width() as f32),
+            );
+            (point, view.rect_to_screen(frame, cell))
+        });
+        let side_hover = hover.filter(|_| session.paints_sides() && session.stroke().is_none());
+        let side_preview = side_hover.and_then(|point| session.preview_stroke_at(point, brush));
+        let side_edges = side_preview
+            .as_ref()
+            .map_or(&[][..], |stroke| stroke.edges());
+
         if let Some(point) = hover {
             let hint = match session.stroke() {
                 None => self.plan.hover_label(session, point, brush),
@@ -1548,10 +1575,23 @@ impl Canvas {
                     (width - 16.).max(1.),
                 );
                 let pos = if floor {
-                    // Reserve the hovered cell, and both faces of a Finish-only
-                    // edge, before placing the readout. No egui widget owns input.
-                    let target =
-                        floor_hover::hover_target(frame, view, point, brush, session.finish_only());
+                    // Both faces of the hovered edge and all actual stamped
+                    // edges are relevant in Finish-only. Reserve the real
+                    // outside stroke as well as its incident cells.
+                    let target = if let Some((_, cell)) = cell_highlight {
+                        // Ordinary Floor uses the exact rectangle painted below.
+                        cell
+                    } else {
+                        let target =
+                            floor_hover::finish_hover_target(frame, view, point, brush, side_edges);
+                        side_edges
+                            .iter()
+                            .copied()
+                            .chain(side_edges.is_empty().then(|| nearest_edge(point, brush)))
+                            .fold(target, |target, edge| {
+                                target.union(outline_rect(edge).expand(outline_width))
+                            })
+                    };
                     floor_hover::label_position(
                         painter.clip_rect(),
                         target,
@@ -1580,49 +1620,33 @@ impl Canvas {
                 }
             }
         }
-        match hover {
-            Some(point) if session.paints_sides() && session.stroke().is_none() => {
-                let preview = session.preview_stroke_at(point, brush);
-                let edges = preview.as_ref().map_or(&[][..], |stroke| stroke.edges());
-                if edges.is_empty() {
-                    outline(nearest_edge(point, brush), HOVER_SIDE.gamma_multiply(0.3));
-                }
-                for &edge in edges {
-                    outline(edge, HOVER_SIDE);
-                }
+        if let Some(point) = side_hover {
+            if side_edges.is_empty() {
+                outline(nearest_edge(point, brush), HOVER_SIDE.gamma_multiply(0.3));
             }
-            Some((x, z)) if !session.paints_sides() => {
-                let size =
-                    if session.tool == Tool::Fill || session.brush_shape == BrushShape::Rectangle {
-                        BrushSize::One
-                    } else {
-                        session.brush_size
-                    };
-                let offset = size.offsets().start as f32;
-                let cell = Rect::from_min_size(
-                    pos2(x.floor() + offset, z.floor() + offset),
-                    Vec2::splat(size.width() as f32),
-                );
-                let color = if !editor_model::editable_elevation(brush)
-                    || (session.tool == Tool::Erase
-                        && session.stroke().is_none()
-                        && !session.would_change_at((x, z), brush))
-                    || (session.tool == Tool::Floor
-                        && session.stroke().is_none()
-                        && session.refusal_at((x, z), brush).is_some())
-                {
-                    HOVER.gamma_multiply(0.3)
-                } else {
-                    HOVER
-                };
-                painter.rect_stroke(
-                    view.rect_to_screen(frame, cell),
-                    0.0,
-                    egui::Stroke::new(1.0, color),
-                    egui::StrokeKind::Inside,
-                );
+            for &edge in side_edges {
+                outline(edge, HOVER_SIDE);
             }
-            _ => {}
+        }
+        if let Some((point, cell)) = cell_highlight {
+            let color = if !editor_model::editable_elevation(brush)
+                || (session.tool == Tool::Erase
+                    && session.stroke().is_none()
+                    && !session.would_change_at(point, brush))
+                || (session.tool == Tool::Floor
+                    && session.stroke().is_none()
+                    && session.refusal_at(point, brush).is_some())
+            {
+                HOVER.gamma_multiply(0.3)
+            } else {
+                HOVER
+            };
+            painter.rect_stroke(
+                cell,
+                0.0,
+                egui::Stroke::new(1.0, color),
+                egui::StrokeKind::Inside,
+            );
         }
     }
 }
