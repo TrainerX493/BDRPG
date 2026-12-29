@@ -1,0 +1,82 @@
+{
+  "title": "BDRPG #329 whole-number visibility bands",
+  "base": "35529d274d14f47d0219c3b05956bdbf97dd29a4",
+  "after": "92196f963261cfbfe3acf29f0712be478b8b310e",
+  "createdAt": "2026-12-29T00:10:52.064517+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "positive-half-at-1280x720-scale-1",
+      "name": "Positive half at 1280x720 scale 1",
+      "note": "At exact +0.50, trial Band 0 includes \u22120.49 to +0.50. Same synthetic fixture, dark, fixed view, grid on, generated walls off; native Sway.",
+      "before": "before/positive-half-at-1280x720-scale-1.png",
+      "after": "after/positive-half-at-1280x720-scale-1.png",
+      "beforeSHA256": "e44a7aaed71946d48724b38a6da2138205f77b8cf7a114f73ed3d1ca18e4ebe4",
+      "afterSHA256": "035aafb0cd06b9e7a86fa8d56fadca2b34037aa80b5ee672dada5d4e278bb08e",
+      "identical": false,
+      "changedPercent": 0.67,
+      "diff": "diff/positive-half-at-1280x720-scale-1.png"
+    },
+    {
+      "id": "positive-boundary-at-1280x720-scale-1-5",
+      "name": "Positive boundary at 1280x720 scale 1.5",
+      "note": "At +0.51, trial Band 1 includes +0.51 through +1.50. Same fixed view and exact input.",
+      "before": "before/positive-boundary-at-1280x720-scale-1-5.png",
+      "after": "after/positive-boundary-at-1280x720-scale-1-5.png",
+      "beforeSHA256": "50bc601f9cb3fcba2a8962cb983525a958cd39302f04c4cda7547130bda5d14f",
+      "afterSHA256": "a7f1cd8f2c69d92c5fe163bced4b15d8324755b40368d5e850c438120fe16b13",
+      "identical": false,
+      "changedPercent": 0.83,
+      "diff": "diff/positive-boundary-at-1280x720-scale-1-5.png"
+    },
+    {
+      "id": "negative-half-at-1366x768-scale-1",
+      "name": "Negative half at 1366x768 scale 1",
+      "note": "At exact \u22120.50, trial Band \u22121 contains \u22121.49 through \u22120.50. Matched grouped native keystrokes.",
+      "before": "before/negative-half-at-1366x768-scale-1.png",
+      "after": "after/negative-half-at-1366x768-scale-1.png",
+      "beforeSHA256": "5fce121ed8a749a6b042ec66b9bc75a9fd6a3af8643ccc1d895945eff8471854",
+      "afterSHA256": "d416e5e5713b4b94489f1bdb2786817ab85216550dc3b947e52434d5cc7a9edc",
+      "identical": false,
+      "changedPercent": 0.62,
+      "diff": "diff/negative-half-at-1366x768-scale-1.png"
+    },
+    {
+      "id": "same-positive-band-at-1366x768-scale-1-5",
+      "name": "Same positive band at 1366x768 scale 1.5",
+      "note": "Exact input 0.60 is in Band 1, just like +0.51. Exact 0.63 authoring/save/Undo/Redo verified separately.",
+      "before": "before/same-positive-band-at-1366x768-scale-1-5.png",
+      "after": "after/same-positive-band-at-1366x768-scale-1-5.png",
+      "beforeSHA256": "a94b5ac40e657731fcd78861366193984eeb5a7ee37ec43807a2a2bfef962254",
+      "afterSHA256": "1f95333493d5eb0b9fbb9bb608b732f111f0d9e5b160d976041fa5e5e8f9a5e2",
+      "identical": false,
+      "changedPercent": 0.55,
+      "diff": "diff/same-positive-band-at-1366x768-scale-1-5.png"
+    },
+    {
+      "id": "all-height-colors-at-1366x768-scale-1-5",
+      "name": "All-height colors at 1366x768 scale 1.5",
+      "note": "Exact 0.63 retained. Colors group complete visibility bands, including read-only heights. No authored geometry changes.",
+      "before": "before/all-height-colors-at-1366x768-scale-1-5.png",
+      "after": "after/all-height-colors-at-1366x768-scale-1-5.png",
+      "beforeSHA256": "a68e8cda5e776bfd46e2685bbd1877e6ea43d297d340b4b4e5a926cd62c5fc13",
+      "afterSHA256": "d51cd986aed7bacc8575334659befe2d6a85b57754ce222369880d538678c80c",
+      "identical": false,
+      "changedPercent": 0.63,
+      "diff": "diff/all-height-colors-at-1366x768-scale-1-5.png"
+    },
+    {
+      "id": "comparison-exact-positive-offset",
+      "name": "Comparison exact positive offset",
+      "note": "1280x720 at 1.0. Follow translates signed exact reference levels before filtering; offset +0.01 via unchanged legacy CLI exact units.",
+      "before": "before/comparison-exact-positive-offset.png",
+      "after": "after/comparison-exact-positive-offset.png",
+      "beforeSHA256": "8b15c5b5adda5ca6236db68b95baf672cb24fc202fe4ae68dadf402afa5171ca",
+      "afterSHA256": "99653b821911efabb849707da2c44827d5863f00010abeef43010e096d313776",
+      "identical": false,
+      "changedPercent": 1.44,
+      "diff": "diff/comparison-exact-positive-offset.png"
+    }
+  ]
+}
