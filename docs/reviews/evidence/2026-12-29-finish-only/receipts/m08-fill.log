@@ -1,0 +1,35 @@
+$REVIEW/m08-fill/src target=$REVIEW/m08-fill/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p editor-model --test session finish_only_leaves_ordinary_floor_and_fill_and_new_projects_unchanged -- --nocapture --test-threads=1
+Running as unit: run-p2309638-i2301564.scope; invocation ID: d6f26ffbfbe147519539983055b10e93
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling libc v0.2.191
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.229
+   Compiling bdrpg v0.1.0 ($REVIEW/m08-fill/src)
+   Compiling editor-model v0.1.0 ($REVIEW/m08-fill/src/crates/editor-model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.24s
+     Running tests/session.rs ($REVIEW/m08-fill/target/debug/build/editor-model/f038fdcd3494c7e8/out/session-f038fdcd3494c7e8)
+
+running 1 test
+test finish_only_leaves_ordinary_floor_and_fill_and_new_projects_unchanged ... 
+thread 'finish_only_leaves_ordinary_floor_and_fill_and_new_projects_unchanged' (2310522) panicked at crates/editor-model/tests/session.rs:736:31:
+called `Result::unwrap()` on an `Err` value: Elevation
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    finish_only_leaves_ordinary_floor_and_fill_and_new_projects_unchanged
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 70 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p editor-model --test session`
+exit 101

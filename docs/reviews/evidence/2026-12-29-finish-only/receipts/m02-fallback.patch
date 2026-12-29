@@ -1,0 +1,11 @@
+--- a/crates/editor-model/src/stroke.rs
++++ b/crates/editor-model/src/stroke.rs
+@@ -578,7 +578,7 @@
+         if !self.visited_edges.insert(edge) {
+             return;
+         }
+-        let Some((node, side)) = map.at(cell).map(|id| (id, side)).or_else(|| {
++        let Some((node, side)) = map.at(cell).or_else(|| map.floors_within_ticks(cell, 70).next().map(|(_,id)|id)).map(|id| (id, side)).or_else(|| {
+             cell.neighbor(side)
+                 .and_then(|cell| map.at(cell))
+                 .map(|id| (id, side.opposite()))

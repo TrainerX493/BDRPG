@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "step": "record-calibration",
+  "reason": null,
+  "editor_sha256": "463483ef4ad5832e6ade19fc73e7fe57bc583946bc7f948c5aa1a3ca85a45e65",
+  "project_sha256": "9d118fc000b919012f0be31d7e8ca1322f0f9ad12420c9e1e05a6bad41e65efe",
+  "size": "1366x768",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [
+    "--map",
+    "1",
+    "--elevation",
+    "0.3",
+    "--view",
+    "0.5,0.5,56"
+  ],
+  "steps_sha256": "3e3a82ca71d34ddbeb8643e620305d910b0a058243f3add061c3c5355a1cae6c",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

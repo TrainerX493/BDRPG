@@ -1,0 +1,26 @@
+{"ms": 255309725, "event": "capture", "name": "0-start", "sha256": "c45dc74d3f0789a44b08cad68da91e83b482aa072c81369cded4d91be778b820"}
+{"ms": 255309729, "event": "key", "key": "Ctrl+S"}
+{"ms": 255310082, "event": "saved-model-assertion", "label": "initial", "normalized_sha256": "410ade4735a1cadb8f029fe3445e6a9326172c4f91dec23d3d9e251d950e95dd", "file_sha256": "9d118fc000b919012f0be31d7e8ca1322f0f9ad12420c9e1e05a6bad41e65efe"}
+{"ms": 255310082, "event": "move", "at": [404, 753]}
+{"ms": 255310454, "event": "capture", "name": "initial-saved", "sha256": "479190849942ba0348e7e748831cf46b2091fee1c9322018a1111dc957c3b727"}
+{"ms": 255310454, "event": "key", "key": "Ctrl+F"}
+{"ms": 255310754, "event": "capture", "name": "before-toggle", "sha256": "479190849942ba0348e7e748831cf46b2091fee1c9322018a1111dc957c3b727"}
+{"ms": 255310754, "event": "click", "at": [456, 82], "button": "left"}
+{"ms": 255311273, "event": "capture", "name": "setup-ramp-mode", "sha256": "02ad55dbae9e96129f28b49bf598f0a107bc12a663cc3d8b9313771388863e51"}
+{"ms": 255311273, "event": "move", "at": [602, 424]}
+{"ms": 255311538, "event": "capture", "name": "centre-east-ramp-hover", "sha256": "181f8ad0b4877882cc36d65ea8951189efd8ca8799c19d049c5eac055d54acce"}
+{"ms": 255311538, "event": "drag", "at": [602, 424], "by": [0, 20], "button": "left"}
+{"ms": 255312736, "event": "key", "key": "Ctrl+S"}
+{"ms": 255312962, "event": "saved-model-assertion", "label": "ramp", "normalized_sha256": "6e2c456a88645e2b73e8987e6f84d55578f96253dabec11c914169ceba9fd5d1", "file_sha256": "d96d628f87885e52ab5d19878205c970b66ddb0b167c600aa4a047a9b28a8e31"}
+{"ms": 255312962, "event": "move", "at": [404, 753]}
+{"ms": 255313225, "event": "capture", "name": "ramp-saved", "sha256": "ca8f2a048c99af4be7d7f1019775772a67279b85e52e3f2f9a35e30a513bbd0e"}
+{"ms": 255313225, "event": "key", "key": "Ctrl+Z"}
+{"ms": 255313445, "event": "key", "key": "Ctrl+S"}
+{"ms": 255313671, "event": "saved-model-assertion", "label": "undo-ramp", "normalized_sha256": "410ade4735a1cadb8f029fe3445e6a9326172c4f91dec23d3d9e251d950e95dd", "file_sha256": "9d118fc000b919012f0be31d7e8ca1322f0f9ad12420c9e1e05a6bad41e65efe"}
+{"ms": 255313671, "event": "move", "at": [404, 753]}
+{"ms": 255313917, "event": "capture", "name": "undo-ramp-saved", "sha256": "4ab7a30de10ecc4d92abd6636f9cd9881712b1f08b1f7d614b29de3a01787158"}
+{"ms": 255313917, "event": "key", "key": "Ctrl+Shift+Z"}
+{"ms": 255314138, "event": "key", "key": "Ctrl+S"}
+{"ms": 255314364, "event": "saved-model-assertion", "label": "redo-ramp", "normalized_sha256": "6e2c456a88645e2b73e8987e6f84d55578f96253dabec11c914169ceba9fd5d1", "file_sha256": "d96d628f87885e52ab5d19878205c970b66ddb0b167c600aa4a047a9b28a8e31"}
+{"ms": 255314364, "event": "move", "at": [404, 753]}
+{"ms": 255314613, "event": "capture", "name": "redo-ramp-saved", "sha256": "ca8f2a048c99af4be7d7f1019775772a67279b85e52e3f2f9a35e30a513bbd0e"}

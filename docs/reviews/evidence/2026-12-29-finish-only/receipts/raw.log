@@ -1,0 +1,29 @@
+$REVIEW/raw/src/desktop target=$REVIEW/raw/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline independent_raw -- --nocapture --test-threads=1
+Running as unit: run-p2311506-i2315536.scope; invocation ID: 7a4f9ef1afa5443caed718c30c40bcb0
+   Compiling bdrpg v0.1.0 ($REVIEW/raw/src)
+   Compiling bdrpg-editor v0.1.0 ($REVIEW/raw/src/desktop)
+   Compiling editor-model v0.1.0 ($REVIEW/raw/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 12.22s
+     Running unittests src/main.rs ($REVIEW/raw/target/debug/build/bdrpg-editor/65f72d419c052665/out/bdrpg_editor-65f72d419c052665)
+
+running 2 tests
+test input::independent_raw_edge_ownership ... 
+thread 'input::independent_raw_edge_ownership' (2311641) panicked at src/authored_fixture.rs:13:24:
+called `Result::unwrap()` on an `Err` value: BeforeReplace(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test input::independent_raw_gestures ... 
+thread 'input::independent_raw_gestures' (2311642) panicked at src/authored_fixture.rs:13:24:
+called `Result::unwrap()` on an `Err` value: BeforeReplace(Os { code: 2, kind: NotFound, message: "No such file or directory" })
+FAILED
+
+failures:
+
+failures:
+    input::independent_raw_edge_ownership
+    input::independent_raw_gestures
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 630 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
+exit 101

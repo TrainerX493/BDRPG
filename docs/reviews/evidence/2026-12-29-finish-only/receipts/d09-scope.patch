@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/brush_controls.rs
++++ b/desktop/src/workspace/brush_controls.rs
+@@ -83,7 +83,7 @@
+             let shown = width(finish);
+             ui.add_space((widest - shown).max(0.));
+         }
+-        if self.tool == Tool::Floor {
++        if matches!(self.tool, Tool::Floor | Tool::Fill) {
+             ui.checkbox(&mut self.finish_only, "Finish only")
+                 .on_hover_text("Paint shared connections like sides, from either end at the exact active elevation. Never move or add floors.");
+         }

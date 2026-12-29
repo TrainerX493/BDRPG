@@ -1,0 +1,10 @@
+--- a/crates/editor-model/src/lib.rs
++++ b/crates/editor-model/src/lib.rs
+@@ -526,6 +526,7 @@
+             z,
+             level: self.elevation,
+         };
++        if self.finish_only { return Ok(false); }
+         let edits = fill::edits(self.map().dungeon(), seed, self.fill_mode).inspect_err(|err| {
+             if let FillError::Edit(error) = err {
+                 self.rejection = Some(Rejection {

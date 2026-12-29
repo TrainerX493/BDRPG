@@ -1,0 +1,2 @@
+$WORKTREES/review-i334-f7b7866a-trial target=None python3 -B $REVIEW/private.py $WORKTREES/review-i334-f7b7866a-trial/tools/native-check.py $WORKTREES/review-i334-f7b7866a-trial/desktop/target/release/bdrpg-editor $REVIEW/tour-trial-ramp/project $REVIEW/native-scaffold/route.json $REVIEW/tour-trial-ramp
+exit 0

@@ -1,0 +1,24 @@
+$REVIEW/d13-focus/src/desktop target=$REVIEW/d13-focus/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline finish_only_stationary_click_release_with_space_keeps_stock_focus_and_original_stroke -- --nocapture --test-threads=1
+Running as unit: run-p2312682-i2318809.scope; invocation ID: c9768612b6f84473ab89f623f13c8064
+   Compiling bdrpg v0.1.0 ($REVIEW/d13-focus/src)
+   Compiling bdrpg-editor v0.1.0 ($REVIEW/d13-focus/src/desktop)
+   Compiling editor-model v0.1.0 ($REVIEW/d13-focus/src/crates/editor-model)
+    Finished `test` profile [unoptimized] target(s) in 13.24s
+     Running unittests src/main.rs ($REVIEW/d13-focus/target/debug/build/bdrpg-editor/52f6a9effb2ab45d/out/bdrpg_editor-52f6a9effb2ab45d)
+
+running 1 test
+test workspace::tests::finish_only::finish_only_stationary_click_release_with_space_keeps_stock_focus_and_original_stroke ... 
+thread 'workspace::tests::finish_only::finish_only_stationary_click_release_with_space_keeps_stock_focus_and_original_stroke' (2312852) panicked at src/workspace/tests/finish_only.rs:397:13:
+assertion failed: !h.get_by_label("Finish only").is_focused()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::finish_only::finish_only_stationary_click_release_with_space_keeps_stock_focus_and_original_stroke
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 629 filtered out; finished in 0.12s
+
+error: test failed, to rerun pass `--bin bdrpg-editor`
+exit 101

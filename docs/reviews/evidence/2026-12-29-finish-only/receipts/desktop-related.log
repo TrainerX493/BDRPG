@@ -1,0 +1,8 @@
+$WORKTREES/review-i334-f7b7866a-primary/desktop target=$REVIEW/debug systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline auto_wall_activation toolbar_alignment raw_window_floor raw_window_ime raw_right_input raw_batched_field raw_claimed_right raw_tab_before pending:: whole_bands switching_brushes marking_menu_every_sector right_capture_cancels passive_toolbar_button_focus persistent_radial_sectors smooth_brush paint_elevation_blur draw_size_is_one mismatched_stock_input
+Running as unit: run-p2302976-i2300981.scope; invocation ID: e6f27e9f36934750a9ca92e914710285
+error: unexpected argument 'toolbar_alignment' found
+
+Usage: cargo test [OPTIONS] [TESTNAME] [-- [ARGS]...]
+
+For more information, try '--help'.
+exit 1

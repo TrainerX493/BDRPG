@@ -1,0 +1,11 @@
+--- a/src/dungeon.rs
++++ b/src/dungeon.rs
+@@ -240,7 +240,7 @@
+     pub fn finish_neighbor(&self, id: NodeId, side: Side) -> Option<NodeId> {
+         let unique = |at: Cell| {
+             let mut floors =
+-                self.floors_within_ticks(at, crate::navigation::DEFAULT_ORDINARY_STEP_TICKS);
++                self.floors_within_ticks(at, crate::navigation::DEFAULT_ORDINARY_STEP_TICKS + 1);
+             let first = floors.next()?;
+             floors.next().is_none().then_some(first)
+         };

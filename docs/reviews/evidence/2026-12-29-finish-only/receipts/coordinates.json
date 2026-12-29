@@ -1,0 +1,202 @@
+{
+  "base0": {
+    "world": {
+      "center": [
+        564,
+        382
+      ],
+      "cell_px": 56
+    },
+    "controls": {
+      "height": [
+        384,
+        34
+      ],
+      "steps_ramps": [
+        598,
+        34
+      ],
+      "neutral": [
+        404,
+        709
+      ]
+    }
+  },
+  "trial0": {
+    "world": {
+      "center": [
+        564,
+        382
+      ],
+      "cell_px": 56
+    },
+    "controls": {
+      "height": [
+        384,
+        34
+      ],
+      "steps_ramps": [
+        598,
+        34
+      ],
+      "neutral": [
+        404,
+        709
+      ],
+      "finish_only": [
+        659,
+        34
+      ]
+    }
+  },
+  "base1": {
+    "world": {
+      "center": [
+        527,
+        425
+      ],
+      "cell_px": 84
+    },
+    "controls": {
+      "height": [
+        575,
+        51
+      ],
+      "steps_ramps": [
+        576,
+        82
+      ],
+      "neutral": [
+        404,
+        709
+      ]
+    }
+  },
+  "trial1": {
+    "world": {
+      "center": [
+        527,
+        425
+      ],
+      "cell_px": 84
+    },
+    "controls": {
+      "height": [
+        575,
+        51
+      ],
+      "steps_ramps": [
+        576,
+        82
+      ],
+      "neutral": [
+        404,
+        709
+      ],
+      "finish_only": [
+        338,
+        114
+      ]
+    }
+  },
+  "base2": {
+    "world": {
+      "center": [
+        607,
+        395
+      ],
+      "cell_px": 56
+    },
+    "controls": {
+      "height": [
+        384,
+        34
+      ],
+      "steps_ramps": [
+        598,
+        34
+      ],
+      "neutral": [
+        404,
+        753
+      ]
+    }
+  },
+  "trial2": {
+    "world": {
+      "center": [
+        607,
+        395
+      ],
+      "cell_px": 56
+    },
+    "controls": {
+      "height": [
+        384,
+        34
+      ],
+      "steps_ramps": [
+        598,
+        34
+      ],
+      "neutral": [
+        404,
+        753
+      ],
+      "finish_only": [
+        659,
+        34
+      ]
+    }
+  },
+  "base3": {
+    "world": {
+      "center": [
+        570,
+        434
+      ],
+      "cell_px": 84
+    },
+    "controls": {
+      "height": [
+        575,
+        51
+      ],
+      "steps_ramps": [
+        456,
+        82
+      ],
+      "neutral": [
+        404,
+        753
+      ]
+    }
+  },
+  "trial3": {
+    "world": {
+      "center": [
+        570,
+        434
+      ],
+      "cell_px": 84
+    },
+    "controls": {
+      "height": [
+        575,
+        51
+      ],
+      "steps_ramps": [
+        456,
+        82
+      ],
+      "neutral": [
+        404,
+        753
+      ],
+      "finish_only": [
+        546,
+        82
+      ]
+    }
+  }
+}

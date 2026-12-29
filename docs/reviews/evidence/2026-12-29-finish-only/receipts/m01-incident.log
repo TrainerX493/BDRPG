@@ -1,0 +1,37 @@
+$REVIEW/m01-incident/src target=$REVIEW/m01-incident/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p editor-model --test session finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes -- --nocapture --test-threads=1
+Running as unit: run-p2303292-i2310691.scope; invocation ID: efc985ef58374c0988838896de9bce6b
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling libc v0.2.191
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.229
+   Compiling bdrpg v0.1.0 ($REVIEW/m01-incident/src)
+   Compiling editor-model v0.1.0 ($REVIEW/m01-incident/src/crates/editor-model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.85s
+     Running tests/session.rs ($REVIEW/m01-incident/target/debug/build/editor-model/f038fdcd3494c7e8/out/session-f038fdcd3494c7e8)
+
+running 1 test
+test finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes ... 
+thread 'finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes' (2304183) panicked at crates/editor-model/tests/session.rs:264:9:
+assertion `left == right` failed
+  left: Dungeon { allocations: Allocations { nodes: Some(5), boundaries: Some(24), transitions: None }, layout: Layout { subdivisions: 4, last_surface_id: 0, last_anchor_id: 0, surfaces: {}, anchors: {} }, dimensions: Dimensions { cell_mm: 2000, wall_height_mm: 3750, wall_thickness_mm: 200, elevation_mm: 250, door_width_mm: 1200, door_height_mm: 2375, step_mm: 250, eye_mm: 1650, body_height_mm: 1800, body_width_mm: 500 }, exterior_walls: false, floors: {NodeId(1): Cell { x: 0, z: 0, level: Elevation(13) }, NodeId(2): Cell { x: -1, z: 0, level: Elevation(43) }, NodeId(3): Cell { x: 1, z: 0, level: Elevation(53) }, NodeId(4): Cell { x: 8, z: 2, level: Elevation(-17) }, NodeId(5): Cell { x: 9, z: 2, level: Elevation(-17) }}, smooth_uphill: {}, finishes: {(NodeId(1), NodeId(2)): Step, (NodeId(1), NodeId(3)): Step}, occupants: {Cell { x: -1, z: 0, level: Elevation(43) }: NodeId(2), Cell { x: 0, z: 0, level: Elevation(13) }: NodeId(1), Cell { x: 1, z: 0, level: Elevation(53) }: NodeId(3), Cell { x: 8, z: 2, level: Elevation(-17) }: NodeId(4), Cell { x: 9, z: 2, level: Elevation(-17) }: NodeId(5)}, boundaries: {Edge { start: [8, 2], end: [9, 2], level: Elevation(-17) }: Boundary { id: BoundaryId(17), kind: Wall }, Edge { start: [9, 2], end: [9, 3], level: Elevation(-17) }: Boundary { id: BoundaryId(24), kind: Door }}, boundary_ids: {BoundaryId(17): (), BoundaryId(24): ()}, transitions: {}, start: Some((NodeId(1), North)) }
+ right: Dungeon { allocations: Allocations { nodes: Some(5), boundaries: Some(24), transitions: None }, layout: Layout { subdivisions: 4, last_surface_id: 0, last_anchor_id: 0, surfaces: {}, anchors: {} }, dimensions: Dimensions { cell_mm: 2000, wall_height_mm: 3750, wall_thickness_mm: 200, elevation_mm: 250, door_width_mm: 1200, door_height_mm: 2375, step_mm: 250, eye_mm: 1650, body_height_mm: 1800, body_width_mm: 500 }, exterior_walls: false, floors: {NodeId(1): Cell { x: 0, z: 0, level: Elevation(13) }, NodeId(2): Cell { x: -1, z: 0, level: Elevation(43) }, NodeId(3): Cell { x: 1, z: 0, level: Elevation(53) }, NodeId(4): Cell { x: 8, z: 2, level: Elevation(-17) }, NodeId(5): Cell { x: 9, z: 2, level: Elevation(-17) }}, smooth_uphill: {}, finishes: {(NodeId(1), NodeId(2)): Step, (NodeId(1), NodeId(3)): Ramp}, occupants: {Cell { x: -1, z: 0, level: Elevation(43) }: NodeId(2), Cell { x: 0, z: 0, level: Elevation(13) }: NodeId(1), Cell { x: 1, z: 0, level: Elevation(53) }: NodeId(3), Cell { x: 8, z: 2, level: Elevation(-17) }: NodeId(4), Cell { x: 9, z: 2, level: Elevation(-17) }: NodeId(5)}, boundaries: {Edge { start: [8, 2], end: [9, 2], level: Elevation(-17) }: Boundary { id: BoundaryId(17), kind: Wall }, Edge { start: [9, 2], end: [9, 3], level: Elevation(-17) }: Boundary { id: BoundaryId(24), kind: Door }}, boundary_ids: {BoundaryId(17): (), BoundaryId(24): ()}, transitions: {}, start: Some((NodeId(1), North)) }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 70 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p editor-model --test session`
+exit 101

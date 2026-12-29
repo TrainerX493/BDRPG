@@ -1,0 +1,10 @@
+--- a/crates/editor-model/src/stroke.rs
++++ b/crates/editor-model/src/stroke.rs
+@@ -591,6 +591,7 @@
+         // The visited edge is canonical at this stroke's latched level, so either
+         // face of the edge reaches the same pair and one command per stroke.
+         if self.finish_only {
++            if map.boundaries().contains_key(&edge) { return; }
+             if let Some(to) = map.finish_neighbor(node, side) {
+                 if map.finish(node, to) != Some(self.finish) {
+                     self.edits.push(Edit::SetFinish(node, to, self.finish));

@@ -1,0 +1,11 @@
+--- a/crates/editor-model/src/stroke.rs
++++ b/crates/editor-model/src/stroke.rs
+@@ -179,7 +179,7 @@
+             shape,
+             size: session.brush_size,
+             origin: at,
+-            axis: if lock_axis {
++            axis: if lock_axis && !session.finish_only() {
+                 AxisLock::Pending
+             } else {
+                 AxisLock::Off

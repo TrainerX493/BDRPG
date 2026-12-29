@@ -1,0 +1,11 @@
+--- a/desktop/src/canvas.rs
++++ b/desktop/src/canvas.rs
+@@ -1583,7 +1583,7 @@
+         }
+         match hover {
+             Some(point) if session.paints_sides() && session.stroke().is_none() => {
+-                let preview = session.preview_stroke_at(point, brush);
++                let preview = session.preview_stroke_at(point, session.elevation);
+                 let edges = preview.as_ref().map_or(&[][..], |stroke| stroke.edges());
+                 if edges.is_empty() {
+                     outline(nearest_edge(point, brush), HOVER_SIDE.gamma_multiply(0.3));

@@ -1,0 +1,10 @@
+--- a/crates/editor-model/src/stroke.rs
++++ b/crates/editor-model/src/stroke.rs
+@@ -507,6 +507,7 @@
+     fn stamp_sides(&mut self, map: &Dungeon, (x, z): GridPoint, vertical: bool) {
+         for dz in self.size.offsets() {
+             for dx in self.size.offsets() {
++                if self.finish_only && !vertical && dx != 0 { continue; }
+                 let x = x + i64::from(dx);
+                 let z = z + i64::from(dz);
+                 let (x, z, side) = match (vertical, x, z) {

@@ -1,0 +1,123 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Review",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3550,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2850,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 87,
+          "boundaries": 71,
+          "transitions": null
+        },
+        "floors": [
+          [
+            3,
+            {
+              "x": -3,
+              "z": 6,
+              "level_tenths": 20
+            }
+          ],
+          [
+            40,
+            {
+              "x": -3,
+              "z": 4,
+              "level_tenths": -67
+            }
+          ],
+          [
+            55,
+            {
+              "x": 9,
+              "z": 10,
+              "level_tenths": 51
+            }
+          ],
+          [
+            61,
+            {
+              "x": 9,
+              "z": 9,
+              "level_tenths": 50
+            }
+          ],
+          [
+            87,
+            {
+              "x": -3,
+              "z": 5,
+              "level_tenths": -50
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 55,
+            "side": "east",
+            "boundary": {
+              "id": 6,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 87,
+            "side": "north",
+            "boundary": {
+              "id": 71,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 87,
+          "facing": "south"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        },
+        "finishes": [
+          [
+            3,
+            87,
+            "ramp"
+          ],
+          [
+            40,
+            87,
+            "step"
+          ],
+          [
+            55,
+            61,
+            "ramp"
+          ]
+        ]
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

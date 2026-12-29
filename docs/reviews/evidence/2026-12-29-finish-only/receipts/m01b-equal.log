@@ -1,0 +1,35 @@
+$REVIEW/m01b-equal/src target=$REVIEW/m01b-equal/target systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p editor-model --test session finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes -- --nocapture --test-threads=1
+Running as unit: run-p2314680-i2334884.scope; invocation ID: faee91f7a60d4db0ba22583baa4cec93
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling libc v0.2.191
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.229
+   Compiling bdrpg v0.1.0 ($REVIEW/m01b-equal/src)
+   Compiling editor-model v0.1.0 ($REVIEW/m01b-equal/src/crates/editor-model)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.95s
+     Running tests/session.rs ($REVIEW/m01b-equal/target/debug/build/editor-model/f038fdcd3494c7e8/out/session-f038fdcd3494c7e8)
+
+running 1 test
+test finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes ... 
+thread 'finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes' (2315529) panicked at crates/editor-model/tests/session.rs:289:9:
+assertion failed: !editor.would_change(at)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 70 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p editor-model --test session`
+exit 101

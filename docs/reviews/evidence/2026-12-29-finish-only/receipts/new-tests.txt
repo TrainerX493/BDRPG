@@ -1,0 +1,13 @@
+crates/editor-model/tests/session.rs:fn finish_only_paints_one_fractional_rise_from_either_end_with_exact_history_and_routes() {
+crates/editor-model/tests/session.rs:fn finish_only_skips_absent_wrong_height_ambiguous_and_too_far_pairs_without_losing_redo() {
+crates/editor-model/tests/session.rs:fn finish_only_remembers_level_and_walled_pairs_and_respects_read_only_anchor() {
+crates/editor-model/tests/session.rs:fn finish_only_keeps_door_opening_permissions_and_roof_clearance() {
+crates/editor-model/tests/session.rs:fn finish_only_axis_locked_stroke_skips_unsupported_edges_and_off_axis_pair() {
+crates/editor-model/tests/session.rs:fn finish_only_side_shapes_latch_finish_and_commit_one_stroke() {
+crates/editor-model/tests/session.rs:fn finish_only_wide_horizontal_side_stamps_work_from_both_ends() {
+crates/editor-model/tests/session.rs:fn finish_only_leaves_ordinary_floor_and_fill_and_new_projects_unchanged() {
+desktop/src/workspace/tests/finish_only.rs:fn finish_only_checkbox_keeps_wrapped_toolbar_height_tab_order_and_tool_scope() {
+desktop/src/workspace/tests/finish_only.rs:fn finish_only_first_map_press_uses_pending_exact_height_and_refuses_invalid_draft() {
+desktop/src/workspace/tests/finish_only.rs:fn finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge() {
+desktop/src/workspace/tests/finish_only.rs:fn finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_replacement() {
+desktop/src/workspace/tests/finish_only.rs:fn finish_only_stationary_click_release_with_space_keeps_stock_focus_and_original_stroke() {

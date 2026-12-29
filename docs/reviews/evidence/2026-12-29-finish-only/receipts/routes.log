@@ -1,0 +1,29 @@
+$WORKTREES/review-i334-f7b7866a-primary target=$REVIEW/root systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p bdrpg --test shared_finishes --test ordinary_elevation_routes
+Running as unit: run-p2302571-i2292698.scope; invocation ID: 507fb27f1e914574bcbc6adc796ea3d6
+   Compiling bdrpg v0.1.0 ($WORKTREES/review-i334-f7b7866a-primary)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.58s
+     Running tests/ordinary_elevation_routes.rs ($REVIEW/root/debug/build/bdrpg/1ff8e763135df7bf/out/ordinary_elevation_routes-1ff8e763135df7bf)
+
+running 5 tests
+test authored_wall_on_either_face_is_preserved_and_removes_the_ordinary_link ... ok
+test direct_one_unit_and_first_hundredth_above_limit_keep_their_auto_walls ... ok
+test admitted_step_or_ramp_can_still_be_blocked_by_a_roof_between_clear_centers ... ok
+test ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways ... ok
+test subdivisions_do_not_move_the_front_or_the_route_of_a_step ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/shared_finishes.rs ($REVIEW/root/debug/build/bdrpg/ebbd9c1d05d3b9df/out/shared_finishes-ebbd9c1d05d3b9df)
+
+running 7 tests
+test explicit_steps_replace_the_legacy_multiple_rises_diagnostic ... ok
+test clipped_ramps_meet_the_junction_on_the_exact_grid ... ok
+test pair_identity_survives_height_changes_without_guessing_on_a_stack ... ok
+test legacy_smooth_yields_to_paint_and_boundaries_still_gate_both_directions ... ok
+test painted_steps_stay_open_beside_ramps_unless_the_body_hits_the_roof ... ok
+test junction_underside_allows_exact_head_contact_over_a_lower_floor ... ok
+test four_way_ramps_partition_the_floor_and_meet_at_shared_heights ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+exit 0
