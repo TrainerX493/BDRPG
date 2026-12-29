@@ -3,12 +3,15 @@
 //! [`Editor`] keeps a [`Session`] beside a reference that restates the editing rules of
 //! docs/UI.md and docs/DATA-MODEL.md and never calls the kernel. After every step it compares
 //! every map, not only the open one: all authored records with their IDs, the revision, Undo
-//! and Redo, the IDs that may not come back, and whether the project counts as saved. No signed
-//! Bend model covers these edits. Where one does, src/bend_histories.rs asks the model itself.
+//! and Redo, the IDs that may not come back, and whether the project counts as saved. Where a
+//! signed Bend model covers the edits, src/bend_histories.rs asks the model itself. The module
+//! `map_work` asks the model of MH1 which map an edit changes, and what Undo and Redo keep.
 #![cfg(not(target_family = "wasm"))]
 
 #[path = "../../../tests/common/mod.rs"]
 mod common;
+#[cfg(target_os = "linux")]
+mod map_work;
 
 use bdrpg::dungeon::{
     Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, Finish, NodeId, Transition,
@@ -412,6 +415,35 @@ impl Authored {
                 }
             }
         }
+    }
+
+    /// What a drag leaves when it is let go.
+    fn draw(&mut self, drag: Drag) -> Result<Option<Moved>, Refusal> {
+        let Drag { area, level, .. } = drag;
+        let Area { min, max } = area;
+        let mut lines = BTreeSet::new();
+        for x in min.0..=max.0 {
+            lines.insert(Line::beside((x, min.1, level), Side::North));
+            lines.insert(Line::beside((x, max.1, level), Side::South));
+        }
+        for z in min.1..=max.1 {
+            lines.insert(Line::beside((min.0, z, level), Side::West));
+            lines.insert(Line::beside((max.0, z, level), Side::East));
+        }
+        match drag.brush {
+            Tool::Floor => return self.paint(area, level, drag.finish).map(Some),
+            Tool::Erase => self.erase(|at| at.2 == level && area.holds(at)),
+            Tool::Wall => self.outline(lines, Some(Kind::Wall)),
+            Tool::Opening => self.outline(lines, Some(Kind::Opening)),
+            Tool::Clear => self.outline(lines, None),
+            Tool::Door => {
+                // One side, where the button went down.
+                let side = Line::beside((min.0, min.1, level), Side::West);
+                self.outline([side].into(), Some(Kind::Door));
+            }
+            Tool::Fill | Tool::Select => unreachable!(),
+        }
+        Ok(None)
     }
 
     /// Fill from a cell: erase what is joined to its floor, or paint the empty pocket that it
@@ -1548,55 +1580,33 @@ impl Editor {
 
     fn release(&mut self, drag: Drag, said: Result<bool, MapEditError>) -> Outcome {
         let mut next = self.map().clone();
-        let Area { min, max } = drag.area;
-        let level = drag.level;
-        let mut lines = BTreeSet::new();
-        for x in min.0..=max.0 {
-            lines.insert(Line::beside((x, min.1, level), Side::North));
-            lines.insert(Line::beside((x, max.1, level), Side::South));
-        }
-        for z in min.1..=max.1 {
-            lines.insert(Line::beside((min.0, z, level), Side::West));
-            lines.insert(Line::beside((max.0, z, level), Side::East));
-        }
-        match drag.brush {
-            Tool::Floor => match next.paint(drag.area, level, drag.finish) {
-                Ok(moved) => {
-                    let map = self.map();
-                    let repainted = next.floors == map.floors && next.finishes != map.finishes;
-                    self.note("only finishes painted", usize::from(repainted));
-                    self.note("finishes moved apart", moved.apart);
-                    self.note("no finish beside a stack", moved.choices);
-                    self.note("floors moved", moved.floors);
-                    self.note("sides moved", moved.sides);
-                    self.note("sides left", moved.left);
-                }
-                Err(Refusal::Ambiguous((x, z, _))) => {
-                    let level = elevation(level);
-                    let at = Cell { x, z, level };
-                    assert_eq!(said, refused(EditError::AmbiguousFloorReplacement(at)));
-                    return self.refuse("several floors near");
-                }
-                Err(Refusal::SideTaken(lines)) => {
-                    let Err(MapEditError::Edit(EditError::EdgeOccupied(edge))) = said else {
-                        panic!("{said:?}, not one of {lines:?} taken");
-                    };
-                    let ends = edge.endpoints().map(|[x, z]| (x as i32, z as i32));
-                    let named = Line::between(ends, edge.level().tenths());
-                    assert!(lines.contains(&named), "{named:?} is free");
-                    return self.refuse("side taken");
-                }
-            },
-            Tool::Erase => next.erase(|at| at.2 == level && drag.area.holds(at)),
-            Tool::Wall => next.outline(lines, Some(Kind::Wall)),
-            Tool::Opening => next.outline(lines, Some(Kind::Opening)),
-            Tool::Clear => next.outline(lines, None),
-            Tool::Door => {
-                // One side, where the button went down.
-                let side = Line::beside((min.0, min.1, level), Side::West);
-                next.outline([side].into(), Some(Kind::Door));
+        match next.draw(drag) {
+            Ok(None) => {}
+            Ok(Some(moved)) => {
+                let map = self.map();
+                let repainted = next.floors == map.floors && next.finishes != map.finishes;
+                self.note("only finishes painted", usize::from(repainted));
+                self.note("finishes moved apart", moved.apart);
+                self.note("no finish beside a stack", moved.choices);
+                self.note("floors moved", moved.floors);
+                self.note("sides moved", moved.sides);
+                self.note("sides left", moved.left);
             }
-            Tool::Fill | Tool::Select => unreachable!(),
+            Err(Refusal::Ambiguous((x, z, _))) => {
+                let level = elevation(drag.level);
+                let at = Cell { x, z, level };
+                assert_eq!(said, refused(EditError::AmbiguousFloorReplacement(at)));
+                return self.refuse("several floors near");
+            }
+            Err(Refusal::SideTaken(lines)) => {
+                let Err(MapEditError::Edit(EditError::EdgeOccupied(edge))) = said else {
+                    panic!("{said:?}, not one of {lines:?} taken");
+                };
+                let ends = edge.endpoints().map(|[x, z]| (x as i32, z as i32));
+                let named = Line::between(ends, edge.level().tenths());
+                assert!(lines.contains(&named), "{named:?} is free");
+                return self.refuse("side taken");
+            }
         }
         self.edit(next, &[], said)
     }
