@@ -594,7 +594,7 @@ pub fn paste(editor: &mut Editor) {
     editor.canvas.inspection.set_picking(false);
     editor.canvas.selecting.start_pasting();
     editor.message = Some(
-        "Click to place. Right-click or R turns it, H mirrors it, Ctrl+V or Esc stops pasting"
+        "Click to place. Right-click or R turns it, H mirrors it, hold right-click 1.2 s, Ctrl+V or Esc stops pasting"
             .into(),
     );
 }

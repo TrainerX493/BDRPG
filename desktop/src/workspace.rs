@@ -11,7 +11,7 @@ mod tabs;
 
 pub use brush_controls::OptionsBar;
 
-use crate::canvas::{MapViewControls, ZoomStep};
+use crate::canvas::{MapInteraction, MapViewControls, ZoomStep};
 use crate::dialogs::Dialog;
 use crate::elevation::{display_elevation, editable_display_range};
 use crate::shortcuts::Action;
@@ -89,12 +89,22 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     if !editor.left_open {
         editor.tabs.list_clicks = MapListClicks::default();
     }
+    // A fresh map-right press is recognized before layout. Draw other panels
+    // normally but disable their actions for this claimed pass (including
+    // controls that use egui's aggregate click/focus flags). The central map
+    // itself stays enabled to finish the captured gesture.
+    let marking = editor.canvas.right_claimed(root.ctx().cumulative_pass_nr());
     // A foreground menu would receive the palette's outside click before the canvas.
-    if editor.canvas.palette_open() {
+    if editor.canvas.palette_owns_input() || marking {
         egui::Popup::close_all(root.ctx());
     }
     let look_menu = egui::Panel::top("menu")
-        .show(root, |ui| menu_bar(ui, editor))
+        .show(root, |ui| {
+            if marking {
+                ui.disable();
+            }
+            menu_bar(ui, editor)
+        })
         .inner;
     egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
 
@@ -111,6 +121,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .default_size(210.0)
             .size_range(150.0..=420.0),
         |ui, expanded| {
+            if marking {
+                ui.disable();
+            }
             if expanded {
                 left_column(ui, editor, &mut toggle)
             } else {
@@ -150,6 +163,9 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .default_size(right_default)
             .size_range(right_min..=right_max),
         |ui, expanded| {
+            if marking {
+                ui.disable();
+            }
             if expanded {
                 right_column(ui, editor, &mut toggle, &mut menu)
             } else {
@@ -168,6 +184,8 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
         let before = editor.session.elevation;
         let (controls, layers_menu) = egui::Panel::top("tool_options")
             .show(ui, |ui| {
+                // The elevation field must still run its shared focus/draft
+                // lifecycle. tool_options guards its non-field commands.
                 tabs::show(ui, editor);
                 let controls = tool_options(ui, editor);
                 let layers_menu = compare::bar(ui, editor, controls.elevation);
@@ -190,7 +208,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
                     .canvas
                     .keep_initial_view(ui.available_rect_before_wrap());
             }
-            let picked_marker = editor.canvas.show(
+            let interaction = editor.canvas.show(
                 ui,
                 &mut editor.session,
                 &mut editor.message,
@@ -203,8 +221,18 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             } else if editor.right_open {
                 editor.play.marker(ui, &editor.canvas, &editor.session);
             }
-            if picked_marker {
-                editor.right_open = true;
+            match interaction {
+                MapInteraction::None => {}
+                MapInteraction::Marker => editor.right_open = true,
+                MapInteraction::RightSelection => {
+                    // Reuse the Outliner/Inspector selection without changing the
+                    // active brush or entering persistent Inspect mode. Empty
+                    // map space clears an existing selection, not the brush.
+                    if editor.canvas.inspection.current(&editor.session).is_some() {
+                        editor.inventory.get_or_insert_default();
+                        editor.right_open = true;
+                    }
+                }
             }
         });
     });
@@ -212,7 +240,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     // Tab switches and canvas edits happen after the dock.
     editor.play.sync(&editor.session);
     // Put the outside-click target above the workspace, below the foreground palette.
-    if editor.canvas.palette_open() {
+    if editor.canvas.palette_owns_input() {
         // A menu click and the palette shortcut can arrive in the same pass.
         egui::Popup::close_all(root.ctx());
         root.interact(
@@ -1018,9 +1046,19 @@ fn add_map_button_width(ui: &egui::Ui) -> f32 {
 }
 
 fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
+    let marking = editor.canvas.right_claimed(ui.ctx().cumulative_pass_nr());
+    let secondary_enabled = editor.was_focused
+        && editor.dialog.is_none()
+        && editor.renaming.is_none()
+        && !ui.ctx().text_edit_focused()
+        && !egui::Popup::is_any_open(ui.ctx())
+        && editor
+            .canvas
+            .right_input_allowed(ui.ctx().cumulative_pass_nr());
     let navigation_enabled = editor.was_focused
         && editor.dialog.is_none()
-        && !editor.canvas.palette_open()
+        && !editor.canvas.palette_owns_input()
+        && !marking
         && !egui::Popup::is_any_open(ui.ctx())
         && ui.input(|i| i.focused && !i.events.contains(&egui::Event::WindowFocused(false)));
     let mut zoom = None;
@@ -1134,16 +1172,19 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
                 }
                 if editor.canvas.selecting.pasting() {
                     let (turn, mirror) = paste_options(ui, Some(&editor.keymap));
-                    if turn {
+                    if turn && !marking {
                         session.rotate_clipboard();
                     }
-                    if mirror {
+                    if mirror && !marking {
                         session.mirror_clipboard();
                     }
                     return (level, tallest);
                 }
                 let before = controls;
                 controls.show(ui, &mut editor.number_fields);
+                if marking {
+                    return (level, tallest);
+                }
                 if controls.exterior != before.exterior {
                     // A focused checkbox also takes Space during a held paint gesture.
                     // Its accepted edit owns this pass, not the unfinished stroke.
@@ -1182,6 +1223,7 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         elevation: level,
         zoom,
         navigation_enabled,
+        secondary_enabled,
     }
 }
 

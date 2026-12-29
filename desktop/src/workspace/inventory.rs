@@ -434,7 +434,8 @@ pub(super) fn allowed(ctx: &egui::Context, editor: &Editor) -> bool {
 pub(super) fn can_track_press(ctx: &egui::Context, editor: &Editor) -> bool {
     editor.was_focused
         && editor.dialog.is_none()
-        && !editor.canvas.palette_open()
+        && !editor.canvas.palette_owns_input()
+        && !editor.canvas.right_claimed(ctx.cumulative_pass_nr())
         && editor.canvas.blocked_map_press_pass != Some(ctx.cumulative_pass_nr())
 }
 
@@ -2641,7 +2642,7 @@ mod tests {
         h.key_press(egui::Key::P);
         h.run();
         let palette = h.ctx.memory(|m| m.area_rect("quick_tools").unwrap());
-        click_at(&mut h, palette.center() - egui::vec2(60., 46.));
+        click_at(&mut h, crate::palette::brush_point(palette, Tool::Floor));
         assert!(!h.state().canvas.inspection.picking && !h.state().canvas.palette_open());
         assert_eq!(h.state().session.tool, Tool::Floor);
         assert!(!h.state().session.unsaved());

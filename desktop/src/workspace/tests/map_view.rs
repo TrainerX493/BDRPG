@@ -1,6 +1,6 @@
 use super::*;
 
-use egui::{Event, Modifiers, MouseWheelUnit, PointerButton, Pos2, TouchPhase, Vec2};
+use egui::{Event, Modifiers, MouseWheelUnit, Pos2, TouchPhase, Vec2};
 
 const CTRL: Modifiers = Modifiers {
     ctrl: true,
@@ -196,14 +196,7 @@ fn map_tabs_and_popup_keep_their_input_separate_from_map_navigation() {
     let (frame, before) = h.state().canvas.drawn.unwrap();
     let pos = frame.center();
     h.hover_at(pos);
-    for pressed in [true, false] {
-        h.event(Event::PointerButton {
-            pos,
-            button: PointerButton::Secondary,
-            pressed,
-            modifiers: Modifiers::NONE,
-        });
-    }
+    h.key_press(egui::Key::P);
     h.run();
     assert!(h.state().canvas.palette_open());
     h.hover_at(frame.right_bottom() - vec2(12., 12.));

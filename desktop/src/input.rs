@@ -1210,6 +1210,11 @@ pub(crate) fn raw_primary(window: Entity, pressed: bool) -> WindowEvent {
 }
 
 #[cfg(test)]
+fn raw_secondary(window: Entity, pressed: bool) -> WindowEvent {
+    raw_button(window, MouseButton::Right, pressed)
+}
+
+#[cfg(test)]
 pub(crate) fn raw_preedit(window: Entity, text: &str) -> WindowEvent {
     WindowEvent::Ime(Ime::Preedit {
         window,
@@ -1901,6 +1906,15 @@ impl EditorInputHarness {
         self.finish();
     }
 
+    // Observe the actual routed native events at a deterministic monotonic
+    // egui input time. This controls the frame clock, not event ordering.
+    fn step_at(&mut self, time: f64, events: Vec<WindowEvent>) {
+        self.produce(events);
+        let context = self.context();
+        self.world_mut().get_mut::<EguiInput>(context).unwrap().time = Some(time);
+        self.finish();
+    }
+
     pub(crate) fn position(&self, label: &str) -> egui::Pos2 {
         let bounds = self
             .nodes
@@ -2004,5 +2018,296 @@ fn mismatched_stock_input_cancels_actual_stroke_and_allows_fresh_paint() {
         .map()
         .dungeon()
         .at(bdrpg::spatial::Cell::new(0, 0, 0))
+        .is_some());
+}
+
+#[test]
+fn raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_recovery() {
+    use crate::{canvas::View, inspect::Target, Editor};
+    use bdrpg::dungeon::NodeId;
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    editor.session.begin_stroke((0.5, 0.5));
+    editor.session.finish_stroke().unwrap();
+    editor.session.save().unwrap();
+    editor.session.tool = Tool::Erase;
+    editor.canvas.set_view(View::new(egui::vec2(0.5, 0.5), 40.));
+    let revision = editor.session.revision();
+    let original = editor.session.map().dungeon().clone();
+    let mut h = EditorInputHarness::new(editor);
+    let window = h.window();
+    h.step_at(1., vec![]);
+    h.step_at(1.01, vec![]);
+    let (frame, view) = h.world().resource::<Editor>().canvas.drawn.unwrap();
+    let pos = view.to_screen(frame, egui::pos2(0.5, 0.5));
+    let empty = view.to_screen(frame, egui::pos2(2.5, 0.5));
+    h.step_at(2., vec![raw_move(window, pos), raw_secondary(window, true)]);
+    h.step_at(
+        2.249,
+        vec![raw_secondary(window, false), raw_move(window, empty)],
+    );
+    {
+        let e = h.world().resource::<Editor>();
+        assert_eq!(e.inspected(), Some(Target::Tile(NodeId(1))));
+        assert!(!e.canvas.palette_open() && !e.canvas.inspection.picking);
+        assert_eq!(e.session.tool, Tool::Erase);
+        assert_eq!(e.session.map().dungeon(), &original);
+    }
+    // A new batched right click clears the target at the actual empty press
+    // location, not the trailing moved position.
+    h.step_at(
+        3.,
+        vec![
+            raw_move(window, empty),
+            raw_secondary(window, true),
+            raw_secondary(window, false),
+            raw_move(window, pos),
+        ],
+    );
+    assert!(h.world().resource::<Editor>().inspected().is_none());
+
+    // Same-pass shortcut and primary input cannot steal the right gesture.
+    let release_key = |mut event: WindowEvent| {
+        if let WindowEvent::KeyboardInput(key) = &mut event {
+            key.state = ButtonState::Released;
+        }
+        event
+    };
+    let control = raw_key(window, KeyCode::ControlLeft, Key::Control);
+    let floor = raw_key(window, KeyCode::KeyF, Key::Character("f".into()));
+    h.step_at(
+        4.,
+        vec![
+            raw_move(window, pos),
+            raw_secondary(window, true),
+            control.clone(),
+            floor.clone(),
+            raw_primary(window, true),
+            raw_primary(window, false),
+            release_key(floor),
+            release_key(control),
+        ],
+    );
+    assert!(h.world().resource::<Editor>().canvas.right_active());
+    h.step_at(4.250, vec![]);
+    assert!(h.world().resource::<Editor>().canvas.palette_open());
+    let (frame, _) = h.world().resource::<Editor>().canvas.drawn.unwrap();
+    let ring = crate::palette::Ring::new(frame, pos).unwrap();
+    let choice = crate::palette::brush_point(ring.bounds(), Tool::Floor);
+    h.corrupt_release();
+    h.step_at(
+        4.300,
+        vec![
+            raw_move(window, choice),
+            raw_secondary(window, false),
+            raw_primary(window, true),
+        ],
+    );
+    {
+        let e = h.world().resource::<Editor>();
+        assert!(h.interrupted());
+        assert!(!e.canvas.palette_open() && !e.canvas.right_active());
+        assert_eq!(e.session.tool, Tool::Erase);
+        assert_eq!(e.session.map().dungeon(), &original);
+        assert_eq!(e.session.revision(), revision);
+        assert!(e.inspected().is_none());
+    }
+    h.step_at(4.400, vec![raw_primary(window, false)]);
+    // A deliberate fresh right gesture followed by a deliberate fresh paint
+    // works on the same input entry point without inheriting the refused pass.
+    h.step_at(
+        5.,
+        vec![
+            raw_move(window, pos),
+            raw_secondary(window, true),
+            raw_secondary(window, false),
+        ],
+    );
+    assert!(!h.interrupted());
+    assert_eq!(
+        h.world().resource::<Editor>().inspected(),
+        Some(Target::Tile(NodeId(1)))
+    );
+    h.step_at(
+        6.,
+        vec![
+            raw_move(window, pos),
+            raw_primary(window, true),
+            raw_primary(window, false),
+        ],
+    );
+    let e = h.world().resource::<Editor>();
+    assert_eq!(e.session.revision(), revision + 1);
+    assert!(e.session.map().dungeon().floors().is_empty());
+}
+
+#[test]
+fn raw_paste_right_deadline_blocks_fresh_primary_before_delayed_release() {
+    use crate::{canvas::View, Editor};
+    use editor_model::{CellRect, Filter, Levels, Selection};
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    editor.session.begin_stroke((0.5, 0.5));
+    editor.session.finish_stroke().unwrap();
+    editor.session.save().unwrap();
+    let selection = Selection {
+        area: CellRect::spanning((0, 0), (0, 0)),
+        levels: Levels::Active,
+        filter: Filter::default(),
+    };
+    assert!(editor.session.copy(&selection));
+    editor.canvas.selecting.copied();
+    crate::selection::paste(&mut editor);
+    editor.canvas.set_view(View::new(egui::vec2(0.5, 0.5), 40.));
+    let copy = editor.session.clipboard().unwrap().clone();
+    let rev = editor.session.revision();
+    let original = editor.session.orientation();
+    let mut h = EditorInputHarness::new(editor);
+    let w = h.window();
+    h.step_at(1., vec![]);
+    h.step_at(1.01, vec![]);
+    let (frame, view) = h.world().resource::<Editor>().canvas.drawn.unwrap();
+    let pos = view.to_screen(frame, egui::pos2(3.5, 0.5));
+    h.step_at(2., vec![raw_move(w, pos), raw_secondary(w, true)]);
+    h.step_at(3.199, vec![raw_secondary(w, false)]);
+    let orientation = h.world().resource::<Editor>().session.orientation();
+    assert_eq!(orientation.turns, (original.turns + 1) % 4);
+    // Right precedes primary in the actual Bevy window batch. Even a full
+    // left click cannot place behind the pending right hold.
+    h.step_at(
+        4.,
+        vec![
+            raw_move(w, pos),
+            raw_secondary(w, true),
+            raw_primary(w, true),
+            raw_primary(w, false),
+        ],
+    );
+    h.step_at(5.200, vec![raw_secondary(w, false)]);
+    let e = h.world().resource::<Editor>();
+    assert_eq!(e.session.orientation(), orientation);
+    assert_eq!(e.session.revision(), rev);
+    assert_eq!(e.session.map().dungeon().floors().len(), 1);
+    assert!(!e.canvas.selecting.pasting() && !e.canvas.right_active() && !e.canvas.palette_open());
+    assert_eq!(e.session.clipboard(), Some(&copy));
+    h.step_at(
+        6.,
+        vec![
+            raw_move(w, pos),
+            raw_secondary(w, true),
+            raw_secondary(w, false),
+        ],
+    );
+    let e = h.world().resource::<Editor>();
+    assert_eq!(e.session.clipboard(), Some(&copy));
+    assert_eq!(e.session.orientation(), orientation);
+    assert_eq!(e.session.revision(), rev);
+    crate::selection::paste(&mut h.world_mut().resource_mut::<Editor>());
+    h.step_at(7., vec![]);
+    h.step_at(
+        8.,
+        vec![
+            raw_move(w, pos),
+            raw_primary(w, true),
+            raw_primary(w, false),
+        ],
+    );
+    let e = h.world().resource::<Editor>();
+    assert_eq!(e.session.revision(), rev + 1);
+    assert_eq!(e.session.map().dungeon().floors().len(), 2);
+}
+
+#[test]
+fn raw_numeric_owner_and_secondary_map_press_do_not_retarget_each_other() {
+    use crate::{canvas::View, Editor};
+    let root = tempfile::tempdir().unwrap();
+    let mut editor = crate::shortcuts::tests::editor(root.path());
+    editor.canvas.set_view(View::new(egui::vec2(0.5, 0.5), 40.));
+    let mut h = EditorInputHarness::new(editor);
+    let w = h.window();
+    h.step_at(1., vec![]);
+    h.step_at(1.01, vec![]);
+    let (frame, view) = h.world().resource::<Editor>().canvas.drawn.unwrap();
+    let at = view.to_screen(frame, egui::pos2(0.5, 0.5));
+    // Use the actual registered elevation DragValue response, not a guessed
+    // coordinate or a mocked numeric owner.
+    let field_id = h.world().resource::<Editor>().number_fields[0];
+    let context = h.context();
+    let field = h
+        .world_mut()
+        .get_mut::<bevy_egui::EguiContext>(context)
+        .unwrap()
+        .get_mut()
+        .read_response(field_id)
+        .unwrap()
+        .interact_rect
+        .center();
+    h.step_at(
+        2.,
+        vec![
+            raw_move(w, field),
+            raw_primary(w, true),
+            raw_primary(w, false),
+            raw_commit(w, "0.63"),
+            raw_move(w, at),
+            raw_secondary(w, true),
+        ],
+    );
+    h.step_at(2.250, vec![]);
+    h.step_at(2.300, vec![raw_secondary(w, false)]);
+    {
+        let e = h.world().resource::<Editor>();
+        assert!(!e.canvas.palette_open() && !e.canvas.right_active());
+        assert!(e.inspected().is_none());
+        assert_eq!(e.session.revision(), 0);
+        assert!(e.session.map().dungeon().floors().is_empty());
+    }
+    // Finish any focused field before the next genuine map gesture, then
+    // enter a fresh exact value explicitly. No prefix from the denied right
+    // gesture may start a stroke.
+    h.step_at(3., vec![raw_key(w, KeyCode::Enter, Key::Enter)]);
+    h.step_at(3.1, vec![]);
+    let field = h
+        .world_mut()
+        .get_mut::<bevy_egui::EguiContext>(context)
+        .unwrap()
+        .get_mut()
+        .read_response(field_id)
+        .unwrap()
+        .interact_rect
+        .center();
+    h.step_at(
+        4.,
+        vec![
+            raw_move(w, field),
+            raw_primary(w, true),
+            raw_primary(w, false),
+        ],
+    );
+    h.step_at(4.1, vec![raw_commit(w, "0.63")]);
+    h.step_at(4.2, vec![raw_key(w, KeyCode::Enter, Key::Enter)]);
+    h.step_at(4.3, vec![]);
+    let (frame, view) = h.world().resource::<Editor>().canvas.drawn.unwrap();
+    let pos = view.to_screen(frame, egui::pos2(0.5, 0.5));
+    h.step_at(
+        5.,
+        vec![
+            raw_move(w, pos),
+            raw_primary(w, true),
+            raw_primary(w, false),
+        ],
+    );
+    let e = h.world().resource::<Editor>();
+    assert_eq!(e.session.revision(), 1);
+    assert!(e
+        .session
+        .map()
+        .dungeon()
+        .at(bdrpg::spatial::Cell {
+            x: 0,
+            z: 0,
+            level: bdrpg::spatial::Elevation::from_tenths(63).unwrap(),
+        })
         .is_some());
 }

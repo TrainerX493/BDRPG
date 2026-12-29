@@ -32,7 +32,7 @@ cargo run --release --manifest-path desktop/Cargo.toml -- target/lantern-abbey
 Take a look around without editing the map:
 
 1. Choose **View → Frame map**. At elevation **0**, look for the passage at the bottom centre. It leads through a door to the square gap in the middle of the abbey.
-2. Right-click in **Map View** to open the **Quick Tool Palette** (default shortcut: **P**). Choose **Door**, then hover over a floor edge without a door. A yellow outline shows where the door would go. Don’t left-click the map.
+2. Hold right-click in **Map View** for a quarter second, drag to **Door** in the radial marking menu and release (or press **P** and click **Door**). Then hover over a floor edge without a door. A yellow outline shows where the door would go. Don’t left-click the map.
 3. Above the map, set **Elevation** to **0.4** (1 m). The raised 3×3 chamber sits over the gap. Set **Elevation** back to **0** to see the two wings again.
 4. In **Preview**, choose **Play**. Press **Up** five times, one step at a time. Watch the gold marker pass through the door and walk up the painted ramp to Tile Space #173. Turn **Left**, **Pause**, then **Resume**. Choose **Stop** to clear the marker.
 

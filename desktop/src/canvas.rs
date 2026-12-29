@@ -1,6 +1,6 @@
 use crate::elevation::{display_elevation, view_band};
 use crate::inspect::{self, Target};
-use crate::palette::Outcome;
+use crate::palette::{self, Outcome, Ring};
 use bdrpg::dungeon::{BoundaryKind, Dungeon, EditError};
 use bdrpg::project::{MapEditError, MapId};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
@@ -92,6 +92,7 @@ pub(crate) struct MapViewControls {
     pub elevation: Option<Elevation>,
     pub zoom: Option<ZoomStep>,
     pub navigation_enabled: bool,
+    pub secondary_enabled: bool,
 }
 
 // Canvas-only tests supply a preview elevation without a workspace toolbar.
@@ -102,6 +103,7 @@ impl From<Option<Elevation>> for MapViewControls {
             elevation,
             zoom: None,
             navigation_enabled: true,
+            secondary_enabled: true,
         }
     }
 }
@@ -418,6 +420,48 @@ enum Palette {
     Open(crate::palette::Popup),
 }
 
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum RightMode {
+    Mark,
+    Paste,
+    // A long paste hold has stopped placing, but the release still belongs
+    // to this press, not to the newly visible brush.
+    Cancelled,
+}
+
+struct RightPress {
+    mode: RightMode,
+    origin: Pos2,
+    position: Pos2,
+    world: Pos2,
+    zoom: f32,
+    frame: Rect,
+    map: MapId,
+    revision: u64,
+    level: Elevation,
+    deadline: f64,
+    moved: bool,
+    ring: Option<Ring>,
+}
+
+impl RightPress {
+    fn motion(&mut self, at: Pos2) -> bool {
+        if !at.is_finite() {
+            return false;
+        }
+        self.position = at;
+        self.moved |= self.origin.distance(at) > palette::MOVE_LIMIT;
+        true
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum MapInteraction {
+    None,
+    Marker,
+    RightSelection,
+}
+
 #[derive(Default)]
 pub struct Inspection {
     pub picking: bool,
@@ -490,7 +534,9 @@ pub struct Canvas {
     pub inspection: Inspection,
     pub diagnostics: crate::workspace::Diagnostics,
     palette: Palette,
-    cancelled_secondary: bool,
+    right_press: Option<RightPress>,
+    blocked_secondary_pass: Option<u64>,
+    claimed_right_pass: Option<u64>,
     pub show_grid: bool,
     pub show_generated: bool,
     pub color_elevations: bool,
@@ -514,7 +560,9 @@ impl Canvas {
             inspection: Inspection::default(),
             diagnostics: crate::workspace::Diagnostics::default(),
             palette: Palette::Closed,
-            cancelled_secondary: false,
+            right_press: None,
+            blocked_secondary_pass: None,
+            claimed_right_pass: None,
             show_grid: true,
             show_generated: true,
             color_elevations: false,
@@ -564,6 +612,18 @@ impl Canvas {
 
     pub fn palette_open(&self) -> bool {
         !matches!(self.palette, Palette::Closed)
+            || self
+                .right_press
+                .as_ref()
+                .is_some_and(|press| press.ring.is_some())
+    }
+
+    pub(crate) fn right_active(&self) -> bool {
+        self.right_press.is_some()
+    }
+
+    pub(crate) fn palette_owns_input(&self) -> bool {
+        self.palette_open() || self.right_active()
     }
 
     pub fn request_palette(&mut self) {
@@ -572,6 +632,99 @@ impl Canvas {
 
     pub fn close_palette(&mut self) {
         self.palette = Palette::Closed;
+        self.right_press = None;
+    }
+
+    pub(crate) fn cancel_right(&mut self) {
+        self.right_press = None;
+    }
+
+    /// Other input owners can be recognized before the workspace is drawn.
+    /// Cancel an already-owned gesture without replaying a press behind it.
+    pub(crate) fn block_right_input(&mut self, pass: u64) {
+        self.blocked_secondary_pass = Some(pass);
+        if self.right_active() {
+            self.blocked_map_press_pass = Some(pass);
+            self.claim_right_pass(pass);
+            self.cancel_right();
+        }
+    }
+
+    pub(crate) fn claim_right_pass(&mut self, pass: u64) {
+        self.claimed_right_pass = Some(pass);
+    }
+
+    pub(crate) fn right_claimed(&self, pass: u64) -> bool {
+        self.claimed_right_pass == Some(pass) || self.right_active()
+    }
+
+    pub(crate) fn right_input_allowed(&self, pass: u64) -> bool {
+        self.blocked_secondary_pass != Some(pass)
+    }
+
+    /// Before layout/action dispatch, admit only presses on the map the user saw.
+    /// A paste placement already owned by the primary button keeps that owner.
+    pub(crate) fn has_secondary_map_press(&self, ctx: &egui::Context) -> bool {
+        if self.palette_open()
+            || self.selecting.paste_pressed()
+            || self.drawn.is_none()
+            || !ctx.input(|i| {
+                i.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        egui::Event::PointerButton {
+                            button: egui::PointerButton::Secondary,
+                            pressed: true,
+                            ..
+                        }
+                    )
+                })
+            })
+        {
+            return false;
+        }
+        let Some(map) = ctx.read_response(MAP_VIEW.into()) else {
+            return false;
+        };
+        if !map.enabled() {
+            return false;
+        }
+        let on_map = |pos: Pos2| {
+            pos.is_finite()
+                && map.interact_rect.contains(pos)
+                && ctx.layer_id_at(pos) == Some(map.layer_id)
+        };
+        // Snapshot the events before hit testing: Context::input holds the
+        // context lock, and layer_id_at also accesses the context.
+        let events = ctx.input(|i| i.events.clone());
+        // A primary press/release on a different control keeps that owner.
+        if events.iter().any(|event| {
+            matches!(*event,
+                egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, .. }
+                    if !on_map(pos))
+                || matches!(event, egui::Event::AccessKitActionRequest(_))
+        }) {
+            return false;
+        }
+        // In paste mode the first primary/secondary map press owns the
+        // placement or rotation/cancel gesture, respectively.
+        for event in events {
+            match event {
+                egui::Event::PointerButton {
+                    button: egui::PointerButton::Primary,
+                    pressed: true,
+                    ..
+                } if self.selecting.pasting() => return false,
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Secondary,
+                    pressed: true,
+                    ..
+                } if on_map(pos) => return true,
+                _ => {}
+            }
+        }
+        false
     }
 
     // Shortcuts run before layout. Test each press against the map the user saw,
@@ -606,8 +759,239 @@ impl Canvas {
             })
     }
 
-    /// A marker click also reopens the right column.
-    pub fn show(
+    /// Right gestures own the whole map pass, not the aggregate egui click
+    /// flag (which may describe a different press/release later in the batch).
+    /// Return None only if this pass was never owned by a right gesture.
+    #[allow(clippy::too_many_arguments)]
+    fn right_input(
+        &mut self,
+        ui: &egui::Ui,
+        response: &egui::Response,
+        frame: Rect,
+        session: &mut Session,
+        message: &mut Option<String>,
+        keys: &crate::shortcuts::Keymap,
+        allowed: bool,
+        blocked: bool,
+    ) -> Option<MapInteraction> {
+        use egui::{
+            Event,
+            PointerButton::{Primary, Secondary},
+        };
+        let ctx = ui.ctx();
+        let mut owned = self.right_claimed(ctx.cumulative_pass_nr());
+        if !owned
+            && !ui.input(|i| {
+                i.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        Event::PointerButton {
+                            button: Secondary,
+                            pressed: true,
+                            ..
+                        }
+                    )
+                })
+            })
+        {
+            return None;
+        }
+        let (now, events, down, escape, focused) = ui.input(|input| {
+            (
+                input.time,
+                input.events.clone(),
+                input.pointer.secondary_down(),
+                input.key_pressed(egui::Key::Escape),
+                input.focused && !input.events.contains(&Event::WindowFocused(false)),
+            )
+        });
+        if blocked || !allowed || !focused || escape {
+            self.cancel_right();
+            return owned.then_some(MapInteraction::None);
+        }
+        let on_map = |pos: Pos2| {
+            pos.is_finite()
+                && response.interact_rect.contains(pos)
+                && ctx.layer_id_at(pos) == Some(response.layer_id)
+        };
+        if self.right_press.as_ref().is_some_and(|press| {
+            press.frame != frame
+                || press.map != session.map_id()
+                || press.revision != session.revision()
+                || press.level != session.elevation
+                || (press.mode == RightMode::Paste) != self.selecting.pasting()
+        }) {
+            self.cancel_right();
+            return Some(MapInteraction::None);
+        }
+        // Preserve a held primary paste's displayed placement. Likewise refuse a
+        // new secondary gesture alongside a primary press on a different panel.
+        let accept_press = !self.selecting.paste_pressed()
+            && !events.iter().any(|event| {
+                matches!(*event, Event::PointerButton { pos, button: Primary, .. }
+                if !on_map(pos))
+                    || matches!(event, Event::AccessKitActionRequest(_))
+            });
+        let mut earlier_primary_press = false;
+        let mut result = MapInteraction::None;
+        for event in events {
+            match event {
+                Event::PointerButton {
+                    pos,
+                    button: Secondary,
+                    pressed: true,
+                    ..
+                } => {
+                    if self.right_press.is_some() {
+                        self.cancel_right();
+                        continue;
+                    }
+                    if !accept_press
+                        || !on_map(pos)
+                        || self.claimed_right_pass != Some(ctx.cumulative_pass_nr())
+                        || (self.selecting.pasting() && earlier_primary_press)
+                    {
+                        continue;
+                    }
+                    let Some((seen, old_view)) = self.drawn else {
+                        continue;
+                    };
+                    if seen != frame || !seen.contains(pos) {
+                        continue;
+                    }
+                    owned = true;
+                    let paste = self.selecting.pasting() && session.clipboard().is_some();
+                    if !paste {
+                        session.cancel_stroke();
+                        self.drawing = false;
+                        self.selecting.interrupt();
+                    }
+                    // There are no per-event timestamps in the ordered native batch.
+                    // The observed press and a split-pass release use egui's monotonic
+                    // time; a press+release first seen together is a short click.
+                    self.right_press = Some(RightPress {
+                        mode: if paste {
+                            RightMode::Paste
+                        } else {
+                            RightMode::Mark
+                        },
+                        origin: pos,
+                        position: pos,
+                        world: old_view.to_world(seen, pos),
+                        zoom: old_view.zoom,
+                        frame,
+                        map: session.map_id(),
+                        revision: session.revision(),
+                        level: session.elevation,
+                        deadline: now
+                            + if paste {
+                                palette::CANCEL_PASTE_AFTER
+                            } else {
+                                palette::OPEN_AFTER
+                            },
+                        moved: false,
+                        ring: None,
+                    });
+                }
+                Event::PointerButton {
+                    button: Primary,
+                    pressed: true,
+                    ..
+                } => {
+                    earlier_primary_press = true;
+                }
+                Event::PointerMoved(pos) => {
+                    if self
+                        .right_press
+                        .as_mut()
+                        .is_some_and(|press| !press.motion(pos))
+                    {
+                        self.cancel_right();
+                    }
+                }
+                Event::PointerGone => self.cancel_right(),
+                Event::PointerButton {
+                    pos,
+                    button: Secondary,
+                    pressed: false,
+                    ..
+                } => {
+                    let Some(mut press) = self.right_press.take() else {
+                        continue;
+                    };
+                    if !press.motion(pos) {
+                        continue;
+                    }
+                    match press.mode {
+                        RightMode::Cancelled => {}
+                        RightMode::Paste => {
+                            // Check time on release too: the scheduled repaint may
+                            // not have run yet. Long release can never rotate.
+                            if now >= press.deadline {
+                                self.selecting.stop_pasting();
+                                *message = Some("Stopped pasting".into());
+                            } else {
+                                session.rotate_clipboard();
+                            }
+                        }
+                        RightMode::Mark => {
+                            if let Some(ring) = press.ring {
+                                // At an edge clamping can put the original cursor in a
+                                // sector: it still takes deliberate movement to choose.
+                                if let Some(tool) = press.moved.then(|| ring.hit(pos)).flatten() {
+                                    session.tool = tool;
+                                    self.inspection.set_picking(false);
+                                }
+                            } else if now < press.deadline && !press.moved && on_map(pos) {
+                                self.inspection.pick(session, press.world, press.zoom);
+                                result = MapInteraction::RightSelection;
+                            }
+                            // A delayed release at/after the deadline, before the
+                            // menu actually appeared, is canceled, never a short click.
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        // Lost release: stop, rather than promoting a dead press into a menu.
+        if !down {
+            self.cancel_right();
+        }
+        if let Some(press) = &mut self.right_press {
+            match press.mode {
+                RightMode::Paste if now >= press.deadline => {
+                    self.selecting.stop_pasting();
+                    *message = Some("Stopped pasting".into());
+                    press.mode = RightMode::Cancelled;
+                }
+                RightMode::Mark if now >= press.deadline => {
+                    if press.ring.is_none() {
+                        press.ring = Ring::new(frame, press.origin);
+                    }
+                    if let Some(ring) = press.ring {
+                        let hot = press.moved.then(|| ring.hit(press.position)).flatten();
+                        palette::draw(ctx, frame, ring, session.tool, hot, keys, false);
+                    }
+                }
+                RightMode::Mark | RightMode::Paste => {
+                    ctx.request_repaint_after_secs((press.deadline - now) as f32);
+                }
+                RightMode::Cancelled => {}
+            }
+        }
+        if owned {
+            // The first returned repaint also reveals the changed Inspector.
+            if result == MapInteraction::RightSelection {
+                ctx.request_repaint();
+            }
+            return Some(result);
+        }
+        None
+    }
+
+    /// A marker or right selection also reopens the relevant workspace panels.
+    pub(crate) fn show(
         &mut self,
         ui: &mut egui::Ui,
         session: &mut Session,
@@ -615,9 +999,11 @@ impl Canvas {
         keys: &crate::shortcuts::Keymap,
         outliner_open: bool,
         controls: impl Into<MapViewControls>,
-    ) -> bool {
+    ) -> MapInteraction {
         let controls = controls.into();
-        if self.selecting.pasting() && (self.palette_open() || self.inspection.picking) {
+        if self.selecting.pasting()
+            && (!matches!(self.palette, Palette::Closed) || self.inspection.picking)
+        {
             self.selecting.stop_pasting();
             *message = Some("Stopped pasting".into());
         }
@@ -648,34 +1034,20 @@ impl Canvas {
 
         // Input in this pass still belongs to the map the user saw.
         if switched || !ui.is_enabled() {
+            self.close_palette();
             self.paint(ui, frame, view, session, None, layers);
-            return false;
+            return MapInteraction::None;
         }
         // A shortcut may already have dismissed the palette before this drag's release.
         let blocked = self.blocked_map_press_pass == Some(ui.ctx().cumulative_pass_nr());
-        // Escape or focus loss can precede the right-button release by several passes.
-        let cancelled = ui.input(|i| {
-            // A new press can share the cancelled release's click flag.
-            let stale = self.cancelled_secondary
-                && (i.pointer.secondary_down() || !i.pointer.could_any_button_be_click());
-            let cancel = blocked || (self.cancelled_secondary && !i.pointer.secondary_pressed());
-            self.cancelled_secondary = cancel && i.pointer.secondary_down();
-            cancel || stale
-        });
-        let secondary =
-            !cancelled && matches!(self.palette, Palette::Closed) && response.secondary_clicked();
-        // While pasting, a right-click turns the copy instead of opening the palette.
-        let rotating = secondary && self.selecting.pasting() && session.clipboard().is_some();
-        let opening = matches!(self.palette, Palette::Requested) || (secondary && !rotating);
+        let opening = matches!(self.palette, Palette::Requested);
         if opening || blocked {
             session.cancel_stroke();
             self.drawing = false;
             self.selecting.interrupt();
         }
-        if rotating && !self.selecting.paste_pressed() {
-            session.rotate_clipboard();
-        }
         if opening {
+            self.cancel_right();
             let anchor = response.hover_pos().unwrap_or(frame.center());
             self.palette = Palette::Open(crate::palette::Popup::new(anchor));
         }
@@ -690,7 +1062,20 @@ impl Canvas {
                 Outcome::Open => {}
             }
             self.paint(ui, frame, view, session, None, layers);
-            return false;
+            return MapInteraction::None;
+        }
+        if let Some(outcome) = self.right_input(
+            ui,
+            &response,
+            frame,
+            session,
+            message,
+            keys,
+            controls.secondary_enabled,
+            blocked,
+        ) {
+            self.paint(ui, frame, view, session, None, layers);
+            return outcome;
         }
 
         let (events, down) = ui.input(|i| {
@@ -784,7 +1169,11 @@ impl Canvas {
                 ui.ctx().request_repaint();
             }
             self.paint(ui, frame, view, session, None, layers);
-            return picked_marker;
+            return if picked_marker {
+                MapInteraction::Marker
+            } else {
+                MapInteraction::None
+            };
         }
 
         // A drag across a sparse overview could otherwise expand to billions of cells.
@@ -797,7 +1186,7 @@ impl Canvas {
                 egui::FontId::proportional(14.0),
                 HOVER_SIDE,
             );
-            return false;
+            return MapInteraction::None;
         }
         let pointer = |pos: Pos2| {
             let world = view.to_world(frame, pos);
@@ -916,7 +1305,7 @@ impl Canvas {
             .map(pointer)
             .or(self.scripted_pointer);
         self.paint(ui, frame, view, session, hover, layers);
-        false
+        MapInteraction::None
     }
 
     pub fn grid_visible(&self, view: View) -> bool {
