@@ -6,11 +6,10 @@ use bdrpg::project::{MapEditError, MapId};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
-use editor_model::{
-    floor_paint_target, floors_paint_could_move, nearest_edge, BrushShape, BrushSize, FillError,
-    FloorPaintTarget, Session, Tool,
-};
+use editor_model::{nearest_edge, BrushShape, BrushSize, FillError, Session, Tool};
 use std::collections::BTreeMap;
+
+mod floor_hover;
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
 pub(crate) const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
@@ -309,11 +308,8 @@ impl Plan {
     ) -> Option<String> {
         let map = session.map().dungeon();
         let brush_height = display_elevation(brush);
-        // Finish-only highlights the chosen edge rather than offering a floor
-        // move, allocation, or boundary edit at the pointer.
-        if session.tool == Tool::Floor && session.finish_only() {
-            return (!session.would_change_at(point, brush))
-                .then(|| format!("Finish only · No change at {brush_height}"));
+        if session.tool == Tool::Floor {
+            return self.floor_hover_label(session, point, brush);
         }
         if session.tool.paints_boundaries() {
             let side = nearest_edge(point, brush).endpoints();
@@ -333,35 +329,6 @@ impl Plan {
                 "{name} at {} · Brush {brush_height}",
                 display_elevation(edge.level())
             ));
-        }
-        if session.tool == Tool::Floor {
-            // Same rules as Paint: the whole click is refused, not one cell of it.
-            let cell = Cell {
-                x: point.0.floor() as i32,
-                z: point.1.floor() as i32,
-                level: brush,
-            };
-            let target = floor_paint_target(map, cell);
-            if target == Some(FloorPaintTarget::Ambiguous) {
-                let heights: Vec<_> = floors_paint_could_move(map, cell)
-                    .map(|(floor, _)| display_elevation(floor.level).to_string())
-                    .collect();
-                return Some(format!(
-                    "Tile Spaces at {} could move · Paint refused here",
-                    heights.join(" and ")
-                ));
-            }
-            if let Some(error) = session.refusal_at(point, brush) {
-                return Some(refused(error));
-            }
-            // New, exact and read-only columns keep the captions below.
-            if let Some(FloorPaintTarget::Replace(id)) = target {
-                return Some(format!(
-                    "Move Tile Space #{} from {} to {brush_height}",
-                    id.0,
-                    display_elevation(map.floors()[&id].level)
-                ));
-            }
         }
         let fill = session.tool == Tool::Fill && editor_model::editable_elevation(brush);
         let column = (point.1.floor() as i32, point.0.floor() as i32);
@@ -1566,20 +1533,36 @@ impl Canvas {
                 Some(_) => session.stroke_refusal().map(refused),
             };
             if let Some(hint) = hint {
+                let cursor = view.to_screen(frame, pos2(point.0, point.1));
+                let floor = session.tool == Tool::Floor;
+                let width = if floor {
+                    painter.clip_rect().width()
+                } else {
+                    frame.width()
+                };
                 let text = painter.layout(
                     hint,
                     egui::FontId::proportional(13.),
                     HOVER_SIDE,
-                    (frame.width() - 16.).max(1.),
+                    (width - 16.).max(1.),
                 );
-                let mut pos = frame.left_bottom() + vec2(8., -text.size().y - 8.);
-                let cursor = view.to_screen(frame, pos2(point.0, point.1));
-                if Rect::from_min_size(pos, text.size())
-                    .expand(8.)
-                    .contains(cursor)
-                {
-                    pos.y = cursor.y - text.size().y - 12.;
-                }
+                let pos = if floor {
+                    // Reserve the hovered cell, and both faces of a Finish-only
+                    // edge, before placing the readout. No egui widget owns input.
+                    let target =
+                        floor_hover::hover_target(frame, view, point, brush, session.finish_only());
+                    floor_hover::label_position(painter.clip_rect(), target, cursor, text.size())
+                } else {
+                    // Preserve existing non-Floor hints and their placement.
+                    let mut pos = frame.left_bottom() + vec2(8., -text.size().y - 8.);
+                    if Rect::from_min_size(pos, text.size())
+                        .expand(8.)
+                        .contains(cursor)
+                    {
+                        pos.y = cursor.y - text.size().y - 12.;
+                    }
+                    pos
+                };
                 painter.rect_filled(
                     Rect::from_min_size(pos, text.size()).expand(4.),
                     2.,
@@ -1966,11 +1949,11 @@ fn paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints() {
     plan.rebuild(&session, draft, false, false);
     assert_eq!(
         plan.hover_label(&session, (0.5, 0.5), draft).as_deref(),
-        Some("Move Tile Space #1 from 0.14 to 0.05")
+        Some("Move Tile Space #1 from 0.14 to 0.05 · North: No connection")
     );
     assert_eq!(
         plan.hover_label(&session, (1.5, 0.5), draft).as_deref(),
-        Some("Tile Spaces at 0.04 and 0.14 could move · Paint refused here")
+        Some("Tile Spaces at 0.04 and 0.14 could move · Paint refused here · Brush 0.05 · Visible Tile Space #2 at 0.04")
     );
     assert_eq!(plan.hover_label(&session, (2.5, 0.5), draft), None);
     for tool in [Tool::Fill, Tool::Erase] {
@@ -1983,7 +1966,10 @@ fn paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints() {
     session.tool = Tool::Floor;
     let committed = session.elevation;
     plan.rebuild(&session, committed, false, false);
-    assert_eq!(plan.hover_label(&session, (0.5, 0.5), committed), None);
+    assert_eq!(
+        plan.hover_label(&session, (0.5, 0.5), committed).as_deref(),
+        Some("Tile Space #1 at 0.14 · North: No connection")
+    );
     assert_eq!(session.elevation, height(14));
     assert_eq!(session.revision(), revision);
     assert_eq!(session.map().dungeon().records(), before);
@@ -2014,7 +2000,7 @@ fn paint_hover_says_when_the_whole_click_is_refused() {
     plan.rebuild(&session, brush, false, false);
     assert_eq!(
         plan.hover_label(&session, (0.5, 0.5), brush).as_deref(),
-        Some("Paint refused · the side (0, 0) to (1, 0), elev. 0.3 already has a boundary")
+        Some("Paint refused · the side (0, 0) to (1, 0), elev. 0.3 already has a boundary · Tile Space #1 at 0.2 · Brush 0.3 · North: Step to #2 at 0.3")
     );
     assert_eq!(plan.hover_label(&session, (2.5, 0.5), brush), None);
     session.brush_size = BrushSize::Two;
