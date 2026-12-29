@@ -1,0 +1,58 @@
+{
+  "title": "Fixed isometric Geometry: matched existing Front with new Iso control",
+  "base": "0add997f07f086eebf72d0ffd2946f438157e9d7",
+  "after": "d68faca7d9469afabfe829b119c563f1f143f5ab",
+  "createdAt": "2026-12-29T21:13:50.271032+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "a-1280-720-1-0",
+      "name": "A: 1280\u00d7720 \u00b7 1.0",
+      "note": "Same actual Hall fixture and settings, prior verified #395 product-equivalent baseline capture; true fitted cardinal geometry pixel-identical. New compact Iso entry. Uniform bottom 60 logical point crop.",
+      "before": "before/a-1280-720-1-0.png",
+      "after": "after/a-1280-720-1-0.png",
+      "beforeSHA256": "3e28a4ac6ae8a1babc5f5d1371d48c39f692f8d7d722ba5079a0825197d8b49c",
+      "afterSHA256": "7f0341d2f898da348766c777b0e167de38d63d6060d92e682848559d1d41562d",
+      "identical": false,
+      "changedPercent": 0.05,
+      "diff": "diff/a-1280-720-1-0.png"
+    },
+    {
+      "id": "b-1280-720-1-5",
+      "name": "B: 1280\u00d7720 \u00b7 1.5",
+      "note": "Same fixture/physical display; actual fitted cardinal geometry unchanged. Prior verified current-product capture, new Iso control. Same bottom 90-pixel crop.",
+      "before": "before/b-1280-720-1-5.png",
+      "after": "after/b-1280-720-1-5.png",
+      "beforeSHA256": "3b8704d67b5b342fb6a61ecd6d86fa3190aa76b6c46dd17461ed8d829985b64b",
+      "afterSHA256": "327867e9158f616189560848c4f4693e087f5c455a8b5f9b87b23f0c9cca54ea",
+      "identical": false,
+      "changedPercent": 0.12,
+      "diff": "diff/b-1280-720-1-5.png"
+    },
+    {
+      "id": "c-1366-768-1-0",
+      "name": "C: 1366\u00d7768 \u00b7 1.0",
+      "note": "Same fixture, settings, real display; fitted Front canvas pixel-identical; Iso control added. Uniform bottom 60-pixel crop.",
+      "before": "before/c-1366-768-1-0.png",
+      "after": "after/c-1366-768-1-0.png",
+      "beforeSHA256": "d448cce92b46967666db90565974de5592b10bbdd7210d3691e7e5e873f433fb",
+      "afterSHA256": "cb0f3533c5b16b0d59b69a5a7a6dde581400be105675659517a7612f9f55e25f",
+      "identical": false,
+      "changedPercent": 0.05,
+      "diff": "diff/c-1366-768-1-0.png"
+    },
+    {
+      "id": "d-1366-768-1-5",
+      "name": "D: 1366\u00d7768 \u00b7 1.5",
+      "note": "Same fixture/settings/scale; fitted Front canvas pixel-identical; new Iso control. Uniform bottom 90-pixel crop.",
+      "before": "before/d-1366-768-1-5.png",
+      "after": "after/d-1366-768-1-5.png",
+      "beforeSHA256": "8be9e3cc3751d30e1df36f7529a038cd6a28a2dddda1c3cc0a87f5da3c978dc8",
+      "afterSHA256": "9a4ebcc37cb0dc402067a8c69535c57c4b4ca4eb32723a03e71c1ab57b41aced",
+      "identical": false,
+      "changedPercent": 0.11,
+      "diff": "diff/d-1366-768-1-5.png"
+    }
+  ]
+}
