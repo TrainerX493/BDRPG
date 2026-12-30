@@ -390,6 +390,29 @@ ROOTS
     diff <(sha256sum answers.bend statements.bend subject.bend) <(head -n 3 histories.txt)
 )
 
+# SM1 (#163), not signed. The first two are the exact files that a signature would cover. The same
+# rules, with the answers in histories.txt.
+check_saved_mark() (
+    cd verification/saved-mark-163 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+2ddab6de280a312711d127eb60fffe8ad4ff103012704b215fd1479cccb78d8d  statements.bend
+7795a5c426093fd88e390c5d4abf4dc6cfe1c0162b9de432a24637b52f0529e4  subject.bend
+f45e0b0ce638473d98ba95339760449026d51b95ff58011dd320808588b06b64  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    # All in git, so that a clean checkout has them too.
+    cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
+    sha256sum --strict --check SOURCES.sha256 || exit 1
+    # The page that explains the laws gives these two hashes and the toolchain's of base.bend.
+    # histories.txt begins with those of the files that gave its answers.
+    diff <(sha256sum statements.bend subject.bend &&
+        sed -n 's/^  "base_sha256": "\(.*\)",$/\1  base.bend/p' ../toolchains/bend-2.0.41/evidence.json) \
+        <(sed -n 's/^| .*`\(.*\)` | `\(.*\)` |$/\2  \1/p' laws/SM1.md) || exit 1
+    diff <(sha256sum answers.bend statements.bend subject.bend) <(head -n 3 histories.txt)
+)
+
 # The signed models' own answers for the game's tests (#97). The contact model is a copy of the
 # signed one; the plan and heading models are checked above.
 check_production_answers() (
@@ -450,6 +473,7 @@ step "Bend painted map proof sources" check_painted_map
 step "Bend painted doors proof sources" check_painted_doors
 step "Bend map work proof sources" check_map_work
 step "Bend given numbers proof sources" check_given_numbers
+step "Bend unsaved mark proof sources" check_saved_mark
 step "Bend answers for the game" check_production_answers
 step "Bend answers for the editor's histories" check_history_answers
 step "rustfmt" cargo fmt --all -- --check
