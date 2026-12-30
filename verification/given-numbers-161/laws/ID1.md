@@ -1,6 +1,6 @@
 # ID1: a number is never given twice
 
-**Not signed yet.** All three laws are proved for the Bend model, for every history. [The package](../README.md) has the proof and its checks.
+**Signed by the owner on 2026-12-30** ([comment](https://github.com/TrainerX493/BDRPG/pull/403#issuecomment-8209624406)), for the Bend model. All three laws are proved, for every history. [The package](../README.md) has the proof and its checks.
 
 ## In plain words
 
@@ -55,7 +55,7 @@ law a_thing_keeps_its_number:
 
 The laws go by what the user did and what was on the map. None of them looks at the list of used numbers that the model keeps. The second only asks the model which number it offers next, as a tool asks the game.
 
-A signature would cover exactly these files:
+The signature covers exactly these files:
 
 | File | SHA-256 |
 | --- | --- |

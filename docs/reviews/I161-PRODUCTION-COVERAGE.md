@@ -24,12 +24,13 @@ model, it says what the map holds and what Undo and Redo can bring back there.
 The steps are opening a map, a change of any kind, a drag, a question with its
 Yes and No, Undo and Redo. What a tool draws is given, not proved.
 
-Not signed: [ID1][id1], "a number is never given twice". For every finite list
-of steps on one map of a Bend model, no two things ever get the same number, the
-next free numbers always work, and a thing is there only with a number that a
-change asked for, no more often than a change asked for it. The last is an upper
-limit: a thing that gets lost doesn't go against it. The steps are changes, Undo,
-Redo, and saving and opening again. What a change asks for is given, not proved.
+Signed on 2026-12-30 ([comment][id1-sign]): [ID1][id1], "a number is never given
+twice". For every finite list of steps on one map of a Bend model, no two things
+ever get the same number, the next free numbers always work, and a thing is
+there only with a number that a change asked for, no more often than a change
+asked for it. The last is an upper limit: a thing that gets lost doesn't go
+against it. The steps are changes, Undo, Redo, and saving and opening again.
+What a change asks for is given, not proved.
 
 The slices are complementary, not one theorem about every editor command or
 interleaving. The proof checkpoints record checker acceptance and intended
@@ -121,9 +122,9 @@ They are samples: a rarer mistake can still slip through. The checks of every
 kind of edit and of the routing are only as right as their references, which
 nobody has signed. No proof says what painting, erasing, walls or the other
 edits draw. MH1 says, for its model, that the result goes to the open map only,
-as one step to undo. ID1, which isn't signed, says for its model that a new thing
-never gets a used number, and that a thing never gets another one. It doesn't say
-that nothing gets lost.
+as one step to undo. ID1 says for its model that a new thing never gets a used
+number, and that a thing never gets another one. It doesn't say that nothing
+gets lost.
 
 #### Reviews
 
@@ -201,6 +202,7 @@ persistence remain open. [UW1][uw1] covers which version a save may replace.
 [g-mh1-evidence]: evidence/2026-12-28-i161-map-work/README.md
 [mh1]: ../../verification/map-work-161/laws/MH1.md
 [id1]: ../../verification/given-numbers-161/laws/ID1.md
+[id1-sign]: https://github.com/TrainerX493/BDRPG/pull/403#issuecomment-8209624406
 [g-id1]: ../../crates/editor-model/tests/given_numbers/mod.rs
 [g-id1-requests]: ../../crates/editor-model/tests/given_numbers/requests.rs
 [g-id1-answers]: ../../verification/given-numbers-161/README.md#the-model-and-the-real-code

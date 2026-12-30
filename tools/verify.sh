@@ -338,14 +338,14 @@ ROOTS
     diff <(sha256sum answers.bend statements.bend subject.bend) <(head -n 3 histories.txt)
 )
 
-# ID1 (#161), not signed yet. The first two are the exact files that a signature would cover. The same
+# ID1 (#161), signed too. The first two are the exact files that the owner signed. The same
 # rules, with the answers in histories.txt.
 check_given_numbers() (
     cd verification/given-numbers-161 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
 3a972da2cd9380dbb5ed4ab53616a6709012d29e5ad48292e962fc68333c9287  statements.bend
 47a1556946b2ce2bfa7ffac19f0a356992bd40b277377110a2515883a8de932c  subject.bend
-4b74c042f8192f2346e6ac19baa16d7429b443ca9788d0537356b25a20a041aa  SOURCES.sha256
+808d88bcfd978f0e60b78c2d7517f876c57acbcc1dc69be0ec4679d2e606e175  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
