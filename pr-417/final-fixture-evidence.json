@@ -1,0 +1,166 @@
+{
+  "revision": "fc11a25b35668c5a2010954c19e46cea0bbc3d79",
+  "suite_passed": 80,
+  "new_methods": 12,
+  "full_suite_log_sha256": "922221440076b4205564ef5d85eb324f66e4ed89775abfa03c8f532dc6a6bf19",
+  "raw_receipt_manifest_sha256": "eab742728bb0e4fbbc10b58ca9d7001d9f41b732836daa603254493c284d58c4",
+  "witness_sha256": "e2c8e06aa66db290b62b3b7d848fc770d9a701a6253190ad8c60b74b0893f5b0",
+  "witnesses": [
+    {
+      "case": "missing",
+      "first_hold": "PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE",
+      "nonce_burned_before_open": true,
+      "restored_same_bytes_hold": "PROCESS_REVIEW_ALREADY_CONSUMED",
+      "fixture_directory_calls_on_first": 6,
+      "new_fixture_directory_calls_on_retry": 0,
+      "scope_queries": 0
+    },
+    {
+      "case": "alias",
+      "first_hold": "PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE",
+      "nonce_burned_before_open": true,
+      "restored_same_bytes_hold": "PROCESS_REVIEW_ALREADY_CONSUMED",
+      "fixture_directory_calls_on_first": 6,
+      "new_fixture_directory_calls_on_retry": 0,
+      "scope_queries": 0
+    },
+    {
+      "case": "deny-default",
+      "first_hold": "LIVE_PROCESS_REVIEW_DISABLED",
+      "fixture_directory_calls": 0,
+      "nonce_not_consumed": true,
+      "scope_queries": 0
+    },
+    {
+      "case": "deny-outside-synthetic-root",
+      "first_hold": "LIVE_PROCESS_REVIEW_DISABLED",
+      "fixture_directory_calls": 0,
+      "nonce_not_consumed": true,
+      "scope_queries": 0
+    },
+    {
+      "case": "invalid-digest",
+      "first_hold": "PROCESS_REVIEW_DIGEST_MISMATCH",
+      "fixture_directory_calls": 0,
+      "nonce_not_consumed": true,
+      "scope_queries": 0
+    },
+    {
+      "case": "invalid-schema",
+      "first_hold": "INVALID_PROCESS_REVIEW",
+      "fixture_directory_calls": 0,
+      "nonce_not_consumed": true,
+      "scope_queries": 0
+    }
+  ],
+  "prior_11_controls_reinspection": {
+    "manifest_sha256": "8aa9fc751e9180eb87a8093a4770decf8364208faa4bd467dbebbf99112d92fb",
+    "checksum_manifest_sha256": "c1761dddcf182c87f3fc67f115dd2f1d243d3b85a917daf439ae9f0e525b6df5",
+    "checksummed_files": 65,
+    "controls": [
+      {
+        "control": "01-handback-scan-limit",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "9cc47bffcd8538dd659e1ffc3dcf11a94f97b9b64d93ff18f5f79277efb312e0",
+        "prior_log_sha256": "2780dd5f3518c2ec9d341dcbae81a036bd0d0d29eeb4c08e64ae99da25402863"
+      },
+      {
+        "control": "02-report-second-scan",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "734180ff45e2985198acccc8fe6a5770c1ad485ca949e1644906a1fd21914b6e",
+        "prior_log_sha256": "04bd628c3beb5ce19659083a0ada16c03856517475faf8172cc7f049296f1393"
+      },
+      {
+        "control": "03-exact-reviewed-bytes",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "02ed767868f6911dc9585ce699e66fa3bb9a4fd5487dad9d7dfa901bd80a0aad",
+        "prior_log_sha256": "46b7e7bac5598414ec77d809eb35c097ee27ad863c8cad27cce929cb41feef95"
+      },
+      {
+        "control": "04-prior-revocation",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "7fe5e00feae0df758e9528582d561571dda2ff399559351c06211e2c3796f347",
+        "prior_log_sha256": "ec3250e710f0dd28e99c54ad5edd53aa4941c3926cf3be4eee492c603d70bb21"
+      },
+      {
+        "control": "05-live-binding",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "bb5016b4586eb34486ec6865f11638860fca9146e939350116a694600abd5747",
+        "prior_log_sha256": "9d89ccbc9ac081336efd4fbbe625ec285aa005c2a735e23fe35f3e232d2dddbb"
+      },
+      {
+        "control": "06-refused-attempt-closes",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "55282323be9d4fcc35f8f19d6e05b128d6e87a1aa2968b54eb7447db30fd22bc",
+        "prior_log_sha256": "d4ceaf2f7c05c9ac9ab37d91ee67cc8b0dd2205a3c46ed4f367b47d71ebeda0e"
+      },
+      {
+        "control": "07-competing-cargo",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "161186759a560c4b1b8312758322b9d73ff5ec6ed7a0d8f735b7a83edad04edf",
+        "prior_log_sha256": "2b6293073a82561fd1a39439115928cb7703c26125d459ca39e446c7e446468c"
+      },
+      {
+        "control": "08-symlink-metadata",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "641c0b2a0e10d376f526cdaa4c51fa6a40e5a8d284d1e1c1aa5a482a318633a1",
+        "prior_log_sha256": "a6169df1bdbe42c2bd4884832978e9a05879e62f153937cf44d5525c2659e410"
+      },
+      {
+        "control": "09-late-relevant-path",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "1ad4117da2bf705c21256d8ab269222495eb7d42baa00a94dbabf0f1a82202f2",
+        "prior_log_sha256": "5a6b639361cde7fa6b609ae60256648828cb68be0d65e9524a9b66d614bdc071"
+      },
+      {
+        "control": "10-rejected-nonce-replay",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "9354cd871aa432fd6c34ea75211d63570a59bbc13f1d84a753816bcff455925b",
+        "prior_log_sha256": "5bf271a10ab2d7d4f9f9f4a6b811cda061e274c5b0e88e15149be2cf1d4e6b3a"
+      },
+      {
+        "control": "11-bound-target-identity",
+        "prior_intended_assertion_failed": true,
+        "mutation_anchor_unchanged": true,
+        "test_method_unchanged": true,
+        "prior_source_sha256": "be28f1f684bdc459251a75cd3189408622ece055f325198f00c53e60c36dc683",
+        "prior_log_sha256": "8aed44448fb09053bed81715d0c871055ad1746a533e7a4a06a9a8f3e995b3d0"
+      }
+    ]
+  },
+  "prior_controls_audit_sha256": "e22829231122b3d8dd09f98b55fe5606e967ace670885fc40e9220c172ea06e4",
+  "new_actual_control_receipt_sha256": "281e22f1e96f1d6bb2ab24378657e75c615a22307c3a7ce4dce513368dfe2ffc",
+  "new_actual_control": {
+    "control": "12-missing-proc-preburn",
+    "method": "test_scoped_process_review_exact_nonce_burned_before_fixture_path_failure",
+    "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_exact_nonce_burned_before_fixture_path_failure",
+    "exit": 1,
+    "expected": "AssertionError: None !=",
+    "intended_assertion_failed": true,
+    "source_sha256": "23972e6c546cd580d2aee7ba99aae3f77b7ad1ee17180ef511477ded869d10a8",
+    "test_sha256": "cf990ca69b083fb286cd0c7fb8395b91bbb73a2c5131bb9dc9bd7ac8ffd3d98a",
+    "patch_sha256": "e1fd3350f383dc9b2e3af1986371cc254097f9cdef1dea0f9904af6c80701ff6",
+    "log_sha256": "3bf74305e86d5d5d0242f7609782d64846c91493f9f2ec5dc2e66e687699c74a",
+    "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTEyNTIsNyArMTI1Miw3IEBACiAgICAgYGJpbmRpbmdgIGFuZCBgY2xvY2tgIGFyZSB0cnVzdGVkIGZpeHR1cmUgY2FsbGJhY2tzLCBuZXZlciB2YWx1ZXMgc3VwcGxpZWQKICAgICBieSB0aGUgZW52ZWxvcGUuIFRoZSBwcm9kdWN0aW9uIENMSSBkb2VzIG5vdCBjYWxsIHRoaXMgZnVuY3Rpb24uCiAgICAgIiIiCi0gICAgZml4dHVyZV9yZXZpZXdfY2FwYWJpbGl0eShiYWNrZW5kKQorICAgIGZpeHR1cmVfcmV2aWV3X3Njb3BlKGJhY2tlbmQpCiAgICAgbmVlZChpc2luc3RhbmNlKHVzZXMsIEZpeHR1cmVQcm9jZXNzUmV2aWV3VXNlcyksICJJTlZBTElEX1BST0NFU1NfUkVWSUVXX1VTRVMiKQogICAgIG5lZWQoaXNpbnN0YW5jZShyYXcsIGJ5dGVzKSBhbmQgMCA8IGxlbihyYXcpIDw9IE1BWF9NRVRBREFUQSBhbmQKICAgICAgICAgIHZhbGlkX2hleChhcHByb3ZlZF9zaGEyNTYsIEhFWDY0KSBhbmQgc2hhKHJhdykgPT0gYXBwcm92ZWRfc2hhMjU2LAo="
+  }
+}

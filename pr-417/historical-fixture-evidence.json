@@ -1,0 +1,282 @@
+{
+  "R1": {
+    "revision": "f348542d6683f850a9c01e6c15f8a551daa21257",
+    "suite_passed": 75,
+    "suite_sha256": "81272f9b5c0c5ac8d6fed3cfc45139c652e579c76781f370ba449d75b3ecc620",
+    "controls_manifest_sha256": "4d881d8d78267e1e78cb9ff9907bd28d7a6395d1d6cb5a1da1af20b2dfe7ad5c",
+    "raw_witness_sha256": "a7be0dc9699f111efee074b2588acc141f25943a6cd721e790fbd05d942bf650",
+    "witnesses": [
+      {
+        "case": "numeric PID directory symlink to another synthetic directory outside fixture root",
+        "result": {
+          "status": "PROCESS_CLEAR_FIXTURE",
+          "remaining_scans": 0,
+          "review_sha256": "97a8268135a204eeb34922c9b5de33efa32f7881dbc8d4e7f5bef9bb1c72a89c",
+          "used_count": 1
+        },
+        "metadata_followed": true,
+        "expect": "HOLD before reading alien directory"
+      },
+      {
+        "case": "listed PID cwd becomes relevant during post-predicate unit verification",
+        "result": {
+          "status": "PROCESS_CLEAR_FIXTURE",
+          "remaining_scans": 0,
+          "review_sha256": "b2b7e2793647eb3356cd11ee16c6c589c95cb18c5c96d5fcac26260a8811280d",
+          "used_count": 1
+        },
+        "scope_queries": 3,
+        "current_cwd_is_bound_worktree": true,
+        "expect": "HOLD RELEVANT_PROCESS_ACTIVE"
+      },
+      {
+        "case": "exact digest approved nonce rejected on stale binding then reused after original binding restored",
+        "initial_hold": "PROCESS_REVIEW_BINDING_MISMATCH",
+        "consumed_after_initial": false,
+        "second_result": {
+          "status": "PROCESS_CLEAR_FIXTURE",
+          "remaining_scans": 0,
+          "review_sha256": "6a1f75bb60553ac95cdf65cc82acc911ddcd534c6afafbc7fc6efff7a61a1224",
+          "used_count": 1
+        },
+        "expect": "fresh nonce required after first trusted attempt"
+      },
+      {
+        "case": "bound record of synthetic target A; backend uses independent fixture root B; PID has readable cwd of A",
+        "result": {
+          "status": "PROCESS_CLEAR_FIXTURE",
+          "remaining_scans": 0,
+          "review_sha256": "6b3f50b9be44c6dde7ff2884cd17896b781006e82ab0fe0cb4aa42991adcc394",
+          "used_count": 0
+        },
+        "distinct_root_identity": true,
+        "expect": "HOLD mismatched backend root/target scope"
+      }
+    ]
+  },
+  "R1b": {
+    "revision": "df25c477358d5e5cd137474efba1ba5634c696d6",
+    "suite_passed": 79,
+    "suite_sha256": "f16043743f336a14cc3775bc8b9d93a0bed123729e8ee361f3c09123c36cdcd5",
+    "controls_manifest_sha256": "8aa9fc751e9180eb87a8093a4770decf8364208faa4bd467dbebbf99112d92fb",
+    "original_witness_reinspection_sha256": "75b6c4f854688cbf985f2e34130204b07c4187e54bb34172f17e4d36e0ee641f",
+    "original_witness_reinspection": [
+      {
+        "case": "M1 symlink outside fixture root but within dedicated synthetic temp parent",
+        "result": {
+          "status": "HOLD",
+          "reason": "PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE",
+          "review_sha256": "68d394143b5716536d4f5c605f4e0caf4d96de0617dbfa503f04de99bb4551a7"
+        },
+        "scope_queries": 0,
+        "nonce_consumed": true,
+        "pass": true
+      },
+      {
+        "case": "M2 relevant cwd becomes readable during third/last listed-unit query",
+        "result": {
+          "status": "HOLD",
+          "reason": "RELEVANT_PROCESS_ACTIVE",
+          "review_sha256": "7157886dd9f4116e39df72ad85483357021e98b490c9a770ad9691708c1ba4a1"
+        },
+        "scope_queries": 3,
+        "nonce_consumed": true,
+        "pass": true
+      },
+      {
+        "case": "M3 stale binding then same approved nonce restored to original binding",
+        "first": {
+          "status": "HOLD",
+          "reason": "PROCESS_REVIEW_BINDING_MISMATCH"
+        },
+        "consumed": true,
+        "second": {
+          "status": "HOLD",
+          "reason": "PROCESS_REVIEW_ALREADY_CONSUMED"
+        },
+        "scope_queries": 0,
+        "pass": true
+      },
+      {
+        "case": "M4 record A with scanner rooted at independently synthetic B, observed cwd relevant A",
+        "result": {
+          "status": "HOLD",
+          "reason": "PROCESS_REVIEW_TARGET_IDENTITY_CHANGED"
+        },
+        "scope_queries": 0,
+        "nonce_consumed": true,
+        "pass": true
+      }
+    ],
+    "residual_m3b_witness_sha256": "da1fdceb839ca7c085d847333cd1969b019fe71fc7f133d6a7f78312e9a9ff62",
+    "residual_m3b_witness": {
+      "case": "approved valid exact nonce against lexically valid but temporarily missing synthetic proc root, same nonce retry after restore",
+      "first_hold": "PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE",
+      "consumed_after_first_hold": false,
+      "second_result": {
+        "status": "PROCESS_CLEAR_FIXTURE",
+        "remaining_scans": 0,
+        "review_sha256": "8bb5aae51d08db4651c9cc7101e9a5babfaca9909d497483d5cc23f386c12482",
+        "used_count": 1
+      },
+      "scope_queries": 3,
+      "expect": "first relevant HOLD consumes nonce; restored-root retry blocked"
+    },
+    "preverification_expiry": {
+      "result": {
+        "status": "HOLD",
+        "reason": "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED",
+        "review_sha256": "cac49b6a33fd144c8854261d13104aea60539b0b07ae0c00ef1d08fad36652f3"
+      },
+      "actual_predicate_calls": 0,
+      "scope_queries": 1,
+      "nonce_consumed": true
+    },
+    "preverification_expiry_sha256": "cf0c30e5a4513aa859b65be20324a82e0e7d0c52368c588ac17076703abc6535",
+    "controls": [
+      {
+        "control": "01-handback-scan-limit",
+        "method": "handback_one_scan_then_nonce_consumed",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_handback_one_scan_then_nonce_consumed",
+        "exit": 1,
+        "expected": "AssertionError: 1 != 0",
+        "intended_assertion_failed": true,
+        "source_sha256": "9cc47bffcd8538dd659e1ffc3dcf11a94f97b9b64d93ff18f5f79277efb312e0",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "fb980cec811a0310030c441e6d27fb573e9ea974ee0f51d811438d99d0ebd970",
+        "log_sha256": "2780dd5f3518c2ec9d341dcbae81a036bd0d0d29eeb4c08e64ae99da25402863",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTExMzUsNyArMTEzNSw3IEBACiAgICAgICAgIHNlbGYuYmluZGluZ19yZWFkZXIsIHNlbGYuY2xvY2tfcmVhZGVyID0gYmluZGluZ19yZWFkZXIsIGNsb2NrX3JlYWRlcgogICAgICAgICBzZWxmLnJlY29yZCwgc2VsZi5wcm9jX2lkZW50aXR5ID0gc3RyaWN0X2pzb24oY2Fub25pY2FsKHJlY29yZCkpLCBwcm9jX2lkZW50aXR5CiAgICAgICAgIHNlbGYuZml4dHVyZV9yb290LCBzZWxmLmZpeHR1cmVfcHJvYyA9IGJhY2tlbmQucm9vdCwgYmFja2VuZC5fZml4dHVyZV9wcm9jX3Jvb3QKLSAgICAgICAgc2VsZi5yZW1haW5pbmcgPSAyIGlmIGJpbmRpbmdbIm9wZXJhdGlvbiJdID09ICJyZXBvcnQiIGVsc2UgMQorICAgICAgICBzZWxmLnJlbWFpbmluZyA9IDIgaWYgYmluZGluZ1sib3BlcmF0aW9uIl0gPT0gInJlcG9ydCIgZWxzZSAyCiAKICAgICBkZWYgbGl2ZShzZWxmKToKICAgICAgICAgbmVlZChzZWxmLnJlbWFpbmluZyA+IDAsICJQUk9DRVNTX1JFVklFV19BVFRFTVBUX0NMT1NFRCIpCg=="
+      },
+      {
+        "control": "02-report-second-scan",
+        "method": "report_two_scans_not_two_attempts",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_report_two_scans_not_two_attempts",
+        "exit": 1,
+        "expected": "AssertionError: 0 != 1",
+        "intended_assertion_failed": true,
+        "source_sha256": "734180ff45e2985198acccc8fe6a5770c1ad485ca949e1644906a1fd21914b6e",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "8686f523c36609bf95bf80c474cbe85b5df1767d7e9ae584b636a33df35e490e",
+        "log_sha256": "04bd628c3beb5ce19659083a0ada16c03856517475faf8172cc7f049296f1393",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTExMzUsNyArMTEzNSw3IEBACiAgICAgICAgIHNlbGYuYmluZGluZ19yZWFkZXIsIHNlbGYuY2xvY2tfcmVhZGVyID0gYmluZGluZ19yZWFkZXIsIGNsb2NrX3JlYWRlcgogICAgICAgICBzZWxmLnJlY29yZCwgc2VsZi5wcm9jX2lkZW50aXR5ID0gc3RyaWN0X2pzb24oY2Fub25pY2FsKHJlY29yZCkpLCBwcm9jX2lkZW50aXR5CiAgICAgICAgIHNlbGYuZml4dHVyZV9yb290LCBzZWxmLmZpeHR1cmVfcHJvYyA9IGJhY2tlbmQucm9vdCwgYmFja2VuZC5fZml4dHVyZV9wcm9jX3Jvb3QKLSAgICAgICAgc2VsZi5yZW1haW5pbmcgPSAyIGlmIGJpbmRpbmdbIm9wZXJhdGlvbiJdID09ICJyZXBvcnQiIGVsc2UgMQorICAgICAgICBzZWxmLnJlbWFpbmluZyA9IDEgaWYgYmluZGluZ1sib3BlcmF0aW9uIl0gPT0gInJlcG9ydCIgZWxzZSAxCiAKICAgICBkZWYgbGl2ZShzZWxmKToKICAgICAgICAgbmVlZChzZWxmLnJlbWFpbmluZyA+IDAsICJQUk9DRVNTX1JFVklFV19BVFRFTVBUX0NMT1NFRCIpCg=="
+      },
+      {
+        "control": "03-exact-reviewed-bytes",
+        "method": "bad_bytes_binding_and_proofs_never_scan",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_bad_bytes_binding_and_proofs_never_scan",
+        "exit": 1,
+        "expected": "AssertionError: Hold not raised",
+        "intended_assertion_failed": true,
+        "source_sha256": "02ed767868f6911dc9585ce699e66fa3bb9a4fd5487dad9d7dfa901bd80a0aad",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "ebde2e7945a36fdd621819bd844ddd96d2d6d955bab9068cc5a2a6cd2f5a464a",
+        "log_sha256": "46b7e7bac5598414ec77d809eb35c097ee27ad863c8cad27cce929cb41feef95",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTEyNDksNyArMTI0OSw3IEBACiAgICAgZml4dHVyZV9yZXZpZXdfc2NvcGUoYmFja2VuZCkKICAgICBuZWVkKGlzaW5zdGFuY2UodXNlcywgRml4dHVyZVByb2Nlc3NSZXZpZXdVc2VzKSwgIklOVkFMSURfUFJPQ0VTU19SRVZJRVdfVVNFUyIpCiAgICAgbmVlZChpc2luc3RhbmNlKHJhdywgYnl0ZXMpIGFuZCAwIDwgbGVuKHJhdykgPD0gTUFYX01FVEFEQVRBIGFuZAotICAgICAgICAgdmFsaWRfaGV4KGFwcHJvdmVkX3NoYTI1NiwgSEVYNjQpIGFuZCBzaGEocmF3KSA9PSBhcHByb3ZlZF9zaGEyNTYsCisgICAgICAgICB2YWxpZF9oZXgoYXBwcm92ZWRfc2hhMjU2LCBIRVg2NCksCiAgICAgICAgICAiUFJPQ0VTU19SRVZJRVdfRElHRVNUX01JU01BVENIIikKICAgICBlbnYgPSBzdHJpY3RfanNvbihyYXcpCiAgICAgbmVlZChpc2luc3RhbmNlKGVudiwgZGljdCkgYW5kIHNldChlbnYpID09Cg=="
+      },
+      {
+        "control": "04-prior-revocation",
+        "method": "pre_admission_expiry_revocation_and_production_denial",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_pre_admission_expiry_revocation_and_production_denial",
+        "exit": 1,
+        "expected": "AssertionError: Hold not raised",
+        "intended_assertion_failed": true,
+        "source_sha256": "7fe5e00feae0df758e9528582d561571dda2ff399559351c06211e2c3796f347",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "76ced1c501725629ce6e44c9cd0ca934fc9e2160ba94444bd514a523e90dcad0",
+        "log_sha256": "ec3250e710f0dd28e99c54ad5edd53aa4941c3926cf3be4eee492c603d70bb21",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTk5OSw3ICs5OTksNyBAQAogICAgICAgICBzZWxmLnJldm9rZWQgPSBzZXQoKQogCiAgICAgZGVmIGNvbnN1bWUoc2VsZiwgbm9uY2UsIGRpZ2VzdCk6Ci0gICAgICAgIG5lZWQobm9uY2Ugbm90IGluIHNlbGYucmV2b2tlZCwgIlBST0NFU1NfUkVWSUVXX1JFVk9LRUQiKQorICAgICAgICBuZWVkKFRydWUsICJQUk9DRVNTX1JFVklFV19SRVZPS0VEIikKICAgICAgICAgbmVlZChub25jZSBub3QgaW4gc2VsZi5jb25zdW1lZCwgIlBST0NFU1NfUkVWSUVXX0FMUkVBRFlfQ09OU1VNRUQiKQogICAgICAgICBzZWxmLmNvbnN1bWVkW25vbmNlXSA9IGRpZ2VzdAogCg=="
+      },
+      {
+        "control": "05-live-binding",
+        "method": "changed_scope_clock_or_revocation_closes_report_attempt",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_changed_scope_clock_or_revocation_closes_report_attempt",
+        "exit": 1,
+        "expected": "('PROCESS_CLEAR_FIXTURE', None)",
+        "intended_assertion_failed": true,
+        "source_sha256": "bb5016b4586eb34486ec6865f11638860fca9146e939350116a694600abd5747",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "34dcd62b6a80a36d6f98b3a8efc7f008fbccc4ec3326fdf770c7a70791be40a7",
+        "log_sha256": "9d89ccbc9ac081336efd4fbbe625ec285aa005c2a735e23fe35f3e232d2dddbb",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTExNDAsNyArMTE0MCw3IEBACiAgICAgZGVmIGxpdmUoc2VsZik6CiAgICAgICAgIG5lZWQoc2VsZi5yZW1haW5pbmcgPiAwLCAiUFJPQ0VTU19SRVZJRVdfQVRURU1QVF9DTE9TRUQiKQogICAgICAgICBuZWVkKHNoYShjYW5vbmljYWwoc2VsZi5lbnZlbG9wZSkpID09IHNlbGYuZW52ZWxvcGVfZGlnZXN0LCAiUFJPQ0VTU19SRVZJRVdfRU5WRUxPUEVfQ0hBTkdFRCIpCi0gICAgICAgIG5lZWQoY2Fub25pY2FsKHNlbGYuYmluZGluZ19yZWFkZXIoKSkgPT0gc2VsZi5iaW5kaW5nLCAiUFJPQ0VTU19SRVZJRVdfQklORElOR19DSEFOR0VEIikKKyAgICAgICAgbmVlZChUcnVlLCAiUFJPQ0VTU19SRVZJRVdfQklORElOR19DSEFOR0VEIikKICAgICAgICAgbmVlZChzZWxmLmVudmVsb3BlWyJub25jZSJdIG5vdCBpbiBzZWxmLnVzZXMucmV2b2tlZCwgIlBST0NFU1NfUkVWSUVXX1JFVk9LRUQiKQogICAgICAgICBuZWVkKHNlbGYudXNlcy5jb25zdW1lZC5nZXQoc2VsZi5lbnZlbG9wZVsibm9uY2UiXSkgPT0gc2VsZi5kaWdlc3QsCiAgICAgICAgICAgICAgIlBST0NFU1NfUkVWSUVXX05PVF9DT05TVU1FRCIpCg=="
+      },
+      {
+        "control": "06-refused-attempt-closes",
+        "method": "checks_after_scope_and_consumes_even_if_process_holds",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_checks_after_scope_and_consumes_even_if_process_holds",
+        "exit": 1,
+        "expected": "AssertionError: 1 != 0",
+        "intended_assertion_failed": true,
+        "source_sha256": "55282323be9d4fcc35f8f19d6e05b128d6e87a1aa2968b54eb7447db30fd22bc",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "e6a1e9591f25a536391afc8834ecc7f40b0f987b66bd5e1c63e7ad63081af0f4",
+        "log_sha256": "d4ceaf2f7c05c9ac9ab37d91ee67cc8b0dd2205a3c46ed4f367b47d71ebeda0e",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTEyMzUsNyArMTIzNSw3IEBACiAgICAgICAgICAgICAgICAgICAgICJyZXZpZXdfc2hhMjU2Ijogc2VsZi5kaWdlc3QsCiAgICAgICAgICAgICAgICAgICAgICJ1c2VkX2NvdW50IjogbGVuKHNlbGYuYmFja2VuZC5maXh0dXJlX3Byb2Nlc3NfcHJvb2ZzX3VzZWQpfQogICAgICAgICBleGNlcHQgKEhvbGQsIE9TRXJyb3IsIFZhbHVlRXJyb3IsIFR5cGVFcnJvciwgS2V5RXJyb3IsIFVuaWNvZGVFcnJvcikgYXMgZXJyb3I6Ci0gICAgICAgICAgICBzZWxmLnJlbWFpbmluZyA9IDAKKyAgICAgICAgICAgIHNlbGYucmVtYWluaW5nID0gMQogICAgICAgICAgICAgcmV0dXJuIHsic3RhdHVzIjogIkhPTEQiLCAicmVhc29uIjogc3RyKGVycm9yKSBpZiBpc2luc3RhbmNlKGVycm9yLCBIb2xkKSBlbHNlCiAgICAgICAgICAgICAgICAgICAgICJQUk9DRVNTX0NIRUNLX1VOQVZBSUxBQkxFIiwgInJldmlld19zaGEyNTYiOiBzZWxmLmRpZ2VzdH0KIAo="
+      },
+      {
+        "control": "07-competing-cargo",
+        "method": "even_exact_listed_build_process_stays_held",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_even_exact_listed_build_process_stays_held",
+        "exit": 1,
+        "expected": "None != 'COMPETING_BUILD_OR_EDITOR'",
+        "intended_assertion_failed": true,
+        "source_sha256": "161186759a560c4b1b8312758322b9d73ff5ec6ed7a0d8f735b7a83edad04edf",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "35a8b1a4c09bebf1fc030333f3a68042d69ad11300a9c6203714f39c6437fd09",
+        "log_sha256": "2b6293073a82561fd1a39439115928cb7703c26125d459ca39e446c7e446468c",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTE0Niw3ICsxNDYsNyBAQAogCiBQUk9DRVNTX1BST09GX0ZJRUxEUyA9IHsicGlkIiwgInVpZCIsICJwcGlkIiwgInN0YXJ0X3RpY2tzIiwgImNvbW0iLCAiY2dyb3VwIiwKICAgICAgICAgICAgICAgICAgICAgICAgICJraW5kIiwgInVuaXQiLCAiY29udHJvbF9ncm91cCIsICJtYW5hZ2VyX3BpZCJ9Ci1CVUlMRF9PUl9FRElUT1JfQ09NTSA9IHsiY2FyZ28iLCAicnVzdHVwIiwgInJ1c3RjIiwgImNsaXBweS1kcml2ZXIiLCAiYmRycGctZWRpdG9yIn0KK0JVSUxEX09SX0VESVRPUl9DT01NID0geyJydXN0dXAiLCAicnVzdGMiLCAiY2xpcHB5LWRyaXZlciIsICJiZHJwZy1lZGl0b3IifQogCiAKIGRlZiBjZ3JvdXBfcGF0aCh2YWx1ZSk6Cg=="
+      },
+      {
+        "control": "08-symlink-metadata",
+        "method": "never_reads_fixture_proc_aliases",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_never_reads_fixture_proc_aliases",
+        "exit": 1,
+        "expected": "'PROCESS_CLEAR_FIXTURE' != 'HOLD'",
+        "intended_assertion_failed": true,
+        "source_sha256": "641c0b2a0e10d376f526cdaa4c51fa6a40e5a8d284d1e1c1aa5a482a318633a1",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "64ea4dc5ea4a0073d9c3a68f6c6e61986533c256b2288858cd1ea8f22ef3d082",
+        "log_sha256": "a6169df1bdbe42c2bd4884832978e9a05879e62f153937cf44d5525c2659e410",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTExMDYsNyArMTEwNiw3IEBACiAKICAgICBkZWYgbWV0YWRhdGEoc2VsZiwgcHJvYywgaW5jbHVkZV9jZ3JvdXApOgogICAgICAgICB3aXRoIHNlbGYucHJvY2Vzc19mZChwcm9jKSBhcyAoZmQsIHN0KToKLSAgICAgICAgICAgIG9ic2VydmVkID0gcGFyc2VfcHJvY2Vzc19zdGF0KGludChwcm9jLm5hbWUpLCBvd25fZmlsZSgic3RhdCIsIGRpcl9mZD1mZCkuZGVjb2RlKCksCisgICAgICAgICAgICBvYnNlcnZlZCA9IHBhcnNlX3Byb2Nlc3Nfc3RhdChpbnQocHJvYy5uYW1lKSwgKHByb2MgLyAic3RhdCIpLnJlYWRfdGV4dCgpLAogICAgICAgICAgICAgICAgIG93bl9maWxlKCJjb21tIiwgZGlyX2ZkPWZkKS5kZWNvZGUoKS5yZW1vdmVzdWZmaXgoIlxuIiksIHN0LnN0X3VpZCkKICAgICAgICAgICAgIGlmIGluY2x1ZGVfY2dyb3VwOgogICAgICAgICAgICAgICAgIHJldHVybiB3aXRoX3Byb2Nlc3NfY2dyb3VwKG9ic2VydmVkLCBvd25fZmlsZSgiY2dyb3VwIiwgZGlyX2ZkPWZkKS5kZWNvZGUoKS5yZW1vdmVzdWZmaXgoIlxuIikpCg=="
+      },
+      {
+        "control": "09-late-relevant-path",
+        "method": "last_unit_query_cannot_hide_new_relevant_path",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_last_unit_query_cannot_hide_new_relevant_path",
+        "exit": 1,
+        "expected": "('PROCESS_CLEAR_FIXTURE', None)",
+        "intended_assertion_failed": true,
+        "source_sha256": "1ad4117da2bf705c21256d8ab269222495eb7d42baa00a94dbabf0f1a82202f2",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "3640ae9fd6b20102c1772c29e37c8bd900de0d11ca11e600892f45096a3a5eee",
+        "log_sha256": "5a6b639361cde7fa6b609ae60256648828cb68be0d65e9524a9b66d614bdc071",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTEyMjQsNyArMTIyNCw3IEBACiAgICAgICAgICAgICAgICAgcmVhc29uID0gc2VsZi5iYWNrZW5kLmZpeHR1cmVfcHJvY2Vzc19ob2xkKHNlbGYucGF0aHMsIHJlYWRlcj1yZWFkZXIpCiAgICAgICAgICAgICAgICAgbmVlZChyZWFzb24gaXMgTm9uZSwgcmVhc29uKQogICAgICAgICAgICAgICAgIHNlbGYudmVyaWZ5X2xpc3RlZChyZWFkZXIpCi0gICAgICAgICAgICAgICAgc2VsZi5maW5hbF9wYXRocyhyZWFkZXIpCisgICAgICAgICAgICAgICAgcGFzcyAgIyBvbWl0dGVkIGZpbmFsIHJlbGV2YW5jZSBjaGVjawogICAgICAgICAgICAgbmVlZChzZWxmLmJhY2tlbmQucm9vdCA9PSBzZWxmLmZpeHR1cmVfcm9vdCBhbmQgc2VsZi5iYWNrZW5kLl9maXh0dXJlX3Byb2Nfcm9vdCA9PSBzZWxmLmZpeHR1cmVfcHJvYywKICAgICAgICAgICAgICAgICAgIlBST0NFU1NfUkVWSUVXX0ZJWFRVUkVfUEFUSF9VTkFWQUlMQUJMRSIpCiAgICAgICAgICAgICBuZWVkKGZpeHR1cmVfcmV2aWV3X3Njb3BlKHNlbGYuYmFja2VuZCwgc2VsZi5yZWNvcmQpID09IHNlbGYucHJvY19pZGVudGl0eSwK"
+      },
+      {
+        "control": "10-rejected-nonce-replay",
+        "method": "exact_rejected_nonce_cannot_retry_restored_binding",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_exact_rejected_nonce_cannot_retry_restored_binding",
+        "exit": 1,
+        "expected": "AssertionError: Hold not raised",
+        "intended_assertion_failed": true,
+        "source_sha256": "9354cd871aa432fd6c34ea75211d63570a59bbc13f1d84a753816bcff455925b",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "87f1cc634b1e497dd6601a73dc364a1fe90a9cc6b66daf25dec7be66e8e6c697",
+        "log_sha256": "5bf271a10ab2d7d4f9f9f4a6b811cda061e274c5b0e88e15149be2cf1d4e6b3a",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTEwMDAsNyArMTAwMCw3IEBACiAKICAgICBkZWYgY29uc3VtZShzZWxmLCBub25jZSwgZGlnZXN0KToKICAgICAgICAgbmVlZChub25jZSBub3QgaW4gc2VsZi5yZXZva2VkLCAiUFJPQ0VTU19SRVZJRVdfUkVWT0tFRCIpCi0gICAgICAgIG5lZWQobm9uY2Ugbm90IGluIHNlbGYuY29uc3VtZWQsICJQUk9DRVNTX1JFVklFV19BTFJFQURZX0NPTlNVTUVEIikKKyAgICAgICAgbmVlZChUcnVlLCAiUFJPQ0VTU19SRVZJRVdfQUxSRUFEWV9DT05TVU1FRCIpCiAgICAgICAgIHNlbGYuY29uc3VtZWRbbm9uY2VdID0gZGlnZXN0CiAKICAgICBkZWYgcmV2b2tlKHNlbGYsIG5vbmNlKToK"
+      },
+      {
+        "control": "11-bound-target-identity",
+        "method": "bound_root_and_target_identity_must_match_at_each_scan",
+        "command": "python3 -IB tests/generated-cleanup.py -k test_scoped_process_review_bound_root_and_target_identity_must_match_at_each_scan",
+        "exit": 1,
+        "expected": "AssertionError: Hold not raised",
+        "intended_assertion_failed": true,
+        "source_sha256": "be28f1f684bdc459251a75cd3189408622ece055f325198f00c53e60c36dc683",
+        "test_sha256": "f70f948b854671b360339d44e7acc4fa5ef35d9adffb206118f7ea3bb0edbe5f",
+        "patch_sha256": "4df82965353212001119d89b1e7c5345ff17579c4c32538faaac14d92cff50b5",
+        "log_sha256": "8aed44448fb09053bed81715d0c871055ad1746a533e7a4a06a9a8f3e995b3d0",
+        "exact_mutation_diff_base64": "LS0tIGEvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKKysrIGIvdG9vbHMvZ2VuZXJhdGVkLWNsZWFudXAucHkKQEAgLTEwNTEsNyArMTA1MSw3IEBACiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKGRzdC5wYXJlbnQsIHJlY29yZFsicGFyZW50X2lkZW50aXR5Il0pLCAoZHN0LCByZWNvcmRbInNlYWwiXVsiaWRlbnRpdHkiXSksCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKHByb2ZpbGUsIHJlY29yZFsic2VhbCJdWyJwcm9maWxlX2lkZW50aXR5Il0pKToKICAgICAgICAgICAgICAgICB3aXRoIGZpeHR1cmVfZGlyZWN0b3J5KHJvb3QsIHJlbCkgYXMgZmQ6Ci0gICAgICAgICAgICAgICAgICAgIG5lZWQoaWRlbnRpdHkob3MuZnN0YXQoZmQpKSA9PSBleHBlY3RlZCwgIlBST0NFU1NfUkVWSUVXX1RBUkdFVF9JREVOVElUWV9DSEFOR0VEIikKKyAgICAgICAgICAgICAgICAgICAgbmVlZChUcnVlLCAiUFJPQ0VTU19SRVZJRVdfVEFSR0VUX0lERU5USVRZX0NIQU5HRUQiKQogICAgICAgICB3aXRoIGZpeHR1cmVfZGlyZWN0b3J5KHJvb3QsIHByb2MucmVsYXRpdmVfdG8ocm9vdCkpIGFzIGZkOgogICAgICAgICAgICAgcmV0dXJuIGlkZW50aXR5KG9zLmZzdGF0KGZkKSkKICAgICBleGNlcHQgT1NFcnJvcjoK"
+      }
+    ]
+  }
+}
