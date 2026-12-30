@@ -1,0 +1,436 @@
+{
+  "pairs": {
+    "1280x720@1": {
+      "arms": {
+        "after-fixed": {
+          "status": "stopped",
+          "before": {
+            "minimum": 7443079168,
+            "statfs": 7924375552,
+            "headroom": 1000628224
+          },
+          "after": {
+            "minimum": 7432380416,
+            "statfs": 7913676800,
+            "headroom": 989929472
+          },
+          "exit": 1
+        },
+        "after-settled": {
+          "status": "passed",
+          "before": {
+            "minimum": 7433936896,
+            "statfs": 7915233280,
+            "headroom": 991485952
+          },
+          "after": {
+            "minimum": 7429582848,
+            "statfs": 7910879232,
+            "headroom": 987131904
+          },
+          "exit": 0
+        },
+        "after": {
+          "status": "stopped",
+          "before": {
+            "minimum": 7443079168,
+            "statfs": 7924375552,
+            "headroom": 1000628224
+          },
+          "after": {
+            "minimum": 7443079168,
+            "statfs": 7924375552,
+            "headroom": 1000628224
+          },
+          "exit": 1
+        },
+        "before": {
+          "status": "passed",
+          "before": {
+            "minimum": 7444471808,
+            "statfs": 7925768192,
+            "headroom": 1002020864
+          },
+          "after": {
+            "minimum": 7444471808,
+            "statfs": 7925768192,
+            "headroom": 1002020864
+          },
+          "exit": 0
+        },
+        "initial": {
+          "status": "passed",
+          "before": {
+            "minimum": 7458742272,
+            "statfs": 7940038656,
+            "headroom": 1016291328
+          },
+          "after": {
+            "minimum": 7458742272,
+            "statfs": 7940038656,
+            "headroom": 1016291328
+          },
+          "exit": 0
+        },
+        "measure-open": {
+          "status": "passed",
+          "before": {
+            "minimum": 7447339008,
+            "statfs": 7928635392,
+            "headroom": 1004888064
+          },
+          "after": {
+            "minimum": 7447339008,
+            "statfs": 7928635392,
+            "headroom": 1004888064
+          },
+          "exit": 0
+        },
+        "measure": {
+          "status": "passed",
+          "before": {
+            "minimum": 7458742272,
+            "statfs": 7940038656,
+            "headroom": 1016291328
+          },
+          "after": {
+            "minimum": 7447777280,
+            "statfs": 7929073664,
+            "headroom": 1005326336
+          },
+          "exit": 0
+        },
+        "short": {
+          "status": "passed",
+          "before": {
+            "minimum": 7372685312,
+            "statfs": 7853981696,
+            "headroom": 930234368
+          },
+          "after": {
+            "minimum": 7372685312,
+            "statfs": 7853981696,
+            "headroom": 930234368
+          },
+          "exit": 0
+        },
+        "supplement-stop": {
+          "status": "passed",
+          "before": {
+            "minimum": 7376228352,
+            "statfs": 7857524736,
+            "headroom": 933777408
+          },
+          "after": {
+            "minimum": 7376228352,
+            "statfs": 7857524736,
+            "headroom": 933777408
+          },
+          "exit": 0
+        },
+        "supplement": {
+          "status": "passed",
+          "before": {
+            "minimum": 7379849216,
+            "statfs": 7861145600,
+            "headroom": 937398272
+          },
+          "after": {
+            "minimum": 7379849216,
+            "statfs": 7861145600,
+            "headroom": 937398272
+          },
+          "exit": 0
+        }
+      },
+      "files": {
+        "after-fixed.receipt.json": "ffdc5de1c2b3889d7e78090c8b8c1c4465282404e28704d74e8197dd9a65c971",
+        "after-settled.receipt.json": "8b76b88a9f3b4b3b9c57dd42c7c7ac0993f44479d673dd436e2fc5082445ee64",
+        "after.receipt.json": "2847eac7cc62ec1b8f70288ba6b34c59c91c9df27733a19db38786271a4e9503",
+        "audit.json": "0142b8f1afe4356abe0a8e102d586c843e085fd87c18c79e049208d683b622ff",
+        "before.receipt.json": "0bc1cee6a5ca91cf30b09b9ef12f4c646514e700c70549bb1fbb16a7a2c6c741",
+        "calibration.json": "9e76b007693165a8735b7ae421c2e705348d32f54ad5f6adbfe7553d7e5bfb78",
+        "initial.receipt.json": "ecc6e81286c249dbd9aa338133f902d6c2ec3cc3eaecf61df93f3d145b62c922",
+        "measure-open.receipt.json": "e69e1ad09ad0d055771e9818fb59549c6637367495c81a4c6ec955a8c33fc9c5",
+        "measure.receipt.json": "4ccf34cb35b3d82d4052b4f2a4a6ffa5028d919c36594e06e81277623ce4ccdf",
+        "pair-verified.json": "321d2fd1fdce2f96b488f7aca7e2065210ff3541286a5808a2d0bc55f87d9d0b",
+        "pair.json": "fa39fc4ea35976c4a8d1708706b79c5dbc1ce55f798e738848c671b96fc43656",
+        "rays.json": "1eb3d09475c7177a3ed64ab2346046bdedf6595f79291552fa87503aea8ff280",
+        "short.receipt.json": "ceb8e5693c8a20b3451705eab7eb11bfaf763a6aaaa03278eb20493e7212ace1",
+        "supplement-stop.receipt.json": "9e387a7e16db3b35d4a1e5bc39372d7d34be8632208def2d68dec4ed9f2d69ff",
+        "supplement.receipt.json": "4476d0cc2e21933f4c42b538bd2d6293ad7a6910cd36d92ed9df9b65d01eb961"
+      },
+      "status": "audit passed",
+      "final_sha256": "dbb3ef71203375dfe28c2c6fb5dfc4d83c539f8d1ba3d7bb3663ebf953daab4c"
+    },
+    "1280x720@1.5": {
+      "arms": {
+        "after-settled": {
+          "status": "passed",
+          "before": {
+            "minimum": 7428546560,
+            "statfs": 7909842944,
+            "headroom": 986095616
+          },
+          "after": {
+            "minimum": 7414738944,
+            "statfs": 7896035328,
+            "headroom": 972288000
+          },
+          "exit": 0
+        },
+        "before": {
+          "status": "passed",
+          "before": {
+            "minimum": 7436431360,
+            "statfs": 7917727744,
+            "headroom": 993980416
+          },
+          "after": {
+            "minimum": 7428546560,
+            "statfs": 7909842944,
+            "headroom": 986095616
+          },
+          "exit": 0
+        },
+        "initial": {
+          "status": "passed",
+          "before": {
+            "minimum": 7436431360,
+            "statfs": 7917727744,
+            "headroom": 993980416
+          },
+          "after": {
+            "minimum": 7436431360,
+            "statfs": 7917727744,
+            "headroom": 993980416
+          },
+          "exit": 0
+        },
+        "measure-open": {
+          "status": "passed",
+          "before": {
+            "minimum": 7436431360,
+            "statfs": 7917727744,
+            "headroom": 993980416
+          },
+          "after": {
+            "minimum": 7436431360,
+            "statfs": 7917727744,
+            "headroom": 993980416
+          },
+          "exit": 0
+        }
+      },
+      "files": {
+        "after-settled.receipt.json": "2485732e53a99fa5bb48c66316ab0bdd49ab980e40e77c2e36e6dfddbad8428c",
+        "audit.json": "ad6c226fd9db20a9bc6c2aacf91c0e3fda8e3976d6285a713551b6b61bde1617",
+        "before.receipt.json": "72fd165ad2962855a83c483f98f333fe1834fa89dbfab37904ca9bc0c6f87c9a",
+        "calibration.json": "465eb9d6ccc6dd2ddfb78f8862ef2173540d1f0e235606606500503a9412203b",
+        "initial.receipt.json": "e6fd656a9658f502b0aded1365da0f080ffdbc6811d70f9b09555b8183e6157d",
+        "measure-open.receipt.json": "c32f6e28e837feb8e37142c64e5c3d566ede19f9643e8177d99f2200624cf0cb",
+        "pair-verified.json": "fc58bc719182e376fd8cdbdb793814c0b6fc9178332de88270e003b44f342c3e",
+        "rays.json": "2a411fb452d4f0e9bdd3c94b65cf079de6322371732c74c16f3b5f80ce4ca406"
+      },
+      "status": "audit passed",
+      "final_sha256": "382b4981bd85b72b66aebacedd49eb18e3036851d203984a8a0ee525b4e9c98d"
+    },
+    "1366x768@1": {
+      "arms": {
+        "after-settled": {
+          "status": "passed",
+          "before": {
+            "minimum": 7413743616,
+            "statfs": 7895040000,
+            "headroom": 971292672
+          },
+          "after": {
+            "minimum": 7405314048,
+            "statfs": 7886610432,
+            "headroom": 962863104
+          },
+          "exit": 0
+        },
+        "before": {
+          "status": "passed",
+          "before": {
+            "minimum": 7413743616,
+            "statfs": 7895040000,
+            "headroom": 971292672
+          },
+          "after": {
+            "minimum": 7413743616,
+            "statfs": 7895040000,
+            "headroom": 971292672
+          },
+          "exit": 0
+        },
+        "initial": {
+          "status": "passed",
+          "before": {
+            "minimum": 7414738944,
+            "statfs": 7896035328,
+            "headroom": 972288000
+          },
+          "after": {
+            "minimum": 7414738944,
+            "statfs": 7896035328,
+            "headroom": 972288000
+          },
+          "exit": 0
+        },
+        "measure-open": {
+          "status": "passed",
+          "before": {
+            "minimum": 7414738944,
+            "statfs": 7896035328,
+            "headroom": 972288000
+          },
+          "after": {
+            "minimum": 7414738944,
+            "statfs": 7896035328,
+            "headroom": 972288000
+          },
+          "exit": 0
+        }
+      },
+      "files": {
+        "after-settled.receipt.json": "2a694e1fbefa1c7fd9c033a2e021b43cbf9f0e3edd9d2dececcd580a351a4917",
+        "audit.json": "60067f01bb1b5cb3599ad91f37897647014436aa928ce4c2351f18f19cede1c8",
+        "before.receipt.json": "7348284a439f8feb1b065033c130a20adbc2c6c81fc975ede20e8ba3c4723602",
+        "calibration.json": "c30ef8895613cc6da3659019f62a9b547addfe7f5033d2aeb4f93ffc1290a6e4",
+        "initial.receipt.json": "1203e83f806142cc41ca37bbbfe3fcf4873a028aa7cac5ae4835e3e88951fddc",
+        "measure-open.receipt.json": "10b6cd162eb0857a844037f4df17d00e4bd6d2cfcbce359ca4cba08799903838",
+        "pair-verified.json": "f66da3de3842410bc8746c23196f989ccf3ff7157ca6681ec95c5e67d2220fa4",
+        "rays.json": "a35a5f7d164a57480f879e2c6abe047cbc596b5d89f0a5872fd687537651ef6c"
+      },
+      "status": "audit passed",
+      "final_sha256": "9bde8acb32a6af80065157a4edbe36179e7c27a22155a0e86867b41d3dfbe3ed"
+    },
+    "1366x768@1.5": {
+      "arms": {
+        "after-settled": {
+          "status": "passed",
+          "before": {
+            "minimum": 7394050048,
+            "statfs": 7875346432,
+            "headroom": 951599104
+          },
+          "after": {
+            "minimum": 7380578304,
+            "statfs": 7861874688,
+            "headroom": 938127360
+          },
+          "exit": 0
+        },
+        "before": {
+          "status": "passed",
+          "before": {
+            "minimum": 7405072384,
+            "statfs": 7886368768,
+            "headroom": 962621440
+          },
+          "after": {
+            "minimum": 7394050048,
+            "statfs": 7875346432,
+            "headroom": 951599104
+          },
+          "exit": 0
+        },
+        "initial": {
+          "status": "passed",
+          "before": {
+            "minimum": 7405072384,
+            "statfs": 7886368768,
+            "headroom": 962621440
+          },
+          "after": {
+            "minimum": 7405072384,
+            "statfs": 7886368768,
+            "headroom": 962621440
+          },
+          "exit": 0
+        },
+        "measure-open": {
+          "status": "passed",
+          "before": {
+            "minimum": 7405072384,
+            "statfs": 7886368768,
+            "headroom": 962621440
+          },
+          "after": {
+            "minimum": 7405072384,
+            "statfs": 7886368768,
+            "headroom": 962621440
+          },
+          "exit": 0
+        }
+      },
+      "files": {
+        "after-settled.receipt.json": "62542fd5ce0eb98076f8ee1afacc65a1c35571218509f996b33e91c0aab9cdaf",
+        "audit.json": "4ceff8a6e880aea3c00deb9940aa4111873cb0c351623a7427ced1f6ee66b6af",
+        "before.receipt.json": "02256c342eebd711f543b411dbe4652771de224feeace807ad7db9f58db75447",
+        "calibration.json": "ec244a9c24512d99bacbcd3f3f132aa8c66af7fbc4d7b8461c4149698bda7204",
+        "initial.receipt.json": "7f2a16ac0bfa0fd23fc9db64e2ecf292a7904b5010c083ec2a85e2b49d92d156",
+        "measure-open.receipt.json": "1b12dc826ca3402e63c84fd4a0b22bd87b462d34687dbdc1865d5d0c32271abd",
+        "pair-verified.json": "18af3a4d720d77640cf9b04c212b1dc46a30c99dfe5b7828d3a0d450680820d9",
+        "rays.json": "ff1e1febe760197c0ebb238ce803e647e49a8c2501147ff360b93a334677038c"
+      },
+      "status": "audit passed",
+      "final_sha256": "7732ad135bb3a115dfb4665ef2aa063142ea9d06f2083a93e7a9c201678325e9"
+    }
+  },
+  "final_disk": {
+    "minimum": 7372685312,
+    "statfs": 7853981696
+  },
+  "floor": 6442450944,
+  "reserve": 161061274,
+  "inputs": {
+    "README.md": "188c1d8b99cd02e11445484f2ecca62e62d675e87b9bcc1baefec7ee2563b2a5",
+    "SHA256SUMS": "a0c8a0109801a5a303a419bcd000f431e4ce01addb6c828368329160a609b306",
+    "audit-alias.py": "8942eea219e7c091372deb63fa208444d58bfe59723796b931dfac97cdf79eac",
+    "audit-fixed.py": "c64b179db6747609205462e82f3c5af6eadc50a2d1a43625feea821bfc8c09f1",
+    "audit-matched.py": "64b6388c3b20c8f9495618fe18f4defd76fde197122d3d807378dce7fb44f637",
+    "audit-open.py": "7c0906915dd06ecb0a6fa6151d84880b72fa60509c91e00f3b109fd51eb3db7e",
+    "audit-pair.py": "ea564bcc5ad678102d800605835acca08f21542d75793d1e6841577a0667388c",
+    "audit-settled.py": "2a86a1749cd5388bb36282298746fa6522a289d1d8389ffee387c319edcdefca",
+    "calibrate.py": "61cf3b67b2742c2c4a8ac063c76a98ca18147f5e45c209dbcde8ad5356499e29",
+    "calibration-template.json": "ca46a7840441dafb396896937c1aad9b1457460d4a314548d2841ce1b498aa37",
+    "calibration.json": "ec244a9c24512d99bacbcd3f3f132aa8c66af7fbc4d7b8461c4149698bda7204",
+    "fixed-after.py": "fabfc2159d4edfd20ce02fc49e5eee8de28d92ceb6ed72d9d98e9e5a744aa4f5",
+    "fixture-source.json": "8918260479f1be1a82b12c27a6a15e787b87ec279ab75a89aa7fb89a996a9d45",
+    "measure-1280x720@1.py": "16e889e6c03867016f9459ba929dba3767a031aa99a9fed1da8d6fe812a2f04a",
+    "measure-open-1280x720@1.5.py": "7b502e276f39b58a87f7ec0da8f5bffcfa0a3d9d876c1c4093cce711c7a5a381",
+    "measure-open-1280x720@1.py": "1447997d8b35fc66f31c72f2d992ee9fc8f990e596721062c9d7812b2c16300d",
+    "measure-open-1366x768@1.5.py": "08ca4142d250fc6b271ae198bfb2b32c548d5250df995f327e7bfb7d588e87f1",
+    "measure-open-1366x768@1.py": "80c7beedee20527d590d76e9f6cf8182339c1a9a858faab951ee1763c0460735",
+    "metrics-fixed.py": "315c99d5a16943a4412382db7de801a0ca9f59d4a428d2f300df4e930387d863",
+    "metrics.py": "b2380fa910b142cdb3b08b99043faf3facf14eb3632bceff17b07f720e774deb",
+    "open-after.py": "dccdb185f4f38d97152cf40b513e15a1b95cd516dc66b9214cb0068a87ca8c7a",
+    "open-before.py": "92668bc619ea91c990719996ea322d6d9314c8fe1cd5de1958966664e80d9b75",
+    "settled-after.py": "5e698f85b19dc395b18af56728e12f52c862222a78ed95e032ff09ac95e762c6",
+    "short.py": "db436391dec4aad5310ab155cc9c8a7fa3d12e2faef4861dc8e0db0512e1f67c",
+    "steps-after.py": "9d291b5e1f08086996c56c91cb476fefa0537662fb8014b0ae6d7d27146dfb57",
+    "steps-before.py": "88f7d368dd1eb1b0db2d31da5ea0b0890b216a872ae298d9762afe560e831fe5",
+    "steps-fixed.py": "236084d1f83d860781f3e003ffda00f198c05f30ce99165104a5ba5c69fa742e",
+    "steps-open.py": "fd2833d54dd3441fcac7cf895f6506698f1edf42ebcec5c22d4be0c4ccdc8b32",
+    "steps-settled.py": "34fde5a84b073689daf9c70c6a1010d106343d71da1a0934cb40a696b34a0143",
+    "steps.py": "aa0d511c1e66e0c7e7468c5e0b24fde2badea84149edf213f3294c7d0a79adc4",
+    "supplement-stop.py": "f0da5a4e32f2a8954646da56aa7f2194b79b5ecc31cd41d45e166c57855e664e",
+    "supplement.py": "44313313b9263b83b3454149c60318a16a3dbfcc56a07ae6c614904b45f4a4fd"
+  },
+  "helpers": {
+    "rays.py": "59020c3042c9ff7acd6e7ed754f3ca2d1d03f6f89d1951fb78ca26df6bc9cb73",
+    "run.py": "89784e6f937650f819156458ff07828f064dc12c1c494fdcdd7332d69ebf0a9b",
+    "summary.py": "1326db6a586529614dbeffe451028f87cce86000aa0045148117b2180382e602",
+    "verify.py": "3bfa0c82783adf99208c5a8ee2209decf4b679e4aa1cc377b23fbd7b2305f375"
+  },
+  "fixture": "188e35ae0b06966efc3939a0971e16ddbe0af012248a62fc15ed33dd4edd642a",
+  "representatives": [
+    "1280x720@1/mixed-top",
+    "1280x720@1/only-iso",
+    "1366x768@1.5/mixed-front",
+    "1366x768@1.5/only-top"
+  ]
+}

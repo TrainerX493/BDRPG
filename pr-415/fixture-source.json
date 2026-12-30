@@ -1,0 +1,17 @@
+{
+  "source": "prior #397 synthetic project (not owner project)",
+  "prior_sha256": "79f5e1c6f045b7aca95b0aba678abf558a26020d6d6134540f90c400d14a7819",
+  "fixture_sha256": "188e35ae0b06966efc3939a0971e16ddbe0af012248a62fc15ed33dd4edd642a",
+  "base_runtime_sha": "a7ea53ab3d2a7e904fa5518331e71f847a2ffa59",
+  "modified_maps": [
+    "Mixed (#4)",
+    "Custom Only (#5)"
+  ],
+  "unchanged_maps": [
+    "Hall (#1)",
+    "Loft (#2)",
+    "Empty (#3)"
+  ],
+  "native_executed": false,
+  "fixture_note": "Upper rectangle ends at z subgrid 2 (not 7) so Top includes independently visible ordinary-over-lower, upper-over-ordinary and exposed ordinary areas."
+}
