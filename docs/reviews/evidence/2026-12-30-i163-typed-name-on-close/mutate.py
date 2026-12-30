@@ -1,13 +1,19 @@
-"""Break one thing at a time and run the three new tests. Restores each file afterwards. Use a disposable worktree."""
+"""Break one thing at a time and run the five new tests. Restores each file afterwards. Use a disposable worktree."""
 import re, subprocess, sys
 from pathlib import Path
 W = Path(__file__).resolve().parents[4]
 CALL = "    crate::workspace::finish_rename(editor);\n"
 D, S, M, L = "desktop/src/dialogs.rs", "desktop/src/workspace.rs", "desktop/src/main.rs", "crates/editor-model/src/lib.rs"
+WAIT = "let wait = !editor.close_pending && editor.renaming.is_some();"
 MUTATIONS = {
     "without the fix": [(D, CALL, "")],
     "only the window's close enters the name": [
-        (D, CALL, ""), (M, "        None => {\n            dialogs::request(", "        None => {\n            workspace::finish_rename(&mut editor);\n            dialogs::request(")],
+        (D, CALL, ""), (M, "            if !wait {\n", "            if !wait {\n                workspace::finish_rename(&mut editor);\n")],
+    "New drops the name": [(D, CALL, "    if matches!(after, After::New(_)) {\n        editor.renaming = None;\n    }\n" + CALL)],
+    "the close doesn't wait for the last keys": [(M, WAIT, "let wait = false;")],
+    "the close waits until the name field is done": [(M, WAIT, "let wait = editor.renaming.is_some();")],
+    "the close waits without asking for a frame": [
+        (M, "            redraw.write(RequestRedraw);\n            wait\n", "            if !wait {\n                redraw.write(RequestRedraw);\n            }\n            wait\n")],
     "the name is dropped, not entered": [(D, CALL, "    editor.renaming = None;\n")],
     "the name is entered after the question is decided": [
         (D, CALL, ""), (D, "        perform(editor, after);\n    }\n}\n\nfn perform", "        perform(editor, after);\n    }\n    crate::workspace::finish_rename(editor);\n}\n\nfn perform")],
@@ -24,7 +30,7 @@ for name, edits in MUTATIONS.items():
             text = (W / f).read_text()
             assert text.count(old) == 1, (name, f, text.count(old))
             (W / f).write_text(text.replace(old, new))
-        run = subprocess.run(["cargo", "test", "--locked", "--offline", "--", "naming_a_map_asks", "no_new_name_typed"],
+        run = subprocess.run(["cargo", "test", "--locked", "--offline", "--", "closing_the_window", "opening_another_project_while"],
                              cwd=W / "desktop", capture_output=True, text=True)
     finally:
         for f, text in kept.items():

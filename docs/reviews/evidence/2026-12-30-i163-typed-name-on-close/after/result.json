@@ -2,7 +2,7 @@
   "status": "passed",
   "step": "cancel, then close again and save",
   "reason": null,
-  "editor_sha256": "fb27e93d06737978518fc23f78c30ea6e766d2008be2649f5a82a4eb0ec4d727",
+  "editor_sha256": "92565edee504784ad0fab39c7786eed9a31c7aad5be8eb939cdec66d5a37c50d",
   "project_sha256": "722ffa086456ba9bd1ab761a008116faf2a662124b02ab50d1ab48677de17a13",
   "size": "1280x720",
   "scale": 1,

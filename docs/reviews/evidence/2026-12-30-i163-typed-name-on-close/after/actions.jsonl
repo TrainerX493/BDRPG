@@ -1,21 +1,21 @@
-{"ms": 3678059, "event": "capture", "name": "0-start", "sha256": "63bea1fbbf492bf5b88dfddbc1eeb4af19fccb37c2e758d34c1a59f497f9f442"}
-{"ms": 3678063, "event": "start", "names_in_file": ["Lantern Abbey"]}
-{"ms": 3678063, "event": "click", "at": [55, 100], "button": "right"}
-{"ms": 3678669, "event": "capture", "name": "1-menu", "sha256": "128f63fd60159f6b5ca95eff6475a2768b99eece09aa5f656571c62d5440a9b4"}
-{"ms": 3678669, "event": "click", "at": [87, 160], "button": "left"}
-{"ms": 3679065, "event": "key", "key": "G"}
-{"ms": 3679317, "event": "key", "key": "A"}
-{"ms": 3679505, "event": "key", "key": "R"}
-{"ms": 3679755, "event": "key", "key": "D"}
-{"ms": 3679938, "event": "key", "key": "E"}
-{"ms": 3680206, "event": "key", "key": "N"}
-{"ms": 3680421, "event": "capture", "name": "2-typed", "sha256": "d909db716c275d757823dbd5b52db9043be75687d147910ff3b9036b24b07817"}
-{"ms": 3680422, "event": "close window"}
-{"ms": 3682087, "event": "capture", "name": "3-asked", "sha256": "8fb8ef262ca71085f7af7ab91eed1c58a34188ea5962945df1e67d5a2f05d87d"}
-{"ms": 3682087, "event": "click", "at": [535, 384], "button": "left"}
-{"ms": 3682466, "event": "move", "at": [640, 717]}
-{"ms": 3682701, "event": "capture", "name": "4-cancelled", "sha256": "df0c4c873b8f0a48f29f2b8fe89514e46bd6286286a9f5bcd79d9429b5ab11a3"}
-{"ms": 3682701, "event": "close window"}
-{"ms": 3684333, "event": "click", "at": [427, 384], "button": "left"}
-{"ms": 3684333, "event": "move", "at": [427, 384]}
-{"ms": 3684645, "event": "editor quit", "code": 0, "names_in_file": ["garden"]}
+{"ms": 2253761, "event": "capture", "name": "0-start", "sha256": "63bea1fbbf492bf5b88dfddbc1eeb4af19fccb37c2e758d34c1a59f497f9f442"}
+{"ms": 2253766, "event": "start", "names_in_file": ["Lantern Abbey"]}
+{"ms": 2253768, "event": "click", "at": [55, 100], "button": "right"}
+{"ms": 2254455, "event": "capture", "name": "1-menu", "sha256": "128f63fd60159f6b5ca95eff6475a2768b99eece09aa5f656571c62d5440a9b4"}
+{"ms": 2254455, "event": "click", "at": [87, 160], "button": "left"}
+{"ms": 2254928, "event": "key", "key": "G"}
+{"ms": 2255180, "event": "key", "key": "A"}
+{"ms": 2255423, "event": "key", "key": "R"}
+{"ms": 2255676, "event": "key", "key": "D"}
+{"ms": 2255921, "event": "key", "key": "E"}
+{"ms": 2256172, "event": "key", "key": "N"}
+{"ms": 2256458, "event": "capture", "name": "2-typed", "sha256": "d909db716c275d757823dbd5b52db9043be75687d147910ff3b9036b24b07817"}
+{"ms": 2256459, "event": "close window"}
+{"ms": 2258127, "event": "capture", "name": "3-asked", "sha256": "8fb8ef262ca71085f7af7ab91eed1c58a34188ea5962945df1e67d5a2f05d87d"}
+{"ms": 2258128, "event": "click", "at": [535, 384], "button": "left"}
+{"ms": 2258576, "event": "move", "at": [640, 717]}
+{"ms": 2258825, "event": "capture", "name": "4-cancelled", "sha256": "df0c4c873b8f0a48f29f2b8fe89514e46bd6286286a9f5bcd79d9429b5ab11a3"}
+{"ms": 2258825, "event": "close window"}
+{"ms": 2260462, "event": "click", "at": [427, 384], "button": "left"}
+{"ms": 2260462, "event": "move", "at": [427, 384]}
+{"ms": 2260804, "event": "editor quit", "code": 0, "names_in_file": ["garden"]}

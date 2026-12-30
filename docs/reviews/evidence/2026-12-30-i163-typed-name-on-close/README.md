@@ -1,6 +1,6 @@
 # A map name still being typed when the window closes (#163)
 
-Before is master `5a7c05a8`, after is `3391670d`. Both are clean release builds (binary hashes in each `result.json`), driven on private headless Sway, 1280×720, scale 1, llvmpipe (Mesa 25.2.8), dark theme, on the demo project (`cargo run --release --example demo_project`).
+Before is master `5a7c05a8`, after is `9121d72e`. Both are clean release builds (binary hashes in each `result.json`), driven on private headless Sway, 1280×720, scale 1, llvmpipe (Mesa 25.2.8), dark theme, on the demo project (`cargo run --release --example demo_project`).
 
 [steps.py](steps.py) renames the map, types "garden" without Enter and has Sway close the window.
 
@@ -20,8 +20,16 @@ tools/native-check.py EDITOR PROJECT OUT --steps docs/reviews/evidence/2026-12-3
 
 `tools/native-check.py` without `--steps` passes on the after build ([result](standard/result.json)).
 
-[mutate.py](mutate.py) breaks one thing at a time. The three new tests in `desktop/src/workspace/tests/guards.rs` pass on the change, and at least one fails under each of the 8 mutations ([output](mutations.txt)).
+[mutate.py](mutate.py) breaks one thing at a time. The five new tests in `desktop/src/workspace/tests/guards.rs` pass on the change, and at least one fails under each of the 12 mutations ([output](mutations.txt)).
 
-## Still open
+## Keys right before the close
 
-The editor looks at a close before it reads the keys of the same frame. [one-frame.py](one-frame.py) stops the process, sends a whole name and a close, and lets it go on: the editor quits without a question ([trace](one-frame/actions.jsonl)). If only the last letters share the frame with the close, it asks, but those letters are missing. That takes a frame slow enough to hold both, so it is left as it is here.
+The editor looks at a close before the name field reads the keys of the same frame. So the first version of this change (`3391670d`) could still lose a pasted name or a last letter. Now a close waits one frame while a name is being typed.
+
+- [one-frame.py](one-frame.py) stops the process, sends a whole name and a close, and lets it go on. `3391670d` quit without a question. Now it asks, with the whole name: the picture is [the same](after/asked.png), byte for byte ([trace](one-frame/actions.jsonl)).
+- [just-before.py](just-before.py) closes the window 0 to 20 ms after the last letter, after a burst of five letters, and after a paste. All 81 tries kept the whole name ([tries](just-before/tries.jsonl)). On `3391670d` the first try lost the last letter, and at the second the editor quit without a question ([tries](just-before/tries-without-the-wait.jsonl)).
+
+## What can still be lost
+
+- Text that an input method hasn't handed to the editor yet when the close arrives. This was not tried with a real one.
+- Keys that arrive after the close. The question is already on its way.
