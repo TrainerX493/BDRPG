@@ -98,7 +98,7 @@ fn boundaries(map: &Dungeon) -> BTreeMap<Edge, Boundary> {
 
 /// A at 0.20 has three sole sides and one shared side; the other same-column floor
 /// at 1.10 is farther than 0.70 from the target 0.30.
-fn fixture(target_wall: bool) -> Dungeon {
+fn fixture(target_boundary: Option<BoundaryKind>) -> Dungeon {
     let mut edits = vec![
         Edit::Paint(A, cell(0, 0, 20)),
         Edit::Paint(B, cell(1, 0, 20)),
@@ -143,18 +143,14 @@ fn fixture(target_wall: bool) -> Dungeon {
             },
         )),
     ];
-    if target_wall {
-        edits.push(Edit::SetBoundary(
-            D,
-            Side::South,
-            boundary(104, BoundaryKind::Wall),
-        ));
+    if let Some(kind) = target_boundary {
+        edits.push(Edit::SetBoundary(D, Side::South, boundary(104, kind)));
     }
     Dungeon::default().edited(&edits).unwrap()
 }
 
 fn legacy_fixture(id: NodeId) -> Dungeon {
-    fixture(false)
+    fixture(None)
         .edited(&[Edit::SetSmoothUphill(id, true)])
         .unwrap()
 }
@@ -404,7 +400,7 @@ fn exact_height_occupancy_wins_even_with_other_eligible_floors() {
 fn ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change() {
     for ambiguous in [true, false] {
         let dir = TestDir::new();
-        let mut map = fixture(!ambiguous);
+        let mut map = fixture((!ambiguous).then_some(BoundaryKind::Opening));
         if ambiguous {
             // Both nearby floors qualify, including the inclusive upper endpoint.
             map = map
@@ -464,6 +460,42 @@ fn ambiguous_or_conflicting_stroke_refuses_before_history_and_allocation_change(
         assert!(editor.redo());
         assert!(editor.map().dungeon().at(cell(-4, 0, 30)).is_some());
     }
+}
+
+#[test]
+fn moving_door_keeps_its_id_instead_of_refusing_a_stationary_wall() {
+    let dir = TestDir::new();
+    let before = fixture(Some(BoundaryKind::Wall));
+    let target = cell(0, 0, 30);
+    // The raw grouped edit still refuses. Only the ordinary brush may resolve
+    // the two boundary records at the destination.
+    assert_eq!(
+        before.edited(&[Edit::MoveFloorElevations(vec![A], target.level)]),
+        Err(EditError::EdgeOccupied(target.edge(Side::North)))
+    );
+    let mut editor = dir.open(before.clone());
+    assert_eq!(editor.refusal_at(at(0, 0), target.level), None);
+    assert!(editor.would_change_at(at(0, 0), target.level));
+    assert!(paint(&mut editor, 0, 0, 30).unwrap());
+    assert_eq!(editor.revision(), 1);
+    let map = editor.map().dungeon();
+    let mut expected = floors(&before);
+    expected.insert(A, target);
+    assert_eq!(floors(map), expected);
+    assert_eq!(boundaries(map), expected_transferred_sides(false));
+    assert_stable_references(&before, map, 0);
+    assert_eq!(map.next_node_id(), before.next_node_id());
+    assert_eq!(
+        map.boundaries()[&target.edge(Side::North)],
+        boundary(101, BoundaryKind::Door)
+    );
+    assert!(!map.boundaries().values().any(|b| b.id == BoundaryId(104)));
+    let after = map.clone();
+    assert!(editor.undo());
+    assert_eq!(editor.map().dungeon(), &before);
+    assert!(!editor.can_undo());
+    assert!(editor.redo());
+    assert_eq!(editor.map().dungeon(), &after);
 }
 
 #[test]

@@ -1,4 +1,4 @@
-use crate::{editable_elevation, RejectionTarget, Session};
+use crate::{auto_walls, editable_elevation, RejectionTarget, Session};
 use bdrpg::dungeon::{
     Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, Finish, NodeId,
 };
@@ -288,7 +288,10 @@ impl Stroke {
                     self.level,
                 ));
             }
-            let Ok(after) = map.edited(&edits) else {
+            let Ok(normalized) = auto_walls::normalize_floor_moves(map, &edits) else {
+                return;
+            };
+            let Ok(after) = map.edited(&normalized) else {
                 return;
             };
             candidate = after;

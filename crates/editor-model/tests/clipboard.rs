@@ -704,8 +704,8 @@ fn a_blocked_paste_changes_nothing_and_says_why() {
         &dir,
         &[cell(0, 0, 0), cell(1, 0, 0), cell(5, 0, 0), cell(6, 0, 0)],
         &[
-            Edit::SetBoundary(NodeId(1), Side::East, side(1, BoundaryKind::Wall)),
-            Edit::SetBoundary(NodeId(3), Side::East, side(2, BoundaryKind::Door)),
+            Edit::SetBoundary(NodeId(1), Side::East, side(1, BoundaryKind::Door)),
+            Edit::SetBoundary(NodeId(3), Side::East, side(2, BoundaryKind::Wall)),
         ],
     );
     let map = editor.map().dungeon().clone();
@@ -755,6 +755,232 @@ fn a_blocked_paste_changes_nothing_and_says_why() {
     assert_eq!(editor.map().dungeon(), &map);
     assert_eq!(editor.revision(), 0);
     assert!(!editor.can_undo());
+}
+
+#[test]
+fn copied_wall_keeps_protected_sides_but_other_differing_kinds_still_refuse() {
+    for incoming in [
+        BoundaryKind::Wall,
+        BoundaryKind::Door,
+        BoundaryKind::Opening,
+    ] {
+        for existing in [
+            BoundaryKind::Wall,
+            BoundaryKind::Door,
+            BoundaryKind::Opening,
+        ] {
+            let dir = TestDir::new();
+            let target = cell(6, 0, 0).edge(Side::West);
+            // Exhaust the boundary allocator: keeping an authored side must not need an ID.
+            let retained = side(u64::MAX, existing);
+            let mut editor = session(
+                &dir,
+                &[cell(0, 0, 0), cell(1, 0, 0), cell(6, 0, 0)],
+                &[
+                    Edit::SetBoundary(NodeId(1), Side::East, side(1, incoming)),
+                    Edit::SetBoundary(NodeId(3), Side::West, retained),
+                ],
+            );
+            assert!(editor.copy(&Selection {
+                filter: Filter {
+                    floors: false,
+                    boundaries: true,
+                },
+                ..active((0, 0), (1, 0))
+            }));
+            let copy = editor.clipboard().unwrap().clone();
+            let before = editor.map().dungeon().clone();
+            let compiled = editor.compiled().clone();
+            let revision = editor.revision();
+            let history = (editor.can_undo(), editor.can_redo(), editor.unsaved());
+            let placement = editor.placement((6, 0)).unwrap();
+            let kept = incoming == existing || incoming == BoundaryKind::Wall;
+            if kept {
+                assert!(placement.valid(), "{incoming:?} onto {existing:?}");
+                assert_eq!(placement.boundaries, [(target, existing, SideState::Kept)]);
+                assert_eq!(editor.paste((6, 0)), Ok(false));
+            } else {
+                assert_eq!(placement.problems, [Problem::EdgeOccupied(target)]);
+                assert_eq!(
+                    placement.boundaries,
+                    [(target, incoming, SideState::Blocked)]
+                );
+                assert_eq!(
+                    editor.paste((6, 0)),
+                    Err(PasteError::Blocked(Problem::EdgeOccupied(target)))
+                );
+            }
+            assert!(placement.edits().is_empty());
+            assert_eq!(editor.map().dungeon(), &before);
+            assert_eq!(editor.map().dungeon().boundaries()[&target], retained);
+            assert_eq!(editor.map().dungeon().next_boundary_id(), None);
+            assert_eq!(editor.compiled(), &compiled);
+            assert_eq!(editor.revision(), revision);
+            assert_eq!(
+                (editor.can_undo(), editor.can_redo(), editor.unsaved()),
+                history
+            );
+            assert_eq!(editor.clipboard(), Some(&copy));
+        }
+    }
+}
+
+#[test]
+fn a_turned_and_mirrored_wall_preview_keeps_the_actual_protected_kind() {
+    let source = dungeon(
+        &[cell(0, 0, 0)],
+        &[Edit::SetBoundary(
+            NodeId(1),
+            Side::West,
+            side(1, BoundaryKind::Wall),
+        )],
+    );
+    let copy = Clipboard::copy(
+        &source,
+        &Selection {
+            filter: Filter {
+                floors: false,
+                boundaries: true,
+            },
+            ..active((0, 0), (0, 0))
+        },
+        tenths(0),
+    )
+    .unwrap()
+    .rotated_clockwise()
+    .mirrored();
+    assert_eq!((copy.width(), copy.depth()), (1, 0));
+    for kind in [BoundaryKind::Door, BoundaryKind::Opening] {
+        // Negative coordinates at a fractional height, with a different ID.
+        let cell = cell(-3, -2, -5);
+        let retained = side(9, kind);
+        let target = dungeon(
+            &[cell],
+            &[Edit::SetBoundary(NodeId(1), Side::North, retained)],
+        );
+        let placement = copy.place(&target, (-3, -2), tenths(-5));
+        assert!(placement.valid());
+        assert_eq!(
+            placement.boundaries,
+            [(cell.edge(Side::North), kind, SideState::Kept)]
+        );
+        assert!(placement.edits().is_empty());
+        assert_eq!(target.edited(placement.edits()).unwrap(), target);
+    }
+}
+
+#[test]
+fn mixed_paste_keeps_protected_side_and_allocates_only_what_is_new_or_refuses_atomically() {
+    for protected in [BoundaryKind::Door, BoundaryKind::Opening] {
+        for clash in [false, true] {
+            let dir = TestDir::new();
+            let kept = side(99, protected);
+            let west = side(
+                100,
+                if clash {
+                    BoundaryKind::Wall
+                } else {
+                    BoundaryKind::Door
+                },
+            );
+            let mut editor = session(
+                &dir,
+                &[cell(0, 0, 0), cell(7, 0, 0), cell(5, 0, 0)],
+                &[
+                    Edit::SetBoundary(NodeId(1), Side::East, side(10, BoundaryKind::Wall)),
+                    Edit::SetBoundary(NodeId(1), Side::West, side(11, BoundaryKind::Door)),
+                    Edit::SetBoundary(NodeId(1), Side::North, side(12, BoundaryKind::Wall)),
+                    Edit::SetBoundary(NodeId(2), Side::West, kept),
+                    Edit::SetBoundary(NodeId(3), Side::East, west),
+                ],
+            );
+            let before = editor.map().dungeon().clone();
+            let compiled = editor.compiled().clone();
+            assert!(editor.copy(&active((0, 0), (0, 0))));
+            let copy = editor.clipboard().unwrap().clone();
+            let target = cell(6, 0, 0);
+            let placement = editor.placement((6, 0)).unwrap();
+            assert_eq!(placement.floors, [(target, true)]);
+            assert_eq!(placement.boundaries.len(), 3);
+            assert!(placement.boundaries.contains(&(
+                target.edge(Side::East),
+                protected,
+                SideState::Kept
+            )));
+            assert!(placement.boundaries.contains(&(
+                target.edge(Side::North),
+                BoundaryKind::Wall,
+                SideState::New
+            )));
+            let revision = editor.revision();
+            if clash {
+                assert!(placement.boundaries.contains(&(
+                    target.edge(Side::West),
+                    BoundaryKind::Door,
+                    SideState::Blocked
+                )));
+                assert_eq!(
+                    placement.problems,
+                    [Problem::EdgeOccupied(target.edge(Side::West))]
+                );
+                assert_eq!(
+                    editor.paste((6, 0)),
+                    Err(PasteError::Blocked(placement.problems[0]))
+                );
+                assert_eq!(editor.map().dungeon(), &before);
+                assert_eq!(editor.compiled(), &compiled);
+                assert_eq!(editor.revision(), revision);
+                assert!(!editor.can_undo() && !editor.can_redo() && !editor.unsaved());
+                assert_eq!(
+                    editor.map().dungeon().next_boundary_id(),
+                    Some(BoundaryId(101))
+                );
+                assert_eq!(editor.map().dungeon().next_node_id(), Some(NodeId(4)));
+            } else {
+                assert!(placement.valid());
+                assert!(placement.boundaries.contains(&(
+                    target.edge(Side::West),
+                    BoundaryKind::Door,
+                    SideState::Kept
+                )));
+                let expected = before
+                    .edited(&[
+                        Edit::Paint(NodeId(4), target),
+                        Edit::SetBoundary(NodeId(4), Side::North, side(101, BoundaryKind::Wall)),
+                    ])
+                    .unwrap();
+                assert_eq!(editor.paste((6, 0)), Ok(true));
+                assert_eq!(editor.map().dungeon(), &expected);
+                assert_eq!(
+                    editor.map().dungeon().boundaries()[&target.edge(Side::East)],
+                    kept
+                );
+                assert_eq!(
+                    editor.map().dungeon().boundaries()[&target.edge(Side::West)],
+                    west
+                );
+                assert_eq!(
+                    editor.map().dungeon().next_boundary_id(),
+                    Some(BoundaryId(102))
+                );
+                assert_eq!(editor.revision(), revision + 1);
+                assert!(editor.undo());
+                assert_eq!(editor.map().dungeon().boundaries(), before.boundaries());
+                assert_eq!(editor.map().dungeon().floors(), before.floors());
+                assert_eq!(
+                    editor.map().dungeon().next_boundary_id(),
+                    Some(BoundaryId(102))
+                );
+                assert!(!editor.can_undo());
+                assert!(editor.redo());
+                assert_eq!(editor.map().dungeon(), &expected);
+                editor.save().unwrap();
+                let reopened = Session::open(&dir.0, None).unwrap();
+                assert_eq!(reopened.map().dungeon(), &expected);
+            }
+            assert_eq!(editor.clipboard(), Some(&copy));
+        }
+    }
 }
 
 #[test]

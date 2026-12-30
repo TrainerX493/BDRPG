@@ -16,4 +16,4 @@ Saving into another folder is no longer last-writer-wins. Save As replaces only 
 
 ## Amendment, 2026-12-30 (#167)
 
-Native project version 3 replaces version 2. All Walls are saved Boundary records regardless of how the floor brush placed them; an explicit Opening and an absent side remain distinct. Auto Wall is a future brush preference, not a load/compile instruction. Earlier v1/v2 maps are refused unchanged, without a converter (owner [decision](https://github.com/TrainerX493/BDRPG/issues/167#issuecomment-8230870299)). The native sample is authored again in the supported format; Browser Workshop history is unchanged.
+Native project version 3 replaces version 2. All Walls are saved Boundary records regardless of how the floor brush placed them; an explicit Opening and an absent side remain distinct. Auto Wall is a future floor-paint/removal preference, not a load/compile instruction. Earlier v1/v2 maps are refused unchanged, without a converter (owner [decision](https://github.com/TrainerX493/BDRPG/issues/167#issuecomment-8230870299)). The native sample is authored again in the supported format; Browser Workshop history is unchanged.
