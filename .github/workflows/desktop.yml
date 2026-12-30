@@ -9,10 +9,13 @@ on:
       - src/**
       - fixtures/**
       - Cargo.toml
+      - Cargo.lock
       - rust-toolchain.toml
       - tools/native-check.py
       - tools/verify-desktop.sh
-      # verify-desktop.sh runs these two.
+      # The native check opens this example's project, and verify-desktop.sh runs the two probes.
+      - examples/demo_project.rs
+      - examples/support/**
       - docs/reviews/evidence/2026-12-12-i44-input/**
       - docs/reviews/evidence/2026-12-12-i58-portal/**
       - .github/workflows/desktop.yml
@@ -99,7 +102,9 @@ jobs:
       - if: matrix.cache == 'release'
         run: cargo fetch --locked
       - if: matrix.cache == 'release'
-        run: cargo build --release --locked
+        run: |
+          cargo build --release --locked
+          sha256sum "$PWD/target/release/bdrpg-editor" | tee "$RUNNER_TEMP/editor.sha256"
       - if: matrix.cache == 'release'
         run: ../tools/verify-desktop.sh
       - name: Paint, save, pan and zoom in the release build
@@ -107,6 +112,8 @@ jobs:
         working-directory: .
         run: |
           trap 'cat "$RUNNER_TEMP/native/result.json"' EXIT
+          # The editor is still the one that the build step made.
+          sha256sum --check "$RUNNER_TEMP/editor.sha256"
           cargo run --release --locked --example demo_project -- "$RUNNER_TEMP/abbey"
           tools/native-check.py desktop/target/release/bdrpg-editor "$RUNNER_TEMP/abbey" "$RUNNER_TEMP/native"
       - name: Keep the native check's pictures and logs

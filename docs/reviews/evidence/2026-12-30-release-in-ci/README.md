@@ -14,9 +14,9 @@ GitHub's `ubuntu-24.04` runners, one run each, in seconds. Queue time isn't coun
 
 The warm 201 seconds are 33 for the build, 101 for `verify-desktop.sh`, 22 for the native check with its example project, and the rest for setup. Its cache takes 529 MB.
 
-By hand, a fresh review spent 291 seconds on the build and 77 on `verify-desktop.sh` (4-core cloud machine, `ddf10e28`). So a round waits about a minute longer, and a fresh review is about six minutes shorter.
+By hand, a fresh review spent 291 seconds on the build and 77 on `verify-desktop.sh` (4-core cloud machine, `ddf10e28`). So a round waits about a minute longer, and a fresh review is about six minutes shorter. Both are single samples from different machines.
 
-A pull request that changes a manifest, a lock file or `desktop.yml` starts from master's newest cache and compiles the difference. Without any cache, as before master has saved its first one, a round takes 9 to 11 minutes.
+A pull request that changes a manifest, a lock file or `desktop.yml` starts from master's newest cache and compiles the difference. Without any cache, a round takes 9 to 11 minutes. The key covers `desktop.yml`, so the first run on master after this change starts all four jobs from nothing and saves all four caches.
 
 ## Does it fail on a broken release?
 
