@@ -9,7 +9,15 @@ on:
       - src/**
       - fixtures/**
       - Cargo.toml
+      - Cargo.lock
       - rust-toolchain.toml
+      - tools/native-check.py
+      - tools/verify-desktop.sh
+      # The native check opens this example's project, and verify-desktop.sh runs the two probes.
+      - examples/demo_project.rs
+      - examples/support/**
+      - docs/reviews/evidence/2026-12-12-i44-input/**
+      - docs/reviews/evidence/2026-12-12-i58-portal/**
       - .github/workflows/desktop.yml
   pull_request:
     paths: *inputs
@@ -21,7 +29,7 @@ permissions:
   contents: read
 
 jobs:
-  # Three jobs side by side, because each one alone takes minutes. Together they run every check.
+  # Four jobs side by side, because each one alone takes minutes. Together they run every check.
   desktop:
     name: ${{ matrix.name }}
     strategy:
@@ -40,6 +48,11 @@ jobs:
           - name: tests with remote control
             cache: tests-remote
             test: cargo test --locked --features remote
+          # The release build with its tests, and real pointer and key input on a private headless
+          # display. A review of this exact revision may count it (docs/development/WORKFLOW.md).
+          - name: release build and native checks
+            cache: release
+            packages: sway grim mesa-vulkan-drivers dbus python3-gi
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -55,7 +68,7 @@ jobs:
       - name: Install Bevy's Linux packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends g++ pkg-config libx11-dev libasound2-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
+          sudo apt-get install -y --no-install-recommends g++ pkg-config libx11-dev libasound2-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev ${{ matrix.packages }}
       - name: Install the pinned Rust toolchain
         run: |
           rustup toolchain install
@@ -86,10 +99,37 @@ jobs:
         run: cargo build --locked
       - if: matrix.test
         run: ${{ matrix.test }}
+      - if: matrix.cache == 'release'
+        run: cargo fetch --locked
+      - if: matrix.cache == 'release'
+        run: |
+          cargo build --release --locked
+          sha256sum "$PWD/target/release/bdrpg-editor" | tee "$RUNNER_TEMP/editor.sha256"
+      - if: matrix.cache == 'release'
+        run: ../tools/verify-desktop.sh
+      - name: Paint, save, pan and zoom in the release build
+        if: matrix.cache == 'release'
+        working-directory: .
+        run: |
+          trap 'cat "$RUNNER_TEMP/native/result.json"' EXIT
+          # The editor is still the one that the build step made.
+          sha256sum --check "$RUNNER_TEMP/editor.sha256"
+          cargo run --release --locked --example demo_project -- "$RUNNER_TEMP/abbey"
+          tools/native-check.py desktop/target/release/bdrpg-editor "$RUNNER_TEMP/abbey" "$RUNNER_TEMP/native"
+      - name: Keep the native check's pictures and logs
+        if: always() && matrix.cache == 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-check
+          path: |
+            ${{ runner.temp }}/native/*.png
+            ${{ runner.temp }}/native/*.json*
+            ${{ runner.temp }}/native/*.log
+          retention-days: 7
       # Every run compiles this repository's own crates again, so the cache leaves them out.
       - name: Remove what the cache doesn't need
         if: github.ref == 'refs/heads/master' && steps.cache.outputs.cache-hit != 'true'
-        run: cargo clean --locked -p bdrpg -p bdrpg-editor -p editor-model
+        run: cargo clean --locked ${{ matrix.cache == 'release' && '--release' || '' }} -p bdrpg -p bdrpg-editor -p editor-model
       - name: Save the Cargo cache
         if: github.ref == 'refs/heads/master' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
