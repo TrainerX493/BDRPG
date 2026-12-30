@@ -1,6 +1,6 @@
 # The editor's tests draw whole frames on the processor, and most of their time went to these
 # libraries: colors, text and drawing. Compiled with opt-level 1, the tests take under half the time.
-# Debug assertions and overflow checks stay on, and the editor and kernel keep opt-level 0.
+# The editor and kernel keep opt-level 0.
 [profile.test.package]
 accesskit = { opt-level = 1 }
 accesskit_consumer = { opt-level = 1 }
@@ -17,3 +17,8 @@ read-fonts = { opt-level = 1 }
 skrifa = { opt-level = 1 }
 vello_common = { opt-level = 1 }
 vello_cpu = { opt-level = 1 }
+
+# Every library keeps its debug assertions and overflow checks, whatever a local profile says.
+[profile.test.package."*"]
+debug-assertions = true
+overflow-checks = true

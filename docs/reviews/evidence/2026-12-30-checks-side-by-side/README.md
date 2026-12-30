@@ -20,9 +20,11 @@ Three things made the single job slow:
 - Its cache was saved before #377 changed the test profile. The key didn't cover the profile, and an exact match is never saved again, so every run compiled the same 15 to 20 libraries twice, 54 and 60 seconds in [this run](https://github.com/TrainerX493/BDRPG/actions/runs/52616134602). The new key covers the files that decide how dependencies compile.
 - The tests themselves took 136 and 137 seconds there.
 
-The three caches take 1.9 GB together (570, 607 and 755 MB). The old one took 2.1 GB. Only master saves them, because a pull request run can't read what its branch's pushes saved, and the branch's second key had already grown to 2.5 GB.
+The three caches take 1.9 GB together (570, 607 and 755 MB). The old one took 2.1 GB. Only master saves these three, because a pull request run can't read what its branch's pushes saved, and the branch's second key had already grown to 2.5 GB.
 
 So a branch that changes a manifest, the test profile or `desktop.yml` compiles the difference from master's cache on every push. Other branches get master's cache whole.
+
+Verify's two caches are saved as before, by branches and pull requests too.
 
 ## The verify checks
 
