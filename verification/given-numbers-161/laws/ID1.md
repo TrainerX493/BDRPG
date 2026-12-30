@@ -59,8 +59,8 @@ A signature would cover exactly these files:
 
 | File | SHA-256 |
 | --- | --- |
-| `statements.bend` | `cd3465d83805950787e076e3a1bd14ab4615967660f64022b3b08546e94464c9` |
-| `subject.bend` | `5efa71f559614bd44bdb9b372f032f273c885b45a3b9bc005ba2569d8e6ce830` |
+| `statements.bend` | `3a972da2cd9380dbb5ed4ab53616a6709012d29e5ad48292e962fc68333c9287` |
+| `subject.bend` | `47a1556946b2ce2bfa7ffac19f0a356992bd40b277377110a2515883a8de932c` |
 | Bend 2.0.41 `base.bend` | `bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a` |
 
 The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](../../toolchains/bend-2.0.41/README.md).

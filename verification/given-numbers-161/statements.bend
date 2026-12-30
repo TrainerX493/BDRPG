@@ -59,8 +59,9 @@ def add(things: List<&2, M.Thing>) -> List<&2, M.Edit>:
 def offered(history: List<&2, M.Step>, new: List<&2, New>, +kind: Nat) -> List<&2, M.Thing>:
   numbered(new, kind, M.next(M.run(history), kind))
 
-# Whatever was done to the map: a change that adds new things with the numbers that the game offers
-# goes through. All of them are on the map, and so is everything that was there before.
+# Whatever was done to the map: a change that only adds new things of one kind, with the numbers
+# that the game offers, goes through. All of them are on the map, and so is everything that was there
+# before.
 law the_next_numbers_work:
   for history: List<&2, M.Step>
   for new: List<&2, New>

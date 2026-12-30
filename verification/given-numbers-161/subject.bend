@@ -26,8 +26,9 @@ type Step is Data:
 type Number is Data:
   Number{kind: Nat, number: Nat}
 
-# One state of the map: what is on it, oldest first, and every number that it ever gave out, latest
-# first. The game keeps only the highest one of each kind. Here too, only that one matters.
+# One state of the map: what is on it, oldest first, and every number that it ever gave out, in any
+# order and maybe more than once. The game keeps only the highest one of each kind. Here too, only
+# that one matters.
 type Version is Data:
   Version{things: List<&2, Thing>, used: List<&2, Number>}
 

@@ -326,9 +326,9 @@ ROOTS
 check_given_numbers() (
     cd verification/given-numbers-161 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
-cd3465d83805950787e076e3a1bd14ab4615967660f64022b3b08546e94464c9  statements.bend
-5efa71f559614bd44bdb9b372f032f273c885b45a3b9bc005ba2569d8e6ce830  subject.bend
-4a98da92842f95eb9107d128bcdecd2b5824886b87c75e70ec4dbf72d17e6e22  SOURCES.sha256
+3a972da2cd9380dbb5ed4ab53616a6709012d29e5ad48292e962fc68333c9287  statements.bend
+47a1556946b2ce2bfa7ffac19f0a356992bd40b277377110a2515883a8de932c  subject.bend
+4b74c042f8192f2346e6ac19baa16d7429b443ca9788d0537356b25a20a041aa  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

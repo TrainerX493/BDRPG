@@ -158,7 +158,11 @@ Of [PR #403][g-id1-pr], which added ID1 and the comparison with its model.
 |---|---|---|---|
 | R1 | `94ddeb03` | [PASS WITH FOLLOW-UPS][g-id1-r1]: four Low, two suggestions | The Low: the comment above the third law, in a file to sign, said a little more than the law. The law's page didn't list that a refused change could half-happen. A number in the evidence counted something else too, and a link in the PR text was broken. The suggestions: the page says what cut and paste gives, which law ADR 0007 decided already, and which two other edits take things along |
 
-The fixes after R1 have had no review of their own.
+Every other comment in the two files to sign was read against its code once more
+after R1. Two said something wrong: the one above the second law left out that all
+the new things are of one kind, and the model's list of used numbers doesn't keep
+the latest first after Undo. Both are right now, so both files have new hashes. No
+code in them changed. The fixes after R1 have had no review of their own.
 
 ## Open correspondence boundary
 
