@@ -1,0 +1,13 @@
+diff --git a/desktop/src/dialogs.rs b/desktop/src/dialogs.rs
+index 88d69211..20cdc5db 100644
+--- a/desktop/src/dialogs.rs
++++ b/desktop/src/dialogs.rs
+@@ -219,6 +219,8 @@ fn perform(editor: &mut Editor, after: After) {
+ /// Save the open project where it is. `then` runs only once every edit is saved.
+ pub fn save_current(editor: &mut Editor, then: Option<After>) {
+     editor.dialog = None;
++    #[cfg(not(debug_assertions))]
++    return;
+     match editor.session.save() {
+         Ok(report) => saved(editor, report, then),
+         Err(SaveError::Changed) => warn_changed(editor),
