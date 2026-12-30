@@ -56,23 +56,26 @@ After independently verifying the registered target, durable receipt and quiesce
 tools/generated-cleanup.py process-review-context ID --operation handback \
   --ref z-stack-evidence --pin PIN --path pr-N/handback-receipt.json --receipt-sha256 RECEIPT_SHA
 # Independently prepare the exact private review envelope; obtain owner approval of its SHA.
-tools/generated-cleanup.py authorize-review ID --operation handback \
+(umask 077; set -o noclobber; tools/generated-cleanup.py authorize-review ID --operation handback \
   --proof review-NONCE.json --sha256 REVIEW_SHA --confirm \
-  --ref z-stack-evidence --pin PIN --path pr-N/handback-receipt.json --receipt-sha256 RECEIPT_SHA
-tools/generated-cleanup.py handback ID --ref z-stack-evidence \
-  --pin PIN --path pr-N/handback-receipt.json --sha256 RECEIPT_SHA \
-  --process-review-sha256 REVIEW_SHA
+  --ref z-stack-evidence --pin PIN --path pr-N/handback-receipt.json --receipt-sha256 RECEIPT_SHA > "$PRIVATE_AUTH")
+# Only after successful authorization, with the new private receipt:
+jq -er .activation_token "$PRIVATE_AUTH" | tools/generated-cleanup.py handback ID \
+  --ref z-stack-evidence --pin PIN --path pr-N/handback-receipt.json --sha256 RECEIPT_SHA \
+  --process-review-sha256 REVIEW_SHA --process-review-token-stdin
 # A later exact report requires a DIFFERENT nonce and separately approved digest:
 tools/generated-cleanup.py process-review-context ID --operation report
-# Prepare a fresh envelope and authorize-review as above, with --operation report and no receipt flags.
-tools/generated-cleanup.py report --id ID --process-review-sha256 NEW_REVIEW_SHA
+# Prepare a fresh envelope and authorize-review as above, with --operation report,
+# no receipt flags and a distinct new private output receipt.
+jq -er .activation_token "$NEW_PRIVATE_AUTH" | tools/generated-cleanup.py report --id ID \
+  --process-review-sha256 NEW_REVIEW_SHA --process-review-token-stdin
 # Revoke an unused grant instead:
 tools/generated-cleanup.py revoke-review ID --sha256 REVIEW_SHA --confirm
 ```
 
 - Prepare `review-NONCE.json` in the private registry's `process-reviews/` directory (0700; regular, single-linked 0600 file, nonsymlink private ancestors). The envelope schema is `bdrpg-generated-process-review-v1`: exact context `binding`, random 32-hex `nonce`, `issued_at`/`expires_at` (wall seconds), `issued_boot_ns`/`expires_boot_ns` (boot nanoseconds), `processes` and `reviewed_reasons`. Each reason names the same exact PID and a concrete independent justification. The private identity schema is defined by `PROCESS_PROOF_FIELDS` and `validate_process_proofs` in the tool. Both clocks must be within a maximum 120-second interval; stale/reused/mismatched proof holds. Never publish this file, raw identities, unit names or reasons.
-- Independent review must establish exact UID/PID start ticks, parent, comm, cgroup, live unit scope and why each opaque process cannot be part of this operation. A matching service/scope is not itself proof. No generic allowlist, blanket unit exclusion or self-approval. Known build/editor, readable relevant paths, unknown opaque PID, reused/changed identity or scope always hold. Do not manufacture system metadata. `--confirm` attests separately obtained owner approval of the exact private digest, target, epoch and operation; it is not a cryptographic identity check. Do not pass it on your own authority.
-- The locked, private version-3 journal durably consumes an authorized grant before live use checks; revocation and refusal leave terminal tombstones. Record, source, PR, protected receipt, verifier, host namespace, dual clocks and exact private bytes are rechecked before/after scans. The same report attempt does both process checks; a different operation needs a different digest. Any HOLD, interruption or uncertain save stops the certified workflow; do not retry, clear a tombstone, repair the registry, or use an authorization whose save was uncertain.
+- Independent review must establish exact UID/PID start ticks, parent, comm, cgroup, live unit scope and why each opaque process cannot be part of this operation. A matching service/scope is not itself proof. No generic allowlist, blanket unit exclusion or self-approval. Known build/editor, readable relevant paths, unknown opaque PID, reused/changed identity or scope always hold. The reviewed reader rejects restricted or ambiguous procfs mounts; before real activation independently establish the ordinary full host PID view. Do not manufacture system metadata. `--confirm` attests separately obtained owner approval of the exact private digest, target, epoch and operation; it is not a cryptographic identity check. Do not pass it on your own authority. Successful authorization alone emits a private random one-use activation token (only its hash is stored); pipe the private token through stdin, never argv, history, shared logs or a public receipt.
+- The locked, private version-3 journal durably consumes an authorized grant before live use checks; revocation and refusal leave terminal tombstones. Record, source, PR, protected receipt, verifier, host namespace, dual clocks and exact private bytes are rechecked before/after the main process predicate, then final unit and current process paths before any lease/plan result. The same report attempt does both process checks; a different operation needs a different digest. Counts are distinct reviewed opaque identities used across those scans. Any HOLD, interruption or uncertain save stops the certified workflow; do not retry, clear a tombstone, downgrade/repair the registry, or use an authorization whose save was uncertain. An older verifier must HOLD when it cannot read version 3. Terminal save failure may have persisted either state: independently reconcile the exact ledger before continuing, never assume HOLD means the prior lease is intact.
 - The cooperative lease/lock and immediate descriptor checks do not defeat a hostile process renaming paths or using an already-open descriptor. Require actual quiescence and claim before reuse. Ordinary commands without an explicit grant retain their default fail-closed scan. A report is a snapshot only; never treat it as cleanup approval.
 
 Current verification is isolated synthetic registry, process/unit and Git observations through the actual CLI entry point. Run `python3 -IB tests/generated-cleanup.py`. No real proof was prepared or authorized, no real handback retried, and no real target cleaned in this draft.

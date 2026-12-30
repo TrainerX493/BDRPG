@@ -12,11 +12,13 @@ from collections import Counter
 from contextlib import contextmanager
 import fcntl
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import selectors
+import secrets
 import signal
 import stat
 import subprocess
@@ -612,13 +614,13 @@ class Backend:
             return "PROCESS_CHECK_UNAVAILABLE"
         return None
 
-    def reviewed_process_scan(self, paths, proofs, check_live):
+    def reviewed_process_scan(self, paths, proofs, check_live, final_context):
         """For a durably consumed exact review only; never authorizes a lease/apply."""
         try:
             check_live()
             with live_proc_directory() as fd:
                 return reviewed_process_scan_with_reader(self, paths, proofs,
-                                                         LiveProcReader(fd), check_live)
+                                                         LiveProcReader(fd), check_live, final_context)
         except (OSError, ValueError, TypeError, KeyError, UnicodeError):
             raise Hold("PROCESS_CHECK_UNAVAILABLE") from None
 
@@ -1177,6 +1179,25 @@ def reviewed_relevant_path(paths, path):
     return False
 
 
+def verify_visible_proc_mount(mountinfo, device):
+    """Reject restricted/ambiguous procfs views before an exact review scan."""
+    mounts = []
+    for line in mountinfo.splitlines():
+        fields = line.split()
+        need(len(fields) >= 10 and "-" in fields, "PROCESS_CHECK_UNAVAILABLE")
+        separator = fields.index("-")
+        need(separator >= 6 and len(fields) == separator + 4, "PROCESS_CHECK_UNAVAILABLE")
+        if fields[4] == "/proc":
+            mounts.append((fields, separator))
+    need(len(mounts) == 1, "PROCESS_CHECK_UNAVAILABLE")
+    fields, separator = mounts[0]
+    need(fields[2] == device and fields[3] == "/" and fields[separator + 1] == "proc",
+         "PROCESS_CHECK_UNAVAILABLE")
+    options = fields[5].split(",") + fields[separator + 3].split(",")
+    need(all(not x.startswith("hidepid=") or x in ("hidepid=0", "hidepid=off")
+             for x in options) and "subset=pid" not in options, "PROCESS_CHECK_UNAVAILABLE")
+
+
 @contextmanager
 def live_proc_directory():
     """Fixed actual procfs, pinned to the caller's PID namespace during a scan."""
@@ -1188,6 +1209,10 @@ def live_proc_directory():
             need(identity(os.lstat("/proc")) == expected and
                  os.readlink("self", dir_fd=fd) == str(os.getpid()),
                  "PROCESS_CHECK_UNAVAILABLE")
+            device = os.fstat(fd).st_dev
+            with proc_subdirectory(fd, (str(os.getpid()),)) as self_fd:
+                verify_visible_proc_mount(read_proc_text(self_fd, "mountinfo"),
+                                          f"{os.major(device)}:{os.minor(device)}")
 
         verify()
         yield fd
@@ -1407,7 +1432,7 @@ def final_reviewed_paths(paths, proofs, reader, used):
     raise Hold("PROCESS_CHECK_UNAVAILABLE")
 
 
-def reviewed_process_scan_with_reader(backend, paths, proofs, reader, check_live):
+def reviewed_process_scan_with_reader(backend, paths, proofs, reader, check_live, final_context):
     """Shared #410/#417 scan for an exact already-consumed review, never a grant.
 
     Unit membership is not evidence against uncooperative absolute-path or open
@@ -1422,11 +1447,17 @@ def reviewed_process_scan_with_reader(backend, paths, proofs, reader, check_live
         reason = backend._reviewed_process_hold(paths, proofs, reader, used)
         need(reason is None, reason)
         check_live()
+        # Keep this reader and its identity history pinned across potentially
+        # slow final source/ref/receipt/space checks. The last unit and path
+        # observations must follow those checks, not precede remote I/O.
+        final_context()
         verify_reviewed_identities(backend, proofs, reader)
         check_live()
         final_reviewed_paths(paths, proofs, reader, used)
         check_live()
-        return len(used)
+        # Only this private set crosses into the attempt; public result counts
+        # distinct reviewed exceptions over both report scans.
+        return frozenset(used)
     except (OSError, ValueError, TypeError, KeyError, UnicodeError):
         raise Hold("PROCESS_CHECK_UNAVAILABLE") from None
 
@@ -1825,13 +1856,17 @@ def private_review_file(backend, name):
 
 def validate_process_grant(grant, nonce):
     keys = {"nonce", "id", "operation", "review_sha256", "file", "file_mark", "epoch",
-            "record_sha256", "target_commitment", "created_at", "updated_at", "stage", "reason"}
+            "record_sha256", "target_commitment", "activation_token_sha256",
+            "created_at", "updated_at", "stage", "reason"}
     need(isinstance(grant, dict) and set(grant) == keys and grant["nonce"] == nonce and
          valid_hex(nonce, ID) and valid_hex(grant["id"], ID) and
          grant["operation"] in ("handback", "report") and valid_hex(grant["review_sha256"], HEX64) and
          grant["file"] == f"review-{nonce}.json" and grant["stage"] in GRANT_STAGES and
          integer(grant["created_at"]) and integer(grant["updated_at"]) and
          isinstance(grant["reason"], str) and re.fullmatch(r"[A-Z0-9_]{1,100}", grant["reason"]),
+         "INVALID_PROCESS_REVIEW_GRANT")
+    need((grant["stage"] == "REFUSED" and grant["activation_token_sha256"] is None) or
+         (grant["stage"] != "REFUSED" and valid_hex(grant["activation_token_sha256"], HEX64)),
          "INVALID_PROCESS_REVIEW_GRANT")
     mark = grant["file_mark"]
     need(isinstance(mark, dict) and set(mark) == {"directory", "identity", "size", "mtime_ns", "ctime_ns"} and
@@ -1869,10 +1904,13 @@ def find_process_grant(data, record_id, digest, operation=None):
     return matches[0]
 
 
-def consume_process_grant(backend, data, record_id, operation, digest, save):
+def consume_process_grant(backend, data, record_id, operation, digest, activation_token, save):
     """Persist before even opening the proof or checking the current record."""
     grant = find_process_grant(data, record_id, digest, operation)
     need(grant["stage"] == "AUTHORIZED", "PROCESS_REVIEW_" + grant["stage"])
+    need(valid_hex(activation_token, HEX64) and
+         hmac.compare_digest(grant["activation_token_sha256"], sha(activation_token.encode("ascii"))),
+         "PROCESS_REVIEW_ACTIVATION_TOKEN_INVALID")
     # Even a failing live clock/context check cannot precede the durable burn.
     # updated_at remains the last observed timestamp until the terminal receipt.
     grant.update(stage="CONSUMED", reason="ATTEMPT_STARTED")
@@ -2132,7 +2170,7 @@ def reviewed_context(backend, data, record, operation, receipt_args):
          integer(host["uid"]) and host["uid"] == os.getuid(), "PROCESS_REVIEW_HOST_IDENTITY_UNAVAILABLE")
     binding = process_review_binding(record, operation, pr, master, evidence_tip, proof,
                                      host["boot_id"], host["pid_namespace"])
-    return {"binding": binding, "proof": proof, "worktree": worktree, "receipt": receipt}
+    return {"binding": binding, "proof": proof, "worktree": worktree, "receipt": receipt, "free": free}
 
 
 def authorize_process_review(backend, data, args, save):
@@ -2155,6 +2193,7 @@ def authorize_process_review(backend, data, args, save):
                  "epoch": None if record is None else record["epoch"],
                  "record_sha256": None if record is None else sha(canonical(record)),
                  "target_commitment": None if record is None else target_commitment(record),
+                 "activation_token_sha256": None,
                  "created_at": when, "updated_at": when, "stage": "REFUSED",
                  "reason": "AUTHORIZATION_NOT_COMPLETED"}
         grants[nonce] = grant
@@ -2169,17 +2208,26 @@ def authorize_process_review(backend, data, args, save):
             wall, boot = backend.review_clock()
             validate_review_payload(env, record, context["binding"], wall, boot)
             need(read() == raw, "PROCESS_REVIEW_FILE_CHANGED")
+            # A failed fsync after rename may leave AUTHORIZED visible. An
+            # unreturned random activation token makes that grant unusable.
+            # Never persist the plaintext or include it in public receipts.
+            activation_token = secrets.token_hex(32)
+            grant["activation_token_sha256"] = sha(activation_token.encode("ascii"))
             grant_transition(backend, grant, "AUTHORIZED", "OWNER_REVIEW_ATTESTED", save)
         except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError) as error:
             reason = str(error) if isinstance(error, Hold) else "PROCESS_REVIEW_AUTHORIZATION_FAILED"
             if not re.fullmatch(r"[A-Z0-9_]{1,100}", reason):
                 reason = "PROCESS_REVIEW_AUTHORIZATION_FAILED"
-            # If the AUTHORIZED save itself failed, the durable earlier
-            # REFUSED tombstone remains; do not attempt to rewrite uncertainty.
+            # If the AUTHORIZED save itself failed, the earlier REFUSED result
+            # or the new authorization hash may be visible. No token was
+            # returned; do not rewrite uncertain durable state.
             if grant["stage"] == "REFUSED":
+                grant["activation_token_sha256"] = None
                 grant_transition(backend, grant, "REFUSED", reason, save)
             raise
-        return public_process_grant(grant)
+        # This *private* one-use capability is emitted only after the complete
+        # authorization save (including directory fsync) returned successfully.
+        return {**public_process_grant(grant), "activation_token": activation_token}
 
 
 class LiveReviewedAttempt:
@@ -2190,7 +2238,7 @@ class LiveReviewedAttempt:
         self.raw, self.read, self.receipt_args, self.save = raw, read, receipt_args, save
         self.operation = grant["operation"]
         self.remaining = 1 if self.operation == "handback" else 2
-        self.used_count = 0
+        self.used_processes = set()
         self.env = decode_process_review(raw, grant["review_sha256"], LIVE_PROCESS_REVIEW_SCHEMA)
         need(self.env["nonce"] == grant["nonce"] and grant["stage"] == "CONSUMED" and
              record["id"] == grant["id"] and record["epoch"] == grant["epoch"] and
@@ -2225,18 +2273,23 @@ class LiveReviewedAttempt:
         self.check_gate()
         return context
 
+    @property
+    def used_count(self):
+        return len(self.used_processes)
+
     def scan(self):
         need(self.remaining > 0, "PROCESS_REVIEW_ATTEMPT_CLOSED")
         context = self.check_live()
         try:
             used = self.backend.reviewed_process_scan([context["worktree"], self.backend.root / self.record["target"]],
-                                                       self.proofs, self.check_gate)
-            need(integer(used) and used <= len(self.proofs), "PROCESS_REVIEW_INVALID_USE_COUNT")
-            self.check_live()
+                                                       self.proofs, self.check_gate, self.check_live)
+            need(isinstance(used, frozenset) and used <= self.proofs.keys(),
+                 "PROCESS_REVIEW_INVALID_USE_COUNT")
+            self.check_gate()
         except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError):
             self.remaining = 0
             raise
-        self.used_count = max(self.used_count, used)
+        self.used_processes.update(used)
         self.remaining -= 1
 
 
@@ -2321,15 +2374,20 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
                 need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
             else:
                 process_review.scan()
-            need(backend.ref(record["handback"]["ref"]) == evidence_tip and
-                 backend.ref("master") == master and
-                 pr_facts(backend, record["pr"]) == pr, "LIVE_REFS_CHANGED_DURING_CHECK")
-            free = backend.free_space()
-            conservative = free.get("conservative_available_bytes")
-            need(integer(conservative) and conservative >= FLOOR, "FREE_SPACE_GUARD_UNAVAILABLE")
-            if process_review is not None:
+            if process_review is None:
+                need(backend.ref(record["handback"]["ref"]) == evidence_tip and
+                     backend.ref("master") == master and
+                     pr_facts(backend, record["pr"]) == pr, "LIVE_REFS_CHANGED_DURING_CHECK")
+                free = backend.free_space()
+                conservative = free.get("conservative_available_bytes")
+                need(integer(conservative) and conservative >= FLOOR, "FREE_SPACE_GUARD_UNAVAILABLE")
+            else:
+                # The exact single-row reviewed report verified the full live
+                # context and final space inside its second pinned scan, then
+                # rechecked all process paths afterwards. No later remote query.
                 need(process_review.remaining == 0, "PROCESS_REVIEW_ATTEMPT_INCOMPLETE")
-                process_review.check_live()
+                process_review.check_gate()
+                free = process_review.context["free"]
             row.update(status="ELIGIBLE", reason="VERIFIED_REPORT_ONLY",
                        **plan(backend, record, worktree, master, evidence_tip, receipt, pr))
             if process_review is not None:
@@ -2344,7 +2402,9 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
     # An earlier row's plan cannot survive a later aggregate space failure.
     # Keep diagnostic rows and record the final observed bound, but strip all
     # candidate command plans if that bound is unavailable or unsafe.
-    if any(row["status"] == "ELIGIBLE" for row in rows):
+    # Reviewed reports are exact-id only; the final sample was inside their
+    # pinned process scan. Keep the normal aggregate guard on all ordinary reports.
+    if process_review is None and any(row["status"] == "ELIGIBLE" for row in rows):
         try:
             free = backend.free_space()
         except (Hold, OSError, ValueError, TypeError):
@@ -2724,7 +2784,8 @@ def granted_operation(backend, data, args, grant, save):
             if grant["operation"] == "handback":
                 attempt.scan()
                 need(attempt.remaining == 0, "PROCESS_REVIEW_ATTEMPT_INCOMPLETE")
-                context = attempt.check_live()
+                attempt.check_gate()
+                context = attempt.context
                 record["lease"] = "handed-back"
                 record["handback"] = context["proof"]
                 # Both lease and terminal receipt save together. Failure before
@@ -2736,7 +2797,7 @@ def granted_operation(backend, data, args, grant, save):
             rows = result["records"]
             need(len(rows) == 1 and rows[0]["id"] == record["id"], "PROCESS_REVIEW_REPORT_SCOPE_CHANGED")
             if rows[0]["status"] == "ELIGIBLE":
-                attempt.check_live()  # including the last aggregate storage sample
+                attempt.check_gate()  # final space/context already sampled before last path pass
                 reason = "REPORT_ELIGIBLE_ONLY"
             else:
                 reason = rows[0]["reason"]
@@ -2788,6 +2849,7 @@ def parser():
     h.add_argument("--path", required=True)
     h.add_argument("--sha256", required=True)
     h.add_argument("--process-review-sha256", help="one explicitly authorized exact private digest; default unchanged")
+    h.add_argument("--process-review-token-stdin", action="store_true", help="read the private authorization success token from stdin")
     c = sub.add_parser("claim", help="renew lease before any reuse; invalidate previous receipt")
     c.add_argument("id")
     h = sub.add_parser("hold", help="persist protection; no automatic unhold")
@@ -2798,6 +2860,7 @@ def parser():
     selection.add_argument("--id")
     selection.add_argument("--target")
     v.add_argument("--process-review-sha256", help="exact --id only, one separately authorized digest")
+    v.add_argument("--process-review-token-stdin", action="store_true", help="read the private authorization success token from stdin")
     x = sub.add_parser("process-review-context", help="read-only exact binding and clock for a private review; no PID scan")
     x.add_argument("id")
     x.add_argument("--operation", choices=("handback", "report"), required=True)
@@ -2820,11 +2883,12 @@ def parser():
     return p
 
 
-def main(argv=None, backend=None, stdout=None, stderr=None):
+def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
     args = parser().parse_args(argv)
     backend = Backend() if backend is None else backend
     stdout = sys.stdout if stdout is None else stdout
     stderr = sys.stderr if stderr is None else stderr
+    stdin = sys.stdin if stdin is None else stdin
     try:
         # Production disabled before registry or path/proof probes.
         if args.command == "apply":
@@ -2835,16 +2899,24 @@ def main(argv=None, backend=None, stdout=None, stderr=None):
         if getattr(args, "id", None):
             need(valid_hex(args.id, ID), "INVALID_RECORD_ID")
         review_digest = getattr(args, "process_review_sha256", None)
+        review_token_stdin = getattr(args, "process_review_token_stdin", False)
         if review_digest is not None:
             need(args.command in ("handback", "report") and getattr(args, "id", None) and
                  valid_hex(review_digest, HEX64), "PROCESS_REVIEW_EXACT_ID_AND_DIGEST_REQUIRED")
+            need(review_token_stdin, "PROCESS_REVIEW_ACTIVATION_TOKEN_REQUIRED")
+            # Bounded, explicit private input, never command-line/history.
+            activation_token = stdin.readline(66).removesuffix("\n")
+            need(valid_hex(activation_token, HEX64), "PROCESS_REVIEW_ACTIVATION_TOKEN_INVALID")
+        else:
+            need(not review_token_stdin, "PROCESS_REVIEW_EXACT_ID_AND_DIGEST_REQUIRED")
         if args.command in ("authorize-review", "revoke-review"):
             need(args.confirm and valid_hex(args.sha256, HEX64), "PROCESS_REVIEW_CONFIRMATION_REQUIRED")
         with registry(backend, create=args.command == "register") as (data, save):
             if review_digest is not None:
                 # No other branch (including apply) receives a reviewed process
                 # grant. Consume before *any* record, source, clock or proof check.
-                grant = consume_process_grant(backend, data, args.id, args.command, review_digest, save)
+                grant = consume_process_grant(backend, data, args.id, args.command, review_digest,
+                                              activation_token, save)
                 result = granted_operation(backend, data, args, grant, save)
             elif args.command == "process-review-context":
                 need(data is not None and args.id in data["records"], "UNKNOWN_REGISTRATION")
