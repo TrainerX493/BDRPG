@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
 
+# tools/verify.sh in two jobs side by side: the release tests take as long as everything else.
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -32,10 +33,10 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             target
-          key: verify-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: verify-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
+          key: verify-rest-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: verify-rest-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
       - run: cargo fetch --locked
-      - run: tools/verify.sh
+      - run: tools/verify.sh --rest
       # tools/verify.sh built target/Passage Workshop.html; check it in real Chromium.
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
@@ -49,3 +50,24 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  release-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the pinned Rust toolchain
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: verify-release-tests-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: verify-release-tests-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
+      - run: cargo fetch --locked
+      - run: tools/verify.sh --release-tests
