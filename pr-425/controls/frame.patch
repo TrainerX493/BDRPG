@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/inventory.rs
++++ b/desktop/src/workspace/inventory.rs
+@@ -821,7 +821,7 @@
+     editor.canvas.inspection.select(owner, target);
+     match action {
+         Action::Inspect => {}
+-        Action::Frame => editor.canvas.frame_selection(bounds),
++        Action::Frame => editor.canvas.frame_selection(bounds.translate(egui::vec2(1., 0.))),
+         Action::SetStart => {
+             if let Target::Tile(id) = target {
+                 editor.message = editor

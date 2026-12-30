@@ -1,0 +1,1014 @@
+[
+  {
+    "case": "1280x720@1",
+    "before": {
+      "model": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+      "ack_count": 35,
+      "min_wait_ms": 708,
+      "frames": [
+        {
+          "capture": "diag-frame",
+          "sha256": "7a4bc0f4268220b57554f950867ac4ab3a8e150e37ccf4d83e64e8a7af9c90c5",
+          "frame": [
+            210,
+            92,
+            919,
+            697
+          ],
+          "rect": [
+            [
+              7,
+              5
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "subdivisions": 4,
+          "world_center": [
+            2.0,
+            1.5
+          ],
+          "zoom_physical": 160.0,
+          "expected": [
+            524.5,
+            354.5,
+            604.5,
+            434.5
+          ],
+          "actual": [
+            522,
+            353,
+            606,
+            437
+          ],
+          "delta": [
+            -2.5,
+            -1.5,
+            1.5,
+            2.5
+          ]
+        }
+      ],
+      "result": {
+        "status": "passed",
+        "step": "input 08",
+        "reason": null,
+        "editor_sha256": "a0def0fab2a5c64900483f814f8de95ba9de0cb9d3da6a0a7ff58d5ebe83537c",
+        "project_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--view",
+          "2.5,0,28"
+        ],
+        "steps_sha256": "49f3dd4e21be4ae3c720cb9a1ab947606cb33a1cf60d3ae2c619d411433cc33b",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "actions": "47e7386d693f761b7afc3f0b6313f22bc79a1acd0b5758c8e862979df3a0899a",
+      "receipt": "58d3fc5fd5d00ca9317a17f05be1c745c64fccee1f76907ae46ff357bae8cc21"
+    },
+    "after": {
+      "model": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+      "ack_count": 57,
+      "min_wait_ms": 707,
+      "frames": [
+        {
+          "capture": "framed",
+          "sha256": "d4d79ebd8f1b28a63adedf4f60b42af0b9100e80bc6a181107a27b20eeada8d8",
+          "frame": [
+            210,
+            67,
+            919,
+            697
+          ],
+          "rect": [
+            [
+              33,
+              -14
+            ],
+            [
+              45,
+              -2
+            ]
+          ],
+          "subdivisions": 6,
+          "world_center": [
+            6.5,
+            -1.3333333333333333
+          ],
+          "zoom_physical": 155.5,
+          "expected": [
+            409.0,
+            226.5,
+            720.0,
+            537.5
+          ],
+          "actual": [
+            407,
+            225,
+            722,
+            540
+          ],
+          "delta": [
+            -2.0,
+            -1.5,
+            2.0,
+            2.5
+          ]
+        },
+        {
+          "capture": "only-frame",
+          "sha256": "068c45d81754208a166a40d2469843bab1e757d25bfb68501b18a8a4c889ae98",
+          "frame": [
+            210,
+            92,
+            919,
+            697
+          ],
+          "rect": [
+            [
+              -19,
+              3
+            ],
+            [
+              -8,
+              12
+            ]
+          ],
+          "subdivisions": 6,
+          "world_center": [
+            -2.25,
+            1.25
+          ],
+          "zoom_physical": 160.0,
+          "expected": [
+            417.83333333333337,
+            274.5,
+            711.1666666666666,
+            514.5
+          ],
+          "actual": [
+            416,
+            273,
+            713,
+            517
+          ],
+          "delta": [
+            -1.8333333333333712,
+            -1.5,
+            1.8333333333333712,
+            2.5
+          ]
+        },
+        {
+          "capture": "diag-frame",
+          "sha256": "c7959cb866e5543c1ca701c5d92552a10d5b4c3e38e090759da1ee31ccd9fe31",
+          "frame": [
+            210,
+            92,
+            919,
+            697
+          ],
+          "rect": [
+            [
+              7,
+              5
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "subdivisions": 4,
+          "world_center": [
+            2.0,
+            1.5
+          ],
+          "zoom_physical": 160.0,
+          "expected": [
+            524.5,
+            354.5,
+            604.5,
+            434.5
+          ],
+          "actual": [
+            522,
+            353,
+            606,
+            437
+          ],
+          "delta": [
+            -2.5,
+            -1.5,
+            1.5,
+            2.5
+          ]
+        }
+      ],
+      "result": {
+        "status": "passed",
+        "step": "input 11",
+        "reason": null,
+        "editor_sha256": "ed2355d9be70723d7899e54d87513afcbe3fca455cef7045d6268c91f8cad687",
+        "project_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--view",
+          "2.5,0,28"
+        ],
+        "steps_sha256": "49f3dd4e21be4ae3c720cb9a1ab947606cb33a1cf60d3ae2c619d411433cc33b",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "actions": "a264dc4aeb383cd296a13446a51822af2fff0e576370baee9825e3ad03379d80",
+      "receipt": "d24c8e8cba22ad8951be8fa23469aa57e2b7982c5b712203710130228c6979f7"
+    },
+    "identical_crops": {
+      "inspector": [
+        920,
+        120,
+        1279,
+        321
+      ],
+      "diagnostics": [
+        920,
+        120,
+        1279,
+        680
+      ],
+      "status": [
+        0,
+        698,
+        270,
+        720
+      ]
+    }
+  },
+  {
+    "case": "1280x720@1.5",
+    "before": {
+      "model": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+      "ack_count": 28,
+      "min_wait_ms": 781,
+      "frames": [
+        {
+          "capture": "diag-frame",
+          "sha256": "ffa3a88d4c27971e806b0f63682137a57c88ab9538461f47892c58102063544c",
+          "frame": [
+            315,
+            236,
+            739,
+            686
+          ],
+          "rect": [
+            [
+              7,
+              5
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "subdivisions": 4,
+          "world_center": [
+            2.0,
+            1.5
+          ],
+          "zoom_physical": 164.8,
+          "expected": [
+            485.8,
+            419.8,
+            568.2,
+            502.2
+          ],
+          "actual": [
+            483,
+            418,
+            571,
+            505
+          ],
+          "delta": [
+            -2.8000000000000114,
+            -1.8000000000000114,
+            2.7999999999999545,
+            2.8000000000000114
+          ]
+        }
+      ],
+      "result": {
+        "status": "passed",
+        "step": "input 05",
+        "reason": null,
+        "editor_sha256": "a0def0fab2a5c64900483f814f8de95ba9de0cb9d3da6a0a7ff58d5ebe83537c",
+        "project_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--view",
+          "2.5,0,28"
+        ],
+        "steps_sha256": "49f3dd4e21be4ae3c720cb9a1ab947606cb33a1cf60d3ae2c619d411433cc33b",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "actions": "211718f34c0c80a2cea9fbd886820be8b1505d0ef9788ec2be45e52f4d41ee20",
+      "receipt": "a777d9efd158b80f480ccca939cb7628dd4bb0af1bcd12b1a26d5360fc4f792e"
+    },
+    "after": {
+      "model": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+      "ack_count": 64,
+      "min_wait_ms": 780,
+      "frames": [
+        {
+          "capture": "framed",
+          "sha256": "98f64b1721af006592969ce3b84758cbe03e218255256204126fc10d6e7bf134",
+          "frame": [
+            315,
+            190,
+            739,
+            686
+          ],
+          "rect": [
+            [
+              33,
+              -14
+            ],
+            [
+              45,
+              -2
+            ]
+          ],
+          "subdivisions": 6,
+          "world_center": [
+            6.5,
+            -1.3333333333333333
+          ],
+          "zoom_physical": 103.0,
+          "expected": [
+            424.0,
+            335.0,
+            630.0,
+            541.0
+          ],
+          "actual": [
+            421,
+            333,
+            632,
+            544
+          ],
+          "delta": [
+            -3.0,
+            -2.0,
+            2.0,
+            3.0
+          ]
+        },
+        {
+          "capture": "only-frame",
+          "sha256": "434b921d4fd45aa59e2357bebecdd9d38bd00a5467114515e1f889e00347190f",
+          "frame": [
+            315,
+            236,
+            739,
+            686
+          ],
+          "rect": [
+            [
+              -19,
+              3
+            ],
+            [
+              -8,
+              12
+            ]
+          ],
+          "subdivisions": 6,
+          "world_center": [
+            -2.25,
+            1.25
+          ],
+          "zoom_physical": 107.47826086956522,
+          "expected": [
+            428.47826086956525,
+            380.3913043478261,
+            625.5217391304348,
+            541.6086956521739
+          ],
+          "actual": [
+            426,
+            379,
+            628,
+            545
+          ],
+          "delta": [
+            -2.478260869565247,
+            -1.3913043478261216,
+            2.478260869565247,
+            3.3913043478261216
+          ]
+        },
+        {
+          "capture": "diag-frame",
+          "sha256": "80510c925f404f5c1228bd61a33b10ee29ffaff71638ea8a91c09099902fbb68",
+          "frame": [
+            315,
+            236,
+            739,
+            686
+          ],
+          "rect": [
+            [
+              7,
+              5
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "subdivisions": 4,
+          "world_center": [
+            2.0,
+            1.5
+          ],
+          "zoom_physical": 164.8,
+          "expected": [
+            485.8,
+            419.8,
+            568.2,
+            502.2
+          ],
+          "actual": [
+            482,
+            418,
+            571,
+            505
+          ],
+          "delta": [
+            -3.8000000000000114,
+            -1.8000000000000114,
+            2.7999999999999545,
+            2.8000000000000114
+          ]
+        }
+      ],
+      "result": {
+        "status": "passed",
+        "step": "input 10",
+        "reason": null,
+        "editor_sha256": "ed2355d9be70723d7899e54d87513afcbe3fca455cef7045d6268c91f8cad687",
+        "project_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--view",
+          "2.5,0,28"
+        ],
+        "steps_sha256": "49f3dd4e21be4ae3c720cb9a1ab947606cb33a1cf60d3ae2c619d411433cc33b",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "actions": "0a3d8a0e76465f41dc0f203f17c045ef205f84982ecc938ee292283de4c53775",
+      "receipt": "e955743a0b9c2359127aa7914654d0289924ff379dbca4136d381fe4ca8448dc"
+    },
+    "identical_crops": {
+      "inspector": [
+        739,
+        185,
+        1279,
+        479
+      ],
+      "diagnostics": [
+        739,
+        185,
+        1279,
+        680
+      ],
+      "status": [
+        0,
+        687,
+        375,
+        720
+      ]
+    }
+  },
+  {
+    "case": "1366x768@1",
+    "before": {
+      "model": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+      "ack_count": 28,
+      "min_wait_ms": 715,
+      "frames": [
+        {
+          "capture": "diag-frame",
+          "sha256": "6bfddc6d0fcc7d08822ae3c2bb567fd8ceef636f4f55a0b0209047d4fc70c524",
+          "frame": [
+            210,
+            92,
+            1005,
+            745
+          ],
+          "rect": [
+            [
+              7,
+              5
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "subdivisions": 4,
+          "world_center": [
+            2.0,
+            1.5
+          ],
+          "zoom_physical": 160.0,
+          "expected": [
+            567.5,
+            378.5,
+            647.5,
+            458.5
+          ],
+          "actual": [
+            565,
+            377,
+            649,
+            461
+          ],
+          "delta": [
+            -2.5,
+            -1.5,
+            1.5,
+            2.5
+          ]
+        }
+      ],
+      "result": {
+        "status": "passed",
+        "step": "input 03",
+        "reason": null,
+        "editor_sha256": "a0def0fab2a5c64900483f814f8de95ba9de0cb9d3da6a0a7ff58d5ebe83537c",
+        "project_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+        "size": "1366x768",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--view",
+          "2.5,0,28"
+        ],
+        "steps_sha256": "49f3dd4e21be4ae3c720cb9a1ab947606cb33a1cf60d3ae2c619d411433cc33b",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "actions": "a508d47652b3c872cb480c9fb2f74f51e0457da79466c714667f18f120adb8b5",
+      "receipt": "e330300c1d43462121f48ec157efe03001c1f8505a9861f393029422116e266d"
+    },
+    "after": {
+      "model": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+      "ack_count": 57,
+      "min_wait_ms": 713,
+      "frames": [
+        {
+          "capture": "framed",
+          "sha256": "e1c76e3019b2e8a841474c0d0166191a035504300a2507548ef4eabfde8e13c5",
+          "frame": [
+            210,
+            67,
+            1005,
+            745
+          ],
+          "rect": [
+            [
+              33,
+              -14
+            ],
+            [
+              45,
+              -2
+            ]
+          ],
+          "subdivisions": 6,
+          "world_center": [
+            6.5,
+            -1.3333333333333333
+          ],
+          "zoom_physical": 160.0,
+          "expected": [
+            447.5,
+            246.0,
+            767.5,
+            566.0
+          ],
+          "actual": [
+            445,
+            244,
+            769,
+            568
+          ],
+          "delta": [
+            -2.5,
+            -2.0,
+            1.5,
+            2.0
+          ]
+        },
+        {
+          "capture": "only-frame",
+          "sha256": "c6649c99cdded109a677652ebad01787c5608610e363644ba712b6efa776918c",
+          "frame": [
+            210,
+            92,
+            1005,
+            745
+          ],
+          "rect": [
+            [
+              -19,
+              3
+            ],
+            [
+              -8,
+              12
+            ]
+          ],
+          "subdivisions": 6,
+          "world_center": [
+            -2.25,
+            1.25
+          ],
+          "zoom_physical": 160.0,
+          "expected": [
+            460.83333333333337,
+            298.5,
+            754.1666666666666,
+            538.5
+          ],
+          "actual": [
+            459,
+            297,
+            756,
+            541
+          ],
+          "delta": [
+            -1.8333333333333712,
+            -1.5,
+            1.8333333333333712,
+            2.5
+          ]
+        },
+        {
+          "capture": "diag-frame",
+          "sha256": "abc8efc04bc0f9087b719764edda36c3d1c81b8d83533e2c61bf82e5a56bcd3d",
+          "frame": [
+            210,
+            92,
+            1005,
+            745
+          ],
+          "rect": [
+            [
+              7,
+              5
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "subdivisions": 4,
+          "world_center": [
+            2.0,
+            1.5
+          ],
+          "zoom_physical": 160.0,
+          "expected": [
+            567.5,
+            378.5,
+            647.5,
+            458.5
+          ],
+          "actual": [
+            565,
+            377,
+            649,
+            461
+          ],
+          "delta": [
+            -2.5,
+            -1.5,
+            1.5,
+            2.5
+          ]
+        }
+      ],
+      "result": {
+        "status": "passed",
+        "step": "input 03",
+        "reason": null,
+        "editor_sha256": "ed2355d9be70723d7899e54d87513afcbe3fca455cef7045d6268c91f8cad687",
+        "project_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+        "size": "1366x768",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--view",
+          "2.5,0,28"
+        ],
+        "steps_sha256": "49f3dd4e21be4ae3c720cb9a1ab947606cb33a1cf60d3ae2c619d411433cc33b",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "actions": "0b5268627586aa3da185a037ce9913ebe9c981e94573571ec45d9d4ad9f24504",
+      "receipt": "1a72053cbc0e2256ba244686d6391ade12db75ba7d813399a2a2c42114cbeb99"
+    },
+    "identical_crops": {
+      "inspector": [
+        1006,
+        120,
+        1365,
+        321
+      ],
+      "diagnostics": [
+        1006,
+        120,
+        1365,
+        728
+      ],
+      "status": [
+        0,
+        746,
+        270,
+        768
+      ]
+    }
+  },
+  {
+    "case": "1366x768@1.5",
+    "before": {
+      "model": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+      "ack_count": 28,
+      "min_wait_ms": 800,
+      "frames": [
+        {
+          "capture": "diag-frame",
+          "sha256": "b3df6f6d41732b5efcc6628139b123ef6b40bf0d8b3764c5eb939a3dcacda245",
+          "frame": [
+            315,
+            209,
+            823,
+            734
+          ],
+          "rect": [
+            [
+              7,
+              5
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "subdivisions": 4,
+          "world_center": [
+            2.0,
+            1.5
+          ],
+          "zoom_physical": 198.4,
+          "expected": [
+            519.4,
+            421.9,
+            618.6,
+            521.1
+          ],
+          "actual": [
+            516,
+            420,
+            621,
+            524
+          ],
+          "delta": [
+            -3.3999999999999773,
+            -1.8999999999999773,
+            2.3999999999999773,
+            2.8999999999999773
+          ]
+        }
+      ],
+      "result": {
+        "status": "passed",
+        "step": "input 03",
+        "reason": null,
+        "editor_sha256": "a0def0fab2a5c64900483f814f8de95ba9de0cb9d3da6a0a7ff58d5ebe83537c",
+        "project_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+        "size": "1366x768",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--view",
+          "2.5,0,28"
+        ],
+        "steps_sha256": "49f3dd4e21be4ae3c720cb9a1ab947606cb33a1cf60d3ae2c619d411433cc33b",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "actions": "1f17d6830811d1fd5a836c7f11f619900e130bbe15af2d869bcff8afe988c827",
+      "receipt": "09c37507b4e9081214ccb1df65f9f3c032d03addbfa07c219ccf0a3e23b00bb7"
+    },
+    "after": {
+      "model": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+      "ack_count": 56,
+      "min_wait_ms": 799,
+      "frames": [
+        {
+          "capture": "framed",
+          "sha256": "b1c7ec71b082ed4709687d58cdbc3a624b065a4011c71b420163b3d2a9a4706f",
+          "frame": [
+            315,
+            163,
+            823,
+            734
+          ],
+          "rect": [
+            [
+              33,
+              -14
+            ],
+            [
+              45,
+              -2
+            ]
+          ],
+          "subdivisions": 6,
+          "world_center": [
+            6.5,
+            -1.3333333333333333
+          ],
+          "zoom_physical": 124.0,
+          "expected": [
+            445.0,
+            324.5,
+            693.0,
+            572.5
+          ],
+          "actual": [
+            442,
+            323,
+            696,
+            575
+          ],
+          "delta": [
+            -3.0,
+            -1.5,
+            3.0,
+            2.5
+          ]
+        },
+        {
+          "capture": "only-frame",
+          "sha256": "61a11fdd2b0a9f054d7b97b248775922c4da627b390db693c073320c35a236a6",
+          "frame": [
+            315,
+            200,
+            823,
+            734
+          ],
+          "rect": [
+            [
+              -19,
+              3
+            ],
+            [
+              -8,
+              12
+            ]
+          ],
+          "subdivisions": 6,
+          "world_center": [
+            -2.25,
+            1.25
+          ],
+          "zoom_physical": 129.3913043478261,
+          "expected": [
+            450.3913043478261,
+            369.95652173913044,
+            687.6086956521739,
+            564.0434782608695
+          ],
+          "actual": [
+            448,
+            368,
+            690,
+            567
+          ],
+          "delta": [
+            -2.3913043478261216,
+            -1.9565217391304373,
+            2.3913043478261216,
+            2.956521739130494
+          ]
+        },
+        {
+          "capture": "diag-frame",
+          "sha256": "5a2f870e915a9c14c4b69c373fac3fa83898fad3f78385726c3efa3b2857a184",
+          "frame": [
+            315,
+            209,
+            823,
+            734
+          ],
+          "rect": [
+            [
+              7,
+              5
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "subdivisions": 4,
+          "world_center": [
+            2.0,
+            1.5
+          ],
+          "zoom_physical": 198.4,
+          "expected": [
+            519.4,
+            421.9,
+            618.6,
+            521.1
+          ],
+          "actual": [
+            516,
+            420,
+            621,
+            524
+          ],
+          "delta": [
+            -3.3999999999999773,
+            -1.8999999999999773,
+            2.3999999999999773,
+            2.8999999999999773
+          ]
+        }
+      ],
+      "result": {
+        "status": "passed",
+        "step": "input 03",
+        "reason": null,
+        "editor_sha256": "ed2355d9be70723d7899e54d87513afcbe3fca455cef7045d6268c91f8cad687",
+        "project_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+        "size": "1366x768",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--view",
+          "2.5,0,28"
+        ],
+        "steps_sha256": "49f3dd4e21be4ae3c720cb9a1ab947606cb33a1cf60d3ae2c619d411433cc33b",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "actions": "0c3fb86a43eb89d5f8c2e1804d6516c3dd910cf799d1986ea0c370c47ba4c0bd",
+      "receipt": "69bad997f8020a06c6298dad44c221e90f157d4af574b185d8a42e51c3f06774"
+    },
+    "identical_crops": {
+      "inspector": [
+        825,
+        185,
+        1365,
+        479
+      ],
+      "diagnostics": [
+        825,
+        185,
+        1365,
+        728
+      ],
+      "status": [
+        0,
+        735,
+        375,
+        768
+      ]
+    }
+  }
+]

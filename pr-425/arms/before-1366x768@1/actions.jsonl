@@ -1,0 +1,76 @@
+{"ms": 396131522, "event": "capture", "name": "0-start", "sha256": "49aaac826da10fa96f6da2c58a0ad91dd1ab81fef416bbbce47f4e28d4d3d21d"}
+{"ms": 396132481, "event": "capture", "name": "calibration", "sha256": "b4529751f0f0080b8171833dd17b947ec2f22bbb6d4acef4be651f7091b71a7a"}
+{"ms": 396132512, "event": "audit", "capture": "calibration", "model_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d", "colors": 165}
+{"ms": 396142056, "event": "key", "key": "Ctrl+M"}
+{"ms": 396142226, "event": "ack", "action": "key", "args": ["Ctrl+M"]}
+{"ms": 396142227, "event": "drag", "at": [545, 416], "by": [11, 10], "button": "left"}
+{"ms": 396143341, "event": "ack", "action": "drag", "args": [545, 416, 11, 10]}
+{"ms": 396143341, "event": "key", "key": "Ctrl+C"}
+{"ms": 396143515, "event": "ack", "action": "key", "args": ["Ctrl+C"]}
+{"ms": 396143515, "event": "key", "key": "R"}
+{"ms": 396143690, "event": "ack", "action": "key", "args": ["R"]}
+{"ms": 396143690, "event": "click", "at": [585, 38], "button": "left"}
+{"ms": 396144070, "event": "ack", "action": "click", "args": [585, 38]}
+{"ms": 396144070, "event": "click", "at": [103, 61], "button": "left"}
+{"ms": 396144451, "event": "ack", "action": "click", "args": [103, 61]}
+{"ms": 396144451, "event": "move", "at": [64, 490]}
+{"ms": 396144592, "event": "ack", "action": "move", "args": [64, 490]}
+{"ms": 396145307, "event": "capture", "name": "mixed", "sha256": "5d5b75575809df2ff791ac490ccd5412d56bc2f69d8a79de6fc0579ec4c37a43"}
+{"ms": 396145326, "event": "audit", "capture": "mixed", "model_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d", "colors": 183}
+{"ms": 396145327, "event": "click-type", "at": [66, 99], "key": "7"}
+{"ms": 396145612, "event": "ack", "action": "batch", "args": [66, 99, "7"]}
+{"ms": 396145612, "event": "move", "at": [80, 489]}
+{"ms": 396145758, "event": "ack", "action": "move", "args": [80, 489]}
+{"ms": 396146499, "event": "capture", "name": "find7", "sha256": "713b0f9ac5d725f759864924ad48888572665139736f68c0a91e215e0c7b0f77"}
+{"ms": 396146520, "event": "audit", "capture": "find7", "model_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d", "colors": 179}
+{"ms": 396146520, "event": "click", "at": [35, 61], "button": "left"}
+{"ms": 396146888, "event": "ack", "action": "click", "args": [35, 61]}
+{"ms": 396146888, "event": "double", "at": [37, 121]}
+{"ms": 396147333, "event": "ack", "action": "double", "args": [37, 121]}
+{"ms": 396147333, "event": "click", "at": [103, 61], "button": "left"}
+{"ms": 396147713, "event": "ack", "action": "click", "args": [103, 61]}
+{"ms": 396147713, "event": "move", "at": [63, 485]}
+{"ms": 396147855, "event": "ack", "action": "move", "args": [63, 485]}
+{"ms": 396148591, "event": "capture", "name": "only-open", "sha256": "1c8fb633c54729bfdb36c439ac147c3ecc710e32cd54e964a82fbab89e9a5f7b"}
+{"ms": 396148625, "event": "audit", "capture": "only-open", "model_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d", "colors": 163}
+{"ms": 396148625, "event": "click", "at": [35, 61], "button": "left"}
+{"ms": 396148991, "event": "ack", "action": "click", "args": [35, 61]}
+{"ms": 396148991, "event": "double", "at": [37, 142]}
+{"ms": 396149435, "event": "ack", "action": "double", "args": [37, 142]}
+{"ms": 396149435, "event": "click", "at": [100, 61], "button": "left"}
+{"ms": 396149815, "event": "ack", "action": "click", "args": [100, 61]}
+{"ms": 396149815, "event": "click-type", "at": [53, 100], "key": "7"}
+{"ms": 396150092, "event": "ack", "action": "batch", "args": [53, 100, "7"]}
+{"ms": 396150092, "event": "move", "at": [56, 490]}
+{"ms": 396150238, "event": "ack", "action": "move", "args": [56, 490]}
+{"ms": 396150977, "event": "capture", "name": "floor", "sha256": "84cc61ea4d6f4d229b6f25269f7fd3190766acdbed3a2fa4ce21bc1967c729f8"}
+{"ms": 396150998, "event": "audit", "capture": "floor", "model_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d", "colors": 181}
+{"ms": 396150998, "event": "click", "at": [35, 61], "button": "left"}
+{"ms": 396151371, "event": "ack", "action": "click", "args": [35, 61]}
+{"ms": 396151371, "event": "double", "at": [40, 164]}
+{"ms": 396151815, "event": "ack", "action": "double", "args": [40, 164]}
+{"ms": 396151815, "event": "click", "at": [100, 61], "button": "left"}
+{"ms": 396152207, "event": "ack", "action": "click", "args": [100, 61]}
+{"ms": 396152208, "event": "move", "at": [57, 500]}
+{"ms": 396152408, "event": "ack", "action": "move", "args": [57, 500]}
+{"ms": 396153123, "event": "capture", "name": "diagnostics", "sha256": "b8b73bf84ce277e28f3bb268d256e5e4b213404cdc387cedd212eaec857b1cda"}
+{"ms": 396153142, "event": "audit", "capture": "diagnostics", "model_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d", "colors": 182}
+{"ms": 396156407, "event": "click", "at": [1080, 378], "button": "right"}
+{"ms": 396156974, "event": "ack", "action": "click", "args": [1080, 378, "right"]}
+{"ms": 396157690, "event": "capture", "name": "diag-menu", "sha256": "14a90d6f81dbf0070a6ad1397978b26f487b2ef4c6cb7447d978cfeaa16b1f21"}
+{"ms": 396157710, "event": "audit", "capture": "diag-menu", "model_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d", "colors": 209}
+{"ms": 396162729, "event": "click", "at": [1150, 457], "button": "left"}
+{"ms": 396163095, "event": "ack", "action": "click", "args": [1150, 457]}
+{"ms": 396163095, "event": "move", "at": [48, 500]}
+{"ms": 396163236, "event": "ack", "action": "move", "args": [48, 500]}
+{"ms": 396163952, "event": "capture", "name": "diag-inspect", "sha256": "c6fa3b6415f10ec0d7249c7eb6ca8c94adc3b5e3002fd4149c408894bc5c7011"}
+{"ms": 396163971, "event": "audit", "capture": "diag-inspect", "model_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d", "colors": 212}
+{"ms": 396163971, "event": "click", "at": [1080, 378], "button": "right"}
+{"ms": 396164539, "event": "ack", "action": "click", "args": [1080, 378, "right"]}
+{"ms": 396164539, "event": "click", "at": [1152, 477], "button": "left"}
+{"ms": 396164904, "event": "ack", "action": "click", "args": [1152, 477]}
+{"ms": 396164904, "event": "move", "at": [50, 500]}
+{"ms": 396165045, "event": "ack", "action": "move", "args": [50, 500]}
+{"ms": 396165760, "event": "capture", "name": "diag-frame", "sha256": "6bfddc6d0fcc7d08822ae3c2bb567fd8ceef636f4f55a0b0209047d4fc70c524"}
+{"ms": 396165779, "event": "audit", "capture": "diag-frame", "model_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d", "colors": 208}
+{"ms": 396170469, "event": "final-model", "sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d"}

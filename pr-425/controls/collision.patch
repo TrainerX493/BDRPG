@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/inventory.rs
++++ b/desktop/src/workspace/inventory.rs
+@@ -133,7 +133,7 @@
+         rows.push(Row::Item(Target::Start(id)));
+     }
+     let surfaces = map.layout().custom_surfaces();
+-    let shown: Vec<_> = surfaces.keys().filter(|id| keep(id.0)).copied().collect();
++    let shown: Vec<_> = surfaces.keys().filter(|id| keep(id.0) && !map.floors().contains_key(&NodeId(id.0))).copied().collect();
+     if !shown.is_empty() {
+         let count = count(shown.len(), surfaces.len());
+         rows.push(Row::Heading(format!("Custom surfaces ({count})")));

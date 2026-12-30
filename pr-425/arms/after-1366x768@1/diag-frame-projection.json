@@ -1,0 +1,44 @@
+{
+  "capture": "diag-frame",
+  "sha256": "abc8efc04bc0f9087b719764edda36c3d1c81b8d83533e2c61bf82e5a56bcd3d",
+  "frame": [
+    210,
+    92,
+    1005,
+    745
+  ],
+  "rect": [
+    [
+      7,
+      5
+    ],
+    [
+      9,
+      7
+    ]
+  ],
+  "subdivisions": 4,
+  "world_center": [
+    2.0,
+    1.5
+  ],
+  "zoom_physical": 160.0,
+  "expected": [
+    567.5,
+    378.5,
+    647.5,
+    458.5
+  ],
+  "actual": [
+    565,
+    377,
+    649,
+    461
+  ],
+  "delta": [
+    -2.5,
+    -1.5,
+    1.5,
+    2.5
+  ]
+}
