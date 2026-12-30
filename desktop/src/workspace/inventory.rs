@@ -28,7 +28,7 @@ pub(crate) struct Inventory {
 }
 
 /// IDs are unique within a kind, so one number can name a Tile Space, its Start
-/// row, a boundary and a link at once. The group headings keep them apart.
+/// row, a boundary, a link and a custom surface at once. Group headings keep them apart.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Filter {
     #[default]
@@ -64,6 +64,11 @@ enum Row {
     Item(Target),
 }
 
+// Boundaries, portals and Start need a floor; independent surfaces need not.
+fn has_outliner_items(map: &Dungeon) -> bool {
+    !map.floors().is_empty() || !map.layout().custom_surfaces().is_empty()
+}
+
 fn rows(map: &Dungeon, filter: Filter) -> Vec<Row> {
     let only = match filter {
         Filter::All => None,
@@ -80,7 +85,12 @@ fn rows(map: &Dungeon, filter: Filter) -> Vec<Row> {
         levels.entry(cell.level).or_default().push(id);
     }
     let mut rows = Vec::with_capacity(
-        levels.len() + map.floors().len() + map.boundaries().len() + map.transitions().len() + 3,
+        levels.len()
+            + map.floors().len()
+            + map.boundaries().len()
+            + map.transitions().len()
+            + map.layout().custom_surfaces().len()
+            + 4,
     );
     for (level, tiles) in levels {
         let total = tiles.len();
@@ -122,6 +132,17 @@ fn rows(map: &Dungeon, filter: Filter) -> Vec<Row> {
     if let Some(id) = map.start().filter(|id| keep(id.0)) {
         rows.push(Row::Item(Target::Start(id)));
     }
+    let surfaces = map.layout().custom_surfaces();
+    let shown: Vec<_> = surfaces.keys().filter(|id| keep(id.0)).copied().collect();
+    if !shown.is_empty() {
+        let count = count(shown.len(), surfaces.len());
+        rows.push(Row::Heading(format!("Custom surfaces ({count})")));
+        rows.extend(
+            shown
+                .into_iter()
+                .map(|id| Row::Item(Target::CustomSurface(id))),
+        );
+    }
     rows
 }
 
@@ -148,12 +169,10 @@ fn note(inventory: &Inventory, map: &Dungeon, current: Option<Target>) -> Option
     if let Some(target) = current {
         let shown = (inventory.rows.iter()).any(|row| matches!(row, Row::Item(t) if *t == target));
         if !shown {
-            let status = if matches!(target, Target::CustomSurface(_)) {
-                "remains selected in the Inspector."
-            } else {
-                "stays selected but is hidden."
-            };
-            note.push_str(&format!(" {} {status}", target.name(map)));
+            note.push_str(&format!(
+                " {} stays selected but is hidden.",
+                target.name(map)
+            ));
         }
     }
     Some(note)
@@ -258,35 +277,63 @@ impl Target {
 
 #[cfg(test)]
 #[test]
-fn custom_surface_inspection_does_not_imply_an_outliner_row() {
-    use bdrpg::dungeon::Edit;
+fn custom_surface_rows_and_find_keep_typed_same_number_ids_apart() {
+    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Edit};
     use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
-    let id = SurfaceId(9);
+    use bdrpg::spatial::{Cell, Elevation};
+    let floor = NodeId(7);
+    let custom = Target::CustomSurface(SurfaceId(7));
+    let upper = Target::CustomSurface(SurfaceId(9));
+    let surface = Surface {
+        min: [9, -3],
+        max: [13, 5],
+        level: Elevation::from_level(7),
+    };
     let map = Dungeon::default()
         .edited(&[
-            Edit::Paint(NodeId(7), bdrpg::spatial::Cell::new(0, 0, 0)),
+            Edit::Paint(floor, Cell::new(0, 0, 0)),
+            Edit::SetBoundary(
+                floor,
+                Side::North,
+                Boundary {
+                    id: BoundaryId(7),
+                    kind: BoundaryKind::Wall,
+                },
+            ),
             Edit::Layout(LayoutEdit::AddSurface(
-                id,
+                SurfaceId(9),
                 Surface {
-                    min: [1, 1],
-                    max: [3, 3],
-                    level: bdrpg::spatial::Elevation::from_level(7),
+                    level: Elevation::from_level(20),
+                    ..surface
                 },
             )),
+            Edit::Layout(LayoutEdit::AddSurface(SurfaceId(7), surface)),
         ])
         .unwrap();
-    let custom = Target::CustomSurface(id);
-    let filter = Filter::Id(id.0);
-    let inventory = Inventory {
-        query: id.0.to_string(),
-        filter,
-        rows: rows(&map, filter),
-        ..Default::default()
+    let edge = map.floors()[&floor].edge(Side::North);
+    let boundary = Target::Boundary(edge, BoundaryId(7));
+    let listed = |map: &Dungeon, filter| {
+        rows(map, filter)
+            .into_iter()
+            .filter_map(|row| match row {
+                Row::Item(target) => Some(target),
+                Row::Heading(_) => None,
+            })
+            .collect::<Vec<_>>()
     };
     assert_eq!(
-        note(&inventory, &map, Some(custom)).as_deref(),
-        Some("No Outliner row has ID 9. Custom surface #9 remains selected in the Inspector.")
+        listed(&map, Filter::All),
+        [Target::Tile(floor), boundary, custom, upper]
     );
+    assert_eq!(
+        listed(&map, Filter::Id(7)),
+        [Target::Tile(floor), boundary, custom]
+    );
+    assert_eq!(listed(&map, Filter::Id(9)), [upper]);
+    assert!(matches!(
+        &rows(&map, Filter::Id(9))[..],
+        [Row::Heading(title), Row::Item(target)] if title == "Custom surfaces (1 of 2)" && *target == upper
+    ));
     let filter = Filter::Id(7);
     let inventory = Inventory {
         query: "7".into(),
@@ -296,8 +343,18 @@ fn custom_surface_inspection_does_not_imply_an_outliner_row() {
     };
     assert_eq!(
         note(&inventory, &map, Some(custom)).as_deref(),
-        Some("1 row has ID 7. Custom surface #9 remains selected in the Inspector.")
+        Some("3 rows have ID 7.")
     );
+    assert_eq!(
+        note(&inventory, &map, Some(upper)).as_deref(),
+        Some("3 rows have ID 7. Custom surface #9 stays selected but is hidden.")
+    );
+    let removed = map
+        .edited(&[Edit::Layout(LayoutEdit::RemoveSurface(SurfaceId(7)))])
+        .unwrap();
+    assert_eq!(listed(&removed, filter), [Target::Tile(floor), boundary]);
+    assert_eq!(custom.resolve(&removed), None);
+    assert_eq!(upper.resolve(&removed), Some(upper));
 }
 
 #[cfg(test)]
@@ -540,7 +597,7 @@ impl Editor {
                 .as_ref()
                 .and_then(|inventory| inventory.source)
                 .is_some_and(|(map, _)| map == self.session.map_id())
-            && !self.session.map().dungeon().floors().is_empty()
+            && has_outliner_items(self.session.map().dungeon())
             && allowed(ctx, self)
     }
 
@@ -805,7 +862,7 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     let name = session.map().name.replace(['\n', '\r'], " ");
     let caption = format!("Open map {} · {name}", owner.0);
     let map = session.map().dungeon();
-    if map.floors().is_empty() {
+    if !has_outliner_items(map) {
         ui.add(Label::new(caption).truncate().selectable(false));
         ui.take_available_height();
         ui.add(Label::new("No Tile Spaces.").selectable(false));
@@ -2157,6 +2214,297 @@ mod tests {
         h.run();
         assert!(h.state().canvas.inspection.picking());
         h
+    }
+
+    fn custom_outliner_map(with_floor: bool, other: bool) -> Dungeon {
+        use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
+        let surface = Surface {
+            min: if other { [-13, 1] } else { [22, -9] },
+            max: if other { [-5, 9] } else { [30, -1] },
+            level: Elevation::from_level(7),
+        };
+        let mut edits = vec![
+            Edit::Layout(LayoutEdit::AddSurface(SurfaceId(7), surface)),
+            Edit::Layout(LayoutEdit::AddSurface(
+                SurfaceId(9),
+                Surface {
+                    level: Elevation::from_level(20),
+                    ..surface
+                },
+            )),
+        ];
+        if with_floor {
+            edits.extend([
+                Edit::Paint(NodeId(7), Cell::new(0, 0, 0)),
+                Edit::SetBoundary(
+                    NodeId(7),
+                    Side::North,
+                    Boundary {
+                        id: BoundaryId(7),
+                        kind: BoundaryKind::Wall,
+                    },
+                ),
+            ]);
+        }
+        Dungeon::default().edited(&edits).unwrap()
+    }
+
+    /// Exercise the actual virtualized list, not just the filtered row vector.
+    fn reveal_surface_row(h: &mut Harness<'_, Editor>, title: &str) {
+        for _ in 0..6 {
+            if listed(h, title) {
+                h.get_by_role_and_label(Role::Button, title).scroll_to_me();
+                h.run();
+                return;
+            }
+            let panel = egui::containers::panel::PanelState::load(&h.ctx, egui::Id::new("project"))
+                .unwrap()
+                .outer_rect;
+            h.input_mut().events.extend([
+                egui::Event::PointerMoved(panel.center_bottom() - egui::vec2(0., 8.)),
+                egui::Event::MouseWheel {
+                    phase: egui::TouchPhase::Move,
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: egui::vec2(0., -120.),
+                    modifiers: egui::Modifiers::NONE,
+                },
+            ]);
+            h.run_steps(10);
+        }
+        panic!("surface row {title} was not reachable");
+    }
+
+    #[test]
+    fn custom_surface_outliner_find_select_and_frame_preserve_copy_and_history() {
+        use bdrpg::layout::SurfaceId;
+        use editor_model::{CellRect, Levels, Selection};
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project
+            .add_map("Surfaces".into(), custom_outliner_map(true, false))
+            .unwrap();
+        project.save(root.path()).unwrap();
+        let saved = std::fs::read(root.path().join("project.json")).unwrap();
+        let floor = Target::Tile(NodeId(7));
+        let lower = Target::CustomSurface(SurfaceId(7));
+        let upper = Target::CustomSurface(SurfaceId(9));
+        for scale in [1., 1.5] {
+            let mut session = Session::open(root.path(), None).unwrap();
+            session.elevation = Elevation::from_level(0);
+            assert!(session.copy(&Selection {
+                area: CellRect::spanning((0, 0), (0, 0)),
+                levels: Levels::Active,
+                filter: editor_model::Filter::default(),
+            }));
+            assert!(session.rotate_clipboard());
+            let copy = session.clipboard().unwrap().clone();
+            let orientation = session.orientation();
+            for at in [(2.5, 0.5), (3.5, 0.5)] {
+                session.begin_stroke(at);
+                assert!(session.finish_stroke().unwrap());
+            }
+            let after_redo = session.map().dungeon().clone();
+            assert!(session.undo());
+            let before = session.map().dungeon().clone();
+            let revision = session.revision();
+            let depth = session.map().retained_undo_depth();
+            session.tool = Tool::Door;
+            session.elevation = Elevation::from_level(-3);
+            let mut h = workspace(session, scale);
+            let check = |h: &Harness<'_, Editor>| {
+                let state = h.state();
+                assert_eq!(state.session.map().dungeon(), &before);
+                assert_eq!(state.session.revision(), revision);
+                assert_eq!(state.session.map().retained_undo_depth(), depth);
+                assert!(
+                    state.session.unsaved() && state.session.can_undo() && state.session.can_redo()
+                );
+                assert_eq!(state.session.clipboard(), Some(&copy));
+                assert_eq!(state.session.orientation(), orientation);
+                assert_eq!(state.session.tool, Tool::Door);
+                assert_eq!(state.session.elevation, Elevation::from_level(-3));
+                assert!(state.canvas.inspection.picking() && !state.canvas.palette_open());
+                assert!(state.session.stroke().is_none());
+            };
+
+            // Filter to the shared numeric ID; the row values, widget roles and
+            // typed selection are distinct even when the same number is present.
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            type_keys(&mut h, "7");
+            assert_eq!(find(&h), "7");
+            assert!(shown(&h, "3 rows have ID 7."));
+            h.get_by_role_and_label(Role::Button, "Tile Space #7   (0, 0)")
+                .click();
+            h.run();
+            assert_eq!(current(&h), Some(floor));
+            let row = "Custom surface #7 · Elev. 0.7";
+            reveal_surface_row(&mut h, row);
+            h.get_by_role_and_label(Role::Button, row).click();
+            h.run();
+            assert_eq!(current(&h), Some(lower));
+            assert_eq!(
+                h.get_by_role_and_label(Role::Button, row)
+                    .accesskit_node()
+                    .toggled(),
+                Some(egui::accesskit::Toggled::True)
+            );
+            assert_details_visible(&h, lower, inspector_rect(&h));
+            assert!(!shown(&h, "Set start here"));
+            check(&h);
+
+            h.get_by_role_and_label(Role::Button, row).click_secondary();
+            h.run();
+            assert!(!shown(&h, "Set start here"));
+            h.get_by_label("Frame selection").click();
+            h.run();
+            let (frame, view) = h.state().canvas.drawn.unwrap();
+            let bounds = egui::Rect::from_min_max(egui::pos2(5.5, -2.25), egui::pos2(7.5, -0.25));
+            assert_eq!(view.center, bounds.center().to_vec2());
+            for corner in [bounds.min, bounds.max] {
+                assert!(frame.contains(view.to_screen(frame, corner)));
+            }
+            assert_eq!(current(&h), Some(lower));
+            check(&h);
+
+            h.get_by_role_and_label(Role::Button, "×").click();
+            h.run();
+            h.get_by_role(Role::TextInput).click();
+            h.run();
+            type_keys(&mut h, "9");
+            assert!(shown(
+                &h,
+                "1 row has ID 9. Custom surface #7 stays selected but is hidden."
+            ));
+            assert_eq!(current(&h), Some(lower));
+            assert!(!listed(&h, row));
+            let upper_row = "Custom surface #9 · Elev. 2";
+            reveal_surface_row(&mut h, upper_row);
+            h.get_by_role_and_label(Role::Button, upper_row).click();
+            h.run();
+            assert_eq!(current(&h), Some(upper));
+            assert_details_visible(&h, upper, inspector_rect(&h));
+            check(&h);
+
+            // Replaying an unrelated model transaction must keep this exact
+            // surface, its active filter and the pre-existing clipboard.
+            assert!(h.state_mut().session.redo());
+            h.run();
+            assert_eq!(h.state().session.map().dungeon(), &after_redo);
+            assert_eq!(current(&h), Some(upper));
+            assert_eq!(find(&h), "9");
+            assert!(h.state_mut().session.undo());
+            h.run();
+            assert_eq!(current(&h), Some(upper));
+            assert_eq!(find(&h), "9");
+            check(&h);
+            assert_eq!(
+                std::fs::read(root.path().join("project.json")).unwrap(),
+                saved
+            );
+        }
+    }
+
+    #[test]
+    fn custom_surface_only_maps_find_and_frame_without_retargeting_a_stale_id() {
+        use bdrpg::layout::SurfaceId;
+        use egui::{Key, PointerButton::Primary};
+        let root = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        let first = project
+            .add_map("First".into(), custom_outliner_map(false, false))
+            .unwrap();
+        let second = project
+            .add_map("Second".into(), custom_outliner_map(false, true))
+            .unwrap();
+        let no_surface = Dungeon::default()
+            .edited(&[Edit::Paint(NodeId(7), Cell::new(0, 0, 0))])
+            .unwrap();
+        let third = project
+            .add_map("No surface".into(), no_surface.clone())
+            .unwrap();
+        project.save(root.path()).unwrap();
+        let lower = Target::CustomSurface(SurfaceId(7));
+        let upper = Target::CustomSurface(SurfaceId(9));
+        let lower_row = "Custom surface #7 · Elev. 0.7";
+        let upper_row = "Custom surface #9 · Elev. 2";
+        for scale in [1., 1.5] {
+            let mut h = workspace(Session::open(root.path(), Some(first)).unwrap(), scale);
+            assert!(!shown(&h, "No Tile Spaces."));
+            assert!(shown(&h, "Custom surfaces (2)"));
+            assert!(h.state().find_shown(&h.ctx));
+            let field = h.get_by_role(Role::TextInput).rect().center();
+            // First pointer press and typing arrive in the same native-like
+            // batch: a surface-only map must have the same Find ownership.
+            batch(
+                &mut h,
+                click_events(field, Primary)
+                    .into_iter()
+                    .chain(key_events(Key::Num7, "7")),
+            );
+            h.run();
+            assert_eq!(find(&h), "7");
+            assert!(shown(&h, "1 row has ID 7."));
+            assert!(!listed(&h, upper_row));
+            h.get_by_role_and_label(Role::Button, lower_row)
+                .click_secondary();
+            h.run();
+            h.get_by_label("Frame selection").click();
+            h.run();
+            assert_eq!(current(&h), Some(lower));
+            assert_eq!(
+                h.state().canvas.drawn.unwrap().1.center,
+                egui::vec2(6.5, -1.25)
+            );
+
+            h.state_mut().open_from_list(second);
+            h.run();
+            assert_eq!(current(&h), None);
+            assert_eq!(find(&h), "");
+            assert!(shown(&h, "Custom surfaces (2)"));
+            h.get_by_role_and_label(Role::Button, upper_row)
+                .click_secondary();
+            h.run();
+            h.get_by_label("Frame selection").click();
+            h.run();
+            assert_eq!(current(&h), Some(upper));
+            assert_eq!(
+                h.state().canvas.drawn.unwrap().1.center,
+                egui::vec2(-2.25, 1.25)
+            );
+            let ctx = h.ctx.clone();
+            apply(&ctx, h.state_mut(), first, lower, Action::Frame);
+            h.run();
+            assert_eq!(current(&h), Some(upper));
+
+            // A missing Surface ID cannot turn into a same-numbered floor.
+            h.state_mut().open_from_list(third);
+            h.run();
+            h.get_by_role_and_label(Role::Button, "Tile Space #7   (0, 0)")
+                .click();
+            h.run();
+            let camera = h.state().canvas.drawn.unwrap().1;
+            apply(&ctx, h.state_mut(), third, lower, Action::Frame);
+            h.run();
+            assert_eq!(current(&h), Some(Target::Tile(NodeId(7))));
+            assert_eq!(h.state().canvas.drawn.unwrap().1.center, camera.center);
+            assert_eq!(h.state().session.map().dungeon(), &no_surface);
+
+            h.state_mut().open_from_list(first);
+            h.run();
+            assert_eq!(current(&h), Some(lower));
+            assert_eq!(find(&h), "");
+            assert_eq!(
+                h.state().session.map().dungeon(),
+                &custom_outliner_map(false, false)
+            );
+            assert_eq!(h.state().session.revision(), 0);
+            assert!(
+                !h.state().session.unsaved()
+                    && !h.state().session.can_undo()
+                    && !h.state().session.can_redo()
+            );
+        }
     }
 
     fn click_at(h: &mut Harness<'_, Editor>, pos: egui::Pos2) {
