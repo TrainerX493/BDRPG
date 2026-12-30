@@ -6,8 +6,8 @@ Run it from the root of a disposable clone, with the pinned bend. For each fault
 the histories differ, twice: with the answers in histories.txt, and with new answers of the model to
 what the broken editor itself did. The second shows that the model alone says no, and not only that
 the editor did something else than when histories.txt was made. One fault stops the test before the
-model is asked. At the end it gives `Session` one more function that can change it, which the
-second test of that file must notice.
+model is asked. At the end it gives `Session` one more function that can change it, in five ways and
+places. The second test of that file must notice each.
 """
 import os, pathlib, re, subprocess, sys
 
@@ -134,6 +134,15 @@ FAULTS = {
     "a save writes what it wrote before": (B, "        let (baseline, unsynced) = replace(&self.directory, Some(&self.baseline), |_| encode())?;\n",
         "        let old = self.baseline.bytes().to_vec();\n        let (baseline, unsynced) = replace(&self.directory, Some(&self.baseline), |_| encode().map(|_| old))?;\n"),
 }
+NEW = "\nimpl Session {\n    pub fn anew(&mut self) {}\n}\n"
+# what: (file, what to add at its end)
+WAYS = {
+    "a new function": (L, NEW),
+    "a new const function": (L, NEW.replace("pub fn", "pub const fn")),
+    "one in another file": ("crates/editor-model/src/anew.rs", NEW),
+    "one in a new folder": ("crates/editor-model/src/anew/mod.rs", NEW),
+    "one under another name of Session": ("crates/editor-model/src/fill.rs", NEW.replace("Session", "crate::Session")),
+}
 TEST = "cargo test --locked --offline -p editor-model --test saved_mark".split()
 PACKAGE = pathlib.Path("verification/saved-mark-163")
 TMP = pathlib.Path("target/tmp")
@@ -185,15 +194,17 @@ def main():
         print(f"{name}\n    histories.txt: {pinned}\n    asked anew:    {own or 'NOTHING DIFFERS'}", flush=True)
     count = sum(not words or any(word in name for word in words) for name in FAULTS)
     print(f"{count - len(missed)} of {count} caught" + (f", not: {missed}" if missed else ""))
-    if not words:
-        source = pathlib.Path(L).read_text()
+    for what, (path, new) in WAYS.items() if not words else ():
+        path = pathlib.Path(path)
+        source = path.read_text() if path.exists() else None
+        path.parent.mkdir(exist_ok=True)
         try:
-            pathlib.Path(L).write_text(source.replace("    pub fn can_undo(&self)", "    pub fn anew(&mut self) {}\n\n    pub fn can_undo(&self)", 1))
+            path.write_text((source or "") + new)
             code, out = run("the_histories_use")
         finally:
-            pathlib.Path(L).write_text(source)
-        print(f"a new function that can change a session: {says(out)}")
-        missed += ["a new function"] * (code == 0)
+            path.write_text(source) if source else path.unlink()
+        print(f"{what}: {says(out) if code else 'NOT NOTICED'}", flush=True)
+        missed += [what] * (code == 0)
     sys.exit(bool(missed))
 
 

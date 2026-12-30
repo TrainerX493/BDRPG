@@ -862,31 +862,35 @@ fn write_histories_for_the_bend_model() {
     println!("{path}");
 }
 
-/// A new way to change a session has to come into the histories of this file.
+/// A new way to change a session has to come into the histories of this file. This goes by the text
+/// of src: an `impl` of `Session` is only in lib.rs, and every `pub` function with `&mut self` there
+/// is called here.
 #[test]
 fn the_histories_use_everything_that_can_change_a_session() {
+    let grep = Command::new("grep")
+        .args(["-rwE", "^ *impl.*Session", "src"])
+        .output()
+        .unwrap();
+    for line in std::str::from_utf8(&grep.stdout).unwrap().lines() {
+        assert_eq!(line, "src/lib.rs:impl Session {", "another impl of Session");
+    }
     let this = include_str!("saved_mark.rs");
+    let code = fs::read_to_string("src/lib.rs").unwrap();
     let mut ways = 0;
-    for file in fs::read_dir("src").unwrap() {
-        let path = file.unwrap().path();
-        if !path.is_file() {
+    for (at, _) in code.match_indices("\nimpl Session {\n") {
+        if code[..at].ends_with("#[cfg(test)]") {
             continue;
         }
-        let code = fs::read_to_string(&path).unwrap();
-        for (at, _) in code.match_indices("\nimpl Session {\n") {
-            if code[..at].ends_with("#[cfg(test)]") {
-                continue;
-            }
-            let (functions, _) = code[at..].split_once("\n}\n").unwrap();
-            for function in functions.split("\n    pub fn ").skip(1) {
-                let (name, rest) = function.split_once('(').unwrap();
-                let (arguments, _) = rest.split_once('{').unwrap();
-                if arguments.contains("&mut self") {
-                    ways += 1;
-                    let calls = [format!("session.{name}("), format!("Session::{name})")];
-                    let used = calls.iter().any(|call| this.contains(call));
-                    assert!(used, "Session::{name} isn't in the histories");
-                }
+        let (functions, _) = code[at..].split_once("\n}\n").unwrap();
+        for function in functions.split("\n    pub ").skip(1) {
+            let (_, function) = function.split_once("fn ").unwrap();
+            let (name, rest) = function.split_once('(').unwrap();
+            let (arguments, _) = rest.split_once('{').unwrap();
+            if arguments.contains("&mut self") {
+                ways += 1;
+                let calls = [format!("session.{name}("), format!("Session::{name})")];
+                let used = calls.iter().any(|call| this.contains(call));
+                assert!(used, "Session::{name} isn't in the histories");
             }
         }
     }

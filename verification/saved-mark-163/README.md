@@ -154,7 +154,14 @@ Some things are told to the model, and it takes them as they are:
 
 The model works out the rest: what every other map has, that Undo keeps the used numbers, the file, the folder and the mark.
 
-A second test in that file looks for every public function that can change a `Session`, and fails when the histories don't use one. A list of 73 things has to come up in the histories, such as each kind of save failing at each step, Undo ending and bringing the mark, and a mark only for a used number.
+A second test in that file looks for new ways to change a `Session`. It goes by the text of the files in `crates/editor-model/src` and in the folders there, and fails in two cases:
+
+- A line that begins with `impl` names `Session`, and isn't `impl Session {` in `lib.rs`.
+- The histories don't use a `pub` function with `&mut self` from one of those blocks in `lib.rs`.
+
+So it doesn't notice a field that becomes public, a function outside these blocks that is given a `&mut Session`, or a function that the test only names in a comment.
+
+A list of 73 things has to come up in the histories, such as each kind of save failing at each step, Undo ending and bringing the mark, and a mark only for a used number.
 
 Left out of the histories:
 

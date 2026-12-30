@@ -19,7 +19,7 @@ The other one is a save that sees too late that another program changed the file
 | The project | 3, such as: Undo gives used numbers back |
 | The file | 14, such as: it has no portals, the last map's number as the highest, or what was written before |
 
-The last line of `faults.txt` is about the second test of that file. With one more function that can change a `Session`, it fails and names the function.
+The last five lines of `faults.txt` are about the second test of that file. It fails for one more function that can change a `Session`, also a `const` one, and for an `impl` of `Session` in another file or folder, also as `crate::Session`.
 
 **Not shown:** that the test would catch every fault. A reader that always drops Custom Surfaces and anchors gives the same project each time. With it, all 80 histories agreed. The test only failed because its list of what has to come up lacked the anchors. `the_pinned_project_file_opens_as_written_and_saves_unchanged` in [tests/project.rs](../../../../tests/project.rs) catches it.
 
