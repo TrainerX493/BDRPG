@@ -37,7 +37,7 @@ jobs:
       - name: Install Bevy's Linux packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
+          sudo apt-get install -y --no-install-recommends g++ pkg-config libx11-dev libxkbcommon-x11-0 libwayland-dev libxkbcommon-dev
       - name: Install the pinned Rust toolchain
         run: |
           rustup toolchain install
