@@ -115,7 +115,30 @@ class SyntheticBackend(cleanup.Backend):
         return git(self.worktree, "show", m[2] + ":" + m[1])
 
     def run_cleanup(self, argv, cwd, log):
+        # Independent safety boundary for the real witness. Do not trust the
+        # candidate tool to produce a safe command merely because it is being
+        # tested. Only this one new dev target, never a production path.
         need(len(self.executions) < 2, "unexpected additional cleanup command")
+        desktop = self.worktree / "desktop"
+        target = desktop / "target"
+        need(target.resolve(strict=True) == target and self.root in target.parents,
+             "synthetic target moved or aliased")
+        real_cache = self.fixture_toolchain_root
+        expected = [
+            "systemd-run", "--user", "--scope", "-p", "MemoryMax=6G",
+            "-p", "MemorySwapMax=0", "--", "env",
+            "-u", "CARGO_TARGET_DIR", "-u", "CARGO_BUILD_TARGET_DIR",
+            "-u", "CARGO_BUILD_BUILD_DIR", "-u", "CARGO_BUILD_TARGET",
+            f"CARGO_HOME={real_cache / 'cargo'}", f"RUSTUP_HOME={real_cache / 'rustup'}",
+            "CARGO_BUILD_JOBS=4", "CARGO_NET_OFFLINE=true",
+            str(real_cache / "cargo/bin/rustup"), "run", PIN, "cargo", "clean",
+            "--verbose", "--locked", "--offline", "--manifest-path",
+            str(desktop / "Cargo.toml"), "--target-dir", str(target), "--profile", "dev",
+        ]
+        if not self.executions:
+            expected.append("--dry-run")
+        need(list(argv) == expected and Path(cwd) == desktop,
+             "unexpected synthetic cleanup argv or cwd")
         self.executions.append(list(argv))
         return super().run_cleanup(argv, cwd, log)
 
