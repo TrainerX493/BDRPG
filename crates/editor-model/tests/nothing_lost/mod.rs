@@ -14,8 +14,11 @@
 //! The model has no heights that can't be edited, no height that doors don't fit under, and no older
 //! ramp request in a copy. There the test says itself what has to happen.
 //!
-//! Left out: what verification/nothing-lost-161/README.md lists, with how to make the answers again.
-//! This is agreement on these histories, not a proof.
+//! Left out of the histories: requests that no tool makes, such as taking one portal away or adding a
+//! Custom Surface, a question before Delete or Cut that is answered late, renaming maps, Save As, files
+//! made by hand, other programs, the end of the grid and of the numbers, and the editor's own buttons
+//! and keys. verification/nothing-lost-161/README.md says how to make the answers again. This is
+//! agreement on these histories, not a proof.
 use super::given_numbers::on_every_core;
 use super::*;
 use bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS;

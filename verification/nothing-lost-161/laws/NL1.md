@@ -101,7 +101,7 @@ The third law starts from a map that is in order. The game opens no others, and 
 
 ## What they leave out
 
-- **The Rust code.** This is about a Bend model. [A test](../README.md#the-model-and-the-real-code) compares it with the real editor code on 16 generated histories. That is a sample, not a proof.
+- **The Rust code.** This is about a Bend model. [A test](../README.md#the-model-and-the-real-code) compares it with the real editor code on 16 generated histories, and names what isn't in them. That is a sample, not a proof.
 - **That a tool does everything you asked for.** Only erasing has to work. An editor in which Floor or Wall does nothing would pass, and so would a Paste that leaves the walls out.
 - **Something new that you didn't ask for,** when you draw, paste or change a setting. An editor that puts one more floor in a free place would pass, and so would one that puts a second Start beside the first. The game has room for only one Start on a map, one Step or Ramp on a connection, and one value for each setting.
 - **Which cells and sides a brush, a Fill or a selection covers,** and which two floors a connection joins. The laws take them as given. An Erase brush that reaches one cell too far would pass, and so would a Fill that goes on behind a painted wall.

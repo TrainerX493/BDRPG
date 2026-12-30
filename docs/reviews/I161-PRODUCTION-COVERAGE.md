@@ -134,8 +134,8 @@ They are samples: a rarer mistake can still slip through. The checks of every
 kind of edit and of the routing are only as right as their references, which
 nobody has signed. No signed law says what painting, erasing, walls or the other
 edits draw. NL1, which isn't signed yet, says what they may take away or change,
-but not that they do all that was asked for. MH1 says, for its model, that the result goes to the open map only,
-as one step to undo. ID1 says for its model that a number which something had on
+but not that they do all that was asked for. MH1 says, for its model, that the
+result goes to the open map only, as one step to undo. ID1 says for its model that a number which something had on
 the map never goes to another thing, and that a thing is there only with a number
 that a change asked for. It doesn't cover a number that one change gives out and
 takes back itself: [the groups of edits][g-batches] check that. It doesn't say

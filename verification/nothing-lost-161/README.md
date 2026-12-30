@@ -23,8 +23,8 @@
 | --- | --- |
 | `Floor`, `Side`, `Portal`, `Finish`, `Start` | Floors, painted sides with their sort, portals, painted Steps and Ramps, the Start with its facing |
 | `Hung` | Anchors of a floor, and older ramp requests (`smooth_uphill`) |
-| `Alone` | Custom Surfaces and their anchors, each size of the map, Auto Wall |
-| `Erase` | The Erase brush, a fill on a floor, Delete and Cut |
+| `Alone` | Custom Surfaces and their anchors, each size of the map, its subgrid, Auto Wall, and the notes of another version in the file |
+| `Erase` | The Erase brush, a fill on a floor, Delete and Cut. Also the brush in the code that takes sides away (`Tool::Clear`), for which there is no button |
 | `Paint` | The Floor brush, which moves floors that are near, and a fill that adds floors and moves none |
 | `Draw` | Wall, Door and Clear |
 | `Connect` | Floor's "Finish only", and Smooth uphill |
@@ -125,7 +125,7 @@ git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha25
 
 After every step it compares every map, in any order: floors, sides with their sort, portals, Steps and Ramps, the Start and its facing, older ramp requests, anchors with their offset, Custom Surfaces, every size and setting, and the notes of another version in the project file. Projects are really saved, closed and opened from the disk in between, with saving and without. The model says after each step that the map is in order, by the words of the third law, and so also of each map that was opened.
 
-The test has a list of [what has to come up](../../crates/editor-model/tests/nothing_lost/mod.rs), 500 cases, and fails if one never does. For every tool: each kind of thing kept, and what it changes, adds, takes away and takes along. Freehand and line strokes with each brush size, and rectangles. A floor that comes from exactly 0.70 away and one that stays at 0.71. The 50th Undo in a row, and that there is no 51st. The strokes that are refused because two floors are near or a side is in the way, and the pastes that are refused because of a floor, a side or a missing floor. Heights that can't be edited. Undo, Redo and opening without saving bringing back each kind that they can, and taking it away. Redo can't bring back an anchor, since no tool makes one.
+The test has a list of [what has to come up](../../crates/editor-model/tests/nothing_lost/seen.rs), 500 cases, and fails if one never does. For every tool: each kind of thing kept, and what it changes, adds, takes away and takes along. Freehand and line strokes with each brush size, and rectangles. A floor that comes from exactly 0.70 away and one that stays at 0.71. The 50th Undo in a row, and that there is no 51st. The strokes that are refused because two floors are near or a side is in the way, and the pastes that are refused because of a floor, a side or a missing floor. Heights that can't be edited. Undo, Redo and opening without saving bringing back each kind that they can, and taking it away. Redo can't bring back an anchor, since no tool makes one.
 
 Three differences between [the model and the game](laws/NL1.md#where-the-model-and-the-game-differ) come up, and there the test says itself what has to happen: nothing at a height that can't be edited, nothing for a wall height that the doors don't fit under, and an older ramp request on a pasted floor when the copied one had it. One more is a test by hand: a floor at 1.25 stays when Floor is used at 1.2, where the model would move it. Another test compares the game's own 0.70, 50 and 1.2 with the two files to sign and with the page.
 
@@ -133,7 +133,7 @@ Left out of these histories:
 
 - requests that no tool makes, such as moving a floor to another cell, taking one portal away, or adding a Custom Surface
 - a question before Delete or Cut that is answered after the map has changed, and drags that go on while something else happens. [The mixed edits](../../crates/editor-model/tests/mixed_map_histories.rs) have those
-- Save As, files that were made by hand, and other programs that change the file
+- renaming maps, Save As, files that were made by hand, and other programs that change the file
 - the end of the grid and of the numbers
 - the editor's own buttons and keys. The test calls what they call
 
