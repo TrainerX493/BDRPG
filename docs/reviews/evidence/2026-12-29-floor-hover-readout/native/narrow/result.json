@@ -1,0 +1,20 @@
+{
+  "status": "failed",
+  "step": "click within previous hint position",
+  "reason": "TimeoutError: no saved new cell within 10 s",
+  "editor_sha256": "509171136959a9e611725b4b1eaaf3e5569ee6b4f2adceb7f83e09a59d104852",
+  "project_sha256": "2aa9f07b50caa1fff7e974c30d691cff5b439bdff83043a44e2552f181941fd4",
+  "size": "1280x720",
+  "scale": 1.0,
+  "renderer": "gles2",
+  "editor_args": [
+    "--map",
+    "1",
+    "--elevation",
+    "-1.3",
+    "--view",
+    "0.5,0.5,56"
+  ],
+  "steps_sha256": "182489f3f7bf46739d2241df25a88748860e65561e8fb4731e5b512af72086b7",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

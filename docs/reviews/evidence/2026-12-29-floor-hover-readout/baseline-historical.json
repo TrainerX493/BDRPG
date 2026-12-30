@@ -1,0 +1,18 @@
+{
+  "prior": "d68faca7d9469afabfe829b119c563f1f143f5ab",
+  "master": "79ec069ce53f23192098aa7c2b5611107a67ab1b",
+  "diff": 271,
+  "exe": "6e95b00d86dd8a6fd23a7dee591e1e9b618313ed27d7ef5796949c86af4f28db",
+  "libs": {
+    "/usr/lib/libudev.so.1": "d48847d3f84674e7ee57c44b9a8e02c781b5160bb1e906003405a2e1a26fc09f",
+    "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+    "/usr/lib/libm.so.6": "05ce19136f2bbf9c588abc4a747d09c3adb9a5a1216de344f2609cca50f262e8",
+    "/usr/lib/libc.so.6": "5884f2c5fdfcfca450fe536c1fba8c36d89d84fb0f851522078343b402bbccd9",
+    "/usr/lib64/ld-linux-x86-64.so.2": "0460a979877b7d7c1524d800b38205b70a7b27b294f933f05cbc92a77890b3ff"
+  },
+  "build": "86345d7cbe9302a0b7a24e697c264cd8ad706ba57e9083db7e612e005f459e9c",
+  "harness": "c0c75f279aa840afa1e0a1d3d3e0b5133813a844a83953d3db22dd24cd6c8dca",
+  "lock": "53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e",
+  "binary-receipt": "4dd3f8c291377700e463f61be3248ba3af08016b9a6df1142753486e7e8efbe5",
+  "release-receipt": "9bcff5e375bf46be22461d66753c39a9e5e85fbc888b84cd7014372bf4302f7b"
+}

@@ -1,0 +1,13 @@
+diff --git i/desktop/src/canvas/floor_hover.rs w/desktop/src/canvas/floor_hover.rs
+index a11a935a..9704d363 100644
+--- i/desktop/src/canvas/floor_hover.rs
++++ w/desktop/src/canvas/floor_hover.rs
+@@ -47,7 +47,7 @@ fn connection(session: &Session, id: NodeId, side: Side) -> String {
+             if nearby {
+                 "Ambiguous connection"
+             } else {
+-                "No connection"
++                "Unknown"
+             }
+         );
+     };
