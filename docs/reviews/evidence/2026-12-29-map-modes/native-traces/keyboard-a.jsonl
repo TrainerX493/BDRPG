@@ -1,0 +1,64 @@
+{"ms": 332880243, "event": "capture", "name": "0-start", "sha256": "ce888acb94e90d4967565f1d28b988afcb2fa3a6e05c879a584c8c9bbfe67a59"}
+{"ms": 332880297, "event": "move", "at": [20, 715]}
+{"ms": 332880510, "event": "key", "key": "Tab"}
+{"ms": 332880749, "event": "key", "key": "Tab"}
+{"ms": 332880921, "event": "key", "key": "Tab"}
+{"ms": 332881094, "event": "key", "key": "Tab"}
+{"ms": 332881267, "event": "key", "key": "Tab"}
+{"ms": 332881440, "event": "key", "key": "Tab"}
+{"ms": 332881613, "event": "key", "key": "Tab"}
+{"ms": 332881786, "event": "key", "key": "Tab"}
+{"ms": 332881959, "event": "key", "key": "Tab"}
+{"ms": 332882133, "event": "key", "key": "Tab"}
+{"ms": 332882306, "event": "key", "key": "Tab"}
+{"ms": 332882479, "event": "key", "key": "Tab"}
+{"ms": 332882653, "event": "key", "key": "Tab"}
+{"ms": 332882825, "event": "key", "key": "Tab"}
+{"ms": 332882999, "event": "key", "key": "Tab"}
+{"ms": 332883172, "event": "key", "key": "Tab"}
+{"ms": 332883346, "event": "key", "key": "Tab"}
+{"ms": 332883518, "event": "key", "key": "Tab"}
+{"ms": 332883691, "event": "key", "key": "Tab"}
+{"ms": 332883865, "event": "key", "key": "Tab"}
+{"ms": 332884038, "event": "key", "key": "Tab"}
+{"ms": 332884210, "event": "key", "key": "Tab"}
+{"ms": 332884384, "event": "key", "key": "Tab"}
+{"ms": 332884556, "event": "key", "key": "Tab"}
+{"ms": 332884730, "event": "key", "key": "Tab"}
+{"ms": 332884903, "event": "key", "key": "Tab"}
+{"ms": 332885075, "event": "key", "key": "Tab"}
+{"ms": 332885249, "event": "key", "key": "Tab"}
+{"ms": 332885422, "event": "key", "key": "Tab"}
+{"ms": 332885595, "event": "key", "key": "Tab"}
+{"ms": 332885769, "event": "key", "key": "Tab"}
+{"ms": 332885942, "event": "key", "key": "Tab"}
+{"ms": 332886115, "event": "key", "key": "Tab"}
+{"ms": 332886289, "event": "key", "key": "Tab"}
+{"ms": 332886461, "event": "key", "key": "Tab"}
+{"ms": 332886635, "event": "key", "key": "Tab"}
+{"ms": 332886808, "event": "key", "key": "Tab"}
+{"ms": 332886982, "event": "key", "key": "Tab"}
+{"ms": 332887155, "event": "key", "key": "Tab"}
+{"ms": 332887363, "event": "capture", "name": "tab39", "sha256": "e687964582b98b2b599729a40898d19c107fc2686a3942ef04683848f0e498f3"}
+{"ms": 332887363, "event": "key", "key": "Tab"}
+{"ms": 332887567, "event": "capture", "name": "tab40", "sha256": "51aefd5fb96762084ecb36f1e9a8b56575b8e8db283f2cc294cee6d2748b5aec"}
+{"ms": 332887567, "event": "key", "key": "Space"}
+{"ms": 332887779, "event": "capture", "name": "pointer", "sha256": "f0d4ebd02a864a94a8ecbee01bd52e5271d1097aa5fd311a4e8baf5fe0ad6058"}
+{"ms": 332887779, "event": "key", "key": "Tab"}
+{"ms": 332888040, "event": "capture", "name": "focus-move", "sha256": "4bfc60e85d99c2a86f002529e3a799e565e96f0d278c1b233fd17b2af2b573cd"}
+{"ms": 332888040, "event": "key", "key": "Enter"}
+{"ms": 332888244, "event": "capture", "name": "move", "sha256": "1459e43bea6eadf2d7e4b33b16e5598e7dc001e279ec86537269aa1c5bb008f9"}
+{"ms": 332888244, "event": "key", "key": "Shift+Tab"}
+{"ms": 332888453, "event": "capture", "name": "focus-pointer", "sha256": "55dbac1f9eeef79ec37c449d0763b8e261b7283bcdd7478815b25984b525762f"}
+{"ms": 332888453, "event": "key", "key": "Shift+Tab"}
+{"ms": 332888656, "event": "capture", "name": "focus-pencil", "sha256": "460d98ec28a9ce97070bd1b92a35b427c9b5e391621f46d457d148683437e5c1"}
+{"ms": 332888656, "event": "key", "key": "Space"}
+{"ms": 332888861, "event": "capture", "name": "pencil", "sha256": "00a70a89e8c0e1b9b0a69a6b167579c071f72112f2405fc4ff81a95c3532a670"}
+{"ms": 332888861, "event": "key", "key": "Tab"}
+{"ms": 332889066, "event": "capture", "name": "focus-pointer-again", "sha256": "29731f3ca594fb1e2b6ecb60c14f00f5b0dc1fcbb275e56201bcded2b4364183"}
+{"ms": 332889183, "event": "hold", "at": [464, 452]}
+{"ms": 332889719, "event": "capture", "name": "held", "sha256": "ef2c8f7402093696f01911f0a1cf9fcabf92ff67958330c9a5036f89bd5c723b"}
+{"ms": 332889719, "event": "key", "key": "Enter"}
+{"ms": 332889937, "event": "capture", "name": "cancelled", "sha256": "f0d4ebd02a864a94a8ecbee01bd52e5271d1097aa5fd311a4e8baf5fe0ad6058"}
+{"ms": 332890106, "event": "capture", "name": "released", "sha256": "f0d4ebd02a864a94a8ecbee01bd52e5271d1097aa5fd311a4e8baf5fe0ad6058"}
+{"ms": 332890106, "event": "key", "key": "Ctrl+S"}
