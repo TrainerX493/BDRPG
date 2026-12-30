@@ -1,0 +1,278 @@
+{
+  "source_head": "e064ece46e50c15d4bdac54dbd546346be179cad",
+  "base": "2b1ebd3a0659c47ea4083f77a9740268f6e58f46",
+  "trial": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+  "note": "All captures are actual private headless Sway images. Only the bottom 24 logical pixels were removed to avoid absolute save paths. No change to geometry, scale or visual contents elsewhere. Original hashes refer to retained private raw captures; no extra near-duplicate images published. Independent full all-four-pair receipts are in the PR evidence folder.",
+  "visuals": [
+    {
+      "file": "01-before-1280.png",
+      "label": "Before: original toolbar at 1280\u00d7720 scale 1",
+      "case": "base-b",
+      "original": "default.png",
+      "original_sha256": "83a7e979598dd90db39e52b4d89afd47b9726c2f9e3eb90ac8db0c4d7b985b03",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "2d35f45b5eae53eec930744af7f9c5bdd2cd7d31879748c2b3b8fb32408f4315",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "2b1ebd3a0659c47ea4083f77a9740268f6e58f46",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "02-after-1280.png",
+      "label": "After: visible Pencil, Pointer, Move at 1280\u00d7720 scale 1",
+      "case": "trial-a",
+      "original": "default.png",
+      "original_sha256": "ce888acb94e90d4967565f1d28b988afcb2fa3a6e05c879a584c8c9bbfe67a59",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "a7cf90ff8b58965a0fbe4b7d8bb71eb3defabc47924cc946689effe37506cfc3",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "03-before-1366-scale15.png",
+      "label": "Before: original toolbar at 1366\u00d7768 scale 1.5",
+      "case": "base-e",
+      "original": "default.png",
+      "original_sha256": "6201699d268795505f061a870d1b89f21cb81b6c42ab0792fd055320f2742f0c",
+      "crop": [
+        0,
+        0,
+        1366,
+        732
+      ],
+      "cropped_sha256": "2ccb8e8348eeb462d5b3f7ce182de99fd5ab0c0bf7c80bde3628d409ec7aadc1",
+      "size": "1366x768",
+      "scale": 1.5,
+      "source": "2b1ebd3a0659c47ea4083f77a9740268f6e58f46",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "04-after-1366-scale15.png",
+      "label": "After: wrapped mode controls at 1366\u00d7768 scale 1.5",
+      "case": "trial-e",
+      "original": "default.png",
+      "original_sha256": "7e79c1693e17319b4fd0c140a97b34483b0b5cc4c909c9682ee4cd23a5e3fecb",
+      "crop": [
+        0,
+        0,
+        1366,
+        732
+      ],
+      "cropped_sha256": "5a2f7ab471a8b96a85715f7094eac57b3e33d84cbd42de99420869e507504610",
+      "size": "1366x768",
+      "scale": 1.5,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "05-pointer-tile.png",
+      "label": "Pointer actual selected authored tile",
+      "case": "trial-a",
+      "original": "tile10.png",
+      "original_sha256": "167258e1c4f63fb9ee5168f70bf3a800639897fe134a4ddd41c2670d5183b789",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "d03d072082ffb4d56c6d40c76f407e8ddf30b8d3e8b102585709e44adaea20c7",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "06-move-before.png",
+      "label": "Move before accepted primary drag",
+      "case": "trial-a",
+      "original": "move-before.png",
+      "original_sha256": "29755ff486b0d4a7a36812a5c4f1cc5d80ba12af65a2f33f6797f338e63ca3b9",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "2eadc1decd08aaf94d499239df5b3f320609e4106141ba6b0a6eee2abc060541",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "07-move-after.png",
+      "label": "Move after measured actual 36\u00d724 px pan",
+      "case": "trial-a",
+      "original": "move-after.png",
+      "original_sha256": "57cfb214ea2e55d8af3b7daf1e7f40680c61450de9212914ee6a68986e46f040",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "9c003246d9d377aa0d87d8810d355cfe2f85e743039172364e4a7cac59ac2cd3",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "08-pencil-select.png",
+      "label": "Pencil retained Select brush and rectangle",
+      "case": "trial-a",
+      "original": "area.png",
+      "original_sha256": "8316c9959690408ef02d37f4c4b0210cbee29a35e78aaace548da7232da299ee",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "c5cdddc66f2c37cea9a4047327a8b8394a0ae73e07c49de136b8841b9aa775a6",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "09-held-stroke.png",
+      "label": "Uncommitted held stroke before focused mode Enter",
+      "case": "keyboard-a",
+      "original": "held.png",
+      "original_sha256": "ef2c8f7402093696f01911f0a1cf9fcabf92ff67958330c9a5036f89bd5c723b",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "da22208ac9d45008abd97c8524e52bcfff289cdd14c7ed573e1268a5defb8650",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "10-cancelled-stroke.png",
+      "label": "After focused Pointer Enter cancels held stroke",
+      "case": "keyboard-a",
+      "original": "cancelled.png",
+      "original_sha256": "f0d4ebd02a864a94a8ecbee01bd52e5271d1097aa5fd311a4e8baf5fe0ad6058",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "4e2532b42aa1eb06a29d3e0cdd203b0393247d28b9afcfd16473834a91ce8389",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "11-seven-sector-palette.png",
+      "label": "Existing seven-sector persistent P palette",
+      "case": "held-b",
+      "original": "persistent.png",
+      "original_sha256": "17a8da5ec65e7edf30b16442c61ee833ef8aeddccb24b5e91d9c5d2ecddab773",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "5ece270130ec3545e4a0424ce371e8696e6a485bf50ff3af7e3ad7a6947c0b39",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "12-turned-copy.png",
+      "label": "Deliberate quick-right clockwise turn of existing paste",
+      "case": "trial-a",
+      "original": "turned.png",
+      "original_sha256": "62f87dfa5778254db91edd9b9351ba3703b229d8323fc99aef2a2e47c50a1ee5",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "b0ef671574dce7453eb229d8a3cae72a8ef51c45721e1f8feca233116cd62d4e",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "13-paste-redo.png",
+      "label": "After committed paste Undo/Redo; armed duplicate preview is red over occupied cells, not a failed saved placement.",
+      "case": "trial-a",
+      "original": "paste-redo.png",
+      "original_sha256": "43349aeee1b9ea20ad814fd2999415d85de9acee9f68a9b4c86e2ff6bc11f6d3",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "725f1d86c93f61b58daa540750d2177acc56d41888deca026c8531ac4f429383",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "14-reference-only.png",
+      "label": "Visible comparison-only floor clears Pointer selection",
+      "case": "compare-a",
+      "original": "reference-only.png",
+      "original_sha256": "ba648c1837039184d3d53b041c38924b2915b1ad57981bdf7f4e4724b3254996",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "2198851b7477b808bb401c6c62697ed5c172120e6caa7da2feccb79249fb79e1",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+    },
+    {
+      "file": "15-show-wall-move.png",
+      "label": "Paused actual authored Wall Show retained Move",
+      "case": "preview-c",
+      "original": "show.png",
+      "original_sha256": "78478813279fa146cd0d538bb662c44895d405a3c47b17815b9bc8e246b51af8",
+      "crop": [
+        0,
+        0,
+        1280,
+        696
+      ],
+      "cropped_sha256": "1e98a18cc07bb17bdb479b8229b5b6cff5bb40e1090e9a81c9bbc3d9bb4f9a3d",
+      "size": "1280x720",
+      "scale": 1.0,
+      "source": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "fixture_sha256": "c03315799708fb0d32c7919a33af985f614baee4378238333978f22e3a79858e"
+    }
+  ]
+}
