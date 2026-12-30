@@ -358,7 +358,7 @@ mod tests {
                 .count()
         };
         let wide = |extra: &[Edit]| {
-            let mut edits = vec![Edit::SetExteriorWalls(true)];
+            let mut edits = Vec::new();
             for z in 0..6 {
                 for x in 0..3 {
                     let tenths = if z < 2 { 40 } else { 0 };
@@ -368,7 +368,7 @@ mod tests {
                 }
             }
             edits.extend_from_slice(extra);
-            Dungeon::default().edited(&edits).unwrap().compile()
+            super::super::enclosed_fixture(Dungeon::default().edited(&edits).unwrap()).compile()
         };
         let side = |id, side, kind| {
             let id = (NodeId(id), BoundaryId(1));

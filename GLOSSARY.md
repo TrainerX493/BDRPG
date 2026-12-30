@@ -160,7 +160,7 @@ A **Canonical Boundary** derived from authored construction and applicable gener
 An authored assignment that replaces or suppresses a generated boundary treatment.
 
 **Explicit Opening**:
-A **Boundary Override** intentionally specifying an unobstructed structural opening and suppressing an otherwise applicable generated wall.
+A saved **Boundary** explicitly specifying an unobstructed structural Opening, preserving a deliberate gap against future automatic wall placement. Distinct from an absent Boundary.
 _Avoid_: Missing boundary, deleted wall, unassigned boundary.
 
 **Doorway**:

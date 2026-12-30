@@ -14,7 +14,7 @@ fn cell(x: i32, z: i32, tenths: i32) -> Cell {
     }
 }
 
-/// Floors at the given cells, numbered in order, with exterior walls on.
+/// A record fixture with numbered floors and the supplied explicit boundaries.
 fn map(cells: &[Cell], more: &[Edit]) -> Dungeon {
     let mut edits = vec![Edit::SetExteriorWalls(true)];
     edits.extend(
@@ -27,9 +27,9 @@ fn map(cells: &[Cell], more: &[Edit]) -> Dungeon {
     Dungeon::default().edited(&edits).unwrap()
 }
 
-fn plan(map: &Dungeon, filter: Filter, generated: bool) -> Plan {
+fn plan(map: &Dungeon, filter: Filter) -> Plan {
     let mut plan = Plan::default();
-    plan.rebuild((MapId(2), 1, Some(filter), generated), map);
+    plan.rebuild((MapId(2), 1, Some(filter)), map);
     plan
 }
 
@@ -247,24 +247,34 @@ fn stopping_the_last_comparison_releases_the_cache_but_a_hidden_sharer_keeps_it(
     assert!(comparisons.set_reference(first, reference));
     assert!(comparisons.set_reference(hidden, reference));
     comparisons.get_mut(hidden).unwrap().visible = false;
-    let dungeon = map(&[cell(0, 0, 0)], &[]);
-    let key = (reference, 7, Some(Filter::Fixed(0)), true);
+    let dungeon = map(
+        &[cell(0, 0, 0)],
+        &[Edit::SetBoundary(
+            NodeId(1),
+            Side::West,
+            Boundary {
+                id: BoundaryId(1),
+                kind: BoundaryKind::Wall,
+            },
+        )],
+    );
+    let key = (reference, 7, Some(Filter::Fixed(0)));
     comparisons.plan.rebuild(key, &dungeon);
     let capacity = draw_capacity(&comparisons.plan);
     assert!(capacity.into_iter().all(|size| size > 0));
-    let walls = comparisons.plan.generated.as_ref().unwrap().edges.clone();
+    let walls = comparisons.plan.lines.clone();
     assert!(!walls.is_empty());
 
     assert_eq!(comparisons.remove(first).unwrap().reference, reference);
     assert_eq!(comparisons.plan.key, Some(key));
     assert_eq!(draw_capacity(&comparisons.plan), capacity);
-    assert_eq!(comparisons.plan.generated.as_ref().unwrap().edges, walls);
+    assert_eq!(comparisons.plan.lines, walls);
 
     assert!(!comparisons.remove(hidden).unwrap().visible);
     assert!(comparisons.plan.key.is_none());
     assert_eq!(draw_capacity(&comparisons.plan), [0; 3]);
     assert!(comparisons.plan.exact.is_empty());
-    assert!(comparisons.plan.generated.is_none());
+    assert!(comparisons.plan.lines.is_empty());
 }
 
 #[test]
@@ -281,19 +291,17 @@ fn replacement_and_pruning_release_only_the_unreferenced_cache() {
     let band = Some(Filter::Fixed(0));
     comparisons
         .plan
-        .rebuild((b, 1, band, true), project.maps()[&b].dungeon());
+        .rebuild((b, 1, band), project.maps()[&b].dungeon());
     comparisons
         .plan
-        .rebuild((c, 1, band, false), project.maps()[&c].dungeon());
+        .rebuild((c, 1, band), project.maps()[&c].dungeon());
     assert_eq!(comparisons.plan.key.map(|key| key.0), Some(c));
-    assert_eq!(comparisons.plan.generated.as_ref().unwrap().key, (b, 1));
 
     assert!(comparisons.set_reference(d, a));
     assert!(comparisons.plan.key.is_none());
     assert_eq!(draw_capacity(&comparisons.plan), [0; 3]);
-    assert_eq!(comparisons.plan.generated.as_ref().unwrap().key, (b, 1));
 
-    let key = (a, 1, band, false);
+    let key = (a, 1, band);
     comparisons.plan.rebuild(key, project.maps()[&a].dungeon());
     assert!(!comparisons.plan.floors.is_empty());
     project.remove_map(b).unwrap();
@@ -304,7 +312,6 @@ fn replacement_and_pruning_release_only_the_unreferenced_cache() {
         comparisons.get(d).map(|settings| settings.reference),
         Some(a)
     );
-    assert!(comparisons.plan.generated.is_none());
     assert_eq!(comparisons.plan.key, Some(key));
     assert!(!comparisons.plan.floors.is_empty());
 }
@@ -316,7 +323,7 @@ fn floors_merge_into_row_runs_with_one_outline_around_the_footprint() {
         &[cell(0, 0, 0), cell(1, 0, 0), cell(2, 0, 0), cell(0, 1, 0)],
         &[],
     );
-    let plan = plan(&map, Settings::new(MapId(2)).filter(0), false);
+    let plan = plan(&map, Settings::new(MapId(2)).filter(0));
     assert_eq!(plan.floors, [[[0, 0], [3, 1]], [[0, 1], [1, 2]],]);
     let mut outline = plan.outline;
     outline.sort_unstable();
@@ -355,7 +362,7 @@ fn only_floors_and_boundaries_at_the_filtered_heights_are_drawn() {
         ],
     );
     let filter = Settings::new(MapId(2)).filter(1);
-    let plan = plan(&map, filter, false);
+    let plan = plan(&map, filter);
     // 1.00 and 1.50 share band 1, but 1.51 and 0.50 do not.
     assert_eq!(plan.exact, BTreeSet::from([100, 150]));
     assert_eq!(plan.floors, [[[0, 0], [2, 1]]]);
@@ -366,7 +373,7 @@ fn only_floors_and_boundaries_at_the_filtered_heights_are_drawn() {
     // Lowering by 0.50 puts 1.00 in band 0, but 1.50 and 1.51 in band 1.
     let mut lowered = Settings::new(MapId(2));
     lowered.offset.height_tenths = -50;
-    let plan = self::plan(&map, lowered.filter(1), false);
+    let plan = self::plan(&map, lowered.filter(1));
     assert_eq!(plan.exact, BTreeSet::from([150, 151]));
     assert_eq!(plan.floors, [[[1, 0], [3, 1]]]);
     assert_eq!(
@@ -376,67 +383,53 @@ fn only_floors_and_boundaries_at_the_filtered_heights_are_drawn() {
     // Lowering by 1.00 puts 1.00 and 1.50 in band 0, not 1.51 or 0.50.
     lowered.offset.height_tenths = -100;
     assert_eq!(
-        self::plan(&map, lowered.filter(0), false).exact,
+        self::plan(&map, lowered.filter(0)).exact,
         BTreeSet::from([100, 150])
     );
 }
 
 #[test]
-fn generated_walls_match_compile_and_give_way_to_authored_boundaries() {
-    let door = Boundary {
-        id: BoundaryId(1),
-        kind: BoundaryKind::Door,
-    };
-    let opening = Boundary {
-        id: BoundaryId(2),
-        kind: BoundaryKind::Opening,
-    };
-    // Two rooms a step apart, with a door on one outer side and an opening between them.
-    let map = map(
-        &[cell(0, 0, 0), cell(1, 0, 0), cell(2, 0, 51), cell(0, 1, 0)],
-        &[
-            Edit::SetBoundary(NodeId(1), Side::West, door),
-            Edit::SetBoundary(NodeId(2), Side::East, opening),
-        ],
-    );
+fn the_overlay_draws_automatically_placed_walls_and_manual_replacements_alike() {
+    let root = tempfile::tempdir().unwrap();
+    let mut session = Session::create(root.path()).unwrap();
+    session.begin_stroke((0.5, 0.5));
+    session.extend_stroke((1.5, 0.5));
+    assert!(session.finish_stroke().unwrap());
+    // Replace two of the stored exterior walls using the ordinary brushes.
+    for (tool, point) in [
+        (editor_model::Tool::Door, (0.1, 0.5)),
+        (editor_model::Tool::Opening, (1.9, 0.5)),
+    ] {
+        session.tool = tool;
+        session.begin_stroke(point);
+        assert!(session.finish_stroke().unwrap());
+    }
+    let map = session.map().dungeon();
+    let left = cell(0, 0, 0);
+    let right = cell(1, 0, 0);
     let filter = Filter::Fixed(0);
-    let with = plan(&map, filter, true);
-    let generated: Vec<Edge> = with
+    let drawn = plan(map, filter);
+    let mut expected = [
+        (left.edge(Side::North), Line::Wall),
+        (left.edge(Side::South), Line::Wall),
+        (left.edge(Side::West), Line::Door),
+        (right.edge(Side::North), Line::Wall),
+        (right.edge(Side::South), Line::Wall),
+        (right.edge(Side::East), Line::Opening),
+    ];
+    expected.sort_by_key(|(edge, _)| edge.endpoints());
+    assert_eq!(drawn.lines, expected);
+    assert_eq!(map.boundaries().len(), expected.len());
+    // Each drawn side once, from the map's saved records. No border is
+    // invented between the new adjacent floors.
+    assert!(!drawn
         .lines
         .iter()
-        .filter(|(_, line)| *line == Line::Generated)
-        .map(|&(edge, _)| edge)
-        .collect();
-    let mut compiled: Vec<Edge> = map
-        .compile()
-        .generated_walls()
-        .keys()
-        .copied()
-        .filter(|edge| filter.shows(edge.level()))
-        .collect();
-    compiled.sort_unstable();
-    let mut sorted = generated.clone();
-    sorted.sort_unstable();
-    assert_eq!(sorted, compiled);
-    assert!(!generated.is_empty());
-    assert!(with
-        .lines
-        .contains(&(cell(0, 0, 0).edge(Side::West), Line::Door)));
-    assert!(!generated.contains(&cell(0, 0, 0).edge(Side::West)));
-    // Each drawn side once.
-    let mut ends: Vec<_> = with.lines.iter().map(|(e, _)| e.endpoints()).collect();
-    let all = ends.len();
-    ends.sort_unstable();
-    ends.dedup();
-    assert_eq!(ends.len(), all);
-    // Hidden generated walls, or exterior walls off, draw none.
-    let without = plan(&map, filter, false);
-    assert!(without.lines.iter().all(|(_, l)| *l != Line::Generated));
-    let off = map.edited(&[Edit::SetExteriorWalls(false)]).unwrap();
-    assert!(plan(&off, filter, true)
-        .lines
-        .iter()
-        .all(|(_, l)| *l != Line::Generated));
+        .any(|(edge, _)| *edge == left.edge(Side::East)));
+    assert!(session.set_exterior_walls(false).unwrap());
+    let map = session.map().dungeon();
+    assert_eq!(plan(map, filter).lines, expected);
+    assert_eq!(map.boundaries().len(), expected.len());
 }
 
 #[test]
@@ -444,16 +437,16 @@ fn the_plan_rebuilds_only_when_its_key_changes() {
     let one = map(&[cell(0, 0, 0)], &[]);
     let two = map(&[cell(0, 0, 0), cell(1, 0, 0)], &[]);
     let mut plan = Plan::default();
-    let key = (MapId(2), 7, Some(Filter::Fixed(0)), false);
+    let key = (MapId(2), 7, Some(Filter::Fixed(0)));
     plan.rebuild(key, &one);
     assert_eq!(plan.floors.len(), 1);
     // Same key: the cache stands, even though the map passed in differs.
     plan.rebuild(key, &two);
     assert_eq!(plan.floors[0], [[0, 0], [1, 1]]);
-    plan.rebuild((MapId(2), 8, Some(Filter::Fixed(0)), false), &two);
+    plan.rebuild((MapId(2), 8, Some(Filter::Fixed(0))), &two);
     assert_eq!(plan.floors[0], [[0, 0], [2, 1]]);
     // Unsupported units leave nothing to draw.
-    plan.rebuild((MapId(2), 8, None, false), &two);
+    plan.rebuild((MapId(2), 8, None), &two);
     assert!(plan.floors.is_empty() && plan.outline.is_empty() && plan.exact.is_empty());
 }
 
@@ -505,7 +498,7 @@ fn a_fixed_band_is_kept_to_the_editable_levels() {
 fn outlines_keep_canonical_endpoints_and_hatch_parity_at_map_extent() {
     let hi = i32::MAX;
     let cell = cell(hi, hi, 0);
-    let built = plan(&map(&[cell], &[]), Settings::new(MapId(2)).filter(0), false);
+    let built = plan(&map(&[cell], &[]), Settings::new(MapId(2)).filter(0));
     let mut found = built.outline;
     found.sort_unstable();
     let mut expected = Side::ALL.map(|side| cell.edge(side).endpoints());
@@ -556,7 +549,7 @@ fn translated_reference_uses_active_projection_without_changing_hatch_phase() {
             },
         )],
     );
-    let plan = plan(&map, settings.filter(0), false);
+    let plan = plan(&map, settings.filter(0));
     let frame = Rect::from_min_size(Pos2::ZERO, vec2(320., 240.));
     let view = crate::canvas::View::new(vec2(active.x as f32, 1.), 40.);
     let visible = Rect::from_min_max(

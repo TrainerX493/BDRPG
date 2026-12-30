@@ -1,5 +1,9 @@
-// A filled square with generated exterior walls: the dense case for compile and editor costs.
+// A filled square with explicit exterior walls: the dense case for compile and editor costs.
+#[path = "explicit_perimeter.rs"]
+mod explicit_perimeter;
+
 use bdrpg::dungeon::{Dungeon, Edit, NodeId};
+use bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS;
 use bdrpg::spatial::Cell;
 
 pub fn map(size: i32) -> Dungeon {
@@ -13,5 +17,8 @@ pub fn map(size: i32) -> Dungeon {
         }
     }
     edits.push(Edit::SetStart(Some(NodeId(1))));
-    Dungeon::default().edited(&edits).expect("valid map")
+    explicit_perimeter::with_perimeter(
+        &Dungeon::default().edited(&edits).expect("valid map"),
+        DEFAULT_ORDINARY_STEP_TICKS,
+    )
 }

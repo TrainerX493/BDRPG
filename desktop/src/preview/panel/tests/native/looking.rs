@@ -21,11 +21,9 @@ fn crossing(sides: &[Side], settings: LookSettings) -> (tempfile::TempDir, Previ
             edits.push(Edit::Paint(NodeId(id), Cell::new(x, z, 0)));
         }
     }
-    edits.extend([
-        Edit::SetExteriorWalls(true),
-        Edit::SetStart(Some(NodeId(1))),
-    ]);
-    let e = editor(root.path(), Dungeon::default().edited(&edits).unwrap());
+    edits.push(Edit::SetStart(Some(NodeId(1))));
+    let map = crate::preview::scene::enclosed_fixture(Dungeon::default().edited(&edits).unwrap());
+    let e = editor(root.path(), map);
     (root, with(e, settings))
 }
 
@@ -254,7 +252,7 @@ fn a_wall_in_view_gets_the_turn_then_the_nudge_until_the_key_is_let_go() {
         let mut views = vec![p.view()];
         p.step([p.up(Pressed)]);
         assert_eq!((p.node(), p.walk().player.facing), (1, side));
-        let reason = format!("{side:?}: exterior wall");
+        let reason = super::super::wall_reason(&p.editor().session, NodeId(1), side);
         assert_eq!(p.walk().blocked_reason(), Some(reason.as_str()));
         let eye = p.unturned().eye;
         let mut nudges = 0;
@@ -640,11 +638,10 @@ fn tapping_forward_down_a_passage_in_view_keeps_the_view_along_it() {
         let mut edits: Vec<_> = (1..5)
             .map(|x| Edit::Paint(NodeId(x), Cell::new(x as i32, 1, 0)))
             .collect();
-        edits.extend([
-            Edit::SetExteriorWalls(true),
-            Edit::SetStart(Some(NodeId(1))),
-        ]);
-        let e = editor(root.path(), Dungeon::default().edited(&edits).unwrap());
+        edits.push(Edit::SetStart(Some(NodeId(1))));
+        let map =
+            crate::preview::scene::enclosed_fixture(Dungeon::default().edited(&edits).unwrap());
+        let e = editor(root.path(), map);
         let mut p = with(e, returning(Return::Move));
         p.drag(0.25, 0.);
         assert_eq!(p.look(), (90., 0.));
@@ -710,7 +707,8 @@ fn a_wall_in_view_needs_a_fresh_press_after_arrival_to_turn_and_nudge() {
         p.step([p.up(Pressed)]);
         views.push(p.view());
         assert_eq!((p.node(), p.walk().player.facing), (2, Side::East));
-        assert_eq!(p.walk().blocked_reason(), Some("East: exterior wall"));
+        let reason = super::super::wall_reason(&p.editor().session, NodeId(2), Side::East);
+        assert_eq!(p.walk().blocked_reason(), Some(reason.as_str()));
         p.step([p.up(Released)]);
         views.push(p.view());
         views.extend(p.settle());

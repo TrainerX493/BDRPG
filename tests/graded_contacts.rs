@@ -1,5 +1,8 @@
 //! Regression controls for exact graded clearance.
-use bdrpg::dungeon::{Dungeon, Edit, Finish, NodeId};
+#[path = "../fixtures/explicit_perimeter.rs"]
+mod explicit_perimeter;
+
+use bdrpg::dungeon::{BoundaryKind, Dungeon, Edit, Finish, NodeId};
 use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{FollowError, LinkId, Obstruction, SmoothUphillStatus, Travel, Traversal};
@@ -279,11 +282,11 @@ fn toggling_a_distant_ramp_keeps_the_existing_ordinary_clearance_result() {
     }
 }
 
-/// A wide body beside a ramp stands against a generated wall and under a floor at once. Both
+/// A wide body beside a ramp stands against a Wall and under a floor at once. Both
 /// touch it from the start, so the wall is named: it goes into the exact search first.
 #[test]
-fn an_exact_tie_names_the_generated_wall_before_the_floor_above() {
-    let map = Dungeon::default()
+fn an_exact_tie_names_the_explicit_wall_before_the_floor_above() {
+    let authored = Dungeon::default()
         .edited(&[
             Edit::SetDimensions(Dimensions {
                 body_width_mm: 1900,
@@ -295,12 +298,17 @@ fn an_exact_tie_names_the_generated_wall_before_the_floor_above() {
             Edit::Paint(C, cell(0, 0, 70)),
             Edit::SetFinish(A, B, Finish::Ramp),
         ])
-        .unwrap()
-        .compile();
+        .unwrap();
+    let authored = explicit_perimeter::with_perimeter(&authored, 70);
+    let map = authored.compile();
     assert_eq!(map.ramps().len(), 1);
     let cause = map.obstructed_floors().get(&A);
-    assert!(
-        matches!(cause, Some(Obstruction::GeneratedWall(_))),
-        "{cause:?}"
-    );
+    // Independently verify the reported typed ID names an actual saved Wall.
+    match cause {
+        Some(Obstruction::AuthoredBoundary(edge, id)) => {
+            let boundary = authored.boundaries()[edge];
+            assert_eq!((boundary.id, boundary.kind), (*id, BoundaryKind::Wall));
+        }
+        _ => panic!("expected Wall before the tied floor: {cause:?}"),
+    }
 }

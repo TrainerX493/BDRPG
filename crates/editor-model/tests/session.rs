@@ -1174,11 +1174,8 @@ fn boundary(session: &Session, cell: Cell, side: Side) -> Option<Boundary> {
         .copied()
 }
 
-fn generated(session: &Session, cell: Cell, side: Side) -> bool {
-    session
-        .compiled()
-        .generated_walls()
-        .contains_key(&cell.edge(side))
+fn has_wall(session: &Session, cell: Cell, side: Side) -> bool {
+    boundary(session, cell, side).is_some_and(|b| b.kind == BoundaryKind::Wall)
 }
 
 fn click(session: &mut Session, tool: Tool, point: Point) -> bool {
@@ -1212,37 +1209,41 @@ fn a_wall_then_a_door_on_one_edge_keep_one_id_from_either_side() {
 }
 
 #[test]
-fn an_opening_suppresses_the_generated_wall_and_clear_restores_it_across_undo_and_reopen() {
+fn opening_and_literal_clear_remain_distinct_across_undo_and_reopen() {
     let dir = TestDir::new();
     let floor = Cell::new(0, 0, 0);
-    let mut session = session_with(&dir, &[floor], &[Edit::SetExteriorWalls(true)]);
-    assert!(generated(&session, floor, Side::North));
+    let mut session = Session::create(&dir.0).unwrap();
+    assert!(click(&mut session, Tool::Floor, at(0, 0)));
+    let wall = boundary(&session, floor, Side::North).unwrap();
+    assert_eq!(wall.kind, BoundaryKind::Wall);
 
     assert!(click(&mut session, Tool::Opening, (0.5, 0.1)));
     let opening = boundary(&session, floor, Side::North).unwrap();
-    assert_eq!(opening.kind, BoundaryKind::Opening);
-    assert!(!generated(&session, floor, Side::North));
+    assert_eq!((opening.id, opening.kind), (wall.id, BoundaryKind::Opening));
+    assert!(!has_wall(&session, floor, Side::North));
     assert!(session.undo());
-    assert!(generated(&session, floor, Side::North));
+    assert_eq!(boundary(&session, floor, Side::North), Some(wall));
     assert!(session.redo());
     session.save().unwrap();
 
     let mut session = Session::open(&dir.0, None).unwrap();
     assert_eq!(boundary(&session, floor, Side::North), Some(opening));
-    assert!(!generated(&session, floor, Side::North));
+    assert!(!has_wall(&session, floor, Side::North));
+    // Internal literal ClearBoundary is distinct from the visible Clear brush.
     assert!(click(&mut session, Tool::Clear, (0.5, -0.1)));
     assert_eq!(boundary(&session, floor, Side::North), None);
-    assert!(generated(&session, floor, Side::North));
+    assert!(!has_wall(&session, floor, Side::North));
     assert!(session.undo());
     assert_eq!(boundary(&session, floor, Side::North), Some(opening));
-    assert!(!generated(&session, floor, Side::North));
     assert!(session.redo());
     assert_eq!(boundary(&session, floor, Side::North), None);
-    assert!(generated(&session, floor, Side::North));
     session.save().unwrap();
 
     let mut session = Session::open(&dir.0, None).unwrap();
-    assert!(generated(&session, floor, Side::North));
+    assert_eq!(boundary(&session, floor, Side::North), None);
+    assert!(session.map().dungeon().exterior_walls());
+    assert!(!click(&mut session, Tool::Floor, at(0, 0)));
+    assert_eq!(boundary(&session, floor, Side::North), None);
     assert!(click(&mut session, Tool::Opening, (0.5, 0.1)));
     assert!(boundary(&session, floor, Side::North).unwrap().id > opening.id);
 }
@@ -1254,24 +1255,26 @@ fn new_project_walls_follow_floor_strokes_and_their_undo() {
     let (a, b) = (Cell::new(0, 0, 0), Cell::new(1, 0, 0));
     assert!(session.map().dungeon().exterior_walls());
     assert!(click(&mut session, Tool::Floor, at(0, 0)));
-    assert!(generated(&session, a, Side::East));
+    assert!(has_wall(&session, a, Side::East));
+    let old_shared = boundary(&session, a, Side::East).unwrap();
 
     assert!(click(&mut session, Tool::Floor, at(1, 0)));
-    assert!(!generated(&session, a, Side::East));
-    assert!(generated(&session, b, Side::East));
+    assert!(!has_wall(&session, a, Side::East));
+    assert!(has_wall(&session, b, Side::East));
     assert!(session.undo());
-    assert!(generated(&session, a, Side::East));
-    assert!(!generated(&session, b, Side::East));
+    assert_eq!(boundary(&session, a, Side::East), Some(old_shared));
+    assert!(!has_wall(&session, b, Side::East));
     assert!(session.redo());
-    assert!(!generated(&session, a, Side::East));
+    assert!(!has_wall(&session, a, Side::East));
 
     assert!(click(&mut session, Tool::Erase, at(1, 0)));
-    assert!(generated(&session, a, Side::East));
-    assert!(!generated(&session, b, Side::East));
+    assert!(has_wall(&session, a, Side::East));
+    assert!(boundary(&session, a, Side::East).unwrap().id > old_shared.id);
+    assert!(!has_wall(&session, b, Side::East));
     assert!(session.undo());
-    assert!(!generated(&session, a, Side::East));
-    assert!(generated(&session, b, Side::East));
-    assert!(session.map().dungeon().boundaries().is_empty());
+    assert!(!has_wall(&session, a, Side::East));
+    assert!(has_wall(&session, b, Side::East));
+    assert_eq!(session.map().dungeon().boundaries().len(), 6);
 }
 
 #[test]
@@ -1283,17 +1286,17 @@ fn adding_a_map_defaults_walls_on_but_keeps_a_saved_opt_out() {
     let manifest = dir.0.join("project.json");
     let old_bytes = fs::read(&manifest).unwrap();
     assert!(!session.map().dungeon().exterior_walls());
-    assert!(!generated(&session, floor, Side::East));
+    assert!(!has_wall(&session, floor, Side::East));
 
     let new_id = session.add_map("New").unwrap();
     assert!(session.open_map(new_id));
     assert!(session.map().dungeon().exterior_walls());
     assert!(click(&mut session, Tool::Floor, at(0, 0)));
-    assert!(generated(&session, floor, Side::East));
+    assert!(has_wall(&session, floor, Side::East));
 
     assert!(session.open_map(old_id));
     assert!(!session.map().dungeon().exterior_walls());
-    assert!(!generated(&session, floor, Side::East));
+    assert!(!has_wall(&session, floor, Side::East));
     assert_eq!(fs::read(&manifest).unwrap(), old_bytes);
 
     assert!(session.save().unwrap().kept.is_none());
@@ -1303,24 +1306,39 @@ fn adding_a_map_defaults_walls_on_but_keeps_a_saved_opt_out() {
         assert_eq!(reopened.map_id(), id);
         assert_eq!(reopened.map().name, name);
         assert_eq!(reopened.map().dungeon().exterior_walls(), enabled);
-        assert_eq!(generated(&reopened, floor, Side::East), enabled);
+        assert_eq!(has_wall(&reopened, floor, Side::East), enabled);
     }
 }
 
 #[test]
-fn toggling_exterior_walls_is_one_undo_step() {
+fn toggling_exterior_walls_is_one_undo_step_not_a_wall_edit() {
     let dir = TestDir::new();
     let floor = Cell::new(0, 0, 0);
-    let mut session = session_with(&dir, &[floor], &[Edit::SetExteriorWalls(true)]);
+    let wall = Boundary {
+        id: BoundaryId(1),
+        kind: BoundaryKind::Wall,
+    };
+    let mut session = session_with(
+        &dir,
+        &[floor],
+        &[
+            Edit::SetExteriorWalls(true),
+            Edit::SetBoundary(NodeId(1), Side::North, wall),
+        ],
+    );
+    let before = session.compiled().clone();
     assert!(!session.set_exterior_walls(true).unwrap());
     assert!(session.set_exterior_walls(false).unwrap());
-    assert!(session.compiled().generated_walls().is_empty());
+    assert_eq!(session.compiled(), &before);
+    assert!(!session.map().dungeon().exterior_walls());
     assert!(session.set_exterior_walls(true).unwrap());
-    assert_eq!(session.compiled().generated_walls().len(), 4);
+    assert_eq!(session.compiled(), &before);
     assert!(session.undo());
-    assert!(session.compiled().generated_walls().is_empty());
+    assert!(!session.map().dungeon().exterior_walls());
+    assert_eq!(boundary(&session, floor, Side::North), Some(wall));
     assert!(session.undo());
-    assert_eq!(session.compiled().generated_walls().len(), 4);
+    assert!(session.map().dungeon().exterior_walls());
+    assert_eq!(session.compiled(), &before);
     assert!(!session.can_undo());
 }
 
@@ -2589,25 +2607,25 @@ fn wall_height_apply_is_map_local_undoable_and_reopens_in_v2() {
 }
 
 #[test]
-fn wall_height_recompiles_painted_and_generated_walls_without_changing_door_aperture() {
+fn wall_height_recompiles_all_stored_walls_without_changing_door_aperture() {
     let dir = TestDir::new();
     let cell = Cell::new(0, 0, 0);
-    let mut session = session(&dir, &[cell]);
+    let mut session = Session::create(&dir.0).unwrap();
+    assert!(click(&mut session, Tool::Floor, at(cell.x, cell.z)));
+    // Keep two automatically placed Walls, replace one with a manual Wall,
+    // and convert another to a Door; all use the same compiled record path.
+    assert!(click(&mut session, Tool::Clear, (0.9, 0.5)));
     assert!(click(&mut session, Tool::Wall, (0.9, 0.5)));
     assert!(click(&mut session, Tool::Door, (0.1, 0.5)));
-    assert!(session.set_exterior_walls(true).unwrap());
     let prior = session.compiled().boundaries().to_vec();
-    assert_eq!(prior.len(), 2);
+    assert_eq!(prior.len(), 4);
     let door = prior
         .iter()
         .find(|p| p.boundary.kind == BoundaryKind::Door)
         .unwrap();
     assert_eq!(door.blocks[2].min[1], 2.2);
-    let generated = session.compiled().generated_walls().clone();
-    assert!(!generated.is_empty());
     assert!(session.set_wall_height(session.map_id(), 3500).unwrap());
     assert_eq!(session.compiled().boundaries().len(), prior.len());
-    assert_eq!(session.compiled().generated_walls().len(), generated.len());
     for (before, after) in prior.iter().zip(session.compiled().boundaries()) {
         assert_eq!((after.edge, after.boundary), (before.edge, before.boundary));
         assert_eq!(after.blocks.len(), before.blocks.len());
@@ -2615,10 +2633,5 @@ fn wall_height_recompiles_painted_and_generated_walls_without_changing_door_aper
             assert_eq!(after.min, before.min);
             assert_eq!(after.max, [before.max[0], 3.5, before.max[2]]);
         }
-    }
-    for (edge, before) in generated {
-        let after = session.compiled().generated_walls()[&edge];
-        assert_eq!(after.min, before.min);
-        assert_eq!(after.max, [before.max[0], 3.5, before.max[2]]);
     }
 }

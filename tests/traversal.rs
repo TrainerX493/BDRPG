@@ -7,6 +7,8 @@ use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{FollowError, Link, LinkId, Obstruction, Travel, Traversal};
 use bdrpg::spatial::{Cell, Elevation, Side};
 
+#[path = "../fixtures/explicit_perimeter.rs"]
+mod explicit_perimeter;
 #[path = "common/w600.rs"]
 mod w600;
 
@@ -186,34 +188,48 @@ fn doorway_uses_configured_geometry_and_separate_runtime_permission() {
 }
 
 #[test]
-fn generated_lower_exterior_wall_can_be_overridden() {
+fn ordinary_lower_exterior_wall_can_be_opened() {
     let lower = Cell::new(0, 0, 0);
     let edge = lower.edge(Side::East);
     let base = pair(Cell::new(0, 0, 4), Cell::new(1, 0, 4))
-        .edited(&[Edit::Paint(NodeId(3), lower), Edit::SetExteriorWalls(true)])
+        .edited(&[
+            Edit::Paint(NodeId(3), lower),
+            Edit::SetExteriorWalls(true),
+            Edit::SetBoundary(NodeId(3), Side::East, boundary(BoundaryKind::Wall)),
+        ])
         .unwrap();
-    let generated = base.compile_with_ordinary_step_mm(250);
-    assert_eq!(generated.generated_walls()[&edge].min[0], 1.9);
+    let walled = base.compile_with_ordinary_step_mm(250);
+    let wall = &walled.boundaries()[0];
     assert_eq!(
-        generated.traversal(EDGE),
-        Some(&Traversal::Blocked(Obstruction::GeneratedWall(edge)))
+        (wall.edge, wall.boundary),
+        (edge, boundary(BoundaryKind::Wall))
     );
-    let open = base
-        .edited(&[Edit::Open(NodeId(3), Side::East)])
-        .unwrap()
-        .compile_with_ordinary_step_mm(250);
-    assert!(!open.generated_walls().contains_key(&edge));
+    assert_eq!(wall.blocks[0].min[0], 1.9);
+    assert_eq!(
+        walled.traversal(EDGE),
+        Some(&Traversal::Blocked(Obstruction::AuthoredBoundary(
+            edge,
+            BoundaryId(1)
+        )))
+    );
+    let opened = base.edited(&[Edit::Open(NodeId(3), Side::East)]).unwrap();
+    assert_eq!(opened.boundaries()[&edge], boundary(BoundaryKind::Opening));
+    let open = opened.compile_with_ordinary_step_mm(250);
+    assert!(open.boundaries()[0].blocks.is_empty());
     assert!(open.try_preview().unwrap().follow(EDGE));
 }
 
 /// R1's two-obstruction walk: an overhead slab 0.25 m ahead of the body meets it at
-/// fraction 0.125, before the generated lower wall at 0.325, though compile inserts walls first.
+/// fraction 0.125, before the lower Wall at 0.325, though compile inserts walls first.
 #[test]
 fn a_blocked_walk_reports_the_obstruction_it_meets_first() {
     let lower = Cell::new(0, 0, 0);
     let slab = SurfaceId(1);
     let base = pair(Cell::new(0, 0, 4), Cell::new(1, 0, 4))
-        .edited(&[Edit::Paint(NodeId(3), lower), Edit::SetExteriorWalls(true)])
+        .edited(&[
+            Edit::Paint(NodeId(3), lower),
+            Edit::SetBoundary(NodeId(3), Side::East, boundary(BoundaryKind::Wall)),
+        ])
         .unwrap();
     let both = base
         .edited(&[Edit::Layout(LayoutEdit::AddSurface(
@@ -234,14 +250,15 @@ fn a_blocked_walk_reports_the_obstruction_it_meets_first() {
     );
     assert_eq!(
         base.compile_with_ordinary_step_mm(250).traversal(EDGE),
-        Some(&Traversal::Blocked(Obstruction::GeneratedWall(
-            lower.edge(Side::East)
+        Some(&Traversal::Blocked(Obstruction::AuthoredBoundary(
+            lower.edge(Side::East),
+            BoundaryId(1),
         )))
     );
 }
 
 #[test]
-fn newly_eligible_lower_face_removes_its_generated_wall_not_the_roof() {
+fn eligible_lower_face_without_wall_does_not_hide_the_roof() {
     let lower = Cell::new(0, 0, 0);
     let bottom = NodeId(3);
     let edge = lower.edge(Side::East);
@@ -253,7 +270,13 @@ fn newly_eligible_lower_face_removes_its_generated_wall_not_the_roof() {
     for id in [LinkId::Neighbor(bottom, B), LinkId::Neighbor(B, bottom)] {
         assert!(map.links().contains_key(&id));
     }
-    assert!(!map.generated_walls().contains_key(&edge));
+    // A graph limit controls links, not authored geometry. Neither compile can
+    // invent a wall on a genuinely absent boundary even with Auto Wall enabled.
+    assert!(base
+        .compile_with_ordinary_step_mm(250)
+        .boundaries()
+        .is_empty());
+    assert!(map.boundaries().iter().all(|b| b.edge != edge));
     assert_eq!(map.traversal(EDGE), Some(&Traversal::Walk));
     assert!(map.try_preview().unwrap().follow(EDGE));
 
@@ -268,7 +291,7 @@ fn newly_eligible_lower_face_removes_its_generated_wall_not_the_roof() {
         ))])
         .unwrap()
         .compile();
-    assert!(!roofed.generated_walls().contains_key(&edge));
+    assert!(roofed.boundaries().iter().all(|b| b.edge != edge));
     assert_eq!(
         roofed.traversal(EDGE),
         Some(&Traversal::Blocked(Obstruction::Surface(
@@ -897,11 +920,13 @@ fn a_step_needs_headroom_where_it_rises() {
 }
 
 #[test]
-fn generated_walls_are_suppressed_exactly_between_step_neighbours() {
+fn explicit_perimeter_remains_identical_when_compiled_or_toggled() {
     let (a, b, c) = (Cell::new(0, 0, 0), Cell::new(1, 0, 1), Cell::new(0, 1, 8));
-    let base = pair(a, b)
+    let raw = pair(a, b)
         .edited(&[Edit::Paint(NodeId(3), c), Edit::SetExteriorWalls(true)])
         .unwrap();
+    assert!(raw.compile().boundaries().is_empty());
+    let base = explicit_perimeter::with_perimeter(&raw, 70);
     let mut expected = vec![
         a.edge(Side::North),
         a.edge(Side::West),
@@ -915,23 +940,28 @@ fn generated_walls_are_suppressed_exactly_between_step_neighbours() {
         c.edge(Side::West),
     ];
     expected.sort();
-    let generated = |map: &Dungeon| {
+    let edges = |map: &Dungeon| {
         map.compile()
-            .generated_walls()
-            .keys()
-            .copied()
+            .boundaries()
+            .iter()
+            .map(|b| b.edge)
             .collect::<Vec<_>>()
     };
-    assert_eq!(generated(&base), expected);
+    assert_eq!(edges(&base), expected);
+    let off = base.edited(&[Edit::SetExteriorWalls(false)]).unwrap();
+    assert_eq!(off.boundaries(), base.boundaries());
+    assert_eq!(off.compile(), base.compile());
+    let wall = Boundary {
+        id: base.next_boundary_id().unwrap(),
+        kind: BoundaryKind::Wall,
+    };
     let walled = base
-        .edited(&[Edit::SetBoundary(
-            A,
-            Side::East,
-            boundary(BoundaryKind::Wall),
-        )])
+        .edited(&[Edit::SetBoundary(A, Side::East, wall)])
         .unwrap();
     assert!(walled.compile().links().is_empty());
-    assert_eq!(generated(&walled), expected);
+    expected.push(a.edge(Side::East));
+    expected.sort();
+    assert_eq!(edges(&walled), expected);
 }
 
 /// Two floors 0.25 m apart beside A: the lower one is under the upper one's slab.

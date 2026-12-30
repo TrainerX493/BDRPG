@@ -205,7 +205,7 @@ impl Files {
         Session::create(&dir.0).unwrap();
         let new = fs::read_to_string(dir.0.join("project.json")).unwrap();
         assert_eq!(new.matches("\"Map 1\"").count(), 1);
-        assert_eq!(new.matches("\"project_version\": 2").count(), 1);
+        assert_eq!(new.matches("\"project_version\": 3").count(), 1);
         Self { new }
     }
 
@@ -217,7 +217,7 @@ impl Files {
         match kind {
             Kind::Project => project,
             Kind::Damaged => format!("{{\"cut short\": {number}"),
-            Kind::Earlier => project.replace("\"project_version\": 2", "\"project_version\": 1"),
+            Kind::Earlier => project.replace("\"project_version\": 3", "\"project_version\": 2"),
         }
     }
 
@@ -230,7 +230,7 @@ impl Files {
         let guess = if let Some((_, rest)) = bytes.split_once("\"cut short\": ") {
             number(rest).map(|n| (Kind::Damaged, n))
         } else {
-            let kind = if bytes.contains("\"project_version\": 1,") {
+            let kind = if bytes.contains("\"project_version\": 2,") {
                 Kind::Earlier
             } else {
                 Kind::Project

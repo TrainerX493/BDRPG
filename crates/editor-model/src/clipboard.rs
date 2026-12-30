@@ -1,7 +1,7 @@
 //! Rectangle selection and the structural clipboard (S6, #46).
 //!
 //! A [`Clipboard`] holds floors and authored boundaries, and the directed portals whose two
-//! endpoint floors are both copied. Generated walls, portals with an endpoint outside the copy,
+//! endpoint floors are both copied. Portals with an endpoint outside the copy,
 //! custom layout surfaces, anchors and the map's Start are left out. Its coordinates are relative
 //! to the copied frame's north-west corner, and heights are relative to the lowest copied floor
 //! or side, so the same value can be placed on any map at any height.
@@ -109,7 +109,7 @@ impl Contents {
 
 impl Selection {
     /// Floors whose cell is inside the area, and painted sides inside it or on its perimeter,
-    /// at the selected heights. Generated walls are not records, so they are never selected.
+    /// at the selected heights. All saved boundaries use the same selection rule.
     pub fn contents(&self, map: &Dungeon, active: Elevation) -> Contents {
         let level = |level| self.levels.contains(active, level);
         let floors = if self.filter.floors {

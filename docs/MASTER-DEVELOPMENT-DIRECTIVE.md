@@ -103,7 +103,7 @@ Do not introduce unrestricted curved structural drawing. Predefined rounded-corn
 
 Support ordinary Etrian Odyssey-style floor, wall, ceiling and door painting.
 
-Allow automatic exterior wall generation and manual boundary overrides.
+Allow automatic exterior wall placement and manual boundary overrides. Automatic and hand-painted walls are the same saved Wall record (#167).
 
 A shared logical boundary may have independent visual faces.
 

@@ -23,7 +23,9 @@ const OUTWARD: [u64; 18] = [
 
 fn assert_roundtrip(compiled: &CompiledMap) {
     assert_eq!(compiled.links().len(), 316);
-    assert_eq!(compiled.generated_walls().len(), 80);
+    // The 80 exterior sides are now saved Wall records, alongside the seven
+    // original boundaries. Their geometry and route remain the same.
+    assert_eq!(compiled.boundaries().len(), 87);
     assert_eq!(compiled.ramps().len(), 2);
     assert_eq!(compiled.smooth_runs().len(), 1);
     let run = compiled.smooth_runs()[0];
@@ -87,7 +89,7 @@ fn assert_project(project: &Project) {
     let gallery = project.maps()[&MapId(2)].dungeon();
     let annex = project.maps()[&MapId(3)].dungeon();
     assert_eq!(cistern.floors().len(), 100);
-    assert_eq!(cistern.boundaries().len(), 7);
+    assert_eq!(cistern.boundaries().len(), 87);
     assert_eq!(cistern.next_node_id(), Some(NodeId(237)));
     assert_eq!(cistern.floors()[&MIDDLE], Cell::new(13, 9, -2));
     assert_eq!(

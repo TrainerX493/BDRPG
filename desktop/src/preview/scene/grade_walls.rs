@@ -121,7 +121,7 @@ pub(super) fn sloped_floors(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slo
 /// above it, so foot and top share its pitch.
 fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
     let mut slopes = Slopes::new();
-    if map.ramps().is_empty() || (map.boundaries().is_empty() && map.generated_walls().is_empty()) {
+    if map.ramps().is_empty() || map.boundaries().is_empty() {
         return slopes;
     }
     let dims = map.dimensions();
@@ -139,7 +139,6 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
             let doorway = match boundary(map, edge) {
                 Some(plan) if plan.boundary.kind == BoundaryKind::Opening => continue,
                 Some(plan) => doorway_top(plan),
-                None if map.generated_walls().contains_key(&edge) => None,
                 None => continue,
             };
             let beside = neighbor(cell, side);
@@ -249,7 +248,7 @@ impl Roof {
 /// The straight wall tops beside an isolated, evenly stepped fractional grade.
 /// The feet stay on the level treads.
 fn stepped_crests(map: &CompiledMap, slopes: &mut Slopes) {
-    if map.generated_walls().is_empty()
+    if map.boundaries().is_empty()
         || (map.smooth_runs().is_empty()
             && (map.step_risers().is_empty() || !map.floors().values().any(fractional)))
     {
@@ -302,17 +301,24 @@ fn stepped_crests(map: &CompiledMap, slopes: &mut Slopes) {
                     neighbor(cell, flank).is_none_or(|key| !columns.contains_key(&key))
                 })
             };
-            // Nothing on either level of these flanks, including authored openings,
-            // gates or the start/end of another floor at a different height.
+            // A straight visual crest requires actual walls on both isolated
+            // flanks. A Wall cap is harmless at an exposed end, but a boundary
+            // at a connection (even an explicit Opening) or a Door at an end
+            // rules out this isolated-wall trim.
             if !nodes.iter().all(|node| {
                 let cell = map.floors()[node];
                 outside_clear(cell)
-                    && Side::ALL
-                        .into_iter()
-                        .all(|side| boundary(map, cell.edge(side)).is_none())
-                    && flanks
-                        .into_iter()
-                        .all(|flank| map.generated_walls().contains_key(&cell.edge(flank)))
+                    && flanks.into_iter().all(|flank| {
+                        boundary(map, cell.edge(flank))
+                            .is_some_and(|plan| plan.boundary.kind == BoundaryKind::Wall)
+                    })
+                    && [side, back].into_iter().all(|along| {
+                        boundary(map, cell.edge(along)).is_none_or(|plan| {
+                            plan.boundary.kind == BoundaryKind::Wall
+                                && neighbor(cell, along)
+                                    .is_none_or(|key| !columns.contains_key(&key))
+                        })
+                    })
             }) {
                 continue;
             }

@@ -177,7 +177,7 @@ fn expected_transferred_sides(shared_moves: bool) -> BTreeMap<Edge, Boundary> {
     ])
 }
 
-fn assert_stable_references(old: &Dungeon, new: &Dungeon) {
+fn assert_stable_references(old: &Dungeon, new: &Dungeon, fresh_walls: u64) {
     assert_eq!(new.start(), Some(A));
     assert_eq!(new.start_facing(), Some(Side::East));
     assert_eq!(old.transitions(), new.transitions());
@@ -199,7 +199,11 @@ fn assert_stable_references(old: &Dungeon, new: &Dungeon) {
         old.layout()
             .anchor(AnchorRef::Custom(INDEPENDENT_ANCHOR), old.floors()),
     );
-    assert_eq!(new.next_boundary_id(), old.next_boundary_id());
+    assert_eq!(
+        new.next_boundary_id(),
+        old.next_boundary_id()
+            .map(|id| BoundaryId(id.0 + fresh_walls))
+    );
     assert_eq!(new.next_transition_id(), old.next_transition_id());
 }
 
@@ -226,17 +230,13 @@ fn single_floor_paint_carries_sole_wall_door_clear_and_retains_shared_side() {
     expected.insert(A, cell(0, 0, 30));
     assert_eq!(floors(map), expected);
     assert_eq!(boundaries(map), expected_transferred_sides(false));
-    assert_stable_references(&before, map);
+    assert_stable_references(&before, map, 0);
     assert!(map.smooth_uphill(A));
     assert_eq!(map.next_node_id(), before.next_node_id());
     let new_opening = cell(0, 0, 30).edge(Side::South);
-    assert!(!editor
-        .compiled()
-        .generated_walls()
-        .contains_key(&new_opening));
-    assert!(!editor
-        .compiled()
-        .generated_walls()
+    assert_eq!(map.boundaries()[&new_opening].kind, BoundaryKind::Opening);
+    assert!(!map
+        .boundaries()
         .contains_key(&cell(0, 0, 20).edge(Side::West)));
     let after = map.clone();
     assert!(editor.undo());
@@ -275,8 +275,22 @@ fn paint_gestures_carry_shared_side_once_and_finish_the_moved_floors() {
                 (fresh, cell(2, 0, 30)),
             ]);
             assert_eq!(floors(map), expected);
-            assert_eq!(boundaries(map), expected_transferred_sides(true));
-            assert_stable_references(&before, map);
+            let mut expected_sides = expected_transferred_sides(true);
+            // B's two newly painted flanks and the fresh floor's three
+            // exterior sides are saved once, in canonical edge order.
+            let mut exposed = vec![
+                cell(1, 0, 30).edge(Side::North),
+                cell(1, 0, 30).edge(Side::South),
+                cell(2, 0, 30).edge(Side::North),
+                cell(2, 0, 30).edge(Side::East),
+                cell(2, 0, 30).edge(Side::South),
+            ];
+            exposed.sort();
+            for (offset, edge) in exposed.into_iter().enumerate() {
+                expected_sides.insert(edge, boundary(106 + offset as u64, BoundaryKind::Wall));
+            }
+            assert_eq!(boundaries(map), expected_sides);
+            assert_stable_references(&before, map, 5);
             assert!(!map.smooth_uphill(A));
             assert!(map.smooth_uphill(B));
             assert_eq!(map.finish(A, B), Some(bdrpg::dungeon::Finish::Ramp));
@@ -307,13 +321,23 @@ fn signed_inclusive_range_stacks_outside_and_exact_occupancy_wins() {
         (-130, -120, false),
     ] {
         let dir = TestDir::new();
-        let map = Dungeon::default()
-            .edited(&[
-                Edit::Paint(A, cell(0, 0, old)),
-                Edit::Paint(B, cell(2, 0, old)),
-                Edit::SetExteriorWalls(true),
-            ])
-            .unwrap();
+        let mut edits = vec![
+            Edit::Paint(A, cell(0, 0, old)),
+            Edit::Paint(B, cell(2, 0, old)),
+            Edit::SetExteriorWalls(true),
+        ];
+        for (index, (id, side)) in [A, B]
+            .into_iter()
+            .flat_map(|id| Side::ALL.into_iter().map(move |side| (id, side)))
+            .enumerate()
+        {
+            edits.push(Edit::SetBoundary(
+                id,
+                side,
+                boundary(index as u64 + 1, BoundaryKind::Wall),
+            ));
+        }
+        let map = Dungeon::default().edited(&edits).unwrap();
         let mut editor = dir.open(map.clone());
         let fresh = map.next_node_id().unwrap();
         assert!(paint(&mut editor, 0, 0, target).unwrap());
@@ -327,22 +351,22 @@ fn signed_inclusive_range_stacks_outside_and_exact_occupancy_wins() {
             if replaces { None } else { Some(A) }
         );
         assert_eq!(after.floors()[&B], cell(2, 0, old));
-        assert!(editor
-            .compiled()
-            .generated_walls()
-            .contains_key(&cell(0, 0, target).edge(Side::North)));
+        let old_edge = cell(0, 0, old).edge(Side::North);
+        let new_edge = cell(0, 0, target).edge(Side::North);
+        let prior_wall = map.boundaries()[&old_edge];
+        let new_wall = after.boundaries()[&new_edge];
+        assert_eq!(new_wall.kind, BoundaryKind::Wall);
+        assert_eq!(new_wall.id == prior_wall.id, replaces);
         assert_eq!(
-            editor
-                .compiled()
-                .generated_walls()
-                .contains_key(&cell(0, 0, old).edge(Side::North)),
-            !replaces
+            after.boundaries().get(&old_edge).copied(),
+            (!replaces).then_some(prior_wall)
         );
         assert_eq!(after.floors().len(), if replaces { 2 } else { 3 });
-        assert!(
-            after.boundaries().is_empty(),
-            "generated sides never become authored records"
-        );
+        assert_eq!(after.boundaries().len(), if replaces { 8 } else { 12 });
+        for side in Side::ALL {
+            let untouched = cell(2, 0, old).edge(side);
+            assert_eq!(after.boundaries()[&untouched], map.boundaries()[&untouched]);
+        }
         let exact = after.clone();
         let revision = editor.revision();
         assert!(!paint(&mut editor, 0, 0, target).unwrap());

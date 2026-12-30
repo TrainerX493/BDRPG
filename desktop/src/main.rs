@@ -41,7 +41,7 @@ use std::sync::Arc;
 
 const USAGE: &str = "Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] \
                      [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] \
-                     [--grid on|off] [--generated-walls on|off] [--color-elevations on|off] \
+                     [--grid on|off] [--color-elevations on|off] \
                      [--compare ID [--compare-offset X,Z,HEIGHT] [--compare-opacity PERCENT] \
                      [--compare-band follow|N] [--compare-outline on|off]] \
                      [--capture OUT.png | --tour SCRIPT.json NEW_DIR | --bench pan|paint|walls|fill|paste] \
@@ -59,7 +59,6 @@ struct Args {
     tour: Option<(PathBuf, PathBuf)>,
     theme: Option<egui::Theme>,
     grid: bool,
-    generated_walls: bool,
     color_elevations: bool,
     /// For a capture: the cells selected on the shown map at the shown elevation.
     select: Option<[i32; 4]>,
@@ -82,7 +81,6 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
         tour: None,
         theme: None,
         grid: true,
-        generated_walls: true,
         color_elevations: false,
         select: None,
         paste: None,
@@ -145,7 +143,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
                     _ => return Err(bad("--theme")),
                 });
             }
-            "--grid" | "--generated-walls" | "--color-elevations" => {
+            "--grid" | "--color-elevations" => {
                 let enabled = match value(&arg)?.as_str() {
                     "on" => true,
                     "off" => false,
@@ -153,7 +151,6 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, String> {
                 };
                 match arg.as_str() {
                     "--grid" => parsed.grid = enabled,
-                    "--generated-walls" => parsed.generated_walls = enabled,
                     _ => parsed.color_elevations = enabled,
                 }
             }
@@ -446,7 +443,6 @@ fn main() -> ExitCode {
         editor.message.get_or_insert(message);
     }
     editor.canvas.show_grid = args.grid;
-    editor.canvas.show_generated = args.generated_walls;
     editor.canvas.color_elevations = args.color_elevations;
     if let Some(settings) = args.compare {
         if let Err(error) = editor.canvas.comparisons.start(&editor.session, settings) {

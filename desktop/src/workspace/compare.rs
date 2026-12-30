@@ -260,7 +260,7 @@ pub(super) fn bar(ui: &mut Ui, editor: &mut Editor, level: Option<Elevation>) ->
                 )
                 .on_hover_text("Draw floor edges without a fill, for crowded areas");
                 ui.checkbox(&mut next.boundaries, "Walls, doors and openings")
-                    .on_hover_text("Generated walls follow View › Generated walls");
+                    .on_hover_text("Show the reference map’s stored boundaries.");
                 ui.separator();
                 let follow = settings.filter(band);
                 if ui

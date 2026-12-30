@@ -1,6 +1,7 @@
 //! Editing decisions for the native editor, kept free of rendering and windowing.
 #![cfg(not(target_family = "wasm"))]
 
+mod auto_walls;
 mod clipboard;
 mod fill;
 mod stroke;
@@ -466,13 +467,19 @@ impl Session {
         if stroke.exhausted_at.is_some() {
             return Some(EditError::IdExhausted);
         }
-        // Only a move can still be refused, by the side it would land on.
+        let map = self.map().dungeon();
         let edits = stroke.edits();
+        // A floor edit can also run out of automatic Wall IDs. Avoid staging
+        // a map on ordinary hover when there are certainly enough free IDs.
+        if auto_walls::may_exhaust(map, edits) {
+            return auto_walls::edits(map, edits).err();
+        }
+        // Otherwise only a move can still be refused, by the side it would land on.
         let moves = |edit: &Edit| matches!(edit, Edit::MoveFloorElevations(..));
         if !edits.iter().any(moves) {
             return None;
         }
-        self.map().dungeon().edited(edits).err()
+        map.edited(edits).err()
     }
 
     pub fn preview_stroke(&self, at: Point) -> Option<Stroke> {
@@ -587,10 +594,21 @@ impl Session {
             }
         }
         edits.extend(painted.into_iter().map(|id| Edit::PaintFinish(id, finish)));
+        match auto_walls::edits(self.map().dungeon(), &edits) {
+            Ok(boundaries) => edits.extend(boundaries),
+            Err(error) => {
+                let error = MapEditError::Edit(error);
+                self.rejection = Some(Rejection {
+                    error,
+                    target: RejectionTarget::for_batch(self.map().dungeon(), &edits),
+                });
+                return Err(error);
+            }
+        }
         self.commit(&edits)
     }
 
-    /// Turn the map's generated exterior walls on or off. Returns whether it made a new revision.
+    /// Set Auto Wall for future floor edits; existing boundaries do not change.
     pub fn set_exterior_walls(&mut self, enabled: bool) -> Result<bool, MapEditError> {
         if self.map().dungeon().exterior_walls() == enabled {
             return Ok(false);

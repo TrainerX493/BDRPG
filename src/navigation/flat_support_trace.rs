@@ -905,7 +905,6 @@ fn ordinary_step_headroom_matches_fixed_bend_observations() {
         let (compiled, trace) = observe(Some(IndexTrace::default()), || authored.compile());
         assert_eq!(compiled.floors(), authored.floors());
         assert_eq!(compiled.dimensions(), dimensions);
-        assert!(compiled.generated_walls().is_empty());
         assert!(compiled.boundaries().is_empty());
         assert!(compiled.ramps().is_empty());
         assert!(compiled.allows_ordinary_step(low_cell.level, high_cell.level));
@@ -1335,4 +1334,125 @@ fn ordinary_same_kind_tie_keeps_first_slot_in_both_record_orders() {
             _ => {}
         }
     }
+}
+
+#[test]
+fn unified_boundaries_are_the_only_wall_solids_in_canonical_edge_order() {
+    let (left, middle, right) = (NodeId(1), NodeId(2), NodeId(3));
+    let (a, b, c) = (Cell::new(0, 0, 0), Cell::new(1, 0, 0), Cell::new(2, 0, 0));
+    let (exterior, opening, shared, door) = (
+        BoundaryId(41),
+        BoundaryId(13),
+        BoundaryId(11),
+        BoundaryId(3),
+    );
+    // The paint preference is not a compiler input: raw floor edits leave unassigned
+    // sides unassigned, and a boundary has the same identity regardless of placement.
+    // Allocate the boundaries in reverse edge order to distinguish edge ordering from
+    // ID and edit ordering. Read the actual raw solid list, not a second compile-derived list.
+    let authored = Dungeon::default()
+        .edited(&[
+            Edit::SetExteriorWalls(true),
+            Edit::Paint(left, a),
+            Edit::Paint(middle, b),
+            Edit::Paint(right, c),
+            Edit::SetBoundary(
+                middle,
+                Side::East,
+                Boundary {
+                    id: door,
+                    kind: BoundaryKind::Door,
+                },
+            ),
+            Edit::SetBoundary(
+                left,
+                Side::East,
+                Boundary {
+                    id: shared,
+                    kind: BoundaryKind::Wall,
+                },
+            ),
+            Edit::SetBoundary(
+                left,
+                Side::North,
+                Boundary {
+                    id: opening,
+                    kind: BoundaryKind::Opening,
+                },
+            ),
+            Edit::SetBoundary(
+                left,
+                Side::West,
+                Boundary {
+                    id: exterior,
+                    kind: BoundaryKind::Wall,
+                },
+            ),
+        ])
+        .expect("valid explicit exterior, shared wall, opening and door");
+    assert!(authored.exterior_walls());
+    assert_eq!(authored.boundaries().len(), 4);
+    let (compiled, trace) = observe(None, || authored.compile());
+    assert_eq!(
+        compiled
+            .boundaries()
+            .iter()
+            .map(|plan| (plan.edge, plan.boundary.id, plan.blocks.len()))
+            .collect::<Vec<_>>(),
+        [
+            (a.edge(Side::West), exterior, 1),
+            (a.edge(Side::North), opening, 0),
+            (a.edge(Side::East), shared, 1),
+            (b.edge(Side::East), door, 3),
+        ]
+    );
+    let door_cause = Obstruction::AuthoredBoundary(b.edge(Side::East), door);
+    assert_eq!(
+        trace
+            .slabs
+            .iter()
+            .map(|(cause, _)| *cause)
+            .collect::<Vec<_>>(),
+        [
+            Obstruction::AuthoredBoundary(a.edge(Side::West), exterior),
+            Obstruction::AuthoredBoundary(a.edge(Side::East), shared),
+            door_cause,
+            door_cause,
+            door_cause,
+            Obstruction::Surface(SurfaceRef::Floor(left)),
+            Obstruction::Surface(SurfaceRef::Floor(middle)),
+            Obstruction::Surface(SurfaceRef::Floor(right)),
+        ]
+    );
+    assert_eq!(
+        trace.slabs[0].1,
+        Block {
+            min: [-100., 0., 0.],
+            max: [100., 3_000., 2_000.]
+        }
+    );
+    assert_eq!(
+        trace.slabs[1].1,
+        Block {
+            min: [1_900., 0., 0.],
+            max: [2_100., 3_000., 2_000.]
+        }
+    );
+    assert!(!compiled
+        .links()
+        .contains_key(&LinkId::Neighbor(left, middle)));
+    assert!(!compiled
+        .links()
+        .contains_key(&LinkId::Neighbor(middle, left)));
+    for (from, to) in [(middle, right), (right, middle)] {
+        let link = LinkId::Neighbor(from, to);
+        assert_eq!(compiled.links()[&link].travel, Travel::Door(door));
+        assert_eq!(compiled.traversal(link), Some(&Traversal::Walk));
+    }
+    let preference_off = authored.edited(&[Edit::SetExteriorWalls(false)]).unwrap();
+    assert!(!preference_off.exterior_walls());
+    assert_eq!(authored.boundaries(), preference_off.boundaries());
+    let (compiled_off, trace_off) = observe(None, || preference_off.compile());
+    assert_eq!(compiled_off, compiled);
+    assert_eq!(trace_off.slabs, trace.slabs);
 }

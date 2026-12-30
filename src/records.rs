@@ -36,6 +36,7 @@ pub struct StartRecord {
 )]
 pub struct MapRecords {
     pub dimensions: Dimensions,
+    /// Future authoring preference; it does not synthesize any missing boundary on load.
     pub exterior_walls: bool,
     pub allocations: Allocations,
     pub floors: Vec<(NodeId, Cell)>,

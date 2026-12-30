@@ -876,7 +876,7 @@ fn wall_height_history(after_undo: AfterUndo) {
     let manifest = temp.path().join("project.json");
     let seed = serde_json::to_vec(&serde_json::json!({
         "format": "bendy-dungeon-project",
-        "project_version": 2,
+        "project_version": 3,
         "last_map_id": control.0,
         "maps": [
             { "id": target.0, "name": "Height Target", "records": target_before },

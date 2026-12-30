@@ -1,0 +1,656 @@
+#![cfg(not(target_family = "wasm"))]
+
+//! #167 ordinary authoring, through the actual Session and project round trip.
+
+use bdrpg::dungeon::{
+    Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, Finish, NodeId,
+};
+use bdrpg::project::{MapEditError, Project};
+use bdrpg::spatial::{Cell, Edge, Elevation, Side};
+use editor_model::{BrushShape, CellRect, Filter, Levels, Point, Selection, Session, Tool};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+struct TestDir(PathBuf);
+
+impl TestDir {
+    fn new() -> Self {
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "editor-model-i167-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+}
+
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn level(ticks: i32) -> Elevation {
+    Elevation::from_tenths(ticks).unwrap()
+}
+
+fn cell(x: i32, z: i32, ticks: i32) -> Cell {
+    Cell {
+        x,
+        z,
+        level: level(ticks),
+    }
+}
+
+fn at(x: i32, z: i32) -> Point {
+    (x as f32 + 0.5, z as f32 + 0.5)
+}
+
+fn boundary(id: u64, kind: BoundaryKind) -> Boundary {
+    Boundary {
+        id: BoundaryId(id),
+        kind,
+    }
+}
+
+fn side(node: u64, face: Side, id: u64, kind: BoundaryKind) -> Edit {
+    Edit::SetBoundary(NodeId(node), face, boundary(id, kind))
+}
+
+fn session(dir: &TestDir, auto: bool, cells: &[Cell], more: &[Edit]) -> Session {
+    let mut edits: Vec<_> = (1..)
+        .zip(cells)
+        .map(|(id, &cell)| Edit::Paint(NodeId(id), cell))
+        .collect();
+    edits.extend_from_slice(more);
+    edits.push(Edit::SetExteriorWalls(auto));
+    let mut project = Project::default();
+    project
+        .add_map("Test".into(), Dungeon::default().edited(&edits).unwrap())
+        .unwrap();
+    project.save(&dir.0).unwrap();
+    Session::open(&dir.0, None).unwrap()
+}
+
+fn dungeon(s: &Session) -> &Dungeon {
+    s.map().dungeon()
+}
+
+fn boundaries(s: &Session) -> BTreeMap<Edge, Boundary> {
+    dungeon(s)
+        .boundaries()
+        .iter()
+        .map(|(&edge, &boundary)| (edge, boundary))
+        .collect()
+}
+
+fn floors(s: &Session) -> BTreeMap<NodeId, Cell> {
+    dungeon(s)
+        .floors()
+        .iter()
+        .map(|(&id, &cell)| (id, cell))
+        .collect()
+}
+
+fn click(s: &mut Session, tool: Tool, at: Point) -> bool {
+    s.tool = tool;
+    s.begin_stroke(at);
+    s.finish_stroke().unwrap()
+}
+
+fn stroke(s: &mut Session, tool: Tool, shape: BrushShape, a: Point, b: Point) -> bool {
+    s.tool = tool;
+    s.brush_shape = shape;
+    s.begin_stroke(a);
+    s.extend_stroke(b);
+    s.finish_stroke().unwrap()
+}
+
+fn expected_perimeter(cells: &[Cell]) -> BTreeSet<Edge> {
+    let cells: BTreeSet<_> = cells.iter().copied().collect();
+    cells
+        .iter()
+        .copied()
+        .flat_map(|cell| {
+            let cells = &cells;
+            Side::ALL
+                .into_iter()
+                .filter(move |&side| {
+                    cell.neighbor(side)
+                        .is_none_or(|other| !cells.contains(&other))
+                })
+                .map(move |side| cell.edge(side))
+        })
+        .collect()
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn toggle_is_not_retroactive_and_authored_walls_and_deliberate_gaps_round_trip() {
+    let dir = TestDir::new();
+    let old = cell(0, 0, 0);
+    let mut s = session(
+        &dir,
+        false,
+        &[old],
+        &[
+            side(1, Side::North, 7, BoundaryKind::Wall),
+            side(1, Side::West, 8, BoundaryKind::Door),
+            side(1, Side::South, 9, BoundaryKind::Opening),
+        ],
+    );
+    let old_sides = boundaries(&s);
+    assert!(s.set_exterior_walls(true).unwrap());
+    assert_eq!(boundaries(&s), old_sides);
+    assert!(s.undo());
+    assert!(!dungeon(&s).exterior_walls());
+    assert_eq!(boundaries(&s), old_sides);
+    assert!(s.redo());
+    assert!(dungeon(&s).exterior_walls());
+    assert_eq!(boundaries(&s), old_sides);
+
+    let revision = s.revision();
+    assert!(!click(&mut s, Tool::Floor, at(0, 0)));
+    assert_eq!(s.revision(), revision);
+    assert_eq!(boundaries(&s), old_sides);
+    assert!(click(&mut s, Tool::Floor, at(10, 0)));
+    let mut expected = old_sides;
+    for (edge, id) in expected_perimeter(&[cell(10, 0, 0)]).into_iter().zip(10..) {
+        expected.insert(edge, boundary(id, BoundaryKind::Wall));
+    }
+    assert_eq!(boundaries(&s), expected);
+    assert!(s.set_exterior_walls(false).unwrap());
+    assert_eq!(boundaries(&s), expected);
+    assert!(click(&mut s, Tool::Floor, at(20, 0)));
+    assert_eq!(boundaries(&s), expected);
+
+    s.save().unwrap();
+    let opened = Session::open(&dir.0, None).unwrap();
+    assert_eq!(boundaries(&opened), expected);
+    assert_eq!(floors(&opened), floors(&s));
+    assert!(!dungeon(&opened).exterior_walls());
+    assert_eq!(
+        dungeon(&opened).boundaries().get(&old.edge(Side::South)),
+        Some(&boundary(9, BoundaryKind::Opening))
+    );
+    assert!(!dungeon(&opened)
+        .boundaries()
+        .contains_key(&old.edge(Side::East)));
+}
+
+#[test]
+fn whole_brush_uses_one_perimeter_and_one_undo() {
+    let dir = TestDir::new();
+    let mut s = session(&dir, true, &[], &[]);
+    assert!(stroke(
+        &mut s,
+        Tool::Floor,
+        BrushShape::Rectangle,
+        at(0, 0),
+        at(1, 1)
+    ));
+    assert_eq!(dungeon(&s).floors().len(), 4);
+    let expected =
+        expected_perimeter(&[cell(0, 0, 0), cell(1, 0, 0), cell(0, 1, 0), cell(1, 1, 0)]);
+    assert_eq!(expected.len(), 8);
+    assert_eq!(
+        boundaries(&s),
+        expected
+            .into_iter()
+            .zip(1..)
+            .map(|(edge, id)| (edge, boundary(id, BoundaryKind::Wall)))
+            .collect::<BTreeMap<_, _>>()
+    );
+    assert_eq!(s.revision(), 1);
+    let after = dungeon(&s).clone();
+    assert!(s.undo());
+    assert!(dungeon(&s).floors().is_empty());
+    assert!(dungeon(&s).boundaries().is_empty());
+    // Undo restores records, not the allocation high-water mark.
+    assert_eq!(dungeon(&s).next_boundary_id(), Some(BoundaryId(9)));
+    assert!(!s.can_undo());
+    assert!(s.redo());
+    assert_eq!(dungeon(&s), &after);
+    assert_eq!(s.revision(), 1);
+}
+
+#[test]
+fn fresh_wall_ids_are_canonical_even_when_drag_order_changes_floor_ids() {
+    let left_dir = TestDir::new();
+    let right_dir = TestDir::new();
+    let mut left = session(&left_dir, true, &[], &[]);
+    let mut right = session(&right_dir, true, &[], &[]);
+    assert!(stroke(
+        &mut left,
+        Tool::Floor,
+        BrushShape::Freehand,
+        at(0, 0),
+        at(1, 0)
+    ));
+    assert!(stroke(
+        &mut right,
+        Tool::Floor,
+        BrushShape::Freehand,
+        at(1, 0),
+        at(0, 0)
+    ));
+    assert_ne!(floors(&left), floors(&right));
+    let expected: BTreeMap<_, _> = expected_perimeter(&[cell(0, 0, 0), cell(1, 0, 0)])
+        .into_iter()
+        .zip(1..)
+        .map(|(edge, id)| (edge, boundary(id, BoundaryKind::Wall)))
+        .collect();
+    assert_eq!(expected.len(), 6);
+    assert_eq!(boundaries(&left), expected);
+    assert_eq!(boundaries(&right), expected);
+}
+
+#[test]
+fn fresh_shared_wall_joins_with_auto_on_or_off_without_touching_other_sides() {
+    for auto in [false, true] {
+        let dir = TestDir::new();
+        let old = cell(0, 0, 0);
+        let new = cell(1, 0, 0);
+        let mut s = session(
+            &dir,
+            auto,
+            &[old],
+            &[
+                side(1, Side::East, 10, BoundaryKind::Wall),
+                side(1, Side::North, 11, BoundaryKind::Door),
+                side(1, Side::South, 12, BoundaryKind::Opening),
+                side(1, Side::West, 13, BoundaryKind::Wall),
+            ],
+        );
+        let before = boundaries(&s);
+        assert!(click(&mut s, Tool::Floor, at(1, 0)));
+        let mut expected = before.clone();
+        expected.remove(&old.edge(Side::East));
+        if auto {
+            for (edge, id) in [Side::North, Side::East, Side::South]
+                .into_iter()
+                .map(|side| new.edge(side))
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .zip(14..)
+            {
+                expected.insert(edge, boundary(id, BoundaryKind::Wall));
+            }
+        }
+        assert_eq!(boundaries(&s), expected);
+        assert_eq!(s.revision(), 1);
+        let after = dungeon(&s).clone();
+        assert!(s.undo());
+        assert_eq!(boundaries(&s), before);
+        assert_eq!(dungeon(&s).floors().len(), 1);
+        assert!(s.redo());
+        assert_eq!(dungeon(&s), &after);
+    }
+}
+
+#[test]
+fn a_new_same_height_pair_preserves_door_or_opening_and_its_id() {
+    for kind in [BoundaryKind::Door, BoundaryKind::Opening] {
+        let dir = TestDir::new();
+        let old = cell(0, 0, 0);
+        let mut s = session(&dir, true, &[old], &[side(1, Side::East, 19, kind)]);
+        assert!(click(&mut s, Tool::Floor, at(1, 0)));
+        assert_eq!(
+            dungeon(&s).boundaries().get(&old.edge(Side::East)),
+            Some(&boundary(19, kind))
+        );
+        assert_eq!(dungeon(&s).boundaries().len(), 4);
+    }
+}
+
+#[test]
+fn new_step_or_ramp_pair_joins_both_wall_faces_but_not_unrelated_stack() {
+    for finish in [Finish::Step, Finish::Ramp] {
+        let dir = TestDir::new();
+        let low = cell(0, 0, 0);
+        let old_high = cell(1, 0, 80);
+        let high = cell(1, 0, 60);
+        let stacked = cell(1, 0, 150);
+        // The first pair was beyond step reach. Moving the high floor within
+        // reach creates a new unique pair; its authored wall follows the move.
+        let mut s = session(
+            &dir,
+            false,
+            &[low, old_high, stacked],
+            &[
+                side(1, Side::East, 11, BoundaryKind::Wall),
+                side(2, Side::West, 12, BoundaryKind::Wall),
+                side(3, Side::West, 13, BoundaryKind::Wall),
+            ],
+        );
+        let before = boundaries(&s);
+        assert_eq!(dungeon(&s).finish_neighbor(NodeId(1), Side::East), None);
+        s.elevation = high.level;
+        s.set_smooth_paint_default(finish == Finish::Ramp);
+        assert!(click(&mut s, Tool::Floor, at(1, 0)));
+        assert_eq!(dungeon(&s).at(high), Some(NodeId(2)));
+        assert_eq!(dungeon(&s).at(stacked), Some(NodeId(3)));
+        assert_eq!(
+            dungeon(&s).finish_neighbor(NodeId(1), Side::East),
+            Some(NodeId(2))
+        );
+        assert_eq!(dungeon(&s).finish(NodeId(1), NodeId(2)), Some(finish));
+        assert_eq!(
+            boundaries(&s),
+            BTreeMap::from([(stacked.edge(Side::West), boundary(13, BoundaryKind::Wall))])
+        );
+        assert!(s.undo());
+        assert_eq!(boundaries(&s), before);
+        assert_eq!(dungeon(&s).at(old_high), Some(NodeId(2)));
+        assert!(s.redo());
+        assert_eq!(dungeon(&s).at(high), Some(NodeId(2)));
+    }
+}
+
+#[test]
+fn paired_wall_joins_preserve_the_other_face_if_it_is_a_door_or_opening() {
+    for kind in [BoundaryKind::Door, BoundaryKind::Opening] {
+        let dir = TestDir::new();
+        let low = cell(0, 0, 0);
+        let old_high = cell(1, 0, 80);
+        let high = cell(1, 0, 60);
+        let mut s = session(
+            &dir,
+            false,
+            &[low, old_high],
+            &[
+                side(1, Side::East, 11, BoundaryKind::Wall),
+                side(2, Side::West, 12, kind),
+            ],
+        );
+        s.elevation = high.level;
+        assert!(click(&mut s, Tool::Floor, at(1, 0)));
+        assert_eq!(
+            boundaries(&s),
+            BTreeMap::from([(high.edge(Side::West), boundary(12, kind))])
+        );
+    }
+}
+
+#[test]
+fn ambiguous_stack_does_not_join_either_face() {
+    let dir = TestDir::new();
+    let low = cell(1, 0, -40);
+    let high = cell(1, 0, 40);
+    let mut s = session(
+        &dir,
+        true,
+        &[low, high],
+        &[
+            side(1, Side::West, 17, BoundaryKind::Wall),
+            side(2, Side::West, 18, BoundaryKind::Wall),
+        ],
+    );
+    s.elevation = level(0);
+    assert!(click(&mut s, Tool::Floor, at(0, 0)));
+    assert_eq!(dungeon(&s).finish_neighbor(NodeId(3), Side::East), None);
+    assert_eq!(
+        dungeon(&s).boundaries().get(&low.edge(Side::West)),
+        Some(&boundary(17, BoundaryKind::Wall))
+    );
+    assert_eq!(
+        dungeon(&s).boundaries().get(&high.edge(Side::West)),
+        Some(&boundary(18, BoundaryKind::Wall))
+    );
+    assert_eq!(dungeon(&s).boundaries().len(), 5);
+}
+
+#[test]
+fn old_pair_keeps_its_wall_on_repaint_finish_only_and_grouped_move() {
+    let dir = TestDir::new();
+    let left = cell(0, 0, 0);
+    let right = cell(1, 0, 0);
+    let mut s = session(
+        &dir,
+        true,
+        &[left, right],
+        &[side(1, Side::East, 20, BoundaryKind::Wall)],
+    );
+    let before = boundaries(&s);
+    s.set_smooth_paint_default(true);
+    assert!(click(&mut s, Tool::Floor, at(0, 0)));
+    assert_eq!(boundaries(&s), before);
+    s.set_finish_only(true);
+    s.set_smooth_paint_default(false);
+    assert!(click(&mut s, Tool::Floor, (0.95, 0.5)));
+    assert_eq!(boundaries(&s), before);
+    s.set_finish_only(false);
+    assert!(s.set_exterior_walls(false).unwrap());
+    s.elevation = level(10);
+    assert!(stroke(
+        &mut s,
+        Tool::Floor,
+        BrushShape::Freehand,
+        at(0, 0),
+        at(1, 0)
+    ));
+    assert_eq!(
+        boundaries(&s),
+        BTreeMap::from([(
+            cell(0, 0, 10).edge(Side::East),
+            boundary(20, BoundaryKind::Wall)
+        )])
+    );
+}
+
+#[test]
+fn erase_walls_only_missing_new_exposure_on_surviving_neighbors() {
+    for auto in [false, true] {
+        let dir = TestDir::new();
+        let survivor = cell(-1, 0, 0);
+        let mut s = session(
+            &dir,
+            auto,
+            &[
+                survivor,
+                cell(0, 0, 0),
+                cell(1, 0, 0),
+                cell(2, 0, 0),
+                cell(0, -1, 30),
+                cell(1, 1, 0),
+                cell(9, 9, 0),
+            ],
+            &[
+                side(4, Side::West, 11, BoundaryKind::Wall),
+                side(5, Side::South, 12, BoundaryKind::Door),
+                side(6, Side::North, 13, BoundaryKind::Opening),
+            ],
+        );
+        let before = boundaries(&s);
+        assert!(stroke(
+            &mut s,
+            Tool::Erase,
+            BrushShape::Rectangle,
+            at(0, 0),
+            at(1, 0)
+        ));
+        assert_eq!(dungeon(&s).floors().len(), 5);
+        assert_eq!(s.revision(), 1);
+        let mut expected = before.clone();
+        if auto {
+            expected.insert(survivor.edge(Side::East), boundary(14, BoundaryKind::Wall));
+        }
+        assert_eq!(boundaries(&s), expected);
+        let after = dungeon(&s).clone();
+        assert!(s.undo());
+        assert_eq!(boundaries(&s), before);
+        assert_eq!(dungeon(&s).floors().len(), 7);
+        assert!(s.redo());
+        assert_eq!(dungeon(&s), &after);
+    }
+}
+
+#[test]
+fn floor_replacement_walls_new_exposure_at_old_and_new_locations() {
+    let dir = TestDir::new();
+    let survivor = cell(0, 0, 0);
+    let old = cell(1, 0, 50);
+    let new = cell(1, 0, 100);
+    let mut s = session(&dir, true, &[survivor, old], &[]);
+    s.elevation = new.level;
+    assert!(click(&mut s, Tool::Floor, at(1, 0)));
+    assert_eq!(dungeon(&s).at(new), Some(NodeId(2)));
+    let mut edges = expected_perimeter(&[new]);
+    edges.insert(survivor.edge(Side::East));
+    assert_eq!(
+        boundaries(&s),
+        edges
+            .into_iter()
+            .zip(1..)
+            .map(|(edge, id)| (edge, boundary(id, BoundaryKind::Wall)))
+            .collect::<BTreeMap<_, _>>()
+    );
+}
+
+#[test]
+fn empty_fill_joins_only_new_inner_pairs_without_backfilling_the_rim() {
+    let dir = TestDir::new();
+    // An enclosed two-cell gap; the two new cells also touch one another.
+    let cells: Vec<_> = (0..3)
+        .flat_map(|z| (0..4).map(move |x| (x, z)))
+        .filter(|&(x, z)| x == 0 || x == 3 || z == 0 || z == 2)
+        .map(|(x, z)| cell(x, z, 0))
+        .collect();
+    let id = |x, z| cells.iter().position(|&c| c == cell(x, z, 0)).unwrap() as u64 + 1;
+    let mut s = session(
+        &dir,
+        true,
+        &cells,
+        &[
+            side(id(0, 1), Side::East, 17, BoundaryKind::Wall),
+            side(id(1, 0), Side::South, 18, BoundaryKind::Door),
+            side(id(2, 2), Side::North, 19, BoundaryKind::Opening),
+        ],
+    );
+    let before = boundaries(&s);
+    assert!(s.fill(at(1, 1)).unwrap());
+    assert_eq!(dungeon(&s).floors().len(), cells.len() + 2);
+    assert!(dungeon(&s).at(cell(1, 1, 0)).is_some());
+    assert!(dungeon(&s).at(cell(2, 1, 0)).is_some());
+    let mut expected = before.clone();
+    expected.remove(&cell(0, 1, 0).edge(Side::East));
+    assert_eq!(boundaries(&s), expected);
+    assert_eq!(s.revision(), 1);
+    let after = dungeon(&s).clone();
+    assert!(s.undo());
+    assert_eq!(boundaries(&s), before);
+    assert_eq!(dungeon(&s).floors().len(), cells.len());
+    assert!(s.redo());
+    assert_eq!(dungeon(&s), &after);
+}
+
+#[test]
+fn paste_is_exact_clipboard_authoring_not_an_auto_wall_brush() {
+    let dir = TestDir::new();
+    let mut s = session(&dir, true, &[], &[]);
+    assert!(click(&mut s, Tool::Floor, at(0, 0)));
+    let before = boundaries(&s);
+    assert_eq!(before.len(), 4);
+    let selection = Selection {
+        area: CellRect::spanning((0, 0), (0, 0)),
+        levels: Levels::Active,
+        filter: Filter {
+            floors: true,
+            boundaries: false,
+        },
+    };
+    assert!(s.copy(&selection));
+    // The old Wall between the source and this adjacent paste stays put.
+    assert!(s.paste((1, 0)).unwrap());
+    assert_eq!(boundaries(&s), before);
+    assert_eq!(dungeon(&s).next_boundary_id(), Some(BoundaryId(5)));
+
+    let all = Selection {
+        filter: Filter::default(),
+        ..selection
+    };
+    assert!(s.copy(&all));
+    assert!(s.paste((8, 0)).unwrap());
+    assert_eq!(dungeon(&s).boundaries().len(), 8);
+    for side in Side::ALL {
+        assert_eq!(
+            dungeon(&s)
+                .boundaries()
+                .get(&cell(8, 0, 0).edge(side))
+                .unwrap()
+                .kind,
+            BoundaryKind::Wall
+        );
+    }
+    assert_eq!(dungeon(&s).next_boundary_id(), Some(BoundaryId(9)));
+}
+
+#[test]
+fn failed_automatic_wall_allocation_keeps_floor_join_redo_and_cursors_atomic() {
+    let dir = TestDir::new();
+    let mut s = session(
+        &dir,
+        true,
+        &[cell(0, 0, 0)],
+        &[side(1, Side::East, u64::MAX - 1, BoundaryKind::Wall)],
+    );
+    let before = dungeon(&s).clone();
+    assert!(s.set_exterior_walls(false).unwrap());
+    assert!(s.undo());
+    assert!(s.can_redo());
+    let before_revision = s.revision();
+    let before_compiled = s.compiled().clone();
+    s.tool = Tool::Floor;
+    // One available ID, but the new adjacent floor needs three walls. Even
+    // the otherwise-eligible join is rolled back.
+    assert!(!s.would_change(at(1, 0)));
+    assert_eq!(
+        s.refusal_at(at(1, 0), level(0)),
+        Some(EditError::IdExhausted)
+    );
+    s.begin_stroke(at(1, 0));
+    let err = MapEditError::Edit(EditError::IdExhausted);
+    assert_eq!(s.finish_stroke(), Err(err));
+    assert_eq!(s.rejection().unwrap().error, err);
+    assert_eq!(dungeon(&s), &before);
+    assert_eq!(s.compiled(), &before_compiled);
+    assert_eq!(s.revision(), before_revision);
+    assert!(!s.unsaved());
+    assert!(!s.can_undo() && s.can_redo());
+    assert_eq!(dungeon(&s).next_node_id(), Some(NodeId(2)));
+    assert_eq!(dungeon(&s).next_boundary_id(), Some(BoundaryId(u64::MAX)));
+
+    // Switching Auto Wall off permits the same join without allocating walls.
+    assert!(s.redo());
+    assert!(click(&mut s, Tool::Floor, at(1, 0)));
+    assert!(dungeon(&s).boundaries().is_empty());
+    assert_eq!(dungeon(&s).next_boundary_id(), Some(BoundaryId(u64::MAX)));
+}
+
+#[test]
+fn erase_allocation_exhaustion_keeps_all_floors_and_boundaries() {
+    let dir = TestDir::new();
+    let mut s = session(
+        &dir,
+        true,
+        &[cell(0, 0, 0), cell(1, 0, 0), cell(2, 0, 0)],
+        &[side(1, Side::West, u64::MAX - 1, BoundaryKind::Door)],
+    );
+    let before = dungeon(&s).clone();
+    s.tool = Tool::Erase;
+    assert_eq!(
+        s.refusal_at(at(1, 0), level(0)),
+        Some(EditError::IdExhausted)
+    );
+    s.begin_stroke(at(1, 0));
+    assert_eq!(
+        s.finish_stroke(),
+        Err(MapEditError::Edit(EditError::IdExhausted))
+    );
+    assert_eq!(dungeon(&s), &before);
+    assert_eq!(s.revision(), 0);
+    assert!(!s.unsaved() && !s.can_undo());
+}

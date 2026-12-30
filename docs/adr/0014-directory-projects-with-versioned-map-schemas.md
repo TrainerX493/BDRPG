@@ -13,3 +13,7 @@ Maps used to declare their own schema version (cardinal v1 to v3) inside project
 ## Amendment, 2026-12-24 (#163)
 
 Saving into another folder is no longer last-writer-wins. Save As replaces only what the user agreed to replace: if that changed since the question, or something appeared where there was nothing, it writes nothing and asks again about what is there now. On Linux, New project and Save As take the same folder lock as Save, so two saves can't overwrite each other unnoticed; macOS and Windows take no lock. A program that ignores the lock, such as Save As in an older editor, can still change an existing project file unnoticed in the instant after the last check. One that creates the file in that instant keeps it, on Linux file systems that can refuse to replace a file in the rename. See [DATA-MODEL](../DATA-MODEL.md#saving).
+
+## Amendment, 2026-12-30 (#167)
+
+Native project version 3 replaces version 2. All Walls are saved Boundary records regardless of how the floor brush placed them; an explicit Opening and an absent side remain distinct. Auto Wall is a future brush preference, not a load/compile instruction. Earlier v1/v2 maps are refused unchanged, without a converter (owner [decision](https://github.com/TrainerX493/BDRPG/issues/167#issuecomment-8230870299)). The native sample is authored again in the supported format; Browser Workshop history is unchanged.

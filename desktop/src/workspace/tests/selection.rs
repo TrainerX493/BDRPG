@@ -137,6 +137,62 @@ fn select_hall(h: &mut Harness<'_, Editor>) {
 }
 
 #[test]
+fn automatically_placed_walls_are_selectable_and_floor_only_paste_adds_no_walls() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = elevation_harness(root.path(), 1.);
+    let first = Cell::new(0, 0, 0);
+    let origin = tile_center(&h, first.x, first.z);
+    click(&mut h, origin, PointerButton::Primary);
+    let session = &h.state().session;
+    let before = session.map().dungeon().boundaries().clone();
+    let revision = session.revision();
+    assert_eq!(before.len(), 4);
+    assert!(before.values().all(|wall| wall.kind == BoundaryKind::Wall));
+
+    key(&mut h, Modifiers::COMMAND, egui::Key::M);
+    let at = tile_center(&h, first.x, first.z);
+    drag(&mut h, at, at);
+    let contents = selected(&h).unwrap();
+    assert_eq!(contents.floors.len(), 1);
+    assert_eq!(
+        contents.boundaries,
+        before.keys().copied().collect::<Vec<_>>(),
+    );
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    let session = &h.state().session;
+    let copy = session.clipboard().unwrap();
+    assert_eq!((copy.floors().len(), copy.boundaries().len()), (1, 4));
+    assert!(copy
+        .boundaries()
+        .iter()
+        .all(|side| side.kind == BoundaryKind::Wall));
+    assert_eq!(session.revision(), revision);
+
+    h.get_by_label("Walls, doors, openings").click();
+    h.run();
+    // The filter is captured when the rectangle is chosen.
+    let at = tile_center(&h, first.x, first.z);
+    drag(&mut h, at, at);
+    assert!(selected(&h).unwrap().boundaries.is_empty());
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    assert!(h
+        .state()
+        .session
+        .clipboard()
+        .unwrap()
+        .boundaries()
+        .is_empty());
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    let target = tile_center(&h, 3, 0);
+    click(&mut h, target, PointerButton::Primary);
+    let session = &h.state().session;
+    assert!(session.map().dungeon().exterior_walls());
+    assert!(session.map().dungeon().at(Cell::new(3, 0, 0)).is_some());
+    assert_eq!(session.map().dungeon().boundaries(), &before);
+    assert_eq!(session.revision(), revision + 1);
+}
+
+#[test]
 fn a_selection_drag_never_paints_and_escape_drops_only_the_drag() {
     let root = tempfile::tempdir().unwrap();
     let (mut h, _, _) = workspace(root.path());
@@ -549,15 +605,10 @@ fn no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo() {
 #[test]
 fn deleting_a_wall_that_a_kept_floor_shares_asks_first() {
     let root = tempfile::tempdir().unwrap();
-    let (mut h, _, _) = workspace(root.path());
-    // A floor east of the walled tile shares its wall.
-    {
-        let s = &mut h.state_mut().session;
-        s.tool = Tool::Floor;
-        s.begin_stroke((3.5, 0.5));
-        assert!(s.finish_stroke().unwrap());
-    }
-    h.run();
+    // Prepare the already-shared wall explicitly. Ordinary Floor paint of its new
+    // neighbour now auto-joins it, so that cannot prepare this removal fixture.
+    let extra = Edit::Paint(NodeId(7), Cell::new(3, 0, 0));
+    let (mut h, _, _) = workspace_with(root.path(), &[extra]);
     let revision = h.state().session.revision();
     key(&mut h, Modifiers::COMMAND, egui::Key::M);
     let (from, to) = (tile_center(&h, 2, 0), tile_center(&h, 2, 1));

@@ -1,6 +1,6 @@
 //! Exercise the actual workspace dock, not just the projection utility.
 use super::*;
-use crate::preview::scene::OrthographicView;
+use crate::preview::scene::{enclosed_fixture, OrthographicView};
 use bdrpg::project::MapId;
 use editor_model::Tool;
 use egui::{containers::panel::PanelState, Event, TextureId};
@@ -242,7 +242,6 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
     let mut project = Project::default();
     let first = Dungeon::default()
         .edited(&[
-            Edit::SetExteriorWalls(true),
             Edit::Paint(NodeId(8), Cell::new(3, 2, 0)),
             Edit::Paint(NodeId(10), Cell::new(3, 1, 0)),
             Edit::SetStart(Some(NodeId(8))),
@@ -251,7 +250,6 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
     // Same typed IDs but a visibly different long, stacked side silhouette.
     let second = Dungeon::default()
         .edited(&[
-            Edit::SetExteriorWalls(true),
             Edit::Paint(NodeId(8), Cell::new(-2, -3, 0)),
             Edit::Paint(NodeId(10), Cell::new(-2, 2, 4)),
             Edit::Paint(NodeId(12), Cell::new(0, 5, -2)),
@@ -259,8 +257,12 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
         ])
         .unwrap();
     let custom_geometry = custom_map();
-    project.add_map("Abbey".into(), first).unwrap();
-    project.add_map("Annex".into(), second).unwrap();
+    project
+        .add_map("Abbey".into(), enclosed_fixture(first))
+        .unwrap();
+    project
+        .add_map("Annex".into(), enclosed_fixture(second))
+        .unwrap();
     let custom = project.add_map("Custom".into(), custom_geometry).unwrap();
     project.save(root.path()).unwrap();
     let e = Editor::new(
@@ -1292,13 +1294,13 @@ fn geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera() {
         let root = tempfile::tempdir().unwrap();
         let dungeon = Dungeon::default()
             .edited(&[
-                Edit::SetExteriorWalls(true),
                 Edit::Paint(NodeId(8), Cell::new(3, 2, 0)),
                 Edit::Paint(NodeId(10), Cell::new(3, 1, 0)),
                 Edit::SetStart(Some(NodeId(8))),
             ])
             .unwrap();
-        let (mut h, images) = navigation_harness(editor(root.path(), dungeon), scale);
+        let (mut h, images) =
+            navigation_harness(editor(root.path(), enclosed_fixture(dungeon)), scale);
         click(&mut h, "Geometry");
         click(&mut h, "Front");
         direction(&h, Side);
@@ -1411,7 +1413,7 @@ fn geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera() {
         h.run();
         assert!(image(&h).0.camera.is_some());
         let next = tempfile::tempdir().unwrap();
-        let fresh = corridor(next.path(), Some(NodeId(10))).session;
+        let fresh = enclosed_corridor(next.path(), Some(NodeId(10))).session;
         h.state_mut().replace_session(fresh);
         h.run();
         assert!(h.state().play.geometry.is_none());
@@ -1433,16 +1435,34 @@ fn geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera() {
         let exterior = h.state().session.map().dungeon().exterior_walls();
         assert!(h.state_mut().session.set_exterior_walls(!exterior).unwrap());
         h.run();
+        let preference = image(&h).0;
+        assert_ne!(preference.revision, before.revision);
+        assert_eq!(preference.camera, before.camera);
+        assert_eq!(
+            images.pixels(&h),
+            before_pixels,
+            "Auto Wall is not retroactive"
+        );
+        let s = &mut h.state_mut().session;
+        let map = s.map_id();
+        let height = s.map().dungeon().dimensions().wall_height_mm;
+        assert!(s.set_wall_height(map, height + 300).unwrap());
+        h.run();
         let edited = image(&h).0;
         assert_eq!(edited.direction, Isometric);
         assert_eq!(edited.camera, before.camera);
-        assert_ne!(edited.revision, before.revision);
+        assert_ne!(edited.revision, preference.revision);
         let edited_pixels = images.pixels(&h);
         assert_ne!(edited_pixels, before_pixels);
         assert!(h.state_mut().session.undo());
         h.run();
+        assert_eq!(image(&h).0, preference);
+        assert_eq!(images.pixels(&h), before_pixels);
+        assert!(h.state_mut().session.undo());
+        h.run();
         assert_eq!(image(&h).0, before);
         assert_eq!(images.pixels(&h), before_pixels);
+        assert!(h.state_mut().session.redo());
         assert!(h.state_mut().session.redo());
         h.run();
         assert_eq!(image(&h).0, edited);

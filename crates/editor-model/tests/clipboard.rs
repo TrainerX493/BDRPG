@@ -323,12 +323,12 @@ fn a_shared_wall_is_copied_once_and_lands_as_one_record() {
 }
 
 #[test]
-fn generated_exterior_walls_are_never_copied() {
-    let source = dungeon(&[cell(0, 0, 0)], &[Edit::SetExteriorWalls(true)]);
+fn auto_preference_does_not_synthesize_clipboard_walls_and_real_walls_are_copied() {
+    let floor = cell(0, 0, 0);
+    let source = dungeon(&[floor], &[Edit::SetExteriorWalls(true)]);
     let copy = copy_all(&source);
     assert!(copy.boundaries().is_empty());
     assert_eq!(copy.floors().len(), 1);
-    // Nothing selected but generated walls makes no copy.
     let walls = Selection {
         filter: Filter {
             floors: false,
@@ -337,9 +337,25 @@ fn generated_exterior_walls_are_never_copied() {
         ..everything((0, 0), (0, 0))
     };
     assert_eq!(
-        Clipboard::copy(&source, &walls, Elevation::from_level(0),),
+        Clipboard::copy(&source, &walls, Elevation::from_level(0)),
         None
     );
+    // Every persisted Wall, whether placed manually or by the brush, uses the
+    // same copy filter. No wall is synthesized from the preference alone.
+    let id = source.at(floor).unwrap();
+    let actual = source
+        .edited(&[Edit::SetBoundary(
+            id,
+            Side::North,
+            Boundary {
+                id: BoundaryId(1),
+                kind: BoundaryKind::Wall,
+            },
+        )])
+        .unwrap();
+    let copy = Clipboard::copy(&actual, &walls, Elevation::from_level(0)).unwrap();
+    assert!(copy.floors().is_empty());
+    assert_eq!(copy.boundaries().len(), 1);
 }
 
 #[test]
