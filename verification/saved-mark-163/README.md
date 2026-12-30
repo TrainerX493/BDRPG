@@ -135,7 +135,7 @@ A new project begins 20 of them, and [a project with every kind of record](../..
 - **Edits:** strokes with Floor, Erase, Wall, Door, Opening and Clear, one or two tiles wide and in every shape, with Step, Ramp and "Finish only"; fills; Auto Wall, Wall Height, Smooth uphill, the Start and its facing; copy, turn, mirror, cut, delete and paste. Some are refused, some change nothing, and some strokes are given up. Portals are erased, cut and pasted, anchors go with their floor, and both come back with Undo.
 - **Undo and Redo,** in some histories after more edits than the 50 that Undo keeps.
 - **Maps:** new, renamed, renamed back, deleted and opened.
-- **Saves:** Save, and Save As to a new folder, an empty one, over a project, over a damaged file, and to the project's own folder, also by a link. About one in four fails. Then another program changes the file before the first look or before the second, or the system refuses the lock, the write, the sync or the rename, as in [failed_saves.rs](../../crates/editor-model/tests/failed_saves.rs). When only the folder's sync fails, the save has worked.
+- **Saves:** Save, and Save As to a new folder, an empty one, over a project, over a damaged file, and to the project's own folder, also by a link. About one in four fails. Then another program changes the file before the first look or before the second, or the system refuses the lock, the write, the sync or the rename, as in [failed_saves.rs](../../crates/editor-model/tests/failed_saves.rs). After a save that another program stopped, the test checks that the file still has what that program wrote. Then that program puts the old file back. When only the folder's sync fails, the save has worked.
 
 After every move the test compares four things with the model's answer:
 
@@ -163,7 +163,7 @@ Left out of the histories:
 - a project file that another program changes for good, a power cut, and other systems than Linux
 - a project whose map numbers are used up
 
-**The code changes:** [46 faults in the real code](../../docs/reviews/evidence/2026-12-30-i163-saved-mark-law/README.md), each made alone, all fail it. For each, the model also says no when it is asked anew about what the broken editor did.
+**The code changes:** [47 faults in the real code](../../docs/reviews/evidence/2026-12-30-i163-saved-mark-law/README.md), each made alone, all fail it. For 46 of them, the model also says no when it is asked anew about what the broken editor did. The other one replaces another program's file and then says that it stopped. There the test itself stops, because that program's text is no longer there.
 
 **The model changes:** the pinned hashes fail, and this test too, until `histories.txt` is made again.
 

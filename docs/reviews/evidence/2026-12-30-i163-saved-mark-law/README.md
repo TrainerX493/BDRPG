@@ -4,10 +4,12 @@
 
 | File | Holds |
 | --- | --- |
-| [faults.py](faults.py) | 46 faults in `Session`, `Project`, the records and the save. It makes one at a time and runs the test |
+| [faults.py](faults.py) | 47 faults in `Session`, `Project`, the records and the save. It makes one at a time and runs the test |
 | [faults.txt](faults.txt) | For each fault, how many of the 80 histories differ, and the first one |
 
-All 46 are caught by that test, in 5 to 80 of the histories. The second line of each is another run: the broken editor plays the histories once more, the model is asked about exactly what it did then, and the two are compared. The model says no each time. So a fault isn't only caught because the editor did something else than when `histories.txt` was made.
+All 47 are caught by that test, 46 of them in 5 to 80 of the histories. The second line of each is another run: the broken editor plays the histories once more, the model is asked about exactly what it did then, and the two are compared. The model says no each time. So a fault isn't only caught because the editor did something else than when `histories.txt` was made.
+
+The other one is a save that sees too late that another program changed the file, replaces it anyway, and then says that it stopped. The test looks at the file before that program puts the old one back, and stops there. Without that look, the model would agree when it is asked anew.
 
 | Where | Faults |
 | --- | --- |
@@ -15,7 +17,7 @@ All 46 are caught by that test, in 5 to 80 of the histories. The second line of 
 | What a save does to it | 6, such as: a save that fails takes it away, a save doesn't renew the copies |
 | The project's folder | 5, such as: after Save As, Save still writes the old file |
 | The project | 3, such as: Undo gives used numbers back |
-| The file | 13, such as: it has no portals, the last map's number as the highest, or what was written before |
+| The file | 14, such as: it has no portals, the last map's number as the highest, or what was written before |
 
 The last line of `faults.txt` is about the second test of that file. With one more function that can change a `Session`, it fails and names the function.
 

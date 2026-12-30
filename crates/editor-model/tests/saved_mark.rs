@@ -26,7 +26,8 @@ use refuse::refuse;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{self, Command};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
 use std::{env, fs, thread};
 
 /// Histories, and what happens in them according to the model.
@@ -375,12 +376,18 @@ impl<'a> Play<'a> {
             None => session.save(),
             Some(found) => session.save_as(&folder, found),
         };
+        let wrote = Arc::new(AtomicBool::new(false));
         let answer = match fail {
             None => save(),
-            Some(fail) => failing(fail, &file, save),
+            Some(fail) => failing(fail, &file, &wrote, save),
         };
         let works = answer.is_ok();
-        if !works && matches!(fail, Some(Fail::Changed | Fail::ChangedLate)) {
+        if !works && wrote.load(Ordering::Relaxed) {
+            let there = fs::read_to_string(&file).unwrap();
+            assert_eq!(
+                there, "something else",
+                "{fail:?}: the save stopped, but replaced the file"
+            );
             // The other program puts back what was there, in the same file.
             match before {
                 Some(bytes) => fs::write(&file, bytes).unwrap(),
@@ -648,14 +655,21 @@ fn read_text(folder: &Path) -> (u64, BTreeMap<u64, String>) {
     (last.unwrap(), metadata)
 }
 
-/// Runs `save` in a thread of its own, where another program or the system gets in its way.
-fn failing<T: Send>(fail: Fail, file: &Path, save: impl FnOnce() -> T + Send) -> T {
+/// Runs `save` in a thread of its own, where another program or the system gets in its way. `wrote`
+/// tells whether that program wrote the file.
+fn failing<T: Send>(
+    fail: Fail,
+    file: &Path,
+    wrote: &Arc<AtomicBool>,
+    save: impl FnOnce() -> T + Send,
+) -> T {
     let run = || {
         let write_before = |at: SaveStep| {
-            let file = file.to_path_buf();
+            let (file, wrote) = (file.to_path_buf(), wrote.clone());
             before_steps(move |step| {
                 if step == at {
                     fs::write(&file, "something else").unwrap();
+                    wrote.store(true, Ordering::Relaxed);
                 }
             });
         };
@@ -810,7 +824,7 @@ fn the_mark_and_the_file_are_as_the_bend_model_says() {
             let what = if real != says {
                 format!("the editor has {real}, and the model says {says}")
             } else if now != then {
-                format!("histories.txt has {then} here, and is out of date")
+                format!("histories.txt has {then} here. It's out of date, or the editor broke")
             } else {
                 return None;
             };

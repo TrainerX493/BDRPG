@@ -5,7 +5,8 @@
 Run it from the root of a disposable clone, with the pinned bend. For each fault it says how many of
 the histories differ, twice: with the answers in histories.txt, and with new answers of the model to
 what the broken editor itself did. The second shows that the model alone says no, and not only that
-the editor did something else than when histories.txt was made. At the end it gives `Session` one more function that can change it, which the
+the editor did something else than when histories.txt was made. One fault stops the test before the
+model is asked. At the end it gives `Session` one more function that can change it, which the
 second test of that file must notice.
 """
 import os, pathlib, re, subprocess, sys
@@ -28,6 +29,10 @@ OPENS = "        self.elevation = start_elevation(map.dungeon());\n        self.
 RECORDS = "                    records: map.dungeon.records(),\n"
 EDITS = "        let map = self.maps.get_mut(&id).ok_or(MapEditError::UnknownMap(id))?;\n"
 DELETES = "        self.maps_changed = true;\n        self.saved.remove(&id);\n        self.unsaved.remove(&id);\n"
+LOOKS = """        check(path, directory, expected)?;
+        #[cfg(any(test, feature = "save-step-test-hooks"))]
+        super::steps::before(super::steps::SaveStep::Rename);
+"""
 
 
 def records(change):
@@ -122,6 +127,10 @@ FAULTS = {
                 _ => SaveError::BeforeReplace(err),
             })?;
 """, "            .publish(expected.is_none())\n            .unwrap_or(());\n"),
+    "a save that sees the other program's file late replaces it, and then stops": (B, LOOKS, LOOKS.replace("check(path, directory, expected)?;", """if let Err(err) = check(path, directory, expected) {
+            let _ = staging.publish(expected.is_none());
+            return Err(err);
+        }""")),
     "a save writes what it wrote before": (B, "        let (baseline, unsynced) = replace(&self.directory, Some(&self.baseline), |_| encode())?;\n",
         "        let old = self.baseline.bytes().to_vec();\n        let (baseline, unsynced) = replace(&self.directory, Some(&self.baseline), |_| encode().map(|_| old))?;\n"),
 }
