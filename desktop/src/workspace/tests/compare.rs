@@ -227,8 +227,23 @@ fn script(compare: Option<crate::compare::Settings>) -> (Outcome, Color32) {
     h.hover_at(lone);
     h.run();
     let hover = captions(&h);
-    h.state_mut().canvas.inspection.set_picking(true);
+    // Enter Pointer through its actual mode control and settle the displayed
+    // map before clicking. A positive active target prevents a vacuous
+    // None-versus-None comparison when the new primary owner refuses input.
+    h.get_by_role_and_label(Role::Button, "Pointer").click();
+    h.run();
+    assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+    let known = bdrpg::spatial::Cell::new(0, 0, 0);
+    let id = h.state().session.map().dungeon().at(known).unwrap();
+    let active = tile(&h, 0, 0);
+    press(&mut h, active, active);
+    assert_eq!(
+        h.state().inspected(),
+        Some(crate::inspect::Target::Tile(id))
+    );
+    let lone = tile(&h, -3, -2);
     press(&mut h, lone, lone);
+    assert_eq!(h.state().inspected(), None);
     let a = tile(&h, 6, 1);
     h.hover_at(a);
     h.run();

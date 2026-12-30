@@ -608,6 +608,10 @@ impl Canvas {
         self.inspection.mode()
     }
 
+    pub(crate) fn non_pencil_primary_active(&self) -> bool {
+        self.mode() != MapMode::Pencil && self.primary.is_some()
+    }
+
     pub(crate) fn move_active(&self) -> bool {
         self.mode() == MapMode::Move && self.primary.is_some()
     }
@@ -854,7 +858,7 @@ impl Canvas {
     /// press must not resize a divider either.
     pub(crate) fn preclaim_move(&mut self, ctx: &egui::Context, allowed: bool) {
         use egui::{Event, PointerButton::Primary};
-        if self.drawn_mode != MapMode::Move || self.primary.is_some() {
+        if self.drawn_mode != MapMode::Move {
             return;
         }
         let Some((frame, _)) = self.drawn else {
@@ -864,22 +868,32 @@ impl Canvas {
         let Some(response) = ctx.read_response(id).filter(|r| r.enabled()) else {
             return;
         };
-        let (press, held, conflict, clear) = ctx.input(|i| {
-            let mut buttons = i.raw.events.iter().filter_map(|event| match *event {
-                Event::PointerButton {
+        let (press, held, released, alternating, conflict, clear) = ctx.input(|i| {
+            // A held Move can resolve and a second press can begin in the
+            // same native batch. Releasing clears egui's potential drag ID,
+            // so the last still-held press needs the early hit correction.
+            // Do not treat a duplicate down as a new gesture.
+            let mut last = None;
+            let mut released = false;
+            let mut alternating = true;
+            let mut down = self.primary.is_some().then_some(true);
+            for event in &i.raw.events {
+                if let Event::PointerButton {
                     button: Primary,
                     pos,
                     pressed,
                     ..
-                } => Some((pos, pressed)),
-                _ => None,
-            });
-            let press = match (buttons.next(), buttons.next(), buttons.next()) {
-                (Some((pos, true)), None, None) | (Some((pos, true)), Some((_, false)), None) => {
-                    Some(pos)
+                } = *event
+                {
+                    alternating &= down != Some(pressed);
+                    down = Some(pressed);
+                    if pressed {
+                        last = Some(pos);
+                    } else {
+                        released = true;
+                    }
                 }
-                _ => None,
-            };
+            }
             // A different button or a different primary press was not ours to
             // preempt. A previous owner may still have a real drag/stop below.
             let conflict = [
@@ -904,7 +918,14 @@ impl Canvas {
                             | Event::AccessKitActionRequest(_)
                     )
                 });
-            (press, i.pointer.primary_down(), conflict, clear)
+            (
+                last,
+                i.pointer.primary_down() && down == Some(true),
+                released,
+                alternating,
+                conflict,
+                clear,
+            )
         });
         if conflict
             || !press.is_some_and(|pos| {
@@ -917,37 +938,60 @@ impl Canvas {
             return;
         }
         let pass = ctx.cumulative_pass_nr();
-        let allowed = allowed && clear && self.mode() == MapMode::Move;
+        let allowed = allowed && clear && alternating && self.mode() == MapMode::Move;
         if !allowed {
             self.refused_move_pass = Some(pass);
         }
-        if !held {
-            return; // A complete batched drag has no prospective egui owner.
+        // Completed clicks still get the refusal above. Only a truthful
+        // still-held press may replace a prospective egui drag target.
+        if !held || !alternating {
+            return;
         }
+        let previous_stop = ctx.drag_stopped_id();
         match ctx.dragged_id() {
             Some(current) if current == id => {
                 if !allowed {
                     ctx.stop_dragging();
+                    // A valid earlier foreign release must remain stopped
+                    // even though this prospective map drag is refused.
+                    if let Some(stopped) = previous_stop.filter(|stopped| *stopped != id) {
+                        ctx.set_dragged_id(stopped);
+                        ctx.stop_dragging();
+                    }
                 }
             }
-            None if ctx.drag_stopped_id().is_none() => {
-                ctx.set_dragged_id(id);
-                if !allowed {
+            None => {
+                if allowed {
+                    // set_dragged_id with no current drag preserves an earlier
+                    // stop, while replacing the potential target.
+                    ctx.set_dragged_id(id);
+                } else {
                     ctx.stop_dragging();
                 }
             }
-            Some(current)
-                if ctx.drag_started_id() == Some(current) && ctx.drag_stopped_id().is_none() =>
-            {
-                // set_dragged_id marks the former target as stopped; Panels
-                // resize on that marker too, so replace it with the map's ID.
-                ctx.set_dragged_id(id);
+            Some(current) if ctx.drag_started_id() == Some(current) => {
+                // A newly misassigned target must be neither dragged nor
+                // stopped (Panels resize on both). Restore the true previous
+                // stop, or use Map View as the harmless stop if there was none,
+                // then assign the latest proven primary press to Map View.
+                ctx.set_dragged_id(previous_stop.unwrap_or(id));
                 ctx.stop_dragging();
                 if allowed {
                     ctx.set_dragged_id(id);
                 }
             }
-            _ => self.refused_move_pass = Some(pass),
+            Some(_) if released => {
+                // The release and new press can leave the same egui dragged
+                // ID before and after its aggregate hit-test, so it reports
+                // neither a stop nor a start. The ordered release proves the
+                // old owner ended. Keep its real stop and replace only the
+                // newest potential drag.
+                ctx.stop_dragging();
+                if allowed {
+                    ctx.set_dragged_id(id);
+                }
+            }
+            _ => self.refused_move_pass = Some(pass), // An uninterrupted foreign drag is not ours.
         }
     }
 
@@ -1460,7 +1504,16 @@ impl Canvas {
                 || self.selecting.marquee_active()
                 || self.selecting.paste_pressed());
         let can_navigate = !drawing && !primary_owned && !(non_pencil && pressed_on_map);
-        if can_navigate && response.dragged_by(egui::PointerButton::Middle) {
+        // A new left press is refused by Move while a middle gesture owns
+        // Map View. It must not steal that already-established middle delta.
+        // Do not infer a new middle owner from a simultaneous press or alter
+        // egui's existing shared-button release behavior.
+        let middle = response.dragged_by(egui::PointerButton::Middle);
+        let established_middle = mode == MapMode::Move
+            && middle
+            && ui.ctx().drag_started_id() != Some(response.id)
+            && !ui.input(|i| i.pointer.button_pressed(egui::PointerButton::Middle));
+        if middle && (can_navigate || established_middle && !primary_owned && !blocked) {
             view.center -= response.drag_delta() / view.zoom;
             self.set_view(view);
         }

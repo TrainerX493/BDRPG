@@ -4,7 +4,7 @@ use crate::canvas::{MapMode, View};
 use crate::inspect::Target;
 use egui::{pos2, MouseWheelUnit, Pos2, TouchPhase, Vec2};
 
-fn mode<'t>(h: &'t Harness<'_, Editor>, label: &str) -> egui_kittest::Node<'t> {
+fn mode<'t>(h: &'t Harness<'_, Editor>, label: &'t str) -> egui_kittest::Node<'t> {
     h.get_by_role_and_label(Role::Button, label)
 }
 
@@ -31,7 +31,7 @@ fn choose(h: &mut Harness<'_, Editor>, label: &str, expected: MapMode) {
 
 fn close(actual: Vec2, expected: Vec2) {
     assert!(
-        actual.distance(expected) < 0.002,
+        (actual - expected).length() < 0.002,
         "{actual:?}, expected {expected:?}"
     );
 }
@@ -377,6 +377,214 @@ fn move_press_cannot_resize_divider_but_a_real_divider_drag_can() {
         assert!(PanelState::load(&h.ctx, id).unwrap().size().x < width.x - 10.);
         close(camera(&h).center, before.center);
         assert_eq!(h.state().session.map().dungeon(), &model);
+    }
+}
+
+#[test]
+fn move_release_repress_uses_latest_map_owner_even_when_shortcut_cancels() {
+    use egui::containers::panel::PanelState;
+    for scale in [1., 1.5] {
+        for shortcut in ["none", "before", "after"] {
+            let root = tempfile::tempdir().unwrap();
+            let (mut h, _, _) = workspace_scaled(root.path(), &[], vec2(1366., 768.), scale);
+            choose(&mut h, "Move", MapMode::Move);
+            clear_focus(&mut h);
+            let model = h.state().session.map().dungeon().clone();
+            let id = egui::Id::new("right");
+            let handle = id.with("__resize");
+            let canvas = egui::Id::new("map_canvas");
+            let width = PanelState::load(&h.ctx, id).unwrap().size();
+            assert!(width.x > 200.);
+            let (frame, _) = h.state().canvas.drawn.unwrap();
+            let first = frame.center();
+            let first_end = first + vec2(-18., 8.);
+            let rect = h.ctx.read_response(handle).unwrap().interact_rect;
+            let divider = pos2(rect.center().x + 2., first.y - 40.);
+            let far = divider + vec2(23., 0.);
+            assert!(rect.contains(divider) && !frame.contains(divider));
+            let second = first - vec2(24., 12.);
+            assert!(frame.contains(second));
+            h.hover_at(first);
+            h.run();
+            batch(&mut h, [primary_event(first, true)]);
+            batch(&mut h, [Event::PointerMoved(first_end)]);
+            assert!(h.state().canvas.move_active());
+            assert_eq!(h.ctx.dragged_id(), Some(canvas));
+            let before = camera(&h);
+            let brush_key = [true, false].map(|pressed| Event::Key {
+                key: egui::Key::M,
+                physical_key: Some(egui::Key::M),
+                pressed,
+                repeat: false,
+                modifiers: Modifiers::COMMAND,
+            });
+            let mut events = Vec::new();
+            if shortcut == "before" {
+                events.extend(brush_key.clone());
+            }
+            events.extend([
+                primary_event(first_end, false),
+                Event::PointerMoved(second),
+                primary_event(second, true),
+                Event::PointerMoved(divider),
+            ]);
+            if shortcut == "after" {
+                events.extend(brush_key);
+            }
+            let case = format!("{scale}× {shortcut}");
+            batch(&mut h, events);
+            if shortcut == "none" {
+                assert_eq!(h.state().canvas.mode(), MapMode::Move, "{case}");
+                assert!(h.state().canvas.move_active(), "{case}");
+                assert_eq!(h.ctx.dragged_id(), Some(canvas), "{case}");
+                close(
+                    camera(&h).center,
+                    before.center - (divider - second) / before.zoom,
+                );
+            } else {
+                assert_eq!(h.state().canvas.mode(), MapMode::Pencil, "{case}");
+                assert_eq!(h.state().session.tool, Tool::Select, "{case}");
+                assert!(!h.state().canvas.move_active(), "{case}");
+                assert!(h.ctx.dragged_id().is_none(), "{case}");
+                close(camera(&h).center, before.center);
+            }
+            assert_ne!(h.ctx.dragged_id(), Some(handle), "{case}");
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle), "{case}");
+            assert_eq!(
+                PanelState::load(&h.ctx, id).unwrap().size(),
+                width,
+                "{case}"
+            );
+            // A prospective false divider target can acquire/drift on the
+            // next held-motion pass even if the initial pass looked harmless.
+            batch(&mut h, [Event::PointerMoved(far)]);
+            assert_ne!(h.ctx.dragged_id(), Some(handle), "{case}");
+            assert_ne!(h.ctx.drag_stopped_id(), Some(handle), "{case}");
+            assert_eq!(
+                PanelState::load(&h.ctx, id).unwrap().size(),
+                width,
+                "{case}"
+            );
+            batch(&mut h, [primary_event(far, false)]);
+            h.run();
+            assert_eq!(
+                PanelState::load(&h.ctx, id).unwrap().size(),
+                width,
+                "{case}"
+            );
+            assert_eq!(h.state().canvas.drawn.unwrap().0, frame, "{case}");
+            close(
+                camera(&h).center,
+                if shortcut == "none" {
+                    before.center - (far - second) / before.zoom
+                } else {
+                    before.center
+                },
+            );
+            assert_eq!(h.state().session.map().dungeon(), &model, "{case}");
+            assert_eq!(h.state().session.revision(), 0, "{case}");
+            assert!(!h.state().canvas.selecting.marquee_active(), "{case}");
+            assert!(
+                h.state()
+                    .canvas
+                    .selecting
+                    .selection(h.state().session.map_id())
+                    .is_none(),
+                "{case}"
+            );
+
+            // Inverse: after a real Move release the latest actual press is
+            // on the divider, not the map. Preserve its true drag and resize.
+            choose(&mut h, "Move", MapMode::Move);
+            h.hover_at(first);
+            h.run();
+            batch(&mut h, [primary_event(first, true)]);
+            assert!(h.state().canvas.move_active());
+            let before = camera(&h);
+            batch(
+                &mut h,
+                [
+                    primary_event(first, false),
+                    Event::PointerMoved(divider),
+                    primary_event(divider, true),
+                ],
+            );
+            batch(&mut h, [Event::PointerMoved(far)]);
+            assert_eq!(h.ctx.dragged_id(), Some(handle), "{case} actual divider");
+            batch(&mut h, [primary_event(far, false)]);
+            h.run();
+            assert!(
+                PanelState::load(&h.ctx, id).unwrap().size().x < width.x - 10.,
+                "{case}"
+            );
+            close(camera(&h).center, before.center);
+            assert_eq!(h.state().session.map().dungeon(), &model, "{case}");
+            assert_eq!(h.state().session.revision(), 0, "{case}");
+        }
+    }
+}
+
+#[test]
+fn move_competing_primary_press_cannot_suppress_an_established_middle_delta() {
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let (mut h, _, _) = workspace_scaled(root.path(), &[], vec2(1366., 768.), scale);
+        choose(&mut h, "Move", MapMode::Move);
+        let model = h.state().session.map().dungeon().clone();
+        let (frame, before) = h.state().canvas.drawn.unwrap();
+        let start = frame.center();
+        let first = start + vec2(26., 12.);
+        let second = start + vec2(42., -9.);
+        h.hover_at(start);
+        h.run();
+        batch(&mut h, [press(start, PointerButton::Middle, true)]);
+        batch(&mut h, [Event::PointerMoved(first)]);
+        assert_eq!(h.ctx.dragged_id(), Some(egui::Id::new("map_canvas")));
+        close(
+            camera(&h).center,
+            before.center - (first - start) / before.zoom,
+        );
+        // A genuine established middle drag owns this pass. A new competing
+        // left press must neither start Move nor swallow the middle delta.
+        batch(
+            &mut h,
+            [primary_event(first, true), Event::PointerMoved(second)],
+        );
+        assert!(!h.state().canvas.move_active());
+        close(
+            camera(&h).center,
+            before.center - (second - start) / before.zoom,
+        );
+        // egui's existing shared drag owner clears on any release; don't
+        // assert continuation through that inherited release behavior.
+        batch(
+            &mut h,
+            [
+                primary_event(second, false),
+                press(second, PointerButton::Middle, false),
+            ],
+        );
+        h.run();
+        assert!(!h.state().canvas.move_active());
+        close(
+            camera(&h).center,
+            before.center - (second - start) / before.zoom,
+        );
+        let view = camera(&h);
+        let at = frame.center();
+        let end = at - vec2(19., 14.);
+        drag(&mut h, at, end);
+        close(camera(&h).center, view.center - (end - at) / view.zoom);
+        let view = camera(&h);
+        h.hover_at(at);
+        h.run();
+        batch(&mut h, [press(at, PointerButton::Middle, true)]);
+        batch(&mut h, [Event::PointerMoved(end)]);
+        batch(&mut h, [press(end, PointerButton::Middle, false)]);
+        h.run();
+        close(camera(&h).center, view.center - (end - at) / view.zoom);
+        assert_eq!(h.state().session.map().dungeon(), &model);
+        assert_eq!(h.state().session.revision(), 0);
     }
 }
 

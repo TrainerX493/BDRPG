@@ -1845,6 +1845,34 @@ fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
         assert_eq!(e.session.selected(&selected).floors, vec![NodeId(8)]);
         check(&h);
 
+        // Pointer also owns a real held primary gesture, even though it
+        // never creates an editor-model stroke. Show may not retarget it.
+        use crate::canvas::MapMode;
+        h.get_by_label("Pointer").click();
+        h.run();
+        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+        let (frame, view) = h.state().canvas.drawn.unwrap();
+        let start_at = view.to_screen(frame, egui::pos2(0.5, 0.5));
+        assert!(frame.contains(start_at));
+        batch(
+            &mut h,
+            vec![PointerMoved(start_at), native::primary(start_at, true)],
+        );
+        assert!(h.state().canvas.non_pencil_primary_active());
+        h.step();
+        assert!(h.get_by_label("Show door").accesskit_node().is_disabled());
+        h.get_by_label("Show door").click_accesskit();
+        h.step();
+        check(&h);
+        assert!(h.state().canvas.non_pencil_primary_active());
+        // Deliberate motion makes the release a drag, not a Pointer pick.
+        let end = start_at + egui::vec2(25., 12.);
+        batch(&mut h, vec![PointerMoved(end), native::primary(end, false)]);
+        h.run();
+        check(&h);
+        assert!(!h.state().canvas.non_pencil_primary_active());
+        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+
         // The popup owns its input; a click to dismiss it cannot also Show.
         h.get_by_label("View").click();
         h.run();
@@ -1868,6 +1896,7 @@ fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
         h.run();
         let e = h.state();
         assert_eq!(e.canvas.inspection.current(&e.session), Some(expected));
+        assert_eq!(e.canvas.mode(), MapMode::Pointer);
         assert_eq!(
             e.canvas.selecting.selection(e.session.map_id()),
             Some(selected)

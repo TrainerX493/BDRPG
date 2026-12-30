@@ -696,6 +696,30 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         h.run();
         assert!(!h.state().canvas.selecting.marquee_active());
 
+        // Pointer must retain its held primary owner as well. Geometry
+        // controls, wheel and middle input cannot move the picture behind it.
+        use crate::canvas::MapMode;
+        click(&mut h, "Pointer");
+        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+        let (frame, view) = h.state().canvas.drawn.unwrap();
+        let at = view.to_screen(frame, egui::pos2(3.5, 2.5));
+        assert!(frame.contains(at));
+        batch(&mut h, vec![PointerMoved(at), native::primary(at, true)]);
+        assert!(h.state().canvas.non_pencil_primary_active());
+        h.step();
+        assert!(h.get_by_label("Front").accesskit_node().is_disabled());
+        blocked_navigation(&mut h, &images);
+        assert!(h.state().canvas.non_pencil_primary_active());
+        h.get_by_label("Front").click_accesskit();
+        h.step();
+        direction(&h, Front);
+        let end = navigation_rect(&h).center();
+        batch(&mut h, vec![PointerMoved(end), native::primary(end, false)]);
+        h.run();
+        assert!(!h.state().canvas.non_pencil_primary_active());
+        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+        assert!(!h.get_by_label("Front").accesskit_node().is_disabled());
+
         click(&mut h, "View");
         assert!(egui::Popup::is_any_open(&h.ctx));
         assert!(h.get_by_label("Front").accesskit_node().is_disabled());
@@ -739,6 +763,7 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         assert_ne!(image(&h).0.camera, camera);
         click(&mut h, "Front");
         direction(&h, Side);
+        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
         assert_eq!(h.state().session.map().dungeon(), &before);
         assert_eq!(h.state().session.revision(), 0);
         assert_eq!(h.state().session.clipboard(), Some(&copy));

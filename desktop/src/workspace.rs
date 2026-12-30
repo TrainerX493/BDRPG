@@ -910,7 +910,7 @@ fn blocker_input_allowed(ctx: &egui::Context, editor: &Editor) -> bool {
     inventory::allowed(ctx, editor)
         && editor.session.stroke().is_none()
         && !editor.canvas.selecting.marquee_active()
-        && !editor.canvas.move_active()
+        && !editor.canvas.non_pencil_primary_active()
         && !editor.canvas.selecting.pasting()
         && !editor.canvas.selecting.paste_pressed()
         && !editor.canvas.has_map_press(ctx)
