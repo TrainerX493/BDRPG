@@ -21,6 +21,8 @@ Blank pictures out of all samples in 0.5 s after each press, on private headless
 
 So the fault isn't special to a wall, and it needs no real graphics card.
 
+Geometry's picture had it too, and the same rule covers it. The independent review sampled it with [`r1/geometry.py`](r1/geometry.py): on master 28 of 30 were blank while dragging and 13 of 15 while zooming; with the fix, and before #402, none were.
+
 ```sh
 tools/native-check.py EDITOR docs/reviews/evidence/2026-12-30-preview-blank OUT --steps docs/reviews/evidence/2026-12-30-preview-blank/motion.py -- --view 0.5,0.5,56
 ```
@@ -32,7 +34,7 @@ tools/native-check.py EDITOR docs/reviews/evidence/2026-12-30-preview-blank OUT 
 | Check | Without the fix | With it |
 |---|---|---|
 | `picture_tests` in `main.rs` | fails: frame 1 draws an image that the renderer hasn't heard of | passes |
-| `tools/native-check.py`, new step `5-preview`, at 1280×720 and at 1920×1080 with scale 1.5 | fails: blank in 14 of 33 and 13 of 20 samples after Up | passes, 0 of 73 and 0 of 43 blank |
+| `tools/native-check.py`, new step `5-preview`, at 1280×720 and at 1920×1080 with scale 1.5 | fails: blank in 17 of 36 and 11 of 22 samples after Up | passes, 0 of 73 and 0 of 44 blank |
 
 GitHub's release job runs that native check on every editor change.
 
@@ -41,6 +43,6 @@ GitHub's release job runs that native check on every editor change.
 `first-picture.py` watches the first Play and a second editor window as it opens, 4 runs each.
 
 - **First Play:** on master the picture came, went blank and came back in all 4 runs, for 33 to 82 ms. With the fix it never went blank.
-- **Window opening:** the window is black for 29 to 68 ms on both builds before the editor's first frame. That is a separate matter: a frame drawn before the render pipelines are compiled is black (#248). The one run on the build before #402 was black for 397 ms.
+- **Window opening:** the window is black for 29 to 68 ms on both builds before the editor's first frame. That is a separate matter: a frame drawn before the render pipelines are compiled is black (#248). The build before #402 has it too: 397 ms in one run and 49 ms in the review's.
 
 Not checked here: a real graphics card, X11, Windows or macOS, and a first start with no shader cache.

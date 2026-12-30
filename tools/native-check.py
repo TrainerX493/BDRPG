@@ -463,7 +463,8 @@ def standard(check):
     def strip(picture, row):
         return picture[(row * width + left) * 3:(row * width + right) * 3]
 
-    stopped = b"".join(strip(check.pixels(), row) for row in range(height))
+    empty = check.pixels()
+    stopped = b"".join(strip(empty, row) for row in range(height))
     dock = Counter(stopped[i:i + 3] for i in range(0, len(stopped), 3)).most_common(1)[0][0]
     check.key("Space")
     playing = look("5-play")
@@ -474,9 +475,11 @@ def standard(check):
         rows = max(rows, run, key=len)
     if len(rows) < 100 * check.options.scale:
         raise AssertionError("Play showed no picture")
+    # Blank means the empty dock again, as in #408. A picture that turned another flat color doesn't count.
     blank_line = dock * (right - left)
     for key in ("Up", "Right"):
         check.record("key", key=key)
+        still = check.pixels()
         check.press(key)
         time.sleep(0.03)
         check.release()
@@ -486,7 +489,7 @@ def standard(check):
         check.settle()
         check.capture(f"5-{key.lower()}")
         blank = sum(all(strip(now, row) == blank_line for row in rows) for now in samples)
-        moved = any(now != samples[-1] for now in samples)
+        moved = any(now != still for now in samples)
         check.record("samples", key=key, taken=len(samples), blank=blank)
         if not moved:
             raise AssertionError(f"{key} didn't move the view")
