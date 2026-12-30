@@ -21,7 +21,7 @@ The first After build was of the same manifest with Bevy's `png` feature still n
 
 | Check | Result |
 |---|---|
-| `pictures.py`: 30 settings of 8 maps, and both tours | 315 pictures and 317 sidecars and traces, all byte-identical |
+| `pictures.py`: 34 captures over 8 maps, and both tours | 315 pictures and 317 sidecars and traces, all byte-identical |
 | `steps.py`, real pointer, keyboard and clipboard input through `tools/native-check.py` | 23 of 24 pictures byte-identical. `geometry-zoomed` differs, and differs between two runs of the Before build too: it depends on how the wheel events group into frames |
 | `tools/native-check.py`, paint, save, pan and zoom | Passes on both. The pictures up to the pan are identical. After a drag, no two runs of either build match (four runs each) |
 | `tools/verify-desktop.sh` on After | 662 tests pass, and all input and picker probes |
