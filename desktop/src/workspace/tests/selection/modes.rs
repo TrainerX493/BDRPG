@@ -807,12 +807,280 @@ fn changing_mode_does_not_revoke_middle_first_or_fresh_middle_after_primary_rele
 }
 
 #[test]
+fn pointer_cancellation_preserves_the_original_independent_middle_drag() {
+    for scale in [1., 1.5] {
+        for first_release in [PointerButton::Primary, PointerButton::Middle] {
+            let root = tempfile::tempdir().unwrap();
+            let mut h = prepared(root.path(), scale);
+            choose(&mut h, "Pointer", MapMode::Pointer);
+            let tile = tile_center(&h, 0, 0);
+            short_right_at(&mut h, tile);
+            assert_eq!(h.state().inspected(), Some(Target::Tile(NodeId(1))));
+            clear_focus(&mut h);
+            let s = &h.state().session;
+            let model = s.map().dungeon().clone();
+            let revision = s.revision();
+            let depth = s.map().retained_undo_depth();
+            let copy = s.clipboard().unwrap().clone();
+            let selected = h.state().canvas.selecting.selection(s.map_id());
+            let (frame, before) = h.state().canvas.drawn.unwrap();
+            let at = frame.center();
+            let middle = at + vec2(24., -10.);
+            let competitor = at + vec2(42., 13.);
+            let transition = at + vec2(16., 28.);
+            let continuation = at - vec2(13., 16.);
+            h.hover_at(at);
+            h.run();
+            batch(&mut h, [press(at, PointerButton::Middle, true)]);
+            batch(&mut h, [Event::PointerMoved(middle)]);
+            assert_eq!(h.ctx.dragged_id(), Some(egui::Id::new("map_canvas")));
+            close(
+                camera(&h).center,
+                before.center - (middle - at) / before.zoom,
+            );
+            let middle_view = camera(&h);
+            // Unlike Move, Pointer still accepts the primary for the existing
+            // Inspect click rules and temporarily reserves the camera.
+            batch(
+                &mut h,
+                [primary_event(middle, true), Event::PointerMoved(competitor)],
+            );
+            assert!(h.state().canvas.non_pencil_primary_active());
+            close(camera(&h).center, middle_view.center);
+            assert_eq!(h.state().inspected(), Some(Target::Tile(NodeId(1))));
+            let mut events = [true, false]
+                .map(|pressed| Event::Key {
+                    key: egui::Key::F,
+                    physical_key: Some(egui::Key::F),
+                    pressed,
+                    repeat: false,
+                    modifiers: Modifiers::COMMAND,
+                })
+                .to_vec();
+            events.push(Event::PointerMoved(transition));
+            batch(&mut h, events);
+            assert_eq!(h.state().canvas.mode(), MapMode::Pencil);
+            assert!(!h.state().canvas.non_pencil_primary_active());
+            assert_eq!(h.ctx.dragged_id(), Some(egui::Id::new("map_canvas")));
+            close(
+                camera(&h).center,
+                middle_view.center - (transition - competitor) / middle_view.zoom,
+            );
+            batch(&mut h, [Event::PointerMoved(continuation)]);
+            close(
+                camera(&h).center,
+                middle_view.center - (continuation - competitor) / middle_view.zoom,
+            );
+            // The genuine independent drag survives mode exit; egui's
+            // normal any-button release behavior remains untouched.
+            let last_release = if first_release == PointerButton::Primary {
+                PointerButton::Middle
+            } else {
+                PointerButton::Primary
+            };
+            batch(&mut h, [press(continuation, first_release, false)]);
+            batch(&mut h, [press(continuation, last_release, false)]);
+            h.run();
+            assert_eq!(h.state().session.map().dungeon(), &model);
+            assert_eq!(h.state().session.revision(), revision);
+            assert_eq!(h.state().session.map().retained_undo_depth(), depth);
+            assert!(h.state().session.can_undo() && h.state().session.can_redo());
+            assert_eq!(h.state().session.clipboard(), Some(&copy));
+            assert_eq!(
+                h.state()
+                    .canvas
+                    .selecting
+                    .selection(h.state().session.map_id()),
+                selected
+            );
+            assert_eq!(h.state().inspected(), Some(Target::Tile(NodeId(1))));
+            let view = camera(&h);
+            let end = at + vec2(-21., 16.);
+            h.hover_at(at);
+            h.run();
+            batch(&mut h, [press(at, PointerButton::Middle, true)]);
+            batch(&mut h, [Event::PointerMoved(end)]);
+            batch(&mut h, [press(end, PointerButton::Middle, false)]);
+            h.run();
+            close(camera(&h).center, view.center - (end - at) / view.zoom);
+        }
+    }
+}
+
+#[test]
+fn stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag() {
+    use egui::containers::panel::PanelState;
+    for (scale, shortcut, split) in [
+        (1., false, false),
+        (1.5, false, false),
+        (1., true, false),
+        (1.5, true, false),
+        // The residue after a genuine old release must also survive a
+        // separate native pass before the replacement map press.
+        (1., false, true),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = prepared(root.path(), scale);
+        choose(&mut h, "Move", MapMode::Move);
+        clear_focus(&mut h);
+        let s = &h.state().session;
+        let model = s.map().dungeon().clone();
+        let revision = s.revision();
+        let depth = s.map().retained_undo_depth();
+        let chosen = h.state().canvas.selecting.selection(s.map_id());
+        let copy = s.clipboard().unwrap().clone();
+        let id = egui::Id::new("right");
+        let handle = id.with("__resize");
+        let width = PanelState::load(&h.ctx, id).unwrap().size();
+        assert!(width.x > 200.);
+        let frame = h.state().canvas.drawn.unwrap().0;
+        let at = frame.center();
+        let first = at + vec2(-17., 15.);
+        let release = first + vec2(6., 7.);
+        let second = at - vec2(24., 10.);
+        let handle_rect = h.ctx.read_response(handle).unwrap().interact_rect;
+        let divider = pos2(handle_rect.center().x + 2., at.y - 40.);
+        assert!(handle_rect.contains(divider) && !frame.contains(divider));
+        let far = divider + vec2(23., 0.);
+        let case = format!("{scale}× shortcut={shortcut} split={split}");
+        h.hover_at(at);
+        h.run();
+        batch(&mut h, [primary_event(at, true)]);
+        batch(
+            &mut h,
+            [
+                press(at, PointerButton::Middle, true),
+                Event::PointerMoved(first),
+            ],
+        );
+        assert!(h.state().canvas.move_active(), "{case}");
+        let before = camera(&h);
+        let shortcut_events = [true, false].map(|pressed| Event::Key {
+            key: egui::Key::M,
+            physical_key: Some(egui::Key::M),
+            pressed,
+            repeat: false,
+            modifiers: Modifiers::COMMAND,
+        });
+        let mut events = Vec::new();
+        if shortcut {
+            events.extend(shortcut_events.clone());
+        }
+        events.extend([Event::PointerMoved(release), primary_event(release, false)]);
+        if split {
+            batch(&mut h, std::mem::take(&mut events));
+            assert!(!h.state().canvas.move_active(), "{case}");
+        }
+        events.extend([
+            Event::PointerMoved(second),
+            primary_event(second, true),
+            Event::PointerMoved(divider),
+        ]);
+        batch(&mut h, events);
+        assert!(!h.state().canvas.move_active(), "{case}");
+        assert_ne!(h.ctx.dragged_id(), Some(handle), "{case}");
+        assert_ne!(h.ctx.drag_stopped_id(), Some(handle), "{case}");
+        assert_eq!(
+            PanelState::load(&h.ctx, id).unwrap().size(),
+            width,
+            "{case}"
+        );
+        let expected = if shortcut {
+            assert_eq!(h.state().canvas.mode(), MapMode::Pencil, "{case}");
+            assert_eq!(h.state().session.tool, Tool::Select, "{case}");
+            before.center
+        } else {
+            assert_eq!(h.state().canvas.mode(), MapMode::Move, "{case}");
+            // The old primary's real release displacement still belongs
+            // to its completed drag, even though the new capture is denied.
+            before.center - (release - first) / before.zoom
+        };
+        close(camera(&h).center, expected);
+        batch(&mut h, [Event::PointerMoved(far)]);
+        assert_ne!(h.ctx.dragged_id(), Some(handle), "{case}");
+        assert_ne!(h.ctx.drag_stopped_id(), Some(handle), "{case}");
+        assert_eq!(
+            PanelState::load(&h.ctx, id).unwrap().size(),
+            width,
+            "{case}"
+        );
+        close(camera(&h).center, expected);
+        batch(&mut h, [primary_event(far, false)]);
+        batch(&mut h, [press(far, PointerButton::Middle, false)]);
+        h.run();
+        close(camera(&h).center, expected);
+        assert_eq!(
+            PanelState::load(&h.ctx, id).unwrap().size(),
+            width,
+            "{case}"
+        );
+        assert_eq!(h.state().session.map().dungeon(), &model, "{case}");
+        assert_eq!(h.state().session.revision(), revision, "{case}");
+        assert_eq!(
+            h.state().session.map().retained_undo_depth(),
+            depth,
+            "{case}"
+        );
+        assert_eq!(
+            h.state()
+                .canvas
+                .selecting
+                .selection(h.state().session.map_id()),
+            chosen
+        );
+        assert_eq!(h.state().session.clipboard(), Some(&copy));
+        assert!(h.state().session.can_undo() && h.state().session.can_redo());
+
+        // The same chord, but the replacement really begins on a divider.
+        // It must not be mistaken for a denied map press or lose its resize.
+        choose(&mut h, "Move", MapMode::Move);
+        clear_focus(&mut h);
+        h.hover_at(at);
+        h.run();
+        batch(&mut h, [primary_event(at, true)]);
+        batch(&mut h, [press(at, PointerButton::Middle, true)]);
+        let before = camera(&h);
+        let mut events = Vec::new();
+        if shortcut {
+            events.extend(shortcut_events);
+        }
+        events.extend([
+            primary_event(at, false),
+            Event::PointerMoved(divider),
+            primary_event(divider, true),
+        ]);
+        batch(&mut h, events);
+        batch(&mut h, [Event::PointerMoved(far)]);
+        assert_eq!(h.ctx.dragged_id(), Some(handle), "{case} actual divider");
+        batch(&mut h, [primary_event(far, false)]);
+        batch(&mut h, [press(far, PointerButton::Middle, false)]);
+        h.run();
+        assert!(
+            PanelState::load(&h.ctx, id).unwrap().size().x < width.x - 10.,
+            "{case}"
+        );
+        close(camera(&h).center, before.center);
+        assert_eq!(h.state().session.map().dungeon(), &model, "{case}");
+        assert_eq!(h.state().session.revision(), revision, "{case}");
+    }
+}
+
+#[test]
 fn focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer() {
     for scale in [1., 1.5] {
         for source in ["stroke", "marquee", "paste", "Move", "Pointer"] {
             // Both key/release orderings, a split release, and a new primary
             // press arriving behind the resolving release in the same pass.
-            for timing in ["split", "key first", "release first", "release+press"] {
+            for timing in [
+                "split",
+                "key first",
+                "release first",
+                "release+press",
+                "Enter first",
+            ] {
+                if timing == "Enter first" && source != "paste" {
+                    continue;
+                }
                 let root = tempfile::tempdir().unwrap();
                 let mut h = prepared(root.path(), scale);
                 match source {
@@ -872,10 +1140,15 @@ fn focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer() 
                 assert!(mode(&h, label).is_focused(), "{case}");
                 let before_transition = camera(&h);
                 let release = primary_event(end, false);
-                let mut events = key_events(egui::Key::Space).to_vec();
+                let activation = if timing == "Enter first" {
+                    egui::Key::Enter
+                } else {
+                    egui::Key::Space
+                };
+                let mut events = key_events(activation).to_vec();
                 match timing {
                     "split" => {}
-                    "key first" => events.push(release),
+                    "key first" | "Enter first" => events.push(release),
                     "release first" => events.insert(0, release),
                     _ => {
                         events.push(release);
@@ -923,9 +1196,29 @@ fn focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer() 
                 // The cancelled release didn't poison the next valid gesture.
                 match expected {
                     MapMode::Pencil => {
+                        let cell = Cell::new(6, 0, 0);
+                        assert!(model.at(cell).is_none(), "{case}");
+                        let id = model.next_node_id().unwrap();
+                        let expected = model.edited(&[Edit::Paint(id, cell)]).unwrap();
                         let at = tile_center(&h, 6, 0);
                         click(&mut h, at, PointerButton::Primary);
-                        assert_eq!(h.state().session.revision(), revision + 1, "{case}");
+                        let s = &mut h.state_mut().session;
+                        // The discarded Redo label is never recycled; prove one
+                        // exact new transaction rather than revision + 1.
+                        let painted_revision = s.revision();
+                        assert!(painted_revision > revision, "{case}");
+                        assert_eq!(s.map().dungeon(), &expected, "{case}");
+                        assert_eq!(s.map().retained_undo_depth(), undo_depth + 1, "{case}");
+                        assert!(!s.can_redo(), "{case}");
+                        assert!(s.undo(), "{case}");
+                        assert_eq!(s.revision(), revision, "{case}");
+                        let mut old_with_high_water = model.records();
+                        old_with_high_water.allocations = expected.records().allocations;
+                        assert_eq!(s.map().dungeon().records(), old_with_high_water, "{case}");
+                        assert_eq!(s.map().retained_undo_depth(), undo_depth, "{case}");
+                        assert!(s.redo(), "{case}");
+                        assert_eq!(s.revision(), painted_revision, "{case}");
+                        assert_eq!(s.map().dungeon(), &expected, "{case}");
                     }
                     MapMode::Pointer => {
                         let at = tile_center(&h, 1, 0);
@@ -948,6 +1241,176 @@ fn focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer() 
                 }
             }
         }
+    }
+}
+
+#[test]
+fn focused_mode_fallback_only_recovers_plain_unambiguous_activation() {
+    use egui::accesskit::{Action, ActionRequest, TreeId};
+    let eligible = |events: Vec<Event>| {
+        let ctx = egui::Context::default();
+        let mut accepted = false;
+        ctx.run_ui(
+            egui::RawInput {
+                events,
+                ..Default::default()
+            },
+            |ui| {
+                accepted = ui.input(crate::workspace::focused_mode_fallback_key);
+            },
+        )
+        .drop_without_applying_deltas();
+        accepted
+    };
+    let event_key = |key, modifiers, repeat| Event::Key {
+        key,
+        physical_key: Some(key),
+        pressed: true,
+        repeat,
+        modifiers,
+    };
+    for key in [egui::Key::Space, egui::Key::Enter] {
+        assert!(eligible(key_events(key).to_vec()), "{key:?}");
+    }
+    let space = key_events(egui::Key::Space);
+    for (label, competing) in [
+        ("Tab", event_key(egui::Key::Tab, Modifiers::NONE, false)),
+        (
+            "Shift Tab",
+            event_key(egui::Key::Tab, Modifiers::SHIFT, false),
+        ),
+        (
+            "Arrow",
+            event_key(egui::Key::ArrowRight, Modifiers::NONE, false),
+        ),
+        (
+            "focus request",
+            Event::AccessKitActionRequest(ActionRequest {
+                action: Action::Focus,
+                target_node: egui::Id::new("another control").accesskit_id(),
+                target_tree: TreeId::ROOT,
+                data: None,
+            }),
+        ),
+        (
+            "addressed click",
+            Event::AccessKitActionRequest(ActionRequest {
+                action: Action::Click,
+                target_node: egui::Id::new("another control").accesskit_id(),
+                target_tree: TreeId::ROOT,
+                data: None,
+            }),
+        ),
+        ("IME", Event::Ime(egui::ImeEvent::Commit("0.3".into()))),
+        ("text", Event::Text("x".into())),
+        ("clipboard", Event::Paste("4".into())),
+        (
+            "middle chord",
+            press(pos2(5., 5.), PointerButton::Middle, true),
+        ),
+        (
+            "secondary chord",
+            press(pos2(5., 5.), PointerButton::Secondary, true),
+        ),
+        ("focus loss", Event::WindowFocused(false)),
+    ] {
+        let mut events = vec![competing];
+        events.extend(space.clone());
+        assert!(!eligible(events), "{label}");
+    }
+    assert!(
+        !eligible(vec![event_key(egui::Key::Space, Modifiers::CTRL, false)]),
+        "modified Space"
+    );
+
+    // egui derives repeat from its held-key state, rather than trusting an
+    // isolated raw repeat flag. Establish an actual earlier down first.
+    let ctx = egui::Context::default();
+    ctx.run_ui(
+        egui::RawInput {
+            events: vec![event_key(egui::Key::Enter, Modifiers::NONE, false)],
+            ..Default::default()
+        },
+        |_| {},
+    )
+    .drop_without_applying_deltas();
+    ctx.run_ui(
+        egui::RawInput {
+            events: vec![event_key(egui::Key::Enter, Modifiers::NONE, true)],
+            ..Default::default()
+        },
+        |ui| {
+            assert!(ui.input(|i| i.events.iter().any(|event| matches!(
+                event,
+                Event::Key {
+                    key: egui::Key::Enter,
+                    pressed: true,
+                    repeat: true,
+                    ..
+                }
+            ))));
+            assert!(
+                !ui.input(crate::workspace::focused_mode_fallback_key),
+                "repeat Enter"
+            );
+        },
+    )
+    .drop_without_applying_deltas();
+}
+
+#[test]
+fn focused_mode_fallback_leaves_foreign_release_and_transferred_focus_with_their_owner() {
+    for transfer_focus in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let (mut h, _, _) = workspace(root.path());
+        choose(&mut h, "Pointer", MapMode::Pointer);
+        mode(&h, "Pencil").focus();
+        h.run();
+        assert!(mode(&h, "Pencil").is_focused());
+        let frame = h.state().canvas.drawn.unwrap().0;
+        let at = if transfer_focus {
+            tile_center(&h, 0, 0)
+        } else {
+            pos2(frame.center().x, frame.top() + 1.)
+        };
+        let end = if transfer_focus {
+            at
+        } else {
+            at - vec2(0., 3.)
+        };
+        assert!(frame.contains(at));
+        if !transfer_focus {
+            assert!(!frame.contains(end));
+        }
+        let model = h.state().session.map().dungeon().clone();
+        h.hover_at(at);
+        h.run();
+        let start = next_radial_time(&h);
+        radial_frame(&mut h, start, vec![primary_event(at, true)]);
+        assert!(h.state().canvas.non_pencil_primary_active());
+        assert!(mode(&h, "Pencil").is_focused());
+        if transfer_focus {
+            // Genuine focus traversal, not a stale mode ID: an ordinary
+            // accepted Zoom activation may own subsequent keys instead.
+            h.get_by_role_and_label(Role::Button, "Zoom out").focus();
+            h.input_mut().time = Some(start + 0.025);
+            h.step();
+            h.input_mut().time = None;
+            assert!(h
+                .get_by_role_and_label(Role::Button, "Zoom out")
+                .is_focused());
+        }
+        let mut events = key_events(egui::Key::Space).to_vec();
+        events.extend([Event::PointerMoved(end), primary_event(end, false)]);
+        radial_frame(&mut h, start + 0.050, events);
+        // This is deliberately a completed actual click, not a long drag that
+        // would invoke the ordinary egui keyboard activation rules.
+        assert!(h.ctx.input(|i| i.pointer.any_click()));
+        h.run();
+        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+        assert_eq!(h.state().session.map().dungeon(), &model);
+        assert_eq!(h.state().session.revision(), 0);
+        assert!(!h.state().canvas.non_pencil_primary_active());
     }
 }
 
@@ -1043,6 +1506,7 @@ fn sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions() {
     assert_eq!(h.state().canvas.mode(), MapMode::Pencil);
     choose(&mut h, "Pointer", MapMode::Pointer);
     clear_focus(&mut h);
+    assert_eq!(h.state().session.clipboard(), Some(&copy));
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     assert!(h.state().canvas.selecting.pasting());
     assert_eq!(h.state().canvas.mode(), MapMode::Pencil);
@@ -1050,6 +1514,9 @@ fn sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions() {
     let turns = h.state().session.orientation().turns;
     short_right_at(&mut h, at);
     assert_eq!(h.state().session.orientation().turns, (turns + 1) % 4);
+    let rotated_copy = copy.rotated_clockwise();
+    assert_ne!(rotated_copy, copy);
+    assert_eq!(h.state().session.clipboard(), Some(&rotated_copy));
     let start = next_radial_time(&h);
     radial_frame(
         &mut h,
@@ -1060,8 +1527,10 @@ fn sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions() {
     assert!(!h.state().canvas.selecting.pasting());
     assert_eq!(h.state().canvas.mode(), MapMode::Pencil);
     let orientation = h.state().session.orientation();
+    assert_eq!(h.state().session.clipboard(), Some(&rotated_copy));
     radial_frame(&mut h, start + 1.201, vec![right_event(at, false)]);
     assert_eq!(h.state().session.orientation(), orientation);
+    assert_eq!(h.state().session.clipboard(), Some(&rotated_copy));
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     assert!(h.state().canvas.selecting.pasting());
     choose(&mut h, "Pencil", MapMode::Pencil);
@@ -1070,7 +1539,7 @@ fn sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions() {
     assert!(h.state().canvas.selecting.pasting());
     key(&mut h, Modifiers::NONE, egui::Key::Escape);
     assert!(!h.state().canvas.selecting.pasting());
-    assert_eq!(h.state().session.clipboard(), Some(&copy));
+    assert_eq!(h.state().session.clipboard(), Some(&rotated_copy));
     assert_eq!(h.state().session.map().dungeon(), &model);
     assert_eq!(h.state().session.revision(), rev);
     assert!(h.state().session.can_undo() && h.state().session.can_redo());

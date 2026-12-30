@@ -1427,6 +1427,51 @@ fn paint_finish(smooth: bool) -> &'static str {
     }
 }
 
+/// Input eligible for the narrow lost-fake-click recovery. Ordinary egui
+/// keyboard activation does not need this extra arbitration.
+fn focused_mode_fallback_key(i: &egui::InputState) -> bool {
+    i.focused
+        && !i.key_pressed(Key::Escape)
+        && ![
+            egui::PointerButton::Middle,
+            egui::PointerButton::Secondary,
+            egui::PointerButton::Extra1,
+            egui::PointerButton::Extra2,
+        ].into_iter().any(|button| i.pointer.button_down(button))
+        && !i.events.iter().any(|event| {
+            matches!(
+                event,
+                egui::Event::WindowFocused(false)
+                    | egui::Event::AccessKitActionRequest(_)
+                    | egui::Event::Ime(_)
+                    | egui::Event::Paste(_)
+                    | egui::Event::Copy
+                    | egui::Event::Cut
+                    | egui::Event::Key {
+                        key: Key::Tab
+                            | Key::ArrowUp
+                            | Key::ArrowDown
+                            | Key::ArrowLeft
+                            | Key::ArrowRight,
+                        pressed: true,
+                        ..
+                    }
+            ) || matches!(event, egui::Event::PointerButton { button, .. }
+                if *button != egui::PointerButton::Primary)
+              || matches!(event, egui::Event::Text(text) if !matches!(text.as_str(), " " | "\n" | "\r"))
+        })
+        && i.events.iter().any(|event| {
+            matches!(event,
+            egui::Event::Key {
+                key: Key::Space | Key::Enter,
+                pressed: true,
+                repeat: false,
+                modifiers,
+                ..
+            } if !modifiers.any())
+        })
+}
+
 /// Mode buttons are grouped so that a narrow toolbar wraps all three together.
 fn mode_controls(ui: &mut egui::Ui, editor: &mut Editor) -> egui::Vec2 {
     let allowed = inventory::allowed(ui.ctx(), editor) && !egui::Popup::is_any_open(ui.ctx());
@@ -1488,48 +1533,7 @@ fn mode_controls(ui: &mut egui::Ui, editor: &mut Editor) -> egui::Vec2 {
             && focused_before_buttons.is_none_or(|id| id == response.id)
             && ui.memory(|m| m.had_focus_last_frame(response.id))
             && !ui.ctx().text_edit_focused()
-            && ui.input(|i| {
-                i.focused
-                    && !i.key_pressed(Key::Escape)
-                    && ![
-                        egui::PointerButton::Middle,
-                        egui::PointerButton::Secondary,
-                        egui::PointerButton::Extra1,
-                        egui::PointerButton::Extra2,
-                    ].into_iter().any(|button| i.pointer.button_down(button))
-                    && !i.events.iter().any(|event| {
-                        matches!(
-                            event,
-                            egui::Event::WindowFocused(false)
-                                | egui::Event::AccessKitActionRequest(_)
-                                | egui::Event::Ime(_)
-                                | egui::Event::Paste(_)
-                                | egui::Event::Copy
-                                | egui::Event::Cut
-                                | egui::Event::Key {
-                                    key: Key::Tab
-                                        | Key::ArrowUp
-                                        | Key::ArrowDown
-                                        | Key::ArrowLeft
-                                        | Key::ArrowRight,
-                                    pressed: true,
-                                    ..
-                                }
-                        ) || matches!(event, egui::Event::PointerButton { button, .. }
-                            if *button != egui::PointerButton::Primary)
-                          || matches!(event, egui::Event::Text(text) if !matches!(text.as_str(), " " | "\n" | "\r"))
-                    })
-                    && i.events.iter().any(|event| {
-                        matches!(event,
-                        egui::Event::Key {
-                            key: Key::Space | Key::Enter,
-                            pressed: true,
-                            repeat: false,
-                            modifiers,
-                            ..
-                        } if !modifiers.any())
-                    })
-            })
+            && ui.input(focused_mode_fallback_key)
             && (editor.session.stroke().is_some()
                 || editor.canvas.selecting.marquee_active()
                 || editor.canvas.selecting.paste_pressed()

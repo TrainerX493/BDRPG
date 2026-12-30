@@ -546,6 +546,9 @@ struct PrimaryPress {
     /// Last ordered pointer position, never the aggregate cursor delta.
     at: Pos2,
     pass: u64,
+    /// Pointer can reserve picking while an independently established middle
+    /// drag keeps the shared egui capture. Canceling Pointer is not revoking it.
+    middle_first: bool,
 }
 
 /// egui shares a drag ID between pointer buttons. A canceled accepted map
@@ -556,6 +559,7 @@ struct CancelledPrimary {
     processed: Option<u64>,
     primary_pending: bool,
     middle_stale: bool,
+    middle_first: bool,
 }
 
 pub struct Canvas {
@@ -648,14 +652,41 @@ impl Canvas {
     fn cancel_non_pencil_primary(&mut self) {
         if let Some(press) = self.primary.take() {
             // Only an actual accepted non-Pencil primary creates this state.
-            // A middle-first gesture never needs to be revoked.
+            // A Pointer nested under middle-first does not own its egui drag.
             self.cancelled_primary = Some(CancelledPrimary {
                 accepted_pass: press.pass,
                 processed: None,
                 primary_pending: true,
                 middle_stale: true,
+                middle_first: press.middle_first,
             });
         }
+    }
+
+    /// The same independently established middle owner survived this pass:
+    /// no raw release (egui ends its shared owner on any release), new middle
+    /// press, or focus interruption. A simultaneous new drag is not proof.
+    fn established_map_middle(ctx: &egui::Context, id: egui::Id) -> bool {
+        use egui::{Event, PointerButton::Middle};
+        ctx.dragged_id() == Some(id)
+            && ctx.drag_started_id() != Some(id)
+            && ctx.input(|i| {
+                i.focused
+                    && i.pointer.middle_down()
+                    && !i.raw.events.iter().any(|event| {
+                        matches!(
+                            event,
+                            Event::WindowFocused(false)
+                                | Event::PointerGone
+                                | Event::PointerButton { pressed: false, .. }
+                                | Event::PointerButton {
+                                    button: Middle,
+                                    pressed: true,
+                                    ..
+                                }
+                        )
+                    })
+            })
     }
 
     /// Preserve a real earlier drag stop while revoking only Map View's
@@ -688,6 +719,17 @@ impl Canvas {
             return cancelled.primary_pending || cancelled.middle_stale;
         }
         let first = cancelled.processed.is_none();
+        if first && cancelled.middle_first {
+            if Self::established_map_middle(ctx, egui::Id::new(MAP_VIEW)) {
+                // Pointer's logical press is gone; the original independent
+                // middle still owns the actual map capture. Leave it untouched.
+                self.cancelled_primary = None;
+                return false;
+            }
+            // The original independent capture ended. A subsequent
+            // overlapping button is not proof of that earlier ownership.
+            cancelled.middle_first = false;
+        }
         if !first && !cancelled.primary_pending && !cancelled.middle_stale {
             self.cancelled_primary = None;
             return false;
@@ -972,11 +1014,19 @@ impl Canvas {
 
     /// egui derives its drag target using the final cursor position before the
     /// panels draw. Only a proven fresh Move press on the previously displayed
-    /// map may correct a newly misassigned divider drag. A refused or obsolete
-    /// press must not resize a divider either.
+    /// map (or its replacement after a known stale primary-middle chord) may
+    /// correct a newly misassigned divider drag. A refused or obsolete press
+    /// must not resize a divider either.
     pub(crate) fn preclaim_move(&mut self, ctx: &egui::Context, allowed: bool) {
-        use egui::{Event, PointerButton::Primary};
-        if self.drawn_mode != MapMode::Move {
+        use egui::{
+            Event,
+            PointerButton::{Middle, Primary},
+        };
+        let residual = self
+            .cancelled_primary
+            .is_some_and(|remainder| remainder.middle_stale && !remainder.middle_first);
+        let old_primary = self.primary.is_some_and(|press| !press.middle_first);
+        if self.drawn_mode != MapMode::Move && !residual {
             return;
         }
         let Some((frame, _)) = self.drawn else {
@@ -986,7 +1036,7 @@ impl Canvas {
         let Some(response) = ctx.read_response(id).filter(|r| r.enabled()) else {
             return;
         };
-        let (press, held, released, alternating, conflict, clear) = ctx.input(|i| {
+        let (press, held, released, alternating, conflict, stale_middle, clear) = ctx.input(|i| {
             // A held Move can resolve and a second press can begin in the
             // same native batch. Releasing clears egui's potential drag ID,
             // so the last still-held press needs the early hit correction.
@@ -994,28 +1044,70 @@ impl Canvas {
             let mut last = None;
             let mut released = false;
             let mut alternating = true;
-            let mut down = self.primary.is_some().then_some(true);
+            let mut old_pending = old_primary
+                || self
+                    .cancelled_primary
+                    .is_some_and(|remainder| remainder.primary_pending && !remainder.middle_first);
+            let mut down = (self.primary.is_some()
+                || self
+                    .cancelled_primary
+                    .is_some_and(|remainder| remainder.primary_pending))
+            .then_some(true);
+            // Infer the prior bit only from the observed middle sequence
+            // and final button state; actual provenance comes from the prior
+            // accepted primary or our retained stale chord, not egui's final hit.
+            let prior_middle = i
+                .raw
+                .events
+                .iter()
+                .find_map(|event| match *event {
+                    Event::PointerButton {
+                        button: Middle,
+                        pressed,
+                        ..
+                    } => Some(!pressed),
+                    _ => None,
+                })
+                .unwrap_or(i.pointer.middle_down());
+            let mut stale_middle = prior_middle && (residual || old_primary);
+            let mut independent_middle_event = false;
             for event in &i.raw.events {
                 if let Event::PointerButton {
-                    button: Primary,
+                    button,
                     pos,
                     pressed,
                     ..
                 } = *event
                 {
-                    alternating &= down != Some(pressed);
-                    down = Some(pressed);
-                    if pressed {
-                        last = Some(pos);
-                    } else {
-                        released = true;
+                    match button {
+                        Primary => {
+                            alternating &= down != Some(pressed);
+                            down = Some(pressed);
+                            if pressed {
+                                last = Some(pos);
+                            } else {
+                                released = true;
+                                old_pending = false;
+                            }
+                        }
+                        Middle => {
+                            if pressed {
+                                stale_middle = old_pending;
+                                independent_middle_event |= !old_pending;
+                            } else {
+                                independent_middle_event |= !stale_middle;
+                                stale_middle = false;
+                            }
+                        }
+                        _ => {}
                     }
                 }
             }
-            // A different button or a different primary press was not ours to
-            // preempt. A previous owner may still have a real drag/stop below.
+            stale_middle &= i.pointer.middle_down();
+            // Never preempt an independent middle or another button. Middle
+            // that survived the old accepted primary is a stale competing
+            // button; protect a latest map press even if that press is denied.
             let conflict = [
-                egui::PointerButton::Middle,
                 egui::PointerButton::Secondary,
                 egui::PointerButton::Extra1,
                 egui::PointerButton::Extra2,
@@ -1024,8 +1116,10 @@ impl Canvas {
             .any(|b| i.pointer.button_down(b))
                 || i.raw.events.iter().any(|e| {
                     matches!(e,
-                    Event::PointerButton { button, .. } if *button != Primary)
-                });
+                    Event::PointerButton { button, .. } if *button != Primary && *button != Middle)
+                })
+                || independent_middle_event
+                || i.pointer.middle_down() && !stale_middle;
             let clear = i.focused
                 && !i.any_touches()
                 && !i.raw.events.iter().any(|e| {
@@ -1042,6 +1136,7 @@ impl Canvas {
                 released,
                 alternating,
                 conflict,
+                stale_middle,
                 clear,
             )
         });
@@ -1065,15 +1160,16 @@ impl Canvas {
         if !held || !alternating {
             return;
         }
+        let claim = allowed && !stale_middle;
         let previous_stop = ctx.drag_stopped_id();
         match ctx.dragged_id() {
             Some(current) if current == id => {
-                if !allowed {
+                if !claim {
                     Self::stop_owned_map_drag(ctx, id);
                 }
             }
             None => {
-                if allowed {
+                if claim {
                     // set_dragged_id with no current drag preserves an earlier
                     // stop, while replacing the potential target.
                     ctx.set_dragged_id(id);
@@ -1088,7 +1184,7 @@ impl Canvas {
                 // then assign the latest proven primary press to Map View.
                 ctx.set_dragged_id(previous_stop.unwrap_or(id));
                 ctx.stop_dragging();
-                if allowed {
+                if claim {
                     ctx.set_dragged_id(id);
                 }
             }
@@ -1099,7 +1195,7 @@ impl Canvas {
                 // old owner ended. Keep its real stop and replace only the
                 // newest potential drag.
                 ctx.stop_dragging();
-                if allowed {
+                if claim {
                     ctx.set_dragged_id(id);
                 }
             }
@@ -1118,13 +1214,17 @@ impl Canvas {
         view: &mut View,
         allowed: bool,
     ) -> (bool, Option<Pos2>) {
-        use egui::{Event, PointerButton::Primary};
+        use egui::{
+            Event,
+            PointerButton::{Middle, Primary},
+        };
         let ctx = &response.ctx;
         let mode = self.mode();
-        let (events, down, other_down) = ctx.input(|i| {
+        let (events, down, middle_down, other_down) = ctx.input(|i| {
             (
                 i.events.clone(),
                 i.pointer.primary_down(),
+                i.pointer.middle_down(),
                 [
                     egui::PointerButton::Middle,
                     egui::PointerButton::Secondary,
@@ -1135,6 +1235,32 @@ impl Canvas {
                 .any(|b| i.pointer.button_down(b)),
             )
         });
+        // A true middle-first Pointer keeps that provenance until the
+        // old independent middle ends. The Pointer's own ordinary release
+        // may clear egui's shared ID (inherited), but is still its normal
+        // resolution, not a newly canceled primary-first chord.
+        let middle_first = mode == MapMode::Pointer
+            && self
+                .cancelled_primary
+                .is_none_or(|remainder| !remainder.middle_stale)
+            && Self::established_map_middle(ctx, response.id);
+        if let Some(press) = &mut self.primary {
+            let own_release = events.iter().any(|e| {
+                matches!(
+                    e,
+                    Event::PointerButton {
+                        button: Primary,
+                        pressed: false,
+                        ..
+                    }
+                )
+            });
+            let middle_ended = !middle_down || events.iter().any(|e| matches!(e,
+                Event::PointerButton { button: Middle, .. }
+                | Event::WindowFocused(false) | Event::PointerGone
+            ) || matches!(e, Event::PointerButton { button, pressed: false, .. } if *button != Primary));
+            press.middle_first &= !middle_ended && (middle_first || own_release);
+        }
         let mut owned = self.primary.is_some();
         if !allowed
             || self.primary.is_some_and(|press| press.frame != frame)
@@ -1178,7 +1304,17 @@ impl Canvas {
                 > 1;
         let mut picked = None;
         let mut delta = Vec2::ZERO;
-        for event in events {
+        let last_middle_press = events.iter().rposition(|event| {
+            matches!(
+                event,
+                Event::PointerButton {
+                    button: Middle,
+                    pressed: true,
+                    ..
+                }
+            )
+        });
+        for (index, event) in events.into_iter().enumerate() {
             match event {
                 Event::PointerButton {
                     pos,
@@ -1195,6 +1331,7 @@ impl Canvas {
                         frame,
                         at: pos,
                         pass: ctx.cumulative_pass_nr(),
+                        middle_first,
                     });
                 }
                 Event::PointerMoved(pos) => {
@@ -1219,6 +1356,21 @@ impl Canvas {
                     }
                     if let Some(press) = self.primary.take() {
                         delta += pos - press.at;
+                        if !press.middle_first
+                            && middle_down
+                            && last_middle_press.is_none_or(|middle| middle < index)
+                        {
+                            // The old primary resolved normally. Only its
+                            // still-held competing middle remains stale;
+                            // no drag is revoked and its last delta commits.
+                            self.cancelled_primary = Some(CancelledPrimary {
+                                accepted_pass: press.pass,
+                                processed: Some(ctx.cumulative_pass_nr()),
+                                primary_pending: false,
+                                middle_stale: true,
+                                middle_first: false,
+                            });
+                        }
                         if mode == MapMode::Pointer
                             && !ambiguous_pick
                             && on_map(pos)
