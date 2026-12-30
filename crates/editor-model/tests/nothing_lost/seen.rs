@@ -222,8 +222,9 @@ Redo: floor gone | side gone | portal gone | finish gone | Start gone | anchor g
 Redo: older request gone | floor changed | side changed | finish changed | Start changed
 Redo: setting changed | side moved | side moved with both floors | nothing
 Open again: nothing
-Open again, not saved: * kept | floor new | side new | portal new | finish new | anchor new
-Open again, not saved: older request new | floor gone | side gone | portal gone | finish gone
+Open again, not saved: * kept | floor new | side new | portal new | finish new | Start new
+Open again, not saved: anchor new | older request new | floor gone | side gone | portal gone
+Open again, not saved: finish gone | Start gone | anchor gone | older request gone
 Open again, not saved: floor changed | side changed | finish changed | Start changed
 Open again, not saved: setting changed | nothing
 LetGo: nothing asked
