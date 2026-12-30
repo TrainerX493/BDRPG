@@ -1,0 +1,69 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 7,
+  "maps": [
+    {
+      "id": 7,
+      "name": "Source",
+      "records": {
+        "floors": [
+          [
+            17,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "boundaries": [
+          {
+            "floor": 17,
+            "side": "north",
+            "boundary": {
+              "id": 43,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": null,
+        "allocations": {
+          "nodes": 17,
+          "boundaries": 43,
+          "transitions": null
+        },
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3750,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        },
+        "smooth_uphill": [],
+        "finishes": []
+      },
+      "metadata": {
+        "i160-native-fixture": "positive synthetic only",
+        "distinct-map": 7
+      }
+    }
+  ],
+  "metadata": {
+    "i160-native-fixture": "target and control"
+  }
+}

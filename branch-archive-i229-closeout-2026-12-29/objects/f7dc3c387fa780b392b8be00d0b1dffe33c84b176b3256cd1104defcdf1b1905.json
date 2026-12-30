@@ -1,0 +1,66 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 7,
+  "maps": [
+    {
+      "id": 7,
+      "name": "Smoke",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3750,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 18,
+          "boundaries": null,
+          "transitions": null
+        },
+        "floors": [
+          [
+            17,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            18,
+            {
+              "x": 59,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [],
+        "transitions": [],
+        "start": null,
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": {
+        "distinct-map": 7
+      }
+    }
+  ],
+  "metadata": {
+    "native": "i229-r2"
+  }
+}

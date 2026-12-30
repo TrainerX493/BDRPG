@@ -1,0 +1,11 @@
+{
+  "editor_sha256": "0cab547a307d28999c77eb65aa57d4b3f78f4a988f60be9179982f0c057d0eac",
+  "project_sha256": "185f9b2e121f5e589122b9887b1250bcd880bff343f0464404ff2f4632c34d9e",
+  "reason": null,
+  "renderer": "gles2",
+  "scale": 1.5,
+  "size": "1366x768",
+  "status": "passed",
+  "step": "4-zoom",
+  "steps_sha256": null
+}
