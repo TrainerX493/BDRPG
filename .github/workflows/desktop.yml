@@ -120,10 +120,10 @@ jobs:
           retention-days: 7
       # Every run compiles this repository's own crates again, so the cache leaves them out.
       - name: Remove what the cache doesn't need
-        if: github.ref == 'refs/heads/master' && steps.cache.outputs.cache-hit != 'true'
+        if: (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/desktop-release-in-ci') && steps.cache.outputs.cache-hit != 'true'
         run: cargo clean --locked ${{ matrix.cache == 'release' && '--release' || '' }} -p bdrpg -p bdrpg-editor -p editor-model
       - name: Save the Cargo cache
-        if: github.ref == 'refs/heads/master' && steps.cache.outputs.cache-hit != 'true'
+        if: (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/desktop-release-in-ci') && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: *cached
