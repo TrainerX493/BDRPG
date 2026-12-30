@@ -258,10 +258,10 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
             Edit::SetStart(Some(NodeId(8))),
         ])
         .unwrap();
-    let unsupported = custom_map();
+    let custom_geometry = custom_map();
     project.add_map("Abbey".into(), first).unwrap();
     project.add_map("Annex".into(), second).unwrap();
-    let custom = project.add_map("Custom".into(), unsupported).unwrap();
+    let custom = project.add_map("Custom".into(), custom_geometry).unwrap();
     project.save(root.path()).unwrap();
     let e = Editor::new(
         Session::open(root.path(), None).unwrap(),
@@ -339,14 +339,21 @@ fn geometry_refreshes_exact_active_map_and_revision_and_resets_with_project() {
     assert_ne!(image(&h).1, other_texture);
     assert_eq!(images.pixels(&h), edit_pixels);
 
-    // Empty and custom maps must not retain the previous map's picture.
+    // A custom map must render its own texture, not retain the previous
+    // ordinary map picture. Switching from it back to ordinary starts fitted.
     assert!(h.state_mut().session.open_map(custom));
     h.run();
     direction(&h, Side);
-    assert!(h
-        .query_by_label("Geometry needs a map without custom surfaces.")
-        .is_some());
-    assert!(h.state().play.geometry.as_ref().unwrap().image.is_none());
+    let custom_key = image(&h).0;
+    assert_eq!(
+        (custom_key.map, custom_key.revision, custom_key.camera),
+        (custom, 0, None)
+    );
+    let custom_pixels = images.pixels(&h);
+    assert_ne!(custom_pixels, other_pixels);
+    assert!(custom_pixels
+        .pixels
+        .contains(&egui::Color32::from_rgb(193, 161, 255)));
     assert!(h.state_mut().session.open_map(MapId(2)));
     h.run();
     assert_eq!(images.pixels(&h), other_pixels);
@@ -376,6 +383,7 @@ fn custom_map() -> Dungeon {
     use bdrpg::spatial::Elevation;
     Dungeon::default()
         .edited(&[
+            Edit::SetExteriorWalls(false),
             Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
             Edit::Layout(LayoutEdit::AddSurface(
                 SurfaceId(1),
@@ -390,26 +398,163 @@ fn custom_map() -> Dungeon {
 }
 
 #[test]
-fn unsupported_geometry_is_explicit_and_return_to_preview_remains_available() {
+fn custom_only_and_mixed_geometry_upload_real_pixels_without_enabling_preview() {
+    use crate::preview::scene::render_orthographic;
+    use OrthographicView::{Front, Isometric, Side, Top};
+    let purple = egui::Color32::from_rgb(193, 161, 255);
+    let void = egui::Color32::from_rgb(28, 33, 43);
+    for scale in [1., 1.5] {
+        for deck in [
+            custom_map(),
+            custom_map().edited(&[Edit::Erase(NodeId(1))]).unwrap(),
+        ] {
+            let custom_only = deck.floors().is_empty();
+            let root = tempfile::tempdir().unwrap();
+            let saved = root.path().join("project.json");
+            let e = editor(root.path(), deck.clone());
+            let saved_bytes = std::fs::read(&saved).unwrap();
+            let expected_tool = e.session.tool;
+            let expected_elevation = e.session.elevation;
+            let (mut h, images) = navigation_harness(e, scale);
+            click(&mut h, "Geometry");
+            let mut prior = None;
+            for view in [Front, Side, Top, Isometric] {
+                match view {
+                    Front => {}
+                    Side => click(&mut h, "Front"),
+                    Top => click(&mut h, "Side"),
+                    Isometric => click(&mut h, "Isometric view"),
+                }
+                direction(&h, view);
+                let key = image(&h).0;
+                let fitted = images.pixels(&h);
+                let case = format!("scale {scale}, custom-only {custom_only}, {view:?}");
+                assert!(fitted.pixels.contains(&purple), "fit: {case}");
+                // Front and Side of a single flat rectangle can have the
+                // same normalized fitted silhouette. Top and Iso are not
+                // edge-on; their image changes are independently meaningful.
+                if matches!(view, Top | Isometric) {
+                    assert_ne!(&fitted, prior.as_ref().unwrap(), "projection: {case}");
+                }
+                prior = Some(fitted.clone());
+                // Zoom out to 70% of the fitted scale. Fit uses at most 88%
+                // of each picture axis, so the silhouette has ample room to
+                // pan without either clipping it away or filling the entire
+                // picture with one material (which can legitimately leave a
+                // pan visually unchanged).
+                let rect = navigation_rect(&h);
+                let at = rect.center();
+                hover(&mut h, at);
+                let rate = h.ctx.options(|o| o.input_options.scroll_zoom_speed);
+                batch(&mut h, vec![wheel(0.7_f32.ln() / rate)]);
+                h.run();
+                let zoom_camera = image(&h).0.camera.unwrap();
+                let zoomed = images.pixels(&h);
+                assert_ne!(zoomed, fitted, "wheel: {case}");
+                assert!(zoomed.pixels.contains(&purple), "zoomed surface: {case}");
+                assert!(zoomed.pixels.contains(&void), "zoomed margin: {case}");
+
+                let end = at + rect.size() * egui::vec2(0.10, 0.08);
+                let delta = [
+                    f64::from(end.x - at.x) / f64::from(rect.width()) * key.raster[0] as f64,
+                    f64::from(end.y - at.y) / f64::from(rect.height()) * key.raster[1] as f64,
+                ];
+                let mut expected = zoom_camera;
+                assert!(expected.pan(key.raster, delta), "pan delta: {case}");
+                batch(&mut h, vec![middle(at, true)]);
+                batch(&mut h, vec![Event::PointerMoved(end)]);
+                batch(&mut h, vec![middle(end, false)]);
+                h.run();
+                assert_eq!(image(&h).0.camera, Some(expected), "pan camera: {case}");
+                let panned = images.pixels(&h);
+                assert!(panned.pixels.contains(&purple), "panned surface: {case}");
+                assert!(panned.pixels.contains(&void), "panned margin: {case}");
+                assert_ne!(panned, zoomed, "pan pixels: {case}");
+                let session = &h.state().session;
+                let projected = render_orthographic(
+                    session.compiled(),
+                    session.map().dungeon().layout(),
+                    view,
+                    key.raster,
+                    Some(expected),
+                )
+                .unwrap()
+                .0;
+                assert_eq!(panned.as_ref(), &projected, "pan projection: {case}");
+                click(&mut h, "Fit");
+                direction(&h, view);
+                assert_eq!(image(&h).0, key, "fit key: {case}");
+                assert_eq!(images.pixels(&h), fitted, "fit pixels: {case}");
+            }
+            click(&mut h, "Preview");
+            assert!(h.state().play.geometry.is_none());
+            assert!(h
+                .query_by_label("Preview needs a map without custom surfaces.")
+                .is_some());
+            let e = h.state();
+            assert!(!e.play.active());
+            assert!(e.play.walk.is_none());
+            assert_eq!(e.session.map().dungeon(), &deck);
+            assert_eq!(e.session.revision(), 0);
+            assert!(!e.session.can_undo());
+            assert_eq!(e.session.tool, expected_tool);
+            assert_eq!(e.session.elevation, expected_elevation);
+            assert_eq!(std::fs::read(&saved).unwrap(), saved_bytes);
+        }
+    }
+}
+
+#[test]
+fn custom_geometry_preserves_manual_view_when_ordinary_floor_is_erased_and_restored() {
     let root = tempfile::tempdir().unwrap();
     let deck = custom_map();
-    let mut h = harness(editor(root.path(), deck.clone()));
+    let (mut h, images) = navigation_harness(editor(root.path(), deck.clone()), 1.5);
     click(&mut h, "Geometry");
-    direction(&h, OrthographicView::Front);
-    assert!(h
-        .query_by_label("Geometry needs a map without custom surfaces.")
-        .is_some());
-    assert!(h.state().play.geometry.as_ref().unwrap().image.is_none());
     click(&mut h, "Front");
-    direction(&h, OrthographicView::Side);
-    assert!(h.state().play.geometry.as_ref().unwrap().image.is_none());
-    click(&mut h, "Preview");
-    assert!(h.state().play.geometry.is_none());
-    assert!(h
-        .query_by_label("Preview needs a map without custom surfaces.")
-        .is_some());
+    click(&mut h, "Side");
+    direction(&h, OrthographicView::Top);
+    let at = navigation_rect(&h).center();
+    hover(&mut h, at);
+    batch(&mut h, vec![wheel(-40.)]);
+    h.run();
+    let before = image(&h).0;
+    assert!(before.camera.is_some());
+    let before_pixels = images.pixels(&h);
+    {
+        let s = &mut h.state_mut().session;
+        s.tool = Tool::Erase;
+        s.begin_stroke((0.5, 0.5));
+        assert!(s.finish_stroke().unwrap());
+        assert!(s.map().dungeon().floors().is_empty());
+        assert_eq!(
+            s.map().dungeon().layout().custom_surfaces(),
+            deck.layout().custom_surfaces()
+        );
+    }
+    h.run();
+    let erased = image(&h).0;
+    assert_eq!(erased.camera, before.camera);
+    assert_ne!(erased.revision, before.revision);
+    let erased_pixels = images.pixels(&h);
+    assert_ne!(erased_pixels, before_pixels);
+    assert!(erased_pixels
+        .pixels
+        .contains(&egui::Color32::from_rgb(193, 161, 255)));
+    assert!(h.state_mut().session.undo());
+    h.run();
+    assert_eq!(image(&h).0, before);
+    assert_eq!(images.pixels(&h), before_pixels);
     assert_eq!(h.state().session.map().dungeon(), &deck);
-    assert_eq!(h.state().session.revision(), 0);
+    assert!(h.state_mut().session.redo());
+    h.run();
+    assert_eq!(image(&h).0, erased);
+    assert_eq!(images.pixels(&h), erased_pixels);
+    assert!(h.state().session.map().dungeon().floors().is_empty());
+    assert_eq!(
+        h.state().session.map().dungeon().layout().custom_surfaces(),
+        deck.layout().custom_surfaces()
+    );
+    direction(&h, OrthographicView::Top);
 }
 
 #[test]
@@ -982,8 +1127,14 @@ fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
             let (key, _) = image(&h);
             assert!(key.camera.is_none());
             let baseline = images.pixels(&h);
-            let (fit_pixels, mut expected) =
-                render_orthographic(h.state().session.compiled(), view, key.raster, None).unwrap();
+            let (fit_pixels, mut expected) = render_orthographic(
+                h.state().session.compiled(),
+                h.state().session.map().dungeon().layout(),
+                view,
+                key.raster,
+                None,
+            )
+            .unwrap();
             assert_eq!(baseline.as_ref(), &fit_pixels);
             let rect = navigation_rect(&h);
             let at = rect.min + rect.size() * egui::vec2(0.28, 0.61);
@@ -1006,6 +1157,7 @@ fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
                 zoomed.as_ref(),
                 &render_orthographic(
                     h.state().session.compiled(),
+                    h.state().session.map().dungeon().layout(),
                     view,
                     key.raster,
                     Some(expected)
@@ -1042,6 +1194,7 @@ fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
                 panned.as_ref(),
                 &render_orthographic(
                     h.state().session.compiled(),
+                    h.state().session.map().dungeon().layout(),
                     view,
                     key.raster,
                     Some(expected)
@@ -1067,6 +1220,7 @@ fn geometry_navigation_updates_actual_texture_about_cursor_and_keyboard_fit() {
                 zoomed_again.as_ref(),
                 &render_orthographic(
                     h.state().session.compiled(),
+                    h.state().session.map().dungeon().layout(),
                     view,
                     key.raster,
                     Some(expected)
@@ -1223,6 +1377,7 @@ fn geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera() {
             images.pixels(&h).as_ref(),
             &crate::preview::scene::render_orthographic(
                 h.state().session.compiled(),
+                h.state().session.map().dungeon().layout(),
                 Top,
                 key.raster,
                 None
@@ -1301,6 +1456,7 @@ fn geometry_navigation_resets_on_owner_changes_but_refreshes_manual_camera() {
             images.pixels(&h).as_ref(),
             &crate::preview::scene::render_orthographic(
                 h.state().session.compiled(),
+                h.state().session.map().dungeon().layout(),
                 Isometric,
                 key.raster,
                 None

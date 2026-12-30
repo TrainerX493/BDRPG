@@ -1,6 +1,8 @@
-//! Parallel views of the same real scene parts that the first-person view draws.
+//! Parallel views of the shared scene, plus read-only authored custom surfaces.
 //! Nothing in this transient raster belongs to the authored map or the walker.
 use super::{visit_scene, FloorColors, Material, Plane, Profile, VOID};
+use bdrpg::layout::{Layout, Surface};
+use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{Block, CompiledMap};
 use bevy_egui::egui::{Color32, ColorImage};
 
@@ -145,22 +147,52 @@ impl OrthographicCamera {
 
 pub(in crate::preview) fn render_orthographic(
     map: &CompiledMap,
+    layout: &Layout,
     view: OrthographicView,
     size: [usize; 2],
     camera: Option<OrthographicCamera>,
 ) -> Option<(ColorImage, OrthographicCamera)> {
-    let raster = rasterize_camera(map, view, size, camera)?;
+    let raster = rasterize_camera(map, layout, view, size, camera)?;
     let camera = camera.or_else(|| raster.fit.fitted_camera(map.dimensions().cell_meters()))?;
     Some((raster.image, camera))
 }
 
+// Match the authored-obstruction conversion in Dungeon::compile: exact for
+// coordinates on the half-mm lattice (including ordinary cell edges), and
+// the same millimeter scale otherwise. No collision or layout changes.
+fn custom_rectangle(surface: Surface, subdivisions: u16, dims: Dimensions) -> Block {
+    let density = i128::from(subdivisions);
+    let twice_cell_mm = 2 * i128::from(dims.cell_mm);
+    let scale = f64::from(dims.cell_mm) / f64::from(subdivisions);
+    let axis = |index: i64| {
+        let twice_mm = i128::from(index) * twice_cell_mm;
+        let mm = if twice_mm % density == 0 {
+            (twice_mm / density) as f64 / 2.
+        } else {
+            index as f64 * scale
+        };
+        mm / 1000.
+    };
+    let [x0, z0] = surface.min.map(axis);
+    let [x1, z1] = surface.max.map(axis);
+    let y = dims.height(surface.level);
+    Block {
+        min: [x0, y, z0],
+        max: [x1, y, z1],
+    }
+}
+
+// Same authored-purple palette as the Diagnostics overlay.
+const CUSTOM_SURFACE: Color32 = Color32::from_rgb(193, 161, 255);
+
 #[cfg(test)]
 fn rasterize(map: &CompiledMap, view: OrthographicView, size: [usize; 2]) -> Option<Raster> {
-    rasterize_camera(map, view, size, None)
+    rasterize_camera(map, &Layout::default(), view, size, None)
 }
 
 fn rasterize_camera(
     map: &CompiledMap,
+    layout: &Layout,
     view: OrthographicView,
     size: [usize; 2],
     camera: Option<OrthographicCamera>,
@@ -172,7 +204,7 @@ fn rasterize_camera(
     let mut min = [f64::INFINITY; 2];
     let mut max = [f64::NEG_INFINITY; 2];
     let mut valid = true;
-    visit_scene(map, [0.; 3], f64::INFINITY, |block, material, profile| {
+    let mut include_part = |block: Block, material, profile| {
         // Each part's box is the tight axis-aligned enclosure of its actual
         // geometry, not an occupancy box extra to the compiled scene.
         valid &= block
@@ -207,7 +239,17 @@ fn rasterize_camera(
             }
         }
         parts.push((block, material, profile));
-    });
+    };
+    visit_scene(map, [0.; 3], f64::INFINITY, &mut include_part);
+    // The first-person visitor deliberately remains ordinary-only. Include
+    // independent authored rectangles for Geometry, not walkable floor IDs.
+    for &surface in layout.custom_surfaces().values() {
+        include_part(
+            custom_rectangle(surface, layout.subdivisions(), map.dimensions()),
+            Material::Other(CUSTOM_SURFACE),
+            None,
+        );
+    }
     if parts.is_empty() || !valid {
         return None;
     }
@@ -341,8 +383,12 @@ impl Fit {
         }
         // 6% margin at each edge and precisely the same metric scale in both
         // axes, even when the map has no visible height in this direction.
-        let pixels_per_meter =
-            (0.88 * size[0] as f64 / extent[0]).min(0.88 * size[1] as f64 / extent[1]);
+        let pixels_per_meter = (0.88 * size[0] as f64 / extent[0])
+            .min(0.88 * size[1] as f64 / extent[1])
+            // Imported custom rectangles may be smaller than the camera's
+            // absolute span limit. Fit at that limit instead of offering an
+            // unusable camera or manufacturing physical thickness.
+            .min(short_side(size)? / MIN_SPAN_METRES);
         (pixels_per_meter.is_finite() && pixels_per_meter > 0.).then_some(Self {
             view,
             size,
@@ -353,7 +399,7 @@ impl Fit {
     }
 
     fn fitted_camera(self, cell_metres: f64) -> Option<OrthographicCamera> {
-        let span = short_side(self.size)? / self.pixels_per_meter;
+        let span = (short_side(self.size)? / self.pixels_per_meter).max(MIN_SPAN_METRES);
         // At least 16x zoom in from the initial fit. For very large/sparse maps
         // continue down to a quarter-cell view so details remain reachable.
         // Limit zoom out to 16x the initial fit, capped at the absolute bound.
@@ -723,6 +769,203 @@ mod tests {
         assert!((actual - expected).abs() < 1e-8, "{actual} != {expected}");
     }
 
+    fn custom(id: u64, min: [i64; 2], max: [i64; 2], ticks: i32) -> Edit {
+        use bdrpg::layout::{LayoutEdit, SurfaceId};
+        Edit::Layout(LayoutEdit::AddSurface(
+            SurfaceId(id),
+            Surface {
+                min,
+                max,
+                level: Elevation::from_tenths(ticks).unwrap(),
+            },
+        ))
+    }
+
+    #[test]
+    fn custom_only_geometry_projects_exact_rectangle_in_all_four_views() {
+        use bdrpg::layout::LayoutEdit;
+        use OrthographicView::{Front, Isometric, Side as SideView, Top};
+        let dims = Dimensions {
+            cell_mm: 3001,
+            elevation_mm: 333,
+            ..Dimensions::default()
+        };
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dims),
+                Edit::Layout(LayoutEdit::SetSubdivisions(6)),
+                custom(1, [-6, -2], [2, 7], 37),
+            ])
+            .unwrap();
+        let map = dungeon.compile();
+        assert!(map.floors().is_empty());
+        // Literal authored metric rectangle: the west edge is precisely a
+        // cardinal-cell edge even with subdivisions not dividing millimeters.
+        let x0 = -3001. / 1000.;
+        let x1 = 6002. / 6000.;
+        let z0 = -6002. / 6000.;
+        let z1 = 21007. / 6000.;
+        let y = 12321. / 10000.;
+        let surface = *dungeon.layout().custom_surfaces().values().next().unwrap();
+        let block = custom_rectangle(surface, 6, dims);
+        assert_eq!(block.min[0], x0);
+        for (actual, expected) in block.min.into_iter().zip([x0, y, z0]) {
+            close(actual, expected);
+        }
+        for (actual, expected) in block.max.into_iter().zip([x1, y, z1]) {
+            close(actual, expected);
+        }
+        // Odd dimensions place the fit center at the exact center of a real
+        // pixel, so use independently calculated projected corners and depth.
+        let size = [241, 161];
+        let center = [(x0 + x1) * 0.5, y, (z0 + z1) * 0.5];
+        let expected = [
+            (Front, [x0, -y], [x1 - x0, 0.], z1),
+            (SideView, [z0, -y], [z1 - z0, 0.], -x0),
+            (Top, [x0, z0], [x1 - x0, z1 - z0], y),
+            (
+                Isometric,
+                [(x0 - z1) / 2_f64.sqrt(), (x0 + z0 - 2. * y) / 6_f64.sqrt()],
+                [
+                    (x1 - x0 + z1 - z0) / 2_f64.sqrt(),
+                    (x1 - x0 + z1 - z0) / 6_f64.sqrt(),
+                ],
+                (center[0] + y + center[2]) / 3_f64.sqrt(),
+            ),
+        ];
+        for (view, min, extent, near) in expected {
+            let raster = rasterize_camera(&map, dungeon.layout(), view, size, None).unwrap();
+            for axis in 0..2 {
+                close(raster.fit.min[axis], min[axis]);
+                close(raster.fit.extent[axis], extent[axis]);
+            }
+            assert_eq!(raster.image[(size[0] / 2, size[1] / 2)], CUSTOM_SURFACE);
+            close(raster.depth[size[1] / 2 * size[0] + size[0] / 2], near);
+            assert_eq!(raster.image[(0, 0)], VOID);
+            assert!(raster
+                .image
+                .pixels
+                .iter()
+                .all(|&p| p == CUSTOM_SURFACE || p == VOID));
+            let (_, camera) =
+                render_orthographic(&map, dungeon.layout(), view, size, None).unwrap();
+            assert!(camera.valid());
+        }
+    }
+
+    #[test]
+    fn custom_and_ordinary_surfaces_keep_real_near_depth_and_ordinary_edges() {
+        let view = OrthographicView::Top;
+        // A lower rectangle extends west of an ordinary floor, while a
+        // smaller upper rectangle occludes only part of that floor. Repeat
+        // both custom draw orders: no ID ordering may substitute for depth.
+        for [first, second] in [
+            [
+                custom(1, [-2, 0], [4, 4], -10),
+                custom(2, [1, 1], [3, 3], 40),
+            ],
+            [
+                custom(1, [1, 1], [3, 3], 40),
+                custom(2, [-2, 0], [4, 4], -10),
+            ],
+        ] {
+            let dungeon = Dungeon::default()
+                .edited(&[
+                    Edit::SetExteriorWalls(false),
+                    tile(1, 0, 0, 0),
+                    first,
+                    second,
+                ])
+                .unwrap();
+            let map = dungeon.compile();
+            let raster = rasterize_camera(&map, dungeon.layout(), view, SIZE, None).unwrap();
+            for (point, expected, depth) in [
+                ([-0.5, 0., 1.], CUSTOM_SURFACE, -0.25),
+                ([0.25, 0., 1.], FLOOR[0], 0.),
+                ([1., 0., 1.], CUSTOM_SURFACE, 1.),
+            ] {
+                let (color, actual_depth) = sample(&raster, point);
+                assert_eq!(color, expected);
+                close(actual_depth, depth);
+            }
+        }
+        // The same geometry can coincide in the oblique projection: translating
+        // by (+2,+2,+2)m places the upper custom square nearer the eye without
+        // changing the outline of the actual ordinary floor below it.
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetExteriorWalls(false),
+                tile(1, 0, 0, 0),
+                custom(1, [4, 4], [8, 8], 80),
+            ])
+            .unwrap();
+        let map = dungeon.compile();
+        let size = [81, 61];
+        let view = OrthographicView::Isometric;
+        let (_, fitted) = render_orthographic(&map, dungeon.layout(), view, size, None).unwrap();
+        let [u, v, near] = isometric_literal([3., 2., 3.]);
+        let raster = rasterize_camera(
+            &map,
+            dungeon.layout(),
+            view,
+            size,
+            Some(OrthographicCamera {
+                center: [u, v],
+                span: 0.5,
+                ..fitted
+            }),
+        )
+        .unwrap();
+        assert!(raster.image.pixels.iter().all(|&p| p == CUSTOM_SURFACE));
+        close(raster.depth[size[1] / 2 * size[0] + size[0] / 2], near);
+    }
+
+    #[test]
+    fn smallest_extreme_custom_rectangles_fit_without_physical_thickness() {
+        use bdrpg::layout::LayoutEdit;
+        let dims = Dimensions {
+            cell_mm: 2,
+            door_width_mm: 1,
+            wall_thickness_mm: 1,
+            body_width_mm: 1,
+            ..Dimensions::default()
+        };
+        let density = 65534;
+        let far = i64::from(i32::MAX) * i64::from(density);
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dims),
+                Edit::Layout(LayoutEdit::SetSubdivisions(density)),
+                custom(1, [far, -far], [far + 1, -far + 1], -10),
+            ])
+            .unwrap();
+        let map = dungeon.compile();
+        let surface = *dungeon.layout().custom_surfaces().values().next().unwrap();
+        let block = custom_rectangle(surface, density, dims);
+        assert_eq!(block.min[1], block.max[1]);
+        assert!(block.max[0] > block.min[0]);
+        assert!(block.max[2] > block.min[2]);
+        for view in [
+            OrthographicView::Front,
+            OrthographicView::Side,
+            OrthographicView::Top,
+            OrthographicView::Isometric,
+        ] {
+            for size in [[81, 61], [80, 60], [31, 91]] {
+                let (image, camera) =
+                    render_orthographic(&map, dungeon.layout(), view, size, None).unwrap();
+                assert!(camera.valid());
+                close(camera.span, MIN_SPAN_METRES);
+                let count = image
+                    .pixels
+                    .iter()
+                    .filter(|&&p| p == CUSTOM_SURFACE)
+                    .count();
+                assert!((1..30).contains(&count), "{view:?}: {count}");
+            }
+        }
+    }
+
     #[test]
     fn orthographic_axes_fit_asymmetric_signed_geometry_with_one_metric_scale() {
         let map = Dungeon::default()
@@ -897,13 +1140,15 @@ mod tests {
                 .edited(&[Edit::SetExteriorWalls(false), first, second])
                 .unwrap()
                 .compile();
-            let (_, fitted) = render_orthographic(&map, view, size, None).unwrap();
+            let (_, fitted) =
+                render_orthographic(&map, &Layout::default(), view, size, None).unwrap();
             let [u, v, _] = isometric_literal([3., 2., 3.]);
             // At this manual zoom the whole viewport lies inside the diamond
             // of each projected floor, despite every quad vertex being outside.
             let span = 0.5;
             let raster = rasterize_camera(
                 &map,
+                &Layout::default(),
                 view,
                 size,
                 Some(OrthographicCamera {
@@ -949,12 +1194,13 @@ mod tests {
         // Odd raster dimensions put the literal projected world point at the
         // exact centre of a real pixel, independent of screen rounding.
         let size = [81, 61];
-        let (_, fitted) = render_orthographic(&map, view, size, None).unwrap();
+        let (_, fitted) = render_orthographic(&map, &Layout::default(), view, size, None).unwrap();
         let span = 0.5;
         let manual = |world| {
             let [u, v, _] = isometric_literal(world);
             rasterize_camera(
                 &map,
+                &Layout::default(),
                 view,
                 size,
                 Some(OrthographicCamera {
@@ -1277,11 +1523,12 @@ mod tests {
             .unwrap()
             .compile();
         for view in [Front, SideView, Top] {
-            assert!(render_orthographic(&empty, view, SIZE, None).is_none());
+            assert!(render_orthographic(&empty, &Layout::default(), view, SIZE, None).is_none());
             for size in [[0, 24], [24, 0], [769, 1], [1, usize::MAX]] {
-                assert!(render_orthographic(&far, view, size, None).is_none());
+                assert!(render_orthographic(&far, &Layout::default(), view, size, None).is_none());
             }
-            let (image, _) = render_orthographic(&far, view, [32, 18], None).unwrap();
+            let (image, _) =
+                render_orthographic(&far, &Layout::default(), view, [32, 18], None).unwrap();
             assert_eq!(image.size, [32, 18]);
             assert_eq!(image.pixels.len(), 32 * 18);
             assert!(image.pixels.iter().any(|&p| p != VOID));
@@ -1303,7 +1550,8 @@ mod tests {
         use OrthographicView::{Front, Isometric, Side, Top};
         for view in [Front, Side, Top, Isometric] {
             for size in [[768, 432], [205, 310]] {
-                let (fitted, original) = render_orthographic(&map, view, size, None).unwrap();
+                let (fitted, original) =
+                    render_orthographic(&map, &Layout::default(), view, size, None).unwrap();
                 for (anchor, factor) in [
                     ([size[0] as f64 * 0.2, size[1] as f64 * 0.75], 2.),
                     ([size[0] as f64 * 0.7, size[1] as f64 * 0.3], 0.5),
@@ -1330,12 +1578,16 @@ mod tests {
                     };
                     assert!(camera.zoom_about(size, anchor, factor));
                     close(camera.span, original.span / factor);
-                    let after_zoom = rasterize_camera(&map, view, size, Some(camera)).unwrap();
+                    let after_zoom =
+                        rasterize_camera(&map, &Layout::default(), view, size, Some(camera))
+                            .unwrap();
                     let actual = after_zoom.fit.point(world, Paint::Solid(VOID)).xy;
                     close(actual[0], anchor[0]);
                     close(actual[1], anchor[1]);
                     assert!(camera.pan(size, [13., -7.]));
-                    let after_pan = rasterize_camera(&map, view, size, Some(camera)).unwrap();
+                    let after_pan =
+                        rasterize_camera(&map, &Layout::default(), view, size, Some(camera))
+                            .unwrap();
                     let actual = after_pan.fit.point(world, Paint::Solid(VOID)).xy;
                     close(actual[0], anchor[0] + 13.);
                     close(actual[1], anchor[1] - 7.);
@@ -1343,14 +1595,18 @@ mod tests {
                     // same visible world span along the shorter viewport axis.
                     let resized = [421, 128];
                     let (_, effective) =
-                        render_orthographic(&map, view, resized, Some(camera)).unwrap();
+                        render_orthographic(&map, &Layout::default(), view, resized, Some(camera))
+                            .unwrap();
                     assert_eq!(effective, camera);
-                    let resized = rasterize_camera(&map, view, resized, Some(camera)).unwrap();
+                    let resized =
+                        rasterize_camera(&map, &Layout::default(), view, resized, Some(camera))
+                            .unwrap();
                     close(resized.fit.pixels_per_meter, 128. / camera.span);
                     assert_eq!(resized.fit.min, camera.center);
                     assert_ne!(after_pan.image.pixels, fitted.pixels);
                 }
-                let (restored, camera) = render_orthographic(&map, view, size, None).unwrap();
+                let (restored, camera) =
+                    render_orthographic(&map, &Layout::default(), view, size, None).unwrap();
                 assert_eq!(restored.pixels, fitted.pixels);
                 assert_eq!(camera, original);
             }
@@ -1488,9 +1744,11 @@ mod tests {
             .compile();
         let size = [240, 160];
         let manual = |view, center, span| {
-            let (_, fitted) = render_orthographic(&map, view, size, None).unwrap();
+            let (_, fitted) =
+                render_orthographic(&map, &Layout::default(), view, size, None).unwrap();
             rasterize_camera(
                 &map,
+                &Layout::default(),
                 view,
                 size,
                 Some(OrthographicCamera {
@@ -1540,7 +1798,8 @@ mod tests {
             .compile();
         let view = OrthographicView::Top;
         let size = [32, 18];
-        let (original, fitted) = render_orthographic(&map, view, size, None).unwrap();
+        let (original, fitted) =
+            render_orthographic(&map, &Layout::default(), view, size, None).unwrap();
         assert!(original.pixels.iter().any(|&p| p != VOID));
         let mut camera = fitted;
         // Zoom in to the quarter-cell cap even though the fitted map is
@@ -1563,7 +1822,8 @@ mod tests {
             let mut closeup = at_limit;
             assert!(closeup.pan(size, center.map(|m| -m * 36.)));
             assert_eq!(closeup.center, center);
-            let raster = rasterize_camera(&map, view, size, Some(closeup)).unwrap();
+            let raster =
+                rasterize_camera(&map, &Layout::default(), view, size, Some(closeup)).unwrap();
             assert!(raster.image.pixels.iter().all(|&p| p == FLOOR[1]));
             for depth in raster.depth {
                 close(depth, height);
@@ -1576,13 +1836,15 @@ mod tests {
             let anchor = [7., 4.5];
             let world = [center[0] - 0.25, height, center[1] - 0.125];
             assert!(closeup.zoom_about(size, anchor, 0.5));
-            let raster = rasterize_camera(&map, view, size, Some(closeup)).unwrap();
+            let raster =
+                rasterize_camera(&map, &Layout::default(), view, size, Some(closeup)).unwrap();
             let point = raster.fit.point(world, Paint::Solid(VOID)).xy;
             close(point[0], anchor[0]);
             close(point[1], anchor[1]);
             assert_eq!(sample(&raster, world), (FLOOR[1], height));
             assert!(closeup.pan(size, [4.5, 4.5]));
-            let raster = rasterize_camera(&map, view, size, Some(closeup)).unwrap();
+            let raster =
+                rasterize_camera(&map, &Layout::default(), view, size, Some(closeup)).unwrap();
             let point = raster.fit.point(world, Paint::Solid(VOID)).xy;
             close(point[0], 11.5);
             close(point[1], 9.);
@@ -1594,7 +1856,8 @@ mod tests {
         // a blank but valid render remains navigable, not "unavailable".
         assert!(camera.pan(size, [1e100, -1e100]));
         assert_eq!(camera.center, [-MAX_CAMERA_METRES, MAX_CAMERA_METRES]);
-        let (image, effective) = render_orthographic(&map, view, size, Some(camera)).unwrap();
+        let (image, effective) =
+            render_orthographic(&map, &Layout::default(), view, size, Some(camera)).unwrap();
         assert_eq!(effective, camera);
         assert!(image.pixels.iter().all(|&p| p == VOID));
         assert!(!camera.pan(size, [1e100, -1e100]));
@@ -1607,7 +1870,8 @@ mod tests {
         assert!(camera.zoom_about(size, [16., 9.], 1e-300));
         assert_eq!(camera.span, (fitted.span * 16.).min(MAX_CAMERA_METRES));
         assert!(!camera.zoom_about(size, [16., 9.], 0.5));
-        let (restored, _) = render_orthographic(&map, view, size, None).unwrap();
+        let (restored, _) =
+            render_orthographic(&map, &Layout::default(), view, size, None).unwrap();
         assert_eq!(restored.pixels, original.pixels);
     }
 }

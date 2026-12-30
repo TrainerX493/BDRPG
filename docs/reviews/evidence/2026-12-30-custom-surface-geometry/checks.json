@@ -1,0 +1,443 @@
+{
+  "head": "be4a5ebb6d5946632850906704ed2a26fea4cffa",
+  "base": "0dd9d6a8440c4528c8caf0d875023503d2066092",
+  "trial": "4692e6345a8d1c7cfc8279c9a53e0a244db2ccff",
+  "tree": "ed6a31ee6ea522a63f7cb12eaea7f1ef22740bc8",
+  "build_guard": "Rust 1.100.1, locked offline, four jobs, systemd scope MemoryMax=6G MemorySwapMax=0, serial, 6 GiB conservative physical storage floor",
+  "ci": "https://github.com/TrainerX493/BDRPG/pull/415#issuecomment-8227733784",
+  "types": [
+    {
+      "stage": "default",
+      "command": "cargo check --locked --offline --all-targets",
+      "exit": 0,
+      "utc_start": "2026-12-30T16:43:09.877529+00:00",
+      "utc_end": "2026-12-30T16:44:22.612878+00:00",
+      "disk_before": {
+        "time": {
+          "utc": "2026-12-30T16:43:09.877349+00:00",
+          "epoch_ns": 1798648989877349273,
+          "epoch": 1798648989
+        },
+        "btrfs": "Overall:\n    Device size:\t\t      509943480320\n    Device allocated:\t\t      508978790400\n    Device unallocated:\t\t         964689920\n    Device missing:\t\t                 0\n    Device slack:\t\t                 0\n    Used:\t\t\t      488922120192\n    Free (estimated):\t\t       10039656448\t(min: 9557311488)\n    Free (statfs, df):\t\t       10038607872\n    Data ratio:\t\t\t              1.00\n    Metadata ratio:\t\t              2.00\n    Global reserve:\t\t         536870912\t(used: 0)\n    Multiple profiles:\t\t                no\n\nData,single: Size:468159823872, Used:459084857344 (98.06%)\n\nMetadata,DUP: Size:20401094656, Used:14918565888 (73.13%)\n\nSystem,DUP: Size:8388608, Used:65536 (0.78%)",
+        "min_bytes": 9557311488,
+        "statfs_bytes": 10038607872,
+        "conservative": 9557311488
+      },
+      "disk_after": {
+        "time": {
+          "utc": "2026-12-30T16:44:22.614254+00:00",
+          "epoch_ns": 1798649062614254144,
+          "epoch": 1798649062
+        },
+        "btrfs": "Overall:\n    Device size:\t\t      509943480320\n    Device allocated:\t\t      508978790400\n    Device unallocated:\t\t         964689920\n    Device missing:\t\t                 0\n    Device slack:\t\t                 0\n    Used:\t\t\t      489384554496\n    Free (estimated):\t\t        9586888704\t(min: 9104543744)\n    Free (statfs, df):\t\t        9585840128\n    Data ratio:\t\t\t              1.00\n    Metadata ratio:\t\t              2.00\n    Global reserve:\t\t         536870912\t(used: 0)\n    Multiple profiles:\t\t                no\n\nData,single: Size:468159823872, Used:459537625088 (98.16%)\n\nMetadata,DUP: Size:20401094656, Used:14923399168 (73.15%)\n\nSystem,DUP: Size:8388608, Used:65536 (0.78%)",
+        "min_bytes": 9104543744,
+        "statfs_bytes": 9585840128,
+        "conservative": 9104543744
+      },
+      "raw_receipt_sha256": "83e85651ac1e93fdf277959840034427e0581d098bcd8597a6db8157e30bc905",
+      "raw_log_sha256": {
+        "default-stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "default-stderr": "594eee496e6dfba38c5ae972d139c87564eb245afa6d6f785767f5ecb42f225a"
+      },
+      "manifest_sha256": "7bf8af5e5e4378c16f3e49eaf9b6e4b56b9df2096de26861aacce4f8e6863eff"
+    },
+    {
+      "stage": "remote",
+      "command": "cargo check --locked --offline --all-targets --features remote",
+      "exit": 0,
+      "utc_start": "2026-12-30T16:44:41.274816+00:00",
+      "utc_end": "2026-12-30T16:45:32.461652+00:00",
+      "disk_before": {
+        "time": {
+          "utc": "2026-12-30T16:44:41.274642+00:00",
+          "epoch_ns": 1798649081274641576,
+          "epoch": 1798649081
+        },
+        "btrfs": "Overall:\n    Device size:\t\t      509943480320\n    Device allocated:\t\t      508978790400\n    Device unallocated:\t\t         964689920\n    Device missing:\t\t                 0\n    Device slack:\t\t                 0\n    Used:\t\t\t      489384554496\n    Free (estimated):\t\t        9586888704\t(min: 9104543744)\n    Free (statfs, df):\t\t        9585840128\n    Data ratio:\t\t\t              1.00\n    Metadata ratio:\t\t              2.00\n    Global reserve:\t\t         536870912\t(used: 0)\n    Multiple profiles:\t\t                no\n\nData,single: Size:468159823872, Used:459537625088 (98.16%)\n\nMetadata,DUP: Size:20401094656, Used:14923399168 (73.15%)\n\nSystem,DUP: Size:8388608, Used:65536 (0.78%)",
+        "min_bytes": 9104543744,
+        "statfs_bytes": 9585840128,
+        "conservative": 9104543744
+      },
+      "disk_after": {
+        "time": {
+          "utc": "2026-12-30T16:45:32.463001+00:00",
+          "epoch_ns": 1798649132463001052,
+          "epoch": 1798649132
+        },
+        "btrfs": "Overall:\n    Device size:\t\t      509943480320\n    Device allocated:\t\t      508978790400\n    Device unallocated:\t\t         964689920\n    Device missing:\t\t                 0\n    Device slack:\t\t                 0\n    Used:\t\t\t      489549651968\n    Free (estimated):\t\t        9425788928\t(min: 8943443968)\n    Free (statfs, df):\t\t        9424740352\n    Data ratio:\t\t\t              1.00\n    Metadata ratio:\t\t              2.00\n    Global reserve:\t\t         536870912\t(used: 0)\n    Multiple profiles:\t\t                no\n\nData,single: Size:468159823872, Used:459698724864 (98.19%)\n\nMetadata,DUP: Size:20401094656, Used:14925398016 (73.16%)\n\nSystem,DUP: Size:8388608, Used:65536 (0.78%)",
+        "min_bytes": 8943443968,
+        "statfs_bytes": 9424740352,
+        "conservative": 8943443968
+      },
+      "raw_receipt_sha256": "66023d4b9f161dda1993c4ca8ec8e41913f1602c4ce4ddb3d2649f811f2cfeef",
+      "raw_log_sha256": {
+        "remote-stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "remote-stderr": "0b42fada2741ed3b4036041d0e69c10a133a67b80a5fe685e3264e61c1546be2"
+      },
+      "manifest_sha256": "7bf8af5e5e4378c16f3e49eaf9b6e4b56b9df2096de26861aacce4f8e6863eff"
+    }
+  ],
+  "release": [
+    {
+      "scope": "candidate",
+      "revision": "4692e6345a8d1c7cfc8279c9a53e0a244db2ccff",
+      "command": "tools/build-desktop.sh",
+      "exit": 0,
+      "utc_start": "2026-12-30T16:48:19.751547+00:00",
+      "utc_end": "2026-12-30T16:54:47.827692+00:00",
+      "minimum_observed": 8215306240,
+      "binary_sha256": "a0def0fab2a5c64900483f814f8de95ba9de0cb9d3da6a0a7ff58d5ebe83537c",
+      "raw_log_sha256": "ab52168b4c178814f114b855a4755e8b28d648b507739a4714d20ac0e5bd4864",
+      "raw_receipt_sha256": "14bc297eb57e707b50eb939cfbad99a61ffcad44532ab0a953bd03b79d394ec7",
+      "raw_manifest_sha256": "10e8ae4e91d97f9c8492235f7b6016e731dcd7a6c2aba098953b46a7e96711dd"
+    },
+    {
+      "scope": "base",
+      "revision": "0dd9d6a8440c4528c8caf0d875023503d2066092",
+      "command": "tools/build-desktop.sh",
+      "exit": 0,
+      "utc_start": "2026-12-30T16:58:52.438701+00:00",
+      "utc_end": "2026-12-30T17:05:21.200298+00:00",
+      "minimum_observed": 7483670528,
+      "binary_sha256": "900b8cbbffbc89d112ad18e7967103c59a702fcb9a27d9a7efb50911b9d59dba",
+      "raw_log_sha256": "23388506710c1e56c74f63ff5cfe1ca5ac3b60bb2bb5f099179ad0d059ba5b5b",
+      "raw_receipt_sha256": "3f16eafb6cba0b28afcd59259cc45f8fc80eda6020bc384ea402e8a4a4946a88",
+      "raw_manifest_sha256": "cadcfcbcf79cd0923130d60612deddb45c762f4ba4757ee0a776b814886a30a2"
+    }
+  ],
+  "stock": {
+    "command": "tools/verify-desktop.sh",
+    "exit": 0,
+    "utc_start": "2026-12-30T17:09:27.489295+00:00",
+    "utc_end": "2026-12-30T17:10:52.980133+00:00",
+    "release_tests_passed": 694,
+    "failed": 0,
+    "ignored": 0,
+    "input_cases": 12,
+    "isolated_portal": "PASS, expected negative controls included",
+    "raw_receipt_outcome": "STOP",
+    "limitation": "Actual script exit0 and local clean/binary unchanged; post-run GitHub connection failed, controller then independently confirmed unchanged live refs and control source. No repeated command.",
+    "raw_receipt_sha256": "144f783bc91af5b98e6d9dc06aae5a23345ccd6310d62799665c261ad59b167c",
+    "raw_log_sha256": "05a0d59449f7504e98b1a032429663c9a8198cf554f33c129fc7af6bc82ea4a4",
+    "manifest_sha256": "01e26ee16ea2d7d7f725113286dc34bb97b785c99c403af40ba3f6659bf1c6fb"
+  },
+  "controls": {
+    "raw_manifest_sha256": "850dbc5618a3c2e2cd6cc8f01160391bac75fa7bd25854676f1577f5d2eaaf8c",
+    "raw_manifest_list_sha256": "5873bb89d2b3d8ba6490a956bc10d634db27f18fdf62550df9e6b3ef925b5bbe",
+    "clean_stock_test_sha256": "eebd128b2064407c1486eb284c0e2797a695bc8497b31f4d4e7df5d069f67473",
+    "minima": {
+      "minimum": 7721144320,
+      "statfs": 8202440704
+    },
+    "review": "6/6 intended clean positive and actual guarded compiled negative; fresh Max audit verified 43/43 raw receipt entries, 5 separate mutant binaries, all 19,245 seeded metadata pairs and sample170 digest checks, 21 nonoverlapping intervals; no survivor or unrelated failure.",
+    "limitations": "Stock positives from existing log. Only isolated behavioral controls. No positive rerun or native smoke. Disk readings sampled, not continuous. Registry reflinks are inputs only.",
+    "specimens": [
+      {
+        "control": "01-fractional-subgrid-scale",
+        "patch": "controls/01.patch",
+        "actual_diff_sha256": "13f7e8b73b2a0a08d08c9060e937cae06e61f68e9d293388884a46bfbf118a73",
+        "source_path": "desktop/src/preview/scene/orthographic.rs",
+        "source_sha256": "f4f71edfbdc3aff61dba0e46cc7a6ad27b99974d4c671c321b192fc218f3f4b2",
+        "mutated_sha256": "ac892ba183c43fb0f47dfb2c900e24ba8ded5cd1b68ff5df063a739f84406db7",
+        "prepared_patch_sha256": "43df5e00d18ff4e3c45335b19781659bd0c0cecbc6703c934bc3aa2cac49f034",
+        "actual_compiled_test_sha256": "84995c2a63bac51a8e42d6169fef1dca95eca16dd67183b1d32d5e3a3d58b5c4",
+        "build_stamp": [
+          "cargo:rustc-env=BDRPG_COMMIT=4692e6345a8d1c7cfc8279c9a53e0a244db2ccff",
+          "cargo:rustc-env=BDRPG_DIRTY=true"
+        ],
+        "compile_exit": 0,
+        "compile_started_at": "2026-12-30T17:33:32.117714+00:00",
+        "compile_finished_at": "2026-12-30T17:34:23.334204+00:00",
+        "compile_log_sha256": "dee5bf0735d44cb590d3153d85055c25c959d774ba35f7fddd65016d9f83c275",
+        "raw_receipt_sha256": "bfc1272e68178662290375dbacb723862115933f8f7346548e1bfc4b01b602af",
+        "seed_registry_file_count": 3849,
+        "seed_inventory_sha256": "098252ec508148f1458cb1eba093cc26ced61ebeaa0105f47f97b42f2723fa8e",
+        "exact_tests": [
+          {
+            "method": "preview::scene::orthographic::tests::custom_only_geometry_projects_exact_rectangle_in_all_four_views",
+            "positive_line": 352,
+            "positive_log_sha256": "05a0d59449f7504e98b1a032429663c9a8198cf554f33c129fc7af6bc82ea4a4",
+            "binary_sha256": "84995c2a63bac51a8e42d6169fef1dca95eca16dd67183b1d32d5e3a3d58b5c4",
+            "log": "01-test-1.log",
+            "log_sha256": "423b661f493d3b771d140a6fbc8de9277e2eff7d28bec74f4f892c28b229adf7",
+            "exit": 101,
+            "expected_site": "src/preview/scene/orthographic.rs:769",
+            "panic": [
+              "src/preview/scene/orthographic.rs:769:9:"
+            ],
+            "matched": true,
+            "message": "-6.002 != -1.0003333333333333"
+          }
+        ]
+      },
+      {
+        "control": "02-custom-depth-overwrite",
+        "patch": "controls/02.patch",
+        "actual_diff_sha256": "0f912e225ebc8c1a63bee48e98c5a9932e3c63ec4335f3518b2f30b182e204b2",
+        "source_path": "desktop/src/preview/scene/orthographic.rs",
+        "source_sha256": "f4f71edfbdc3aff61dba0e46cc7a6ad27b99974d4c671c321b192fc218f3f4b2",
+        "mutated_sha256": "8550e291dfe64f21982bb93c6aadcfe40a73c8c1f580b57cc60ae6432f95e87f",
+        "prepared_patch_sha256": "4824495bee8a7b8db042cb954b36d523e73a50aef6e762026339170f4faf08b5",
+        "actual_compiled_test_sha256": "969a20d8b22ce92e35ad79fdd2fa9f4c2418932bd4c254f791275f7e46bb622b",
+        "build_stamp": [
+          "cargo:rustc-env=BDRPG_COMMIT=4692e6345a8d1c7cfc8279c9a53e0a244db2ccff",
+          "cargo:rustc-env=BDRPG_DIRTY=true"
+        ],
+        "compile_exit": 0,
+        "compile_started_at": "2026-12-30T17:36:22.752565+00:00",
+        "compile_finished_at": "2026-12-30T17:37:12.973364+00:00",
+        "compile_log_sha256": "a0bb84db190545086753814f66df6d85eaf30f391e1f5908c57def420c505401",
+        "raw_receipt_sha256": "3e56b8e4f05597478433838697663a15d6be3d98951b3c9442dd89c406db1567",
+        "seed_registry_file_count": 3849,
+        "seed_inventory_sha256": "098252ec508148f1458cb1eba093cc26ced61ebeaa0105f47f97b42f2723fa8e",
+        "exact_tests": [
+          {
+            "method": "preview::scene::orthographic::tests::custom_and_ordinary_surfaces_keep_real_near_depth_and_ordinary_edges",
+            "positive_line": 351,
+            "positive_log_sha256": "05a0d59449f7504e98b1a032429663c9a8198cf554f33c129fc7af6bc82ea4a4",
+            "binary_sha256": "969a20d8b22ce92e35ad79fdd2fa9f4c2418932bd4c254f791275f7e46bb622b",
+            "log": "02-test-1.log",
+            "log_sha256": "aa354ce48cf9d67f8726e92f56cadb2fb14052013eb0806acf2e52b257fedab5",
+            "exit": 101,
+            "expected_site": "src/preview/scene/orthographic.rs:888",
+            "panic": [
+              "src/preview/scene/orthographic.rs:888:17:"
+            ],
+            "matched": true,
+            "message": "assertion `left == right` failed\n  left: #C1_A1_FF_FF\n right: #56_69_7E_FF"
+          }
+        ]
+      },
+      {
+        "control": "03-remove-tiny-fit-caps",
+        "patch": "controls/03.patch.b64",
+        "actual_diff_sha256": "28574dadf0005d149f1575adc24eb00127771e1d91d0b93546d2ddf4a15950c7",
+        "source_path": "desktop/src/preview/scene/orthographic.rs",
+        "source_sha256": "f4f71edfbdc3aff61dba0e46cc7a6ad27b99974d4c671c321b192fc218f3f4b2",
+        "mutated_sha256": "3854f86d606b343af1c8f50e821fc206ce81e4ef527d8d13bd8d0f1e5cd4c009",
+        "prepared_patch_sha256": "1034c8cd5eb2fceeac1c46e57094d8f79e7b222236f5d729a0779854f9329500",
+        "actual_compiled_test_sha256": "3b16f63c6f7645cca948f3176465b0a5e178c686f9450912adeeb48e6b372764",
+        "build_stamp": [
+          "cargo:rustc-env=BDRPG_COMMIT=4692e6345a8d1c7cfc8279c9a53e0a244db2ccff",
+          "cargo:rustc-env=BDRPG_DIRTY=true"
+        ],
+        "compile_exit": 0,
+        "compile_started_at": "2026-12-30T17:38:47.814605+00:00",
+        "compile_finished_at": "2026-12-30T17:39:39.041239+00:00",
+        "compile_log_sha256": "3ace32723e78e6bcf9624c248d04271eb85ea82458a80f09909be6a346c12384",
+        "raw_receipt_sha256": "cd62c3d90389d658757d31498581b1646b19e3d13274f6471b6d3f2e87a00210",
+        "seed_registry_file_count": 3849,
+        "seed_inventory_sha256": "098252ec508148f1458cb1eba093cc26ced61ebeaa0105f47f97b42f2723fa8e",
+        "exact_tests": [
+          {
+            "method": "preview::scene::orthographic::tests::smallest_extreme_custom_rectangles_fit_without_physical_thickness",
+            "positive_line": 367,
+            "positive_log_sha256": "05a0d59449f7504e98b1a032429663c9a8198cf554f33c129fc7af6bc82ea4a4",
+            "binary_sha256": "3b16f63c6f7645cca948f3176465b0a5e178c686f9450912adeeb48e6b372764",
+            "log": "03-test-1.log",
+            "log_sha256": "79bfb360c73d0058605dac019cbb652a10bf6f51549e966eaa4f91eb1943a29a",
+            "exit": 101,
+            "expected_site": "src/preview/scene/orthographic.rs:952",
+            "panic": [
+              "src/preview/scene/orthographic.rs:952:83:"
+            ],
+            "matched": true,
+            "message": "called `Option::unwrap()` on a `None` value"
+          }
+        ],
+        "patch_encoding": "base64 exact raw diff; decode with base64 -d",
+        "encoded_sha256": "ff874f03e25c252de48aed3f073cf8641b478f0699dcdd4946f8983e4f6468a3"
+      },
+      {
+        "control": "04-panel-omit-authored-layout",
+        "patch": "controls/04.patch",
+        "actual_diff_sha256": "66ac410cc048a5eb52bad0de2e3822ea5108467234e7981ddbe5c98ac5280f75",
+        "source_path": "desktop/src/preview/panel/geometry.rs",
+        "source_sha256": "4c17b0b55d59d409e4538b2d0651234f3a19ef126c2706a75aee7259ba85960c",
+        "mutated_sha256": "a994756c451543e12a4c6c6f91801c85809a252d1d13cfc5fce4b2dbc6dbf8e5",
+        "prepared_patch_sha256": "0a507c0a3d8b4ef63622359f3b1ce37363ce21104c860d6d41115ae53a47f2c2",
+        "actual_compiled_test_sha256": "b98e6196e3a689d5c7300d89a314819c1dd5501b8a1dde2ee4c7a4395d59e351",
+        "build_stamp": [
+          "cargo:rustc-env=BDRPG_COMMIT=4692e6345a8d1c7cfc8279c9a53e0a244db2ccff",
+          "cargo:rustc-env=BDRPG_DIRTY=true"
+        ],
+        "compile_exit": 0,
+        "compile_started_at": "2026-12-30T17:41:26.386314+00:00",
+        "compile_finished_at": "2026-12-30T17:42:18.612251+00:00",
+        "compile_log_sha256": "9930a8430f756fd076ab55edc491cbb1ef918e0b92ea04922625aed63310bd1d",
+        "raw_receipt_sha256": "9ada7f3a5ef4f323e5a514baaaea3bddc7476657d6d8cf8a44219364e2a973df",
+        "seed_registry_file_count": 3849,
+        "seed_inventory_sha256": "098252ec508148f1458cb1eba093cc26ced61ebeaa0105f47f97b42f2723fa8e",
+        "exact_tests": [
+          {
+            "method": "preview::panel::tests::geometry::custom_only_and_mixed_geometry_upload_real_pixels_without_enabling_preview",
+            "positive_line": 257,
+            "positive_log_sha256": "05a0d59449f7504e98b1a032429663c9a8198cf554f33c129fc7af6bc82ea4a4",
+            "binary_sha256": "b98e6196e3a689d5c7300d89a314819c1dd5501b8a1dde2ee4c7a4395d59e351",
+            "log": "04-test-1.log",
+            "log_sha256": "c571e637e9eeb634454aa6b2c1924a78c9e654fe5417f041b7c4be5af8715f90",
+            "exit": 101,
+            "expected_site": "src/preview/panel/tests/geometry.rs:432",
+            "panic": [
+              "src/preview/panel/tests/geometry.rs:432:17:"
+            ],
+            "matched": true,
+            "message": "fit: scale 1, custom-only false, Front"
+          },
+          {
+            "method": "preview::panel::tests::geometry::geometry_refreshes_exact_active_map_and_revision_and_resets_with_project",
+            "positive_line": 247,
+            "positive_log_sha256": "05a0d59449f7504e98b1a032429663c9a8198cf554f33c129fc7af6bc82ea4a4",
+            "binary_sha256": "b98e6196e3a689d5c7300d89a314819c1dd5501b8a1dde2ee4c7a4395d59e351",
+            "log": "04-test-2.log",
+            "log_sha256": "7081f15b0f57afcc1918b43e4b930ce411f2100b20d054f252082c5ee393c85d",
+            "exit": 101,
+            "expected_site": "src/preview/panel/tests/geometry.rs:354",
+            "panic": [
+              "src/preview/panel/tests/geometry.rs:354:5:"
+            ],
+            "matched": true,
+            "message": "assertion failed: custom_pixels.pixels.contains(&egui::Color32::from_rgb(193, 161, 255))"
+          }
+        ]
+      },
+      {
+        "control": "05-reset-camera-on-same-map-revision",
+        "patch": "controls/05.patch",
+        "actual_diff_sha256": "3e33ac23bd17998db507895846e9ad9021098a26ce63cd8e9ab70f6667faa6ba",
+        "source_path": "desktop/src/preview/panel.rs",
+        "source_sha256": "7fa4635bf71eba5a0db5017772f2f7d97c28d1b3bae8e35ac5ba897f186a0622",
+        "mutated_sha256": "a567b664293547db6caf7d31bce7d0f30b20b167340303578a31062b996f8926",
+        "prepared_patch_sha256": "3683bead431e794b92d231d6fa1f3c3ce5637af588bae388b8ea02244d2e94c4",
+        "actual_compiled_test_sha256": "2b533b20d3499e278ac6b3a9cceba2f4d3c8ecdcd1e7ed4c3d282116a56dccee",
+        "build_stamp": [
+          "cargo:rustc-env=BDRPG_COMMIT=4692e6345a8d1c7cfc8279c9a53e0a244db2ccff",
+          "cargo:rustc-env=BDRPG_DIRTY=true"
+        ],
+        "compile_exit": 0,
+        "compile_started_at": "2026-12-30T17:44:06.077029+00:00",
+        "compile_finished_at": "2026-12-30T17:44:58.305077+00:00",
+        "compile_log_sha256": "69a0ce79df7994cae65cc904e4671c61dcb2850dab178b6b30b0449919e58198",
+        "raw_receipt_sha256": "2230622b1d5a55b7064e27b925497fb3e02e0f23259408cff7a1e327e95ea694",
+        "seed_registry_file_count": 3849,
+        "seed_inventory_sha256": "098252ec508148f1458cb1eba093cc26ced61ebeaa0105f47f97b42f2723fa8e",
+        "exact_tests": [
+          {
+            "method": "preview::panel::tests::geometry::custom_geometry_preserves_manual_view_when_ordinary_floor_is_erased_and_restored",
+            "positive_line": 242,
+            "positive_log_sha256": "05a0d59449f7504e98b1a032429663c9a8198cf554f33c129fc7af6bc82ea4a4",
+            "binary_sha256": "2b533b20d3499e278ac6b3a9cceba2f4d3c8ecdcd1e7ed4c3d282116a56dccee",
+            "log": "05-test-1.log",
+            "log_sha256": "2a38da44b5622fa45709d06784732771edaf0d63bd89de194d6b46ce9e1011ff",
+            "exit": 101,
+            "expected_site": "src/preview/panel/tests/geometry.rs:536",
+            "panic": [
+              "src/preview/panel/tests/geometry.rs:536:5:"
+            ],
+            "matched": true,
+            "message": "assertion `left == right` failed\n  left: None\n right: Some(OrthographicCamera { center: [1.25, 1.0000000220633354], span: 2.7759153470456224, min_span: 0.14204545454545453, max_span: 36.36363636363636 })"
+          }
+        ]
+      }
+    ]
+  },
+  "native_pairs": {
+    "pin": "8e71f339914d75975039900b6d9b3bd9c76a7de1",
+    "link": "https://github.com/TrainerX493/BDRPG/tree/8e71f339914d75975039900b6d9b3bd9c76a7de1/pr-415",
+    "raw_manifest_sha256": "39795021a8796930efc1a8bf00818a0ef01f66e9ecf81ab934eeafbd42cb5c30",
+    "review": "Four size/scale pairs and supplemental PASS; independent auditor 319 actual hash refs, zero mismatch; 16 Hall crops pixel-identical, all four depth-ray sets match; two representative pairs only."
+  },
+  "final_stock_native": {
+    "command": "tools/native-check.py CURRENT_RELEASE SYNTHETIC_PROJECT NEW_OUT --size 1280x720 --scale 1 --limit 600 -- --map 1",
+    "script_sha256": "4da2aa29ec6baca60466f8bfc6b8cd12c8d3da5b88e55d88293b229c696800ed",
+    "exit": 0,
+    "result": {
+      "status": "passed",
+      "step": "5-preview",
+      "reason": null,
+      "editor_sha256": "a0def0fab2a5c64900483f814f8de95ba9de0cb9d3da6a0a7ff58d5ebe83537c",
+      "project_sha256": "188e35ae0b06966efc3939a0971e16ddbe0af012248a62fc15ed33dd4edd642a",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1"
+      ],
+      "steps_sha256": null
+    },
+    "samples": [
+      {
+        "ms": 384305073,
+        "event": "samples",
+        "key": "Up",
+        "taken": 38,
+        "blank": 0
+      },
+      {
+        "ms": 384305896,
+        "event": "samples",
+        "key": "Right",
+        "taken": 38,
+        "blank": 0
+      }
+    ],
+    "tile_width_px": [
+      26,
+      26,
+      32
+    ],
+    "visible_revision": [
+      "revision 0 saved, 14 Hall floors",
+      "revision 1 unsaved, 15 floors",
+      "revision 1 saved through pan, zoom, Play, Up and Right"
+    ],
+    "visible_preview": [
+      "21 North",
+      "22 North",
+      "22 East"
+    ],
+    "saved_model": {
+      "view": "64,0,28",
+      "added": [
+        82,
+        {
+          "x": 62,
+          "z": 1,
+          "level_tenths": 0
+        }
+      ],
+      "node_high_water": [
+        81,
+        82
+      ],
+      "map": 1,
+      "hall_floors": [
+        14,
+        15
+      ],
+      "last_map_id": 5,
+      "other_differences": 0
+    },
+    "minimum": {
+      "minimum": 7718539264,
+      "statfs": 8199835648,
+      "headroom": 1276088320
+    },
+    "raw_receipt_sha256": "c486edba9f835afd1d2d6fbadc03e07d8757b5be71527c5a9d557b7e8ae5e32f",
+    "raw_sha256_manifest": "e5a73f8b29534258c8a88855dc2a5dd0b90ae757ffde8859a2c8269a0520c527",
+    "result_sha256": "966ddb7d142ad4961b85c079e704503577502e844c21a0015e2df198e908c048",
+    "actions_sha256": "ae6872b893540a3267fe1db64450bbbb684798ed2bbe9c9df9b865b7871462ed",
+    "capture_sha256": {
+      "final-smoke/0-start.png": "e95cf0967e8c45bfda66f1e5a29b59f4f7e47f18e0fe309b8bdb593196bf667d",
+      "final-smoke/1-empty.png": "e95cf0967e8c45bfda66f1e5a29b59f4f7e47f18e0fe309b8bdb593196bf667d",
+      "final-smoke/1-paint.png": "a0b9cb59a437e81c57792f49f8b3db67dc53c1697daf917f8fbd022f78a9cee9",
+      "final-smoke/3-pan.png": "da8640acdb6f12043974cf2f66e80192f478615d1408cf56e33e367c9d7033b6",
+      "final-smoke/4-zoom.png": "0e2a31a2a170bd157171476dc23a698e78055b437dd1cde100c50a69a6d9fcbc",
+      "final-smoke/5-play.png": "c93345e2e76bb92c048430aab162857135739795988cce14cacf1c20ddab0141",
+      "final-smoke/5-right.png": "f0328315883ff611a93acc110e449bd0882b54ab9c7b0c656bc7f8ef852de6a3",
+      "final-smoke/5-up.png": "325dade97a3dc48e360e3604ad6ed68822a86a7d67112e2deaefd01214c9ffca"
+    },
+    "independent_note": "Last actual native run after all controls and matched pairs; 8 captures match trace. Actual save/model and visible history, no internal Undo stack dump. Private Sway diagnostics (EGL/background/DRM/keymap) not a failure. No skip, no custom steps, same synthetic fixture unchanged."
+  }
+}
