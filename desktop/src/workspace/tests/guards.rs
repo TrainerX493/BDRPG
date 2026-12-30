@@ -480,24 +480,49 @@ fn map_list_widgets_use_guarded_commands() {
     }
 }
 
-/// Renames the first map to `name`, up to the point where the field still has the focus.
-fn start_naming(h: &mut Harness<'_, Editor>, name: &str) {
+/// Starts renaming the first map. Its field has the focus and its name is selected.
+fn start_renaming(h: &mut Harness<'_, Editor>) {
     let first = h.state().session.map_id();
     open_row_menu(h, &format!("{}  {}", first.0, names(h)[0]));
     let rename = h.get_by_role_and_label(Role::Button, "Rename").rect();
     click(h, rename.center());
+}
+
+/// Renames the first map to `name`, up to the point where the field still has the focus.
+fn start_naming(h: &mut Harness<'_, Editor>, name: &str) {
+    start_renaming(h);
     type_name(h, name);
     assert_eq!(h.state().renaming.as_ref().unwrap().text, name);
     assert!(!h.state().session.unsaved());
 }
 
-/// The window's close button, through the system that guards it in the app.
-fn close(h: &mut Harness<'_, Editor>) {
+/// One update of the system that guards the window's close button, with a new close or without.
+/// Returns whether it asked for another frame.
+fn guard(h: &mut Harness<'_, Editor>, close: bool) -> bool {
+    use bevy::{ecs::message::Messages, window::RequestRedraw};
     let elsewhere = tempfile::tempdir().unwrap();
     let stand_in = crate::shortcuts::tests::editor(elsewhere.path());
     let mut app = crate::close_tests::app(std::mem::replace(h.state_mut(), stand_in));
-    crate::close_tests::close(&mut app);
+    if close {
+        crate::close_tests::close(&mut app);
+    } else {
+        app.update();
+    }
     *h.state_mut() = app.world_mut().remove_resource::<Editor>().unwrap();
+    !app.world().resource::<Messages<RequestRedraw>>().is_empty()
+}
+
+/// The window's close button in the same frame as `input`. The app's guard runs before the editor
+/// reads that frame's input, and once more in the next frame.
+fn close_after(h: &mut Harness<'_, Editor>, input: &[Event]) {
+    guard(h, true);
+    h.input_mut().events.extend_from_slice(input);
+    h.step();
+    guard(h, false);
+}
+
+fn close(h: &mut Harness<'_, Editor>) {
+    close_after(h, &[]);
 }
 
 fn asks_about<'a>(h: &'a Harness<'_, Editor>) -> Option<&'a After> {
@@ -551,15 +576,72 @@ fn closing_the_window_with_no_new_name_typed_quits_at_once() {
     }
 }
 
+/// A paste brings a whole name in one event, and a last letter often shares a frame with the close.
+#[test]
+fn closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them() {
+    let text = |text: &str| Event::Text(text.into());
+    let escape = Event::Key {
+        key: egui::Key::Escape,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    };
+    for (typed, last, name) in [
+        ("", vec![text("Garden")], "Garden"),
+        ("", vec![Event::Paste("Garden".into())], "Garden"),
+        ("Gard", vec![text("e"), text("n")], "Garden"),
+        ("Gard", vec![text("e"), escape], "Map 1"),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = workspace(root.path());
+        if typed.is_empty() {
+            start_renaming(&mut h);
+        } else {
+            start_naming(&mut h, typed);
+        }
+        close_after(&mut h, &last);
+        assert_eq!(names(&h), [name], "{typed:?} {last:?}");
+        let asks = matches!(asks_about(&h), Some(After::Quit));
+        assert_eq!(asks, name == "Garden", "{typed:?} {last:?}");
+        assert_eq!(h.state().quit, !asks, "{typed:?} {last:?}");
+    }
+}
+
+/// With the panel hidden, the name field is never drawn, so nothing else would end the wait.
+#[test]
+fn closing_the_window_waits_one_frame_for_the_name_and_asks_once() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = workspace(root.path());
+    start_naming(&mut h, "Garden");
+    h.state_mut().left_open = false;
+    assert!(guard(&mut h, true), "the next frame comes without input");
+    assert!(!h.state().quit && h.state().dialog.is_none());
+    h.step();
+    assert!(h.state().renaming.is_some());
+
+    // A second close doesn't start the wait again, and doesn't ask again after Cancel.
+    guard(&mut h, true);
+    assert!(matches!(asks_about(&h), Some(After::Quit)));
+    assert_eq!(names(&h), ["Garden"]);
+    h.state_mut().dialog = None;
+    guard(&mut h, false);
+    assert!(!h.state().quit && h.state().dialog.is_none());
+}
+
 /// Every Quit, New and Open goes through the same request, so none of them drops the name.
 #[test]
 fn opening_another_project_while_naming_a_map_asks_about_the_typed_name() {
-    let root = tempfile::tempdir().unwrap();
-    let mut h = workspace(root.path());
-    let here = h.state().session.directory().to_path_buf();
-    start_naming(&mut h, "Garden");
-    request(h.state_mut(), After::Open(root.path().join("other")));
-    assert!(matches!(asks_about(&h), Some(After::Open(_))));
-    assert_eq!(h.state().session.directory(), here);
-    assert_eq!(names(&h), ["Garden"]);
+    for after in [After::New as fn(_) -> _, After::Open] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = workspace(root.path());
+        let here = h.state().session.directory().to_path_buf();
+        start_naming(&mut h, "Garden");
+        let after = after(root.path().join("other"));
+        let kind = std::mem::discriminant(&after);
+        request(h.state_mut(), after);
+        assert_eq!(asks_about(&h).map(std::mem::discriminant), Some(kind));
+        assert_eq!(h.state().session.directory(), here);
+        assert_eq!(names(&h), ["Garden"]);
+    }
 }
