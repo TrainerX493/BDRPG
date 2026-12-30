@@ -1037,12 +1037,18 @@ def fixture_directory(root, relative=None):
         os.close(fd)
 
 
-def fixture_review_scope(backend, record=None):
-    """Reject live /proc and identity aliases; bind the actual synthetic paths."""
+def fixture_review_capability(backend):
+    """Check only the injected synthetic capability, with no filesystem inspection."""
     root, proc = backend.root, backend._fixture_proc_root
     need(backend.fixture_apply_allowed() and backend._fixture_process_proofs is not None and
          root.is_absolute() and proc.is_absolute() and proc != root and contains(root, proc),
          "LIVE_PROCESS_REVIEW_DISABLED")
+    return root, proc
+
+
+def fixture_review_scope(backend, record=None):
+    """Reject identity aliases; bind the actual synthetic paths."""
+    root, proc = fixture_review_capability(backend)
     try:
         if record is not None:
             wt, dst = path_scope(record["worktree"], record["target"], record["manifest"])
@@ -1246,7 +1252,7 @@ def open_fixture_process_review(backend, record, raw, approved_sha256, binding, 
     `binding` and `clock` are trusted fixture callbacks, never values supplied
     by the envelope. The production CLI does not call this function.
     """
-    fixture_review_scope(backend)
+    fixture_review_capability(backend)
     need(isinstance(uses, FixtureProcessReviewUses), "INVALID_PROCESS_REVIEW_USES")
     need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_METADATA and
          valid_hex(approved_sha256, HEX64) and sha(raw) == approved_sha256,

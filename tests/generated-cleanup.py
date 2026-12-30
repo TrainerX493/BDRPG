@@ -2134,6 +2134,28 @@ class FixtureProcessProofTests(unittest.TestCase):
         self.scan([app], reviewed=run)
         self.assertFalse(self.queries)
 
+    def test_scoped_process_review_exact_nonce_burned_before_fixture_path_failure(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        _, env, _, _, uses, admit = self.scoped_review([app])
+        original = cleanup.canonical(env)
+        approved = digest(original)
+        hidden = self.root / "temporarily-missing-fixture-proc"
+
+        def run(backend):
+            self.proc.rename(hidden)
+            try:
+                with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE"):
+                    admit(backend, raw=original, approved=approved)
+                self.assertEqual(uses.consumed.get(env["nonce"]), approved)
+            finally:
+                hidden.rename(self.proc)
+            with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_ALREADY_CONSUMED"):
+                admit(backend, raw=original, approved=approved)
+
+        self.scan([app], reviewed=run)
+        self.assertFalse(self.queries)
+
     def test_scoped_process_review_bound_root_and_target_identity_must_match_at_each_scan(self):
         app = self.proof(self.APP)
         self.observed(app, cwd=self.worktree)
