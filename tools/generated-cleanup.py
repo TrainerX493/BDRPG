@@ -191,30 +191,62 @@ def validate_process_proofs(proofs):
     return result
 
 
-def process_stat(proc):
-    """Read only PID/state/parent/start identity and comm from proc."""
-    pid = int(proc.name)
+def parse_process_stat(pid, raw, comm, uid):
+    """Shared parser for actual and private fixture process metadata."""
     # comm can contain spaces or closing parentheses. The final delimiter
     # separates it from the numeric/tail stat fields (state is field 3).
-    raw = (proc / "stat").read_text()
     prefix, sep, tail = raw.partition(" (")
     command, end, rest = tail.rpartition(") ")
     fields = rest.split()
-    comm = (proc / "comm").read_text().removesuffix("\n")
     need(sep and end and prefix == str(pid) and command == comm and len(fields) >= 20 and
          len(fields[0]) == 1 and fields[1].isascii() and fields[1].isdecimal() and
          fields[19].isascii() and fields[19].isdecimal(), "PROCESS_CHECK_UNAVAILABLE")
-    return {"pid": pid, "uid": proc.stat().st_uid, "ppid": int(fields[1]),
+    return {"pid": pid, "uid": uid, "ppid": int(fields[1]),
             "start_ticks": int(fields[19]), "comm": comm, "state": fields[0]}
+
+
+def process_stat(proc):
+    """Read only PID/state/parent/start identity and comm from proc."""
+    return parse_process_stat(int(proc.name), (proc / "stat").read_text(),
+                              (proc / "comm").read_text().removesuffix("\n"), proc.stat().st_uid)
+
+
+def with_process_cgroup(observed, cgroup):
+    need(cgroup.startswith("0::") and (cgroup[3:] == "/" or cgroup_path(cgroup[3:])),
+         "PROCESS_CHECK_UNAVAILABLE")
+    return {**observed, "cgroup": cgroup[3:]}
 
 
 def process_identity(proc):
     """Exact approved identity metadata; no command arguments or environment."""
     observed = process_stat(proc)
     cgroup = (proc / "cgroup").read_text().removesuffix("\n")
-    need(cgroup.startswith("0::") and (cgroup[3:] == "/" or cgroup_path(cgroup[3:])),
-         "PROCESS_CHECK_UNAVAILABLE")
-    return {**observed, "cgroup": cgroup[3:]}
+    return with_process_cgroup(observed, cgroup)
+
+
+class FixtureProcReader:
+    """Existing #410 fixture behavior; scoped review uses a stricter reader below."""
+
+    def __init__(self, root):
+        self.root = root
+
+    def entries(self):
+        return self.root.iterdir()
+
+    def uid(self, proc):
+        return proc.stat().st_uid
+
+    def comm(self, proc):
+        return (proc / "comm").read_text().removesuffix("\n")
+
+    def identity(self, proc):
+        return process_identity(proc)
+
+    def stat(self, proc):
+        return process_stat(proc)
+
+    def link(self, proc, item):
+        return Path(os.readlink(proc / item))
 
 
 class Backend:
@@ -452,7 +484,7 @@ class Backend:
             expected["MainPID"] = str(proof["manager_pid"])
         need(fields == expected, "PROCESS_CHECK_UNAVAILABLE")
 
-    def fixture_process_hold(self, paths):
+    def fixture_process_hold(self, paths, *, reader=None):
         """Only the isolated synthetic witness may prove opaque nonproject identities.
 
         Inspect both accessible path fields before considering an exception.
@@ -461,21 +493,23 @@ class Backend:
         """
         need(self.fixture_apply_allowed() and self._fixture_process_proofs is not None,
              "LIVE_APPLY_DISABLED")
+        reader = FixtureProcReader(self._fixture_proc_root) if reader is None else reader
+        need(reader.root == self._fixture_proc_root, "PROCESS_CHECK_UNAVAILABLE")
         identity_fields = ("pid", "uid", "ppid", "start_ticks", "comm", "cgroup")
         try:
-            for proc in self._fixture_proc_root.iterdir():
+            for proc in reader.entries():
                 if not proc.name.isdecimal() or int(proc.name) == os.getpid():
                     continue
                 try:
-                    if proc.stat().st_uid != os.getuid():
+                    if reader.uid(proc) != os.getuid():
                         continue
-                    comm = (proc / "comm").read_text().removesuffix("\n")
+                    comm = reader.comm(proc)
                     if comm in BUILD_OR_EDITOR_COMM:
                         return "COMPETING_BUILD_OR_EDITOR"
                     proof = self._fixture_process_proofs.get(int(proc.name))
                     # Read exact full identity only for explicitly approved
                     # PIDs. Unlisted readable processes need no cgroup probe.
-                    before = process_identity(proc) if proof is not None else None
+                    before = reader.identity(proc) if proof is not None else None
                     if before is not None:
                         if before["uid"] != os.getuid():
                             return "PROCESS_CHECK_UNAVAILABLE"
@@ -485,7 +519,7 @@ class Backend:
                     missing = False
                     for item in ("cwd", "exe"):
                         try:
-                            observed = Path(os.readlink(proc / item))
+                            observed = reader.link(proc, item)
                             if any(contains(path, observed) for path in paths):
                                 return "RELEVANT_PROCESS_ACTIVE"
                         except FileNotFoundError:
@@ -497,7 +531,7 @@ class Backend:
                         # lacks these links legitimately. Do not excuse live
                         # missing metadata with an opaque-process proof.
                         if not inaccessible:
-                            after = process_identity(proc) if before is not None else process_stat(proc)
+                            after = reader.identity(proc) if before is not None else reader.stat(proc)
                             if (after["state"] == "Z" and after["uid"] == os.getuid() and
                                     after["comm"] == comm and (before is None or
                                     all(before[key] == after[key] for key in identity_fields))):
@@ -508,7 +542,7 @@ class Backend:
                     if proof is None or any(before[key] != proof[key] for key in identity_fields):
                         return "PROCESS_CHECK_UNAVAILABLE"
                     self.verify_fixture_process_scope(proof)
-                    after = process_identity(proc)
+                    after = reader.identity(proc)
                     if any(after[key] != before[key] for key in identity_fields):
                         return "PROCESS_CHECK_UNAVAILABLE"
                     # Recheck both paths: a process that changed directory/exe
@@ -518,14 +552,14 @@ class Backend:
                     denied_again = False
                     for item in ("cwd", "exe"):
                         try:
-                            observed = Path(os.readlink(proc / item))
+                            observed = reader.link(proc, item)
                             if any(contains(path, observed) for path in paths):
                                 return "RELEVANT_PROCESS_ACTIVE"
                         except PermissionError:
                             denied_again = True
                         except FileNotFoundError:
                             return "PROCESS_CHECK_UNAVAILABLE"
-                    final = process_identity(proc)
+                    final = reader.identity(proc)
                     if any(final[key] != before[key] for key in identity_fields):
                         return "PROCESS_CHECK_UNAVAILABLE"
                     if denied_again:
@@ -534,7 +568,7 @@ class Backend:
                     # A task which really left /proc is harmless; partial
                     # metadata failure on a still-existing entry is not.
                     try:
-                        proc.stat()
+                        reader.uid(proc)
                     except FileNotFoundError:
                         continue
                     return "PROCESS_CHECK_UNAVAILABLE"
@@ -864,6 +898,408 @@ def target_commitment(record):
             "manifest", "manifest_sha256", "toolchain_sha256", "profile", "role",
             "baseline_group")
     return sha(canonical({key: record[key] for key in keys}))
+
+
+# #416: deliberately unconnected, isolated-fixture prototype. This does not
+# change the production process predicate, registry schema, CLI or apply path.
+PROCESS_REVIEW_SCHEMA = "bdrpg-generated-process-review-fixture-v1"
+PROCESS_REVIEW_TTL = 120  # seconds, on both wall and within-boot clocks
+BOOT_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z")
+PID_NAMESPACE = re.compile(r"pid:\[[1-9][0-9]{0,19}\]\Z")
+
+
+def validate_process_review_binding(binding, record):
+    keys = {"operation", "id", "epoch", "record_sha256", "target_commitment", "pr",
+            "pr_head", "merge", "master", "evidence_tip", "evidence_ref", "evidence_pin",
+            "evidence_path", "receipt_sha256", "uid", "boot_id", "pid_namespace", "verifier_sha256"}
+    need(isinstance(binding, dict) and set(binding) == keys and
+         binding["operation"] in ("handback", "report") and
+         binding["id"] == record["id"] and integer(binding["epoch"], 1) and
+         binding["epoch"] == record["epoch"] and integer(binding["pr"], 1) and
+         binding["pr"] == record["pr"] and binding["uid"] == os.getuid() and
+         integer(binding["uid"]) and binding["record_sha256"] == sha(canonical(record)) and
+         binding["target_commitment"] == target_commitment(record) and
+         all(valid_hex(binding[k], HEX40) for k in ("pr_head", "merge", "master", "evidence_tip", "evidence_pin")) and
+         valid_hex(binding["receipt_sha256"], HEX64) and binding["evidence_ref"] in BRANCHES and
+         valid_hex(binding["boot_id"], BOOT_ID) and isinstance(binding["pid_namespace"], str) and
+         PID_NAMESPACE.fullmatch(binding["pid_namespace"]) is not None and
+         binding["verifier_sha256"] == sha(Path(__file__).read_bytes()),
+         "PROCESS_REVIEW_BINDING_MISMATCH")
+    allowed_evidence_path(binding["evidence_path"], record["pr"], binding["evidence_ref"])
+    need(record["role"] in ("build", "control") and record["hold"] is None,
+         "PROCESS_REVIEW_PROTECTED_RECORD")
+    if binding["operation"] == "handback":
+        active_sealed(record)
+    else:
+        hb = record["handback"]
+        need(record["lease"] == "handed-back" and hb is not None and
+             (binding["pr_head"], binding["evidence_ref"], binding["evidence_pin"],
+              binding["evidence_path"], binding["receipt_sha256"]) ==
+             (hb["pr_head"], hb["ref"], hb["pin"], hb["path"], hb["sha256"]),
+             "PROCESS_REVIEW_WRONG_LEASE")
+
+
+def process_review_binding(record, operation, pr, master, evidence_tip, proof,
+                           boot_id, pid_namespace):
+    """Construct scope from trusted current facts, not from a review envelope.
+
+    A future caller must obtain these facts using the *normal* live checks under
+    the registry lock. This constructor alone is not a source/receipt verifier.
+    """
+    need(operation in ("handback", "report"), "PROCESS_REVIEW_WRONG_OPERATION")
+    need(isinstance(record, dict) and valid_hex(record.get("id"), ID),
+         "INVALID_REGISTRY_RECORD")
+    validate_record(record, record["id"])
+    need(record["role"] in ("build", "control") and record["hold"] is None,
+         "PROCESS_REVIEW_PROTECTED_RECORD")
+    if operation == "handback":
+        active_sealed(record)
+    else:
+        need(record["lease"] == "handed-back" and record["handback"] == proof,
+             "PROCESS_REVIEW_WRONG_LEASE")
+    need(isinstance(pr, dict) and set(pr) ==
+         {"number", "head", "state", "merged", "merge_commit_sha"} and
+         pr["number"] == record["pr"] and pr["state"] == "closed" and
+         pr["merged"] is True and valid_hex(pr["merge_commit_sha"], HEX40) and
+         isinstance(pr["head"], dict) and set(pr["head"]) == {"sha", "ref"} and
+         valid_hex(pr["head"]["sha"], HEX40) and isinstance(pr["head"]["ref"], str) and
+         valid_hex(master, HEX40) and valid_hex(evidence_tip, HEX40),
+         "PROCESS_REVIEW_PR_NOT_VERIFIED_MERGED")
+    need(isinstance(proof, dict) and set(proof) ==
+         {"epoch", "completed_at", "pr_head", "ref", "pin", "path", "sha256"} and
+         integer(proof["epoch"], 1) and proof["epoch"] == record["epoch"] and
+         integer(proof["completed_at"]) and proof["pr_head"] == pr["head"]["sha"] and
+         proof["ref"] in BRANCHES and valid_hex(proof["pin"], HEX40) and
+         valid_hex(proof["sha256"], HEX64), "PROCESS_REVIEW_EVIDENCE_MISMATCH")
+    path = allowed_evidence_path(proof["path"], record["pr"], proof["ref"])
+    need(valid_hex(boot_id, BOOT_ID) and isinstance(pid_namespace, str) and
+         PID_NAMESPACE.fullmatch(pid_namespace) is not None,
+         "PROCESS_REVIEW_HOST_IDENTITY_UNAVAILABLE")
+    binding = {"operation": operation, "id": record["id"], "epoch": record["epoch"],
+            "record_sha256": sha(canonical(record)), "target_commitment": target_commitment(record),
+            "pr": record["pr"], "pr_head": pr["head"]["sha"],
+            "merge": pr["merge_commit_sha"], "master": master, "evidence_tip": evidence_tip,
+            "evidence_ref": proof["ref"], "evidence_pin": proof["pin"],
+            "evidence_path": path, "receipt_sha256": proof["sha256"],
+            "uid": os.getuid(), "boot_id": boot_id, "pid_namespace": pid_namespace,
+            "verifier_sha256": sha(Path(__file__).read_bytes())}
+    validate_process_review_binding(binding, record)
+    return binding
+
+
+class FixtureProcessReviewUses:
+    """Synthetic in-memory nonce consumption/revocation, never the real ledger.
+
+    Future live review needs durable, locked consumption before a first scan.
+    One report attempt may scan twice; review cannot be used in a new attempt.
+    """
+
+    def __init__(self):
+        self.consumed = {}
+        self.revoked = set()
+
+    def consume(self, nonce, digest):
+        need(nonce not in self.revoked, "PROCESS_REVIEW_REVOKED")
+        need(nonce not in self.consumed, "PROCESS_REVIEW_ALREADY_CONSUMED")
+        self.consumed[nonce] = digest
+
+    def revoke(self, nonce):
+        need(valid_hex(nonce, ID), "INVALID_PROCESS_REVIEW_NONCE")
+        self.revoked.add(nonce)
+
+
+FIXTURE_DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+
+
+@contextmanager
+def fixture_directory(root, relative=None):
+    """No symlink traversal, even for a replaced ancestor or synthetic /proc child."""
+    need(root.is_absolute() and not any(p in (".", "..") for p in root.parts),
+         "LIVE_PROCESS_REVIEW_DISABLED")
+    fd = os.open("/", FIXTURE_DIR_FLAGS)
+    try:
+        for part in root.parts[1:]:
+            next_fd = os.open(part, FIXTURE_DIR_FLAGS, dir_fd=fd)
+            os.close(fd)
+            fd = next_fd
+        root_stat = os.fstat(fd)
+        need(root_stat.st_uid == os.getuid(), "LIVE_PROCESS_REVIEW_DISABLED")
+        if relative is not None:
+            for part in safe_rel(str(relative)).parts:
+                next_fd = os.open(part, FIXTURE_DIR_FLAGS, dir_fd=fd)
+                os.close(fd)
+                fd = next_fd
+                st = os.fstat(fd)
+                need(st.st_uid == os.getuid() and st.st_dev == root_stat.st_dev,
+                     "LIVE_PROCESS_REVIEW_DISABLED")
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def fixture_review_capability(backend):
+    """Check only the injected synthetic capability, with no filesystem inspection."""
+    root, proc = backend.root, backend._fixture_proc_root
+    need(backend.fixture_apply_allowed() and backend._fixture_process_proofs is not None and
+         root.is_absolute() and proc.is_absolute() and proc != root and contains(root, proc),
+         "LIVE_PROCESS_REVIEW_DISABLED")
+    return root, proc
+
+
+def fixture_review_scope(backend, record=None):
+    """Reject identity aliases; bind the actual synthetic paths."""
+    root, proc = fixture_review_capability(backend)
+    try:
+        if record is not None:
+            wt, dst = path_scope(record["worktree"], record["target"], record["manifest"])
+            profile = dst if record["profile"] == "all" else dst / {"dev": "debug", "release": "release"}[record["profile"]]
+            for rel, expected in ((None, record["cache_identity"]), (wt, record["worktree_identity"]),
+                                  (dst.parent, record["parent_identity"]), (dst, record["seal"]["identity"]),
+                                  (profile, record["seal"]["profile_identity"])):
+                with fixture_directory(root, rel) as fd:
+                    need(identity(os.fstat(fd)) == expected, "PROCESS_REVIEW_TARGET_IDENTITY_CHANGED")
+        with fixture_directory(root, proc.relative_to(root)) as fd:
+            return identity(os.fstat(fd))
+    except OSError:
+        raise Hold("PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE") from None
+
+
+class ScopedFixtureProcReader(FixtureProcReader):
+    """Descriptor-relative private synthetic metadata, sharing #410's parser/predicate."""
+
+    def __init__(self, root, fd):
+        super().__init__(root)
+        self.fd = fd
+        self.device = os.fstat(fd).st_dev
+        self.snapshot = self.identities()
+
+    def identities(self):
+        result = {}
+        for name in os.listdir(self.fd):
+            if not name.isascii() or not name.isdecimal() or int(name) == os.getpid():
+                continue
+            st = os.stat(name, dir_fd=self.fd, follow_symlinks=False)
+            need(stat.S_ISDIR(st.st_mode) and st.st_dev == self.device, "PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE")
+            result[name] = (identity(st), st.st_uid)
+        return result
+
+    def entries(self):
+        need(self.identities() == self.snapshot, "PROCESS_REVIEW_FIXTURE_PROCESSES_CHANGED")
+        return [self.root / name for name in sorted(self.snapshot)]
+
+    @contextmanager
+    def process_fd(self, proc):
+        need(proc.parent == self.root and proc.name in self.snapshot, "PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE")
+        fd = os.open(proc.name, FIXTURE_DIR_FLAGS, dir_fd=self.fd)
+        try:
+            st = os.fstat(fd)
+            expected = self.snapshot[proc.name]
+            need((identity(st), st.st_uid) == expected, "PROCESS_REVIEW_FIXTURE_PROCESSES_CHANGED")
+            yield fd, st
+        finally:
+            os.close(fd)
+            after = os.stat(proc.name, dir_fd=self.fd, follow_symlinks=False)
+            need((identity(after), after.st_uid) == self.snapshot[proc.name],
+                 "PROCESS_REVIEW_FIXTURE_PROCESSES_CHANGED")
+
+    def uid(self, proc):
+        with self.process_fd(proc) as (_, st):
+            return st.st_uid
+
+    def comm(self, proc):
+        with self.process_fd(proc) as (fd, _):
+            return own_file("comm", dir_fd=fd).decode().removesuffix("\n")
+
+    def metadata(self, proc, include_cgroup):
+        with self.process_fd(proc) as (fd, st):
+            observed = parse_process_stat(int(proc.name), own_file("stat", dir_fd=fd).decode(),
+                own_file("comm", dir_fd=fd).decode().removesuffix("\n"), st.st_uid)
+            if include_cgroup:
+                return with_process_cgroup(observed, own_file("cgroup", dir_fd=fd).decode().removesuffix("\n"))
+            return observed
+
+    def stat(self, proc):
+        return self.metadata(proc, False)
+
+    def identity(self, proc):
+        return self.metadata(proc, True)
+
+    def link(self, proc, item):
+        with self.process_fd(proc) as (fd, _):
+            return Path(os.readlink(item, dir_fd=fd))
+
+
+class FixtureProcessReviewAttempt:
+    """One consumed scoped synthetic operation; no lease or report mutation."""
+
+    def __init__(self, backend, uses, envelope, digest, binding, paths, initial_clock,
+                 binding_reader, clock_reader, record, proc_identity):
+        self.backend, self.uses, self.envelope, self.digest = backend, uses, envelope, digest
+        self.envelope_digest = sha(canonical(envelope))
+        self.binding, self.paths = canonical(binding), paths
+        self.last_clock = initial_clock
+        self.binding_reader, self.clock_reader = binding_reader, clock_reader
+        self.record, self.proc_identity = strict_json(canonical(record)), proc_identity
+        self.fixture_root, self.fixture_proc = backend.root, backend._fixture_proc_root
+        self.remaining = 2 if binding["operation"] == "report" else 1
+
+    def live(self):
+        need(self.remaining > 0, "PROCESS_REVIEW_ATTEMPT_CLOSED")
+        need(sha(canonical(self.envelope)) == self.envelope_digest, "PROCESS_REVIEW_ENVELOPE_CHANGED")
+        need(canonical(self.binding_reader()) == self.binding, "PROCESS_REVIEW_BINDING_CHANGED")
+        need(self.envelope["nonce"] not in self.uses.revoked, "PROCESS_REVIEW_REVOKED")
+        need(self.uses.consumed.get(self.envelope["nonce"]) == self.digest,
+             "PROCESS_REVIEW_NOT_CONSUMED")
+        wall, boot = self.clock_reader()
+        need(integer(wall) and integer(boot) and
+             wall >= self.last_clock[0] and boot >= self.last_clock[1] and
+             self.envelope["issued_at"] <= wall < self.envelope["expires_at"] and
+             self.envelope["issued_boot_ns"] <= boot < self.envelope["expires_boot_ns"],
+             "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED")
+        self.last_clock = wall, boot
+        need(self.backend.fixture_process_proofs_sha256 ==
+             sha(canonical(sorted(self.envelope["processes"], key=lambda p: p["pid"]))),
+             "PROCESS_REVIEW_PROOFS_CHANGED")
+
+    def verify_listed(self, reader):
+        # Unlike the original fixture path, every listed identity must still
+        # match, even if both path links became readable (no opaque exception).
+        fields = ("pid", "uid", "ppid", "start_ticks", "comm", "cgroup")
+        for proof in self.envelope["processes"]:
+            proc = reader.root / str(proof["pid"])
+            observed = reader.identity(proc)
+            need(all(observed[k] == proof[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
+            need(observed["comm"] not in BUILD_OR_EDITOR_COMM, "COMPETING_BUILD_OR_EDITOR")
+            self.backend.verify_fixture_process_scope(proof)
+            after = reader.identity(proc)
+            need(all(after[k] == observed[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
+
+    def final_paths(self, reader):
+        """After the *last* unit query, recheck every process and both paths.
+
+        No unit command is issued here: a later unit lookup could change an
+        earlier process's cwd. The ordinary #410 predicate already ran.
+        """
+        proofs = self.backend._fixture_process_proofs
+        for proc in reader.entries():
+            if reader.uid(proc) != os.getuid():
+                continue
+            proof = proofs.get(int(proc.name))
+            before = reader.identity(proc) if proof is not None else reader.stat(proc)
+            need(before["comm"] not in BUILD_OR_EDITOR_COMM, "COMPETING_BUILD_OR_EDITOR")
+            fields = ("pid", "uid", "ppid", "start_ticks", "comm", "cgroup") if proof is not None else (
+                "pid", "uid", "ppid", "start_ticks", "comm")
+            if proof is not None:
+                need(all(before[k] == proof[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
+            denied = missing = False
+            for item in ("cwd", "exe"):
+                try:
+                    path = reader.link(proc, item)
+                    need(not any(contains(parent, path) for parent in self.paths), "RELEVANT_PROCESS_ACTIVE")
+                except PermissionError:
+                    denied = True
+                except FileNotFoundError:
+                    missing = True
+            after = reader.identity(proc) if proof is not None else reader.stat(proc)
+            need(all(before[k] == after[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
+            if missing:
+                need(not denied and before["state"] == after["state"] == "Z", "PROCESS_CHECK_UNAVAILABLE")
+            elif denied:
+                need(proof is not None, "PROCESS_CHECK_UNAVAILABLE")
+        # A new or removed numeric entry is a detected change, not evidence of
+        # quiescence. The real activation would still have irreducible races.
+        reader.entries()
+
+    def scan(self):
+        """Recheck current scope and expiration before/after each actual fixture scan.
+
+        The existing fixture predicate always inspects readable relevant paths
+        and unreviewed processes. Success is only process evidence, not ELIGIBLE.
+        """
+        try:
+            need(self.backend.root == self.fixture_root and self.backend._fixture_proc_root == self.fixture_proc,
+                 "PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE")
+            need(fixture_review_scope(self.backend, self.record) == self.proc_identity,
+                 "PROCESS_REVIEW_FIXTURE_PROCESSES_CHANGED")
+            self.live()
+            with fixture_directory(self.backend.root, self.backend._fixture_proc_root.relative_to(self.backend.root)) as fd:
+                need(identity(os.fstat(fd)) == self.proc_identity, "PROCESS_REVIEW_FIXTURE_PROCESSES_CHANGED")
+                reader = ScopedFixtureProcReader(self.backend._fixture_proc_root, fd)
+                self.verify_listed(reader)
+                self.live()  # even expensive preverification cannot admit an expired review
+                reason = self.backend.fixture_process_hold(self.paths, reader=reader)
+                need(reason is None, reason)
+                self.verify_listed(reader)
+                self.final_paths(reader)
+            need(self.backend.root == self.fixture_root and self.backend._fixture_proc_root == self.fixture_proc,
+                 "PROCESS_REVIEW_FIXTURE_PATH_UNAVAILABLE")
+            need(fixture_review_scope(self.backend, self.record) == self.proc_identity,
+                 "PROCESS_REVIEW_FIXTURE_PROCESSES_CHANGED")
+            self.live()
+            self.remaining -= 1
+            return {"status": "PROCESS_CLEAR_FIXTURE", "remaining_scans": self.remaining,
+                    "review_sha256": self.digest,
+                    "used_count": len(self.backend.fixture_process_proofs_used)}
+        except (Hold, OSError, ValueError, TypeError, KeyError, UnicodeError) as error:
+            self.remaining = 0
+            return {"status": "HOLD", "reason": str(error) if isinstance(error, Hold) else
+                    "PROCESS_CHECK_UNAVAILABLE", "review_sha256": self.digest}
+
+
+def open_fixture_process_review(backend, record, raw, approved_sha256, binding, clock, uses):
+    """Admit exact privately reviewed bytes for an isolated fixture operation.
+
+    `binding` and `clock` are trusted fixture callbacks, never values supplied
+    by the envelope. The production CLI does not call this function.
+    """
+    fixture_review_capability(backend)
+    need(isinstance(uses, FixtureProcessReviewUses), "INVALID_PROCESS_REVIEW_USES")
+    need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_METADATA and
+         valid_hex(approved_sha256, HEX64) and sha(raw) == approved_sha256,
+         "PROCESS_REVIEW_DIGEST_MISMATCH")
+    env = strict_json(raw)
+    need(isinstance(env, dict) and set(env) ==
+         {"schema", "nonce", "binding", "issued_at", "expires_at", "issued_boot_ns",
+          "expires_boot_ns", "processes", "reviewed_reasons"} and env["schema"] == PROCESS_REVIEW_SCHEMA and
+         valid_hex(env["nonce"], ID), "INVALID_PROCESS_REVIEW")
+    # Exact digest + known schema and nonce were approved. Burn the nonce
+    # before checking live scope/time/reasons, including a pre-scan HOLD.
+    uses.consume(env["nonce"], approved_sha256)
+    current = binding()
+    need(isinstance(record, dict) and valid_hex(record.get("id"), ID), "INVALID_REGISTRY_RECORD")
+    validate_record(record, record["id"])
+    validate_process_review_binding(current, record)
+    validate_process_review_binding(env["binding"], record)
+    need(canonical(env["binding"]) == canonical(current), "PROCESS_REVIEW_BINDING_MISMATCH")
+    wall, boot = clock()
+    need(all(integer(env[k]) for k in ("issued_at", "expires_at", "issued_boot_ns", "expires_boot_ns")) and
+         integer(wall) and integer(boot) and env["issued_at"] <= wall < env["expires_at"] and
+         env["issued_boot_ns"] <= boot < env["expires_boot_ns"] and
+         0 < env["expires_at"] - env["issued_at"] <= PROCESS_REVIEW_TTL and
+         0 < env["expires_boot_ns"] - env["issued_boot_ns"] <= PROCESS_REVIEW_TTL * 10**9,
+         "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED")
+    proofs = validate_process_proofs(env["processes"])
+    need(bool(proofs) and backend.fixture_process_proofs_sha256 ==
+         sha(canonical([proofs[pid] for pid in sorted(proofs)])), "PROCESS_REVIEW_PROOFS_MISMATCH")
+    reasons = env["reviewed_reasons"]
+    # A separate reviewer, not this parser, judges each process's irrelevance.
+    # These private reasons are included in the exact reviewed byte digest.
+    need(isinstance(reasons, list) and len(reasons) == len(proofs) and
+         all(isinstance(r, dict) and set(r) == {"pid", "reason"} and
+             integer(r["pid"], 1) and isinstance(r["reason"], str) and
+             8 <= len(r["reason"]) <= 256 and all(c.isprintable() for c in r["reason"]) and
+             r["reason"].strip() == r["reason"] for r in reasons) and
+         {r["pid"] for r in reasons} == set(proofs), "PROCESS_REVIEW_MISSING_INDEPENDENT_REASON")
+    # Paths are derived from the bound record, not a caller-supplied list.
+    wt, dst = path_scope(record["worktree"], record["target"], record["manifest"])
+    # A separate
+    # attempt needs a distinct, reviewed nonce; report's second scan uses this
+    # same object before expiration. No live registry update is attempted here.
+    need(not backend.fixture_process_proofs_used, "PROCESS_REVIEW_FIXTURE_BACKEND_ALREADY_USED")
+    proc_identity = fixture_review_scope(backend, record)
+    return FixtureProcessReviewAttempt(backend, uses, env, approved_sha256, current,
+                                       [backend.root / wt, backend.root / dst], (wall, boot), binding, clock,
+                                       record, proc_identity)
 
 
 def public_receipt(record, pr_head, rating, recipe, files):
