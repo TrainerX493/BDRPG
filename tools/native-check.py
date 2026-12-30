@@ -3,7 +3,8 @@
 
     tools/native-check.py EDITOR PROJECT OUT [--steps FILE] [--size 1280x720] [--scale 1] [-- EDITOR ARGS]
 
-Opens a copy of PROJECT, waits for the first picture, then paints a floor, saves, pans and zooms.
+Opens a copy of PROJECT, waits for the first picture, then paints a floor, saves, pans, zooms, and
+walks and turns in Preview if the opened map has a start.
 Your windows and PROJECT are never touched. With --steps, FILE's `run(check)` replaces that
 input; `standard` below is an example, and Check's public methods are what it can use.
 Commands it starts see the private display, not yours.
@@ -20,6 +21,7 @@ Needs sway and grim. EDITOR is a built binary, and its --theme only works with -
 """
 import argparse, glob, hashlib, json, os, re, runpy, shutil, signal, socket, struct
 import subprocess, sys, tempfile, time
+from collections import Counter
 from pathlib import Path
 
 EXIT = {"passed": 0, "failed": 1, "not run": 2, "interrupted": 3}
@@ -390,7 +392,7 @@ def empty_column(project):
 
 
 def standard(check):
-    """Paint, save, pan and zoom the Map View, checking that each one did its own job."""
+    """Paint, save, pan and zoom the Map View, then move in Preview, checking that each did its own job."""
     width, height = check.size
     x, y = width * 2 // 5, height * 3 // 5
     reach = round(60 * check.options.scale)
@@ -447,6 +449,49 @@ def standard(check):
     zoomed = tile_width(look("4-zoom"), x, y)
     if zoomed < first + 3:
         raise AssertionError(f"the tile didn't grow under the pointer: {first} px wide before, {zoomed} px after")
+
+    check.step("5-preview")
+    maps = {m["id"]: m for m in json.loads((check.project / "project.json").read_text())["maps"]}
+    args = check.options.editor_args
+    opened = int(args[args.index("--map") + 1]) if "--map" in args else min(maps)
+    if not maps[opened]["records"].get("start"):
+        check.record("skipped", step="5-preview", reason="the map has no start")
+        return
+    # A strip of the right column, inside Preview's picture. Rows that lack the empty dock's color are the picture.
+    left, right = (width - round(inset * check.options.scale) for inset in (300, 20))
+
+    def strip(picture, row):
+        return picture[(row * width + left) * 3:(row * width + right) * 3]
+
+    stopped = b"".join(strip(check.pixels(), row) for row in range(height))
+    dock = Counter(stopped[i:i + 3] for i in range(0, len(stopped), 3)).most_common(1)[0][0]
+    check.key("Space")
+    playing = look("5-play")
+    rows, run = [], []
+    for row in range(height):
+        line = strip(playing, row)
+        run = [] if dock in (line[i:i + 3] for i in range(0, len(line), 3)) else [*run, row]
+        rows = max(rows, run, key=len)
+    if len(rows) < 100 * check.options.scale:
+        raise AssertionError("Play showed no picture")
+    blank_line = dock * (right - left)
+    for key in ("Up", "Right"):
+        check.record("key", key=key)
+        check.press(key)
+        time.sleep(0.03)
+        check.release()
+        end, samples = time.monotonic() + 0.6, []
+        while time.monotonic() < end:
+            samples.append(check.pixels())
+        check.settle()
+        check.capture(f"5-{key.lower()}")
+        blank = sum(all(strip(now, row) == blank_line for row in rows) for now in samples)
+        moved = any(now != samples[-1] for now in samples)
+        check.record("samples", key=key, taken=len(samples), blank=blank)
+        if not moved:
+            raise AssertionError(f"{key} didn't move the view")
+        if blank:
+            raise AssertionError(f"the picture was blank in {blank} of {len(samples)} samples after {key}")
 
 
 def sha256(path):
