@@ -2567,6 +2567,13 @@ pub(crate) mod tests {
         editor.session.begin_stroke((1.5, 0.5));
         assert!(editor.session.finish_stroke().unwrap());
         let single = editor.session.map().dungeon().clone();
+        // Auto Wall on erase authors the newly exposed wall. Undo restores
+        // the original pair's geometry/IDs, never the older allocation mark.
+        let mut pair_after_undo = pair.records();
+        assert_eq!(pair_after_undo.allocations.boundaries, Some(6));
+        assert_eq!(single.records().allocations.boundaries, Some(7));
+        pair_after_undo.allocations.boundaries = Some(7);
+        let pair_after_undo = bdrpg::dungeon::Dungeon::from_records(&pair_after_undo).unwrap();
         editor.canvas.set_view(View::new(vec2(0.5, 0.5), 20.));
 
         let ctx = egui::Context::default();
@@ -2615,7 +2622,7 @@ pub(crate) mod tests {
 
         open(&mut editor);
         frame(&mut editor, [ctrl(Key::Z), click.to_vec()].concat());
-        assert_eq!(editor.session.map().dungeon(), &pair);
+        assert_eq!(editor.session.map().dungeon(), &pair_after_undo);
         assert!(editor.session.unsaved() && editor.session.can_redo());
 
         frame(
