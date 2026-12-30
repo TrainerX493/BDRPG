@@ -263,50 +263,7 @@ impl Tie {
 
     /// What a change makes of the open map, by the reference. None when the editor refuses it.
     fn result(&self, command: &Command) -> Option<Picture> {
-        let mut next = self.editor.map().clone();
-        let mut portals = Vec::new();
-        match *command {
-            Command::Release => {
-                next.draw(self.editor.drag.unwrap()).ok()?;
-            }
-            Command::Fill { seed, mode, finish } if editable(seed.2) => {
-                next.fill(seed, mode, finish)?;
-            }
-            // Read-only. And doors are 2.2 m and need a lintel.
-            Command::Fill { .. } | Command::WallHeight(_, 2_000) => return None,
-            Command::WallHeight(_, mm) => next.dimensions.wall_height_mm = mm,
-            Command::OuterWalls(on) => next.outer_walls = on,
-            Command::Start(id) => {
-                next.place(id)?;
-                let there = next.start.filter(|(floor, _)| *floor == id);
-                next.start = there.or(Some((id, Side::North)));
-            }
-            Command::Facing(id, facing) => {
-                next.start.filter(|(floor, _)| *floor == id)?;
-                next.start = Some((id, facing));
-            }
-            Command::Smooth(id, on) => {
-                let at = next.place(id)?;
-                if !editable(self.editor.level) || !editable(at.2) {
-                    return None;
-                }
-                let up: Vec<_> = next.neighbors(at).filter(|to| to.2 > at.2).collect();
-                let finish = if on { Finish::Ramp } else { Finish::Step };
-                let up = up.into_iter().map(|to| (pair(at, to), finish));
-                next.finishes.extend(up);
-            }
-            Command::Paste((x, z)) => {
-                let (clip, level) = (self.editor.clip.as_ref()?, self.editor.level);
-                next.paste(clip, (x, z), level)?;
-                let place = |at: Place| (x + at.0, z + at.1, level + at.2);
-                portals.extend(clip.portals.iter().map(|&(a, b)| (place(a), place(b))));
-            }
-            Command::Ask(picked) => {
-                let found = next.found(picked, self.editor.level);
-                next.remove(&found);
-            }
-            _ => unreachable!("{command:?} changes nothing"),
-        }
+        let (next, portals) = self.editor.drawn(command)?;
         Some(Picture::of(&next, &portals))
     }
 
