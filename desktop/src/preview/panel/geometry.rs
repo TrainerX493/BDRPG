@@ -204,6 +204,13 @@ impl GeometryWheel {
     }
 }
 
+pub(super) struct GeometryInput {
+    pub(super) selection: Option<Target>,
+    pub(super) allowed: bool,
+    pub(super) cancelled_primary: bool,
+    pub(super) native_mouse_held: Option<bool>,
+}
+
 enum Action {
     Back,
     Cycle,
@@ -675,12 +682,15 @@ impl Geometry {
         &mut self,
         ui: &mut Ui,
         session: &Session,
-        selection: Option<Target>,
         held: &mut Option<PausedPress>,
-        allowed: bool,
-        cancelled_primary: bool,
-        native_mouse_held: Option<bool>,
+        input: GeometryInput,
     ) -> bool {
+        let GeometryInput {
+            selection,
+            allowed,
+            cancelled_primary,
+            native_mouse_held,
+        } = input;
         let direction = self.direction;
         let canvas_id = ui.make_persistent_id("geometry_navigation_canvas");
         if self.canvas_id != Some(canvas_id) {

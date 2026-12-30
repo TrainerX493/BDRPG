@@ -2055,6 +2055,34 @@ fn geometry_frame_selected_uses_exact_typed_target_and_keeps_global_fit() {
                         .pixels
                         .contains(&egui::Color32::from_rgb(193, 161, 255)));
                 }
+                if index == 0 && i == 1 {
+                    // Frame is already the current camera; an image-owned
+                    // wheel in the same raw batch as the focused Frame
+                    // command must still be discarded rather than zoom it.
+                    h.get_by_label("Frame selected").focus();
+                    h.run();
+                    let at = navigation_rect(&h).center();
+                    hover(&mut h, at);
+                    assert!(h.get_by_label("Frame selected").is_focused());
+                    let enter = |pressed| Event::Key {
+                        key: Key::Enter,
+                        physical_key: None,
+                        pressed,
+                        repeat: false,
+                        modifiers: egui::Modifiers::NONE,
+                    };
+                    batch(&mut h, vec![enter(true), enter(false), wheel(70.)]);
+                    h.run();
+                    assert!(!h.get_by_label("Frame selected").is_focused());
+                    assert_eq!(image(&h).0.camera, key.camera);
+                    assert_eq!(images.pixels(&h), actual);
+                    hover(&mut h, at);
+                    batch(&mut h, vec![wheel(70.)]);
+                    h.run();
+                    assert_ne!(image(&h).0.camera, key.camera);
+                    click(&mut h, "Frame selected");
+                    assert_eq!(image(&h).0.camera, key.camera);
+                }
                 prior = key.camera;
                 assert_eq!(
                     h.state().canvas.inspection.current(&h.state().session),
