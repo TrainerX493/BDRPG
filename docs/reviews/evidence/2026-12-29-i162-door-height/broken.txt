@@ -1,0 +1,131 @@
+Each line with ## is one fault put into the code of b2d23157, alone. Below it are the tests that failed.
+
+KERNEL
+## old rule: count from the painted tile
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::a_walk_upstairs_over_a_raised_opening_stays_open
+    door_openings.rs::an_opening_follows_the_highest_linked_floor_only
+    door_openings.rs::only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out
+    door_openings.rs::a_raised_opening_never_closes_a_way
+    door_openings.rs::the_opening_must_be_as_tall_as_the_body_over_the_higher_floor
+    door_openings.rs::a_door_on_either_tile_is_open_on_every_step_a_player_can_walk
+    graded_floors.rs::stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+    traversal.rs::a_step_rises_half_a_body_width_short_of_the_upper_floor
+    session.rs::diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start
+## count from the lowest joined floor
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::an_opening_follows_the_highest_linked_floor_only
+    door_openings.rs::only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out
+    door_openings.rs::the_opening_must_be_as_tall_as_the_body_over_the_higher_floor
+    door_openings.rs::a_raised_opening_never_closes_a_way
+    door_openings.rs::a_door_on_either_tile_is_open_on_every_step_a_player_can_walk
+    graded_floors.rs::the_upper_lintel_grazes_a_ramp_at_full_height_and_blocks_one_mm_short
+    graded_floors.rs::stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+    traversal.rs::a_step_rises_half_a_body_width_short_of_the_upper_floor
+    session.rs::diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start
+## count from the last joined floor
+    bend_models.rs::finer_subdivisions_change_no_answer
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    door_openings.rs::an_opening_follows_the_highest_linked_floor_only
+    door_openings.rs::only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out
+    door_openings.rs::a_raised_opening_never_closes_a_way
+    door_openings.rs::the_opening_must_be_as_tall_as_the_body_over_the_higher_floor
+    door_openings.rs::a_door_on_either_tile_is_open_on_every_step_a_player_can_walk
+    graded_floors.rs::the_upper_lintel_grazes_a_ramp_at_full_height_and_blocks_one_mm_short
+    graded_floors.rs::stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+    traversal.rs::a_step_rises_half_a_body_width_short_of_the_upper_floor
+## only the ordinary (float) solids raised
+    door_openings.rs::a_raised_opening_never_closes_a_way
+    door_openings.rs::a_door_on_either_tile_is_open_on_every_step_a_player_can_walk
+## only the exact solids raised
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::a_walk_upstairs_over_a_raised_opening_stays_open
+    door_openings.rs::a_raised_opening_never_closes_a_way
+    door_openings.rs::the_opening_must_be_as_tall_as_the_body_over_the_higher_floor
+    door_openings.rs::a_door_on_either_tile_is_open_on_every_step_a_player_can_walk
+    graded_floors.rs::stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+    traversal.rs::a_step_rises_half_a_body_width_short_of_the_upper_floor
+    session.rs::diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start
+## only links from the lower floor ID count
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::a_raised_opening_never_closes_a_way
+## floors behind a wall count too
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::an_opening_follows_the_highest_linked_floor_only
+    door_openings.rs::a_raised_opening_never_closes_a_way
+## only the door that gates the link is raised
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out
+    door_openings.rs::a_raised_opening_never_closes_a_way
+    door_openings.rs::a_door_on_either_tile_is_open_on_every_step_a_player_can_walk
+## a bar without height is kept, upside down when higher
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::an_opening_follows_the_highest_linked_floor_only
+    door_openings.rs::a_raised_opening_never_closes_a_way
+    door_openings.rs::only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out
+## a bar with no height is kept at the top
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::an_opening_follows_the_highest_linked_floor_only
+    door_openings.rs::a_raised_opening_never_closes_a_way
+    door_openings.rs::only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out
+    door_openings.rs::a_door_on_either_tile_is_open_on_every_step_a_player_can_walk
+## the bar is dropped 0.1 mm early or more (bar + 250 mm)
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::an_opening_follows_the_highest_linked_floor_only
+    door_openings.rs::the_opening_must_be_as_tall_as_the_body_over_the_higher_floor
+    door_openings.rs::only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out
+    door_openings.rs::a_raised_opening_never_closes_a_way
+    graded_floors.rs::stepped_fronts_belong_only_to_unambiguous_ordinary_rises
+    session.rs::diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start
+## the whole frame moves up
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+    door_openings.rs::a_walk_upstairs_over_a_raised_opening_stays_open
+    door_openings.rs::an_opening_follows_the_highest_linked_floor_only
+    door_openings.rs::only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out
+    door_openings.rs::a_raised_opening_never_closes_a_way
+## generated walls go in before authored boundaries
+    bend_models.rs::authored_maps_match_the_first_contact_model
+    bend_models.rs::finer_subdivisions_change_no_answer
+## the plan (drawing) keeps the old frame
+    door_openings.rs::an_opening_follows_the_highest_linked_floor_only
+    door_openings.rs::only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out
+    door_openings.rs::a_raised_opening_never_closes_a_way
+
+DESKTOP
+## drawing: the doorway counts from the painted tile
+    desktop::a_door_beside_a_ramp_keeps_a_raised_doorway
+## drawing: a door without a bar slopes like a wall
+    desktop::a_door_beside_a_ramp_keeps_a_raised_doorway
+## drawing: a missing bar is drawn from the jambs
+    desktop::a_door_beside_a_ramp_keeps_a_raised_doorway
+## old rule: count from the painted tile
+    desktop::a_door_on_a_step_opens_as_high_in_geometry_as_in_the_compiled_map
+    desktop::a_door_beside_a_ramp_keeps_a_raised_doorway
+    desktop::a_door_on_the_lower_tile_is_drawn_as_high_as_it_opens
+## the whole frame moves up
+    desktop::a_door_beside_a_ramp_keeps_a_raised_doorway
+    desktop::a_door_on_the_lower_tile_is_drawn_as_high_as_it_opens
+## the plan (drawing) keeps the old frame
+    desktop::a_door_on_a_step_opens_as_high_in_geometry_as_in_the_compiled_map
+    desktop::a_door_beside_a_ramp_keeps_a_raised_doorway
+    desktop::a_door_on_the_lower_tile_is_drawn_as_high_as_it_opens
+
+AFTER REVIEW R1, in the code of 9f8ee797
+## drawing: no slack where the sloped top meets the opening
+    desktop::a_door_beside_a_ramp_looks_the_same_at_every_elevation
+## drawing: a sloped top that just meets the opening isn't kept level
+    desktop::a_door_beside_a_ramp_looks_the_same_at_every_elevation
+## drawing: an opening without a bar ends 0.3 m lower
+    desktop::a_door_beside_a_ramp_looks_the_same_at_every_elevation
+## generated walls go into the exact search after the floors and ramps
+    graded_contacts.rs::an_exact_tie_names_the_generated_wall_before_the_floor_above
