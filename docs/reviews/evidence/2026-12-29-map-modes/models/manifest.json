@@ -1,0 +1,68 @@
+[
+  {
+    "case": "trial-a",
+    "original": "nonediting.json",
+    "sha256": "765fd0a633141e3d81013d1aef917a7ba6828b21f6b88533d73f8d626deedf56",
+    "file": "trial-a-nonediting.json"
+  },
+  {
+    "case": "trial-a",
+    "original": "painted-model.json",
+    "sha256": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+    "file": "trial-a-painted-model.json"
+  },
+  {
+    "case": "trial-a",
+    "original": "undo-model.json",
+    "sha256": "9acff6bb3fa01d50d1e438e5550e63194e12f59923de1ed44ce2358209bf51bc",
+    "file": "trial-a-undo-model.json"
+  },
+  {
+    "case": "trial-a",
+    "original": "placed-model.json",
+    "sha256": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+    "file": "trial-a-placed-model.json"
+  },
+  {
+    "case": "trial-a",
+    "original": "paste-undo-model.json",
+    "sha256": "c6e23cc63151f9bf4f43912cae78722f1f4e986ecb26a99707e9bbcd17801b09",
+    "file": "trial-a-paste-undo-model.json"
+  },
+  {
+    "case": "held-b",
+    "original": "undo-model.json",
+    "sha256": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+    "file": "held-b-undo-model.json"
+  },
+  {
+    "case": "held-b",
+    "original": "history-redo.json",
+    "sha256": "8314d734082e00673bad1261a5976b67ef7e9c7c599e756d5665d781730e41d5",
+    "file": "held-b-history-redo.json"
+  },
+  {
+    "case": "recover-b",
+    "original": "fresh-paint-saved.json",
+    "sha256": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+    "file": "identical SHA to a retained distinct snapshot"
+  },
+  {
+    "case": "recover-b",
+    "original": "placed-saved.json",
+    "sha256": "0d6e2d68afb3717825804c089a22ed6645ce53e07771a6e30f2e40e8b1abd299",
+    "file": "recover-b-placed-saved.json"
+  },
+  {
+    "case": "recover-b",
+    "original": "undo-saved.json",
+    "sha256": "c6e23cc63151f9bf4f43912cae78722f1f4e986ecb26a99707e9bbcd17801b09",
+    "file": "identical SHA to a retained distinct snapshot"
+  },
+  {
+    "case": "preview-c",
+    "original": "project/project.json",
+    "sha256": "2587c424d0a56e3f6d68dd16b9cf5ff4fddd6f1b23362b6b46e5a1654e98ace2",
+    "file": "preview-c-project.json"
+  }
+]

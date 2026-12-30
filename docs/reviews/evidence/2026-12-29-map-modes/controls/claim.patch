@@ -1,0 +1,13 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index f9619932..fe5663db 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -1177,7 +1177,7 @@ impl Canvas {
+         if !held || !alternating {
+             return;
+         }
+-        let claim = allowed && fresh_buttons;
++        let claim = allowed && !ctx.input(|i| i.pointer.middle_down());
+         let previous_stop = ctx.drag_stopped_id();
+         match ctx.dragged_id() {
+             Some(current) if current == id => {

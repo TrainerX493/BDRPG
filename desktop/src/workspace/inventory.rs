@@ -758,7 +758,9 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
         }
     }
     editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
-    editor.session.cancel_stroke();
+    editor
+        .canvas
+        .change_mode(&mut editor.session, crate::canvas::MapMode::Pointer);
     editor.canvas.inspection.select(owner, target);
     match action {
         Action::Inspect => {}
@@ -1549,7 +1551,7 @@ mod tests {
                 assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
                 let state = h.state();
                 assert_eq!(state.session.tool, Tool::Floor);
-                assert!(state.canvas.inspection.picking && !state.canvas.palette_open());
+                assert!(state.canvas.inspection.picking() && !state.canvas.palette_open());
                 assert_eq!(state.session.revision(), 0);
                 assert!(!state.session.unsaved());
                 assert_eq!(state.session.map().dungeon().start(), Some(NodeId(1)));
@@ -1614,7 +1616,7 @@ mod tests {
                 assert!(!listed(&h, "Tile Space #21   (4, 0)"));
                 assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
                 assert_eq!(h.state().session.tool, Tool::Floor);
-                assert!(h.state().canvas.inspection.picking);
+                assert!(h.state().canvas.inspection.picking());
                 assert_eq!(h.state().session.revision(), 0);
             }
         }
@@ -1746,7 +1748,7 @@ mod tests {
             batch(&mut h, key_events(Key::W, "w"));
             assert_eq!(find(&h), "ąw12", "{scale}×");
             assert_eq!(h.state().session.tool, Tool::Floor);
-            assert!(h.state().canvas.inspection.picking);
+            assert!(h.state().canvas.inspection.picking());
         }
     }
 
@@ -1771,7 +1773,7 @@ mod tests {
                 batch(&mut h, events.into_iter().chain(key_events(Key::W, "w")));
                 assert_eq!(find(&h), "w", "{scale}×, menu: {menu}");
                 assert_eq!(h.state().session.tool, Tool::Floor);
-                assert!(h.state().canvas.inspection.picking);
+                assert!(h.state().canvas.inspection.picking());
                 assert_eq!(h.state().session.revision(), 0);
             }
         }
@@ -1882,7 +1884,7 @@ mod tests {
                 batch(&mut h, events);
                 let state = h.state();
                 assert_eq!(state.session.tool, Tool::Wall, "{case} at {scale}×");
-                assert!(!state.canvas.inspection.picking, "{case} at {scale}×");
+                assert!(!state.canvas.inspection.picking(), "{case} at {scale}×");
                 assert_eq!(
                     state.inventory.as_ref().unwrap().query,
                     "",
@@ -1915,7 +1917,7 @@ mod tests {
                 assert_eq!(current(h), Some(tile), "{}×", h.ctx.pixels_per_point());
                 assert_details_visible(h, tile, panel);
                 let state = h.state();
-                assert!(state.canvas.inspection.picking && !state.canvas.palette_open());
+                assert!(state.canvas.inspection.picking() && !state.canvas.palette_open());
                 assert_eq!(state.session.tool, tool);
                 assert_eq!(state.session.elevation, Elevation::from_level(-2));
                 assert_eq!(state.session.revision(), 0);
@@ -2153,7 +2155,7 @@ mod tests {
         h.run();
         h.get_by_label("Outliner").click();
         h.run();
-        assert!(h.state().canvas.inspection.picking);
+        assert!(h.state().canvas.inspection.picking());
         h
     }
 
@@ -2277,7 +2279,7 @@ mod tests {
             assert_details_visible(&h, door, panel);
             h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::F);
             h.run();
-            assert!(!h.state().canvas.inspection.picking);
+            assert!(!h.state().canvas.inspection.picking());
             let (frame, view) = h.state().canvas.drawn.unwrap();
             click_at(
                 &mut h,
@@ -2638,12 +2640,12 @@ mod tests {
         h.run();
         h.key_press(egui::Key::Escape);
         h.run();
-        assert!(h.state().canvas.inspection.picking && !h.state().canvas.palette_open());
+        assert!(h.state().canvas.inspection.picking() && !h.state().canvas.palette_open());
         h.key_press(egui::Key::P);
         h.run();
         let palette = h.ctx.memory(|m| m.area_rect("quick_tools").unwrap());
         click_at(&mut h, crate::palette::brush_point(palette, Tool::Floor));
-        assert!(!h.state().canvas.inspection.picking && !h.state().canvas.palette_open());
+        assert!(!h.state().canvas.inspection.picking() && !h.state().canvas.palette_open());
         assert_eq!(h.state().session.tool, Tool::Floor);
         assert!(!h.state().session.unsaved());
     }
@@ -2798,7 +2800,7 @@ mod tests {
                 assert!(h.ctx.text_edit_focused());
                 assert_eq!(current(&h), Some(Target::Tile(NodeId(2))));
                 assert_eq!(h.state().session.tool, Tool::Floor);
-                assert!(h.state().canvas.inspection.picking && !h.state().canvas.palette_open());
+                assert!(h.state().canvas.inspection.picking() && !h.state().canvas.palette_open());
                 assert_eq!(h.state().session.revision(), 0);
                 assert!(!h.state().session.unsaved());
             }

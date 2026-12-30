@@ -1,0 +1,13 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index f9619932..bfad0a2d 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -658,7 +658,7 @@ impl Canvas {
+                 processed: None,
+                 primary_pending: true,
+                 middle_stale: true,
+-                middle_first: press.middle_first,
++                middle_first: false,
+             });
+         }
+     }

@@ -1,0 +1,47 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index f9619932..55a76151 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -776,7 +776,7 @@ impl Canvas {
+         // raw release. No stale button may survive actual up state.
+         cancelled.primary_pending &= primary_down;
+         cancelled.middle_stale &= middle_down;
+-        if first && !new_owner {
++        if first {
+             let id = egui::Id::new(MAP_VIEW);
+             let dragged = ctx.dragged_id();
+             let still_prospective = dragged.is_none()
+diff --git i/desktop/src/workspace.rs w/desktop/src/workspace.rs
+index b98c3f42..3d7c05d0 100644
+--- i/desktop/src/workspace.rs
++++ w/desktop/src/workspace.rs
+@@ -911,7 +911,7 @@ fn blocker_input_allowed(ctx: &egui::Context, editor: &Editor) -> bool {
+     inventory::allowed(ctx, editor)
+         && editor.session.stroke().is_none()
+         && !editor.canvas.selecting.marquee_active()
+-        && !editor.canvas.non_pencil_primary_active()
++        
+         && !editor.canvas.selecting.pasting()
+         && !editor.canvas.selecting.paste_pressed()
+         && !editor.canvas.has_map_press(ctx)
+@@ -937,6 +937,7 @@ fn show_blocker(ctx: &egui::Context, editor: &mut Editor, target: crate::inspect
+         .canvas
+         .inspection
+         .reveal_target(editor.session.map_id(), target);
++    editor.canvas.inspection.set_mode(MapMode::Pointer);
+     editor.canvas.frame_selection(bounds);
+     ctx.request_repaint();
+ }
+diff --git i/desktop/src/workspace/brush_controls.rs w/desktop/src/workspace/brush_controls.rs
+index 1db16584..6e5d3d9b 100644
+--- i/desktop/src/workspace/brush_controls.rs
++++ w/desktop/src/workspace/brush_controls.rs
+@@ -239,7 +239,7 @@ impl OptionsBar {
+                         .style(style.clone()),
+                 );
+                 // The same controls as the bar, in the same order, as `tool_options` draws them.
+-                row.allocate_space(key.prefix.modes);
++                
+                 row.separator();
+                 row.allocate_space(key.prefix.zoom);
+                 row.separator();

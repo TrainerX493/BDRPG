@@ -1,0 +1,4 @@
+# Preserve original receipt bytes; raw mutation whitespace is intentional.
+*.patch -text -whitespace
+*.jsonl -text
+*.json -text

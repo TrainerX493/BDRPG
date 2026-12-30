@@ -51,7 +51,7 @@ fn point(h: &App, x: f32, z: f32) -> Pos2 {
 
 fn assert_selected(h: &App, label: &str, target: Option<Target>) {
     let editor = h.state();
-    assert!(editor.inventory.is_some() && editor.canvas.inspection.picking);
+    assert!(editor.inventory.is_some() && editor.canvas.inspection.picking());
     assert_eq!(editor.canvas.inspection.current(&editor.session), target);
     assert_eq!(editor.canvas.diagnostics.selected().unwrap().label, label);
     let row = h.get_by_role_and_label(Role::Button, label);

@@ -715,7 +715,7 @@ fn settle(ctx: &egui::Context, editor: &mut Editor, interrupted: bool) {
     }
     if interrupted || editor.dialog.is_some() {
         editor.canvas.close_palette();
-        editor.canvas.selecting.interrupt();
+        editor.canvas.interrupt_primary();
     }
 }
 

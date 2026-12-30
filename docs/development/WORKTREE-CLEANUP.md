@@ -10,6 +10,10 @@ PRs are squash-merged, so their commits never reach `master`. When a worktree ha
 
 Nothing runs it automatically. Claude Code fires its `SessionEnd` hook whenever its process exits, and T3 Code resumes the same session, with the same scratchpad, in a new process, so a session-end hook would delete a live conversation's scratchpad.
 
+## Generated targets
+
+[Generated-target retirement](GENERATED-CLEANUP.md) is a separate opt-in, report-only prototype for exact newly registered Cargo targets. It does not change the manual scratch/worktree procedure, enable live removal or treat a process exit or age as handback.
+
 ## Closed PR branches
 
 - **PRs closed without merging.** Delete the head branch only when it belongs to this repository (`gh pr view <n> -R TrainerX493/BDRPG --json headRepositoryOwner --jq .headRepositoryOwner.login` prints `TrainerX493`) and no open PR uses it as its base (`gh pr list -R TrainerX493/BDRPG --state open --base <branch>` is empty). Name every ref in full, so the push fails if the branch moved or is gone and can never touch a tag: `git push --force-with-lease="refs/heads/<branch>:<PR head>" git@github.com:TrainerX493/BDRPG.git --delete "refs/heads/<branch>"`. The lease only adds that check; it is not a force-push. Leave branches in forks alone.
