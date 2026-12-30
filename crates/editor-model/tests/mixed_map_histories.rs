@@ -5,11 +5,14 @@
 //! every map, not only the open one: all authored records with their IDs, the revision, Undo
 //! and Redo, the IDs that may not come back, and whether the project counts as saved. Where a
 //! signed Bend model covers the edits, src/bend_histories.rs asks the model itself. The module
-//! `map_work` asks the model of MH1 which map an edit changes, and what Undo and Redo keep.
+//! `map_work` asks the model of MH1 which map an edit changes, and what Undo and Redo keep, and
+//! `given_numbers` that of ID1 which number each floor, side and portal has.
 #![cfg(not(target_family = "wasm"))]
 
 #[path = "../../../tests/common/mod.rs"]
 mod common;
+#[cfg(target_os = "linux")]
+mod given_numbers;
 #[cfg(target_os = "linux")]
 mod map_work;
 
@@ -1020,6 +1023,66 @@ impl Editor {
 
     fn map(&self) -> &Authored {
         &self.here().now.map
+    }
+
+    /// What a change makes of the open map, with the new portals, before the [`Session`] is asked.
+    /// None when the editor refuses it.
+    #[cfg(target_os = "linux")]
+    fn drawn(&self, command: &Command) -> Option<(Authored, Vec<(Place, Place)>)> {
+        let mut next = self.map().clone();
+        let mut portals = Vec::new();
+        match *command {
+            Command::Release => {
+                next.draw(self.drag.unwrap()).ok()?;
+            }
+            Command::Fill { seed, mode, finish } if editable(seed.2) => {
+                next.fill(seed, mode, finish)?;
+            }
+            // Read-only. And doors are 2.2 m and need a lintel.
+            Command::Fill { .. } | Command::WallHeight(_, 2_000) => return None,
+            Command::WallHeight(_, mm) => next.dimensions.wall_height_mm = mm,
+            Command::OuterWalls(on) => next.outer_walls = on,
+            Command::Start(id) => {
+                next.place(id)?;
+                let there = next.start.filter(|(floor, _)| *floor == id);
+                next.start = there.or(Some((id, Side::North)));
+            }
+            Command::Facing(id, facing) => {
+                next.start.filter(|(floor, _)| *floor == id)?;
+                next.start = Some((id, facing));
+            }
+            Command::Smooth(id, on) => {
+                let at = next.place(id)?;
+                if !editable(self.level) || !editable(at.2) {
+                    return None;
+                }
+                let up: Vec<_> = next.neighbors(at).filter(|to| to.2 > at.2).collect();
+                let finish = if on { Finish::Ramp } else { Finish::Step };
+                let up = up.into_iter().map(|to| (pair(at, to), finish));
+                next.finishes.extend(up);
+            }
+            Command::Paste((x, z)) => {
+                let (clip, level) = (self.clip.as_ref()?, self.level);
+                next.paste(clip, (x, z), level)?;
+                let place = |at: Place| (x + at.0, z + at.1, level + at.2);
+                portals.extend(clip.portals.iter().map(|&(a, b)| (place(a), place(b))));
+            }
+            Command::Ask(picked) => {
+                let found = next.found(picked, self.level);
+                next.remove(&found);
+            }
+            Command::Confirm { cut } => {
+                let asked = self.asked.as_ref()?;
+                let same = (asked.map, asked.revision) == (self.open, self.here().now.revision);
+                let same = same && asked.found.editable();
+                if !same || (cut && next.found(asked.picked, self.level) != asked.found) {
+                    return None;
+                }
+                next.remove(&asked.found);
+            }
+            _ => unreachable!("{command:?} changes nothing"),
+        }
+        Some((next, portals))
     }
 
     /// Mostly something that the open map can act on, sometimes something that it must refuse
