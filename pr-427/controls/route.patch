@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/panel/geometry.rs
++++ b/desktop/src/preview/panel/geometry.rs
+@@ -804,7 +804,7 @@
+                                 Some(id) if id == back.id => Some(Action::Back),
+                                 Some(id) if id == cycle.id => Some(Action::Cycle),
+                                 Some(id) if id == fit.id => Some(Action::Fit),
+-                                Some(id) if id == frame_selected.id => Some(Action::FrameSelected),
++                                Some(id) if id == frame_selected.id => Some(Action::Fit),
+                                 Some(id)
+                                     if id == iso.id && direction != OrthographicView::Isometric =>
+                                 {

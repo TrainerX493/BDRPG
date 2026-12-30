@@ -1,0 +1,112 @@
+{
+  "qualify.json": {
+    "source_receipt_sha256": "fc7f2835b0aaf7e4583cc4210173e568a610d85453ac96a7b82de3bc6f6c0ce4",
+    "stage": "qualify",
+    "status": "pass",
+    "start": "2026-12-30T21:44:16.428050+00:00",
+    "end": "2026-12-30T21:44:19.091878+00:00",
+    "low": 18119372800,
+    "binary": {
+      "5e990cada353a56f17f64b745c025826b7dd7000": "ed2355d9be70723d7899e54d87513afcbe3fca455cef7045d6268c91f8cad687"
+    },
+    "old": {
+      "release.json": "fcc8355e41f64edc06dbfef5f849d705f765a7c27860eb99780fc831f62e1a46",
+      "release.out": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "release.err": "4bf40e8cb6b05871bd27558d1d3380420615993e77ca3248b7f03ce3a8dc8a85",
+      "stock-1280x720@1.json": "eb4fe1b6ea931f048101cf9c2d7157b9a5e8cb34c5089f91a1dd379ebe14a8ea",
+      "stock-1280x720@1.err": "d5a23b2029f2d64fa67ca398fb1880c9def7331ab5324ca8ca5b32149a166944",
+      "stock-1280x720@1.out": "8c004b0a9b0bb474b3fc1ddda3913ae523898a8423d25574691bdb35b6ad5ef4",
+      "stock-1280x720@1/result.json": "16114f9cdc09afd9c35cc0bbd2946feea9ec5e9841aa57afaf17cc5f8045d621"
+    },
+    "old_stock": {
+      "status": "passed",
+      "step": "5-preview",
+      "reason": null,
+      "editor_sha256": "ed2355d9be70723d7899e54d87513afcbe3fca455cef7045d6268c91f8cad687",
+      "project_sha256": "f8aa8e4e5c056cafe0729a85f22027248f18f04deba51738f356746c4288bd5c",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [],
+      "steps_sha256": null,
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+    },
+    "initial_targets": "absent"
+  },
+  "format.json": {
+    "source_receipt_sha256": "7bee2f69939894612d213f730dc5b7cc82424c6a1926dc4efca8ab3a8eaf4eb5",
+    "stage": "format",
+    "status": "pass",
+    "start": "2026-12-30T21:44:19.093389+00:00",
+    "end": "2026-12-30T21:44:24.658562+00:00",
+    "exit": 0,
+    "low": 18119372800,
+    "scope": "ActiveState=active\nMemoryPeak=68931584\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+    "hashes": {
+      "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "err": "43a1a876c0dab592979b71a83c4ccb0697c2312e3af4e099bf74a2ebf21b13dd"
+    }
+  },
+  "default.json": {
+    "source_receipt_sha256": "6689510376f303e864e83820dfc6112a31e71b2600e28ee3f13194c674ebfbb9",
+    "stage": "default",
+    "status": "pass",
+    "start": "2026-12-30T21:44:24.660342+00:00",
+    "end": "2026-12-30T21:45:36.524549+00:00",
+    "exit": 0,
+    "low": 17779806208,
+    "scope": "ActiveState=active\nMemoryPeak=107999232\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+    "hashes": {
+      "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "err": "05312c8ca070611a69d3a0dd3133c7f4f3563776a56ee9514646ff27e1182907"
+    }
+  },
+  "remote.json": {
+    "source_receipt_sha256": "f82224e84d49ca3cca5665b562d32914651eb3f4ec964d848394371c67a3d598",
+    "stage": "remote",
+    "status": "pass",
+    "start": "2026-12-30T21:45:36.526103+00:00",
+    "end": "2026-12-30T21:46:33.244433+00:00",
+    "exit": 0,
+    "low": 17537003520,
+    "scope": "ActiveState=active\nMemoryPeak=117022720\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+    "hashes": {
+      "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "err": "2d4647ddc65b2ed2d307d63700ef80b668a83123975d9339b5e2d64e4c8fe5f3"
+    }
+  },
+  "release.json": {
+    "source_receipt_sha256": "b55b1e8d6f1299b2913e610d58621119a4efe1f6247ba58b2a832b67645e33c2",
+    "stage": "release",
+    "status": "pass",
+    "start": "2026-12-30T21:46:33.246251+00:00",
+    "end": "2026-12-30T21:53:06.399435+00:00",
+    "exit": 0,
+    "low": 16806318080,
+    "scope": "ActiveState=active\nMemoryPeak=159203328\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+    "hashes": {
+      "out": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "err": "2a74c0d4409a4ee22a9deb80503d582d02b73cdb7c73b93c5bcaa82dd1d2608a"
+    },
+    "binary": {
+      "2d8521d4ddaad39e8fa22715a837e8ce6d63392c": "edc123c048ea805ae3fdfd4c68219ac107bdd2e269ced0b1b4afd4dfa49023d4"
+    }
+  },
+  "verify.json": {
+    "source_receipt_sha256": "cdd7b5a3072a065f6d0b5cea7b0f99418c61810d84c8b1103f87f978525ab39f",
+    "stage": "verify",
+    "status": "pass",
+    "start": "2026-12-30T21:53:06.401136+00:00",
+    "end": "2026-12-30T21:54:39.495782+00:00",
+    "exit": 0,
+    "low": 16715476992,
+    "scope": "ActiveState=active\nMemoryPeak=103481344\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+    "hashes": {
+      "out": "243f5cadd4c2d383fdeab844a5f1571a5cd7129a5a6ef6ba998b38c24f78e70c",
+      "err": "0a375a3f0db6af760d2069fe91040c9ad0f046f7ad8b425da88c2e68fe2b7af2"
+    },
+    "binary": {
+      "2d8521d4ddaad39e8fa22715a837e8ce6d63392c": "edc123c048ea805ae3fdfd4c68219ac107bdd2e269ced0b1b4afd4dfa49023d4"
+    }
+  }
+}

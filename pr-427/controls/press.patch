@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/panel/geometry.rs
++++ b/desktop/src/preview/panel/geometry.rs
+@@ -250,7 +250,7 @@
+ fn frame_button_key(target: Option<Target>) -> Option<(&'static str, u64)> {
+     match target? {
+         Target::Tile(id) => Some(("tile", id.0)),
+-        Target::CustomSurface(id) => Some(("surface", id.0)),
++        Target::CustomSurface(id) => Some(("tile", id.0)),
+         Target::Boundary(_, id) => Some(("boundary", id.0)),
+         Target::Start(_) | Target::Link(_) => None,
+     }

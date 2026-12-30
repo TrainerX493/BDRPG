@@ -1,0 +1,83 @@
+[
+  {
+    "name": "hosted-import-error.json",
+    "sha256": "84add19855108d9fcf4238f6ca2aa01174c80fec77c5cf6e901d20248dc84a05",
+    "reason": "Isolated mode removed local script imports before any commands ran.",
+    "exit": 1
+  },
+  {
+    "name": "stale-test.json",
+    "sha256": "728b96e075d2a34f2dc8828510e940abd67d7509f82ce30c6b75ec16c1acb1b5",
+    "stage": "stale-test",
+    "status": "STOP",
+    "reason": "expected rejection",
+    "exit": 101,
+    "start": "2026-12-30T21:58:20.210978+00:00",
+    "end": "2026-12-30T21:58:22.373260+00:00"
+  },
+  {
+    "name": "route-test.json",
+    "sha256": "c2dc5c9af15161747dbde637d71f1afad7b45f26f79482c44e1f5a5d361259b7",
+    "stage": "route-test",
+    "status": "STOP",
+    "reason": "expected rejection",
+    "exit": 101,
+    "start": "2026-12-30T22:01:27.487263+00:00",
+    "end": "2026-12-30T22:01:29.645153+00:00"
+  },
+  {
+    "name": "narrow-test.json",
+    "sha256": "d8c6fd0b40cf5790b8aeba943ccf9805d59b75096f396391aa33b3bcce4990f8",
+    "stage": "narrow-test",
+    "status": "STOP",
+    "reason": "expected rejection",
+    "exit": 101,
+    "start": "2026-12-30T22:04:19.727205+00:00",
+    "end": "2026-12-30T22:04:21.311984+00:00"
+  },
+  {
+    "name": "control-audit.json",
+    "sha256": "e9adfcbf91b40af54472a37d714d8d31ff0bbfd9d69b390893b99be7ea3581ea",
+    "stage": "control-audit",
+    "status": "STOP",
+    "reason": "actual patch",
+    "start": "2026-12-30T22:04:37.556925+00:00",
+    "end": "2026-12-30T22:04:39.610644+00:00"
+  },
+  {
+    "name": "native-verified.json",
+    "sha256": "1bdedddd1d5e574c83ec91c6b062279244a4b71bc8dcb549e1098c36eb69d6f3",
+    "stage": "native-verified",
+    "status": "STOP",
+    "reason": "grade refusal 1280x720@1 648",
+    "start": "2026-12-30T22:20:33.961169+00:00",
+    "end": "2026-12-30T22:20:35.562179+00:00"
+  },
+  {
+    "name": "native-checked.json",
+    "sha256": "fa58664d46ee5634a38cfdcda445f12e51b04c40412121c6b9c814a54e278141",
+    "stage": "native-checked",
+    "status": "STOP",
+    "reason": "projection 1280x720@1 door-side",
+    "start": "2026-12-30T22:20:48.270308+00:00",
+    "end": "2026-12-30T22:20:50.213078+00:00"
+  },
+  {
+    "name": "native-projections.json",
+    "sha256": "e5d3846bd9540ed1124d2a827aa40e63495e3c1fd7f2979a67fb11be32d07697",
+    "stage": "native-projections",
+    "status": "STOP",
+    "reason": "projection 1366x768@1 wall",
+    "start": "2026-12-30T22:21:19.659957+00:00",
+    "end": "2026-12-30T22:21:22.239592+00:00"
+  },
+  {
+    "name": "native-matched.json",
+    "sha256": "fbebc808776105e6279fbfca2d874e075d098ada0a94a003981affa77e20dd3a",
+    "stage": "native-matched",
+    "status": "STOP",
+    "reason": "opening refusal 1366x768@1.5 2551",
+    "start": "2026-12-30T22:21:37.502921+00:00",
+    "end": "2026-12-30T22:21:40.275314+00:00"
+  }
+]

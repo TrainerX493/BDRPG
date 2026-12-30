@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/scene/orthographic.rs
++++ b/desktop/src/preview/scene/orthographic.rs
+@@ -243,7 +243,7 @@
+                 return None;
+             }
+             let slopes = grade_walls::slopes(map, [0.; 3], f64::INFINITY);
+-            grade_walls::draw(map, &slopes, edge, &plan.blocks, include_part);
++            grade_walls::draw(map, &slopes, edge, &plan.blocks, |block, _| include_part(block, None));
+         }
+         Target::Start(_) | Target::Link(_) => return None,
+     }

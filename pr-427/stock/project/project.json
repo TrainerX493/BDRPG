@@ -1,0 +1,221 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Hall",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": true,
+        "allocations": {
+          "nodes": 82,
+          "boundaries": 106,
+          "transitions": null
+        },
+        "floors": [
+          [
+            21,
+            {
+              "x": 0,
+              "z": -2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            22,
+            {
+              "x": 0,
+              "z": -3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            23,
+            {
+              "x": 0,
+              "z": -4,
+              "level_tenths": 0
+            }
+          ],
+          [
+            30,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            31,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 20
+            }
+          ],
+          [
+            32,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 40
+            }
+          ],
+          [
+            40,
+            {
+              "x": -2,
+              "z": 1,
+              "level_tenths": 30
+            }
+          ],
+          [
+            41,
+            {
+              "x": -2,
+              "z": 2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            50,
+            {
+              "x": 4,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            60,
+            {
+              "x": -4,
+              "z": 3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            70,
+            {
+              "x": -4,
+              "z": -2,
+              "level_tenths": 0
+            }
+          ],
+          [
+            71,
+            {
+              "x": -4,
+              "z": -2,
+              "level_tenths": 160
+            }
+          ],
+          [
+            80,
+            {
+              "x": 3,
+              "z": -3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            81,
+            {
+              "x": 4,
+              "z": -3,
+              "level_tenths": 0
+            }
+          ],
+          [
+            82,
+            {
+              "x": 62,
+              "z": 1,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [
+          30,
+          31
+        ],
+        "boundaries": [
+          {
+            "floor": 41,
+            "side": "south",
+            "boundary": {
+              "id": 101,
+              "kind": "opening"
+            }
+          },
+          {
+            "floor": 50,
+            "side": "north",
+            "boundary": {
+              "id": 103,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 50,
+            "side": "south",
+            "boundary": {
+              "id": 102,
+              "kind": "door"
+            }
+          },
+          {
+            "floor": 60,
+            "side": "east",
+            "boundary": {
+              "id": 105,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 60,
+            "side": "west",
+            "boundary": {
+              "id": 104,
+              "kind": "door"
+            }
+          },
+          {
+            "floor": 80,
+            "side": "north",
+            "boundary": {
+              "id": 106,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 21,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

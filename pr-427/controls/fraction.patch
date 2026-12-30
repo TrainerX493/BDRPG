@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/scene/orthographic.rs
++++ b/desktop/src/preview/scene/orthographic.rs
+@@ -203,7 +203,7 @@
+         Target::CustomSurface(id) => include_part(
+             custom_rectangle(
+                 *layout.custom_surfaces().get(&id)?,
+-                layout.subdivisions(),
++                layout.subdivisions() / 2,
+                 dims,
+             ),
+             None,

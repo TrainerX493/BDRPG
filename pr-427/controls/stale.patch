@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/scene/orthographic.rs
++++ b/desktop/src/preview/scene/orthographic.rs
+@@ -236,7 +236,7 @@
+             let plan = map
+                 .boundaries()
+                 .iter()
+-                .find(|plan| plan.edge == edge && plan.boundary.id == id)?;
++                .find(|plan| plan.edge == edge)?;
+             if !matches!(plan.boundary.kind, BoundaryKind::Wall | BoundaryKind::Door)
+                 || plan.blocks.is_empty()
+             {

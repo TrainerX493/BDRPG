@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/scene/orthographic.rs
++++ b/desktop/src/preview/scene/orthographic.rs
+@@ -484,7 +484,7 @@
+             // Imported custom rectangles may be smaller than the camera's
+             // absolute span limit. Fit at that limit instead of offering an
+             // unusable camera or manufacturing physical thickness.
+-            .min(short_side(size)? / MIN_SPAN_METRES);
++            .min(short_side(size)? / (MIN_SPAN_METRES * 100.));
+         (pixels_per_meter.is_finite() && pixels_per_meter > 0.).then_some(Self {
+             view,
+             size,

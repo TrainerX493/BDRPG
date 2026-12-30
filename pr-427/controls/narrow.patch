@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/panel/geometry.rs
++++ b/desktop/src/preview/panel/geometry.rs
+@@ -265,7 +265,7 @@
+     // Reserve one ordinary button-sized slot in the parent wrapped row:
+     // nesting an independently wrapping child inside that row can advance
+     // the parent to another row a second time, stealing image height.
+-    let caption = egui::WidgetText::from("Frame").into_galley(
++    let caption = egui::WidgetText::from("Frame selected").into_galley(
+         ui,
+         Some(egui::TextWrapMode::Extend),
+         f32::INFINITY,

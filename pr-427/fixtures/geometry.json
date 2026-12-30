@@ -1,0 +1,298 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 3,
+  "maps": [
+    {
+      "id": 1,
+      "name": "First",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 8,
+          "boundaries": 9,
+          "transitions": 10
+        },
+        "floors": [
+          [
+            7,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            8,
+            {
+              "x": 18,
+              "z": 9,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "north",
+            "boundary": {
+              "id": 7,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 7,
+            "side": "east",
+            "boundary": {
+              "id": 8,
+              "kind": "door"
+            }
+          },
+          {
+            "floor": 7,
+            "side": "west",
+            "boundary": {
+              "id": 9,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "id": 10,
+            "kind": "portal",
+            "from": 7,
+            "to": 8
+          }
+        ],
+        "start": {
+          "floor": 7,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 6,
+          "last_surface_id": 7,
+          "last_anchor_id": 0,
+          "surfaces": [
+            [
+              7,
+              {
+                "min": [
+                  33,
+                  -14
+                ],
+                "max": [
+                  45,
+                  -2
+                ],
+                "level_tenths": 7
+              }
+            ]
+          ],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Second",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 8,
+          "boundaries": 9,
+          "transitions": 10
+        },
+        "floors": [
+          [
+            7,
+            {
+              "x": -5,
+              "z": 8,
+              "level_tenths": 0
+            }
+          ],
+          [
+            8,
+            {
+              "x": 8,
+              "z": -8,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "north",
+            "boundary": {
+              "id": 7,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 7,
+            "side": "east",
+            "boundary": {
+              "id": 8,
+              "kind": "door"
+            }
+          },
+          {
+            "floor": 7,
+            "side": "west",
+            "boundary": {
+              "id": 9,
+              "kind": "opening"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "id": 10,
+            "kind": "portal",
+            "from": 7,
+            "to": 8
+          }
+        ],
+        "start": {
+          "floor": 7,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 6,
+          "last_surface_id": 7,
+          "last_anchor_id": 0,
+          "surfaces": [
+            [
+              7,
+              {
+                "min": [
+                  -19,
+                  3
+                ],
+                "max": [
+                  -8,
+                  12
+                ],
+                "level_tenths": -13
+              }
+            ]
+          ],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 3,
+      "name": "Grade",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 3,
+          "boundaries": 3,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            2,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 30
+            }
+          ],
+          [
+            3,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 60
+            }
+          ]
+        ],
+        "smooth_uphill": [
+          1,
+          2
+        ],
+        "boundaries": [
+          {
+            "floor": 2,
+            "side": "south",
+            "boundary": {
+              "id": 2,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 2,
+            "side": "north",
+            "boundary": {
+              "id": 3,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": null,
+        "layout": {
+          "subdivisions": 6,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

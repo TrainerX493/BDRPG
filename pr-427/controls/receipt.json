@@ -1,0 +1,103 @@
+{
+  "source_receipt_sha256": "9c62c256cde64361e53265c1aff3c549006d8d0cf2bd3e433e6f34955148420c",
+  "controls": {
+    "fraction": {
+      "test": "preview::scene::orthographic::tests::selected_fit_uses_typed_flat_tile_and_fractional_surface_vertices",
+      "executable_sha256": "c843d27780f838aea27c2d5fd6930a980ec50dda25018ea2ab34c6d46d6af90e",
+      "actual_patch_sha256": "1999e230614bde612947aadcfd32f69e4b8674bef6c72c0d3ed52e7ceb6ea93e",
+      "receipt_sha256": "2e277842528a7e98057f3348ebc27b4ed84f0a04395dd4d77a571c17ba207abc",
+      "actual_compile_exit": 0,
+      "actual_test_exit": 101,
+      "original_test_status": "pass",
+      "raw_test_hashes": {
+        "out": "dabe79093baadb73ff6c8e958c7e11c9d0d8e37e471907f05a67bbced238f8c6",
+        "err": "6cafeff472475eef4970841203f1fbf49f1d8d375f756ece8466f34389aa070b"
+      },
+      "assertion": "thread 'preview::scene::orthographic::tests::selected_fit_uses_typed_flat_tile_and_fractional_surface_vertices' panicked at src/preview/scene/orthographic.rs:865:9:\n6.075204325411794 != 3.037602162705897\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    "slope": {
+      "test": "preview::scene::orthographic::tests::selected_fit_uses_actual_sloped_wall_and_door_vertices",
+      "executable_sha256": "244c1229993f3cefa1f2a3cd4ff1a0d5110f9b98086ce1a431e66c16d8481274",
+      "actual_patch_sha256": "65d0169f4364620d60f337e8aa8e2a8127184ebba56bc8741a6bab09da422692",
+      "receipt_sha256": "bd5b0923811dddbc4ed547fa43383629cdb690115a7620369c8c302aaeee273a",
+      "actual_compile_exit": 0,
+      "actual_test_exit": 101,
+      "original_test_status": "pass",
+      "raw_test_hashes": {
+        "out": "f191812d73cf6ce4172d8ee618114b5fbc24253c925b4a6dd8f4e46216bea83c",
+        "err": "f25d0192b11305e759b0e4e514020d6c22994c76a158135e1da6b2d5bd501e4a"
+      },
+      "assertion": "thread 'preview::scene::orthographic::tests::selected_fit_uses_actual_sloped_wall_and_door_vertices' panicked at src/preview/scene/orthographic.rs:865:9:\n4.500009565340308 != 3.108254029668048\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    "stale": {
+      "test": "preview::scene::orthographic::tests::selected_fit_refuses_nonphysical_missing_and_stale_typed_targets",
+      "executable_sha256": "3d07a7b0d61ce1a061540540941505c6b519d00b5fec7a2e17009c8a08005684",
+      "actual_patch_sha256": "8527d352254783e25ffa41ef9b576af1bdb2f974231ad03b7d19235d7a1bbe20",
+      "receipt_sha256": "728b96e075d2a34f2dc8828510e940abd67d7509f82ce30c6b75ec16c1acb1b5",
+      "actual_compile_exit": 0,
+      "actual_test_exit": 101,
+      "original_test_status": "STOP",
+      "raw_test_hashes": {
+        "out": "52aaa5794d90f2bb5bff118eb3652054659a11bd99dcc944b2a7ba5f7bdd75e3",
+        "err": "307ff4af0b5405205ba456e26c69323b3e1fb20ced99a01f7ef234f6be801c9e"
+      },
+      "assertion": "thread 'preview::scene::orthographic::tests::selected_fit_refuses_nonphysical_missing_and_stale_typed_targets' panicked at src/preview/scene/orthographic.rs:2198:13:\nBoundary(Edge { start: [0, 1], end: [1, 1], level: Elevation(0) }, BoundaryId(1))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    "tiny": {
+      "test": "preview::scene::orthographic::tests::selected_fit_of_tiny_extreme_rectangle_stays_finite_in_all_views",
+      "executable_sha256": "277cb7c26c66c1dfb354e6f806bccf36be66dd7b9704ec14a457a6e15fa785c7",
+      "actual_patch_sha256": "8da561c44732e39b88d556f6fbe1151da1d7413008582cbd10aaad82d5ce3497",
+      "receipt_sha256": "5bfddd357f97e78b7b13313c5884151e6fc1f2d5423fda6f0edcdf86c7c82bd3",
+      "actual_compile_exit": 0,
+      "actual_test_exit": 101,
+      "original_test_status": "pass",
+      "raw_test_hashes": {
+        "out": "0571a83ec46e3f94ac5b40dfef28efb95f0f5b9ad5a0ad50879f470eaff1e020",
+        "err": "7a6d2a4097153f3437e3acf75f268e75f9fa675a9f24e295d302bc6f529c9b14"
+      },
+      "assertion": "thread 'preview::scene::orthographic::tests::selected_fit_of_tiny_extreme_rectangle_stays_finite_in_all_views' panicked at src/preview/scene/orthographic.rs:865:9:\n0.0001 != 0.000001\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    "route": {
+      "test": "preview::panel::tests::geometry::geometry_frame_selected_uses_exact_typed_target_and_keeps_global_fit",
+      "executable_sha256": "e5e20d080c0bf0d65bce6bcab2e4e141f175ca8e19774df821ee83aaa7db161d",
+      "actual_patch_sha256": "5f397e829056eaea86398e4a930466c08b3d181edf701fe99b68cdfd96897dc5",
+      "receipt_sha256": "c2dc5c9af15161747dbde637d71f1afad7b45f26f79482c44e1f5a5d361259b7",
+      "actual_compile_exit": 0,
+      "actual_test_exit": 101,
+      "original_test_status": "STOP",
+      "raw_test_hashes": {
+        "out": "72042e40d57108dcf19d2092114c9738fcfd8718884bc828986d5b496ee9889f",
+        "err": "64252c2b74578847e38ea2da22cee57669e27f88e586cbcf0c7ec0ba5c22ae86"
+      },
+      "assertion": "thread 'preview::panel::tests::geometry::geometry_frame_selected_uses_exact_typed_target_and_keeps_global_fit' panicked at src/preview/panel/tests/geometry.rs:2034:17:\nassertion `left == right` failed: 1× Front Tile(NodeId(7))\n  left: None\n right: Some(OrthographicCamera { center: [1.0, 0.0], span: 1.8474215842636896, min_span: 0.1154638490164806, max_span: 29.558745348219034 })\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    "press": {
+      "test": "preview::panel::tests::geometry::geometry_frame_selected_refuses_stale_unsupported_and_held_target_changes",
+      "executable_sha256": "296ff4210de9475b275998470cf2ac31517ba0ca2669d9353a5607ac1eeb3a64",
+      "actual_patch_sha256": "7c49de21a86df8fbfb36d564482dc137fe93edce7c1b3a2151ef608808e67839",
+      "receipt_sha256": "8356f594158e1283c29828e76519d3823f8135efa39744c8e5817dcd4ec033fc",
+      "actual_compile_exit": 0,
+      "actual_test_exit": 101,
+      "original_test_status": "pass",
+      "raw_test_hashes": {
+        "out": "2ea648fa8cb1b23d6fba2a5d4f073a1b2957de79535023deb289a7fa8a8a7f90",
+        "err": "268bd69b5691b16bea1b05c4ae051a4e4a54a764130d83ff4deb7941e36f72f3"
+      },
+      "assertion": "thread 'preview::panel::tests::geometry::geometry_frame_selected_refuses_stale_unsupported_and_held_target_changes' panicked at src/preview/panel/tests/geometry.rs:2195:9:\nassertion `left == right` failed\n  left: ImageKey { map: MapId(1), revision: 0, direction: Front, raster: [342, 278], camera: Some(OrthographicCamera { center: [13.0, -0.175], span: 3.6948431685273793, min_span: 0.2309276980329612, max_span: 59.11749069643807 }) }\n right: ImageKey { map: MapId(1), revision: 0, direction: Front, raster: [342, 278], camera: None }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    "narrow": {
+      "test": "preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture",
+      "executable_sha256": "9804cb22332b2f330a8285b99d6fd8500483720080a5b11de146174ca7075fdc",
+      "actual_patch_sha256": "afa771c07b353e90bb6e52767c635e6e676c40a946ab4f2dc8e7086cf819a02b",
+      "receipt_sha256": "d8c6fd0b40cf5790b8aeba943ccf9805d59b75096f396391aa33b3bcce4990f8",
+      "actual_compile_exit": 0,
+      "actual_test_exit": 101,
+      "original_test_status": "STOP",
+      "raw_test_hashes": {
+        "out": "4cd9605d90e9b09b7c78a4cca87c09eb71713c5e1c2d9eb49c6ff15ddd86b66b",
+        "err": "11a1bb4cd8a6eae1529f089c28c8b8187bf253c929b52ea54d5946da70ebb5f7"
+      },
+      "assertion": "thread 'preview::panel::tests::geometry::geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture' panicked at src/preview/panel/tests/geometry.rs:589:13:\nFrame at scale 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    }
+  }
+}
