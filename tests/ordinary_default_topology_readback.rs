@@ -35,7 +35,7 @@ fn site(z: i32, ticks: i32) -> Cell {
     }
 }
 
-/// A map of these floors with automatic walls, saved and opened again.
+/// A map of these floors with Auto Wall preference on but no wall records, saved and opened again.
 fn saved(rows: &[(u64, i32, i32)]) -> Dungeon {
     let mut edits = vec![Edit::SetExteriorWalls(true)];
     edits.extend(
