@@ -197,7 +197,7 @@ fn geometry_cycles_in_the_stopped_dock_without_authoring_or_playing() {
         assert_eq!(e.session.orientation(), orientation);
         assert_eq!(e.canvas.selecting.selection(map), Some(selected));
         assert_eq!(e.inspected(), Some(tile));
-        assert!(e.canvas.inspection.picking);
+        assert!(e.canvas.inspection.picking());
         assert!(e.play.walk.is_none());
         assert!(e.session.unsaved() && e.session.can_undo() && e.session.can_redo());
         assert_eq!(std::fs::read(&manifest).unwrap(), saved);

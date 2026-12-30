@@ -1464,10 +1464,12 @@ fn show_authored_blockers_selects_and_frames_without_authoring_or_moving() {
     use egui::containers::panel::PanelState;
 
     for scale in [1., 1.5] {
-        for (kind, label, picking) in [
-            (Some(BoundaryKind::Wall), "Show wall", false),
-            (Some(BoundaryKind::Door), "Show door", true),
-            (None, "Show tile", false),
+        use crate::canvas::MapMode;
+        for (kind, label, mode) in [
+            (Some(BoundaryKind::Wall), "Show wall", MapMode::Pencil),
+            (Some(BoundaryKind::Door), "Show door", MapMode::Pointer),
+            (None, "Show tile", MapMode::Pencil),
+            (Some(BoundaryKind::Wall), "Show wall", MapMode::Move),
         ] {
             let root = tempfile::tempdir().unwrap();
             let (mut e, target) = blocked_hall(root.path(), kind);
@@ -1508,8 +1510,8 @@ fn show_authored_blockers_selects_and_frames_without_authoring_or_moving() {
             let copied = e.session.clipboard().unwrap().clone();
             let orientation = e.session.orientation();
             e.canvas.inspection.select(map, Target::Tile(NodeId(8)));
-            e.canvas.inspection.set_picking(picking);
-            if picking {
+            e.canvas.inspection.set_mode(mode);
+            if mode == MapMode::Pointer {
                 e.inventory = Some(Default::default());
             }
             let mut h = harness_at(e, scale);
@@ -1547,7 +1549,7 @@ fn show_authored_blockers_selects_and_frames_without_authoring_or_moving() {
             assert_eq!(walk.blocking_target(&e.session), Ok(target));
             assert!(e.inventory.is_some());
             assert_eq!(e.canvas.inspection.current(&e.session), Some(target));
-            assert_eq!(e.canvas.inspection.picking, picking);
+            assert_eq!(e.canvas.mode(), mode);
             let bounds = target.bounds(e.session.map().dungeon()).unwrap();
             assert_eq!(e.canvas.drawn.unwrap().1.center, bounds.center().to_vec2());
             assert_eq!(e.canvas.selecting.selection(map), Some(selected));

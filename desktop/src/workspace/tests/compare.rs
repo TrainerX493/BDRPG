@@ -227,7 +227,7 @@ fn script(compare: Option<crate::compare::Settings>) -> (Outcome, Color32) {
     h.hover_at(lone);
     h.run();
     let hover = captions(&h);
-    h.state_mut().canvas.inspection.picking = true;
+    h.state_mut().canvas.inspection.set_picking(true);
     press(&mut h, lone, lone);
     let a = tile(&h, 6, 1);
     h.hover_at(a);
@@ -243,7 +243,7 @@ fn script(compare: Option<crate::compare::Settings>) -> (Outcome, Color32) {
         inspected: format!(
             "{:?} {}",
             editor.canvas.inspection.current(s),
-            editor.canvas.inspection.picking
+            editor.canvas.inspection.picking()
         ),
         hover,
         pick_hover,

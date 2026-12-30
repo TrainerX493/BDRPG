@@ -11,7 +11,7 @@ mod tabs;
 
 pub use brush_controls::OptionsBar;
 
-use crate::canvas::{MapInteraction, MapViewControls, ZoomStep};
+use crate::canvas::{MapInteraction, MapMode, MapViewControls, ZoomStep};
 use crate::dialogs::Dialog;
 use crate::elevation::{display_elevation, editable_display_range};
 use crate::shortcuts::Action;
@@ -76,6 +76,18 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
+    let ctx = root.ctx();
+    let move_allowed = root.is_enabled()
+        && inventory::allowed(ctx, editor)
+        && !ctx.text_edit_focused()
+        && !editor
+            .number_fields
+            .iter()
+            .copied()
+            .chain([find_id()])
+            .any(|id| ctx.memory(|m| m.has_focus(id) || m.had_focus_last_frame(id)))
+        && !egui::Popup::is_any_open(ctx);
+    editor.canvas.preclaim_move(ctx, move_allowed);
     // Every number field drawn below adds itself again.
     editor.number_fields.clear();
     // Before any panel draws, so no control or legend shows a deleted reference.
@@ -205,7 +217,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
                 // The elevation field must still run its shared focus/draft
                 // lifecycle. tool_options guards its non-field commands.
                 tabs::show(ui, editor);
-                let controls = tool_options(ui, editor);
+                let controls = tool_options(ui, editor, move_allowed);
                 let layers_menu = compare::bar(ui, editor, controls.elevation);
                 (controls, layers_menu)
             })
@@ -404,6 +416,9 @@ fn menu_action(ui: &mut egui::Ui, editor: &mut Editor, action: Action, label: &s
         hint += &editor.keymap.hint(Action::AlternateRedo);
     }
     if inventory::clicked(&ui.add_enabled(enabled, Button::new(label).right_text(hint))) {
+        if action == Action::Paste {
+            editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+        }
         action.run(editor);
     }
 }
@@ -433,8 +448,10 @@ fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
             && inventory::allowed(ui.ctx(), editor)
         {
             editor.inventory = None;
-            editor.canvas.inspection.set_picking(false);
             editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+            editor
+                .canvas
+                .change_mode(&mut editor.session, MapMode::Pencil);
         }
         let outliner = ui
             .add_enabled(
@@ -444,9 +461,10 @@ fn project_panel(ui: &mut egui::Ui, editor: &mut Editor, collapse: &mut bool) {
             .on_disabled_hover_text("Finish renaming the map first")
             .on_hover_text("Inspect the open map. Choose a brush to paint again.");
         if inventory::clicked(&outliner) && inventory::allowed(ui.ctx(), editor) {
-            editor.session.cancel_stroke();
             editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
-            editor.canvas.inspection.set_picking(true);
+            editor
+                .canvas
+                .change_mode(&mut editor.session, MapMode::Pointer);
             editor.canvas.inspection.reveal = true;
             editor.inventory.get_or_insert_default();
         }
@@ -863,7 +881,7 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
                 let brush = ui
                     .add(
                         Button::selectable(
-                            !editor.canvas.inspection.picking && editor.session.tool == tool,
+                            editor.canvas.mode() == MapMode::Pencil && editor.session.tool == tool,
                             name,
                         )
                         .right_text(editor.keymap.hint(action))
@@ -876,7 +894,7 @@ fn brushes_panel(ui: &mut egui::Ui, editor: &mut Editor) {
                 // lost to that map click (`a_brush_button_cannot_retarget_an_earlier_map_click`).
                 // Other guarded buttons drop both clicks: losing a click is the safe failure.
                 let picked = if editor.inventory.is_none() {
-                    inventory::clicked_last(&brush)
+                    inventory::clicked_last(&brush) && inventory::can_track_press(ui.ctx(), editor)
                 } else {
                     inventory::clicked(&brush) && inventory::allowed(ui.ctx(), editor)
                 };
@@ -892,6 +910,7 @@ fn blocker_input_allowed(ctx: &egui::Context, editor: &Editor) -> bool {
     inventory::allowed(ctx, editor)
         && editor.session.stroke().is_none()
         && !editor.canvas.selecting.marquee_active()
+        && !editor.canvas.move_active()
         && !editor.canvas.selecting.pasting()
         && !editor.canvas.selecting.paste_pressed()
         && !editor.canvas.has_map_press(ctx)
@@ -1152,7 +1171,7 @@ fn add_map_button_width(ui: &egui::Ui) -> f32 {
     ui.fonts_mut(|fonts| fonts.glyph_width(&font, '+')) + 2. * ui.spacing().button_padding.x
 }
 
-fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
+fn tool_options(ui: &mut egui::Ui, editor: &mut Editor, move_allowed: bool) -> MapViewControls {
     let marking = editor.canvas.right_claimed(ui.ctx().cumulative_pass_nr());
     let secondary_enabled = editor.was_focused
         && editor.dialog.is_none()
@@ -1173,38 +1192,54 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
     let level = ui
         .vertical(|ui| {
             let row = ui.horizontal_wrapped(|ui| {
-                let session = &mut editor.session;
                 // Taken before the spacing changes it, since that makes a new style every frame.
                 let base_style = ui.style().clone();
                 ui.spacing_mut().item_spacing.x = 4.;
-                let zoom_controls = ui.horizontal(|ui| {
-                    ui.strong("Zoom");
-                    let width = add_map_button_width(ui);
-                    for (step, glyph, label) in [
-                        (ZoomStep::In, "+", "Zoom in"),
-                        (ZoomStep::Out, "−", "Zoom out"),
-                    ] {
-                        let button = ui.add_enabled(
-                            navigation_enabled,
-                            Button::new(glyph).small().min_size(vec2(width, 0.0)),
-                        );
-                        button.widget_info(|| {
-                            egui::WidgetInfo::labeled(
-                                egui::WidgetType::Button,
-                                button.enabled(),
-                                label,
-                            )
-                        });
-                        if button
-                            .on_hover_text(format!("{label} around the center of Map View"))
-                            .clicked()
-                        {
-                            zoom = Some(step);
-                        }
-                    }
-                });
+                // Register modes before Zoom, retaining the established
+                // reverse Tab path from Elevation to Zoom out.
+                let modes = mode_controls(ui, editor);
                 ui.separator();
-                ui.label(elevation_label(editor.canvas.inspection.picking));
+                let width = add_map_button_width(ui);
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                let title_width = ui.fonts_mut(|f| {
+                    f.layout_no_wrap("Zoom".into(), font, Color32::WHITE)
+                        .size()
+                        .x
+                });
+                // Reserve the whole group, like the spinner below, before
+                // its child draws; it cannot extend past a narrow wrap.
+                let (_, zoom_rect) = ui.allocate_space(vec2(
+                    title_width + 2. * width + 2. * ui.spacing().item_spacing.x + 4.,
+                    ui.spacing().interact_size.y,
+                ));
+                let mut zoom_ui = ui.new_child(
+                    egui::UiBuilder::new()
+                        .id_salt("map_zoom")
+                        .max_rect(zoom_rect)
+                        .layout(Layout::left_to_right(Align::Center)),
+                );
+                zoom_ui.strong("Zoom");
+                for (step, glyph, label) in [
+                    (ZoomStep::In, "+", "Zoom in"),
+                    (ZoomStep::Out, "−", "Zoom out"),
+                ] {
+                    let button = zoom_ui.add_enabled(
+                        navigation_enabled,
+                        Button::new(glyph).small().min_size(vec2(width, 0.0)),
+                    );
+                    button.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::WidgetType::Button, button.enabled(), label)
+                    });
+                    if button
+                        .on_hover_text(format!("{label} around the center of Map View"))
+                        .clicked()
+                    {
+                        zoom = Some(step);
+                    }
+                }
+                ui.separator();
+                let session = &mut editor.session;
+                ui.label(elevation_label(editor.canvas.mode() != MapMode::Pencil));
                 let map_press = editor.canvas.has_map_press(ui.ctx());
                 let (field, band) = elevation::widths(ui, session.elevation);
                 let row = ui.spacing().interact_size.y;
@@ -1266,15 +1301,20 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
                 let mut controls =
                     brush_controls::BrushControls::read(session, &editor.canvas.selecting, level);
                 let prefix = brush_controls::Prefix {
-                    zoom: zoom_controls.response.rect.size(),
+                    zoom: zoom_rect.size(),
+                    modes,
                     spinner: rect.size(),
                     band: band.rect.size(),
                 };
                 let tallest = editor
                     .options_bar
                     .tallest(ui, &base_style, &prefix, &controls);
-                if editor.canvas.inspection.picking {
+                if editor.canvas.inspection.picking() {
                     inspect_options(ui);
+                    return (level, tallest);
+                }
+                if editor.canvas.mode() == MapMode::Move {
+                    move_options(ui);
                     return (level, tallest);
                 }
                 if editor.canvas.selecting.pasting() {
@@ -1336,6 +1376,7 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor) -> MapViewControls {
         elevation: level,
         zoom,
         navigation_enabled,
+        move_enabled: move_allowed && !ui.ctx().text_edit_focused(),
         secondary_enabled,
     }
 }
@@ -1385,7 +1426,86 @@ fn paint_finish(smooth: bool) -> &'static str {
     }
 }
 
-/// The label before the elevation field. Inspect names the height that a pick paints at.
+/// Mode buttons are grouped so that a narrow toolbar wraps all three together.
+fn mode_controls(ui: &mut egui::Ui, editor: &mut Editor) -> egui::Vec2 {
+    let allowed = inventory::allowed(ui.ctx(), editor) && !egui::Popup::is_any_open(ui.ctx());
+    let modes = [
+        (
+            MapMode::Pencil,
+            "Pencil",
+            "Paint or Select with the retained brush",
+        ),
+        (
+            MapMode::Pointer,
+            "Pointer",
+            "Inspect an item; click again to cycle",
+        ),
+        (MapMode::Move, "Move", "Left-drag to pan the Map View"),
+    ];
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let padding = ui.spacing().button_padding.x;
+    let row = ui.spacing().interact_size.y;
+    let widths = modes.map(|(_, label, _)| {
+        ui.fonts_mut(|f| {
+            f.layout_no_wrap(label.into(), font.clone(), Color32::WHITE)
+                .size()
+                .x
+        })
+        .ceil()
+            + 2. * padding
+            + 2.
+    });
+    let (_, rect) = ui.allocate_space(vec2(
+        widths.iter().sum::<f32>() + 2. * ui.spacing().item_spacing.x,
+        row,
+    ));
+    let mut child = ui.new_child(
+        egui::UiBuilder::new()
+            .id_salt("map_modes")
+            .max_rect(rect)
+            .layout(Layout::left_to_right(Align::Center)),
+    );
+    if !allowed {
+        child.disable();
+    }
+    let ui = &mut child;
+    for ((mode, label, hint), width) in modes.into_iter().zip(widths) {
+        let response = ui
+            .add_sized(
+                vec2(width, row),
+                Button::selectable(editor.canvas.mode() == mode, label).truncate(),
+            )
+            .on_hover_text(hint);
+        // A Space/Enter already accepted by egui for this focused mode
+        // button takes priority over an unfinished map gesture even if
+        // its release completed a click in the same pass.
+        let keyboard = response.clicked()
+            && ui.memory(|m| m.had_focus_last_frame(response.id))
+            && ui.input(|i| {
+                i.focused
+                    && !i.key_pressed(Key::Escape)
+                    && !i.events.contains(&egui::Event::WindowFocused(false))
+                    && (i.key_pressed(Key::Space) || i.key_pressed(Key::Enter))
+            })
+            && editor.canvas.primary_batch_on_map(ui.ctx());
+        if (inventory::clicked_last(&response) || keyboard)
+            && (editor.canvas.mode() != mode
+                || mode == MapMode::Pencil && editor.canvas.selecting.pasting())
+            && inventory::allowed(ui.ctx(), editor)
+        {
+            editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+            editor.canvas.change_mode(&mut editor.session, mode);
+            if mode == MapMode::Pointer {
+                editor.inventory.get_or_insert_default();
+                editor.canvas.inspection.reveal = true;
+            }
+            ui.ctx().request_repaint();
+        }
+    }
+    rect.size()
+}
+
+/// The label before the elevation field. Non-Pencil modes retain the paint height.
 fn elevation_label(inspecting: bool) -> &'static str {
     if inspecting {
         "Paint elevation"
@@ -1395,8 +1515,11 @@ fn elevation_label(inspecting: bool) -> &'static str {
 }
 
 fn inspect_options(ui: &mut egui::Ui) {
-    ui.strong("Inspect");
-    ui.label("Click again to cycle. Choose a brush to paint.");
+    ui.label("Click again to cycle. Choose Pencil to paint.");
+}
+
+fn move_options(ui: &mut egui::Ui) {
+    ui.label("Left-drag to pan. Choose Pencil to paint.");
 }
 
 /// Returns whether Turn right and Mirror were clicked. `keys` gives their hover hints; the bar's

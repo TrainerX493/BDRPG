@@ -1,5 +1,7 @@
 //! Selection, copy, cut, delete and paste through the real workspace and shortcuts.
 
+mod modes;
+
 use super::*;
 use bdrpg::dungeon::{
     Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId, Transition, TransitionId,
@@ -1287,7 +1289,7 @@ fn the_palette_and_inspection_stop_placing_but_keep_the_copy() {
         } else {
             h.get_by_label(target).click();
             h.run();
-            assert!(h.state().canvas.inspection.picking);
+            assert!(h.state().canvas.inspection.picking());
         }
         click(&mut h, spot, PointerButton::Primary);
         assert_eq!(h.state().session.revision(), 0, "{target}");
@@ -1299,7 +1301,7 @@ fn the_palette_and_inspection_stop_placing_but_keep_the_copy() {
         key(&mut h, Modifiers::NONE, egui::Key::Escape);
         key(&mut h, Modifiers::COMMAND, egui::Key::V);
         assert!(h.state().canvas.selecting.pasting());
-        assert!(!h.state().canvas.inspection.picking);
+        assert!(!h.state().canvas.inspection.picking());
         click(&mut h, spot, PointerButton::Primary);
         assert_eq!(floors(&h), 12);
     }
@@ -1524,7 +1526,7 @@ fn short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_m
         short_right_at(&mut h, at);
         assert_eq!(h.state().inspected(), Some(expected), "{expected:?}");
         assert!(h.state().inventory.is_some() && h.state().right_open);
-        assert!(!h.state().canvas.inspection.picking);
+        assert!(!h.state().canvas.inspection.picking());
         assert_eq!(h.state().session.tool, Tool::Wall);
     }
     // Near a painted edge the authored side precedes the floor, exactly as Inspect.
@@ -1538,7 +1540,7 @@ fn short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_m
     let at = tile_center(&h, 6, 0);
     short_right_at(&mut h, at);
     assert!(h.state().inspected().is_none());
-    assert!(!h.state().canvas.inspection.picking);
+    assert!(!h.state().canvas.inspection.picking());
     assert_eq!(h.state().session.elevation, original_height);
     assert_eq!(h.state().session.map_id(), map);
     assert_eq!(h.state().session.map().dungeon(), &before);
@@ -1557,11 +1559,11 @@ fn short_right_click_reuses_native_inspect_order_but_keeps_the_brush_and_exact_m
     // via the marking menu, not an inspection click, leaves that mode.
     h.get_by_label("Outliner").click();
     h.run();
-    assert!(h.state().canvas.inspection.picking);
+    assert!(h.state().canvas.inspection.picking());
     let at = tile_center(&h, 2, 0);
     short_right_at(&mut h, at);
     assert_eq!(h.state().inspected(), Some(Target::Tile(NodeId(3))));
-    assert!(h.state().canvas.inspection.picking);
+    assert!(h.state().canvas.inspection.picking());
     assert_eq!(h.state().session.tool, Tool::Wall);
 }
 
@@ -1977,7 +1979,7 @@ fn focus_map_dialog_and_numeric_owners_cancel_right_gestures_and_allow_fresh_sel
             Some(crate::inspect::Target::Tile(NodeId(1))),
             "{interruption}"
         );
-        assert!(!h.state().canvas.inspection.picking);
+        assert!(!h.state().canvas.inspection.picking());
         assert_eq!(h.state().session.revision(), 0);
     }
 }
@@ -1999,7 +2001,7 @@ fn passive_toolbar_button_focus_does_not_steal_short_right_pick_or_marking_hold(
         h.state().inspected(),
         Some(crate::inspect::Target::Tile(NodeId(1)))
     );
-    assert!(!h.state().canvas.inspection.picking);
+    assert!(!h.state().canvas.inspection.picking());
     assert_eq!(h.state().session.tool, Tool::Floor);
     h.get_by_role_and_label(Role::Button, "Zoom out").focus();
     h.run();
