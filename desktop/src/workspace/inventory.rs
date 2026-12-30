@@ -2380,7 +2380,9 @@ mod tests {
             assert!(!listed(&h, row));
             let upper_row = "Custom surface #9 · Elev. 2";
             reveal_surface_row(&mut h, upper_row);
-            h.get_by_role_and_label(Role::Button, upper_row).click();
+            h.get_by_role_and_label(Role::Button, upper_row).focus();
+            h.run();
+            h.key_press(egui::Key::Enter);
             h.run();
             assert_eq!(current(&h), Some(upper));
             assert_details_visible(&h, upper, inspector_rect(&h));
@@ -2473,9 +2475,19 @@ mod tests {
                 egui::vec2(-2.25, 1.25)
             );
             let ctx = h.ctx.clone();
+            let off_center = crate::canvas::View::new(egui::vec2(17., -12.), 31.);
+            h.state_mut().canvas.set_view(off_center);
+            h.run_steps(2);
+            assert!(allowed(&ctx, h.state()));
+            let camera = h.state().canvas.drawn.unwrap().1;
+            assert_eq!(camera.center, off_center.center);
+            assert_eq!(camera.zoom, off_center.zoom);
             apply(&ctx, h.state_mut(), first, lower, Action::Frame);
             h.run();
             assert_eq!(current(&h), Some(upper));
+            let unchanged = h.state().canvas.drawn.unwrap().1;
+            assert_eq!(unchanged.center, camera.center);
+            assert_eq!(unchanged.zoom, camera.zoom);
 
             // A missing Surface ID cannot turn into a same-numbered floor.
             h.state_mut().open_from_list(third);
@@ -2483,11 +2495,18 @@ mod tests {
             h.get_by_role_and_label(Role::Button, "Tile Space #7   (0, 0)")
                 .click();
             h.run();
+            h.state_mut().canvas.set_view(off_center);
+            h.run_steps(2);
+            assert!(allowed(&ctx, h.state()));
             let camera = h.state().canvas.drawn.unwrap().1;
+            assert_eq!(camera.center, off_center.center);
+            assert_eq!(camera.zoom, off_center.zoom);
             apply(&ctx, h.state_mut(), third, lower, Action::Frame);
             h.run();
             assert_eq!(current(&h), Some(Target::Tile(NodeId(7))));
-            assert_eq!(h.state().canvas.drawn.unwrap().1.center, camera.center);
+            let unchanged = h.state().canvas.drawn.unwrap().1;
+            assert_eq!(unchanged.center, camera.center);
+            assert_eq!(unchanged.zoom, camera.zoom);
             assert_eq!(h.state().session.map().dungeon(), &no_surface);
 
             h.state_mut().open_from_list(first);
