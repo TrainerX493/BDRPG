@@ -1,0 +1,6 @@
+cwd=. systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- python3 -B tools/native-check.py [registered private worktree]/review-i399-1e1f3aac-trial/desktop/target/release/bdrpg-editor [historical R1b receipts]/fixture [R1c receipt directory]/amb --size 1280x720 --scale 1 --steps [R1c receipt directory]/amb.py -- --map 2 --elevation 0.3 --view 0.5,0.5,56
+Running as unit: run-p3131831-i3141978.scope; invocation ID: 7c8bd0eee38e435e96a3fd854de88561
+start Sway ...
+open the editor ...
+passed
+[R1c receipt directory]/amb/result.json

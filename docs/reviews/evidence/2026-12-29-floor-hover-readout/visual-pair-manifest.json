@@ -1,0 +1,82 @@
+{
+  "title": "Exact floor and Finish-only readouts",
+  "base": "d68faca7d9469afabfe829b119c563f1f143f5ab",
+  "after": "2cd4e2f816606f53095fd1a9d96423ad463ee9f2",
+  "createdAt": "2026-12-30T01:15:43.565492+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "east-1280-1",
+      "name": "east-1280-1",
+      "note": "1280\u00d7720 scale 1; exact -0.13 tile and actual East Ramp to #12, same highlight",
+      "before": "before/east-1280-1.png",
+      "after": "after/east-1280-1.png",
+      "beforeSHA256": "1e4de700ebe4c22366d551a6ad212b9bb821c889d5deb099e5564a9452c4b7d1",
+      "afterSHA256": "2c404d489b967fba1df4f56a732b5a23ef670595df6ef6841ac3679e39de4edf",
+      "identical": false,
+      "changedPercent": 0.45,
+      "diff": "diff/east-1280-1.png"
+    },
+    {
+      "id": "east-1280-1-5",
+      "name": "east-1280-1-5",
+      "note": "1280\u00d7720 scale 1.5; readout wraps within the smaller physical map pane",
+      "before": "before/east-1280-1-5.png",
+      "after": "after/east-1280-1-5.png",
+      "beforeSHA256": "588e307f01142fd7f387e005df3f363496fd7cfc23349c4bf5564f693f88d2f2",
+      "afterSHA256": "c2fcd4df3d999a915d6e00c4244e617046eb6c6e2f0f9c313cf5d4ce01b80bc0",
+      "identical": false,
+      "changedPercent": 0.25,
+      "diff": "diff/east-1280-1-5.png"
+    },
+    {
+      "id": "east-1366-1",
+      "name": "east-1366-1",
+      "note": "1366\u00d7768 scale 1; actual East Ramp and exact signed height",
+      "before": "before/east-1366-1.png",
+      "after": "after/east-1366-1.png",
+      "beforeSHA256": "94fcdec1a5875b008a2e29439cc6607408a5295ac61accd5d6ed8e6b32bebda1",
+      "afterSHA256": "c19d2285aa55320bde909257581d9fb3c714895b95b8c9198ead72cfc734ecc6",
+      "identical": false,
+      "changedPercent": 0.4,
+      "diff": "diff/east-1366-1.png"
+    },
+    {
+      "id": "east-1366-1-5",
+      "name": "east-1366-1-5",
+      "note": "1366\u00d7768 scale 1.5; same cursor highlight, clipped label",
+      "before": "before/east-1366-1-5.png",
+      "after": "after/east-1366-1-5.png",
+      "beforeSHA256": "10efdf3adcc875fb3406984d7a630c73db29fb13d7d3b951c180582ae4e7aa6e",
+      "afterSHA256": "47d505dacafdf19d33ec6599624300502dc2c0a220ff8d841a6b0ace78f0ee88",
+      "identical": false,
+      "changedPercent": 0.22,
+      "diff": "diff/east-1366-1-5.png"
+    },
+    {
+      "id": "wide-floor",
+      "name": "wide-floor",
+      "note": "1280\u00d7720 scale 1; Size 3 stock highlight remains untouched, label avoids whole footprint",
+      "before": "before/wide-floor.png",
+      "after": "after/wide-floor.png",
+      "beforeSHA256": "9468c1d22565a14cc013a46d475e58e10139bdb9547154333c9b4b17f21f1b40",
+      "afterSHA256": "baac3884333dca5a8772f7cbaf13563db410d2360febab3c70baf34c13bdede4",
+      "identical": false,
+      "changedPercent": 0.34,
+      "diff": "diff/wide-floor.png"
+    },
+    {
+      "id": "finish-opposite",
+      "name": "finish-opposite",
+      "note": "1280\u00d7720 scale 1.5; Finish-only exact opposite-face #10 and visible #12, same shared edge",
+      "before": "before/finish-opposite.png",
+      "after": "after/finish-opposite.png",
+      "beforeSHA256": "9cb1d192a32776951af28ac70848a376248f06fa54d5fe43296e5a4cabd2ec69",
+      "afterSHA256": "2f1478c3d19033bfc7dd591c9c378fa3e09ab759d5faee301fde1cd8ea992747",
+      "identical": false,
+      "changedPercent": 0.62,
+      "diff": "diff/finish-opposite.png"
+    }
+  ]
+}

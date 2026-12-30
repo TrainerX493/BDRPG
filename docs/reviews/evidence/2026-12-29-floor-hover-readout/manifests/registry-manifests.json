@@ -1,0 +1,22 @@
+{
+  "caption-registry": {
+    "sha256": "cbbe5079fd57ef01ba788943b78b9e27fa82fe836de6b404089f68e7e4ec5da9",
+    "entries": 4426
+  },
+  "labels-registry": {
+    "sha256": "39db4055ab4b438b24fedf7df8ce7255692289df2d6ec1d74892bfff680fc47d",
+    "entries": 4426
+  },
+  "layout-registry": {
+    "sha256": "32368db5fd612f8129961223a05949e1c7846438ce6085bf0e5f15dd13f90676",
+    "entries": 4426
+  },
+  "missing-registry": {
+    "sha256": "1d3c1f3857448aeb53436c601e899d93cd8900f3222a4ac42221e310de54082e",
+    "entries": 4426
+  },
+  "wide-registry": {
+    "sha256": "c678b7957bc47bd8212083a23005e8d6ec860696f67aafdc3db69c5a2f63a9a5",
+    "entries": 4426
+  }
+}

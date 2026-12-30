@@ -1,0 +1,16 @@
+cwd=[registered private worktree]/review-i399-e8226328-layout systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline -p bdrpg --lib --target-dir desktop/target
+Running as unit: run-p3107402-i3117516.scope; invocation ID: 9c466a9fb71e4c749d79c9256a2e7b63
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling libc v0.2.191
+   Compiling serde v1.0.229
+    Checking itoa v1.0.19
+    Checking memchr v2.8.3
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.229
+    Checking bdrpg v0.1.0 ([registered private worktree]/review-i399-e8226328-layout)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.58s

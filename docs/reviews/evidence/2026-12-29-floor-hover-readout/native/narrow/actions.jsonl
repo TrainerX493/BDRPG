@@ -1,0 +1,10 @@
+{"ms": 324351213, "event": "capture", "name": "0-start", "sha256": "78fbb416dcd6cd3edc92b9364a412231a8d3e63cf41599f1743347aef9a95eb8"}
+{"ms": 324351214, "event": "key", "key": "Ctrl+F"}
+{"ms": 324351396, "event": "drag", "at": [919, 382], "by": [-300, 0], "button": "left"}
+{"ms": 324352505, "event": "move", "at": [437, 390]}
+{"ms": 324352684, "event": "capture", "name": "narrow", "sha256": "d064e5854c1df5902982236a4cfe045c2e1ea24091990e9ab76317197a8acbd0"}
+{"ms": 324352684, "event": "drag", "at": [619, 382], "by": [300, 0], "button": "left"}
+{"ms": 324353796, "event": "move", "at": [586, 382]}
+{"ms": 324353971, "event": "capture", "name": "ordinary", "sha256": "6b229f74199855b5147b7233bd1d1108dc9b4803e9fec3f11df0ea6048021901"}
+{"ms": 324353971, "event": "click", "at": [667, 398], "button": "left"}
+{"ms": 324354275, "event": "key", "key": "Ctrl+S"}

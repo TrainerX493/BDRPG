@@ -1,0 +1,16 @@
+Running as unit: run-p3101564-i3102737.scope; invocation ID: 99e32467283448dd8821c4a919d90254
+
+running 1 test
+test workspace::tests::pending::a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release ... 
+thread 'workspace::tests::pending::a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release' (3101565) panicked at src/workspace/tests/pending.rs:1062:5:
+assertion failed: caption(&h, "Brush 0.5 · Visible Tile Space #1 at 0.2")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::pending::a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.01s
+

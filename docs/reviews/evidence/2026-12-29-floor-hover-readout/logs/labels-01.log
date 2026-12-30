@@ -1,0 +1,18 @@
+Running as unit: run-p3101293-i3087630.scope; invocation ID: 3c117e79755e4d189436bedbe68d5cc0
+
+running 1 test
+test canvas::floor_hover::tests::exact_floor_readout_describes_actual_signed_directional_finishes_not_brush_intent ... 
+thread 'canvas::floor_hover::tests::exact_floor_readout_describes_actual_signed_directional_finishes_not_brush_intent' (3101294) panicked at src/canvas/floor_hover.rs:366:9:
+assertion `left == right` failed
+  left: Some("Tile Space #1 at -0.13 · West: Unknown Step to #2 at 0.17")
+ right: Some("Tile Space #1 at -0.13 · West: Step to #2 at 0.17")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    canvas::floor_hover::tests::exact_floor_readout_describes_actual_signed_directional_finishes_not_brush_intent
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.00s
+

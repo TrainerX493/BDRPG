@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "step": "redo",
+  "reason": null,
+  "editor_sha256": "509171136959a9e611725b4b1eaaf3e5569ee6b4f2adceb7f83e09a59d104852",
+  "project_sha256": "2aa9f07b50caa1fff7e974c30d691cff5b439bdff83043a44e2552f181941fd4",
+  "size": "1366x768",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [
+    "--map",
+    "1",
+    "--elevation",
+    "-1.3",
+    "--view",
+    "0.5,0.5,56"
+  ],
+  "steps_sha256": "d7fa3af43ba85ae9c3bf917a3924333ae3313cf7d375104324533b813b92a3cb",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}
