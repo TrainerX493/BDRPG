@@ -21,7 +21,25 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # Three jobs side by side, because each one alone takes minutes. Together they run every check.
+  desktop:
+    name: ${{ matrix.name }}
+    strategy:
+      # One failure must not hide the others.
+      fail-fast: false
+      matrix:
+        include:
+          - name: checks and build
+            cache: checks
+          # The editor's tests drive egui and Bevy in memory, so they need no display.
+          - name: tests
+            cache: tests
+            test: cargo test --locked
+          # Agent remote control (docs/agents/remote-control.md) is off by default. Its gate's own
+          # tests (desktop/src/remote.rs) need the feature.
+          - name: tests with remote control
+            cache: tests-remote
+            test: cargo test --locked --features remote
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -42,8 +60,12 @@ jobs:
         run: |
           rustup toolchain install
           rustup show active-toolchain
-      # The editor is its own workspace, so its build output is in desktop/target.
-      # Pull request runs only restore (from master); pushes and scheduled runs save.
+      # The editor is its own workspace, so its build output is in desktop/target. Each job caches only
+      # what it builds. The key names the files that decide how dependencies compile, this one included:
+      # an exact match is never saved again, so every later run would repeat the work after a change the
+      # key missed. Only master saves, so branches can't fill the 10 GB that GitHub allows. A branch that
+      # changes a key file starts from master's newest cache for this toolchain. Master starts from
+      # nothing on a new key, so old build output doesn't pile up.
       - name: Restore the Cargo cache
         id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -52,19 +74,24 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             desktop/target
-          key: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('desktop/Cargo.lock') }}
-          restore-keys: desktop-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
-      - run: cargo fmt --check
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      # Agent remote control (docs/agents/remote-control.md) is off by default; keep it compiling.
-      - run: cargo clippy --locked --all-targets --features remote -- -D warnings
-      - run: cargo build --locked
-      # The editor's tests drive egui and Bevy in memory, so they need no display.
-      - run: cargo test --locked
-      # The remote-control gate's own tests (desktop/src/remote.rs) need the feature.
-      - run: cargo test --locked --features remote
+          key: desktop-${{ matrix.cache }}-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('desktop/Cargo.lock', 'desktop/.cargo/config.toml', 'desktop/Cargo.toml', 'crates/*/Cargo.toml', 'Cargo.toml', '.github/workflows/desktop.yml') }}
+          restore-keys: ${{ github.ref != 'refs/heads/master' && format('desktop-{0}-{1}-{2}-', matrix.cache, runner.os, hashFiles('rust-toolchain.toml')) || '' }}
+      - if: matrix.cache == 'checks'
+        run: cargo fmt --check
+      - if: matrix.cache == 'checks'
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - if: matrix.cache == 'checks'
+        run: cargo clippy --locked --all-targets --features remote -- -D warnings
+      - if: matrix.cache == 'checks'
+        run: cargo build --locked
+      - if: matrix.test
+        run: ${{ matrix.test }}
+      # Every run compiles this repository's own crates again, so the cache leaves them out.
+      - name: Remove what the cache doesn't need
+        if: github.ref == 'refs/heads/master' && steps.cache.outputs.cache-hit != 'true'
+        run: cargo clean --locked -p bdrpg -p bdrpg-editor -p editor-model
       - name: Save the Cargo cache
-        if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/master' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: *cached

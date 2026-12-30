@@ -1,0 +1,12 @@
+1 base default 109.698574422 test result: ok. 662 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 109.08s
+1 base --features remote 81.977250576 test result: ok. 668 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 81.43s
+1 ci default 31.831302510 test result: ok. 662 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.45s
+1 ci --features remote 31.963922699 test result: ok. 668 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.63s
+2 base default 82.119653790 test result: ok. 662 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 81.81s
+2 base --features remote 84.376167686 test result: ok. 668 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 84.08s
+2 ci default 31.586429077 test result: ok. 662 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.32s
+2 ci --features remote 31.948388216 test result: ok. 668 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.66s
+3 base default 151.233303195 test result: ok. 662 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 150.95s
+3 base --features remote 192.720531841 test result: ok. 668 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 191.98s
+3 ci default 77.630778083 test result: ok. 662 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 76.71s
+3 ci --features remote 81.260293599 test result: ok. 668 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.31s
