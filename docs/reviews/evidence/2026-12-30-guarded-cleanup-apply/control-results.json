@@ -1,0 +1,254 @@
+[
+  {
+    "entries": [
+      {
+        "control": "consent_missing_confirm",
+        "exit": 1,
+        "log_sha256": "6861164d93cd245c6b4b3ccb7933d81cbde6ac260b4ee7362e2e4c5964636abd",
+        "mutant_sha256": "c4fb48504edb4f699c4b539b143b098decf6c316f47d155a6e2296dd0a52174a",
+        "patch_sha256": "534dd6ae4a4652fe6cf8b219d93cf9f8851937a520de542a2e7fff4deac1a6cb",
+        "status": "killed",
+        "test": "ApplyTests.test_explicit_id_current_digest_confirmation_and_live_lease_required"
+      },
+      {
+        "control": "success_stale_after",
+        "exit": 1,
+        "log_sha256": "060875970ae6623a67c1eb29f34327b795319604760450469451cea3b9c77a14",
+        "mutant_sha256": "50032de55c40ef8fdeda560d3072c1098c1bcf941c82f65f3da9e8a1ac14f7d9",
+        "patch_sha256": "a77fe7e30946e88e3689b8a25fd5de76b572416a52f32b04af1502fabaa59c11",
+        "status": "killed",
+        "test": "ApplyTests.test_valid_exact_selected_profiles_and_full_target_apply_once"
+      },
+      {
+        "control": "dryrun_duplicate_path",
+        "exit": 1,
+        "log_sha256": "608de594acb25bf8c643188abf3979180c27b47029dd6e27a02f0660b3430898",
+        "mutant_sha256": "fdbe095b80ef99f436ddeb6bdeab23c36de5e2684b3ed1bf4d23ca6babd76111",
+        "patch_sha256": "ccff5a1910f78d4648f34c726d9bb7b2ca702e1b4310ef66e426b5c99b94b9c3",
+        "status": "killed",
+        "test": "ApplyTests.test_strict_dryrun_rejects_inexact_list_and_invalid_grammar"
+      },
+      {
+        "control": "dryrun_nonzero_masked",
+        "exit": 1,
+        "log_sha256": "6a5ae44d170c08101be73870efdf04b2aec593deaf67df441dda7adacf9637c2",
+        "mutant_sha256": "ff3f29b23599ee00524887e37c45088cf38064ca7344181b5f8750dd64fa7a3d",
+        "patch_sha256": "a1780cdb887a454e932a872f0747fc8c3dc48e57e6af3132e3308fa4258a9b62",
+        "status": "killed",
+        "test": "ApplyTests.test_nonzero_or_unavailable_dryrun_never_enters_actual_cleanup"
+      },
+      {
+        "control": "skip_live_after_dryrun",
+        "exit": 1,
+        "log_sha256": "ca81f793f91181109ccee65c64f41ddf542db8ddc3a20efebdc8aa796812c586",
+        "mutant_sha256": "92b4e50b900b276fbf4cb363c46202c0485ac7c7b7d76e3c06ab0c7f567576a8",
+        "patch_sha256": "0c3f1a3a704635f3ee65ae06c4034fac28bf6b9b63b807f95bba16d867b9c267",
+        "status": "killed",
+        "test": "ApplyTests.test_after_dryrun_changes_to_live_facts_refuse_actual_command"
+      },
+      {
+        "control": "late_marker_rustc_check_removed",
+        "exit": 1,
+        "log_sha256": "1aa2a48d58a6a84a51c9ba4779c751d63c7bd68d09456790e1f930d295beb75f",
+        "mutant_sha256": "86c1fae78544a08c23ccb73fc02979f2fbab34f84dbde42ece3954b12f4c41ea",
+        "patch_sha256": "215cfced0412a9cb86ae209dcaa7a50cc2e415d54393ca6c77adbcd605cc6934",
+        "status": "killed",
+        "test": "ApplyTests.test_immediate_commit_gate_rechecks_target_after_started_is_persisted"
+      },
+      {
+        "control": "protected_hardlink_guard_removed",
+        "exit": 1,
+        "log_sha256": "adf8c718420027f688d36b8732ccc23f8aa1a0e10ddf1d6ecc2e2e4c3e840984",
+        "mutant_sha256": "cefdaada9390577a3b6e00eaa60fcb7088b019178460927a41d5b96665691ac3",
+        "patch_sha256": "5237aeff3cfc28c736445f27f386c9dd84787dd5669ea847ca69953460e2c8e1",
+        "status": "killed",
+        "test": "ApplyTests.test_cross_profile_hardlink_cannot_clean_one_side_of_shared_inode"
+      },
+      {
+        "control": "success_replay_log_tamper",
+        "exit": 1,
+        "log_sha256": "9a608af01c25810975a2486ae47223895d1644d4173798713085eea6cf1106c7",
+        "mutant_sha256": "6d216cd74a2a11e0126a151499500d6e52586e2a6e09c5d9e29dde142d6d6b66",
+        "patch_sha256": "683f5aa72284451bfea377f616acca887bf25c43bcd1967048c739e75aeccc8c",
+        "status": "killed",
+        "test": "ApplyTests.test_successful_receipt_replay_refuses_changed_private_log"
+      },
+      {
+        "control": "actual_success_without_absence",
+        "exit": 1,
+        "log_sha256": "c4c1372d57b2dce224532abcf3ed072a6371227566acaf44c63ad563c9bd0a6f",
+        "mutant_sha256": "8f14a4d9f61ad3356b88fc04dbbe4baa76cd7ce7d7544c321caf4cbc4e619d8c",
+        "patch_sha256": "f5b155665a8bbbb99acc0713a9ed407f1b1966d1ab384020f3f10ec3bbb18c20",
+        "status": "killed",
+        "test": "ApplyTests.test_failed_or_uncertain_actual_attempt_never_retries"
+      },
+      {
+        "control": "uncertain_handback_interlock_removed",
+        "exit": 1,
+        "log_sha256": "9615f180f6d6cb4d3a2b0dc6e0ead754282834d2d355bc41a97fafc9ac9f3d8a",
+        "mutant_sha256": "68b9474171ddf00dbabd4ed6e867842bece3920c38e111ed89082935f581cfba",
+        "patch_sha256": "7948d4b440d7a8afd606fb43fc18e0445dead2c5dae3fb0263422b5b5b2b12f4",
+        "status": "killed",
+        "test": "ApplyTests.test_uncertain_attempt_interlocks_another_previously_eligible_record"
+      },
+      {
+        "control": "interrupted_false_success",
+        "exit": 1,
+        "log_sha256": "91a3d1f61ee0239fa3a0545df3c4f8670c179eb1f072a27868c3bffc62b7d7df",
+        "mutant_sha256": "29e0fc8ccddd024238aeee2e4f26b3f8bbbfd4a4f88fc86a58c343abf47aa941",
+        "patch_sha256": "44b1cbe686a5b7010c2d914bc587f93447ecdd365cbe44f07bdbf0b56b23fabd",
+        "status": "killed",
+        "test": "ApplyTests.test_interrupt_after_start_leaves_durable_uncertain_attempt"
+      },
+      {
+        "control": "disabled_gate_late_registry",
+        "exit": 1,
+        "log_sha256": "2db362599ce3c245a72112e8132093bb5d8152ebb7931d9822bacb846b2538a5",
+        "mutant_sha256": "5d4510ac7ff593605908ff9c15e5d862ae3ad008d5c13724aa694d1f4641e114",
+        "patch_sha256": "32125c1ecfd10999c70d5ad72104b72f7f32e1f1f05319caa89a36a4c0d6a9d3",
+        "status": "killed",
+        "test": "ActualApplyEntryPointTests.test_apply_disabled_before_registry_or_external_probe"
+      }
+    ],
+    "receipt_sha256": "3bb5837236e851c6dd6f523acf75fa5c8efd17524536b073189e38830be269b3",
+    "source_revision": "038d72c5"
+  },
+  {
+    "entries": [
+      {
+        "control": "input_digest_ignored",
+        "exit": 1,
+        "log_sha256": "9921df3ed2ddac804bf9d01cfbb7e47e60f63df7059cedea22b133b238dd7565",
+        "mutant_sha256": "a511df0321eb6fca5d8de1b1d30d008ca298479f933bac4406e76301680dd4ea",
+        "patch_sha256": "dcbded86cf3b3b717eeee4c27bf190e316b7aa1fdae48a79bc90846c27e2b8a8",
+        "status": "killed",
+        "test": "ApplyTests.test_explicit_id_current_digest_confirmation_and_live_lease_required"
+      },
+      {
+        "control": "manager_lock_released",
+        "exit": 1,
+        "log_sha256": "c18804abec73373cdcfeb92a5fbd4a9d825e3685e354664ef3f203830bdfa0f3",
+        "mutant_sha256": "4368a981f2a5ae86c3aa68f032c6e281c6ccf760ce57cec7e45e2a6f300fdb4a",
+        "patch_sha256": "d1ca12e413281c779997ad22584a281f0fba6567a612a6b903e848d568d75f01",
+        "status": "killed",
+        "test": "ApplyTests.test_valid_exact_selected_profiles_and_full_target_apply_once"
+      },
+      {
+        "control": "destructive_intent_not_persisted",
+        "exit": 1,
+        "log_sha256": "7ecd4f8f951953b69b4365f8c34c34ad449487a8ad36c52f097d0f6cf4d37ff0",
+        "mutant_sha256": "9c3c7fcd7637d99192b5ae753a718089d6a1e54b56bf661f26ad17011e535def",
+        "patch_sha256": "8be8daccdcfe13e58866b7ecc4d90c52b67b8b45f1c44b832437370c5304d558",
+        "status": "killed",
+        "test": "ApplyTests.test_valid_exact_selected_profiles_and_full_target_apply_once"
+      },
+      {
+        "control": "protected_complement_unverified",
+        "exit": 1,
+        "log_sha256": "a5c9c09691058774ad76124cf9f2d1720a71988fd76e2c1ba1674d7994cdedf3",
+        "mutant_sha256": "5fd43fd37e8612571b851bbf8859a7289d95c93328a49205bca49c46cad70d01",
+        "patch_sha256": "8d48b5e88b939e690994e5d4330c0d448c21208e192ebdde32c581607d66ce68",
+        "status": "killed",
+        "test": "ApplyTests.test_failed_or_uncertain_actual_attempt_never_retries"
+      }
+    ],
+    "receipt_sha256": "f3ec099c8da278241b6ff93d886c4e39f02c404806cd423ae99135d41ed3dfe8",
+    "source_revision": "038d72c5"
+  },
+  {
+    "entries": [
+      {
+        "control": "valid_manager_child_rejected",
+        "exit": 1,
+        "log_sha256": "2fc2eb0446c517a083ae7fd868970cb4d2699c8451d72a55b50a3c6cfd5e114f",
+        "mutant_sha256": "73509643750b163a009ee3a43e23bc1f1b9c99c0e3459c827668e2001ad24e0a",
+        "patch_sha256": "b343a4e180b61efc828685c0ff5cec495fa578123ec67741b739cb7a0177a03d",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_exact_inaccessible_manager_child_and_app_scope_are_fixture_only_proved"
+      },
+      {
+        "control": "ignore_start_ticks",
+        "exit": 1,
+        "log_sha256": "34ea2480f1ba971c1eb10eb6825eb2facb5ebf8772947b70534d9c157725a256",
+        "mutant_sha256": "b02e2ce3d62dc1af11914b443af2e18fc5c7c1d01be174fbf572dfa8d405cd2e",
+        "patch_sha256": "d358cbf997186eb2d1d465faf343a2aa687586e33148de71431e105bedd09e41",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_unknown_and_reused_or_changed_process_identity_still_hold"
+      },
+      {
+        "control": "ignore_unit_active_state",
+        "exit": 1,
+        "log_sha256": "b49736fd46d5ab0778052bde3ff608e42b3c9d273e5ccdcb4a2966a33e533303",
+        "mutant_sha256": "3267d6d41e0d39f1e978f96040a5170fb77018ae84b8849742539d3fd09b9be5",
+        "patch_sha256": "434ee48475978fdbe8aff50936bf741e2ecf5c8c56b4266d12068295e5f0084e",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_live_systemd_unit_proof_cannot_be_stale_or_unknown"
+      },
+      {
+        "control": "ignore_pid_change_after_scope_query",
+        "exit": 1,
+        "log_sha256": "b4f17d6eb8e8b579bec3c738c312aed6991e82a62fc0808b2e3fb220ef3758de",
+        "mutant_sha256": "960f9d5ea80fc7fc024a11db84b36353efc00e17db281253073e270efab9dc90",
+        "patch_sha256": "df70302aaf851d26b30f99a2fdad03e4d920794400c16fdb37e615ebcecbb6c9",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_live_systemd_unit_proof_cannot_be_stale_or_unknown"
+      },
+      {
+        "control": "ignore_relevant_path_after_scope_query",
+        "exit": 1,
+        "log_sha256": "b739c549e5ae815d115a216ec6375811e096d198ea437ecae6c3a76a99f7b587",
+        "mutant_sha256": "3b5af27fac9ed4eb40c34ac6efb5039d120ce2cca0198c74fd55db418f3d3d6c",
+        "patch_sha256": "fbea8424f807750611c7e91f104739f684af9b6bd166def06cbe15b1c761e989",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_approved_process_still_holds_readable_relevant_cwd_or_executable"
+      },
+      {
+        "control": "allow_competing_build_in_fixture",
+        "exit": 1,
+        "log_sha256": "704e11b5b228ea910eb97515146ae892a425e0ff2cb042c17bcdf25013a2b33d",
+        "mutant_sha256": "3a05b8cf3eca687f6192ac9afe80fa60c0a02c2a507032686abc2c909d84844b",
+        "patch_sha256": "1201d3512050c3a123460b29bb4ab71c5590cce8075108d091987c7e5d1a1d17",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_competing_build_editor_still_holds_even_with_exact_fixture_proof"
+      },
+      {
+        "control": "digest_excludes_fixture_manifest",
+        "exit": 1,
+        "log_sha256": "edb90bf9eb9d3445dc6fb7ef0176da2429987dc103ddf169c9b43797a547f06c",
+        "mutant_sha256": "4128255f45cee437e70d9dfe041901fedf71761193b38058189c8b8259d45ee0",
+        "patch_sha256": "7a187a97596a186d75c81f5b700f3e400d67db46f48c7bdb1f633d4f6d64860f",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_fixture_proof_set_digest_is_bound_to_plan_and_persisted_attempt"
+      },
+      {
+        "control": "journal_accepts_other_manifest",
+        "exit": 1,
+        "log_sha256": "453775ec723fbdd7f926d113a28f5d1ada83ac7ad01ca75c9824d2354c2f0f4c",
+        "mutant_sha256": "e26f6550e071fb948932d077565e9c6b5591dbd76fed05d2c6851d5c30fe97ca",
+        "patch_sha256": "1b194ff3044dd4d6ed2114c26d7c49257c490cb7e1b8cf53489400ef0b598d60",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_fixture_proof_set_digest_is_bound_to_plan_and_persisted_attempt"
+      },
+      {
+        "control": "constructor_accepts_fixture_proof_without_optin",
+        "exit": 1,
+        "log_sha256": "2abaee333d1c3ff3ed6e5da6ebb3b99fa24edea8b089613c603f2dcdbd15668e",
+        "mutant_sha256": "1b989214fd921a2f94ea6c1e6362a9ce3bf15d0b6837e708d9976ba722d069e9",
+        "patch_sha256": "a9fa7945c61175ed439713c0efecd71a9bb3c9aa6146488671c1edac089df106",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_production_backend_cannot_opt_into_fixture_proofs"
+      },
+      {
+        "control": "missing_live_links_treated_as_zombie",
+        "exit": 1,
+        "log_sha256": "1281a004997e96af3ee3bf04d7250e82e8bf629ea45a25f0be6e71b754918f0d",
+        "mutant_sha256": "614552984808adf48a9ce2aceb92b393617755c1d14c062adcd2508b9990c19d",
+        "patch_sha256": "152b73050d2551d7ac93282ac4e3b932de8524718846a73289fc5ba22de1804c",
+        "status": "killed",
+        "test": "FixtureProcessProofTests.test_missing_links_require_stat_confirmed_zombie_not_live_or_opaque_task"
+      }
+    ],
+    "receipt_sha256": "f013b223df6ea3af6e6f7ecece9ba316cae6537d48ce26407b6a88544b4f11c2",
+    "source_revision": "2e898f75"
+  }
+]

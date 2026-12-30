@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Opt-in ledger and non-executing retirement plans for dedicated Cargo targets.
 
-This tool never runs Cargo, removes a target, releases a lease on process exit,
-or scans for unregistered targets. A plan is a snapshot for review, not permission.
+Production apply is disabled in this draft. Only injected synthetic fixture
+backends may exercise guarded one-target application; no automatic cleanup or
+session-exit lease release. A plan is a snapshot, not permission.
 """
 from __future__ import annotations
 
@@ -15,6 +16,8 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import selectors
+import signal
 import stat
 import subprocess
 import sys
@@ -42,6 +45,13 @@ COMPONENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 PIN = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
 MAX_METADATA = 1024 * 1024
+MAX_CLEAN_LOG = 16 * MAX_METADATA
+MAX_CLEAN_PATHS = 100_000
+CLEAN_TIMEOUT = 180
+APPLY_PROTOCOL = "bdrpg-generated-apply-draft-v1"
+ATTEMPT_STAGES = ("PREPARED", "DRYRUN_OK", "STARTED", "SUCCESS",
+                  "REFUSED_PRE_APPLY", "FAILED_UNCERTAIN")
+INTERLOCK_STAGES = ("PREPARED", "DRYRUN_OK", "STARTED", "FAILED_UNCERTAIN")
 
 
 class Hold(Exception):
@@ -134,11 +144,161 @@ def mount_paths():
     return result
 
 
-class Backend:
-    """Only external read-only facts. Test fixtures may inject this class at main()."""
+PROCESS_PROOF_FIELDS = {"pid", "uid", "ppid", "start_ticks", "comm", "cgroup",
+                        "kind", "unit", "control_group", "manager_pid"}
+BUILD_OR_EDITOR_COMM = {"cargo", "rustup", "rustc", "clippy-driver", "bdrpg-editor"}
 
-    def __init__(self, root=None):
+
+def cgroup_path(value):
+    return (isinstance(value, str) and 1 < len(value) <= 4096 and
+            value.startswith("/") and all(part not in ("", ".", "..")
+                                           for part in value[1:].split("/")) and
+            all(ch.isprintable() for ch in value))
+
+
+def validate_process_proofs(proofs):
+    """Private exact identities only; never a wildcard/name allowlist."""
+    need(isinstance(proofs, list) and len(proofs) <= 128, "INVALID_FIXTURE_PROCESS_PROOFS")
+    result = {}
+    for entry in proofs:
+        need(isinstance(entry, dict) and set(entry) == PROCESS_PROOF_FIELDS and
+             integer(entry["pid"], 1) and entry["pid"] not in result and
+             type(entry["uid"]) is int and entry["uid"] == os.getuid() and
+             integer(entry["ppid"]) and integer(entry["start_ticks"], 1) and
+             isinstance(entry["comm"], str) and 0 < len(entry["comm"]) <= 128 and
+             all(ch.isprintable() for ch in entry["comm"]) and
+             cgroup_path(entry["cgroup"]) and cgroup_path(entry["control_group"]) and
+             contains(PurePosixPath(entry["control_group"]), PurePosixPath(entry["cgroup"])) and
+             isinstance(entry["unit"], str) and
+             len(entry["unit"]) <= 255 and
+             re.fullmatch(r"(?:[A-Za-z0-9_:@.-]|\\x[0-9a-fA-F]{2})+\.(service|scope)",
+                          entry["unit"]) and
+             not entry["unit"].startswith("-"), "INVALID_FIXTURE_PROCESS_PROOFS")
+        kind = entry["kind"]
+        if kind in ("manager", "manager-child"):
+            need(entry["unit"] == f'user@{entry["uid"]}.service' and
+                 integer(entry["manager_pid"], 1), "INVALID_FIXTURE_PROCESS_PROOFS")
+            if kind == "manager":
+                need(entry["comm"] == "systemd" and entry["pid"] == entry["manager_pid"],
+                     "INVALID_FIXTURE_PROCESS_PROOFS")
+            else:
+                need(entry["comm"] == "(sd-pam)" and entry["ppid"] == entry["manager_pid"] and
+                     entry["pid"] != entry["manager_pid"], "INVALID_FIXTURE_PROCESS_PROOFS")
+        else:
+            need(kind == "user-unit" and entry["manager_pid"] is None,
+                 "INVALID_FIXTURE_PROCESS_PROOFS")
+        result[entry["pid"]] = dict(entry)
+    return result
+
+
+def process_stat(proc):
+    """Read only PID/state/parent/start identity and comm from proc."""
+    pid = int(proc.name)
+    # comm can contain spaces or closing parentheses. The final delimiter
+    # separates it from the numeric/tail stat fields (state is field 3).
+    raw = (proc / "stat").read_text()
+    prefix, sep, tail = raw.partition(" (")
+    command, end, rest = tail.rpartition(") ")
+    fields = rest.split()
+    comm = (proc / "comm").read_text().removesuffix("\n")
+    need(sep and end and prefix == str(pid) and command == comm and len(fields) >= 20 and
+         len(fields[0]) == 1 and fields[1].isascii() and fields[1].isdecimal() and
+         fields[19].isascii() and fields[19].isdecimal(), "PROCESS_CHECK_UNAVAILABLE")
+    return {"pid": pid, "uid": proc.stat().st_uid, "ppid": int(fields[1]),
+            "start_ticks": int(fields[19]), "comm": comm, "state": fields[0]}
+
+
+def process_identity(proc):
+    """Exact approved identity metadata; no command arguments or environment."""
+    observed = process_stat(proc)
+    cgroup = (proc / "cgroup").read_text().removesuffix("\n")
+    need(cgroup.startswith("0::") and (cgroup[3:] == "/" or cgroup_path(cgroup[3:])),
+         "PROCESS_CHECK_UNAVAILABLE")
+    return {**observed, "cgroup": cgroup[3:]}
+
+
+class Backend:
+    """External facts, plus a deliberately disabled production apply runner.
+
+    Tests inject fixture facts and may explicitly opt a new synthetic cache
+    root into the actual pinned command runner. There is no CLI/env switch.
+    """
+    live_apply = False
+
+    def __init__(self, root=None, *, fixture_toolchain_root=None,
+                 fixture_process_proofs=None, fixture_proc_root=None):
         self.root = Path.home() / ".cache/bdrpg" if root is None else Path(root)
+        self.fixture_toolchain_root = (Path(fixture_toolchain_root)
+                                       if fixture_toolchain_root is not None else None)
+        need(fixture_process_proofs is None and fixture_proc_root is None or
+             self.fixture_apply_allowed(), "LIVE_APPLY_DISABLED")
+        self._fixture_process_proofs = (None if fixture_process_proofs is None else
+                                        validate_process_proofs(fixture_process_proofs))
+        need(fixture_proc_root is None or fixture_process_proofs is not None,
+             "INVALID_FIXTURE_PROCESS_PROOFS")
+        self._fixture_proc_root = Path("/proc") if fixture_proc_root is None else Path(fixture_proc_root)
+        self.fixture_process_proofs_used = set()
+
+    @property
+    def fixture_process_proofs_sha256(self):
+        proofs = self._fixture_process_proofs or {}
+        return sha(canonical([proofs[pid] for pid in sorted(proofs)]))
+
+    def fixture_process_proof_use(self):
+        return {"approved_sha256": self.fixture_process_proofs_sha256,
+                "used_count": len(self.fixture_process_proofs_used),
+                "used_pid_set_sha256": sha(canonical(sorted(self.fixture_process_proofs_used)))}
+
+    def fixture_apply_allowed(self):
+        production = Path.home() / ".cache/bdrpg"
+        return (self.live_apply is True and self.root.is_absolute() and
+                self.root != production and not contains(self.root, production) and
+                any(part.startswith(("review-i410-", "generated-cleanup-fixture-"))
+                    for part in self.root.parts))
+
+    def run_cleanup(self, argv, cwd, log):
+        """Execute only the pinned synthetic fixture plan; bound private merged logs."""
+        need(self.fixture_apply_allowed() and self.fixture_toolchain_root is not None,
+             "LIVE_APPLY_DISABLED")
+        # The inherited process can have arbitrary Cargo configuration/target
+        # overrides. The fixture runner uses the exact plan with minimal env.
+        env = {key: os.environ[key] for key in ("HOME", "USER", "LOGNAME",
+               "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS") if key in os.environ}
+        env.update(PATH="/usr/bin:/bin", LC_ALL="C", LANG="C",
+                   CARGO_TERM_COLOR="never", CARGO_TERM_PROGRESS_WHEN="never")
+        try:
+            with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  start_new_session=True) as proc:
+                total = 0
+                deadline = time.monotonic() + CLEAN_TIMEOUT
+                try:
+                    with selectors.DefaultSelector() as selector:
+                        selector.register(proc.stdout, selectors.EVENT_READ)
+                        while True:
+                            remaining = deadline - time.monotonic()
+                            need(remaining > 0, "CLEAN_TIMEOUT")
+                            ready = selector.select(remaining)
+                            need(bool(ready), "CLEAN_TIMEOUT")
+                            chunk = os.read(proc.stdout.fileno(), 65536)
+                            if not chunk:
+                                break
+                            room = MAX_CLEAN_LOG - total
+                            log.write(chunk[:room])
+                            total += len(chunk)
+                            need(total <= MAX_CLEAN_LOG, "CLEAN_LOG_LIMIT")
+                    return proc.wait(timeout=max(0.01, deadline - time.monotonic()))
+                except BaseException:
+                    # Never retry a possibly started cleanup. Terminate only
+                    # this new child process group; the journal stays uncertain.
+                    if proc.poll() is None:
+                        try:
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    raise
+        except (OSError, subprocess.TimeoutExpired):
+            raise Hold("CLEAN_RUNNER_FAILED_OR_TIMEOUT") from None
 
     def run(self, argv, cwd=None, allow_failure=False):
         env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0",
@@ -276,8 +436,116 @@ class Backend:
         need(len(data) == int(size), "EVIDENCE_BLOB_SIZE_MISMATCH")
         return data
 
+    def verify_fixture_process_scope(self, proof):
+        """Verify exact approved unit against the live systemd manager."""
+        manager = proof["kind"] != "user-unit"
+        args = ["systemctl", *([] if manager else ["--user"]), "show", proof["unit"],
+                "--property=Id,ActiveState,ControlGroup" + (",MainPID" if manager else "")]
+        fields = {}
+        for line in self.run(args).stdout.decode("utf-8").splitlines():
+            key, sep, value = line.partition("=")
+            need(sep and key not in fields, "PROCESS_CHECK_UNAVAILABLE")
+            fields[key] = value
+        expected = {"Id": proof["unit"], "ActiveState": "active",
+                    "ControlGroup": proof["control_group"]}
+        if manager:
+            expected["MainPID"] = str(proof["manager_pid"])
+        need(fields == expected, "PROCESS_CHECK_UNAVAILABLE")
+
+    def fixture_process_hold(self, paths):
+        """Only the isolated synthetic witness may prove opaque nonproject identities.
+
+        Inspect both accessible path fields before considering an exception.
+        An unknown identity, reused PID, changed unit, unreadable live path of
+        another kind, or any build/editor/relevant path remains a HOLD.
+        """
+        need(self.fixture_apply_allowed() and self._fixture_process_proofs is not None,
+             "LIVE_APPLY_DISABLED")
+        identity_fields = ("pid", "uid", "ppid", "start_ticks", "comm", "cgroup")
+        try:
+            for proc in self._fixture_proc_root.iterdir():
+                if not proc.name.isdecimal() or int(proc.name) == os.getpid():
+                    continue
+                try:
+                    if proc.stat().st_uid != os.getuid():
+                        continue
+                    comm = (proc / "comm").read_text().removesuffix("\n")
+                    if comm in BUILD_OR_EDITOR_COMM:
+                        return "COMPETING_BUILD_OR_EDITOR"
+                    proof = self._fixture_process_proofs.get(int(proc.name))
+                    # Read exact full identity only for explicitly approved
+                    # PIDs. Unlisted readable processes need no cgroup probe.
+                    before = process_identity(proc) if proof is not None else None
+                    if before is not None:
+                        if before["uid"] != os.getuid():
+                            return "PROCESS_CHECK_UNAVAILABLE"
+                        if before["comm"] in BUILD_OR_EDITOR_COMM:
+                            return "COMPETING_BUILD_OR_EDITOR"
+                    inaccessible = False
+                    missing = False
+                    for item in ("cwd", "exe"):
+                        try:
+                            observed = Path(os.readlink(proc / item))
+                            if any(contains(path, observed) for path in paths):
+                                return "RELEVANT_PROCESS_ACTIVE"
+                        except FileNotFoundError:
+                            missing = True
+                        except PermissionError:
+                            inaccessible = True
+                    if missing:
+                        # Only a confirmed gone task or still identical zombie
+                        # lacks these links legitimately. Do not excuse live
+                        # missing metadata with an opaque-process proof.
+                        if not inaccessible:
+                            after = process_identity(proc) if before is not None else process_stat(proc)
+                            if (after["state"] == "Z" and after["uid"] == os.getuid() and
+                                    after["comm"] == comm and (before is None or
+                                    all(before[key] == after[key] for key in identity_fields))):
+                                continue
+                        return "PROCESS_CHECK_UNAVAILABLE"
+                    if not inaccessible:
+                        continue
+                    if proof is None or any(before[key] != proof[key] for key in identity_fields):
+                        return "PROCESS_CHECK_UNAVAILABLE"
+                    self.verify_fixture_process_scope(proof)
+                    after = process_identity(proc)
+                    if any(after[key] != before[key] for key in identity_fields):
+                        return "PROCESS_CHECK_UNAVAILABLE"
+                    # Recheck both paths: a process that changed directory/exe
+                    # while we checked its unit may have become readable and
+                    # relevant. At least originally denied metadata must still
+                    # be denied to record a used exception.
+                    denied_again = False
+                    for item in ("cwd", "exe"):
+                        try:
+                            observed = Path(os.readlink(proc / item))
+                            if any(contains(path, observed) for path in paths):
+                                return "RELEVANT_PROCESS_ACTIVE"
+                        except PermissionError:
+                            denied_again = True
+                        except FileNotFoundError:
+                            return "PROCESS_CHECK_UNAVAILABLE"
+                    final = process_identity(proc)
+                    if any(final[key] != before[key] for key in identity_fields):
+                        return "PROCESS_CHECK_UNAVAILABLE"
+                    if denied_again:
+                        self.fixture_process_proofs_used.add(before["pid"])
+                except FileNotFoundError:
+                    # A task which really left /proc is harmless; partial
+                    # metadata failure on a still-existing entry is not.
+                    try:
+                        proc.stat()
+                    except FileNotFoundError:
+                        continue
+                    return "PROCESS_CHECK_UNAVAILABLE"
+        except (Hold, OSError, ValueError, UnicodeError):
+            return "PROCESS_CHECK_UNAVAILABLE"
+        return None
+
     def process_hold(self, paths):
         """No cmdline/env/history reads. CWD/executable and comm only, same UID."""
+        if self._fixture_process_proofs is not None:
+            return self.fixture_process_hold(paths)
         try:
             for proc in Path("/proc").iterdir():
                 if not proc.name.isdecimal() or int(proc.name) == os.getpid():
@@ -286,7 +554,7 @@ class Backend:
                     if proc.stat().st_uid != os.getuid():
                         continue
                     comm = (proc / "comm").read_text().strip()
-                    if comm in {"cargo", "rustup", "rustc", "clippy-driver", "bdrpg-editor"}:
+                    if comm in BUILD_OR_EDITOR_COMM:
                         return "COMPETING_BUILD_OR_EDITOR"
                     for item in ("cwd", "exe"):
                         try:
@@ -406,7 +674,7 @@ def source_facts(data):
     return {k: data[k] for k in ("head", "tree", "parents", "pin", "reflog")}
 
 
-def target_state(backend, record, *, allow_absent=False):
+def target_state(backend, record, *, allow_absent=False, inspection=None, after_clean=False):
     root = backend.root
     target, st = checked_path(root, record["target"], absent=allow_absent)
     if st is None:
@@ -422,17 +690,19 @@ def target_state(backend, record, *, allow_absent=False):
     try:
         need(identity(os.fstat(target_fd)) == identity(st), "TARGET_REPLACED")
         entries = set(os.listdir(target_fd))
-        if selected and selected not in entries and allow_absent:
+        if after_clean:
+            need(selected is not None and selected not in entries, "SELECTED_PROFILE_REMAINS")
+        elif selected and selected not in entries and allow_absent:
             return None
         need(set(entries) <= ROOT_ENTRIES, "UNEXPLAINED_TARGET_ROOT_ENTRY")
         for entry in entries - {"CACHEDIR.TAG", ".rustc_info.json"}:
             item = os.stat(entry, dir_fd=target_fd, follow_symlinks=False)
             need(stat.S_ISDIR(item.st_mode), "UNEXPLAINED_TARGET_ROOT_ENTRY")
-        need(bool(entries & {"debug", "release"}), "NO_CARGO_PROFILE")
+        need(after_clean or bool(entries & {"debug", "release"}), "NO_CARGO_PROFILE")
         profile_st = (os.stat(selected, dir_fd=target_fd, follow_symlinks=False)
-                      if selected else os.fstat(target_fd))
+                      if selected and not after_clean else os.fstat(target_fd))
         need(stat.S_ISDIR(profile_st.st_mode), "PROFILE_REPLACED")
-        if previous is not None:
+        if previous is not None and not after_clean:
             need(identity(profile_st) == previous["profile_identity"], "PROFILE_REPLACED")
         marker = own_file("CACHEDIR.TAG", dir_fd=target_fd)
         need(marker.splitlines()[:2] == [TAG_SIGNATURE, TAG_CARGO], "INVALID_CARGO_MARKER")
@@ -442,6 +712,11 @@ def target_state(backend, record, *, allow_absent=False):
              isinstance(metadata.get("outputs"), dict) and isinstance(metadata.get("successes"), dict),
              "INVALID_RUSTC_INFO")
         digest = hashlib.sha256()
+        complement = hashlib.sha256()
+        selected_paths = []
+        selected_files = 0
+        selected_inodes = set()
+        protected_inodes = set()
         links = Counter()
         expected_links = {}
 
@@ -456,13 +731,31 @@ def target_state(backend, record, *, allow_absent=False):
             return [rel, item.st_mode, item.st_dev, item.st_ino, item.st_size,
                     item.st_mtime_ns, item.st_ctime_ns, item.st_nlink]
 
+        def include(fields):
+            nonlocal selected_files
+            encoded = canonical(fields) + b"\n"
+            digest.update(encoded)
+            if inspection is not None:
+                rel, mode = fields[:2]
+                inside = selected is None or rel == selected or rel.startswith(selected + "/")
+                if inside:
+                    need(len(selected_paths) < MAX_CLEAN_PATHS, "CLEAN_PATH_LIMIT")
+                    selected_paths.append(str(target / rel))
+                    selected_files += int(stat.S_ISREG(mode))
+                    if stat.S_ISREG(mode):
+                        selected_inodes.add(tuple(fields[2:4]))
+                elif rel != ".":
+                    complement.update(encoded)
+                    if stat.S_ISREG(mode):
+                        protected_inodes.add(tuple(fields[2:4]))
+
         def scan(fd, rel, item):
             # All descendant directory walks are descriptor-relative and
             # O_NOFOLLOW. A concurrent replacement cannot redirect this scan
             # into an unrelated user directory.
             fields = metadata_fields(rel, item)
             need(fields == metadata_fields(rel, os.fstat(fd)), "TARGET_CHANGED_DURING_SCAN")
-            digest.update(canonical(fields) + b"\n")
+            include(fields)
             for name in sorted(os.listdir(fd)):
                 name_rel = name if rel == "." else rel + "/" + name
                 child = os.stat(name, dir_fd=fd, follow_symlinks=False)
@@ -474,7 +767,7 @@ def target_state(backend, record, *, allow_absent=False):
                     finally:
                         os.close(child_fd)
                 else:
-                    digest.update(canonical(child_fields) + b"\n")
+                    include(child_fields)
                     inode = (child.st_dev, child.st_ino)
                     links[inode] += 1
                     expected_links[inode] = child.st_nlink
@@ -483,6 +776,11 @@ def target_state(backend, record, *, allow_absent=False):
         scan(target_fd, ".", os.fstat(target_fd))
         need(all(links[k] == n for k, n in expected_links.items()), "EXTERNAL_HARDLINK")
         need(identity(target.lstat()) == identity(st), "TARGET_REPLACED")
+        if inspection is not None:
+            need(not (selected_inodes & protected_inodes), "PROTECTED_PROFILE_HARDLINK")
+            inspection.update(paths=sorted(selected_paths), files=selected_files,
+                              complement_sha256=complement.hexdigest(),
+                              marker_sha256=sha(marker), rustc_info_sha256=sha(rustc))
         return {"identity": identity(st), "profile_identity": identity(profile_st),
                 "marker_sha256": sha(marker), "rustc_info_sha256": sha(rustc),
                 "metadata_sha256": digest.hexdigest()}
@@ -688,9 +986,90 @@ def validate_record(record, record_id):
     need(record["hold"] is None or record["hold"] in HOLDS, "INVALID_HOLD")
 
 
+def valid_space(value):
+    return (isinstance(value, dict) and set(value) == {
+        "statfs_available_bytes", "btrfs_min_bytes", "conservative_available_bytes"}
+        and integer(value["statfs_available_bytes"])
+        and (value["btrfs_min_bytes"] is None or integer(value["btrfs_min_bytes"]))
+        and (value["conservative_available_bytes"] is None
+             or integer(value["conservative_available_bytes"]))
+        and (value["conservative_available_bytes"] is None or
+             value["conservative_available_bytes"] == min(
+                 value["statfs_available_bytes"], value["btrfs_min_bytes"]
+                 if value["btrfs_min_bytes"] is not None else value["statfs_available_bytes"])))
+
+
+def validate_attempt(attempt, record):
+    keys = {"id", "attempt_id", "epoch", "record_sha256", "plan_sha256", "plan",
+            "stage", "reason", "created_at", "updated_at", "before", "after",
+            "protection", "dryrun", "clean"}
+    # Earlier draft journal receipts remain readable; only the new plan
+    # format may produce an attempt with this fixture-process observation.
+    need(isinstance(attempt, dict) and set(attempt) in
+         (keys, keys | {"fixture_process_proof_use"}) and
+         attempt["id"] == record["id"] and valid_hex(attempt["attempt_id"], ID) and
+         attempt["epoch"] == record["epoch"] and
+         attempt["record_sha256"] == sha(canonical(record)) and
+         valid_hex(attempt["plan_sha256"], HEX64) and
+         attempt["stage"] in ATTEMPT_STAGES and
+         isinstance(attempt["reason"], str) and
+         re.fullmatch(r"[A-Z0-9_]{1,100}", attempt["reason"]) and
+         integer(attempt["created_at"]) and integer(attempt["updated_at"]) and
+         attempt["updated_at"] >= attempt["created_at"] and
+         valid_space(attempt["before"]) and
+         (attempt["after"] is None or valid_space(attempt["after"])), "INVALID_APPLY_ATTEMPT")
+    plan_data = attempt["plan"]
+    need(isinstance(plan_data, dict) and plan_data.get("plan_sha256") == attempt["plan_sha256"] and
+         plan_data.get("record_sha256") == attempt["record_sha256"] and
+         plan_data.get("epoch") == attempt["epoch"] and plan_data.get("apply_protocol") == APPLY_PROTOCOL and
+         valid_hex(plan_data.get("tool_sha256"), HEX64) and
+         sha(canonical({k: v for k, v in plan_data.items() if k != "plan_sha256"})) ==
+         attempt["plan_sha256"], "INVALID_APPLY_PLAN")
+    proof_use = attempt.get("fixture_process_proof_use")
+    proof_hash = plan_data.get("fixture_process_proofs_sha256")
+    need((proof_use is None and proof_hash is None and "fixture_process_proof_use" not in attempt) or
+         (isinstance(proof_use, dict) and set(proof_use) ==
+          {"approved_sha256", "used_count", "used_pid_set_sha256"} and
+          valid_hex(proof_hash, HEX64) and proof_use["approved_sha256"] == proof_hash and
+          integer(proof_use["used_count"]) and proof_use["used_count"] <= 128 and
+          valid_hex(proof_use["used_pid_set_sha256"], HEX64)), "INVALID_FIXTURE_PROCESS_PROOF_USE")
+    protect = attempt["protection"]
+    need(isinstance(protect, dict) and set(protect) ==
+         {"parent_chain_sha256", "selected_chain_sha256", "complement_sha256",
+          "marker_sha256", "rustc_info_sha256", "paths_sha256", "files", "path_count"}
+         and all(valid_hex(protect[k], HEX64) for k in protect.keys() - {"files", "path_count"})
+         and integer(protect["files"], 1) and integer(protect["path_count"], protect["files"]),
+         "INVALID_APPLY_PROTECTION")
+    for kind in ("dryrun", "clean"):
+        log = attempt[kind]
+        if log is not None:
+            need(isinstance(log, dict) and set(log) == {"name", "sha256", "bytes", "exit", "started"}
+                 and type(log["started"]) is bool
+                 and (log["started"] or (log["exit"] is None and log["bytes"] == 0))
+                 and log["name"] == log_name(attempt, kind)
+                 and valid_hex(log["sha256"], HEX64) and integer(log["bytes"])
+                 and log["bytes"] <= MAX_CLEAN_LOG and
+                 (log["exit"] is None or type(log["exit"]) is int), "INVALID_APPLY_LOG")
+    if attempt["stage"] in ("DRYRUN_OK", "STARTED", "SUCCESS"):
+        need(attempt["dryrun"] is not None and attempt["dryrun"]["started"] and attempt["dryrun"]["exit"] == 0,
+             "INVALID_APPLY_ATTEMPT")
+    if attempt["stage"] == "SUCCESS":
+        need(attempt["clean"] is not None and attempt["clean"]["started"] and attempt["clean"]["exit"] == 0 and
+             attempt["after"] is not None and
+             integer(attempt["after"]["conservative_available_bytes"]), "INVALID_APPLY_SUCCESS")
+    if attempt["stage"] == "REFUSED_PRE_APPLY":
+        need(attempt["clean"] is None or not attempt["clean"]["started"], "INVALID_APPLY_ATTEMPT")
+
+
+def log_name(attempt, kind):
+    return f'{attempt["id"]}-{attempt["attempt_id"]}-{kind}.log'
+
 def validate_registry(data):
-    need(isinstance(data, dict) and set(data) == {"version", "records"} and
-         type(data["version"]) is int and data["version"] == 1 and isinstance(data["records"], dict), "INVALID_REGISTRY")
+    need(isinstance(data, dict) and type(data.get("version")) is int and
+         ((data["version"] == 1 and set(data) == {"version", "records"}) or
+          (data["version"] == 2 and set(data) == {"version", "records", "attempts"} and
+           isinstance(data["attempts"], dict))) and isinstance(data["records"], dict),
+         "INVALID_REGISTRY")
     targets = []
     for record_id, record in data["records"].items():
         validate_record(record, record_id)
@@ -698,6 +1077,9 @@ def validate_registry(data):
         need(not any(contains(target, old) or contains(old, target) for old in targets),
              "OVERLAPPING_REGISTRATIONS")
         targets.append(target)
+    for record_id, attempt in data.get("attempts", {}).items():
+        need(record_id in data["records"], "ORPHAN_APPLY_ATTEMPT")
+        validate_attempt(attempt, data["records"][record_id])
 
 
 @contextmanager
@@ -726,18 +1108,48 @@ def registry(backend, create=False):
         st = os.fstat(fd)
         need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and
              st.st_nlink == 1 and stat.S_IMODE(st.st_mode) == 0o600, "UNSAFE_REGISTRY_LOCK")
+        lock_st = st
+        directory_st = own_dir(directory)
         fcntl.flock(fd, fcntl.LOCK_EX)
+        registry_chain = directory_chain(directory)
         path = directory / "registry.json"
+        ledger_loaded = False
+        persisted_sha = None
+
+        def lock_guard():
+            # Cooperative manager lock must still be the named private lock.
+            current, current_st = checked_path(backend.root, REGISTRY)
+            need(current == directory and identity(current_st) == identity(directory_st) and
+                 stat.S_IMODE(current_st.st_mode) == 0o700 and
+                 directory_chain(directory) == registry_chain, "REGISTRY_REPLACED")
+            named = (directory / "lock").lstat()
+            need(identity(named) == identity(lock_st) and identity(os.fstat(fd)) == identity(lock_st)
+                 and stat.S_ISREG(named.st_mode) and named.st_uid == os.getuid()
+                 and named.st_nlink == 1 and stat.S_IMODE(named.st_mode) == 0o600,
+                 "REGISTRY_LOCK_REPLACED")
+            if ledger_loaded:
+                if persisted_sha is None:
+                    need(not os.path.lexists(path), "REGISTRY_CHANGED_WHILE_LOCKED")
+                else:
+                    need(sha(own_file(path, 8 * MAX_METADATA)) == persisted_sha,
+                         "REGISTRY_CHANGED_WHILE_LOCKED")
+
+        lock_guard()
         if os.path.lexists(path):
             st = path.lstat()
             need(stat.S_IMODE(st.st_mode) == 0o600, "REGISTRY_NOT_PRIVATE")
-            data = strict_json(own_file(path, 8 * MAX_METADATA))
+            payload = own_file(path, 8 * MAX_METADATA)
+            persisted_sha = sha(payload)
+            data = strict_json(payload)
         else:
             need(create, "REGISTRY_UNAVAILABLE")
             data = {"version": 1, "records": {}}
+        ledger_loaded = True
         validate_registry(data)
 
         def save():
+            nonlocal persisted_sha
+            lock_guard()
             validate_registry(data)
             payload = canonical(data) + b"\n"
             need(len(payload) <= 8 * MAX_METADATA, "REGISTRY_TOO_LARGE")
@@ -753,9 +1165,11 @@ def registry(backend, create=False):
                     os.fsync(dir_fd)
                 finally:
                     os.close(dir_fd)
+                persisted_sha = sha(payload)
             finally:
                 if os.path.lexists(filename):
                     os.unlink(filename)  # only our private temporary ledger file
+        save.lock_guard = lock_guard
         yield data, save
     finally:
         os.close(fd)
@@ -812,11 +1226,14 @@ def plan(backend, record, worktree, master, evidence_tip, receipt, pr):
     profile = {"all": [], "dev": ["--profile", "dev"], "release": ["--release"]}[record["profile"]]
     target = backend.root / record["target"]
     manifest = worktree / record["manifest"]
+    toolchain_root = backend.fixture_toolchain_root or backend.root
+    rustup = (str(toolchain_root / "cargo/bin/rustup") if
+              backend.fixture_toolchain_root is not None else "rustup")
     base = ["systemd-run", "--user", "--scope", "-p", "MemoryMax=6G", "-p", "MemorySwapMax=0",
             "--", "env", "-u", "CARGO_TARGET_DIR", "-u", "CARGO_BUILD_TARGET_DIR",
             "-u", "CARGO_BUILD_BUILD_DIR", "-u", "CARGO_BUILD_TARGET",
-            f"CARGO_HOME={backend.root / 'cargo'}", f"RUSTUP_HOME={backend.root / 'rustup'}",
-            "CARGO_BUILD_JOBS=4", "CARGO_NET_OFFLINE=true", "rustup", "run",
+            f"CARGO_HOME={toolchain_root / 'cargo'}", f"RUSTUP_HOME={toolchain_root / 'rustup'}",
+            "CARGO_BUILD_JOBS=4", "CARGO_NET_OFFLINE=true", rustup, "run",
             record["source"]["pin"], "cargo", "clean", "--verbose", "--locked", "--offline",
             "--manifest-path", str(manifest), "--target-dir", str(target), *profile]
     exact = {"record_sha256": sha(canonical(record)), "epoch": record["epoch"],
@@ -825,16 +1242,22 @@ def plan(backend, record, worktree, master, evidence_tip, receipt, pr):
              "merge_commit": pr["merge_commit_sha"], "cwd": str(manifest.parent),
              "dry_run_argv": [*base, "--dry-run"], "proposed_clean_argv": base,
              "source_head": receipt["source"]["head"]}
+    # A #406 report-only digest cannot authorize this execution protocol.
+    if backend.live_apply is True:
+        exact["apply_protocol"] = APPLY_PROTOCOL
+        exact["tool_sha256"] = sha(Path(__file__).read_bytes())
+        exact["fixture_process_proofs_sha256"] = backend.fixture_process_proofs_sha256
     exact["plan_sha256"] = sha(canonical(exact))
     return exact
 
 
-def report(backend, data, args):
+def report(backend, data, args, *, own_attempt=None):
     now = backend.now()
     # A fresh host has not opted in. Do not probe even free space there.
     free = None if data is None else backend.free_space()
     rows = []
     records = {} if data is None else data["records"]
+    attempts = {} if data is None else data.get("attempts", {})
     baselines = {}
     for record in records.values():
         if record["role"] == "baseline" and record["handback"] is not None:
@@ -849,6 +1272,19 @@ def report(backend, data, args):
                "review_due": now - (record["handback"]["completed_at"] if record["handback"]
                                     else record["created_at"]) >= 48 * 3600}
         try:
+            attempt = attempts.get(record["id"])
+            if attempt is not None and record["id"] != own_attempt:
+                row["attempt"] = public_attempt(attempt)
+                if attempt["stage"] == "SUCCESS":
+                    verify_completed(backend, record, attempt)
+                    rows.append({**row, "status": "ABSENT", "reason": "APPLIED",
+                                 "attempt": public_attempt(attempt)})
+                else:
+                    rows.append({**row, "status": "HOLD", "reason": "APPLY_" + attempt["stage"],
+                                 "attempt": public_attempt(attempt)})
+                continue
+            need(not any(a["stage"] in INTERLOCK_STAGES for key, a in attempts.items()
+                         if key != own_attempt), "UNRESOLVED_APPLY_ATTEMPT")
             need(record["hold"] is None, "PERSISTENT_" + str(record["hold"]).upper().replace("-", "_"))
             need(record["lease"] == "handed-back", "ACTIVE_LEASE")
             need(record["seal"] is not None and record["seal"]["epoch"] == record["epoch"],
@@ -916,7 +1352,8 @@ def report(backend, data, args):
                 if row["status"] == "ELIGIBLE":
                     for key in ("master", "evidence_tip", "receipt_sha256", "evidence_pin",
                                 "pr_head", "merge_commit", "cwd", "dry_run_argv",
-                                "proposed_clean_argv", "source_head", "plan_sha256"):
+                                "proposed_clean_argv", "source_head", "plan_sha256",
+                                "apply_protocol", "tool_sha256", "fixture_process_proofs_sha256"):
                         row.pop(key, None)
                     row.update(status="HOLD", reason="FREE_SPACE_GUARD_UNAVAILABLE")
     if not rows and (args.id or args.target):
@@ -924,6 +1361,352 @@ def report(backend, data, args):
                      "reason": "NOT_REGISTERED_NO_INSPECTION"})
     return {"status": "DISABLED" if data is None else "OK", "records": rows,
             "free_space": free, "report_only": True}
+
+PLAN_FIELDS = ("record_sha256", "epoch", "master", "evidence_tip", "receipt_sha256",
+               "evidence_pin", "pr_head", "merge_commit", "cwd", "dry_run_argv",
+               "proposed_clean_argv", "source_head", "apply_protocol", "tool_sha256",
+               "fixture_process_proofs_sha256", "plan_sha256")
+
+
+def selected_root(backend, record):
+    target = backend.root / record["target"]
+    return target / {"all": "", "dev": "debug", "release": "release"}[record["profile"]]
+
+
+def directory_chain(path):
+    """Descriptor-relative identity check of every ancestor, not a path rewrite."""
+    need(path.is_absolute() and ".." not in path.parts, "UNSAFE_APPLY_PATH")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    fd = os.open("/", flags)
+    out = []
+    try:
+        for part in path.parts[1:]:
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+            st = os.fstat(fd)
+            out.append([st.st_dev, st.st_ino, st.st_uid, st.st_mode])
+        return out
+    finally:
+        os.close(fd)
+
+
+def parent_chain(backend, record):
+    wt = backend.root / record["worktree"]
+    target = backend.root / record["target"]
+    # Do not include mutable directory sizes/mtime in the parent proof.
+    paths = [backend.root, wt, (wt / record["manifest"]).parent, target.parent]
+    if record["profile"] != "all":
+        paths.append(target)
+    return sha(canonical([directory_chain(path) for path in paths]))
+
+
+def clean_scope_snapshot(backend, record):
+    details = {}
+    observed = target_state(backend, record, inspection=details)
+    check_seal(backend, record, observed)
+    need(details["files"] > 0, "NO_CLEAN_FILE_PROOF")
+    protection = {
+        "parent_chain_sha256": parent_chain(backend, record),
+        "selected_chain_sha256": sha(canonical(directory_chain(selected_root(backend, record)))),
+        "complement_sha256": details["complement_sha256"],
+        "marker_sha256": details["marker_sha256"],
+        "rustc_info_sha256": details["rustc_info_sha256"],
+        "paths_sha256": sha(canonical(details["paths"])),
+        "files": details["files"],
+        "path_count": len(details["paths"]),
+    }
+    return protection, details["paths"]
+
+
+def quick_apply_gate(backend, record, protection, save, expected_tool):
+    # Full local validation after the live proof; no network from here.
+    # Normal Cargo re-resolves paths: this is cooperative quiescence, not a
+    # guarantee against an uncooperative same-UID rename after validation.
+    save.lock_guard()
+    check_source(backend, record)
+    current, _ = clean_scope_snapshot(backend, record)
+    need(current == protection, "APPLY_SCOPE_CHANGED")
+
+
+def last_identity_gate(backend, record, protection, save, expected_tool):
+    # Keep this short, after the scan and final process/free-space checks.
+    # Registry, entire ancestor chains and the actual manifest are rechecked.
+    save.lock_guard()
+    need(sha(Path(__file__).read_bytes()) == expected_tool, "APPLY_TOOL_CHANGED")
+    need(parent_chain(backend, record) == protection["parent_chain_sha256"] and
+         sha(canonical(directory_chain(selected_root(backend, record)))) ==
+         protection["selected_chain_sha256"], "APPLY_PATH_CHANGED")
+    wt = backend.root / record["worktree"]
+    need(sha(own_file(wt / record["manifest"])) == record["manifest_sha256"] and
+         sha(own_file(wt / "rust-toolchain.toml")) == record["toolchain_sha256"],
+         "APPLY_MANIFEST_CHANGED")
+    # Bounded marker and rustc-info byte checks are repeated after the final
+    # process/space checks, using the exact target directory descriptor.
+    target = backend.root / record["target"]
+    fd = os.open(target, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY | os.O_CLOEXEC)
+    try:
+        need(identity(os.fstat(fd)) == record["seal"]["identity"], "TARGET_REPLACED")
+        need(sha(own_file("CACHEDIR.TAG", dir_fd=fd)) == protection["marker_sha256"] and
+             sha(own_file(".rustc_info.json", dir_fd=fd)) == protection["rustc_info_sha256"],
+             "APPLY_MARKER_OR_RUSTC_INFO_CHANGED")
+    finally:
+        os.close(fd)
+    need(parent_chain(backend, record) == protection["parent_chain_sha256"] and
+         sha(canonical(directory_chain(selected_root(backend, record)))) ==
+         protection["selected_chain_sha256"], "APPLY_PATH_CHANGED")
+    save.lock_guard()
+
+
+SCOPE_LINE = re.compile(r"Running as unit: run-p[0-9]+-i[0-9]+\.scope; invocation ID: [0-9a-f]{32}\Z")
+SIZE_TEXT = r"[0-9]+(?:\.[0-9]+)? ?(?:B|KiB|MiB|GiB|TiB|PiB|bytes?)"
+
+
+def clean_output_lines(raw):
+    need(len(raw) <= MAX_CLEAN_LOG and raw.endswith(b"\n"), "UNRECOGNIZED_CLEAN_OUTPUT")
+    try:
+        lines = raw.decode("utf-8").removesuffix("\n").split("\n")
+    except UnicodeError:
+        raise Hold("UNRECOGNIZED_CLEAN_OUTPUT") from None
+    need(lines and all(line and not any(ord(c) < 32 or ord(c) == 127 for c in line)
+                       for line in lines), "UNRECOGNIZED_CLEAN_OUTPUT")
+    need(SCOPE_LINE.fullmatch(lines[0]) is not None, "UNRECOGNIZED_CLEAN_SCOPE")
+    return lines[1:]
+
+
+def clean_summary(line, label, count):
+    m = re.fullmatch(r" *" + label + r" ([0-9]+) files?, " + SIZE_TEXT + r" total\Z", line)
+    need(m is not None and len(m[1]) <= 12 and int(m[1]) == count,
+         "CLEAN_FILE_COUNT_OR_SUMMARY_MISMATCH")
+
+
+def validate_dryrun(raw, paths, count, root):
+    lines = clean_output_lines(raw)
+    need(len(lines) >= 3 and lines[-1] == "warning: no files deleted due to --dry-run",
+         "DRYRUN_WARNING_OR_PATHS_MISSING")
+    clean_summary(lines[-2], "Summary", count)
+    entries = lines[:-2]
+    need(len(entries) == len(set(entries)), "DUPLICATE_DRYRUN_PATH")
+    for value in entries:
+        path = Path(value)
+        need(path.is_absolute() and str(path) == value and ".." not in path.parts and
+             contains(root, path), "DRYRUN_PATH_OUTSIDE_SCOPE")
+    need(set(entries) == set(paths), "DRYRUN_PATH_SET_MISMATCH")
+
+
+def validate_clean_output(raw, backend, record, count):
+    lines = clean_output_lines(raw)
+    need(len(lines) == 2 and lines[0].lstrip().startswith("Removing "), "UNRECOGNIZED_CLEAN_OUTPUT")
+    # Cargo may announce the target root for a profile-specific clean. The
+    # preceding exact dry-run and following complement check prove the subset.
+    announced = lines[0].lstrip().removeprefix("Removing ")
+    need(announced in (str(backend.root / record["target"]), str(selected_root(backend, record))),
+         "CLEAN_PATH_OUTSIDE_SCOPE")
+    clean_summary(lines[1], "Removed", count)
+
+
+def postcondition(backend, record, protection):
+    check_source(backend, record)
+    need(parent_chain(backend, record) == protection["parent_chain_sha256"], "APPLY_PARENT_CHAIN_CHANGED")
+    target = backend.root / record["target"]
+    if record["profile"] == "all":
+        need(not os.path.lexists(target), "SELECTED_TARGET_REMAINS")
+    else:
+        after = {}
+        target_state(backend, record, inspection=after, after_clean=True)
+        need(after["complement_sha256"] == protection["complement_sha256"] and
+             after["marker_sha256"] == protection["marker_sha256"] and
+             after["rustc_info_sha256"] == protection["rustc_info_sha256"], "PROTECTED_OUTPUT_CHANGED")
+
+
+def private_log_dir(backend, *, create=False):
+    registry_dir, _ = checked_path(backend.root, REGISTRY)
+    path = registry_dir / "apply-logs"
+    if create:
+        try:
+            path.mkdir(mode=0o700)
+        except FileExistsError:
+            pass
+    resolved, st = checked_path(backend.root, REGISTRY + "/apply-logs")
+    need(resolved == path and stat.S_IMODE(st.st_mode) == 0o700, "APPLY_LOG_DIRECTORY_NOT_PRIVATE")
+    return path
+
+
+def read_apply_log(backend, attempt, kind):
+    data = attempt[kind]
+    need(data is not None, "APPLY_LOG_MISSING")
+    path = private_log_dir(backend) / log_name(attempt, kind)
+    raw = own_file(path, MAX_CLEAN_LOG)
+    need(len(raw) == data["bytes"] and sha(raw) == data["sha256"], "APPLY_LOG_HASH_MISMATCH")
+    return raw
+
+
+def run_logged(backend, attempt, kind, plan_data, save, gate):
+    path = private_log_dir(backend, create=True)
+    # O_EXCL logs are never overwritten or reused, including after a crash.
+    directory_fd = os.open(path, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY | os.O_CLOEXEC)
+    name = log_name(attempt, kind)
+    try:
+        fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                     0o600, dir_fd=directory_fd)
+        exit_code = None
+        started = False
+        try:
+            with os.fdopen(fd, "wb") as log:
+                try:
+                    gate()
+                    started = True
+                    exit_code = backend.run_cleanup(
+                        plan_data["dry_run_argv" if kind == "dryrun" else "proposed_clean_argv"],
+                        plan_data["cwd"], log)
+                    need(type(exit_code) is int, "UNKNOWN_CLEAN_EXIT")
+                finally:
+                    log.flush()
+                    os.fsync(log.fileno())
+        finally:
+            raw = own_file(name, MAX_CLEAN_LOG, dir_fd=directory_fd)
+            attempt[kind] = {"name": name, "bytes": len(raw), "sha256": sha(raw),
+                             "exit": exit_code, "started": started}
+            os.fsync(directory_fd)
+        save()
+        need(exit_code == 0, "DRYRUN_REFUSED" if kind == "dryrun" else "CLEAN_FAILED_OR_REFUSED")
+        return raw
+    finally:
+        os.close(directory_fd)
+
+
+def public_attempt(attempt):
+    # Historical receipts include only hashes and observations; no action argv.
+    public = {k: attempt[k] for k in ("attempt_id", "epoch", "record_sha256", "plan_sha256",
+                                     "stage", "reason", "created_at", "updated_at",
+                                     "before", "after", "dryrun", "clean")}
+    if "fixture_process_proof_use" in attempt:
+        public["fixture_process_proof_use"] = attempt["fixture_process_proof_use"]
+    return public
+
+
+def verify_completed(backend, record, attempt):
+    need(attempt["stage"] == "SUCCESS", "APPLY_NOT_COMPLETE")
+    read_apply_log(backend, attempt, "dryrun")
+    read_apply_log(backend, attempt, "clean")
+    postcondition(backend, record, attempt["protection"])
+
+
+def current_apply_plan(backend, data, record, expected, own_attempt=None):
+    query = argparse.Namespace(id=record["id"], target=None)
+    current = report(backend, data, query, own_attempt=own_attempt)
+    row = current["records"][0]
+    need(row["status"] == "ELIGIBLE", row["reason"])
+    need(row["plan_sha256"] == expected and row.get("apply_protocol") == APPLY_PROTOCOL and
+         valid_hex(row.get("tool_sha256"), HEX64) and
+         row.get("fixture_process_proofs_sha256") == backend.fixture_process_proofs_sha256,
+         "APPLY_PLAN_CHANGED_OR_NOT_EXECUTABLE")
+    fields = {k: row[k] for k in PLAN_FIELDS}
+    need(valid_space(current["free_space"]) and
+         integer(current["free_space"]["conservative_available_bytes"], FLOOR), "FREE_SPACE_GUARD_UNAVAILABLE")
+    return fields, current["free_space"]
+
+
+def apply(backend, data, record, args, save):
+    expected = args.plan_sha256
+    attempts = data.get("attempts", {})
+    old = attempts.get(record["id"])
+    if old is not None:
+        # No retry, re-claim, or unexplained absence may count as a cleanup.
+        need(old["plan_sha256"] == expected, "APPLY_PLAN_CHANGED")
+        need(old["stage"] == "SUCCESS", "APPLY_" + old["stage"])
+        verify_completed(backend, record, old)
+        return {"status": "SUCCESS", "reason": "APPLIED_REPLAY", "attempt": public_attempt(old)}
+    need(not any(a["stage"] in INTERLOCK_STAGES for a in attempts.values()),
+         "UNRESOLVED_APPLY_ATTEMPT")
+    plan_data, free = current_apply_plan(backend, data, record, expected)
+    protection, expected_paths = clean_scope_snapshot(backend, record)
+    now = backend.now()
+    attempt = {
+        "id": record["id"], "attempt_id": uuid.uuid4().hex, "epoch": record["epoch"],
+        "record_sha256": sha(canonical(record)), "plan_sha256": expected, "plan": plan_data,
+        "stage": "PREPARED", "reason": "INTENT_PERSISTED", "created_at": now, "updated_at": now,
+        "before": free, "after": None, "dryrun": None, "clean": None, "protection": protection,
+        "fixture_process_proof_use": backend.fixture_process_proof_use(),
+    }
+    # v1 remains byte-for-byte read compatible. Migrate only on an explicit
+    # eligible attempt. The existing registration, epoch and commitment stay.
+    if data["version"] == 1:
+        data["version"] = 2
+        data["attempts"] = attempts
+    attempts[record["id"]] = attempt
+    save()
+    launched = False
+
+    def record_process_proof_use():
+        # The approved private manifest is bound to the plan. Only the
+        # observed count and PID-set digest, not the identities, are journaled.
+        current = backend.fixture_process_proof_use()
+        need(current["approved_sha256"] == plan_data["fixture_process_proofs_sha256"],
+             "FIXTURE_PROCESS_PROOF_SET_CHANGED")
+        attempt["fixture_process_proof_use"] = current
+
+    def gate(before_clean=False):
+        quick_apply_gate(backend, record, protection, save, plan_data["tool_sha256"])
+        reason = backend.process_hold([backend.root / record["worktree"], backend.root / record["target"]])
+        need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+        space = backend.free_space()
+        need(valid_space(space) and integer(space["conservative_available_bytes"], FLOOR),
+             "FREE_SPACE_GUARD_UNAVAILABLE")
+        record_process_proof_use()
+        if before_clean:
+            attempt["before"] = space
+        save()
+        last_identity_gate(backend, record, protection, save, plan_data["tool_sha256"])
+        need(backend.fixture_process_proofs_sha256 == plan_data["fixture_process_proofs_sha256"],
+             "FIXTURE_PROCESS_PROOF_SET_CHANGED")
+
+    def transition(stage, reason):
+        if backend.fixture_process_proofs_sha256 == plan_data["fixture_process_proofs_sha256"]:
+            record_process_proof_use()
+        attempt.update(stage=stage, reason=reason, updated_at=backend.now())
+        save()
+
+    try:
+        # Re-evaluate complete live proof even after journalling the intent.
+        current_apply_plan(backend, data, record, expected, own_attempt=record["id"])
+        dry = run_logged(backend, attempt, "dryrun", plan_data, save, gate)
+        validate_dryrun(dry, expected_paths, protection["files"], selected_root(backend, record))
+        transition("DRYRUN_OK", "EXACT_DRYRUN_VERIFIED")
+        current, free = current_apply_plan(backend, data, record, expected, own_attempt=record["id"])
+        need(current == plan_data, "APPLY_PLAN_CHANGED")
+        attempt["before"] = free
+        transition("STARTED", "CLEAN_INTENT_PERSISTED")
+
+        def clean_gate():
+            nonlocal launched
+            gate(before_clean=True)
+            launched = True
+
+        cleaned = run_logged(backend, attempt, "clean", plan_data, save, clean_gate)
+        validate_clean_output(cleaned, backend, record, protection["files"])
+        postcondition(backend, record, protection)
+        after = backend.free_space()
+        need(valid_space(after) and integer(after["conservative_available_bytes"], FLOOR),
+             "AFTER_SPACE_GUARD_UNAVAILABLE")
+        attempt["after"] = after
+        transition("SUCCESS", "APPLIED")
+        return {"status": "SUCCESS", "reason": "APPLIED", "attempt": public_attempt(attempt)}
+    except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError, KeyboardInterrupt) as error:
+        # STARTED is saved before spawn. If killed before a terminal save, the
+        # persistent stage still globally interlocks future cleanup attempts.
+        reason = str(error) if isinstance(error, Hold) else "APPLY_CHECK_OR_RUN_FAILED"
+        if not re.fullmatch(r"[A-Z0-9_]{1,100}", reason):
+            reason = "APPLY_CHECK_OR_RUN_FAILED"
+        # Space is an observation even after a refusal, not credit for a plan.
+        try:
+            after = backend.free_space()
+            if valid_space(after):
+                attempt["after"] = after
+        except (Hold, OSError, ValueError, TypeError):
+            pass
+        transition("FAILED_UNCERTAIN" if launched else "REFUSED_PRE_APPLY", reason)
+        return {"status": "HOLD", "reason": reason, "attempt": public_attempt(attempt)}
 
 
 def parser():
@@ -960,6 +1743,10 @@ def parser():
     selection = v.add_mutually_exclusive_group()
     selection.add_argument("--id")
     selection.add_argument("--target")
+    a = sub.add_parser("apply", help="disabled production draft; exact injected synthetic plan only")
+    a.add_argument("id")
+    a.add_argument("--plan-sha256", required=True)
+    a.add_argument("--confirm", action="store_true")
     return p
 
 
@@ -969,6 +1756,10 @@ def main(argv=None, backend=None, stdout=None, stderr=None):
     stdout = sys.stdout if stdout is None else stdout
     stderr = sys.stderr if stderr is None else stderr
     try:
+        # Production disabled before registry or path/proof probes.
+        if args.command == "apply":
+            need(backend.fixture_apply_allowed(), "LIVE_APPLY_DISABLED")
+            need(args.confirm and valid_hex(args.plan_sha256, HEX64), "APPLY_CONFIRMATION_REQUIRED")
         if args.command == "report" and args.target:
             safe_rel(args.target)
         if getattr(args, "id", None):
@@ -977,17 +1768,25 @@ def main(argv=None, backend=None, stdout=None, stderr=None):
             if args.command == "report":
                 result = report(backend, data, args)
             elif args.command == "register":
+                need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
+                     "UNRESOLVED_APPLY_ATTEMPT")
                 result = register(backend, args, data)
                 save()
             else:
                 need(data is not None and args.id in data["records"], "UNKNOWN_REGISTRATION")
                 record = data["records"][args.id]
-                if args.command == "hold":
+                if args.command == "apply":
+                    result = apply(backend, data, record, args, save)
+                elif record["id"] in data.get("attempts", {}):
+                    raise Hold("APPLY_" + data["attempts"][record["id"]]["stage"])
+                elif args.command == "hold":
                     if record["hold"] is None:
                         record["hold"] = args.reason
                     save()
                     result = record
                 elif args.command == "claim":
+                    need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
+                         "UNRESOLVED_APPLY_ATTEMPT")
                     need(record["hold"] is None, "PERSISTENT_HOLD")
                     check_source(backend, record)
                     # Once handed back, changes require a claim *before* use.
@@ -1025,6 +1824,9 @@ def main(argv=None, backend=None, stdout=None, stderr=None):
                                                 args.recipe, [{"path": p, "sha256": s}
                                                               for p, s in args.file])
                     else:
+                        need(not any(a["stage"] in INTERLOCK_STAGES
+                                     for a in data.get("attempts", {}).values()),
+                             "UNRESOLVED_APPLY_ATTEMPT")
                         proof = {"epoch": record["epoch"], "completed_at": backend.now(),
                                  "pr_head": pr["head"]["sha"], "ref": args.ref, "pin": args.pin,
                                  "path": args.path, "sha256": args.sha256}
@@ -1039,7 +1841,7 @@ def main(argv=None, backend=None, stdout=None, stderr=None):
                         save()
                         result = record
         print(json.dumps(result, indent=2, sort_keys=True), file=stdout)
-        return 0
+        return 1 if args.command == "apply" and result["status"] != "SUCCESS" else 0
     except Hold as error:
         print(json.dumps({"status": "HOLD", "reason": str(error)}), file=stderr)
     except (OSError, ValueError, UnicodeError, KeyError, TypeError):
