@@ -1761,11 +1761,17 @@ fn show_blocker_rejects_interrupted_and_misdirected_primary_clicks() {
 
 #[test]
 fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
+    use crate::canvas::MapMode;
     use bdrpg::dungeon::BoundaryKind;
     use editor_model::Tool;
     use egui::Event::PointerMoved;
 
-    for scale in [1., 1.5] {
+    for (scale, mode_label, mode) in [
+        (1., "Pointer", MapMode::Pointer),
+        (1.5, "Pointer", MapMode::Pointer),
+        (1., "Move", MapMode::Move),
+        (1.5, "Move", MapMode::Move),
+    ] {
         let root = tempfile::tempdir().unwrap();
         let (e, expected) = blocked_hall(root.path(), Some(BoundaryKind::Door));
         let mut h = harness_at(e, scale);
@@ -1845,12 +1851,11 @@ fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
         assert_eq!(e.session.selected(&selected).floors, vec![NodeId(8)]);
         check(&h);
 
-        // Pointer also owns a real held primary gesture, even though it
-        // never creates an editor-model stroke. Show may not retarget it.
-        use crate::canvas::MapMode;
-        h.get_by_label("Pointer").click();
+        // Both non-authoring modes own genuine held primary gestures, even
+        // though neither creates an editor-model stroke. Show may not retarget them.
+        h.get_by_label(mode_label).click();
         h.run();
-        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+        assert_eq!(h.state().canvas.mode(), mode);
         let (frame, view) = h.state().canvas.drawn.unwrap();
         let start_at = view.to_screen(frame, egui::pos2(0.5, 0.5));
         assert!(frame.contains(start_at));
@@ -1871,7 +1876,15 @@ fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
         h.run();
         check(&h);
         assert!(!h.state().canvas.non_pencil_primary_active());
-        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+        let after = h.state().canvas.drawn.unwrap().1;
+        let expected_center = if mode == MapMode::Move {
+            view.center - (end - start_at) / view.zoom
+        } else {
+            view.center
+        };
+        assert!((after.center - expected_center).length() < 0.002);
+        assert_eq!(after.zoom, view.zoom);
+        assert_eq!(h.state().canvas.mode(), mode);
 
         // The popup owns its input; a click to dismiss it cannot also Show.
         h.get_by_label("View").click();
@@ -1896,7 +1909,7 @@ fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
         h.run();
         let e = h.state();
         assert_eq!(e.canvas.inspection.current(&e.session), Some(expected));
-        assert_eq!(e.canvas.mode(), MapMode::Pointer);
+        assert_eq!(e.canvas.mode(), mode);
         assert_eq!(
             e.canvas.selecting.selection(e.session.map_id()),
             Some(selected)

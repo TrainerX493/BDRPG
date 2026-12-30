@@ -612,9 +612,15 @@ fn geometry_rejects_interrupted_and_misdirected_pointer_owners() {
 
 #[test]
 fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
+    use crate::canvas::MapMode;
     use Event::PointerMoved;
     use OrthographicView::{Front, Side};
-    for scale in [1., 1.5] {
+    for (scale, mode_label, mode) in [
+        (1., "Pointer", MapMode::Pointer),
+        (1.5, "Pointer", MapMode::Pointer),
+        (1., "Move", MapMode::Move),
+        (1.5, "Move", MapMode::Move),
+    ] {
         let root = tempfile::tempdir().unwrap();
         let mut e = corridor(root.path(), Some(NodeId(8)));
         e.session.tool = Tool::Select;
@@ -696,11 +702,10 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         h.run();
         assert!(!h.state().canvas.selecting.marquee_active());
 
-        // Pointer must retain its held primary owner as well. Geometry
+        // Both non-authoring modes retain their held primary owner. Geometry
         // controls, wheel and middle input cannot move the picture behind it.
-        use crate::canvas::MapMode;
-        click(&mut h, "Pointer");
-        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+        click(&mut h, mode_label);
+        assert_eq!(h.state().canvas.mode(), mode);
         let (frame, view) = h.state().canvas.drawn.unwrap();
         let at = view.to_screen(frame, egui::pos2(3.5, 2.5));
         assert!(frame.contains(at));
@@ -708,7 +713,7 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         assert!(h.state().canvas.non_pencil_primary_active());
         h.step();
         assert!(h.get_by_label("Front").accesskit_node().is_disabled());
-        blocked_navigation(&mut h, &images);
+        blocked_navigation_with_map_motion(&mut h, &images, (mode == MapMode::Move).then_some(at));
         assert!(h.state().canvas.non_pencil_primary_active());
         h.get_by_label("Front").click_accesskit();
         h.step();
@@ -717,7 +722,15 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         batch(&mut h, vec![PointerMoved(end), native::primary(end, false)]);
         h.run();
         assert!(!h.state().canvas.non_pencil_primary_active());
-        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+        let expected_center = if mode == MapMode::Move {
+            view.center - (end - at) / view.zoom
+        } else {
+            view.center
+        };
+        let (center, zoom) = map_camera(&h);
+        assert!((center - expected_center).length() < 0.002);
+        assert_eq!(zoom, view.zoom);
+        assert_eq!(h.state().canvas.mode(), mode);
         assert!(!h.get_by_label("Front").accesskit_node().is_disabled());
 
         click(&mut h, "View");
@@ -763,7 +776,7 @@ fn geometry_waits_for_paste_stroke_marquee_menu_and_text_owners() {
         assert_ne!(image(&h).0.camera, camera);
         click(&mut h, "Front");
         direction(&h, Side);
-        assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+        assert_eq!(h.state().canvas.mode(), mode);
         assert_eq!(h.state().session.map().dungeon(), &before);
         assert_eq!(h.state().session.revision(), 0);
         assert_eq!(h.state().session.clipboard(), Some(&copy));
@@ -840,6 +853,14 @@ fn hover(h: &mut Harness<'_, Editor>, pos: egui::Pos2) {
 }
 
 fn blocked_navigation(h: &mut Harness<'_, Editor>, images: &TextureRecorder) {
+    blocked_navigation_with_map_motion(h, images, None);
+}
+
+fn blocked_navigation_with_map_motion(
+    h: &mut Harness<'_, Editor>,
+    images: &TextureRecorder,
+    primary_start: Option<egui::Pos2>,
+) {
     let key = image(h).0;
     assert!(key.camera.is_some()); // Fit would otherwise be a no-op.
     let pixels = images.pixels(h);
@@ -880,7 +901,15 @@ fn blocked_navigation(h: &mut Harness<'_, Editor>, images: &TextureRecorder) {
     assert_eq!(h.state().session.revision(), revision);
     assert_eq!(h.state().session.tool, tool);
     assert_eq!(h.state().session.clipboard(), copy.as_ref());
-    assert_eq!(map_camera(h), map_view);
+    let (center, zoom) = map_camera(h);
+    assert_eq!(zoom, map_view.1);
+    if let Some(start) = primary_start {
+        // The accepted Move primary follows the actual ordered cursor across
+        // panes while the Geometry camera remains exactly unchanged.
+        assert!((center - (map_view.0 - (end - start) / zoom)).length() < 0.002);
+    } else {
+        assert_eq!(center, map_view.0);
+    }
 }
 
 fn map_camera(h: &Harness<'_, Editor>) -> (egui::Vec2, f32) {

@@ -88,6 +88,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             .any(|id| ctx.memory(|m| m.has_focus(id) || m.had_focus_last_frame(id)))
         && !egui::Popup::is_any_open(ctx);
     editor.canvas.preclaim_move(ctx, move_allowed);
+    editor.canvas.settle_cancelled_primary(ctx);
     // Every number field drawn below adds itself again.
     editor.number_fields.clear();
     // Before any panel draws, so no control or legend shows a deleted reference.
@@ -1469,6 +1470,7 @@ fn mode_controls(ui: &mut egui::Ui, editor: &mut Editor) -> egui::Vec2 {
         child.disable();
     }
     let ui = &mut child;
+    let focused_before_buttons = ui.memory(|m| m.focused());
     for ((mode, label, hint), width) in modes.into_iter().zip(widths) {
         let response = ui
             .add_sized(
@@ -1476,17 +1478,63 @@ fn mode_controls(ui: &mut egui::Ui, editor: &mut Editor) -> egui::Vec2 {
                 Button::selectable(editor.canvas.mode() == mode, label).truncate(),
             )
             .on_hover_text(hint);
-        // A Space/Enter already accepted by egui for this focused mode
-        // button takes priority over an unfinished map gesture even if
-        // its release completed a click in the same pass.
-        let keyboard = response.clicked()
+        // A completed map release can make egui's preliminary response
+        // read for Button styling surrender focus before the actual Button
+        // response is built (and lose its simulated keyboard click). Honor a
+        // plain Space/Enter belonging to this previously focused mode control
+        // alongside genuine map primary input, but never a foreign click or
+        // input that changes keyboard ownership.
+        let keyboard = response.enabled()
+            && focused_before_buttons.is_none_or(|id| id == response.id)
             && ui.memory(|m| m.had_focus_last_frame(response.id))
+            && !ui.ctx().text_edit_focused()
             && ui.input(|i| {
                 i.focused
                     && !i.key_pressed(Key::Escape)
-                    && !i.events.contains(&egui::Event::WindowFocused(false))
-                    && (i.key_pressed(Key::Space) || i.key_pressed(Key::Enter))
+                    && ![
+                        egui::PointerButton::Middle,
+                        egui::PointerButton::Secondary,
+                        egui::PointerButton::Extra1,
+                        egui::PointerButton::Extra2,
+                    ].into_iter().any(|button| i.pointer.button_down(button))
+                    && !i.events.iter().any(|event| {
+                        matches!(
+                            event,
+                            egui::Event::WindowFocused(false)
+                                | egui::Event::AccessKitActionRequest(_)
+                                | egui::Event::Ime(_)
+                                | egui::Event::Paste(_)
+                                | egui::Event::Copy
+                                | egui::Event::Cut
+                                | egui::Event::Key {
+                                    key: Key::Tab
+                                        | Key::ArrowUp
+                                        | Key::ArrowDown
+                                        | Key::ArrowLeft
+                                        | Key::ArrowRight,
+                                    pressed: true,
+                                    ..
+                                }
+                        ) || matches!(event, egui::Event::PointerButton { button, .. }
+                            if *button != egui::PointerButton::Primary)
+                          || matches!(event, egui::Event::Text(text) if !matches!(text.as_str(), " " | "\n" | "\r"))
+                    })
+                    && i.events.iter().any(|event| {
+                        matches!(event,
+                        egui::Event::Key {
+                            key: Key::Space | Key::Enter,
+                            pressed: true,
+                            repeat: false,
+                            modifiers,
+                            ..
+                        } if !modifiers.any())
+                    })
             })
+            && (editor.session.stroke().is_some()
+                || editor.canvas.selecting.marquee_active()
+                || editor.canvas.selecting.paste_pressed()
+                || editor.canvas.non_pencil_primary_active()
+                || editor.canvas.has_map_press(ui.ctx()))
             && editor.canvas.primary_batch_on_map(ui.ctx());
         if (inventory::clicked_last(&response) || keyboard)
             && (editor.canvas.mode() != mode
