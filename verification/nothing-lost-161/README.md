@@ -137,7 +137,7 @@ Left out of these histories:
 - the end of the grid and of the numbers
 - the editor's own buttons and keys. The test calls what they call
 
-**The code changes:** [119 faults in the game's code](../../docs/reviews/evidence/2026-12-30-i161-nothing-lost/README.md), each made alone, all fail the test. PLACEHOLDER
+**The code changes:** [121 faults in the game's code](../../docs/reviews/evidence/2026-12-30-i161-nothing-lost/README.md), each made alone, all fail the test, 115 of them by the model's answers alone. Every law has some, and so has what the laws leave out: a brush that reaches too far, a copy without its doors.
 
 **The model changes:** the pinned hashes fail, and this test too, until `histories.txt` is made again.
 
