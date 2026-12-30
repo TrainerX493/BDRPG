@@ -108,6 +108,7 @@ jobs:
         run: |
           cargo run --release --locked --example demo_project -- "$RUNNER_TEMP/abbey"
           tools/native-check.py desktop/target/release/bdrpg-editor "$RUNNER_TEMP/abbey" "$RUNNER_TEMP/native"
+          cat "$RUNNER_TEMP/native/result.json"
       - name: Keep the native check's pictures and logs
         if: always() && matrix.cache == 'release'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -120,10 +121,10 @@ jobs:
           retention-days: 7
       # Every run compiles this repository's own crates again, so the cache leaves them out.
       - name: Remove what the cache doesn't need
-        if: (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/desktop-release-in-ci') && steps.cache.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/master' && steps.cache.outputs.cache-hit != 'true'
         run: cargo clean --locked ${{ matrix.cache == 'release' && '--release' || '' }} -p bdrpg -p bdrpg-editor -p editor-model
       - name: Save the Cargo cache
-        if: (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/desktop-release-in-ci') && steps.cache.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/master' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: *cached

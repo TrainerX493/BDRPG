@@ -1,0 +1,25 @@
+commit fefdf18e29f8f0be9bf7a569b56c843513145e7d
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 30 04:27:42 2026 +0000
+
+    test(ci): plant a fault that only a release build has, reverted next (#391)
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+diff --git a/desktop/src/main.rs b/desktop/src/main.rs
+index 2742f8b8..87fd4659 100644
+--- a/desktop/src/main.rs
++++ b/desktop/src/main.rs
+@@ -501,7 +501,11 @@ fn main() -> ExitCode {
+         .add_systems(Startup, |mut commands: Commands| {
+             commands.spawn(Camera2d);
+         })
+-        .add_systems(EguiPrimaryContextPass, ui);
++        .add_systems(EguiPrimaryContextPass, || {});
++    // Planted fault: only a debug build draws the editor.
++    if cfg!(debug_assertions) {
++        app.add_systems(EguiPrimaryContextPass, ui);
++    }
+     redraw_until_pipelines_are_ready(&mut app);
+     if let Some(job) = capture {
+         capture::install(&mut app, job);
