@@ -1,0 +1,18 @@
+Running as unit: run-p3101519-i3102723.scope; invocation ID: 7da5d547f54b4128b5b3d08010ef1cf9
+
+running 1 test
+test canvas::paint_hover_says_when_the_whole_click_is_refused ... 
+thread 'canvas::paint_hover_says_when_the_whole_click_is_refused' (3101520) panicked at src/canvas.rs:2034:5:
+assertion `left == right` failed
+  left: Some("Paint refused · the side (0, 0) to (1, 0), elev. 0.3 already has a boundary · Tile Space #1 at 0.2 · Brush 0.3 · North: Unknown Step to #2 at 0.3")
+ right: Some("Paint refused · the side (0, 0) to (1, 0), elev. 0.3 already has a boundary · Tile Space #1 at 0.2 · Brush 0.3 · North: Step to #2 at 0.3")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    canvas::paint_hover_says_when_the_whole_click_is_refused
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.00s
+

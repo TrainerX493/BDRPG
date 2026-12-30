@@ -6,11 +6,10 @@ use bdrpg::project::{MapEditError, MapId};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bevy::color::Color as BevyColor;
 use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
-use editor_model::{
-    floor_paint_target, floors_paint_could_move, nearest_edge, BrushShape, BrushSize, FillError,
-    FloorPaintTarget, Session, Tool,
-};
+use editor_model::{nearest_edge, BrushShape, BrushSize, FillError, Session, Tool};
 use std::collections::BTreeMap;
+
+mod floor_hover;
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
 pub(crate) const BACKGROUND: Color32 = Color32::from_rgb(24, 26, 31);
@@ -309,11 +308,8 @@ impl Plan {
     ) -> Option<String> {
         let map = session.map().dungeon();
         let brush_height = display_elevation(brush);
-        // Finish-only highlights the chosen edge rather than offering a floor
-        // move, allocation, or boundary edit at the pointer.
-        if session.tool == Tool::Floor && session.finish_only() {
-            return (!session.would_change_at(point, brush))
-                .then(|| format!("Finish only · No change at {brush_height}"));
+        if session.tool == Tool::Floor {
+            return self.floor_hover_label(session, point, brush);
         }
         if session.tool.paints_boundaries() {
             let side = nearest_edge(point, brush).endpoints();
@@ -333,35 +329,6 @@ impl Plan {
                 "{name} at {} · Brush {brush_height}",
                 display_elevation(edge.level())
             ));
-        }
-        if session.tool == Tool::Floor {
-            // Same rules as Paint: the whole click is refused, not one cell of it.
-            let cell = Cell {
-                x: point.0.floor() as i32,
-                z: point.1.floor() as i32,
-                level: brush,
-            };
-            let target = floor_paint_target(map, cell);
-            if target == Some(FloorPaintTarget::Ambiguous) {
-                let heights: Vec<_> = floors_paint_could_move(map, cell)
-                    .map(|(floor, _)| display_elevation(floor.level).to_string())
-                    .collect();
-                return Some(format!(
-                    "Tile Spaces at {} could move · Paint refused here",
-                    heights.join(" and ")
-                ));
-            }
-            if let Some(error) = session.refusal_at(point, brush) {
-                return Some(refused(error));
-            }
-            // New, exact and read-only columns keep the captions below.
-            if let Some(FloorPaintTarget::Replace(id)) = target {
-                return Some(format!(
-                    "Move Tile Space #{} from {} to {brush_height}",
-                    id.0,
-                    display_elevation(map.floors()[&id].level)
-                ));
-            }
         }
         let fill = session.tool == Tool::Fill && editor_model::editable_elevation(brush);
         let column = (point.1.floor() as i32, point.0.floor() as i32);
@@ -1516,16 +1483,20 @@ impl Canvas {
         self.diagnostics
             .paint(&painter, frame, view, visible, session, brush);
         self.comparisons.legend(&painter, frame, session, active);
-        let outline = |edge: Edge, color| {
+        let outline_rect = |edge: Edge| {
             let [[ax, az], [bx, bz]] = edge.endpoints();
+            Rect::from_two_pos(
+                view.to_screen(frame, pos2(ax as f32, az as f32)),
+                view.to_screen(frame, pos2(bx as f32, bz as f32)),
+            )
+            .expand(thickness / 2.0 + 2.0)
+        };
+        let outline_width = 1.5;
+        let outline = |edge: Edge, color| {
             painter.rect_stroke(
-                Rect::from_two_pos(
-                    view.to_screen(frame, pos2(ax as f32, az as f32)),
-                    view.to_screen(frame, pos2(bx as f32, bz as f32)),
-                )
-                .expand(thickness / 2.0 + 2.0),
+                outline_rect(edge),
                 0.0,
-                egui::Stroke::new(1.5, color),
+                egui::Stroke::new(outline_width, color),
                 egui::StrokeKind::Outside,
             );
         };
@@ -1549,7 +1520,8 @@ impl Canvas {
                 }
             }
         }
-        self.selecting
+        let reserved = self
+            .selecting
             .paint(&painter, frame, view, session, hover, brush);
         if self.inspection.picking || self.selecting.pasting() {
             return;
@@ -1560,77 +1532,121 @@ impl Canvas {
             }
             return;
         }
+        // Compute the stock hover highlight once. The Floor readout keeps
+        // that same footprint clear, including wider brushes and all actual
+        // stamped Finish-only edges, rather than just the cell under the mouse.
+        let cell_highlight = hover.filter(|_| !session.paints_sides()).map(|point| {
+            let size = if session.tool == Tool::Fill || session.brush_shape == BrushShape::Rectangle
+            {
+                BrushSize::One
+            } else {
+                session.brush_size
+            };
+            let offset = size.offsets().start as f32;
+            let cell = Rect::from_min_size(
+                pos2(point.0.floor() + offset, point.1.floor() + offset),
+                Vec2::splat(size.width() as f32),
+            );
+            (point, view.rect_to_screen(frame, cell))
+        });
+        let side_hover = hover.filter(|_| session.paints_sides() && session.stroke().is_none());
+        let side_preview = side_hover.and_then(|point| session.preview_stroke_at(point, brush));
+        let side_edges = side_preview
+            .as_ref()
+            .map_or(&[][..], |stroke| stroke.edges());
+
         if let Some(point) = hover {
             let hint = match session.stroke() {
                 None => self.plan.hover_label(session, point, brush),
                 Some(_) => session.stroke_refusal().map(refused),
             };
             if let Some(hint) = hint {
+                let cursor = view.to_screen(frame, pos2(point.0, point.1));
+                let floor = session.tool == Tool::Floor;
+                let width = if floor {
+                    painter.clip_rect().width()
+                } else {
+                    frame.width()
+                };
                 let text = painter.layout(
                     hint,
                     egui::FontId::proportional(13.),
                     HOVER_SIDE,
-                    (frame.width() - 16.).max(1.),
+                    (width - 16.).max(1.),
                 );
-                let mut pos = frame.left_bottom() + vec2(8., -text.size().y - 8.);
-                let cursor = view.to_screen(frame, pos2(point.0, point.1));
-                if Rect::from_min_size(pos, text.size())
-                    .expand(8.)
-                    .contains(cursor)
-                {
-                    pos.y = cursor.y - text.size().y - 12.;
+                let pos = if floor {
+                    // Both faces of the hovered edge and all actual stamped
+                    // edges are relevant in Finish-only. Reserve the real
+                    // outside stroke as well as its incident cells.
+                    let target = if let Some((_, cell)) = cell_highlight {
+                        // Ordinary Floor uses the exact rectangle painted below.
+                        cell
+                    } else {
+                        let target =
+                            floor_hover::finish_hover_target(frame, view, point, brush, side_edges);
+                        side_edges
+                            .iter()
+                            .copied()
+                            .chain(side_edges.is_empty().then(|| nearest_edge(point, brush)))
+                            .fold(target, |target, edge| {
+                                target.union(outline_rect(edge).expand(outline_width))
+                            })
+                    };
+                    floor_hover::label_position(
+                        painter.clip_rect(),
+                        target,
+                        cursor,
+                        text.size(),
+                        &reserved,
+                    )
+                } else {
+                    // Preserve existing non-Floor hints and their placement.
+                    let mut pos = frame.left_bottom() + vec2(8., -text.size().y - 8.);
+                    if Rect::from_min_size(pos, text.size())
+                        .expand(8.)
+                        .contains(cursor)
+                    {
+                        pos.y = cursor.y - text.size().y - 12.;
+                    }
+                    Some(pos)
+                };
+                if let Some(pos) = pos {
+                    painter.rect_filled(
+                        Rect::from_min_size(pos, text.size()).expand(4.),
+                        2.,
+                        BACKGROUND,
+                    );
+                    painter.galley(pos, text, HOVER_SIDE);
                 }
-                painter.rect_filled(
-                    Rect::from_min_size(pos, text.size()).expand(4.),
-                    2.,
-                    BACKGROUND,
-                );
-                painter.galley(pos, text, HOVER_SIDE);
             }
         }
-        match hover {
-            Some(point) if session.paints_sides() && session.stroke().is_none() => {
-                let preview = session.preview_stroke_at(point, brush);
-                let edges = preview.as_ref().map_or(&[][..], |stroke| stroke.edges());
-                if edges.is_empty() {
-                    outline(nearest_edge(point, brush), HOVER_SIDE.gamma_multiply(0.3));
-                }
-                for &edge in edges {
-                    outline(edge, HOVER_SIDE);
-                }
+        if let Some(point) = side_hover {
+            if side_edges.is_empty() {
+                outline(nearest_edge(point, brush), HOVER_SIDE.gamma_multiply(0.3));
             }
-            Some((x, z)) if !session.paints_sides() => {
-                let size =
-                    if session.tool == Tool::Fill || session.brush_shape == BrushShape::Rectangle {
-                        BrushSize::One
-                    } else {
-                        session.brush_size
-                    };
-                let offset = size.offsets().start as f32;
-                let cell = Rect::from_min_size(
-                    pos2(x.floor() + offset, z.floor() + offset),
-                    Vec2::splat(size.width() as f32),
-                );
-                let color = if !editor_model::editable_elevation(brush)
-                    || (session.tool == Tool::Erase
-                        && session.stroke().is_none()
-                        && !session.would_change_at((x, z), brush))
-                    || (session.tool == Tool::Floor
-                        && session.stroke().is_none()
-                        && session.refusal_at((x, z), brush).is_some())
-                {
-                    HOVER.gamma_multiply(0.3)
-                } else {
-                    HOVER
-                };
-                painter.rect_stroke(
-                    view.rect_to_screen(frame, cell),
-                    0.0,
-                    egui::Stroke::new(1.0, color),
-                    egui::StrokeKind::Inside,
-                );
+            for &edge in side_edges {
+                outline(edge, HOVER_SIDE);
             }
-            _ => {}
+        }
+        if let Some((point, cell)) = cell_highlight {
+            let color = if !editor_model::editable_elevation(brush)
+                || (session.tool == Tool::Erase
+                    && session.stroke().is_none()
+                    && !session.would_change_at(point, brush))
+                || (session.tool == Tool::Floor
+                    && session.stroke().is_none()
+                    && session.refusal_at(point, brush).is_some())
+            {
+                HOVER.gamma_multiply(0.3)
+            } else {
+                HOVER
+            };
+            painter.rect_stroke(
+                cell,
+                0.0,
+                egui::Stroke::new(1.0, color),
+                egui::StrokeKind::Inside,
+            );
         }
     }
 }
@@ -1966,11 +1982,11 @@ fn paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints() {
     plan.rebuild(&session, draft, false, false);
     assert_eq!(
         plan.hover_label(&session, (0.5, 0.5), draft).as_deref(),
-        Some("Move Tile Space #1 from 0.14 to 0.05")
+        Some("Move Tile Space #1 from 0.14 to 0.05 · North: No connection")
     );
     assert_eq!(
         plan.hover_label(&session, (1.5, 0.5), draft).as_deref(),
-        Some("Tile Spaces at 0.04 and 0.14 could move · Paint refused here")
+        Some("Tile Spaces at 0.04 and 0.14 could move · Paint refused here · Brush 0.05 · Visible Tile Space #2 at 0.04")
     );
     assert_eq!(plan.hover_label(&session, (2.5, 0.5), draft), None);
     for tool in [Tool::Fill, Tool::Erase] {
@@ -1983,7 +1999,10 @@ fn paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints() {
     session.tool = Tool::Floor;
     let committed = session.elevation;
     plan.rebuild(&session, committed, false, false);
-    assert_eq!(plan.hover_label(&session, (0.5, 0.5), committed), None);
+    assert_eq!(
+        plan.hover_label(&session, (0.5, 0.5), committed).as_deref(),
+        Some("Tile Space #1 at 0.14 · North: No connection")
+    );
     assert_eq!(session.elevation, height(14));
     assert_eq!(session.revision(), revision);
     assert_eq!(session.map().dungeon().records(), before);
@@ -2014,7 +2033,7 @@ fn paint_hover_says_when_the_whole_click_is_refused() {
     plan.rebuild(&session, brush, false, false);
     assert_eq!(
         plan.hover_label(&session, (0.5, 0.5), brush).as_deref(),
-        Some("Paint refused · the side (0, 0) to (1, 0), elev. 0.3 already has a boundary")
+        Some("Paint refused · the side (0, 0) to (1, 0), elev. 0.3 already has a boundary · Tile Space #1 at 0.2 · Brush 0.3 · North: Step to #2 at 0.3")
     );
     assert_eq!(plan.hover_label(&session, (2.5, 0.5), brush), None);
     session.brush_size = BrushSize::Two;

@@ -1,0 +1,6 @@
+cwd=. systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- python3 -B tools/native-check.py [registered private worktree]/review-i399-1e1f3aac-trial/desktop/target/release/bdrpg-editor [historical R1b receipts]/fixture [R1c receipt directory]/cal-1280x720-1 --size 1280x720 --scale 1 --steps [R1c receipt directory]/calibrate.py -- --map 1 --elevation -0.13 --view 0.5,0.5,56
+Running as unit: run-p3124616-i3107988.scope; invocation ID: 4e2368c60464406dac7a72ea4d938d94
+start Sway ...
+open the editor ...
+failed at open the editor: RuntimeError: editor exited with 1: invalid --elevation value | Usage: bdrpg-editor PROJECT_DIR [--map ID] [--elevation N] [--view X,Z,ZOOM] [--size WIDTHxHEIGHT] [--scale FACTOR] [--grid on|off] [--generated-walls on|off] [--color-elevations on|off] [--compare ID [--compare-offset X,Z,HEIGHT] [--compare-opacity PERCENT] [--compare-band follow|N] [--compare-outline on|off]] [--capture OUT.png | --tour SCRIPT.json NEW_DIR | --bench pan|paint|walls|fill|paste] [--theme dark|light] [--select X0,Z0,X1,Z1 [--paste X,Z,TURNS,MIRROR]]
+[R1c receipt directory]/cal-1280x720-1/result.json

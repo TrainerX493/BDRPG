@@ -1,0 +1,16 @@
+Running as unit: run-p3112960-i3110958.scope; invocation ID: 597aef6f3cdb4cadb5ac2f40fc95caa0
+
+running 1 test
+test canvas::floor_hover::tests::readout_layout_stays_near_each_edge_and_clear_of_target_when_space_exists ... 
+thread 'canvas::floor_hover::tests::readout_layout_stays_near_each_edge_and_clear_of_target_when_space_exists' (3112961) panicked at src/canvas/floor_hover.rs:520:17:
+[[93.0 53.0] - [119.0 79.0]] [[100.0 60.0] - [183.0 98.0]]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    canvas::floor_hover::tests::readout_layout_stays_near_each_edge_and_clear_of_target_when_space_exists
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.00s
+

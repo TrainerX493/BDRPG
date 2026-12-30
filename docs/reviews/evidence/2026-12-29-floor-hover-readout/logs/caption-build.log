@@ -1,0 +1,7 @@
+cwd=[registered private worktree]/review-i399-e8226328-caption/desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run
+Running as unit: run-p3118218-i3107334.scope; invocation ID: a2462f1f934d4e7380e3fed0ee604c23
+   Compiling bdrpg v0.1.0 ([registered private worktree]/review-i399-e8226328-caption)
+   Compiling bdrpg-editor v0.1.0 ([registered private worktree]/review-i399-e8226328-caption/desktop)
+   Compiling editor-model v0.1.0 ([registered private worktree]/review-i399-e8226328-caption/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 49.56s
+  Executable unittests src/main.rs (target/release/build/bdrpg-editor/7cbe90846ebda4e7/out/bdrpg_editor-7cbe90846ebda4e7)

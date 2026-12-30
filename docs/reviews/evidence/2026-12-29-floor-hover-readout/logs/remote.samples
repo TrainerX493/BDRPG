@@ -1,0 +1,6 @@
+0.0 7947558912 8965726208
+1.52 7947558912 8965726208
+run-p3093948-i3098083.scope ControlGroup=/user.slice/user-1000.slice/user@1000.service/app.slice/run-p3093948-i3098083.scope
+MemoryMax=6442450944
+MemorySwapMax=0
+1.9 7947558912 8965726208

@@ -1,0 +1,16 @@
+Running as unit: run-p3124311-i3119972.scope; invocation ID: 37078829e62646d8850e3bf21ec22a3b
+
+running 1 test
+test canvas::floor_hover::tests::routed_finish_only_readout_reserves_all_stamped_edges_and_incident_cells ... 
+thread 'canvas::floor_hover::tests::routed_finish_only_readout_reserves_all_stamped_edges_and_incident_cells' (3124312) panicked at src/canvas/floor_hover.rs:747:9:
+[[658.0 204.0] - [998.3 227.0]] covers [[582.0 182.0] - [690.0 218.0]]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    canvas::floor_hover::tests::routed_finish_only_readout_reserves_all_stamped_edges_and_incident_cells
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.00s
+

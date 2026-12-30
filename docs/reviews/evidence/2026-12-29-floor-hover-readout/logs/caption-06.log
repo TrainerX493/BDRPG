@@ -1,0 +1,16 @@
+Running as unit: run-p3118743-i3130233.scope; invocation ID: 8a6dba30ac094493bf2d1a5fff9235e3
+
+running 1 test
+test canvas::floor_hover::tests::readout_layout_reserves_selection_caption_before_using_available_space ... 
+thread 'canvas::floor_hover::tests::readout_layout_reserves_selection_caption_before_using_available_space' (3118744) panicked at src/canvas/floor_hover.rs:554:9:
+assertion failed: !background.intersects(target) && !background.intersects(summary)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    canvas::floor_hover::tests::readout_layout_reserves_selection_caption_before_using_available_space
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.00s
+

@@ -1,0 +1,2 @@
+cwd=desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo fmt -- --check
+Running as unit: run-p3091663-i3079274.scope; invocation ID: 21ca28b9b0344aee9e419daee5855c6c

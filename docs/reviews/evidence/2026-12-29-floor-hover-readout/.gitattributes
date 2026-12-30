@@ -1,0 +1,14 @@
+*/actions.jsonl -text
+*.jsonl -text
+*.patch -text
+*.log -text
+*.png -text
+*.json -text
+*.sha256 -text
+
+# Raw historical receipt whitespace is intentional.
+*.log -whitespace
+*.patch -whitespace
+*.py -whitespace
+*.txt -whitespace
+*.jsonl -whitespace
