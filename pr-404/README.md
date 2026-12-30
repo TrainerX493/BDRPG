@@ -2,7 +2,7 @@
 
 [PR #404](https://github.com/TrainerX493/BDRPG/pull/404) · [Issue #136](https://github.com/TrainerX493/BDRPG/issues/136)
 
-Actual cold base `2b1ebd3a0659c47ea4083f77a9740268f6e58f46` and actual tested merge trial `56a1c823c6395e6827caa377d0517ff9d2062bc7` (`e064ece46e50c15d4bdac54dbd546346be179cad` source). Real OS input was delivered to an isolated headless Sway compositor; these images are representative actual captures, not mockups. The only change to each PNG is the privacy crop of its bottom 24 logical pixels. The [manifest](visual-manifest.json) preserves original/crop hashes, dimensions, scale, source case and fixture attribution.
+Actual cold base `2b1ebd3a0659c47ea4083f77a9740268f6e58f46` and actual tested merge trial `56a1c823c6395e6827caa377d0517ff9d2062bc7` (`e064ece46e50c15d4bdac54dbd546346be179cad` source). Real OS input was delivered to an isolated headless Sway compositor; these images are representative actual captures, not mockups. Each PNG is cropped by the bottom 24 logical pixels for privacy and normalized to RGB. Every retained RGB pixel is exact; the two 1.5× captures have a nonopaque original top physical row (alpha 253), now opaque in RGB. The [manifest](visual-manifest.json) preserves original/crop hashes, dimensions, scale, source case and fixture attribution.
 
 - [Before](01-before-1280.png) / [After](02-after-1280.png), 1280×720 at scale 1.
 - [Before](03-before-1366-scale15.png) / [After](04-after-1366-scale15.png), 1366×768 at scale 1.5.

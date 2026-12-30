@@ -2,7 +2,7 @@
   "source_head": "e064ece46e50c15d4bdac54dbd546346be179cad",
   "base": "2b1ebd3a0659c47ea4083f77a9740268f6e58f46",
   "trial": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
-  "note": "All captures are actual private headless Sway images. Only the bottom 24 logical pixels were removed to avoid absolute save paths. No change to geometry, scale or visual contents elsewhere. Original hashes refer to retained private raw captures; no extra near-duplicate images published. Independent full all-four-pair receipts are in the PR evidence folder.",
+  "note": "All captures are actual private headless Sway images. Bottom 24 logical pixels cropped for privacy and PNGs normalized to RGB. Every retained RGB pixel matches the original exactly. On the two published 1.5\u00d7 captures, the original top physical row of 1366 pixels has alpha 253 and the RGB copy is opaque; remaining retained alpha values equal 255. No geometry, color-channel, scale or other spatial change. Original private raw hashes retained. Representative distinct captures only; full actual four-pair receipts in the PR evidence folder.",
   "visuals": [
     {
       "file": "01-before-1280.png",
