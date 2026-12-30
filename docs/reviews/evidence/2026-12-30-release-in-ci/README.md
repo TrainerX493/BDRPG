@@ -25,7 +25,7 @@ Each fault below is in release builds only, so the debug jobs can't see it.
 | Fault | Where | Result |
 |---|---|---|
 | The editor draws nothing ([patch](planted-fault.patch)) | [CI](https://github.com/TrainerX493/BDRPG/actions/runs/52679070769), `fefdf18e` | The release job fails: `failed at open the editor: TimeoutError: no editor picture within 60 s`. The other three pass, and so do the 674 release tests |
-| Save does nothing | Here | `verify-desktop.sh` fails with 13 failing tests, and `native-check.py` fails with `failed at 2-save: TimeoutError: no saved floor within 5 s` |
+| Save does nothing ([patch](planted-save-fault.patch)) | By hand, on `ddf10e28` | `verify-desktop.sh` fails with 13 failing tests, and `native-check.py` fails with `failed at 2-save: TimeoutError: no saved floor within 5 s` |
 
 ## What it doesn't show
 
