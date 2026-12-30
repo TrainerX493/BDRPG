@@ -1,0 +1,15 @@
+# #426 Frame selected authored object in Geometry
+
+[Issue #426](https://github.com/TrainerX493/BDRPG/issues/426) · [PR #427](https://github.com/TrainerX493/BDRPG/pull/427) · [Durable checks](evidence/2026-12-30-i426-frame-selected-geometry/README.md) · [Pinned actual native/trace evidence](https://github.com/TrainerX493/BDRPG/tree/1bd0f24e09ffc3e0f446089f9f6ee0324c036f04/pr-427).
+
+Managing owner Second Lead, Russell-authorized read-only editor P3/P4 slice. The visible Frame action uses currently selected typed custom Surface, ungraded Tile Space or actual drawn Wall/Door surfaces' projected vertices in existing Geometry; refuses stale/missing or nonphysical/unattributable selection. Global Fit, input guards, view/reset/camera, actor, model, history and clipboard remain unchanged. No new picking or authoring, no kernel/schema/first-person/Bend changes.
+
+| Round | Exact revision | Verdict / correction |
+| --- | --- | --- |
+| R1 | 905a1531a8d4cfc2936a99f87926d7369fc845c6 | Independent Max geometry PASS; UI Medium mandatory lint (argument count) and Low missing same-pass keyboard/wheel test. [R1/R1b](https://github.com/TrainerX493/BDRPG/pull/427#issuecomment-8235206192) |
+| R1b | 46ef940e0f7dff76b6c96d39296c3344546ffa99 | Fresh Max source PASS after grouped input and actual held-focus/wheel regression. Hosted actual lint and narrow/return failures retained. |
+| R1c | 8409c2de92e62034e3c6517811bb1da5913b14ba | Fresh Max source PASS; short visible Frame with full accessible label, current picture repaint, exact map-return regression and lint fix. Actual new tests passed; old narrow height test still failed. [R1c](https://github.com/TrainerX493/BDRPG/pull/427#issuecomment-8235313223) |
+| R1d | 622f67967b431b9a4ed2b7275eaf0ddd51429234 | Reserve parent wrap slot once, render non-wrapping child preserving typed response and measured control; original narrow-size assertions unchanged. Fresh Max source PASS, all 12 exact hosted jobs and all seven relevant tests passed. [R1d source](https://github.com/TrainerX493/BDRPG/pull/427#issuecomment-8235429129) |
+| R1d full | actual trial 2d8521d4ddaad39e8fa22715a837e8ce6d63392c | Independent ordinary High full applicable execution PASS: both standalone types, normal release, hand verify-desktop, seven compiled behavioral controls, four matched actual native pairs and final stock smoke. [Full report](https://github.com/TrainerX493/BDRPG/pull/427#issuecomment-8236589501). Fresh independent Max control and native evidence audits PASS, no unresolved findings. [Audits](https://github.com/TrainerX493/BDRPG/pull/427#issuecomment-8236595050) |
+
+Original control-parser and pixel-oracle STOPs, first unmatched calibration and three outer native wrapper143 receipts preserved and independently reconciled using actual completed evidence, not replayed or suppressed. No direct claim about the three unavailable child exit statuses. Exact final evidence-only revision requires current CI; no product logic changes after R1d. Checkpoint planned `checkpoint/i426-frame-selected-geometry` after verified integration.
