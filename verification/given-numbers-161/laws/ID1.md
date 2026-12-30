@@ -10,9 +10,9 @@ Take a new map and do whatever you like to it, for as long as you like: change i
 
 1. **Two things never get the same number.** Not at the same time, and not one after the other. When something new comes onto the map, its number is one that nothing there ever had. Not something that you erased, not something that Undo took away, and not something from before you last opened the project.
 2. **The next numbers always work.** The game has a next free number ready for each kind. New floors with that number and the ones after it all come onto the map, however many there are in one stroke, and everything that was there stays. The same goes for the other kinds.
-3. **A thing never gets another number, and is never there twice.** As long as it is on the map, it has the number that it was made with. Moving or changing it, Undo, Redo and opening never give it another one, and never put a copy with the same number beside it. This doesn't say that nothing gets lost: an editor that loses a floor would still pass.
+3. **A thing never gets another number, and is never there twice.** As long as it is on the map, it has the number that it was made with. Moving or changing it, Undo, Redo and opening never give it another one, and never put a copy with the same number beside it. What you cut and paste comes back as new things, with new numbers. This doesn't say that nothing gets lost: an editor that loses a floor would still pass.
 
-The third agrees with two decisions that are already in the repository: [ADR 0007](../../../docs/adr/0007-persistent-identity-retirement.md), and the owner's of 2026-12-22 on [#124](../../../docs/DESIGN-DECISIONS.md), by which a floor that moves keeps its ID.
+Two of them agree with decisions that are already in the repository. [ADR 0007](../../../docs/adr/0007-persistent-identity-retirement.md) decided that a used ID never comes back, not after a removal, Undo or opening the project again. That is the first law. The third agrees with the "Persistent Identity" of the same ADR, and with the owner's decision of 2026-12-22 on [#124](../../../docs/DESIGN-DECISIONS.md), by which a floor that moves keeps its ID.
 
 Without the second, an editor that never adds anything would pass. Without the third, so would one that leaves a second wall with the same number behind when a floor moves, or one that numbers everything anew when you open the project.
 
@@ -59,7 +59,7 @@ A signature would cover exactly these files:
 
 | File | SHA-256 |
 | --- | --- |
-| `statements.bend` | `1537fda6fffd36f064a3e14a992f9685d56c2f2721e56d69ce0b6d507a1af946` |
+| `statements.bend` | `cd3465d83805950787e076e3a1bd14ab4615967660f64022b3b08546e94464c9` |
 | `subject.bend` | `5efa71f559614bd44bdb9b372f032f273c885b45a3b9bc005ba2569d8e6ce830` |
 | Bend 2.0.41 `base.bend` | `bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a` |
 
@@ -77,6 +77,7 @@ Also a project file that was made in some other way. The game opens only files i
 - **What you didn't save.** If you close the project without saving, what you did since the last save is gone. The editor then gives those numbers out again. For the laws, those steps never happened.
 - **Copies.** After Save As there are two projects. Each goes on for itself, so both can have a floor 18 that isn't the same.
 - **That nothing gets lost, and that what you remove is gone.** The laws don't notice when a floor disappears as you move it, when Undo, Redo or opening leave something out, or when a removal takes too much or nothing. [MH1](../../map-work-161/laws/MH1.md) says that Undo and Redo bring back exactly what was there, but it leaves the numbers out.
+- **That a refused change does nothing.** The third law also counts what a refused change wanted. An editor that does half of such a change would pass all three. [MH1](../../map-work-161/laws/MH1.md) says of its model that a refused change does nothing.
 - **What a thing is like:** where a floor is, or which floors a portal joins.
 - **New things together with something else.** In the second law a change adds new things of one kind and does nothing else. A paste can add floors, sides and portals together, and one stroke with Floor can add some floors and move others.
 - **Other reasons for a refusal.** The second law speaks only of the numbers. The game still refuses a second floor in the same place.
@@ -89,7 +90,7 @@ Also a project file that was made in some other way. The game opens only files i
 - **The end of the numbers.** In the game the last number is 18,446,744,073,709,551,615. After it the editor refuses anything new of that kind and never starts again at 1. So there the second law ends. Nobody gets there by drawing, only with a file that was changed by hand.
 - **What has no number,** such as the Start, the wall height, Auto Wall, and Steps and Ramps. In the model all of that can be one more thing with a kind of its own.
 - **Files with wrong numbers.** The game refuses to open a file in which something has a higher number than the highest one that the file says was used. The model has no such files.
-- **One erased floor** also takes its portals, its anchors and the sides that no other floor holds. In the model these are separate removals in the same change.
+- **One erased floor** also takes its portals, its anchors and the sides that no other floor holds. In the model these are separate removals in the same change. The same goes for a removed Custom Surface, which takes its anchors, and for a `Move` to another cell, which drops the sides that no floor holds any more. No tool makes either of these two.
 - **Two requests that no tool makes.** The game never takes number 0 for a Custom Surface or an anchor, and the model takes it once. Clearing a side where there is none does nothing in the game, and the model refuses it.
 - **The used numbers.** The game keeps only the highest of each kind. The model has a list of all, but there too only the highest matters.
 

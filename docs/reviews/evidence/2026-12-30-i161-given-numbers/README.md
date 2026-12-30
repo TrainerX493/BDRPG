@@ -35,7 +35,7 @@ The histories run side by side. When several fail, the one that `breaks.txt` nam
 | A removal | 3,619 | 1,357 |
 | Any of these, and the project was opened since | 7,059 | 6,579 |
 
-The requests also asked 53,946 times for a number that was given out already, and it was refused each time.
+In the requests 53,946 of the changes had to be refused, and all were: 40,775 for a number that was given out already, and 13,171 for moving or removing a floor that isn't there.
 
 ## Again
 

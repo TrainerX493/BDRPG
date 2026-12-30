@@ -105,8 +105,8 @@ def asked(history: List<&2, M.Step>, +kind: Nat, +number: Nat, +which: Nat) -> N
     case Con{_, before}:
       asked(before, kind, number, which)
 
-# Whatever was done to the map: a thing is on it only with a number that a change gave it when it was
-# made, and no more often than a change made it.
+# Whatever was done to the map: a thing is on it only with a number that a change wanted for it, and
+# no more often than changes wanted that. What a refused change wanted counts too.
 law a_thing_keeps_its_number:
   for history: List<&2, M.Step>
   for kind: Nat

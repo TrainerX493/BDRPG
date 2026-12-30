@@ -1,6 +1,6 @@
 # A number is never given twice (#161)
 
-**Not signed.** Three Bend laws about a model of how the editor numbers what is on a map, all proved for every history. [ID1](laws/ID1.md) has the exact laws, what they leave out, and where the model and the game differ. They prove nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 36 generated histories instead. The laws say that no two things ever get the same number, that the next free numbers always work, and that a thing is on the map only with a number that a change gave it, and no more often than a change asked for it. That last one is an upper limit: a thing that gets lost doesn't go against it.
+**Not signed.** Three Bend laws about a model of how the editor numbers what is on a map, all proved for every history. [ID1](laws/ID1.md) has the exact laws, what they leave out, and where the model and the game differ. They prove nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 36 generated histories instead. The laws say that no two things ever get the same number, that the next free numbers always work, and that a thing is on the map only with a number that a change asked for, and no more often than a change asked for it. That last one is an upper limit: a thing that gets lost doesn't go against it.
 
 | File | Holds |
 | --- | --- |

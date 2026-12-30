@@ -27,7 +27,7 @@ Yes and No, Undo and Redo. What a tool draws is given, not proved.
 Not signed: [ID1][id1], "a number is never given twice". For every finite list
 of steps on one map of a Bend model, no two things ever get the same number, the
 next free numbers always work, and a thing is there only with a number that a
-change gave it, no more often than a change asked for it. The last is an upper
+change asked for, no more often than a change asked for it. The last is an upper
 limit: a thing that gets lost doesn't go against it. The steps are changes, Undo,
 Redo, and saving and opening again. What a change asks for is given, not proved.
 
@@ -152,6 +152,14 @@ be equal. The test fails for that fault already, by its reference and not by the
 model's answers. R1b covers the fixes after R1. The last ones, after R1b, change
 only words and have had no review of their own.
 
+Of [PR #403][g-id1-pr], which added ID1 and the comparison with its model.
+
+| Round | Reviewed | Verdict | Fixed |
+|---|---|---|---|
+| R1 | `94ddeb03` | [PASS WITH FOLLOW-UPS][g-id1-r1]: four Low, two suggestions | The Low: the comment above the third law, in a file to sign, said a little more than the law. The law's page didn't list that a refused change could half-happen. A number in the evidence counted something else too, and a link in the PR text was broken. The suggestions: the page says what cut and paste gives, which law ADR 0007 decided already, and which two other edits take things along |
+
+The fixes after R1 have had no review of their own.
+
 ## Open correspondence boundary
 
 The two D2 comparisons match Rust against finite public projections of
@@ -198,6 +206,8 @@ persistence remain open. [UW1][uw1] covers which version a save may replace.
 [g-mh1-pr]: https://github.com/TrainerX493/BDRPG/pull/387
 [g-mh1-r1]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8168265865
 [g-mh1-r1b]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202668986
+[g-id1-pr]: https://github.com/TrainerX493/BDRPG/pull/403
+[g-id1-r1]: https://github.com/TrainerX493/BDRPG/pull/403#issuecomment-8208547958
 [g-batches]: ../../tests/edit_batches.rs
 [g-routed]: ../../desktop/src/dialogs/wall_height/routed.rs
 [g-evidence]: evidence/2026-12-25-i161-mixed-histories/README.md
