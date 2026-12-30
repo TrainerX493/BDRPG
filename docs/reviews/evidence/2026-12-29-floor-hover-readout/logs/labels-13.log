@@ -1,0 +1,7 @@
+Running as unit: run-p3101587-i3105505.scope; invocation ID: af0032ce3ae84f238a0a48e9d74225d4
+
+running 1 test
+test workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.06s
+

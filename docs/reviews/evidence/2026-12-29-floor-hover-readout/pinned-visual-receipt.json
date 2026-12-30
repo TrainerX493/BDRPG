@@ -1,0 +1,160 @@
+{
+  "commit": "6c333d0d90a78b49d30b44ac6c657bc4a348e4a8",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "e29fc6fff5aa848c1758fbc72eb2022ee20c6a91be56d5b12cb4d766b5fe80a5",
+      "bytes": 1780
+    },
+    {
+      "path": "after/east-1280-1-5.png",
+      "sha256": "c2fcd4df3d999a915d6e00c4244e617046eb6c6e2f0f9c313cf5d4ce01b80bc0",
+      "bytes": 118301
+    },
+    {
+      "path": "after/east-1280-1.png",
+      "sha256": "2c404d489b967fba1df4f56a732b5a23ef670595df6ef6841ac3679e39de4edf",
+      "bytes": 59723
+    },
+    {
+      "path": "after/east-1366-1-5.png",
+      "sha256": "47d505dacafdf19d33ec6599624300502dc2c0a220ff8d841a6b0ace78f0ee88",
+      "bytes": 120860
+    },
+    {
+      "path": "after/east-1366-1.png",
+      "sha256": "c19d2285aa55320bde909257581d9fb3c714895b95b8c9198ead72cfc734ecc6",
+      "bytes": 60410
+    },
+    {
+      "path": "after/finish-opposite.png",
+      "sha256": "2f1478c3d19033bfc7dd591c9c378fa3e09ab759d5faee301fde1cd8ea992747",
+      "bytes": 126855
+    },
+    {
+      "path": "after/wide-floor.png",
+      "sha256": "baac3884333dca5a8772f7cbaf13563db410d2360febab3c70baf34c13bdede4",
+      "bytes": 59407
+    },
+    {
+      "path": "before/east-1280-1-5.png",
+      "sha256": "588e307f01142fd7f387e005df3f363496fd7cfc23349c4bf5564f693f88d2f2",
+      "bytes": 110030
+    },
+    {
+      "path": "before/east-1280-1.png",
+      "sha256": "1e4de700ebe4c22366d551a6ad212b9bb821c889d5deb099e5564a9452c4b7d1",
+      "bytes": 55817
+    },
+    {
+      "path": "before/east-1366-1-5.png",
+      "sha256": "10efdf3adcc875fb3406984d7a630c73db29fb13d7d3b951c180582ae4e7aa6e",
+      "bytes": 112619
+    },
+    {
+      "path": "before/east-1366-1.png",
+      "sha256": "94fcdec1a5875b008a2e29439cc6607408a5295ac61accd5d6ed8e6b32bebda1",
+      "bytes": 56460
+    },
+    {
+      "path": "before/finish-opposite.png",
+      "sha256": "9cb1d192a32776951af28ac70848a376248f06fa54d5fe43296e5a4cabd2ec69",
+      "bytes": 110474
+    },
+    {
+      "path": "before/wide-floor.png",
+      "sha256": "9468c1d22565a14cc013a46d475e58e10139bdb9547154333c9b4b17f21f1b40",
+      "bytes": 56087
+    },
+    {
+      "path": "diff/east-1280-1-5.png",
+      "sha256": "75dfad6c55372967d48d5b6a061d4ada08d607bda29e23166fc7d4ddd6fc33c1",
+      "bytes": 81136
+    },
+    {
+      "path": "diff/east-1280-1.png",
+      "sha256": "1058fbc8786c88406994eb948bf86f60dc1fe4076ad01406cce4a46b522b6d8f",
+      "bytes": 48301
+    },
+    {
+      "path": "diff/east-1366-1-5.png",
+      "sha256": "3aeb50ab6418d8c51a71bf4201ea9df363b7f1845d18f24f64856b43653557f1",
+      "bytes": 82278
+    },
+    {
+      "path": "diff/east-1366-1.png",
+      "sha256": "248451e77aa9e7f3397c205d35326da543112574f999ba965ddf195eea374db2",
+      "bytes": 48865
+    },
+    {
+      "path": "diff/finish-opposite.png",
+      "sha256": "1f506cfd6899d86ec41469668d4462593bd94b5f2da611a524a8d1b96bce2c9b",
+      "bytes": 83835
+    },
+    {
+      "path": "diff/wide-floor.png",
+      "sha256": "4f0d2231fc6bd04643fbc759ca6e945b22a017ac9136a641c1baa9138dee2da2",
+      "bytes": 48270
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "cd9cc6c74e2e569e68291cb64c817a0fbbb8592e986c8b0fd1dd2e9170ad2cbb",
+      "bytes": 3423
+    },
+    {
+      "path": "report.html",
+      "sha256": "99556e50b3e393fcece5913fcb9027b07468141b7b389f5d47d63488256f2682",
+      "bytes": 3327658
+    },
+    {
+      "path": "supplement/amb-finish-opposite.png",
+      "sha256": "fb952915fb78d8cbbe7514841e693cceb4da57fd61237dc18b4860251f9742e6",
+      "bytes": 68689
+    },
+    {
+      "path": "supplement/candidate-1280x720-1-inactive.png",
+      "sha256": "d8bfa317f89b03145bb26689e0349e6d8af2355cf9c648955b3b145b7604a058",
+      "bytes": 60317
+    },
+    {
+      "path": "supplement/candidate-1280x720-1-refused.png",
+      "sha256": "ec1a0190b3169e48f4d4d50c401e8240928f4bd5be688b84dd2b7faa3a35966f",
+      "bytes": 62945
+    },
+    {
+      "path": "supplement/candidate-1280x720-1-west.png",
+      "sha256": "5b43a2ae89b966b0b723c51db7d9a3f6dab770176e8b389ae09f6e44e5cb850f",
+      "bytes": 59859
+    },
+    {
+      "path": "supplement/candidate-1280x720-1.5-caption.png",
+      "sha256": "2217645d670ec0adcc0517f1fb620e066c095dd244af3cd706e9cabd2de7c395",
+      "bytes": 133085
+    },
+    {
+      "path": "supplement/extra-two-edges.png",
+      "sha256": "f82a605a595a56acd46a6b1c4ccf78778b6062b4de14713015ac616a8b932613",
+      "bytes": 60636
+    },
+    {
+      "path": "supplement/map-other.png",
+      "sha256": "8812d2e6e1e2d2ab332ed804ba3ca63e726e76a5140e87110f0ff290fd24eb7d",
+      "bytes": 68934
+    },
+    {
+      "path": "supplement/narrow-narrow.png",
+      "sha256": "53f74bba77761591258972b06916e7c5809ca926f9e9622224a5fc0c4e747f2c",
+      "bytes": 59269
+    },
+    {
+      "path": "supplement/reopen-north.png",
+      "sha256": "4a0c0be290240c97b390828eab5648c9546842e1f78cc9bd6a37a762a1ae9b91",
+      "bytes": 59620
+    },
+    {
+      "path": "supplement/through-painted.png",
+      "sha256": "d7bc52e58a36ca3c7dde644892fdd2e29fb4f7aac72ec2263de71ecdee1d48f8",
+      "bytes": 59783
+    }
+  ]
+}

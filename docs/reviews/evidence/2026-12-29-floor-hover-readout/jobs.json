@@ -1,0 +1,156 @@
+[
+  {
+    "kind": "desktop",
+    "event": "pull_request",
+    "run": 52635904473,
+    "job": 162885462771,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52635904473/job/162885462771",
+    "checkout": "2cd4e2f816606f53095fd1a9d96423ad463ee9f2",
+    "sha256": "295ba22fb807ca81208829874e3c4f7fb986504b20939e3c093cc50d9e8f1f72",
+    "checks": {
+      "Run cargo test --locked": {
+        "passed": 670,
+        "named_passed": 13,
+        "#387_new_desktop_test": 1,
+        "failed": 0
+      },
+      "Run cargo test --locked --features remote": {
+        "passed": 676,
+        "named_passed": 13,
+        "#387_new_desktop_test": 1,
+        "failed": 0
+      }
+    },
+    "steps": {
+      "Set up job": "success",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Install Bevy's Linux packages": "success",
+      "Install the pinned Rust toolchain": "success",
+      "Restore the Cargo cache": "success",
+      "Run cargo fmt --check": "success",
+      "Run cargo clippy --locked --all-targets -- -D warnings": "success",
+      "Run cargo clippy --locked --all-targets --features remote -- -D warnings": "success",
+      "Run cargo build --locked": "success",
+      "Run cargo test --locked": "success",
+      "Run cargo test --locked --features remote": "success",
+      "Save the Cargo cache": "skipped",
+      "Show free disk space": "success",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Complete job": "success"
+    }
+  },
+  {
+    "kind": "desktop",
+    "event": "push",
+    "run": 52635899920,
+    "job": 162885448493,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52635899920/job/162885448493",
+    "checkout": "e8226328e0e34ac64f5e4166a56583fdeb282064",
+    "sha256": "da47b5ca6b4e33ff57395e598bce028026c8b538c7a2ff062c786e268be8dea9",
+    "checks": {
+      "Run cargo test --locked": {
+        "passed": 670,
+        "named_passed": 13,
+        "#387_new_desktop_test": 1,
+        "failed": 0
+      },
+      "Run cargo test --locked --features remote": {
+        "passed": 676,
+        "named_passed": 13,
+        "#387_new_desktop_test": 1,
+        "failed": 0
+      }
+    },
+    "steps": {
+      "Set up job": "success",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Install Bevy's Linux packages": "success",
+      "Install the pinned Rust toolchain": "success",
+      "Restore the Cargo cache": "success",
+      "Run cargo fmt --check": "success",
+      "Run cargo clippy --locked --all-targets -- -D warnings": "success",
+      "Run cargo clippy --locked --all-targets --features remote -- -D warnings": "success",
+      "Run cargo build --locked": "success",
+      "Run cargo test --locked": "success",
+      "Run cargo test --locked --features remote": "success",
+      "Save the Cargo cache": "skipped",
+      "Show free disk space": "success",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Complete job": "success"
+    }
+  },
+  {
+    "kind": "verify",
+    "event": "pull_request",
+    "run": 52635904556,
+    "job": 162885463123,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52635904556/job/162885463123",
+    "checkout": "2cd4e2f816606f53095fd1a9d96423ad463ee9f2",
+    "sha256": "d2897cc2fcef791528c306d2187b07b2788deb950a5799493022cfd8bf2f3de3",
+    "checks": {
+      "tools/verify.sh": "pass",
+      "Chromium": 3,
+      "MH1_source_pin_step": 1,
+      "new_map_history_test_debug_release": 2
+    },
+    "steps": {
+      "Set up job": "success",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "success",
+      "Install the pinned Rust toolchain": "success",
+      "Show Python and Node versions": "success",
+      "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "success",
+      "Run cargo fetch --locked": "success",
+      "Run tools/verify.sh": "success",
+      "Run npm ci": "success",
+      "Run npx playwright install --with-deps --only-shell chromium": "success",
+      "Run npx playwright test": "success",
+      "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "skipped",
+      "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "success",
+      "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "success",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Complete job": "success"
+    }
+  },
+  {
+    "kind": "verify",
+    "event": "push",
+    "run": 52635899918,
+    "job": 162885447969,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52635899918/job/162885447969",
+    "checkout": "e8226328e0e34ac64f5e4166a56583fdeb282064",
+    "sha256": "49902f30228f5adb72167749d5b6c62783a1fb2986f818c38791299058b7dbdb",
+    "checks": {
+      "tools/verify.sh": "pass",
+      "Chromium": 3,
+      "MH1_source_pin_step": 1,
+      "new_map_history_test_debug_release": 2
+    },
+    "steps": {
+      "Set up job": "success",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "success",
+      "Install the pinned Rust toolchain": "success",
+      "Show Python and Node versions": "success",
+      "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "success",
+      "Run cargo fetch --locked": "success",
+      "Run tools/verify.sh": "success",
+      "Run npm ci": "success",
+      "Run npx playwright install --with-deps --only-shell chromium": "success",
+      "Run npx playwright test": "success",
+      "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9": "skipped",
+      "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "success",
+      "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "success",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+      "Complete job": "success"
+    }
+  }
+]

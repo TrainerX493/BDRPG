@@ -1,0 +1,16 @@
+Running as unit: run-p3124289-i3119968.scope; invocation ID: 5b4e06f335254fdf9dd0d63ffe52eee7
+
+running 1 test
+test canvas::floor_hover::tests::routed_floor_readout_reserves_the_entire_stock_wide_brush_highlight ... 
+thread 'canvas::floor_hover::tests::routed_floor_readout_reserves_the_entire_stock_wide_brush_highlight' (3124290) panicked at src/canvas/floor_hover.rs:674:13:
+Freehand Two: [[372.0 204.0] - [632.8 227.0]] covers [[332.0 182.0] - [404.0 254.0]]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    canvas::floor_hover::tests::routed_floor_readout_reserves_the_entire_stock_wide_brush_highlight
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.00s
+

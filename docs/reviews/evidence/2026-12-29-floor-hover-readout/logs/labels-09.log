@@ -1,0 +1,18 @@
+Running as unit: run-p3101496-i3105490.scope; invocation ID: de422ecedbb54dfea4f81f778e7d245a
+
+running 1 test
+test canvas::paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints ... 
+thread 'canvas::paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints' (3101497) panicked at src/canvas.rs:1983:5:
+assertion `left == right` failed
+  left: Some("Move Tile Space #1 from 0.14 to 0.05 · North: Unresolved No connection")
+ right: Some("Move Tile Space #1 from 0.14 to 0.05 · North: No connection")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    canvas::paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.00s
+

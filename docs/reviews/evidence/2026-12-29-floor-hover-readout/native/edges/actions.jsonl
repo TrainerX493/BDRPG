@@ -1,0 +1,24 @@
+{"ms": 324322181, "event": "capture", "name": "0-start", "sha256": "78fbb416dcd6cd3edc92b9364a412231a8d3e63cf41599f1743347aef9a95eb8"}
+{"ms": 324322182, "event": "key", "key": "Ctrl+F"}
+{"ms": 324322362, "event": "drag", "at": [564, 382], "by": [-337, 0], "button": "middle"}
+{"ms": 324323413, "event": "move", "at": [217, 382]}
+{"ms": 324323589, "event": "capture", "name": "left", "sha256": "4e062737c4781c996fda13b9c9ed900bc2727b7e4d3d1c451858356bcec76c3c"}
+{"ms": 324323590, "event": "drag", "at": [564, 382], "by": [337, 0], "button": "middle"}
+{"ms": 324324644, "event": "drag", "at": [564, 382], "by": [337, 0], "button": "middle"}
+{"ms": 324325696, "event": "move", "at": [911, 382]}
+{"ms": 324325870, "event": "capture", "name": "right", "sha256": "6d4b7d372d815f1913a4432f20ab7586c8026b59f657ae42f2fc5bed0af4dfa5"}
+{"ms": 324325870, "event": "drag", "at": [564, 382], "by": [-337, 0], "button": "middle"}
+{"ms": 324326921, "event": "drag", "at": [564, 382], "by": [0, -300], "button": "middle"}
+{"ms": 324327971, "event": "move", "at": [564, 72]}
+{"ms": 324328151, "event": "capture", "name": "top", "sha256": "a25b5d85a06a24675afe00efc3ca445fc043d2bfe12e243d4fa488d0741d4400"}
+{"ms": 324328151, "event": "drag", "at": [564, 382], "by": [0, 300], "button": "middle"}
+{"ms": 324329207, "event": "drag", "at": [564, 382], "by": [0, 300], "button": "middle"}
+{"ms": 324330257, "event": "move", "at": [564, 691]}
+{"ms": 324330435, "event": "capture", "name": "bottom", "sha256": "585d6ddfb572ad3609983b75c1492635f8e62c93abef1f9b8a341f50cb32e59b"}
+{"ms": 324330435, "event": "drag", "at": [564, 382], "by": [0, -300], "button": "middle"}
+{"ms": 324331485, "event": "move", "at": [586, 382]}
+{"ms": 324331664, "event": "capture", "name": "center", "sha256": "b2b41248b1e34fcf194e196b958f6c3e6bfc56904fc83473309184fcca7ddc7e"}
+{"ms": 324331664, "event": "drag", "at": [919, 382], "by": [-300, 0], "button": "left"}
+{"ms": 324332806, "event": "capture", "name": "dock", "sha256": "1a717ddee5ab8b45a3a6b9cefca0c4841ad14a8330fd57a8665d871be82a87a6"}
+{"ms": 324332806, "event": "move", "at": [434, 425]}
+{"ms": 324332990, "event": "capture", "name": "narrow", "sha256": "d103e0b15de66fe01a6986f86528cca844a9ec29ef4aa2d33be5d6efd77c0f3e"}

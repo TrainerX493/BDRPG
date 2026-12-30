@@ -1,0 +1,4 @@
+cwd=desktop systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets --features remote
+Running as unit: run-p3093948-i3098083.scope; invocation ID: c5295a85d2e6480b946a0619eec83e3e
+   Compiling bdrpg-editor v0.1.0 ([registered private worktree]/review-i399-1e1f3aac-trial/desktop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.81s

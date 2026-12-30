@@ -1,0 +1,16 @@
+Running as unit: run-p3107321-i3117502.scope; invocation ID: cae5603b5d74485580877db1ebe8e747
+
+running 1 test
+test workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit ... 
+thread 'workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit' (3107322) panicked at src/workspace/tests/pending.rs:1113:17:
+assertion failed: caption(&h, "No connection")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::pending::same_band_hover_uses_the_exact_draft_without_an_edit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.01s
+
