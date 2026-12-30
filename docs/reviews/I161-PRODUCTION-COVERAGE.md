@@ -122,9 +122,11 @@ They are samples: a rarer mistake can still slip through. The checks of every
 kind of edit and of the routing are only as right as their references, which
 nobody has signed. No proof says what painting, erasing, walls or the other
 edits draw. MH1 says, for its model, that the result goes to the open map only,
-as one step to undo. ID1 says for its model that a new thing never gets a used
-number, and that a thing never gets another one. It doesn't say that nothing
-gets lost.
+as one step to undo. ID1 says for its model that a number which something had on
+the map never goes to another thing, and that a thing is there only with a number
+that a change asked for. It doesn't cover a number that one change gives out and
+takes back itself: [the groups of edits][g-batches] check that. It doesn't say
+that nothing gets lost.
 
 #### Reviews
 
@@ -158,12 +160,14 @@ Of [PR #403][g-id1-pr], which added ID1 and the comparison with its model.
 | Round | Reviewed | Verdict | Fixed |
 |---|---|---|---|
 | R1 | `94ddeb03` | [PASS WITH FOLLOW-UPS][g-id1-r1]: four Low, two suggestions | The Low: the comment above the third law, in a file to sign, said a little more than the law. The law's page didn't list that a refused change could half-happen. A number in the evidence counted something else too, and a link in the PR text was broken. The suggestions: the page says what cut and paste gives, which law ADR 0007 decided already, and which two other edits take things along |
+| R2, by Codex, from the source and the evidence, after the owner signed | `f988101b` | [PASS WITH FOLLOW-UPS][g-id1-r2]: two Low, one suggestion | The Low: words in three documents. They called every number that was used up covered by the first law, which goes by what was on the map, and one count in the evidence had too narrow a name. The suggestion: the test now fails for two floors in one place, of which it saw only one |
 
 Every other comment in the two files to sign was read against its code once more
 after R1. Two said something wrong: the one above the second law left out that all
 the new things are of one kind, and the model's list of used numbers doesn't keep
 the latest first after Undo. Both are right now, so both files have new hashes. No
-code in them changed. The fixes after R1 have had no review of their own.
+code in them changed. R2 covers the fixes after R1. The last ones, after R2, change
+words and add that one check to the test, and have had no review of their own.
 
 ## Open correspondence boundary
 
@@ -214,6 +218,7 @@ persistence remain open. [UW1][uw1] covers which version a save may replace.
 [g-mh1-r1b]: https://github.com/TrainerX493/BDRPG/pull/387#issuecomment-8202668986
 [g-id1-pr]: https://github.com/TrainerX493/BDRPG/pull/403
 [g-id1-r1]: https://github.com/TrainerX493/BDRPG/pull/403#issuecomment-8208547958
+[g-id1-r2]: https://github.com/TrainerX493/BDRPG/pull/403#issuecomment-8209884232
 [g-batches]: ../../tests/edit_batches.rs
 [g-routed]: ../../desktop/src/dialogs/wall_height/routed.rs
 [g-evidence]: evidence/2026-12-25-i161-mixed-histories/README.md

@@ -66,7 +66,7 @@ None of the laws covers painting, erasing, walls, doors, Portals, Custom Surface
 
 **Since 2026-12-28 (#161)** there is one more, which the owner signed on 2026-12-29. [MH1](../../verification/map-work-161/laws/MH1.md) covers every kind of edit, for any number of maps and steps, but takes what the edit draws as given. It says that the result goes to the open map only, as one step to undo, and that a refused or equal edit changes nothing. It says nothing about IDs.
 
-**Since 2026-12-30 (#161)** there is a signed law about IDs too. [ID1](../../verification/given-numbers-161/laws/ID1.md) says of a model that an ID that was used stays used, also after Undo, a removal, and saving and opening, that the next free ones work, and that a thing is there only with an ID that a change asked for, no more often than a change asked for it. It doesn't say that nothing gets lost.
+**Since 2026-12-30 (#161)** there is a signed law about IDs too. [ID1](../../verification/given-numbers-161/laws/ID1.md) says of a model that an ID which something had on the map never goes to another thing, also after Undo, a removal, and saving and opening, that the next free ones work, and that a thing is there only with an ID that a change asked for, no more often than a change asked for it. It doesn't say that nothing gets lost.
 
 In a quick trial, #183's model answered 300 calls, past the limit of 50 steps, in under a second.
 

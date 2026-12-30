@@ -35,7 +35,7 @@ The histories run side by side. When several fail, the one that `breaks.txt` nam
 | A removal | 3,619 | 1,357 |
 | Any of these, and the project was opened since | 7,059 | 6,579 |
 
-In the requests 53,946 of the changes had to be refused, and all were: 40,775 for a number that was given out already, and 13,171 for moving or removing a floor that isn't there.
+In the requests 53,946 of the changes had to be refused, and all were: 40,775 for the number of something new, and 13,171 for moving or removing a floor that isn't there. That goes by the first thing wrong in the change. A number was wrong when something has it, when it isn't higher than the highest one used before the change, also if it had only been skipped, or when the same change used it already.
 
 ## Again
 

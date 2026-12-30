@@ -314,7 +314,11 @@ impl Story {
             return;
         }
         let name = |(kind, number): Id| format!("{} {number}", KINDS[kind]);
-        let game = records(&Authored::read(map));
+        let game = Authored::read(map);
+        // `Authored` keeps floors by their place, so it would hide a second one there.
+        let floors = [map.floors().len(), game.floors.len()];
+        assert!(floors[0] == floors[1], "two floors are in one place");
+        let game = records(&game);
         for pair in game.windows(2) {
             let id = pair[0].0;
             assert!(id != pair[1].0, "{} is there twice", name(id));
