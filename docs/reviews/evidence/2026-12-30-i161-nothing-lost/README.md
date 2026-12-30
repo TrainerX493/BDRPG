@@ -38,7 +38,7 @@ Whoever changes the game's 0.70 finds that the pinned histories no longer fit, a
 
 ## A larger run
 
-1,000 more histories of 240 steps, with the seeds 1000 to 1999: 4,502 maps, and 214,847 steps asked of the model. The editor and the model agree after every one, and no map is ever out of order.
+2,000 more histories of 240 steps, with the seeds 1000 to 2999: 8,963 maps, and 430,043 steps asked of the model. The editor and the model agree after every one, and no map is ever out of order.
 
 ## Again
 

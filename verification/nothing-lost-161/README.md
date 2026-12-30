@@ -143,11 +143,11 @@ Left out of these histories:
 
 They found no bug, also not in [more histories](../../docs/reviews/evidence/2026-12-30-i161-nothing-lost/README.md#a-larger-run). This is agreement on those histories, not a proof about the Rust code.
 
-To make `histories.txt` again, with the pinned Bend, from the repository root (in parts, because Bend runs out of stack on much more at once):
+To make `histories.txt` again, with the pinned Bend, from the repository root (map by map, because Bend can run out of stack on several at once):
 
 ```sh
 cargo test --locked -p editor-model --test mixed_map_histories write_histories_for_nothing -- --ignored
-rm -rf target/tmp/lost && mkdir target/tmp/lost && split -l 4 target/tmp/nothing-lost.txt target/tmp/lost/
+rm -rf target/tmp/lost && mkdir target/tmp/lost && split -l 1 target/tmp/nothing-lost.txt target/tmp/lost/
 cd verification/nothing-lost-161
 for part in ../../target/tmp/lost/*; do bend answers.bend "$part" || break; done > ../../target/tmp/answers.txt
 { sha256sum answers.bend statements.bend subject.bend; cat ../../target/tmp/answers.txt; } > histories.txt
