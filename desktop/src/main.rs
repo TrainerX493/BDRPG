@@ -29,7 +29,7 @@ use bevy::window::{
     WindowResized, WindowResolution,
 };
 use bevy::winit::WinitSettings;
-use bevy_egui::{egui, EguiContexts, EguiPlugin, EguiPrimaryContextPass};
+use bevy_egui::{egui, EguiContexts, EguiPlugin, EguiPostUpdateSet, EguiPrimaryContextPass};
 use canvas::{Canvas, View};
 use dialogs::{After, Dialog};
 use editor_model::Session;
@@ -503,6 +503,7 @@ fn main() -> ExitCode {
         })
         .add_systems(EguiPrimaryContextPass, ui);
     redraw_until_pipelines_are_ready(&mut app);
+    draw_new_pictures_at_once(&mut app);
     if let Some(job) = capture {
         capture::install(&mut app, job);
     } else {
@@ -578,6 +579,20 @@ fn redraw_while_compiling(
     if pending.0.load(Ordering::Relaxed) {
         redraw.write(RequestRedraw);
     }
+}
+
+/// Hands a changed egui picture to the renderer in the frame that draws it (#408).
+///
+/// Each time a whole picture changes, such as Preview's while the camera moves, bevy_egui makes a
+/// new image and draws that one. The renderer only learns of a new image from Bevy's asset events,
+/// and bevy_egui leaves open whether they go out before or after it makes the image. When they went
+/// out before, the picture was blank in every frame that changed it. Which came first depended on
+/// the Bevy plugins in the build. Bevy's ambiguity check doesn't report the pair.
+fn draw_new_pictures_at_once(app: &mut App) {
+    app.configure_sets(
+        PostUpdate,
+        EguiPostUpdateSet::PostProcessOutput.before(bevy::asset::AssetEventSystems),
+    );
 }
 
 fn guard_close(
@@ -744,6 +759,57 @@ mod redraw_tests {
         assert_eq!(redraws(&mut app), 0, "the editor waits for input again");
         pending.0.store(true, Ordering::Relaxed);
         assert_eq!(redraws(&mut app), 1, "a pipeline needed later redraws too");
+    }
+}
+
+#[cfg(test)]
+mod picture_tests {
+    use super::*;
+
+    #[test]
+    fn the_renderer_hears_of_a_changed_picture_in_the_frame_that_draws_it() {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::input::InputPlugin,
+            WindowPlugin {
+                primary_window: None,
+                exit_condition: bevy::window::ExitCondition::DontExit,
+                ..default()
+            },
+        ))
+        .init_asset::<Shader>()
+        .init_asset::<Image>()
+        .add_plugins(EguiPlugin::default());
+        draw_new_pictures_at_once(&mut app);
+        app.add_systems(
+            EguiPrimaryContextPass,
+            |mut contexts: EguiContexts, mut picture: Local<Option<egui::TextureHandle>>| {
+                let ctx = contexts.ctx_mut().unwrap();
+                let image = || egui::ColorImage::filled([2, 2], egui::Color32::RED);
+                picture
+                    .get_or_insert_with(|| ctx.load_texture("picture", image(), default()))
+                    .set(image(), default());
+            },
+        );
+        app.world_mut().spawn(Camera2d);
+        for frame in 1..=3 {
+            app.update();
+            let textures = app.world().resource::<bevy_egui::EguiManagedTextures>();
+            let drawn = textures
+                .values()
+                .find(|texture| texture.color_image.size == [2, 2])
+                .map(|texture| texture.handle.id())
+                .expect("the picture is drawn");
+            let events = app.world().resource::<Messages<AssetEvent<Image>>>();
+            assert!(
+                events
+                    .iter_current_update_messages()
+                    .any(|event| matches!(event, AssetEvent::Added { id } if *id == drawn)),
+                "frame {frame} draws an image that the renderer hasn't heard of"
+            );
+        }
     }
 }
 
