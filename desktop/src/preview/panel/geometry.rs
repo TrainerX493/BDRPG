@@ -426,8 +426,13 @@ impl Geometry {
             camera: self.camera,
         };
         if self.image.as_ref().map(|(previous, _)| *previous) != Some(key) {
-            let rendered =
-                render_orthographic(session.compiled(), self.direction, raster, self.camera);
+            let rendered = render_orthographic(
+                session.compiled(),
+                session.map().dungeon().layout(),
+                self.direction,
+                raster,
+                self.camera,
+            );
             self.effective = rendered.as_ref().map(|(_, camera)| *camera);
             let texture = rendered.map(|(image, _)| {
                 ui.ctx()
@@ -727,19 +732,14 @@ impl Geometry {
             return false;
         }
 
-        if !session
-            .map()
-            .dungeon()
-            .layout()
-            .custom_surfaces()
-            .is_empty()
+        if session.compiled().floors().is_empty()
+            && session
+                .map()
+                .dungeon()
+                .layout()
+                .custom_surfaces()
+                .is_empty()
         {
-            self.release_drag(ui.ctx());
-            self.fit();
-            ui.label("Geometry needs a map without custom surfaces.");
-            return false;
-        }
-        if session.compiled().floors().is_empty() {
             self.release_drag(ui.ctx());
             self.fit();
             ui.label("No geometry to show.");

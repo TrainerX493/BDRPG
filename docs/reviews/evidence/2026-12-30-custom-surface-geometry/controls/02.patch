@@ -1,0 +1,13 @@
+diff --git i/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 8fe5683d..1c8705f6 100644
+--- i/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -610,7 +610,7 @@ impl Raster {
+             return;
+         }
+         let i = y * w + x;
+-        if depth > self.depth[i] {
++        if depth > self.depth[i] || matches!(paint, Paint::Solid(color) if color == CUSTOM_SURFACE) {
+             self.depth[i] = depth;
+             self.image.pixels[i] = paint.color(along);
+         }
