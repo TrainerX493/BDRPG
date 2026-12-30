@@ -843,7 +843,9 @@ fn once_more(open: MapId, random: &mut Random) -> VecDeque<Step> {
 
 fn play(seed: u64, model: Option<&BTreeMap<&str, Said>>) -> Tie {
     let mut random = Random(seed);
+    let start = Context(seed, 0, "at the start");
     let mut tie = Tie::new(seed, &mut random, model);
+    drop(start);
     let mut next = VecDeque::new();
     for at in 0..STEPS {
         if long(seed) && at == 20 {

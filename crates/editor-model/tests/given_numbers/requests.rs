@@ -530,6 +530,7 @@ impl Paper {
 
 fn play(seed: u64, model: Option<&BTreeMap<&str, Said>>) -> (Vec<Paper>, Seen) {
     let mut random = Random(seed);
+    let start = Context(seed, 0, "at the start");
     let (mut seen, folder, mut spare) = (Seen::new(), TestDir::new(), 0);
     let mut project = Project::default();
     let mut papers = Vec::new();
@@ -538,6 +539,7 @@ fn play(seed: u64, model: Option<&BTreeMap<&str, Said>>) -> (Vec<Paper>, Seen) {
         papers.push(Paper::new(id.unwrap(), format!("r{seed}.{n}"), model));
     }
     project.save(&folder.0).unwrap();
+    drop(start);
     let more = if seed == REQUESTS.start {
         CHANGES + UNDOS
     } else {

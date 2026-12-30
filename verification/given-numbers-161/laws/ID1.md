@@ -1,6 +1,6 @@
 # ID1: a number is never given twice
 
-**Not signed yet.** Not proved yet either. This is the exact text, to be checked first.
+**Not signed yet.** All three laws are proved for the Bend model, for every history. [The package](../README.md) has the proof and its checks.
 
 ## In plain words
 
@@ -11,6 +11,8 @@ Take a new map and do whatever you like to it, for as long as you like: change i
 1. **Two things never get the same number.** Not at the same time, and not one after the other. When something new comes onto the map, its number is one that nothing there ever had. Not something that you erased, not something that Undo took away, and not something from before you last opened the project.
 2. **The next numbers always work.** The game has a next free number ready for each kind. New floors with that number and the ones after it all come onto the map, however many there are in one stroke, and everything that was there stays. The same goes for the other kinds.
 3. **A thing never gets another number, and is never there twice.** As long as it is on the map, it has the number that it was made with. Moving or changing it, Undo, Redo and opening never give it another one, and never put a copy with the same number beside it. This doesn't say that nothing gets lost: an editor that loses a floor would still pass.
+
+The third agrees with two decisions that are already in the repository: [ADR 0007](../../../docs/adr/0007-persistent-identity-retirement.md), and the owner's of 2026-12-22 on [#124](../../../docs/DESIGN-DECISIONS.md), by which a floor that moves keeps its ID.
 
 Without the second, an editor that never adds anything would pass. Without the third, so would one that leaves a second wall with the same number behind when a floor moves, or one that numbers everything anew when you open the project.
 
@@ -67,11 +69,11 @@ The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](
 
 Every list of steps of any length. A step is a change, Undo, Redo, or saving the project and opening it again. A change is any list of new, changed and removed things, of any kind and with any numbers, also wrong ones. So a tool that is made later is covered too.
 
-Also a project file that was made in some other way. The game opens only files in which no two things of a kind have the same number. One change of a new map can make the same things with the same numbers, and the laws hold from there on.
+Also a project file that was made in some other way. The game opens only files in which no two things of a kind have the same number, and none has a higher one than the highest that the file says was used. That one can be higher than everything on the map. One change of a new map can make the same things with the same numbers and with the same next free ones, which [is proved too](../files.bend). The laws hold from there on.
 
 ## What they leave out
 
-- **The Rust code.** This is about a Bend model, and nothing compares the two yet. The normal tests do check, on generated histories, that the editor gives new things the next free numbers and that used ones stay used after Undo.
+- **The Rust code.** This is about a Bend model. The normal tests compare the real code with the model on [36 generated histories](../README.md#the-model-and-the-real-code). That is a sample, not a proof.
 - **What you didn't save.** If you close the project without saving, what you did since the last save is gone. The editor then gives those numbers out again. For the laws, those steps never happened.
 - **Copies.** After Save As there are two projects. Each goes on for itself, so both can have a floor 18 that isn't the same.
 - **That nothing gets lost, and that what you remove is gone.** The laws don't notice when a floor disappears as you move it, when Undo, Redo or opening leave something out, or when a removal takes too much or nothing. [MH1](../../map-work-161/laws/MH1.md) says that Undo and Redo bring back exactly what was there, but it leaves the numbers out.
@@ -96,6 +98,6 @@ Undo goes back 50 steps in both, and in both a change that changes nothing is no
 
 After Undo, a new floor that gets the number of the one that you took back. The same after erasing, or after opening the project again. A stroke that gives two floors one number, or that gives a new floor the number of the one it erases. An Undo or an opening that counts the floors again from 1. In all of these, a portal or a painted Ramp could end up at the wrong floor. Also an editor whose next number is refused, or where a new thing takes the place of an old one. And one that gives a floor another number when you move it, undo or open the project, or that leaves a second wall with the same number behind.
 
-There are 33 broken models of these kinds. For each, one of the laws is proved false.
+There are [33 broken models](../README.md#broken-models) of these kinds. For each, one of the laws is proved false.
 
 What they can't notice is a mistake in what they leave out, or one in the Rust code.
