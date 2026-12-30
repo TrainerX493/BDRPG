@@ -1,0 +1,53 @@
+{
+  "commit": "038d72c5a313ccd185234806af37659e80c7add3",
+  "foundation": "56519b2c",
+  "clean_methods": 60,
+  "foundation_methods_exact_ast_unchanged": 48,
+  "new_methods": 12,
+  "controls_killed_total": 16,
+  "tools_sha256": "dda728f0e5ee92928dc59991c91a4504fa6c40ba987fd0be1b4589205cfe9a79",
+  "tests_sha256": "e64ce08842278b2b68048ca69479e63d0460fa3a9243f7951855c8fcd91f97f6",
+  "method_controls": {
+    "ActualApplyEntryPointTests.test_apply_disabled_before_registry_or_external_probe": [
+      "disabled_gate_late_registry"
+    ],
+    "ApplyTests.test_after_dryrun_changes_to_live_facts_refuse_actual_command": [
+      "skip_live_after_dryrun"
+    ],
+    "ApplyTests.test_cross_profile_hardlink_cannot_clean_one_side_of_shared_inode": [
+      "protected_hardlink_guard_removed"
+    ],
+    "ApplyTests.test_explicit_id_current_digest_confirmation_and_live_lease_required": [
+      "consent_missing_confirm",
+      "input_digest_ignored"
+    ],
+    "ApplyTests.test_failed_or_uncertain_actual_attempt_never_retries": [
+      "actual_success_without_absence",
+      "protected_complement_unverified"
+    ],
+    "ApplyTests.test_immediate_commit_gate_rechecks_target_after_started_is_persisted": [
+      "late_marker_rustc_check_removed"
+    ],
+    "ApplyTests.test_interrupt_after_start_leaves_durable_uncertain_attempt": [
+      "interrupted_false_success"
+    ],
+    "ApplyTests.test_nonzero_or_unavailable_dryrun_never_enters_actual_cleanup": [
+      "dryrun_nonzero_masked"
+    ],
+    "ApplyTests.test_strict_dryrun_rejects_inexact_list_and_invalid_grammar": [
+      "dryrun_duplicate_path"
+    ],
+    "ApplyTests.test_successful_receipt_replay_refuses_changed_private_log": [
+      "success_replay_log_tamper"
+    ],
+    "ApplyTests.test_uncertain_attempt_interlocks_another_previously_eligible_record": [
+      "uncertain_handback_interlock_removed"
+    ],
+    "ApplyTests.test_valid_exact_selected_profiles_and_full_target_apply_once": [
+      "success_stale_after",
+      "manager_lock_released",
+      "destructive_intent_not_persisted"
+    ]
+  },
+  "limitations": "Fixture-only fake runner; no real Cargo, systemd, GitHub, production registry or target. Method-specific negative controls, not every grouped subcase or redundant guard independently mutated. Actual harness separately reviewed."
+}

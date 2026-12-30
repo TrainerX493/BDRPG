@@ -1,0 +1,169 @@
+{
+  "actual_cleanup": {
+    "clean": {
+      "exit": 0,
+      "raw_sha256": "6d453a0dcbc9e296a0c8e1e9ced3e2638c8e7f9bbb6e696b3efd7a845c37d58f",
+      "summary": [
+        "    Removing [synthetic root]/worktrees/fixture/desktop/target/debug",
+        "     Removed 19 files, 43.5KiB total"
+      ]
+    },
+    "dryrun": {
+      "exit": 0,
+      "path_count": 29,
+      "raw_sha256": "304274b6595323903460ef953487c97ae4aac606016a0c50bcb4ccfdeac6cd15",
+      "relative_paths": [
+        ".cargo-build-lock",
+        ".cargo-lock",
+        ".cargo-artifact-lock",
+        "examples",
+        "incremental/generated_retirement_fixture-1fkwvo4nf3wa6/s-hpk2533mcr-1k45tnr.lock",
+        "incremental/generated_retirement_fixture-1fkwvo4nf3wa6/s-hpk2533mcr-1k45tnr-3mzxxwm36y945r4xdn34x1ihc/dep-graph.bin",
+        "incremental/generated_retirement_fixture-1fkwvo4nf3wa6/s-hpk2533mcr-1k45tnr-3mzxxwm36y945r4xdn34x1ihc/query-cache.bin",
+        "incremental/generated_retirement_fixture-1fkwvo4nf3wa6/s-hpk2533mcr-1k45tnr-3mzxxwm36y945r4xdn34x1ihc/8b66aswia00df3g3r2u9xpacd.o",
+        "incremental/generated_retirement_fixture-1fkwvo4nf3wa6/s-hpk2533mcr-1k45tnr-3mzxxwm36y945r4xdn34x1ihc/metadata.rmeta",
+        "incremental/generated_retirement_fixture-1fkwvo4nf3wa6/s-hpk2533mcr-1k45tnr-3mzxxwm36y945r4xdn34x1ihc/work-products.bin",
+        "incremental/generated_retirement_fixture-1fkwvo4nf3wa6/s-hpk2533mcr-1k45tnr-3mzxxwm36y945r4xdn34x1ihc",
+        "incremental/generated_retirement_fixture-1fkwvo4nf3wa6",
+        "incremental",
+        "build/generated_retirement_fixture/1798f0edcc995c05/out/generated_retirement_fixture-1798f0edcc995c05.d",
+        "build/generated_retirement_fixture/1798f0edcc995c05/out/libgenerated_retirement_fixture-1798f0edcc995c05.rmeta",
+        "build/generated_retirement_fixture/1798f0edcc995c05/out/libgenerated_retirement_fixture-1798f0edcc995c05.rlib",
+        "build/generated_retirement_fixture/1798f0edcc995c05/out",
+        "build/generated_retirement_fixture/1798f0edcc995c05/fingerprint/invoked.timestamp",
+        "build/generated_retirement_fixture/1798f0edcc995c05/fingerprint/output-lib-generated_retirement_fixture",
+        "build/generated_retirement_fixture/1798f0edcc995c05/fingerprint/dep-lib-generated_retirement_fixture",
+        "build/generated_retirement_fixture/1798f0edcc995c05/fingerprint/lib-generated_retirement_fixture",
+        "build/generated_retirement_fixture/1798f0edcc995c05/fingerprint/lib-generated_retirement_fixture.json",
+        "build/generated_retirement_fixture/1798f0edcc995c05/fingerprint",
+        "build/generated_retirement_fixture/1798f0edcc995c05",
+        "build/generated_retirement_fixture",
+        "build",
+        "libgenerated_retirement_fixture.rlib",
+        "libgenerated_retirement_fixture.d",
+        "."
+      ],
+      "summary": [
+        "     Summary 19 files, 34.8KiB total",
+        "warning: no files deleted due to --dry-run"
+      ]
+    }
+  },
+  "attempt": {
+    "after": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "before": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "created_at": 1798618956,
+    "fixture_process_proof_use": {
+      "approved_sha256": "7c3fa0a45918f02163f49ceeafcafdf006a9ebe5037202e64289526446aebc34",
+      "used_count": 11,
+      "used_pid_set_sha256": "feb3b00647e09dcba05217d3a2fa5d3a79be2c7b34e22f48f127019c07f02892"
+    },
+    "plan_sha256": "53137da34206413b360a7eb5b42259725b10993f3236a3594744c19722c5d422",
+    "reason": "APPLIED",
+    "stage": "SUCCESS",
+    "updated_at": 1798618956
+  },
+  "dev": {
+    "exit": 0,
+    "finished_at": 1798618955.4888294,
+    "free_after": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "free_before": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "raw_log_sha256": "19e5e99c29a8b6a91b8a38eb4c85f0a18dfe78e14911861d8d91c951d96864e3",
+    "started_at": 1798618955.3749664
+  },
+  "harness_sha256": "0f965d79aa67c407aa2802fd5f57745de3ba56eb648444bdc88361f76f0b0d77",
+  "lock": {
+    "exit": 0,
+    "finished_at": 1798618955.256933,
+    "free_after": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "free_before": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "raw_log_sha256": "973ed841325106ac00b42017d0ba35069a12e94861deb1d0df7e0d647a7dcb93",
+    "started_at": 1798618955.2251537
+  },
+  "post_report_reason": "APPLIED",
+  "post_report_status": "ABSENT",
+  "raw_sha256": {
+    "apply-result.json": "4a26f4f0eaa47b9f5d92ac5f6b060c94b9069b56e37553728c251ff5ece8a2dd",
+    "build-receipt.json": "9d2f5f924e09d2e3e15d8a75bfe3f22b99e1dd350f1e830ca8fc6d038f02ec54",
+    "dev.json": "1f1be3c3ac3fc66ed47c79cd29dea9fd20813ebdccf36617dfde4f6adea8fae8",
+    "eligible.json": "d3b470d3f4c36fa6810a2d24a549d54228faa87d964c015ba534082967369912",
+    "handback.json": "fa0e0204f140bf576cd199643c887bfb9d3f5760625d0ef148acbb88f5347e78",
+    "lock.json": "471c54c376c853a6d5bad5dbd5ec3c0b50ee6c5ae19871188374e736a581c685",
+    "post-report.json": "33bcb77b1ec397885d138915877360268587acd052f130bafb32876287e19dad",
+    "producer.json": "6e74fb7f542ba0a3a8b6b28604e84958e4565f8c7b329f55d18fa0705c70ed0b",
+    "release.json": "f032c8bb3ff405dbcd595d6d0436e50d2fb30faea2f15ca03c5bb03ba3f1cb12",
+    "repeated-result.json": "9f1b4de2ac07d455370a80a8e1d3d471d1635cd5535031786bc891bc862a0c20",
+    "summary.json": "424c1d7109f9a2c352008d5a74ee667eb1af7a8205266a1a58d6d920dc892f59"
+  },
+  "release": {
+    "exit": 0,
+    "finished_at": 1798618955.6140234,
+    "free_after": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "free_before": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "raw_log_sha256": "459e5391b058d3eaacf102f8824150f87502a3963c0ef62aa7195a29afabfc96",
+    "started_at": 1798618955.5502732
+  },
+  "repeated_reason": "APPLIED_REPLAY",
+  "repeated_status": "SUCCESS",
+  "review_head": "80b5ff9d7bf51adc54f8800b56daec187a112957",
+  "scope": "NEW synthetic fixture only; synthetic GitHub responses, real local Git/Cargo/systemd/filesystem/space",
+  "summary": {
+    "actual_cleanup_invocations": 2,
+    "actual_free_after": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "actual_free_before": {
+      "btrfs_min_bytes": 8751120384,
+      "conservative_available_bytes": 8751120384,
+      "statfs_available_bytes": 9232416768
+    },
+    "approved_process_count": 11,
+    "approved_process_proof_file_sha256": "45468bbd62d677823199a9040c475506bdcda4ca3daba19d3dcc9581fcc01afd",
+    "approved_process_proof_set_sha256": "7c3fa0a45918f02163f49ceeafcafdf006a9ebe5037202e64289526446aebc34",
+    "fixture_only": true,
+    "idempotence_no_new_command": true,
+    "marker_hashes_match": true,
+    "no_live_github_or_registry": true,
+    "plan_sha256": "53137da34206413b360a7eb5b42259725b10993f3236a3594744c19722c5d422",
+    "protected_release_hashes_match": true,
+    "selected_profile_absent": true,
+    "source_clean": true,
+    "used_process_count": 11,
+    "used_process_ids_sha256": "102060dba164f0e7f86471a40c07909c2576b9484971e800e0c27a595a94dbe4"
+  },
+  "tool_sha256": "2e898f759eaebe176493c671f4d0fa22b450dd1a7cae17e702fde3c61b0424be"
+}
