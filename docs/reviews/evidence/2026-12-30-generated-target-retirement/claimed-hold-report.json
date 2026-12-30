@@ -1,0 +1,22 @@
+{
+  "free_space": {
+    "btrfs_min_bytes": 9663676416,
+    "conservative_available_bytes": 9663676416,
+    "statfs_available_bytes": 10737418240
+  },
+  "records": [
+    {
+      "epoch": 2,
+      "id": "5bccf7b342bf493aa78bfb9e2dcd0347",
+      "profile": "dev",
+      "reason": "ACTIVE_LEASE",
+      "record_sha256": "3b985a73a3be6ca2329ada58deddb11616c9f9b8bedd497df0483db2cd059f93",
+      "review_due": false,
+      "role": "build",
+      "status": "HOLD",
+      "target": "worktrees/fixture/desktop/target"
+    }
+  ],
+  "report_only": true,
+  "status": "OK"
+}
