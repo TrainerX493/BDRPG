@@ -635,7 +635,7 @@ fn courses(face: Color32, level: f64, levels_per_pixel: f64) -> Color32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bdrpg::dungeon::{Boundary, BoundaryId, Dungeon, Edit, NodeId};
+    use bdrpg::dungeon::{Boundary, BoundaryId, Dungeon, Edit, Finish, NodeId};
     use bdrpg::metrics::Dimensions;
     use bdrpg::spatial::{Cell, Edge, Elevation, Side};
     use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
@@ -1597,6 +1597,157 @@ mod tests {
             // The slope would cut into a taller doorway, so that half stays level.
             assert_eq!(foot_and_top(&parts, 2, 0.)[1], low_top);
             assert_eq!(foot_and_top(&parts, 2, -2.)[1], 5.25);
+        }
+    }
+
+    /// A step between two tiles with a door on the lower one.
+    fn door_on_the_lower_tile(ticks: i32, side: Side, finish: Finish) -> CompiledMap {
+        let low = at(2, -3, 10);
+        let high = low.neighbor(side).unwrap();
+        let door = Boundary {
+            id: BoundaryId(1),
+            kind: BoundaryKind::Door,
+        };
+        Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(1), low),
+                Edit::Paint(NodeId(2), at(high.x, high.z, 10 + ticks)),
+                Edit::SetExteriorWalls(false),
+                Edit::SetBoundary(NodeId(1), side, door),
+                Edit::SetFinish(NodeId(1), NodeId(2), finish),
+            ])
+            .unwrap()
+            .compile()
+    }
+
+    #[test]
+    fn a_door_on_the_lower_tile_is_drawn_as_high_as_it_opens() {
+        for side in Side::ALL {
+            for finish in [Finish::Step, Finish::Ramp] {
+                for ticks in [1, 20, 31, 32, 70] {
+                    let map = door_on_the_lower_tile(ticks, side, finish);
+                    let what = format!("{side:?} {finish:?} {ticks}");
+                    let low = map.floors()[&NodeId(1)];
+                    let blocks: Vec<_> = drawn(&map, low.edge(side))
+                        .into_iter()
+                        .map(|(block, profile)| {
+                            assert!(profile.is_none(), "{what}");
+                            block
+                        })
+                        .collect();
+                    assert_eq!(blocks, map.boundaries()[0].blocks, "{what}");
+
+                    // Seen from the middle of the lower tile: air up to 2.2 m over the higher
+                    // floor, then what is left of the bar up to 3 m over the lower one.
+                    let base = 0.25;
+                    let opening = base + f64::from(ticks) * 0.025 + 2.2;
+                    let [x, _, z] = map.dimensions().center(low);
+                    let (axis, positive) = ascent_axis(side);
+                    let look = |y: f64, across: f64| {
+                        let mut to = [x, y, z];
+                        to[axis] += if positive { 0.9 } else { -0.9 };
+                        to[2 - axis] += across;
+                        look_at_pixel(&map, [x, y, z], to)
+                    };
+                    let top = base + 3.;
+                    let under = opening.min(top) - 0.02;
+                    assert_eq!(look(under, 0.), VOID, "{what}: under the bar");
+                    if ticks < 32 {
+                        assert_ne!(look((opening + top) / 2., 0.), VOID, "{what}: the bar");
+                    }
+                    assert_eq!(look(top + 0.02, 0.), VOID, "{what}: over the frame");
+                    for across in [-0.8, 0.8] {
+                        assert_ne!(look(top - 0.02, across), VOID, "{what}: a post");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_door_beside_a_ramp_keeps_a_raised_doorway() {
+        // The ramp's walls are 0.75 m lower at one end of the tile, and 0.45 m at the jamb.
+        // So the slope would cut into an opening from 2.55 m up.
+        for (ticks, bar, low_top) in [
+            (1, Some(2.225), 3.75),
+            (13, Some(2.525), 3.75),
+            (15, Some(2.575), 4.5),
+            (31, Some(2.975), 4.5),
+            (32, None, 4.5),
+            (70, None, 4.5),
+        ] {
+            let door = Boundary {
+                id: BoundaryId(2),
+                kind: BoundaryKind::Door,
+            };
+            let map = authored_ramp_flanks(false)
+                .edited(&[
+                    Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
+                    Edit::SetFinish(NodeId(2), NodeId(3), Finish::Ramp),
+                    Edit::Paint(NodeId(5), at(1, -1, 60 + ticks)),
+                    Edit::SetBoundary(NodeId(2), Side::East, door),
+                ])
+                .unwrap()
+                .compile();
+            assert_eq!(map.ramps().len(), 2);
+            let edge = map.floors()[&NodeId(2)].edge(Side::East);
+            let parts = drawn(&map, edge);
+            let mut over = 0;
+            for (block, profile) in &parts {
+                let Some(Profile::Wall { foot, crest }) = profile else {
+                    panic!("{ticks}: a level part beside a ramp");
+                };
+                for z in [block.min[2], block.max[2]] {
+                    assert!(foot.height_at(z) < crest.height_at(z), "{ticks} {z}");
+                }
+                // The jambs are 0.4 m wide.
+                if block.max[2] > -1.6 + 1e-9 && block.min[2] < -0.4 - 1e-9 {
+                    over += 1;
+                    let bar = bar.expect("nothing is drawn over an opening without a bar");
+                    assert!((block.min[1] - (1.5 + bar)).abs() < 1e-9, "{ticks}");
+                }
+            }
+            assert_eq!(over > 0, bar.is_some(), "{ticks}");
+            // The jambs still stand on the ramp, and the high end's top follows it.
+            for (station, top) in [(0., low_top), (-2., 5.25)] {
+                let floor = floor_height(&map, NodeId(2), 2, station);
+                close(
+                    foot_and_top(&parts, 2, station),
+                    [floor.min(1.5), top],
+                    &format!("{ticks} at {station}"),
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_door_beside_a_ramp_looks_the_same_at_every_elevation() {
+        // Two ramps with a door beside the middle tile, and how high its neighbor lies above it.
+        // At the jamb the sloped top meets the end of the opening, or stays 0.15 m below it.
+        for (ramp, step) in [(40, 20), (60, 14), (20, 26), (20, 40)] {
+            for base in 0..=60 {
+                let door = Boundary {
+                    id: BoundaryId(1),
+                    kind: BoundaryKind::Door,
+                };
+                let map = Dungeon::default()
+                    .edited(&[
+                        Edit::Paint(NodeId(1), at(0, 0, base)),
+                        Edit::Paint(NodeId(2), at(0, -1, base + ramp)),
+                        Edit::Paint(NodeId(3), at(0, -2, base + 2 * ramp)),
+                        Edit::Paint(NodeId(4), at(1, -1, base + ramp + step)),
+                        Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
+                        Edit::SetFinish(NodeId(2), NodeId(3), Finish::Ramp),
+                        Edit::SetBoundary(NodeId(2), Side::East, door),
+                    ])
+                    .unwrap()
+                    .compile();
+                assert_eq!(map.ramps().len(), 2);
+                let parts = drawn(&map, map.floors()[&NodeId(2)].edge(Side::East));
+                let top = f64::from(base + ramp) * 0.025 + 3.;
+                let [_, low_end] = foot_and_top(&parts, 2, 0.);
+                assert!((low_end - top).abs() < 1e-9, "{ramp} {step} at {base}");
+            }
         }
     }
 
