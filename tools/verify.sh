@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 # Run the full verification suite (docs/development/WORKFLOW.md) from any directory.
 # Stops at the first failing step, names it and exits 1.
+# CI splits it over two jobs: --release-tests runs only those, and --rest everything else.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+
+part=${1:---all}
+if [[ $# -gt 1 || ! $part =~ ^--(all|release-tests|rest)$ ]]; then
+    echo "usage: tools/verify.sh [--release-tests | --rest]" >&2
+    exit 2
+fi
 
 command -v cargo >/dev/null || PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 if ! command -v cargo >/dev/null; then
@@ -30,6 +37,16 @@ pinned_rustc() {
 }
 
 step "toolchain" pinned_rustc
+
+release_tests() {
+    step "tests (release)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
+}
+
+if [[ $part == --release-tests ]]; then
+    release_tests
+    echo "verify: the release tests passed"
+    exit
+fi
 
 # walk STATUS EXPECTED ARGS...: the example must exit with STATUS and print exactly EXPECTED.
 # Run an example and compare its exit status and combined output with the expected ones.
@@ -327,7 +344,7 @@ check_production_answers() (
     cd verification/production-97 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
 257d4186e5e0aefa11db6615072d8c213da07754e2acd36d95ed8235930d62d5  ../wall-grazing-162/model/approved_contact/contact.bend
-134c3d814cf91537fd8fcdc33f3dca0e5b7d3f3840765e9b861c1a04893dbf69  SOURCES.sha256
+9f46bf4c7dc0a733c3b9da6bad6adaf6e7733b4ad7be92e325a371f4a05f9bd6  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
@@ -385,7 +402,7 @@ step "rustfmt" cargo fmt --all -- --check
 step "clippy (host)" cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 step "clippy (wasm32)" cargo clippy --workspace --all-targets --locked --offline --target wasm32-unknown-unknown -- -D warnings
 step "tests (debug)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline
-step "tests (release)" env RUSTFLAGS="-D warnings" cargo test --workspace --locked --offline --release
+[[ $part == --rest ]] || release_tests
 step "mutation report" python3 -IB tests/mutants-report.py
 step "native check reports" python3 -IB tests/native-check.py
 step "desktop build helper" bash tests/build-desktop.sh
@@ -410,4 +427,8 @@ scratch_cleanup() {
 }
 
 step "scratch cleanup" scratch_cleanup
-echo "verify: all steps passed"
+if [[ $part == --rest ]]; then
+    echo "verify: all steps but the release tests passed"
+else
+    echo "verify: all steps passed"
+fi

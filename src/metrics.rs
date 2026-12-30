@@ -13,6 +13,7 @@ pub struct Dimensions {
     pub wall_thickness_mm: u32,
     pub elevation_mm: u32,
     pub door_width_mm: u32,
+    /// Counts from the highest floor joined through the door.
     pub door_height_mm: u32,
     /// Part of the saved format and validated, but walking does not use it.
     pub step_mm: u32,

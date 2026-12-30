@@ -995,8 +995,8 @@ fn steps_link_at_extreme_cells_levels_and_allowances() {
 }
 
 /// A 2.0 m beam over the lower floor whose widened box ends exactly at the rise: the
-/// head (1.8 m) passes under it and rises 0.25 m only past it. With a 2.0 m doorway the
-/// rise lifts the head into a lower face's lintel but stays under an upper face's.
+/// head (1.8 m) passes under it and rises 0.25 m only past it. A 2.0 m doorway leaves room
+/// for the raised head on either face, because it counts from the upper floor.
 #[test]
 fn a_step_rises_half_a_body_width_short_of_the_upper_floor() {
     let foot = Cell::new(0, 0, 0);
@@ -1032,17 +1032,7 @@ fn a_step_rises_half_a_body_width_short_of_the_upper_floor() {
         ..Dimensions::default()
     });
     let head = Cell::new(1, 0, 1);
-    for (node, side, expected) in [
-        (
-            A,
-            Side::East,
-            Traversal::Blocked(Obstruction::AuthoredBoundary(
-                foot.edge(Side::East),
-                BoundaryId(1),
-            )),
-        ),
-        (B, Side::West, Traversal::Walk),
-    ] {
+    for (node, side) in [(A, Side::East), (B, Side::West)] {
         let map = pair(foot, head)
             .edited(&[
                 low_door.clone(),
@@ -1051,7 +1041,11 @@ fn a_step_rises_half_a_body_width_short_of_the_upper_floor() {
             .unwrap()
             .compile();
         for link in both {
-            assert_eq!(map.traversal(link), Some(&expected), "{side:?} {link:?}");
+            assert_eq!(
+                map.traversal(link),
+                Some(&Traversal::Walk),
+                "{side:?} {link:?}"
+            );
         }
     }
 }

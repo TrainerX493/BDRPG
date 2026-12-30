@@ -91,7 +91,7 @@ Report the exact revision, whether the tree was dirty (and which patch was check
 
 Run [`tools/verify.sh`](../../tools/verify.sh) from any directory. It checks the pinned toolchain, Bend proof-source bytes (without running BendTT), formatting, host and Wasm Clippy, debug and release workspace tests, development tools, the Browser Workshop and CLI examples. It stops at the first failure and names the failed step.
 
-[CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, then opens the built workshop page in real Chromium with the Playwright tests in `tests/browser`. To run those yourself after the suite: `npm ci`, `npx playwright install chromium` once (add `--with-deps` on a Linux machine without the browser's system libraries), then `npm run test:browser`. CI also [checks, builds and tests the desktop editor](../../.github/workflows/desktop.yml) weekly and when the editor, the kernel or the toolchain pin changes.
+[CI](../../.github/workflows/verify.yml) runs the suite on every push and pull request, split over two jobs: one runs the release tests, and the other runs everything else, then opens the built workshop page in real Chromium with the Playwright tests in `tests/browser`. To run those yourself after the suite: `npm ci`, `npx playwright install chromium` once (add `--with-deps` on a Linux machine without the browser's system libraries), then `npm run test:browser`. CI also [checks, builds and tests the desktop editor](../../.github/workflows/desktop.yml) in three jobs, weekly and when the editor, the kernel or the toolchain pin changes. A run counts only when all its jobs pass.
 
 For proposed Workshop CI skips, use the [shadow study checklist](../agents/z-stack.md#ci-shadow-studies).
 
