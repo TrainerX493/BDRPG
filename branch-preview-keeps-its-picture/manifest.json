@@ -1,0 +1,46 @@
+{
+  "title": "Preview keeps its picture while the view moves (#408)",
+  "base": "052fa724",
+  "after": "f8184f66",
+  "createdAt": "2026-12-30T09:19:57.147797+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "walking",
+      "name": "walking",
+      "note": "Up pressed in a corridor. Private headless Sway, llvmpipe, 1280x720, scale 1, 150 ms after the press",
+      "before": "before/walking.png",
+      "after": "after/walking.png",
+      "beforeSHA256": "b16a233c9d98a7a8995da9628cd86c52e2275048d0aed46d17ae695c369685db",
+      "afterSHA256": "d0ecb59c653a1a05f1ab23d85b00304c1f542e305cfa08a76070b6e16e60f864",
+      "identical": false,
+      "changedPercent": 2.18,
+      "diff": "diff/walking.png"
+    },
+    {
+      "id": "blocked-by-wall",
+      "name": "blocked-by-wall",
+      "note": "Up pressed against Wall #7. Private headless Sway, llvmpipe, 1280x720, scale 1, 150 ms after the press",
+      "before": "before/blocked-by-wall.png",
+      "after": "after/blocked-by-wall.png",
+      "beforeSHA256": "e04729119f874c17aba3e86ee4b6cfcb433f922fb023a114347c5b890664362e",
+      "afterSHA256": "15c692447a14f7be70887ab1600e9cbedf7f96f66fec194d8ab4ae2a65fdbc30",
+      "identical": false,
+      "changedPercent": 7.24,
+      "diff": "diff/blocked-by-wall.png"
+    },
+    {
+      "id": "turning",
+      "name": "turning",
+      "note": "Left pressed at the wall. Private headless Sway, llvmpipe, 1280x720, scale 1, 150 ms after the press",
+      "before": "before/turning.png",
+      "after": "after/turning.png",
+      "beforeSHA256": "fed6a50e4dd61dacb3b6d628c745df790d298b86e35fb8cbb3f59d7ae3ce5978",
+      "afterSHA256": "27e2c84399f4fc3005c94b92ac248ee0b0f47d39c2c6d837871f8d3f1dfd1840",
+      "identical": false,
+      "changedPercent": 2.84,
+      "diff": "diff/turning.png"
+    }
+  ]
+}
