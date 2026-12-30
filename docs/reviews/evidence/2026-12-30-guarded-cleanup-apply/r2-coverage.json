@@ -1,0 +1,37 @@
+{
+  "tool_sha256": "2e898f759eaebe176493c671f4d0fa22b450dd1a7cae17e702fde3c61b0424be",
+  "tests_sha256": "0eabd37cd5c7bbd0de3ca914cdd3d3cad91d6b4b08986eeb90972935c01e1211",
+  "clean_methods": 68,
+  "prior_methods_exact_ast_unchanged": 60,
+  "new_methods": 8,
+  "controls_killed": 10,
+  "method_controls": {
+    "FixtureProcessProofTests.test_approved_process_still_holds_readable_relevant_cwd_or_executable": [
+      "ignore_relevant_path_after_scope_query"
+    ],
+    "FixtureProcessProofTests.test_competing_build_editor_still_holds_even_with_exact_fixture_proof": [
+      "allow_competing_build_in_fixture"
+    ],
+    "FixtureProcessProofTests.test_exact_inaccessible_manager_child_and_app_scope_are_fixture_only_proved": [
+      "valid_manager_child_rejected"
+    ],
+    "FixtureProcessProofTests.test_fixture_proof_set_digest_is_bound_to_plan_and_persisted_attempt": [
+      "digest_excludes_fixture_manifest",
+      "journal_accepts_other_manifest"
+    ],
+    "FixtureProcessProofTests.test_live_systemd_unit_proof_cannot_be_stale_or_unknown": [
+      "ignore_unit_active_state",
+      "ignore_pid_change_after_scope_query"
+    ],
+    "FixtureProcessProofTests.test_missing_links_require_stat_confirmed_zombie_not_live_or_opaque_task": [
+      "missing_live_links_treated_as_zombie"
+    ],
+    "FixtureProcessProofTests.test_production_backend_cannot_opt_into_fixture_proofs": [
+      "constructor_accepts_fixture_proof_without_optin"
+    ],
+    "FixtureProcessProofTests.test_unknown_and_reused_or_changed_process_identity_still_hold": [
+      "ignore_start_ticks"
+    ]
+  },
+  "limitations": "All inputs synthetic, all process links and systemd queries mocked, no actual proc/systemd/Cargo or production registry/target. Scoped method controls, not each grouped subcase or redundant condition independently mutated. Does not replace real synthetic witness or source review."
+}

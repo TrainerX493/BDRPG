@@ -1103,5 +1103,858 @@ class ActualEntryPointTests(unittest.TestCase):
             self.assertFalse(sentinel.exists())
 
 
+class ApplyFixtureBackend(FakeBackend):
+    """A simulated runner: records args/state and renames only its own fixture."""
+
+    live_apply = True
+
+    def __init__(self, root, home):
+        super().__init__(root)
+        self.live_apply = True
+        self.home = home
+        self.cleanup_calls = []
+        self.dry_exit = 0
+        self.actual_exit = 0
+        self.dry_override = None
+        self.actual_override = None
+        self.dry_hook = None
+        self.actual_hook = None
+        self.dry_error = None
+        self.actual_error = None
+        self.remove_selected = True
+
+    def prepare(self, record_id, target, profile, plan):
+        self.record_id = record_id
+        self.target_path = target
+        self.profile = profile
+        self.selected = target / {"dev": "debug", "release": "release"}[profile] \
+            if profile != "all" else target
+        self.expected_plan = plan
+        entries = [self.selected, *sorted(self.selected.rglob("*"))]
+        files = [path for path in entries if path.is_file()]
+        self.file_count = len(files)
+        self.byte_count = sum(path.stat().st_size for path in files)
+        self.dry_lines = [
+            "Running as unit: run-p123-i456.scope; invocation ID: " + "a" * 32,
+            *map(str, entries),
+            f"Summary {self.file_count} files, {self.byte_count}B total",
+            "warning: no files deleted due to --dry-run",
+        ]
+        self.actual_lines = [
+            "Running as unit: run-p124-i456.scope; invocation ID: " + "b" * 32,
+            f"Removing {self.selected}",
+            f"Removed {self.file_count} files, {self.byte_count}B total",
+        ]
+
+    def ledger(self):
+        return json.loads((self.root / "generated-retirement" / "registry.json").read_text())
+
+    def run_cleanup(self, argv, cwd, log):
+        # The genuine production runner is never invoked by these tests.
+        dry = "--dry-run" in argv
+        attempt = self.ledger()["attempts"][self.record_id]
+        expected = self.expected_plan["dry_run_argv" if dry else "proposed_clean_argv"]
+        assert list(argv) == expected, (argv, expected)
+        assert str(cwd) == self.expected_plan["cwd"], cwd
+        assert attempt["stage"] == ("PREPARED" if dry else "STARTED"), attempt
+        # The durable intent is already visible on disk. A separate lock
+        # descriptor must be refused during both runner callbacks.
+        import fcntl
+        with (self.root / "generated-retirement" / "lock").open("rb") as lock:
+            try:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                pass
+            else:
+                raise AssertionError("registry lease was not exclusive")
+        self.cleanup_calls.append((tuple(argv), str(cwd), attempt["stage"]))
+        if dry:
+            if self.dry_error is not None:
+                raise self.dry_error
+            data = self.dry_override
+            if data is None:
+                data = ("\n".join(self.dry_lines) + "\n").encode()
+            log.write(data)
+            if self.dry_hook is not None:
+                self.dry_hook()
+            return self.dry_exit
+        if self.actual_error is not None:
+            raise self.actual_error
+        if self.remove_selected:
+            # Move the selected *synthetic* output into private temp storage,
+            # solely to simulate successful process behavior. No actual
+            # Cargo, deletion command or production directory is involved.
+            self.selected.rename(self.home / ("simulated-retired-" + self.record_id))
+            self.space = {key: value + 4096 for key, value in self.space.items()}
+        if self.actual_hook is not None:
+            self.actual_hook()
+        data = self.actual_override
+        if data is None:
+            data = ("\n".join(self.actual_lines) + "\n").encode()
+        log.write(data)
+        return self.actual_exit
+
+
+class ApplyTests(unittest.TestCase):
+    """Exercise opt-in apply through main() with explicit synthetic backend only."""
+
+    def prepare(self, profile="dev"):
+        case = RetirementTests("test_exact_handback_candidate_is_read_only_and_plan_is_guarded")
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        case.fixture = ApplyFixtureBackend(case.root, case.home)
+        self.case = case
+        self.fixture = case.fixture
+        record_id = case.register(profile=profile)
+        path = case.marker(profile=profile)
+        if profile in ("dev", "release"):
+            retained = path / ("release" if profile == "dev" else "debug")
+            retained.mkdir(exist_ok=True)
+            (retained / "retained-fixture").write_bytes(b"retained synthetic profile")
+        # This is a separate, conventional ignored target sibling, not
+        # something the candidate scope may inspect or alter.
+        sibling = path.parent / "target-iteration"
+        sibling.mkdir()
+        (sibling / "keep-fixture").write_bytes(b"unregistered sibling")
+        case.seal_existing(record_id)
+        case.handback(record_id)
+        row = case.assert_eligible(record_id)
+        self.fixture.prepare(record_id, path, profile, row)
+        self.record_id, self.path, self.plan = record_id, path, row
+        self.registry = case.root / "generated-retirement" / "registry.json"
+        self.assertEqual(self.ledger()["version"], 1)
+        self.assertFalse(self.ledger().get("attempts"))
+        self.source_paths = [case.root / case.wt / "Cargo.toml",
+                             case.root / case.wt / "rust-toolchain.toml",
+                             path.parent / "Cargo.toml"]
+        self.sibling = sibling
+        self.sibling_before = case.snapshot(sibling)
+        self.source_before = {p: p.read_bytes() for p in self.source_paths}
+        self.parent_identity = (path.parent.stat().st_dev, path.parent.stat().st_ino)
+        self.target_before = case.snapshot(path)
+
+    def ledger(self):
+        return self.fixture.ledger()
+
+    def attempt(self):
+        return self.ledger()["attempts"][self.record_id]
+
+    def apply(self, sha=None, confirm=True):
+        args = ["apply", self.record_id, "--plan-sha256", sha or self.plan["plan_sha256"]]
+        if confirm:
+            args.append("--confirm")
+        return self.case.invoke(*args)
+
+    def apply_body(self, **kwargs):
+        rc, out, err = self.apply(**kwargs)
+        self.assertTrue(out.strip(), (rc, out, err))
+        return rc, json.loads(out)
+
+    def assert_attempt_hold(self, stage=None):
+        if stage is not None:
+            self.assertEqual(self.attempt()["stage"], stage)
+        row = self.case.assert_ineligible(self.record_id)
+        self.assertFalse(row.get("proposed_clean_argv"))
+        before = len(self.fixture.cleanup_calls)
+        # Any repeat must be only a persisted disposition, not another
+        # cleanup attempt, even when exit/result is uncertain.
+        self.apply()
+        self.assertEqual(len(self.fixture.cleanup_calls), before)
+        return row
+
+    def assert_refused_dryrun(self):
+        rc, body = self.apply_body()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(body["status"], "HOLD")
+        self.assertEqual([call[2] for call in self.fixture.cleanup_calls], ["PREPARED"])
+        self.assertEqual(self.case.snapshot(self.path), self.target_before)
+        self.assert_attempt_hold("REFUSED_PRE_APPLY")
+
+    def test_explicit_id_current_digest_confirmation_and_live_lease_required(self):
+        self.prepare()
+        prior = self.registry.read_bytes()
+        # No missing confirm or stale digest may create even an attempt.
+        self.assertNotEqual(self.apply(confirm=False)[0], 0)
+        self.assertNotEqual(self.apply(sha="0" * 64)[0], 0)
+        self.assertNotEqual(self.case.invoke("apply", "--plan-sha256",
+                                            self.plan["plan_sha256"], "--confirm")[0], 0)
+        # Apply accepts neither an externally supplied command nor a receipt.
+        self.assertNotEqual(self.case.invoke("apply", self.record_id, "--confirm",
+                                             "--plan-sha256", self.plan["plan_sha256"],
+                                             "--argv", "fixture")[0], 0)
+        self.assertNotEqual(self.case.invoke("apply", self.record_id, "--confirm",
+                                             "--plan-sha256", self.plan["plan_sha256"],
+                                             "--receipt", "fixture.json")[0], 0)
+        self.assertEqual(self.registry.read_bytes(), prior)
+        self.assertFalse(self.fixture.cleanup_calls)
+        # A #406 report-only digest from the same untouched V1 record has
+        # no execution-protocol binding and is not an activation token.
+        self.fixture.live_apply = False
+        report_only_digest = self.case.assert_eligible(self.record_id)["plan_sha256"]
+        self.fixture.live_apply = True
+        self.assertNotEqual(report_only_digest, self.plan["plan_sha256"])
+        self.assertNotEqual(self.apply(sha=report_only_digest)[0], 0)
+        self.assertEqual(self.registry.read_bytes(), prior)
+        self.assertFalse(self.fixture.cleanup_calls)
+        self.case.succeed("claim", self.record_id)
+        self.assertNotEqual(self.apply()[0], 0)
+        self.assertFalse(self.fixture.cleanup_calls)
+        self.assertEqual(self.case.assert_ineligible(self.record_id)["reason"], "ACTIVE_LEASE")
+
+    def test_valid_exact_selected_profiles_and_full_target_apply_once(self):
+        for profile in ("dev", "release", "all"):
+            with self.subTest(profile=profile):
+                self.prepare(profile)
+                before = self.fixture.free_space()
+                rc, result = self.apply_body()
+                self.assertEqual(rc, 0, result)
+                self.assertEqual(result["status"], "SUCCESS")
+                self.assertEqual(self.ledger()["version"], 2)
+                self.assertEqual(self.attempt()["stage"], "SUCCESS")
+                self.assertEqual([call[2] for call in self.fixture.cleanup_calls],
+                                 ["PREPARED", "STARTED"])
+                self.assertFalse(self.fixture.selected.exists())
+                self.assertEqual(self.case.snapshot(self.sibling), self.sibling_before)
+                self.assertEqual({p: p.read_bytes() for p in self.source_paths}, self.source_before)
+                self.assertEqual((self.path.parent.stat().st_dev, self.path.parent.stat().st_ino),
+                                 self.parent_identity)
+                if profile != "all":
+                    selected = "debug" if profile == "dev" else "release"
+                    protected = {p: data for p, data in self.target_before.items()
+                                 if not p.startswith(selected + "/")}
+                    self.assertEqual(self.case.snapshot(self.path), protected)
+                # The receipt records observed free space before and after,
+                # not a predicted amount based on file sizes.
+                observed = self.fixture.free_space()
+                attempt = self.attempt()
+                self.assertEqual(attempt["before"], before)
+                self.assertEqual(attempt["after"], observed)
+                self.assertEqual(attempt["plan_sha256"], self.plan["plan_sha256"])
+                self.assertEqual(attempt["epoch"], self.plan["epoch"])
+                for kind, lines in (("dryrun", self.fixture.dry_lines),
+                                    ("clean", self.fixture.actual_lines)):
+                    receipt = attempt[kind]
+                    expected_log = ("\n".join(lines) + "\n").encode()
+                    self.assertTrue(receipt["started"])
+                    self.assertEqual(receipt["exit"], 0)
+                    self.assertEqual(receipt["bytes"], len(expected_log))
+                    self.assertEqual(receipt["sha256"], digest(expected_log))
+                    logfile = self.registry.parent / "apply-logs" / receipt["name"]
+                    self.assertEqual(logfile.read_bytes(), expected_log)
+                    self.assertEqual(logfile.stat().st_mode & 0o777, 0o600)
+                self.assertEqual(observed["statfs_available_bytes"],
+                                 before["statfs_available_bytes"] + 4096)
+                self.assertEqual(self.case.assert_ineligible(self.record_id,
+                                                              expected="ABSENT")["reason"],
+                                 "APPLIED")
+                self.fixture.live_apply = False
+                self.assertEqual(self.case.assert_ineligible(self.record_id,
+                                                              expected="ABSENT")["reason"],
+                                 "APPLIED")
+                self.fixture.live_apply = True
+                calls = list(self.fixture.cleanup_calls)
+                success_registry = self.registry.read_bytes()
+                rc, replay = self.apply_body()
+                self.assertEqual(rc, 0, replay)
+                self.assertEqual(replay["status"], "SUCCESS")
+                self.assertEqual(self.attempt(), attempt)
+                self.assertEqual(self.registry.read_bytes(), success_registry)
+                self.case.reject("claim", self.record_id)
+                self.assertEqual(self.fixture.cleanup_calls, calls)
+                # Reappearance at the same path is an unknown new generation.
+                self.fixture.selected.mkdir(parents=True)
+                self.case.assert_ineligible(self.record_id)
+                self.assertNotEqual(self.apply()[0], 0)
+                self.assertEqual(self.fixture.cleanup_calls, calls)
+
+    def test_strict_dryrun_rejects_inexact_list_and_invalid_grammar(self):
+        variants = ("outside", "other-profile", "relative", "traversal", "duplicate",
+                    "missing-directory", "summary-only", "wrong-count", "bad-size",
+                    "missing-warning", "extra-warning", "unknown-line", "control", "bad-unit")
+        for corrupt in variants:
+            with self.subTest(corrupt=corrupt):
+                self.prepare()
+                lines = list(self.fixture.dry_lines)
+                selected = self.fixture.selected
+                regular_file = str(selected / "deps" / "fixture-bin")
+                if corrupt == "outside":
+                    lines.insert(-2, str(self.case.home / "outside-fixture"))
+                elif corrupt == "other-profile":
+                    lines.insert(-2, str(self.path / "release" / "retained-fixture"))
+                elif corrupt == "relative":
+                    lines[lines.index(regular_file)] = "debug/deps/fixture-bin"
+                elif corrupt == "traversal":
+                    lines[lines.index(regular_file)] = str(selected) + "/deps/../deps/fixture-bin"
+                elif corrupt == "duplicate":
+                    lines.insert(-2, regular_file)
+                elif corrupt == "missing-directory":
+                    lines.remove(str(selected / "deps"))
+                elif corrupt == "summary-only":
+                    lines = [lines[0], *lines[-2:]]
+                elif corrupt == "wrong-count":
+                    lines[-2] = f"Summary {self.fixture.file_count + 1} files, 100B total"
+                elif corrupt == "bad-size":
+                    lines[-2] = f"Summary {self.fixture.file_count} files, unknown total"
+                elif corrupt == "missing-warning":
+                    lines.pop()
+                elif corrupt == "extra-warning":
+                    lines.append("warning: unexpected fixture warning")
+                elif corrupt == "unknown-line":
+                    lines.insert(-2, "unexpected fixture output")
+                elif corrupt == "control":
+                    lines[lines.index(regular_file)] = regular_file + "\x1b[0m"
+                elif corrupt == "bad-unit":
+                    lines[0] = "Running as unit: unexpected.fixture"
+                self.fixture.dry_override = ("\n".join(lines) + "\n").encode()
+                self.assert_refused_dryrun()
+
+    def test_nonzero_or_unavailable_dryrun_never_enters_actual_cleanup(self):
+        for kind in ("nonzero", "unavailable", "interrupted"):
+            with self.subTest(kind=kind):
+                self.prepare()
+                if kind == "nonzero":
+                    self.fixture.dry_exit = 101
+                elif kind == "unavailable":
+                    self.fixture.dry_error = cleanup.Hold("CLEAN_TIMEOUT")
+                else:
+                    self.fixture.dry_error = KeyboardInterrupt()
+                self.assert_refused_dryrun()
+                self.assertTrue(self.attempt()["dryrun"]["started"])
+                self.assertIsNone(self.attempt()["clean"])
+
+    def test_after_dryrun_changes_to_live_facts_refuse_actual_command(self):
+        variants = ("ref", "evidence", "source", "marker", "parent", "target", "profile",
+                    "symlink", "process", "space")
+        for change in variants:
+            with self.subTest(change=change):
+                self.prepare()
+                def changed():
+                    if change == "ref":
+                        self.fixture.pull["head"]["sha"] = OTHER
+                    elif change == "evidence":
+                        self.fixture.files[(PIN, self.case.repo_path)] = b"changed proof"
+                    elif change == "source":
+                        self.fixture.head = OTHER
+                    elif change == "marker":
+                        (self.path / "CACHEDIR.TAG").write_bytes(b"changed marker")
+                    elif change == "parent":
+                        parent = self.path.parent
+                        old = self.case.home / "prior-desktop-parent"
+                        parent.rename(old)
+                        shutil.copytree(old, parent)
+                    elif change == "target":
+                        old = self.case.home / "prior-target"
+                        self.path.rename(old)
+                        shutil.copytree(old, self.path)
+                    elif change == "profile":
+                        old = self.case.home / "prior-profile"
+                        self.fixture.selected.rename(old)
+                        shutil.copytree(old, self.fixture.selected)
+                    elif change == "symlink":
+                        (self.fixture.selected / "linked").symlink_to(self.sibling)
+                    elif change == "process":
+                        self.fixture.proc = "RELEVANT_PROCESS_ACTIVE"
+                    elif change == "space":
+                        self.fixture.space["btrfs_min_bytes"] = 6 * 2**30 - 1
+                        self.fixture.space["conservative_available_bytes"] = 6 * 2**30 - 1
+                self.fixture.dry_hook = changed
+                rc, body = self.apply_body()
+                self.assertNotEqual(rc, 0, body)
+                self.assertEqual(body["status"], "HOLD")
+                self.assertEqual([call[2] for call in self.fixture.cleanup_calls], ["PREPARED"])
+                self.assert_attempt_hold("REFUSED_PRE_APPLY")
+
+    def test_immediate_commit_gate_rechecks_target_after_started_is_persisted(self):
+        for change in ("marker", "rustc-info", "profile"):
+            with self.subTest(change=change):
+                self.prepare()
+                original = self.fixture.process_hold
+                changed = False
+                def precommit_change(paths):
+                    nonlocal changed
+                    attempt = self.ledger().get("attempts", {}).get(self.record_id)
+                    if attempt and attempt["stage"] == "STARTED" and not changed:
+                        # Mutation between the full live-plan recheck and last
+                        # local identity gate. No cleanup runner may start.
+                        if change == "marker":
+                            (self.path / "CACHEDIR.TAG").write_bytes(b"changed before launch")
+                        elif change == "rustc-info":
+                            (self.path / ".rustc_info.json").write_bytes(b"changed before launch")
+                        else:
+                            old = self.case.home / "prior-profile-before-launch"
+                            self.fixture.selected.rename(old)
+                            shutil.copytree(old, self.fixture.selected)
+                        changed = True
+                    return original(paths)
+                with mock.patch.object(self.fixture, "process_hold", side_effect=precommit_change):
+                    rc, body = self.apply_body()
+                self.assertTrue(changed)
+                self.assertNotEqual(rc, 0, body)
+                self.assertEqual(body["status"], "HOLD")
+                self.assertEqual([call[2] for call in self.fixture.cleanup_calls], ["PREPARED"])
+                self.assertEqual((self.fixture.selected / "deps" / "fixture-bin").read_bytes(),
+                                 b"fixture-stub, not a binary")
+                self.assertEqual(self.attempt()["stage"], "REFUSED_PRE_APPLY")
+                self.assertFalse(self.attempt()["clean"]["started"])
+                self.assertIsNone(self.attempt()["clean"]["exit"])
+                self.assert_attempt_hold("REFUSED_PRE_APPLY")
+
+    def test_cross_profile_hardlink_cannot_clean_one_side_of_shared_inode(self):
+        case = RetirementTests("test_exact_handback_candidate_is_read_only_and_plan_is_guarded")
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        case.fixture = ApplyFixtureBackend(case.root, case.home)
+        record_id = case.register(profile="dev")
+        path = case.marker()
+        (path / "release").mkdir()
+        protected = path / "release" / "shared-fixture"
+        shared = path / "debug" / "deps" / "fixture-bin"
+        os.link(shared, protected)
+        case.seal_existing(record_id)
+        case.handback(record_id)
+        plan = case.assert_eligible(record_id)
+        case.fixture.prepare(record_id, path, "dev", plan)
+        rc, out, err = case.invoke("apply", record_id, "--plan-sha256",
+                                   plan["plan_sha256"], "--confirm")
+        self.assertNotEqual(rc, 0, (out, err))
+        self.assertIn("PROTECTED_PROFILE_HARDLINK", err + out)
+        self.assertFalse(case.fixture.cleanup_calls)
+        self.assertEqual(shared.stat().st_ino, protected.stat().st_ino)
+        self.assertEqual(shared.stat().st_nlink, 2)
+        self.assertEqual(case.fixture.ledger()["version"], 1)
+
+    def test_successful_receipt_replay_refuses_changed_private_log(self):
+        self.prepare()
+        rc, result = self.apply_body()
+        self.assertEqual(rc, 0, result)
+        count = len(self.fixture.cleanup_calls)
+        logfile = self.registry.parent / "apply-logs" / self.attempt()["clean"]["name"]
+        logfile.write_bytes(b"unexpected edited fixture log")
+        self.case.assert_ineligible(self.record_id)
+        self.assertNotEqual(self.apply()[0], 0)
+        self.assertEqual(len(self.fixture.cleanup_calls), count)
+
+    def test_failed_or_uncertain_actual_attempt_never_retries(self):
+        for failure in ("nonzero", "timeout", "wrong-output", "missing-absence",
+                        "protected-profile-change", "protected-source-change",
+                        "protected-parent-change"):
+            with self.subTest(failure=failure):
+                self.prepare()
+                if failure == "nonzero":
+                    # Simulate a partial/nonzero process result; absence
+                    # alone may not convert this to successful authority.
+                    self.fixture.actual_exit = 101
+                elif failure == "timeout":
+                    self.fixture.actual_error = cleanup.Hold("CLEAN_TIMEOUT")
+                elif failure == "wrong-output":
+                    self.fixture.actual_override = b"unexpected fixture output\n"
+                elif failure == "missing-absence":
+                    self.fixture.remove_selected = False
+                elif failure == "protected-profile-change":
+                    self.fixture.actual_hook = lambda: (self.path / "release" / "retained-fixture").write_bytes(b"changed")
+                elif failure == "protected-source-change":
+                    self.fixture.actual_hook = lambda: (self.path.parent / "Cargo.toml").write_bytes(b"changed")
+                elif failure == "protected-parent-change":
+                    def replace_parent():
+                        parent = self.path.parent
+                        old = self.case.home / "prior-parent-after-clean"
+                        parent.rename(old)
+                        shutil.copytree(old, parent)
+                    self.fixture.actual_hook = replace_parent
+                rc, body = self.apply_body()
+                self.assertNotEqual(rc, 0, body)
+                self.assertEqual(body["status"], "HOLD")
+                self.assertEqual([call[2] for call in self.fixture.cleanup_calls],
+                                 ["PREPARED", "STARTED"])
+                self.assert_attempt_hold("FAILED_UNCERTAIN")
+
+    def test_uncertain_attempt_interlocks_another_previously_eligible_record(self):
+        self.prepare()
+        second_wt = "worktrees/fixture-second-apply"
+        second_target = second_wt + "/desktop/target"
+        self.case.make_source(second_wt)
+        second = self.case.register(wt=second_wt, target=second_target)
+        path = self.case.seal(second, second_target)
+        # Save a fully valid active generation and exact proposal before its
+        # normal handback, for the non-routine pending-ledger fixture below.
+        active_second = self.ledger()["records"][second]
+        receipt, _ = self.case.handback(second, path=f"pr-42/artifacts/{second}.json")
+        second_proof = self.case.publish(receipt, path=f"pr-42/artifacts/{second}.json")
+        second_plan = self.case.assert_eligible(second)
+        second_before = self.case.snapshot(path)
+        self.assertEqual(self.case.assert_eligible(self.record_id)["plan_sha256"],
+                         self.plan["plan_sha256"])
+        self.fixture.actual_error = cleanup.Hold("CLEAN_TIMEOUT")
+        rc, result = self.apply_body()
+        self.assertNotEqual(rc, 0, result)
+        self.assertEqual(self.attempt()["stage"], "FAILED_UNCERTAIN")
+        calls = list(self.fixture.cleanup_calls)
+        rc, out, err = self.case.invoke("apply", second, "--plan-sha256",
+                                        second_plan["plan_sha256"], "--confirm")
+        self.assertNotEqual(rc, 0, (out, err))
+        self.assertEqual(self.fixture.cleanup_calls, calls)
+        self.assertEqual(self.case.snapshot(path), second_before)
+        self.assertNotIn(second, self.ledger()["attempts"])
+
+        # Routine apply requires all other leases handed back. Deliberately
+        # construct the exceptional pending-ledger state in this temporary
+        # fixture only: a valid active generation coexists with the preserved
+        # uncertain attempt. Handback must fail closed even if the generation
+        # and its pinned receipt are otherwise valid; never release the lease.
+        pending = self.ledger()
+        pending["records"][second] = active_second
+        self.registry.write_text(json.dumps(pending, sort_keys=True) + "\n")
+        self.assertEqual(self.ledger()["records"][second]["lease"], "active")
+        ledger_before = self.registry.read_bytes()
+        out, err = self.case.reject("handback", second, *second_proof)
+        self.assertIn("UNRESOLVED_APPLY_ATTEMPT", err + out)
+        self.assertEqual(self.registry.read_bytes(), ledger_before)
+        self.assertEqual(self.fixture.cleanup_calls, calls)
+        self.assertEqual(self.case.snapshot(path), second_before)
+        self.assertEqual(self.ledger()["records"][second]["lease"], "active")
+
+    def test_interrupt_after_start_leaves_durable_uncertain_attempt(self):
+        self.prepare()
+        self.fixture.actual_error = KeyboardInterrupt()
+        try:
+            rc, _, _ = self.apply()
+        except KeyboardInterrupt:
+            pass
+        else:
+            self.assertNotEqual(rc, 0)
+        self.assertEqual([call[2] for call in self.fixture.cleanup_calls],
+                         ["PREPARED", "STARTED"])
+        self.assertIn(self.attempt()["stage"], ("STARTED", "FAILED_UNCERTAIN"))
+        self.assert_attempt_hold()
+
+
+class ActualApplyEntryPointTests(unittest.TestCase):
+    """Production CLI activation remains hard-disabled even with full syntax."""
+
+    def test_apply_disabled_before_registry_or_external_probe(self):
+        with tempfile.TemporaryDirectory(prefix="generated-cleanup-apply-cli-") as temp:
+            home = Path(temp)
+            bin_dir = home / "bin"
+            bin_dir.mkdir()
+            sentinel = home / "forbidden-command"
+            for name in ("git", "gh", "cargo", "rustup", "systemd-run", "stat", "btrfs"):
+                stub = bin_dir / name
+                stub.write_text("#!/bin/sh\nprintf '%s\\n' forbidden > \"$HOME/forbidden-command\"\nexit 99\n")
+                stub.chmod(0o700)
+            env = {**os.environ, "HOME": str(home),
+                   "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"]}
+            result = subprocess.run([sys.executable, "-IB", str(TOOL), "apply",
+                                     "a" * 32, "--plan-sha256", "b" * 64, "--confirm"],
+                                    env=env, capture_output=True, text=True, check=False)
+            self.assertNotEqual(result.returncode, 0)
+            disposition = json.loads(result.stderr or result.stdout)
+            self.assertEqual(disposition["status"], "HOLD")
+            self.assertEqual(disposition["reason"], "LIVE_APPLY_DISABLED")
+            self.assertFalse((home / ".cache").exists())
+            self.assertFalse(sentinel.exists())
+            registry = home / ".cache/bdrpg/generated-retirement"
+            registry.mkdir(parents=True)
+            ledger = registry / "registry.json"
+            ledger.write_bytes(b"not a valid fixture registry")
+            repeat = subprocess.run([sys.executable, "-IB", str(TOOL), "apply",
+                                     "a" * 32, "--plan-sha256", "b" * 64, "--confirm"],
+                                    env=env, capture_output=True, text=True, check=False)
+            self.assertEqual(json.loads(repeat.stderr or repeat.stdout)["reason"],
+                             "LIVE_APPLY_DISABLED")
+            self.assertEqual(ledger.read_bytes(), b"not a valid fixture registry")
+            self.assertFalse((registry / "lock").exists())
+            self.assertFalse(sentinel.exists())
+
+
+class FixtureProcessProofTests(unittest.TestCase):
+    """Exercise the exact process predicate with synthetic proc/systemctl facts.
+
+    No access to live /proc or systemd; every process field, permission fault
+    and unit state is a disposable fixture observation. The actual parser and
+    relevance predicate, not a mocked process_hold result, are under test.
+    """
+
+    MANAGER = 41001
+    CHILD = 41002
+    APP = 41003
+    UNKNOWN = 41004
+
+    class ProofBackend(cleanup.Backend):
+        live_apply = True
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="generated-cleanup-fixture-process-")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "cache"
+        self.root.mkdir()
+        self.proc = self.root / "proc"
+        self.proc.mkdir()
+        self.worktree = self.root / "worktrees" / "fixture"
+        self.target = self.worktree / "desktop" / "target"
+        self.target.mkdir(parents=True)
+        self.unrelated = self.root / "unrelated"
+        self.unrelated.mkdir()
+        self.uid = os.getuid()
+        self.manager_unit = f"user@{self.uid}.service"
+        self.manager_group = f"/user.slice/user-{self.uid}.slice/{self.manager_unit}"
+        self.app_unit = "app-fixture.scope"
+        self.app_group = self.manager_group + "/app.slice/" + self.app_unit
+        self.scopes = {
+            (False, self.manager_unit): {
+                "Id": self.manager_unit, "ActiveState": "active",
+                "ControlGroup": self.manager_group, "MainPID": str(self.MANAGER),
+            },
+            (True, self.app_unit): {
+                "Id": self.app_unit, "ActiveState": "active", "ControlGroup": self.app_group,
+            },
+        }
+        self.links = {}
+        self.queries = []
+        self.systemctl_hook = None
+        self.systemctl_exit = 0
+        self.systemctl_output = None
+
+    def proof(self, pid, *, kind="user-unit", comm=None):
+        if kind in ("manager", "manager-child"):
+            group, unit = self.manager_group, self.manager_unit
+            cgroup = group + "/init.scope"
+            manager = self.MANAGER
+            ppid = 1 if kind == "manager" else manager
+            comm = comm or ("systemd" if kind == "manager" else "(sd-pam)")
+        else:
+            group, unit = self.app_group, self.app_unit
+            cgroup = group
+            manager = None
+            ppid = 1
+            comm = comm or "fixture-app"
+        return {"pid": pid, "uid": self.uid, "ppid": ppid,
+                "start_ticks": pid + 1000, "comm": comm, "cgroup": cgroup,
+                "kind": kind, "unit": unit, "control_group": group,
+                "manager_pid": manager}
+
+    def observed(self, proof, *, cwd=None, exe=None, **changes):
+        facts = {**proof, **changes}
+        proc = self.proc / str(proof["pid"])
+        proc.mkdir(exist_ok=True)
+        # Linux stat fields: pid, parenthesized comm, state, ppid, fields
+        # 5..21, then starttime (22). Nested parentheses in (sd-pam) are real.
+        fields = [str(facts["pid"]), "(" + facts["comm"] + ")", "S",
+                  str(facts["ppid"]), *(["0"] * 17), str(facts["start_ticks"]), "0"]
+        (proc / "stat").write_text(" ".join(fields) + "\n")
+        (proc / "comm").write_text(facts["comm"] + "\n")
+        (proc / "cgroup").write_text("0::" + facts["cgroup"] + "\n")
+        self.links[proc / "cwd"] = PermissionError("synthetic cwd denial") if cwd is None else cwd
+        self.links[proc / "exe"] = PermissionError("synthetic exe denial") if exe is None else exe
+
+    def run_unit(self, argv, cwd=None, allow_failure=False):
+        self.assertIsNone(cwd)
+        args = list(argv)
+        user = "--user" in args
+        unit = args[args.index("show") + 1]
+        self.assertEqual(args, ["systemctl", *(["--user"] if user else []), "show", unit,
+                               "--property=Id,ActiveState,ControlGroup" + ("" if user else ",MainPID")])
+        self.assertIn((user, unit), self.scopes)
+        self.queries.append((user, unit))
+        facts = self.scopes[(user, unit)]
+        body = self.systemctl_output
+        if body is None:
+            body = ("\n".join(f"{key}={value}" for key, value in facts.items()) + "\n").encode()
+        if self.systemctl_hook is not None:
+            self.systemctl_hook()
+        if self.systemctl_exit and not allow_failure:
+            # Match Backend.run's nonzero command contract; no real systemctl.
+            raise cleanup.Hold("EXTERNAL_CHECK_FAILED")
+        return subprocess.CompletedProcess(argv, self.systemctl_exit, stdout=body, stderr=b"")
+
+    def scan(self, proofs):
+        backend = self.ProofBackend(root=self.root, fixture_process_proofs=proofs,
+                                    fixture_proc_root=self.proc)
+        original_iterdir = Path.iterdir
+
+        def iterdir(path):
+            # A bug ignoring the fixture root must fail, never read live proc.
+            self.assertEqual(path, self.proc, "unexpected actual process directory")
+            return original_iterdir(path)
+
+        def readlink(path, *args, **kwargs):
+            self.assertIn(Path(path), self.links, "unexpected actual process link")
+            result = self.links[Path(path)]
+            if isinstance(result, BaseException):
+                raise result
+            return str(result)
+
+        with mock.patch.object(Path, "iterdir", iterdir), \
+                mock.patch.object(cleanup.os, "readlink", side_effect=readlink), \
+                mock.patch.object(backend, "run", side_effect=self.run_unit), \
+                mock.patch.object(subprocess, "run", side_effect=AssertionError("actual process command")):
+            disposition = backend.process_hold([self.worktree, self.target])
+        return disposition, backend
+
+    def test_exact_inaccessible_manager_child_and_app_scope_are_fixture_only_proved(self):
+        manager = self.proof(self.MANAGER, kind="manager")
+        child = self.proof(self.CHILD, kind="manager-child")
+        app = self.proof(self.APP)
+        self.observed(manager, exe=self.unrelated / "systemd")
+        self.observed(child)
+        self.observed(app, cwd=self.unrelated)
+        disposition, backend = self.scan([app, child, manager])
+        self.assertIsNone(disposition)
+        self.assertEqual(backend.fixture_process_proofs_used, {self.MANAGER, self.CHILD, self.APP})
+        self.assertIn((False, self.manager_unit), self.queries)
+        self.assertIn((True, self.app_unit), self.queries)
+        self.assertRegex(backend.fixture_process_proofs_sha256, r"^[0-9a-f]{64}$")
+
+    def test_unknown_and_reused_or_changed_process_identity_still_hold(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        unknown = self.proof(self.UNKNOWN, comm="unknown-fixture")
+        self.observed(unknown)
+        disposition, _ = self.scan([app])
+        self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+        # The unknown was not rendered benign by a nearby known app scope.
+        (self.proc / str(self.UNKNOWN)).rename(self.root / "unlisted-process-fixture")
+        for change in ({"start_ticks": app["start_ticks"] + 1},
+                       {"cgroup": app["cgroup"] + "/changed.scope"},
+                       {"ppid": app["ppid"] + 1},
+                       {"comm": "different-fixture-app"}):
+            with self.subTest(change=change):
+                self.observed(app, **change)
+                disposition, backend = self.scan([app])
+                self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+                self.assertNotIn(self.APP, backend.fixture_process_proofs_used)
+
+    def test_live_systemd_unit_proof_cannot_be_stale_or_unknown(self):
+        manager = self.proof(self.MANAGER, kind="manager")
+        self.observed(manager)
+        original = dict(self.scopes[(False, self.manager_unit)])
+        for changes in ({"ActiveState": "inactive"},
+                        {"MainPID": str(self.MANAGER + 1)},
+                        {"ControlGroup": self.manager_group + "/changed"},
+                        {"Id": "unrelated.service"}):
+            with self.subTest(changes=changes):
+                self.scopes[(False, self.manager_unit)] = {**original, **changes}
+                disposition, backend = self.scan([manager])
+                self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+                self.assertNotIn(self.MANAGER, backend.fixture_process_proofs_used)
+        self.scopes[(False, self.manager_unit)] = original
+        self.systemctl_exit = 1
+        self.assertEqual(self.scan([manager])[0], "PROCESS_CHECK_UNAVAILABLE")
+        self.systemctl_exit = 0
+        self.systemctl_output = b"unexpected systemd unit output\n"
+        self.assertEqual(self.scan([manager])[0], "PROCESS_CHECK_UNAVAILABLE")
+        self.systemctl_output = None
+        # Even the initially exact PID may be reused during the live unit query.
+        self.systemctl_hook = lambda: self.observed(manager, start_ticks=manager["start_ticks"] + 1)
+        disposition, backend = self.scan([manager])
+        self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+        self.assertNotIn(self.MANAGER, backend.fixture_process_proofs_used)
+
+    def test_approved_process_still_holds_readable_relevant_cwd_or_executable(self):
+        app = self.proof(self.APP)
+        for cwd, exe in ((self.worktree, None), (None, self.target / "fixture-bin")):
+            with self.subTest(cwd=cwd, exe=exe):
+                self.observed(app, cwd=cwd, exe=exe)
+                disposition, _ = self.scan([app])
+                self.assertEqual(disposition, "RELEVANT_PROCESS_ACTIVE")
+        # Also catch a relevant path that becomes readable during scope proof.
+        self.observed(app)
+        self.systemctl_hook = lambda: self.observed(app, cwd=self.worktree)
+        disposition, backend = self.scan([app])
+        self.assertEqual(disposition, "RELEVANT_PROCESS_ACTIVE")
+        self.assertNotIn(self.APP, backend.fixture_process_proofs_used)
+
+    def test_competing_build_editor_still_holds_even_with_exact_fixture_proof(self):
+        for comm in ("cargo", "rustup", "rustc", "clippy-driver", "bdrpg-editor"):
+            with self.subTest(comm=comm):
+                app = self.proof(self.APP, comm=comm)
+                self.observed(app, cwd=self.unrelated, exe=self.unrelated / comm)
+                disposition, backend = self.scan([app])
+                self.assertEqual(disposition, "COMPETING_BUILD_OR_EDITOR")
+                self.assertNotIn(self.APP, backend.fixture_process_proofs_used)
+
+    def test_fixture_proof_set_digest_is_bound_to_plan_and_persisted_attempt(self):
+        case = ApplyTests("test_valid_exact_selected_profiles_and_full_target_apply_once")
+        case.prepare()
+        self.addCleanup(case.doCleanups)
+        # Keep the earlier fake apply runner and fake external facts. Inject
+        # the new proof manifest via the real backend constructor only; its
+        # process_hold override deliberately claims no usage of this list.
+        app = self.proof(self.APP)
+        isolated_proc = case.fixture.root / "proc-fixture"
+        isolated_proc.mkdir()
+        def initialize(proofs):
+            cleanup.Backend.__init__(case.fixture, root=case.fixture.root,
+                                     fixture_process_proofs=proofs, fixture_proc_root=isolated_proc)
+        initialize([app])
+        first = case.case.assert_eligible(case.record_id)
+        self.assertEqual(first["fixture_process_proofs_sha256"],
+                         digest(json.dumps([app], sort_keys=True, separators=(",", ":")).encode()))
+        changed = {**app, "start_ticks": app["start_ticks"] + 1}
+        initialize([changed])
+        second = case.case.assert_eligible(case.record_id)
+        self.assertNotEqual(first["plan_sha256"], second["plan_sha256"])
+        self.assertNotEqual(first["fixture_process_proofs_sha256"],
+                            second["fixture_process_proofs_sha256"])
+        unchanged = case.registry.read_bytes()
+        rc, out, err = case.apply(sha=first["plan_sha256"])
+        self.assertNotEqual(rc, 0, (out, err))
+        self.assertIn("APPLY_PLAN_CHANGED_OR_NOT_EXECUTABLE", err + out)
+        self.assertEqual(case.registry.read_bytes(), unchanged)
+        self.assertFalse(case.fixture.cleanup_calls)
+        case.plan = second
+        case.fixture.prepare(case.record_id, case.path, "dev", second)
+        rc, result = case.apply_body()
+        self.assertEqual(rc, 0, result)
+        observed = {"approved_sha256": second["fixture_process_proofs_sha256"],
+                    "used_count": 0, "used_pid_set_sha256": digest(b"[]")}
+        self.assertEqual(result["attempt"]["fixture_process_proof_use"], observed)
+        self.assertEqual(case.attempt()["fixture_process_proof_use"], observed)
+        # A mismatching persisted proof-set receipt must never be trusted or
+        # cause another invocation. This is a wholly synthetic ledger edit.
+        ledger = case.ledger()
+        ledger["attempts"][case.record_id]["fixture_process_proof_use"]["approved_sha256"] = first["fixture_process_proofs_sha256"]
+        case.registry.write_text(json.dumps(ledger, sort_keys=True) + "\n")
+        calls = list(case.fixture.cleanup_calls)
+        rc, out, err = case.case.invoke("report", "--id", case.record_id)
+        self.assertNotEqual(rc, 0, (out, err))
+        self.assertIn("INVALID_FIXTURE_PROCESS_PROOF_USE", err + out)
+        self.assertEqual(case.fixture.cleanup_calls, calls)
+
+    def test_production_backend_cannot_opt_into_fixture_proofs(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        with self.assertRaises(cleanup.Hold):
+            cleanup.Backend(root=self.root, fixture_process_proofs=[app],
+                            fixture_proc_root=self.proc)
+
+
+    def test_missing_links_require_stat_confirmed_zombie_not_live_or_opaque_task(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        proc = self.proc / str(self.APP)
+        self.links[proc / "cwd"] = FileNotFoundError("synthetic missing live cwd")
+        self.links[proc / "exe"] = FileNotFoundError("synthetic missing live exe")
+        # An unlisted task has no cgroup proof. The fallback may only read
+        # stat for its state; do not require or inspect an unknown cgroup.
+        (proc / "cgroup").rename(self.root / "unlisted-cgroup-fixture")
+        disposition, _ = self.scan([])
+        self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+        stat_path = proc / "stat"
+        original = stat_path.read_text()
+        self.assertIn(") S ", original)
+        stat_path.write_text(original.replace(") S ", ") Z ", 1))
+        disposition, backend = self.scan([])
+        self.assertIsNone(disposition)
+        self.assertFalse(backend.fixture_process_proofs_used)
+        # Even exact approved identity cannot excuse a missing link in a
+        # still-live task or a second link denied by permissions.
+        self.observed(app)
+        self.links[proc / "cwd"] = FileNotFoundError("synthetic missing live cwd")
+        disposition, backend = self.scan([app])
+        self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+        self.assertFalse(backend.fixture_process_proofs_used)
+        self.assertFalse(self.queries)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
