@@ -315,9 +315,11 @@ fn switching_brushes_leaves_the_map_view_top_where_it_was() {
                 h.state_mut().session.tool = tool;
                 record(&mut h, format!("{name} ({shape:?}, Range {range})"));
             }
-            h.state_mut().canvas.inspection.picking = true;
-            record(&mut h, format!("Inspect (Range {range})"));
-            h.state_mut().canvas.inspection.picking = false;
+            h.state_mut().canvas.inspection.set_picking(true);
+            record(&mut h, format!("Pointer (Range {range})"));
+            h.state_mut().canvas.inspection.set_mode(MapMode::Move);
+            record(&mut h, format!("Move (Range {range})"));
+            h.state_mut().canvas.inspection.set_picking(false);
             h.state_mut().canvas.selecting.start_pasting();
             record(&mut h, format!("Paste (Range {range})"));
             assert!(h.state().canvas.selecting.pasting());
@@ -333,7 +335,7 @@ fn switching_brushes_leaves_the_map_view_top_where_it_was() {
         // In each set of settings, some bar is the tallest and keeps no space, apart from
         // rounding: at 1.25× the measured rows can come out a pixel taller than the drawn ones.
         let pixel = 2.0 / scale;
-        for set in reserved.chunks(BRUSHES.len() + 2) {
+        for set in reserved.chunks(BRUSHES.len() + 3) {
             let least = set.iter().copied().fold(f32::INFINITY, f32::min);
             assert!(
                 least < pixel,

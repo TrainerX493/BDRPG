@@ -1,0 +1,31 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index f9619932..8421f5cd 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -1174,7 +1174,7 @@ impl Canvas {
+         }
+         // Completed clicks still get the refusal above. Only a truthful
+         // still-held press may replace a prospective egui drag target.
+-        if !held || !alternating {
++        if !held || !alternating || ctx.input(|i| i.pointer.latest_pos().is_some_and(|p| !frame.contains(p))) {
+             return;
+         }
+         let claim = allowed && fresh_buttons;
+@@ -1396,7 +1396,7 @@ impl Canvas {
+             self.cancel_non_pencil_primary();
+             return (owned, None);
+         }
+-        if mode == MapMode::Move && delta != Vec2::ZERO {
++        if mode == MapMode::Move && delta != Vec2::ZERO && view.zoom >= MIN_ZOOM {
+             let center = view.center - delta / view.zoom;
+             if center.is_finite() {
+                 view.center = center;
+@@ -1798,7 +1798,7 @@ impl Canvas {
+         let cancelled_chord = self.settle_cancelled_primary(ui.ctx());
+         if middle
+             && !cancelled_chord
+-            && (can_navigate || established_middle && !primary_owned && !blocked)
++            && can_navigate
+         {
+             view.center -= response.drag_delta() / view.zoom;
+             self.set_view(view);

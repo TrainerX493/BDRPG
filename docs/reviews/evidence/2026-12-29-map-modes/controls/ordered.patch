@@ -1,0 +1,12 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index f9619932..d27be09c 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -1361,7 +1361,6 @@ impl Canvas {
+                         return (owned, None);
+                     }
+                     if let Some(press) = self.primary.take() {
+-                        delta += pos - press.at;
+                         if !press.middle_first
+                             && middle_down
+                             && last_middle_press.is_none_or(|middle| middle < index)

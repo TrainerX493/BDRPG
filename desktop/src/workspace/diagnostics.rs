@@ -296,7 +296,7 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     refresh(editor);
     let map = editor.session.map().dungeon();
     let d = &mut editor.canvas.diagnostics;
-    let inspect = d.controls(ui, map, editor.canvas.inspection.picking);
+    let inspect = d.controls(ui, map, editor.canvas.inspection.picking());
     let mut action = None;
     if d.visible.is_empty() {
         ui.weak(if d.rows.is_empty() {
@@ -365,8 +365,10 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
         });
     }
     if (inspect || action.is_some()) && allowed(ui.ctx(), editor) {
-        editor.session.cancel_stroke();
         editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
+        editor
+            .canvas
+            .change_mode(&mut editor.session, crate::canvas::MapMode::Pointer);
         editor.inventory.get_or_insert_default();
         let canvas = &mut editor.canvas;
         if let Some((index, action)) = action {
@@ -382,7 +384,6 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
                 None => {}
             }
         } else {
-            canvas.inspection.set_picking(true);
             canvas.inspection.reveal = true;
         }
         ui.ctx().request_repaint();

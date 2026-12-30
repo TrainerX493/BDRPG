@@ -2,12 +2,12 @@
 //!
 //! Floor, Fill and Select carry more controls than Erase, Wall and Door, so at some window
 //! widths their part of the bar wraps onto a second line. The bar keeps the height of the
-//! tallest bar any brush, Inspect or paste would show at the current width, so switching
+//! tallest bar any brush, Pointer, Move or paste would show at the current width, so switching
 //! between them never moves the Map View (#228).
 
 use super::{
-    brush_options, elevation_label, fill_options, inspect_options, paint_finish, paste_options,
-    select_options,
+    brush_options, elevation_label, fill_options, inspect_options, move_options, paint_finish,
+    paste_options, select_options,
 };
 use bdrpg::spatial::Elevation;
 use bevy_egui::egui::{self, pos2, vec2, Align, Layout, Rect, Ui, UiBuilder, Vec2};
@@ -111,16 +111,18 @@ impl BrushControls {
 enum Part {
     Brush(Tool),
     Inspect,
+    Move,
     Paste,
 }
 
-const PARTS: [Part; 7] = [
+const PARTS: [Part; 8] = [
     Part::Brush(Tool::Floor),
     Part::Brush(Tool::Erase),
     Part::Brush(Tool::Door),
     Part::Brush(Tool::Fill),
     Part::Brush(Tool::Select),
     Part::Inspect,
+    Part::Move,
     Part::Paste,
 ];
 
@@ -133,6 +135,8 @@ const MEASURE_HEIGHT: f32 = 10_000.0;
 pub(super) struct Prefix {
     /// Zoom with its + and − buttons.
     pub zoom: Vec2,
+    /// Pencil, Pointer and Move as a wrapping group.
+    pub modes: Vec2,
     /// The elevation field and its arrows.
     pub spinner: Vec2,
     /// The band label.
@@ -177,7 +181,7 @@ pub struct OptionsBar {
 }
 
 impl OptionsBar {
-    /// The height of the tallest bar that any brush, Inspect or paste would draw in `ui`, the
+    /// The height of the tallest bar that any brush, Pointer, Move or paste would draw in `ui`, the
     /// bar's wrapping row, with the zoom and elevation controls of the sizes in `prefix`.
     /// `base_style` is the row's style before the row changed its spacing.
     pub(super) fn tallest(
@@ -235,9 +239,11 @@ impl OptionsBar {
                         .style(style.clone()),
                 );
                 // The same controls as the bar, in the same order, as `tool_options` draws them.
+                row.allocate_space(key.prefix.modes);
+                row.separator();
                 row.allocate_space(key.prefix.zoom);
                 row.separator();
-                row.label(elevation_label(matches!(part, Part::Inspect)));
+                row.label(elevation_label(matches!(part, Part::Inspect | Part::Move)));
                 row.allocate_space(key.prefix.spinner);
                 row.allocate_space(key.prefix.band);
                 row.separator();
@@ -250,6 +256,7 @@ impl OptionsBar {
                         controls.show(&mut row, &mut Vec::new());
                     }
                     Part::Inspect => inspect_options(&mut row),
+                    Part::Move => move_options(&mut row),
                     Part::Paste => {
                         paste_options(&mut row, None);
                     }

@@ -1,0 +1,12 @@
+diff --git i/desktop/src/workspace.rs w/desktop/src/workspace.rs
+index b98c3f42..8537ed75 100644
+--- i/desktop/src/workspace.rs
++++ w/desktop/src/workspace.rs
+@@ -1468,7 +1468,7 @@ fn focused_mode_fallback_key(i: &egui::InputState) -> bool {
+                 repeat: false,
+                 modifiers,
+                 ..
+-            } if !modifiers.any())
++            } if !modifiers.shift)
+         })
+ }

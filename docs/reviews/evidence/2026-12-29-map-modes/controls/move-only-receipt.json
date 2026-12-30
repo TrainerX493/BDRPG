@@ -1,0 +1,72 @@
+{
+  "trial": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+  "compiled_binary_sha256": "f1ed7617e2ed87ab65e10fb93751e4b5d7496aed4bf1346413f2a8eefd6d919f",
+  "stock_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+  "patch_sha256": "e6f5353d4c868639e5783f8771235575dff2aa5a027e99beb084733d50665b00",
+  "stamp_lines": [
+    "cargo:rustc-env=BDRPG_COMMIT=56a1c823c6395e6827caa377d0517ff9d2062bc7",
+    "cargo:rustc-env=BDRPG_DIRTY=true"
+  ],
+  "stamp_sha256": "ed4f7a056fe0a67c37d2714b789db68f35bdf8d36a276b54609909e5ee7c9208",
+  "compiled_size": 116584032,
+  "compile_exit": 0,
+  "compile_log_sha256": "33ae17ac20372efd25578299365cfa9269c1dc9f73e49a93f668ab73bd95daa2",
+  "init_exit": 0,
+  "init_log_sha256": "239b100349cc8abb76c81c03f1020b855aabe81dea4308afcd1583ee82a21b73",
+  "registry_seed_count": 4426,
+  "registry_seed_bytes": 2251370449,
+  "seed_manifest_sha256": "6cc26944091ed2a1e0bf610868299608f560577119a10383301ba0d0f5cba34e",
+  "raw_addendum_report_sha256": "144904a2c5c4a592a305736cf9d0df9418a3e05f0d577dfde7f2182b82b0218a",
+  "results": [
+    {
+      "receipt": "move-15",
+      "test": "workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was",
+      "exit": 101,
+      "expect": "src/workspace/tests/map_view.rs:329:17",
+      "behavior": "Move top within 0.01 of Floor",
+      "observed": {
+        "move": 69.0,
+        "floor": 75.0
+      },
+      "log_sha256": "9afc52bf8bee8c07aec744212b81255d8c7953d72e74447e6358dbba88ef34b4",
+      "clean_stock_log_sha256": "648a1741bb09bd2f7cc64be958591a337e1bcbc44c1ec8f5f49f6369e2009445",
+      "clean_stock_exit": 0,
+      "compiled_binary_sha256": "f1ed7617e2ed87ab65e10fb93751e4b5d7496aed4bf1346413f2a8eefd6d919f",
+      "patch_sha256": "e6f5353d4c868639e5783f8771235575dff2aa5a027e99beb084733d50665b00",
+      "raw_receipt_sha256": "7ae7afc57a34837f1381e1a1cde45a07567fea905b4c3d11d9a72b2df561dd8d",
+      "observed_excerpt": [
+        "thread 'workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was' (3357411) panicked at src/workspace/tests/map_view.rs:329:17:",
+        "[1280.0 720.0] at 1\u00d7: Move (Range false) put the Map View top at 69, Floor at 75",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was ... FAILED",
+        "",
+        "failures:"
+      ]
+    },
+    {
+      "receipt": "move-17",
+      "test": "preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving",
+      "exit": 101,
+      "expect": "src/preview/panel/tests.rs:1552:13",
+      "behavior": "Show wall leaves Move active",
+      "observed": {
+        "actual": "Pencil",
+        "expected": "Move"
+      },
+      "log_sha256": "723ef594b6613c0961882b536177a30807a14fe7ee2207f358c5f66f1e23cc98",
+      "clean_stock_log_sha256": "5957525b6ad8d760144ae389929b179d22d424819cfd900b51648076d357369a",
+      "clean_stock_exit": 0,
+      "compiled_binary_sha256": "f1ed7617e2ed87ab65e10fb93751e4b5d7496aed4bf1346413f2a8eefd6d919f",
+      "patch_sha256": "e6f5353d4c868639e5783f8771235575dff2aa5a027e99beb084733d50665b00",
+      "raw_receipt_sha256": "c0769855f00825c5ee2b28959292b5d3b5d928eb5edeb469c8dcc61a0f1d5fd7",
+      "observed_excerpt": [
+        "thread 'preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving' (3357473) panicked at src/preview/panel/tests.rs:1552:13:",
+        "assertion `left == right` failed",
+        "  left: Pencil",
+        " right: Move",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving ... FAILED"
+      ]
+    }
+  ]
+}

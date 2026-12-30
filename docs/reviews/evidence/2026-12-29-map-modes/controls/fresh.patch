@@ -1,0 +1,12 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index f9619932..cdbb1394 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -776,6 +776,7 @@ impl Canvas {
+         // raw release. No stale button may survive actual up state.
+         cancelled.primary_pending &= primary_down;
+         cancelled.middle_stale &= middle_down;
++        if first && new_owner { ctx.stop_dragging(); }
+         if first && !new_owner {
+             let id = egui::Id::new(MAP_VIEW);
+             let dragged = ctx.dragged_id();

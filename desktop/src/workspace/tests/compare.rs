@@ -72,6 +72,28 @@ fn press(h: &mut Harness<'_, Editor>, at: egui::Pos2, to: egui::Pos2) {
     h.run();
 }
 
+/// Pointer uses a genuine click, unlike the paint-drag helper above. The
+/// default kittest simulation step is 0.25s and draining repaints between
+/// the three drag updates can outlast egui's ordinary click duration.
+fn pointer_click(h: &mut Harness<'_, Editor>, at: egui::Pos2) {
+    h.hover_at(at);
+    h.run();
+    let map = h.ctx.read_response(egui::Id::new("map_canvas")).unwrap();
+    assert!(map.enabled() && map.interact_rect.contains(at));
+    assert_eq!(h.ctx.layer_id_at(at), Some(map.layer_id));
+    let start = h.ctx.input(|i| i.time) + 0.1;
+    h.input_mut().time = Some(start);
+    elevation_button(h, at, true);
+    h.step();
+    assert!(h.state().canvas.non_pencil_primary_active());
+    h.input_mut().time = Some(start + 0.050);
+    elevation_button(h, at, false);
+    h.step();
+    h.input_mut().time = None;
+    assert!(!h.state().canvas.non_pencil_primary_active());
+    h.run();
+}
+
 /// The colour of the topmost triangle of the map mesh that covers `at`.
 fn map_pixel(h: &Harness<'_, Editor>, at: egui::Pos2) -> Color32 {
     let cross = |o: egui::Pos2, a: egui::Pos2, b: egui::Pos2| {
@@ -196,7 +218,7 @@ struct Outcome {
 
 /// Paint, erase, fill, place a wall and pick on cells where the reference has floors, walls
 /// and a door, the same way with and without a comparison.
-fn script(compare: Option<crate::compare::Settings>) -> (Outcome, Color32) {
+fn script(compare: Option<crate::compare::Settings>) -> (Outcome, Color32, Color32) {
     let root = tempfile::tempdir().unwrap();
     let mut editor = editor(root.path());
     if let Some(settings) = compare {
@@ -227,8 +249,29 @@ fn script(compare: Option<crate::compare::Settings>) -> (Outcome, Color32) {
     h.hover_at(lone);
     h.run();
     let hover = captions(&h);
-    h.state_mut().canvas.inspection.picking = true;
-    press(&mut h, lone, lone);
+    // Enter Pointer through its actual mode control and settle the displayed
+    // map before clicking. A positive active target prevents a vacuous
+    // None-versus-None comparison when the new primary owner refuses input.
+    h.get_by_role_and_label(Role::Button, "Pointer").click();
+    h.run();
+    assert_eq!(h.state().canvas.mode(), MapMode::Pointer);
+    let known = bdrpg::spatial::Cell::new(0, 0, 0);
+    let id = h.state().session.map().dungeon().at(known).unwrap();
+    let active = tile(&h, 0, 0);
+    pointer_click(&mut h, active);
+    assert_eq!(
+        h.state().inspected(),
+        Some(crate::inspect::Target::Tile(id))
+    );
+    let lone = tile(&h, -3, -2);
+    assert_eq!(h.state().canvas.comparisons.get(ACTIVE).copied(), compare);
+    let cell = bdrpg::spatial::Cell::new(-3, -2, 0);
+    let s = &h.state().session;
+    assert!(s.map().dungeon().at(cell).is_none());
+    assert!(s.project().maps()[&REFERENCE].dungeon().at(cell).is_some());
+    let pointer_drawn = map_pixel(&h, lone);
+    pointer_click(&mut h, lone);
+    assert_eq!(h.state().inspected(), None);
     let a = tile(&h, 6, 1);
     h.hover_at(a);
     h.run();
@@ -243,17 +286,17 @@ fn script(compare: Option<crate::compare::Settings>) -> (Outcome, Color32) {
         inspected: format!(
             "{:?} {}",
             editor.canvas.inspection.current(s),
-            editor.canvas.inspection.picking
+            editor.canvas.inspection.picking()
         ),
         hover,
         pick_hover,
     };
-    (outcome, drawn)
+    (outcome, drawn, pointer_drawn)
 }
 
 #[test]
 fn the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking() {
-    let (plain, empty) = script(None);
+    let (plain, empty, pointer_empty) = script(None);
     // The script did edit the active map: floors, an erase, a fill and a wall.
     let start = {
         let root = tempfile::tempdir().unwrap();
@@ -277,12 +320,16 @@ fn the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking() {
         settings.outline_only = outline_only;
         settings.floors = floors;
         settings.boundaries = boundaries;
-        let (compared, drawn) = script(Some(settings));
+        let (compared, drawn, pointer_drawn) = script(Some(settings));
         assert_eq!(compared, plain, "{settings:?}");
         if floors && !outline_only {
             assert_ne!(
                 drawn, empty,
                 "the overlay should fill the reference-only floor"
+            );
+            assert_ne!(
+                pointer_drawn, pointer_empty,
+                "the reference-only floor must still be rendered in Pointer"
             );
         }
     }

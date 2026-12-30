@@ -91,6 +91,7 @@ pub(crate) struct MapViewControls {
     pub elevation: Option<Elevation>,
     pub zoom: Option<ZoomStep>,
     pub navigation_enabled: bool,
+    pub move_enabled: bool,
     pub secondary_enabled: bool,
 }
 
@@ -102,6 +103,7 @@ impl From<Option<Elevation>> for MapViewControls {
             elevation,
             zoom: None,
             navigation_enabled: true,
+            move_enabled: true,
             secondary_enabled: true,
         }
     }
@@ -435,9 +437,18 @@ pub(crate) enum MapInteraction {
     RightSelection,
 }
 
+/// The primary map interaction is independent of the retained Pencil brush.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(crate) enum MapMode {
+    #[default]
+    Pencil,
+    Pointer,
+    Move,
+}
+
 #[derive(Default)]
 pub struct Inspection {
-    pub picking: bool,
+    mode: MapMode,
     pub reveal: bool,
     targets: BTreeMap<MapId, Target>,
     previous: Option<(MapId, u64, Elevation, Pos2, f32)>,
@@ -469,13 +480,30 @@ impl Inspection {
         });
     }
 
-    pub fn set_picking(&mut self, picking: bool) {
-        self.picking = picking;
+    pub(crate) fn mode(&self) -> MapMode {
+        self.mode
+    }
+
+    pub(crate) fn picking(&self) -> bool {
+        self.mode == MapMode::Pointer
+    }
+
+    pub(crate) fn set_mode(&mut self, mode: MapMode) {
+        self.mode = mode;
         self.previous = None;
     }
 
+    #[cfg(test)]
+    pub(crate) fn set_picking(&mut self, picking: bool) {
+        self.set_mode(if picking {
+            MapMode::Pointer
+        } else {
+            MapMode::Pencil
+        });
+    }
+
     pub fn select(&mut self, map: MapId, target: Target) {
-        self.set_picking(true);
+        self.set_mode(MapMode::Pointer);
         self.targets.insert(map, target);
     }
 
@@ -487,7 +515,7 @@ impl Inspection {
     }
 
     pub fn select_map(&mut self, map: MapId) {
-        self.set_picking(true);
+        self.set_mode(MapMode::Pointer);
         self.targets.remove(&map);
     }
 
@@ -510,6 +538,30 @@ impl Inspection {
     }
 }
 
+/// Owned non-authoring primary gesture. Retain its map rectangle from the
+/// displayed press: a layout change cannot retarget the held gesture.
+#[derive(Clone, Copy)]
+struct PrimaryPress {
+    frame: Rect,
+    /// Last ordered pointer position, never the aggregate cursor delta.
+    at: Pos2,
+    pass: u64,
+    /// Pointer can reserve picking while an independently established middle
+    /// drag keeps the shared egui capture. Canceling Pointer is not revoking it.
+    middle_first: bool,
+}
+
+/// egui shares a drag ID between pointer buttons. A canceled accepted map
+/// primary must not leave its ID available for a competing middle button.
+#[derive(Clone, Copy)]
+struct CancelledPrimary {
+    accepted_pass: u64,
+    processed: Option<u64>,
+    primary_pending: bool,
+    middle_stale: bool,
+    middle_first: bool,
+}
+
 pub struct Canvas {
     pub inspection: Inspection,
     pub diagnostics: crate::workspace::Diagnostics,
@@ -525,6 +577,13 @@ pub struct Canvas {
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
     drawing: bool,
+    primary: Option<PrimaryPress>,
+    cancelled_primary: Option<CancelledPrimary>,
+    /// Mode of the previously drawn map (for protecting the old hit target
+    /// when a shortcut changes mode before layout).
+    drawn_mode: MapMode,
+    /// A pre-layout primary hit was denied or belongs to an earlier owner.
+    refused_move_pass: Option<u64>,
     pub blocked_map_press_pass: Option<u64>,
     map: Option<MapId>,
     pub selecting: crate::selection::Selecting,
@@ -550,6 +609,10 @@ impl Canvas {
             camera: view.map_or(Camera::Initial, Camera::Manual),
             plan: Plan::default(),
             drawing: false,
+            primary: None,
+            cancelled_primary: None,
+            drawn_mode: MapMode::Pencil,
+            refused_move_pass: None,
             blocked_map_press_pass: None,
             map: None,
             selecting: crate::selection::Selecting::default(),
@@ -558,15 +621,185 @@ impl Canvas {
         }
     }
 
+    pub(crate) fn mode(&self) -> MapMode {
+        self.inspection.mode()
+    }
+
+    pub(crate) fn non_pencil_primary_active(&self) -> bool {
+        self.mode() != MapMode::Pencil && self.primary.is_some()
+    }
+
+    pub(crate) fn move_active(&self) -> bool {
+        self.mode() == MapMode::Move && self.primary.is_some()
+    }
+
+    /// Mode/brush selection owns the whole input pass. Callers block the pass
+    /// before dispatch; clearing the actual gesture also makes a later release inert.
+    pub(crate) fn change_mode(&mut self, session: &mut Session, mode: MapMode) {
+        self.close_palette();
+        self.interrupt_primary();
+        self.selecting.stop_pasting();
+        session.cancel_stroke();
+        self.inspection.set_mode(mode);
+    }
+
+    pub(crate) fn interrupt_primary(&mut self) {
+        self.cancel_non_pencil_primary();
+        self.drawing = false;
+        self.selecting.interrupt();
+    }
+
+    fn cancel_non_pencil_primary(&mut self) {
+        if let Some(press) = self.primary.take() {
+            // Only an actual accepted non-Pencil primary creates this state.
+            // A Pointer nested under middle-first does not own its egui drag.
+            self.cancelled_primary = Some(CancelledPrimary {
+                accepted_pass: press.pass,
+                processed: None,
+                primary_pending: true,
+                middle_stale: true,
+                middle_first: press.middle_first,
+            });
+        }
+    }
+
+    /// The same independently established middle owner survived this pass:
+    /// no raw release (egui ends its shared owner on any release), new middle
+    /// press, or focus interruption. A simultaneous new drag is not proof.
+    fn established_map_middle(ctx: &egui::Context, id: egui::Id) -> bool {
+        use egui::{Event, PointerButton::Middle};
+        ctx.dragged_id() == Some(id)
+            && ctx.drag_started_id() != Some(id)
+            && ctx.input(|i| {
+                i.focused
+                    && i.pointer.middle_down()
+                    && !i.raw.events.iter().any(|event| {
+                        matches!(
+                            event,
+                            Event::WindowFocused(false)
+                                | Event::PointerGone
+                                | Event::PointerButton { pressed: false, .. }
+                                | Event::PointerButton {
+                                    button: Middle,
+                                    pressed: true,
+                                    ..
+                                }
+                        )
+                    })
+            })
+    }
+
+    /// Preserve a real earlier drag stop while revoking only Map View's
+    /// current drag or its still-held prospective owner. Panels persist their
+    /// sizes on drag_stopped as well as dragged.
+    fn stop_owned_map_drag(ctx: &egui::Context, id: egui::Id) {
+        let dragged = ctx.dragged_id();
+        let stopped = ctx.drag_stopped_id();
+        ctx.stop_dragging();
+        if let Some(previous) = stopped.filter(|previous| dragged == Some(id) && *previous != id) {
+            ctx.set_dragged_id(previous);
+            ctx.stop_dragging();
+        }
+    }
+
+    /// Before panel layout (or after a control cancels a primary later in
+    /// layout), relinquish its egui drag and keep that canceled chord inert.
+    /// A genuine new press after the old primary release is not that owner.
+    /// Return whether a residual middle drag is suppressed in this pass.
+    pub(crate) fn settle_cancelled_primary(&mut self, ctx: &egui::Context) -> bool {
+        use egui::{
+            Event,
+            PointerButton::{Middle, Primary},
+        };
+        let Some(mut cancelled) = self.cancelled_primary else {
+            return false;
+        };
+        let pass = ctx.cumulative_pass_nr();
+        if cancelled.processed == Some(pass) {
+            return cancelled.primary_pending || cancelled.middle_stale;
+        }
+        let first = cancelled.processed.is_none();
+        if first && cancelled.middle_first {
+            if Self::established_map_middle(ctx, egui::Id::new(MAP_VIEW)) {
+                // Pointer's logical press is gone; the original independent
+                // middle still owns the actual map capture. Leave it untouched.
+                self.cancelled_primary = None;
+                return false;
+            }
+            // The original independent capture ended. A subsequent
+            // overlapping button is not proof of that earlier ownership.
+            cancelled.middle_first = false;
+        }
+        if !first && !cancelled.primary_pending && !cancelled.middle_stale {
+            self.cancelled_primary = None;
+            return false;
+        }
+        let (buttons, primary_down, middle_down) = ctx.input(|i| {
+            let buttons = i
+                .raw
+                .events
+                .iter()
+                .filter_map(|event| match *event {
+                    Event::PointerButton {
+                        button, pressed, ..
+                    } => Some((button, pressed)),
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            (buttons, i.pointer.primary_down(), i.pointer.middle_down())
+        });
+        // Usually the canceled primary was accepted in a previous pass. If
+        // it failed immediately on malformed motion in its own pass, don't
+        // mistake a preceding resolved gesture's release for this one's.
+        let suffix = if first && cancelled.accepted_pass == pass {
+            buttons
+                .iter()
+                .rposition(|b| *b == (Primary, true))
+                .map_or(0, |i| i + 1)
+        } else {
+            0
+        };
+        let mut new_owner = false;
+        for &(button, pressed) in &buttons[suffix..] {
+            match (button, pressed) {
+                (Primary, false) => cancelled.primary_pending = false,
+                (Middle, false) => cancelled.middle_stale = false,
+                (Middle, true) => {
+                    cancelled.middle_stale = cancelled.primary_pending;
+                    new_owner |= !cancelled.primary_pending;
+                }
+                (_, true) => new_owner |= !cancelled.primary_pending,
+                _ => {}
+            }
+        }
+        // Focus loss or an interrupted adapter can clear a button without a
+        // raw release. No stale button may survive actual up state.
+        cancelled.primary_pending &= primary_down;
+        cancelled.middle_stale &= middle_down;
+        if first && !new_owner {
+            let id = egui::Id::new(MAP_VIEW);
+            let dragged = ctx.dragged_id();
+            let still_prospective = dragged.is_none()
+                && ctx
+                    .read_response(id)
+                    .is_some_and(|response| response.is_pointer_button_down_on());
+            if dragged == Some(id) || still_prospective {
+                Self::stop_owned_map_drag(ctx, id);
+            }
+        }
+        cancelled.processed = Some(pass);
+        self.cancelled_primary = Some(cancelled);
+        cancelled.primary_pending || cancelled.middle_stale
+    }
+
     pub fn set_view(&mut self, view: View) {
         self.camera = Camera::Manual(view);
     }
 
     pub fn switch_map(&mut self, view: Option<View>) {
         self.close_palette();
-        self.selecting.interrupt();
+        self.interrupt_primary();
         self.camera = view.map_or(Camera::Initial, Camera::Manual);
-        self.drawing = false;
         self.drawn = None;
         self.plan = Plan::default();
         self.inspection.previous = None;
@@ -720,7 +953,9 @@ impl Canvas {
     // Shortcuts run before layout. Test each press against the map the user saw,
     // not just the last pointer position or the layout after the shortcut.
     pub fn has_map_press(&self, ctx: &egui::Context) -> bool {
-        if matches!(self.camera, Camera::Manual(view) if view.zoom < MIN_ZOOM) {
+        if self.mode() == MapMode::Pencil
+            && matches!(self.camera, Camera::Manual(view) if view.zoom < MIN_ZOOM)
+        {
             return false;
         }
         let presses = ctx.input(|i| {
@@ -747,6 +982,428 @@ impl Canvas {
             && presses.into_iter().any(|pos| {
                 map.interact_rect.contains(pos) && ctx.layer_id_at(pos) == Some(map.layer_id)
             })
+    }
+
+    /// A deliberate activation of a previously focused mode control can
+    /// accompany a stale complete map click/release. Do not mistake a foreign
+    /// GUI click (or an ambiguous mixed batch) for that map input.
+    pub(crate) fn primary_batch_on_map(&self, ctx: &egui::Context) -> bool {
+        let Some(map) = ctx.read_response(MAP_VIEW.into()).filter(|r| r.enabled()) else {
+            return false;
+        };
+        let presses = ctx.input(|i| {
+            i.events
+                .iter()
+                .filter_map(|e| match *e {
+                    egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        ..
+                    } => Some(pos),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        });
+        !presses.is_empty()
+            && presses.into_iter().all(|pos| {
+                pos.is_finite()
+                    && map.interact_rect.contains(pos)
+                    && ctx.layer_id_at(pos) == Some(map.layer_id)
+            })
+    }
+
+    /// The raw button eligibility for a new Move gesture. Pre-layout capture
+    /// and the later logical gesture must agree: a stale middle release can
+    /// permit protective hit correction, but cannot grant a new map drag.
+    fn fresh_move_buttons(input: &egui::InputState) -> bool {
+        use egui::{
+            Event,
+            PointerButton::{Extra1, Extra2, Middle, Primary, Secondary},
+        };
+        ![Middle, Secondary, Extra1, Extra2]
+            .into_iter()
+            .any(|button| input.pointer.button_down(button))
+            && !input.raw.events.iter().any(|event| {
+                matches!(event,
+                Event::PointerButton { button, .. } if *button != Primary)
+            })
+    }
+
+    /// egui derives its drag target using the final cursor position before the
+    /// panels draw. Only a proven fresh Move press on the previously displayed
+    /// map (or its replacement after a known stale primary-middle chord) may
+    /// correct a newly misassigned divider drag. A refused or obsolete press
+    /// must not resize a divider either.
+    pub(crate) fn preclaim_move(&mut self, ctx: &egui::Context, allowed: bool) {
+        use egui::{
+            Event,
+            PointerButton::{Middle, Primary},
+        };
+        let residual = self
+            .cancelled_primary
+            .is_some_and(|remainder| remainder.middle_stale && !remainder.middle_first);
+        let old_primary = self.primary.is_some_and(|press| !press.middle_first);
+        if self.drawn_mode != MapMode::Move && !residual {
+            return;
+        }
+        let Some((frame, _)) = self.drawn else {
+            return;
+        };
+        let id = egui::Id::new(MAP_VIEW);
+        let Some(response) = ctx.read_response(id).filter(|r| r.enabled()) else {
+            return;
+        };
+        let (press, held, released, alternating, conflict, fresh_buttons, clear) = ctx.input(|i| {
+            // A held Move can resolve and a second press can begin in the
+            // same native batch. Releasing clears egui's potential drag ID,
+            // so the last still-held press needs the early hit correction.
+            // Do not treat a duplicate down as a new gesture.
+            let mut last = None;
+            let mut released = false;
+            let mut alternating = true;
+            let mut old_pending = old_primary
+                || self
+                    .cancelled_primary
+                    .is_some_and(|remainder| remainder.primary_pending && !remainder.middle_first);
+            let mut down = (self.primary.is_some()
+                || self
+                    .cancelled_primary
+                    .is_some_and(|remainder| remainder.primary_pending))
+            .then_some(true);
+            // Infer the prior bit only from the observed middle sequence
+            // and final button state; actual provenance comes from the prior
+            // accepted primary or our retained stale chord, not egui's final hit.
+            let prior_middle = i
+                .raw
+                .events
+                .iter()
+                .find_map(|event| match *event {
+                    Event::PointerButton {
+                        button: Middle,
+                        pressed,
+                        ..
+                    } => Some(!pressed),
+                    _ => None,
+                })
+                .unwrap_or(i.pointer.middle_down());
+            let mut stale_middle = prior_middle && (residual || old_primary);
+            let mut independent_middle_event = false;
+            for event in &i.raw.events {
+                if let Event::PointerButton {
+                    button,
+                    pos,
+                    pressed,
+                    ..
+                } = *event
+                {
+                    match button {
+                        Primary => {
+                            alternating &= down != Some(pressed);
+                            down = Some(pressed);
+                            if pressed {
+                                last = Some(pos);
+                            } else {
+                                released = true;
+                                old_pending = false;
+                            }
+                        }
+                        Middle => {
+                            if pressed {
+                                stale_middle = old_pending;
+                                independent_middle_event |= !old_pending;
+                            } else {
+                                independent_middle_event |= !stale_middle;
+                                stale_middle = false;
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            stale_middle &= i.pointer.middle_down();
+            // Never preempt an independent middle or another button. Middle
+            // that survived the old accepted primary is a stale competing
+            // button; protect a latest map press even if that press is denied.
+            let conflict = [
+                egui::PointerButton::Secondary,
+                egui::PointerButton::Extra1,
+                egui::PointerButton::Extra2,
+            ]
+            .into_iter()
+            .any(|b| i.pointer.button_down(b))
+                || i.raw.events.iter().any(|e| {
+                    matches!(e,
+                    Event::PointerButton { button, .. } if *button != Primary && *button != Middle)
+                })
+                || independent_middle_event
+                || i.pointer.middle_down() && !stale_middle;
+            let clear = i.focused
+                && !i.any_touches()
+                && !i.raw.events.iter().any(|e| {
+                    matches!(
+                        e,
+                        Event::PointerGone
+                            | Event::WindowFocused(false)
+                            | Event::AccessKitActionRequest(_)
+                    )
+                });
+            (
+                last,
+                i.pointer.primary_down() && down == Some(true),
+                released,
+                alternating,
+                conflict,
+                Self::fresh_move_buttons(i),
+                clear,
+            )
+        });
+        if conflict
+            || !press.is_some_and(|pos| {
+                pos.is_finite()
+                    && frame.contains(pos)
+                    && response.interact_rect.contains(pos)
+                    && ctx.layer_id_at(pos) == Some(response.layer_id)
+            })
+        {
+            return;
+        }
+        let pass = ctx.cumulative_pass_nr();
+        let allowed = allowed && clear && alternating && self.mode() == MapMode::Move;
+        if !allowed {
+            self.refused_move_pass = Some(pass);
+        }
+        // Completed clicks still get the refusal above. Only a truthful
+        // still-held press may replace a prospective egui drag target.
+        if !held || !alternating {
+            return;
+        }
+        let claim = allowed && fresh_buttons;
+        let previous_stop = ctx.drag_stopped_id();
+        match ctx.dragged_id() {
+            Some(current) if current == id => {
+                if !claim {
+                    Self::stop_owned_map_drag(ctx, id);
+                }
+            }
+            None => {
+                if claim {
+                    // set_dragged_id with no current drag preserves an earlier
+                    // stop, while replacing the potential target.
+                    ctx.set_dragged_id(id);
+                } else {
+                    ctx.stop_dragging();
+                }
+            }
+            Some(current) if ctx.drag_started_id() == Some(current) => {
+                // A newly misassigned target must be neither dragged nor
+                // stopped (Panels resize on both). Restore the true previous
+                // stop, or use Map View as the harmless stop if there was none,
+                // then assign the latest proven primary press to Map View.
+                ctx.set_dragged_id(previous_stop.unwrap_or(id));
+                ctx.stop_dragging();
+                if claim {
+                    ctx.set_dragged_id(id);
+                }
+            }
+            Some(_) if released => {
+                // The release and new press can leave the same egui dragged
+                // ID before and after its aggregate hit-test, so it reports
+                // neither a stop nor a start. The ordered release proves the
+                // old owner ended. Keep its real stop and replace only the
+                // newest potential drag.
+                ctx.stop_dragging();
+                if claim {
+                    ctx.set_dragged_id(id);
+                }
+            }
+            _ => self.refused_move_pass = Some(pass), // An uninterrupted foreign drag is not ours.
+        }
+    }
+
+    /// Pointer and Move accept only a primary gesture actually begun in their
+    /// mode on the displayed map. In particular a release after a mode change
+    /// cannot pick, and a drag starting on another control cannot move the map.
+    /// The accepted gesture reserves navigation for its entire resolving pass.
+    fn non_pencil_primary(
+        &mut self,
+        response: &egui::Response,
+        frame: Rect,
+        view: &mut View,
+        allowed: bool,
+    ) -> (bool, Option<Pos2>) {
+        use egui::{
+            Event,
+            PointerButton::{Middle, Primary},
+        };
+        let ctx = &response.ctx;
+        let mode = self.mode();
+        let (events, down, middle_down, fresh_buttons) = ctx.input(|i| {
+            (
+                i.events.clone(),
+                i.pointer.primary_down(),
+                i.pointer.middle_down(),
+                Self::fresh_move_buttons(i),
+            )
+        });
+        // A true middle-first Pointer keeps that provenance until the
+        // old independent middle ends. The Pointer's own ordinary release
+        // may clear egui's shared ID (inherited), but is still its normal
+        // resolution, not a newly canceled primary-first chord.
+        let middle_first = mode == MapMode::Pointer
+            && self
+                .cancelled_primary
+                .is_none_or(|remainder| !remainder.middle_stale)
+            && Self::established_map_middle(ctx, response.id);
+        if let Some(press) = &mut self.primary {
+            let own_release = events.iter().any(|e| {
+                matches!(
+                    e,
+                    Event::PointerButton {
+                        button: Primary,
+                        pressed: false,
+                        ..
+                    }
+                )
+            });
+            let middle_ended = !middle_down || events.iter().any(|e| matches!(e,
+                Event::PointerButton { button: Middle, .. }
+                | Event::WindowFocused(false) | Event::PointerGone
+            ) || matches!(e, Event::PointerButton { button, pressed: false, .. } if *button != Primary));
+            press.middle_first &= !middle_ended && (middle_first || own_release);
+        }
+        let mut owned = self.primary.is_some();
+        if !allowed
+            || self.primary.is_some_and(|press| press.frame != frame)
+            || events
+                .iter()
+                .any(|e| matches!(e, Event::PointerGone | Event::WindowFocused(false)))
+        {
+            self.cancel_non_pencil_primary();
+            return (owned, None);
+        }
+        let on_map = |pos: Pos2| {
+            pos.is_finite()
+                && response.interact_rect.contains(pos)
+                && ctx.layer_id_at(pos) == Some(response.layer_id)
+        };
+        // No new primary Move drag may supersede a middle-button gesture.
+        // An already-owned primary drag pans once, regardless of middle state.
+        let fresh_allowed = self.drawn_mode == mode
+            && self.drawn.is_some_and(|(seen, _)| seen == frame)
+            && (mode != MapMode::Move || fresh_buttons);
+        // egui supplies only one aggregate click target per pass. Avoid
+        // retargeting it if multiple complete primary gestures coalesce.
+        let ambiguous_pick = mode == MapMode::Pointer
+            && events
+                .iter()
+                .filter(|event| {
+                    matches!(
+                        event,
+                        Event::PointerButton {
+                            button: Primary,
+                            pressed: false,
+                            ..
+                        }
+                    )
+                })
+                .count()
+                > 1;
+        let mut picked = None;
+        let mut delta = Vec2::ZERO;
+        let last_middle_press = events.iter().rposition(|event| {
+            matches!(
+                event,
+                Event::PointerButton {
+                    button: Middle,
+                    pressed: true,
+                    ..
+                }
+            )
+        });
+        for (index, event) in events.into_iter().enumerate() {
+            match event {
+                Event::PointerButton {
+                    pos,
+                    button: Primary,
+                    pressed: true,
+                    ..
+                } => {
+                    if self.primary.is_some() || !fresh_allowed || !on_map(pos) {
+                        self.cancel_non_pencil_primary();
+                        break;
+                    }
+                    owned = true;
+                    self.primary = Some(PrimaryPress {
+                        frame,
+                        at: pos,
+                        pass: ctx.cumulative_pass_nr(),
+                        middle_first,
+                    });
+                }
+                Event::PointerMoved(pos) => {
+                    if let Some(press) = self.primary.as_mut() {
+                        if !pos.is_finite() {
+                            self.cancel_non_pencil_primary();
+                            return (owned, None);
+                        }
+                        delta += pos - press.at;
+                        press.at = pos;
+                    }
+                }
+                Event::PointerButton {
+                    pos,
+                    button: Primary,
+                    pressed: false,
+                    ..
+                } => {
+                    if self.primary.is_some() && !pos.is_finite() {
+                        self.cancel_non_pencil_primary();
+                        return (owned, None);
+                    }
+                    if let Some(press) = self.primary.take() {
+                        delta += pos - press.at;
+                        if !press.middle_first
+                            && middle_down
+                            && last_middle_press.is_none_or(|middle| middle < index)
+                        {
+                            // The old primary resolved normally. Only its
+                            // still-held competing middle remains stale;
+                            // no drag is revoked and its last delta commits.
+                            self.cancelled_primary = Some(CancelledPrimary {
+                                accepted_pass: press.pass,
+                                processed: Some(ctx.cumulative_pass_nr()),
+                                primary_pending: false,
+                                middle_stale: true,
+                                middle_first: false,
+                            });
+                        }
+                        if mode == MapMode::Pointer
+                            && !ambiguous_pick
+                            && on_map(pos)
+                            && response.clicked_by(Primary)
+                        {
+                            picked = Some(pos);
+                        }
+                    } else if !on_map(pos) {
+                        break; // Earlier foreign release owns this pass.
+                    }
+                }
+                _ => {}
+            }
+        }
+        if !down && self.primary.is_some() {
+            // Lost release: the motion accompanying it is not an owned drag.
+            self.cancel_non_pencil_primary();
+            return (owned, None);
+        }
+        if mode == MapMode::Move && delta != Vec2::ZERO {
+            let center = view.center - delta / view.zoom;
+            if center.is_finite() {
+                view.center = center;
+                self.set_view(*view);
+            }
+        }
+        (owned, picked)
     }
 
     /// Right gestures own the whole map pass, not the aggregate egui click
@@ -854,8 +1511,7 @@ impl Canvas {
                     let paste = self.selecting.pasting() && session.clipboard().is_some();
                     if !paste {
                         session.cancel_stroke();
-                        self.drawing = false;
-                        self.selecting.interrupt();
+                        self.interrupt_primary();
                     }
                     // There are no per-event timestamps in the ordered native batch.
                     // The observed press and a split-pass release use egui's monotonic
@@ -932,7 +1588,7 @@ impl Canvas {
                                 // sector: it still takes deliberate movement to choose.
                                 if let Some(tool) = press.moved.then(|| ring.hit(pos)).flatten() {
                                     session.tool = tool;
-                                    self.inspection.set_picking(false);
+                                    self.change_mode(session, MapMode::Pencil);
                                 }
                             } else if now < press.deadline && !press.moved && on_map(pos) {
                                 self.inspection.pick(session, press.world, press.zoom);
@@ -997,7 +1653,7 @@ impl Canvas {
     ) -> MapInteraction {
         let controls = controls.into();
         if self.selecting.pasting()
-            && (!matches!(self.palette, Palette::Closed) || self.inspection.picking)
+            && (!matches!(self.palette, Palette::Closed) || self.mode() != MapMode::Pencil)
         {
             self.selecting.stop_pasting();
             *message = Some("Stopped pasting".into());
@@ -1009,7 +1665,6 @@ impl Canvas {
         };
         let size = ui.available_size();
         let (_, rect) = ui.allocate_space(size);
-        let response = ui.interact(rect, MAP_VIEW.into(), Sense::click_and_drag());
         let frame = ui.layout().align_size_within_rect(size, rect);
         let switched = self
             .map
@@ -1030,6 +1685,11 @@ impl Canvas {
         // Input in this pass still belongs to the map the user saw.
         if switched || !ui.is_enabled() {
             self.close_palette();
+            self.interrupt_primary();
+            self.settle_cancelled_primary(ui.ctx());
+            // Register this frame's new visible map even though the previous
+            // map's input was refused; the next fresh click can hit it.
+            ui.interact(rect, MAP_VIEW.into(), Sense::click_and_drag());
             self.paint(ui, frame, view, session, None, layers);
             return MapInteraction::None;
         }
@@ -1038,9 +1698,10 @@ impl Canvas {
         let opening = matches!(self.palette, Palette::Requested);
         if opening || blocked {
             session.cancel_stroke();
-            self.drawing = false;
-            self.selecting.interrupt();
+            self.interrupt_primary();
         }
+        self.settle_cancelled_primary(ui.ctx());
+        let response = ui.interact(rect, MAP_VIEW.into(), Sense::click_and_drag());
         if opening {
             self.cancel_right();
             let anchor = response.hover_pos().unwrap_or(frame.center());
@@ -1050,8 +1711,7 @@ impl Canvas {
             match crate::palette::show(ui.ctx(), frame, popup, session.tool, keys) {
                 Outcome::Chosen(tool) => {
                     session.tool = tool;
-                    self.inspection.set_picking(false);
-                    self.close_palette();
+                    self.change_mode(session, MapMode::Pencil);
                 }
                 Outcome::Dismissed => self.close_palette(),
                 Outcome::Open => {}
@@ -1069,6 +1729,7 @@ impl Canvas {
             controls.secondary_enabled,
             blocked,
         ) {
+            self.settle_cancelled_primary(ui.ctx());
             // Preserve the live ghost at the owning press/motion/release.
             // This is only a read-only placement preview, not map input.
             let hover = paste_hover
@@ -1106,33 +1767,39 @@ impl Canvas {
         let pressed_on_map = events.iter().any(|event| {
             matches!(event, egui::Event::PointerButton { pos, pressed: true, .. } if on_map(*pos))
         });
-        let inspecting = self.inspection.picking && !blocked;
-        let inspect_release = if inspecting && response.clicked_by(egui::PointerButton::Primary) {
-            events.iter().find_map(|event| match *event {
-                egui::Event::PointerButton {
-                    pos,
-                    button: egui::PointerButton::Primary,
-                    pressed: false,
-                    ..
-                } if on_map(pos) => Some(pos),
-                _ => None,
-            })
+        let mode = self.mode();
+        let non_pencil = mode != MapMode::Pencil;
+        let (primary_owned, inspect_release) = if non_pencil {
+            let allowed = !blocked
+                && controls.navigation_enabled
+                && (mode != MapMode::Move
+                    || controls.move_enabled
+                        && self.refused_move_pass != Some(ui.ctx().cumulative_pass_nr()));
+            self.non_pencil_primary(&response, frame, &mut view, allowed)
         } else {
-            None
+            (false, None)
         };
-        // An Inspect click owns the view until it resolves, even below painting zoom.
-        let inspect_owns_view = inspecting
-            && (pressed_on_map
-                || (down && response.is_pointer_button_down_on())
-                || inspect_release.is_some());
-
         self.drawing &= session.stroke().is_some();
-        let drawing = self.drawing
-            || (editable && pressed_on_map)
-            || self.selecting.marquee_active()
-            || self.selecting.paste_pressed();
-        let can_navigate = !drawing && !inspect_owns_view;
-        if can_navigate && response.dragged_by(egui::PointerButton::Middle) {
+        let drawing = !non_pencil
+            && (self.drawing
+                || (editable && pressed_on_map)
+                || self.selecting.marquee_active()
+                || self.selecting.paste_pressed());
+        let can_navigate = !drawing && !primary_owned && !(non_pencil && pressed_on_map);
+        // A new left press is refused by Move while a middle gesture owns
+        // Map View. It must not steal that already-established middle delta.
+        // Do not infer a new middle owner from a simultaneous press or alter
+        // egui's existing shared-button release behavior.
+        let middle = response.dragged_by(egui::PointerButton::Middle);
+        let established_middle = mode == MapMode::Move
+            && middle
+            && ui.ctx().drag_started_id() != Some(response.id)
+            && !ui.input(|i| i.pointer.button_pressed(egui::PointerButton::Middle));
+        let cancelled_chord = self.settle_cancelled_primary(ui.ctx());
+        if middle
+            && !cancelled_chord
+            && (can_navigate || established_middle && !primary_owned && !blocked)
+        {
             view.center -= response.drag_delta() / view.zoom;
             self.set_view(view);
         }
@@ -1154,9 +1821,9 @@ impl Canvas {
             .refresh(session, outliner_open.then_some(&self.inspection));
         if !blocked && !drawing {
             self.diagnostics
-                .hover(&response, frame, view, self.inspection.picking);
+                .hover(&response, frame, view, self.inspection.picking());
         }
-        if self.inspection.picking {
+        if self.inspection.picking() {
             let mut picked_marker = false;
             if let Some(pos) = inspect_release {
                 if let Some(index) = self.diagnostics.marker_at(frame, view, pos) {
@@ -1175,6 +1842,18 @@ impl Canvas {
             } else {
                 MapInteraction::None
             };
+        }
+
+        if mode == MapMode::Move {
+            if response.hovered() || self.move_active() {
+                ui.ctx().set_cursor_icon(if self.move_active() {
+                    egui::CursorIcon::Grabbing
+                } else {
+                    egui::CursorIcon::Grab
+                });
+            }
+            self.paint(ui, frame, view, session, None, layers);
+            return MapInteraction::None;
         }
 
         // A drag across a sparse overview could otherwise expand to billions of cells.
@@ -1327,6 +2006,7 @@ impl Canvas {
             outliner_open,
         } = layers;
         self.drawn = Some((frame, view));
+        self.drawn_mode = self.mode();
         self.inspection.refresh(session);
         let visible = Rect::from_min_max(
             view.to_world(frame, frame.min),
@@ -1503,7 +2183,7 @@ impl Canvas {
         if outliner_open {
             if let Some(target) = self.inspection.current(session) {
                 let map = session.map().dungeon();
-                let color = if self.inspection.picking {
+                let color = if self.inspection.picking() {
                     HOVER_SIDE
                 } else {
                     HOVER_SIDE.gamma_multiply(0.55)
@@ -1523,7 +2203,7 @@ impl Canvas {
         let reserved = self
             .selecting
             .paint(&painter, frame, view, session, hover, brush);
-        if self.inspection.picking || self.selecting.pasting() {
+        if self.mode() != MapMode::Pencil || self.selecting.pasting() {
             return;
         }
         if let Some(stroke) = session.stroke().filter(|s| s.tool() == Tool::Door) {

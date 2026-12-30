@@ -1,0 +1,393 @@
+{
+  "base": {
+    "revision": "2b1ebd3a0659c47ea4083f77a9740268f6e58f46",
+    "sha256": "810b8cec6cc4415f100eac65e71197fffec4549d6a6d1ec3264e6d5bcda65343",
+    "size": 202463448,
+    "embedded_offset": 19532797
+  },
+  "trial": {
+    "revision": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+    "sha256": "15d6d2ea52194639e3fa201198cb517c8c5674c569e540c20dec28fd012ce151",
+    "size": 202495224,
+    "embedded_offset": 19540437
+  },
+  "stages": [
+    {
+      "name": "fmt",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo fmt -- --check",
+      "scope": null,
+      "exit": 0,
+      "log_sha256": "73cf307142a71b060306be2459fd8200f23616133a2820aee49dcc0abb4bd477",
+      "raw_receipt_sha256": "9b46b4963a4187ad2c10f51fc573646287576da65cbb78fa91a785a2fa02c272",
+      "physical_min_before": 14575288320,
+      "physical_min_after": 14575288320,
+      "forecast_GiB": 0.05
+    },
+    {
+      "name": "base",
+      "command": "tools/build-desktop.sh",
+      "scope": null,
+      "exit": 0,
+      "log_sha256": "aba14f1e1f7c27e9bc3305bbce735746199432db248e3bcd0146ef0fa6c8e2e3",
+      "raw_receipt_sha256": "5fd5b8aea6aa8c9c9f596d5f20289feee0051523055b11656af18625ff00be73",
+      "physical_min_before": 14575288320,
+      "physical_min_after": 13835026432,
+      "forecast_GiB": 2
+    },
+    {
+      "name": "trial",
+      "command": "tools/build-desktop.sh",
+      "scope": "MemoryPeak=890560512\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+      "exit": 0,
+      "log_sha256": "eb06b371255b87f2fb3dededb0833ae57e082f9e46475d4c1ab22a26ba23962e",
+      "raw_receipt_sha256": "b534a3ca885998e1e5d26a9b23cc1068f4a27d8d7fc6c88bcc191b8addebede8",
+      "physical_min_before": 13750960128,
+      "physical_min_after": 13001654272,
+      "forecast_GiB": 2
+    },
+    {
+      "name": "stock",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 tools/verify-desktop.sh",
+      "scope": "MemoryPeak=1004310528\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+      "exit": 0,
+      "log_sha256": "0d2de305e53aeaf5a7d97843c357785ba4c9daf92a0c16a7e20c01459cb389cb",
+      "raw_receipt_sha256": "872185eea82caaba81a61d8a5a521feb0fa623fbfd36984235e7b05e71c2f4f6",
+      "physical_min_before": 13001654272,
+      "physical_min_after": 12873330688,
+      "forecast_GiB": 0.85
+    },
+    {
+      "name": "types",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets",
+      "scope": "MemoryPeak=977788928\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+      "exit": 0,
+      "log_sha256": "b1416ea994dfd64eea39232203018b391e0200c54e332b6a5fb12d3441e954f0",
+      "raw_receipt_sha256": "d1a497aaa0f166f1c5608c42e33b30fd380c4f7b5b07b2d9135e2a1a458653fa",
+      "physical_min_before": 12885143552,
+      "physical_min_after": 12549632000,
+      "forecast_GiB": 1.5
+    },
+    {
+      "name": "remote",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets --features remote",
+      "scope": "MemoryPeak=1336385536\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+      "exit": 0,
+      "log_sha256": "e40c98d821c2a6dbc181c9a784c95586e8349961126d77080bb2f4f36a8154c7",
+      "raw_receipt_sha256": "874372f44b6cf10d80046a7486d6b3d6ae067049a4fefad10e9a6e5ba99f3537",
+      "physical_min_before": 12549632000,
+      "physical_min_after": 12300681216,
+      "forecast_GiB": 0.75
+    },
+    {
+      "name": "native-smoke",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- tools/native-check.py <private project path> <private project path> <private project path> --size 1280x720 --scale 1 --limit 600",
+      "scope": null,
+      "exit": 0,
+      "log_sha256": "89591e779c7b3078665102f051c313176003eaca514afb068abfde0fd519610c",
+      "raw_receipt_sha256": "06e2d0b03da171b47ba88923e1b49c4f706c190001854397c7d2dcdd936b7bca",
+      "physical_min_before": 10472013824,
+      "physical_min_after": 10472009728,
+      "forecast_GiB": 0.2
+    }
+  ],
+  "hosted": [
+    {
+      "run": 52663088903,
+      "event": "pull_request",
+      "job": 162976028752,
+      "checked_out": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52663088903/job/162976028752",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Bevy's Linux packages",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install the pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Restore the Cargo cache",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo fmt --check",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo build --locked",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo test --locked",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo test --locked --features remote",
+          "conclusion": "success"
+        },
+        {
+          "name": "Save the Cargo cache",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Show free disk space",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 52663079195,
+      "event": "push",
+      "job": 162975997574,
+      "checked_out": "e064ece46e50c15d4bdac54dbd546346be179cad",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52663079195/job/162975997574",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Bevy's Linux packages",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install the pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Restore the Cargo cache",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo fmt --check",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo build --locked",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo test --locked",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo test --locked --features remote",
+          "conclusion": "success"
+        },
+        {
+          "name": "Save the Cargo cache",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Show free disk space",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 52663088945,
+      "event": "pull_request",
+      "job": 162976029418,
+      "checked_out": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52663088945/job/162976029418",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install the pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Show Python and Node versions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo fetch --locked",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run tools/verify.sh",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps --only-shell chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright test",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 52663079259,
+      "event": "push",
+      "job": 162975998247,
+      "checked_out": "e064ece46e50c15d4bdac54dbd546346be179cad",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52663079259/job/162975998247",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install the pinned Rust toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Show Python and Node versions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo fetch --locked",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run tools/verify.sh",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps --only-shell chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright test",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "raw_hosted_logs": {
+    "verify-pr.log": "9d010c84cfd5c83b10da49100357097a2d368f2059c503f92b216b487ca504b3",
+    "verify-push.log": "155b74f05e37dd2a3a9171fbfb1f86917537f672225b387fd90f51492d7252f7",
+    "desktop-pr.log": "40bb65ad8c2b08f582215d87eec88672d45c553405075dfb8e469d9e7913ac3b",
+    "desktop-push.log": "0b0e05f9b5bd222cb2e592e0cc26c6a02bf181bd1570014baa51ab1fbb6886c8"
+  }
+}

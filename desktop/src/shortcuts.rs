@@ -90,11 +90,9 @@ impl Action {
                 editor.canvas.inspection.refresh(&editor.session);
             }
             Self::Brush(tool) => {
-                editor.session.cancel_stroke();
-                editor.canvas.inspection.set_picking(false);
-                // A new brush ends paste mode and drops a drag that a different brush started.
-                editor.canvas.selecting.stop_pasting();
-                editor.canvas.selecting.interrupt();
+                editor
+                    .canvas
+                    .change_mode(&mut editor.session, crate::canvas::MapMode::Pencil);
                 editor.session.tool = tool;
             }
             Self::Palette => editor.canvas.request_palette(),
@@ -699,6 +697,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
             editor.canvas.cancel_right();
             editor.session.cancel_stroke();
             editor.canvas.selecting.escape();
+            editor.canvas.interrupt_primary();
         }
         editor.play.hold(&editor.session, None);
         return;
@@ -734,7 +733,8 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     }
     let was_drawing = editor.session.stroke().is_some()
         || editor.canvas.selecting.marquee_active()
-        || editor.canvas.selecting.paste_pressed();
+        || editor.canvas.selecting.paste_pressed()
+        || editor.canvas.move_active();
     let was_open = editor.canvas.palette_open();
     // The Preview controls are in view and nothing else has the input.
     let dock = editor.right_open
@@ -782,6 +782,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
                 editor.canvas.cancel_right();
                 editor.session.cancel_stroke();
                 editor.canvas.selecting.escape();
+                editor.canvas.interrupt_primary();
                 return true;
             }
             if owner.is_some() {
@@ -841,7 +842,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
         {
             editor.canvas.close_palette();
             editor.session.cancel_stroke();
-            editor.canvas.selecting.interrupt();
+            editor.canvas.interrupt_primary();
             continue;
         }
         action.run(editor);
@@ -2538,7 +2539,7 @@ pub(crate) mod tests {
         let editor = app.world().resource::<Editor>();
         assert!(!editor.canvas.palette_open());
         assert!(editor.inspected().is_some());
-        assert!(!editor.canvas.inspection.picking);
+        assert!(!editor.canvas.inspection.picking());
         assert_eq!(editor.session.tool, Tool::Erase);
         frame(&mut app, &[focus(false), focus(true)]);
         unchanged(&app);

@@ -1,0 +1,31 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index f9619932..0beaf1b4 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -524,7 +524,7 @@ impl Inspection {
+         let key = (id, session.revision(), session.elevation, at, zoom);
+         let hits = inspect::hits(session.map().dungeon(), at, session.elevation, zoom);
+         let mut index = 0;
+-        if self.previous.replace(key) == Some(key) {
++        if self.previous.replace(key) == Some(key) && self.mode != MapMode::Pointer {
+             if let Some(i) = hits.iter().position(|t| Some(t) == self.targets.get(&id)) {
+                 index = i + 1;
+             }
+@@ -533,7 +533,7 @@ impl Inspection {
+             self.targets.insert(id, target);
+             self.reveal = true;
+         } else {
+-            self.targets.remove(&id);
++            if self.mode != MapMode::Pointer { self.targets.remove(&id); }
+         }
+     }
+ }
+@@ -1588,7 +1588,7 @@ impl Canvas {
+                                 // sector: it still takes deliberate movement to choose.
+                                 if let Some(tool) = press.moved.then(|| ring.hit(pos)).flatten() {
+                                     session.tool = tool;
+-                                    self.change_mode(session, MapMode::Pencil);
++                                    self.close_palette();
+                                 }
+                             } else if now < press.deadline && !press.moved && on_map(pos) {
+                                 self.inspection.pick(session, press.world, press.zoom);
