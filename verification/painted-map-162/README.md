@@ -214,7 +214,7 @@ The model tries every whole place, which takes long on maps with fine steps. So 
 
 No difference was found.
 
-PM1 leaves out maps with doors. The second test there, `doors_change_no_ramp_height_or_lift`, puts doors into 61 of the 303 maps, in about half of the places where two tiles meet without a wall. The model's answers for those maps without the doors still fit:
+PM1 leaves out maps with doors. ([PD1](../painted-doors-162/README.md) is about those. It's proposed and not signed.) The second test there, `doors_change_no_ramp_height_or_lift`, puts doors into 61 of the 303 maps, in about half of the places where two tiles meet without a wall. The model's answers for those maps without the doors still fit:
 
 | Compared, on the 61 maps with doors | How many |
 | --- | --- |
@@ -222,7 +222,7 @@ PM1 leaves out maps with doors. The second test there, `doors_change_no_ramp_hei
 | The height at the center of every tile, and at places along ways | 580 centers lifted by a ramp, and 2,266 places |
 | Lifts at those places | 183, 85 of them through a door |
 
-It doesn't compare whether a way through a door is open, because a door blocks some bodies. No law covers these maps. Both tests together take about two seconds in a debug build.
+It doesn't compare whether a way through a door is open, because a door blocks some bodies. PM1 doesn't cover these maps. Both tests together take about two seconds in a debug build.
 
 ### Faults in the Rust code
 
