@@ -27,7 +27,7 @@ For visual work, inspect actual application screenshots or running behavior wher
 
 Run relevant independent checks where feasible.
 
-Keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`, not your session scratchpad, which `tools/clean-scratch.sh` may delete once nothing in it has changed for 24 hours. Once your report records their hashes and results, delete them, except anything a claim depends on: name its path in the report so the managing agent can commit it to `docs/reviews/evidence/`.
+Keep build directories and probe outputs in a `review-*` or `probe-*` directory under `~/.cache/bdrpg/`, not your session scratchpad, which `tools/clean-scratch.sh` may delete once nothing in it has changed for 24 hours. At verified handback or merge, preserve necessary evidence and follow [generated-target retirement](development/GENERATED-CLEANUP.md) for registered targets. The prototype only reports candidates; do not remove active, unique, protected or unverified output. Name material evidence in the report so the managing agent can preserve it durably.
 
 Look for missing tests and cases where tests pass without establishing the intended behavior.
 

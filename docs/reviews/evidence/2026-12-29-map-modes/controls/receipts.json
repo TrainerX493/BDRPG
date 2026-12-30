@@ -1,0 +1,1000 @@
+{
+  "trial": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+  "stock_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+  "specimens": [
+    {
+      "specimen": "claim",
+      "patch_sha256": "5860005dee7de172b51fc119cb227677e8d258b474cfa04b96b744dcc2ecdcec",
+      "compiled_binary_sha256": "465798e3abd4627a202e047deb21269571ed3472b2334a40a7c2304cf4066443",
+      "compile_log_sha256": "34410948c71cf121adc21618819be011d54ae1cfe061d0211f077942dc284f66",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 12069130240,
+      "physical_min_after": 12066086912,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "c38ede586a5fc601bf0d92a67d6d157f8549d61aaa106dbccf881b3cfb92bd62"
+    },
+    {
+      "specimen": "drag",
+      "patch_sha256": "2ba8346e5325734ad140d193a69001f8ad5824cec9a5ccf1fb3e4cb77eb0627b",
+      "compiled_binary_sha256": "4cd5b706ca00dcbb46adc428503a128befedd0956b5b6a1037d832800f9d1858",
+      "compile_log_sha256": "9e6b31663777785edd474b2bea4cbc2519dfd81548f7a75786e4fc7e9ba0aa6a",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 11913822208,
+      "physical_min_after": 11913306112,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "9b400f5c1b957bf1c155c883d0c6df0e434394204d085a2c0595769f91da669a"
+    },
+    {
+      "specimen": "chord",
+      "patch_sha256": "e21fcfaf7d75021e7a7123afb426af5937dad689b3047d34e060d0607c87a01e",
+      "compiled_binary_sha256": "2c2fffc45c89ad224754490518a8c67dd1e9ed4783c001710627db43192ecd1b",
+      "compile_log_sha256": "48ebc4ef0cf3629662096a33136f0a8a52c970428a846b9af422a835c3b59dfc",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 11772780544,
+      "physical_min_after": 11753062400,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "c9d49a4a9c3cd03824d0bd5d1b47dfbfe0c9ebd6d97459c59e007517a398bb4f"
+    },
+    {
+      "specimen": "focus",
+      "patch_sha256": "6ae16a905c40041516e7ad0598d3f3c1a3986948db679819f6f2dfe3432dde84",
+      "compiled_binary_sha256": "e787456077cfbecdc3ef175a13cd79fd2f5ee125b4c6f6aae448d45862896f50",
+      "compile_log_sha256": "61b70c4dfff319ef282ec77260cedf7c64a443c19a77aa15ffd78c1af27c3869",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 11608145920,
+      "physical_min_after": 11600437248,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "3820a08e43fa70e7672967f555a3462461ebf9403f86dfdfa0070e62eea2902a"
+    },
+    {
+      "specimen": "select",
+      "patch_sha256": "7562cc1f651f8dafb68b0c8387712879dda0302d84b57558ddd1a9ef8e1eae9c",
+      "compiled_binary_sha256": "8a508ff151d0950f0e9e1709450cdfbd16c37cffb9e85564f5a8f58de156caea",
+      "compile_log_sha256": "8bdbfd424018f500ba81cafa9fd57b5b739b4e545688136a22d55ad076a2b06d",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 11451031552,
+      "physical_min_after": 11448057856,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "f0180a060c12c5776283d0760a8e76b059f5f32a5663aba3675f5faffdaccfbf"
+    },
+    {
+      "specimen": "guards",
+      "patch_sha256": "ee0b881444cebff10d3c4e82f7cef7cc19c5a101049ff54dde5adec347562ed2",
+      "compiled_binary_sha256": "9f9e0100af3d76fbae90ca7c845c5f5ff62ea28a7574ae6fa7960d46f48d8e89",
+      "compile_log_sha256": "fc53ecd3fd5d97b89b5775e9e5d96745a827a176bead1b15a8796076d1d011ae",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 11312590848,
+      "physical_min_after": 11293851648,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "ccc4de2b2a67b20b1df834699ca35e5c0c018a4bb77150849f013c4491abb1a3"
+    },
+    {
+      "specimen": "fresh",
+      "patch_sha256": "1f3108c83d025bc191f8e87492d66193a0843f4d9be51431b414564ce4360c79",
+      "compiled_binary_sha256": "ea23d7aad76612ebc322ddf5b1cda148be24881e382128f0f077235162f9d580",
+      "compile_log_sha256": "f786e085fabe3834de5515f57de4d2bc4583e59950383dde3843d90551566111",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 10834722816,
+      "physical_min_after": 10831048704,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "ddbaa0101f9da18999d8b70ff8fc6adfee9284194b15c2326b28cdb97255b3dd"
+    },
+    {
+      "specimen": "negative",
+      "patch_sha256": "17fbb88a0340192a2a288dd5b3b860efdc06f0aec43aee3879a2abe5fec7f34d",
+      "compiled_binary_sha256": "5760967bc67b3b813edfa68f76f68811f8b57a1caa0adab2b0da1bd1653ee23f",
+      "compile_log_sha256": "bcddfd18f2b11a5cc682fba484cdc353f470632a230deab080041dbc04979787",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 10681618432,
+      "physical_min_after": 10684100608,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "5c410dba062bfc9d4e71434b9b494bfbc2a61f80eb72d8ffd9c07253d0d45689"
+    },
+    {
+      "specimen": "pointer",
+      "patch_sha256": "9a08b18090d78e2de93d30555f908e6849d55ee4a3837ea73e2886bb3967aec8",
+      "compiled_binary_sha256": "caae4088651a9a3122ef38f2e3526bf5badbe7f37e9da815d091b2cd26afcd32",
+      "compile_log_sha256": "a744b1b6b13225b30bb25632faf6b5249330ca1bfe5247d5a3f16d81e08e37af",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 11007074304,
+      "physical_min_after": 10989793280,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "70b7e30e3f7a2e75be275a45127fa51857bf110768ded9371e929b7a7a077b8b"
+    },
+    {
+      "specimen": "ordered",
+      "patch_sha256": "6523564a401033f3f62a5ad087ab6bf1bea399d5e480d30e36e7c602f593a3fc",
+      "compiled_binary_sha256": "baa7b9b3760f9c870ee3c29db1eefbdf85c6bcc0eb5af5cd4c611e27f057820d",
+      "compile_log_sha256": "1c00923e21c97a1098db55d7f7ef5708a2f8378dc4d88f22c0f897a26bd7b4d2",
+      "compile_exit": 0,
+      "guarded_command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --release --locked --offline --no-run",
+      "physical_min_before": 11151777792,
+      "physical_min_after": 11146080256,
+      "registry_seed_count": 4426,
+      "registry_seed_logical_bytes": 2251370449,
+      "seed_manifest_sha256": "221d2ba712e07db48445b011fe185c0b66261656f0c184e889059b8f01312a64"
+    }
+  ],
+  "results": [
+    {
+      "receipt": "chord-05",
+      "name": "workspace::tests::selection::modes::cancelling_accepted_primary_stops_its_shared_middle_chord_until_fresh_input",
+      "exit": 101,
+      "compiled_binary_sha256": "2c2fffc45c89ad224754490518a8c67dd1e9ed4783c001710627db43192ecd1b",
+      "raw_receipt_sha256": "f25e6d0ef356c604dad9575a3b6166421f6b82c3cde124382a5732d652f558d2",
+      "raw_log_sha256": "354522259dde3b6e0ef9dc34f05eaf104721d41746fca7ea817833608bc37a67",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        664
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:664:17:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::cancelling_accepted_primary_stops_its_shared_middle_chord_until_fresh_input' (3285063) panicked at src/workspace/tests/selection/modes.rs:664:17:",
+        "1\u00d7 Primary key_first=true",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::selection::modes::cancelling_accepted_primary_stops_its_shared_middle_chord_until_fresh_input ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "chord-07",
+      "name": "workspace::tests::selection::modes::pointer_cancellation_preserves_the_original_independent_middle_drag",
+      "exit": 0,
+      "compiled_binary_sha256": "2c2fffc45c89ad224754490518a8c67dd1e9ed4783c001710627db43192ecd1b",
+      "raw_receipt_sha256": "f5e8b45564b3aca2097b7987103e3dca80646576c3c415d5b2ac5030ef1cb913",
+      "raw_log_sha256": "153eedff8b908686dc92aa564feb0a1ad232c01139adb4fb40259dce67090b28",
+      "original_automated_match": false,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        864
+      ],
+      "actual_panic": [],
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::pointer_cancellation_preserves_the_original_independent_middle_drag ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.07s"
+      ],
+      "disposition": "retained survivor; superseded by separate narrow control"
+    },
+    {
+      "receipt": "claim-08",
+      "name": "workspace::tests::selection::modes::stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag",
+      "exit": 101,
+      "compiled_binary_sha256": "465798e3abd4627a202e047deb21269571ed3472b2334a40a7c2304cf4066443",
+      "raw_receipt_sha256": "aa2e0f226844aca93f25c5b33cd1a2fb1d2646e7a6fc93c9e6977941ee5a7649",
+      "raw_log_sha256": "35a6e7b182cfc576550f85a092c35b8285f44d5ea124407eaec4c4b7bc47020d",
+      "original_automated_match": false,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        992
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:992:9:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag' (3272619) panicked at src/workspace/tests/selection/modes.rs:992:9:",
+        "1\u00d7 shortcut=false split=false primary first refused latest press must not claim map or divider",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::selection::modes::stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended custom-message assertion at 992; parser rejected missing literal assertion word"
+    },
+    {
+      "receipt": "drag-02",
+      "name": "workspace::tests::selection::modes::move_press_cannot_resize_divider_but_a_real_divider_drag_can",
+      "exit": 101,
+      "compiled_binary_sha256": "4cd5b706ca00dcbb46adc428503a128befedd0956b5b6a1037d832800f9d1858",
+      "raw_receipt_sha256": "d0c7550b088bf364739e03be8acbb73f8051aa470f4c2aa7cd59edbfddd171b5",
+      "raw_log_sha256": "bc62aff6b6f651870547ae3e5cadcf3f830979a763475f4077b622f6242052b0",
+      "original_automated_match": false,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        355
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:362:9:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::move_press_cannot_resize_divider_but_a_real_divider_drag_can' (3279181) panicked at src/workspace/tests/selection/modes.rs:362:9:",
+        "assertion `left == right` failed",
+        "  left: [347.2 706.0]",
+        " right: [372.2 706.0]",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual intended stable width assertion at 362 (not anticipated 355)"
+    },
+    {
+      "receipt": "drag-03",
+      "name": "workspace::tests::selection::modes::move_release_repress_uses_latest_map_owner_even_when_shortcut_cancels",
+      "exit": 101,
+      "compiled_binary_sha256": "4cd5b706ca00dcbb46adc428503a128befedd0956b5b6a1037d832800f9d1858",
+      "raw_receipt_sha256": "9f7fc169bc228b26c333e1c449bd3c82878cfe2c3abf0a8b43eb80ee53d4a2b8",
+      "raw_log_sha256": "d8d3d2959842060c113ccb943b45776f5f85be2a97145f1a19cc67bffcd6de78",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        439
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:439:17:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::move_release_repress_uses_latest_map_owner_even_when_shortcut_cancels' (3279247) panicked at src/workspace/tests/selection/modes.rs:439:17:",
+        "assertion `left == right` failed: 1\u00d7 none",
+        "  left: None",
+        " right: Some(id_5026)",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "drag-04",
+      "name": "workspace::tests::selection::modes::move_competing_primary_press_cannot_suppress_an_established_middle_delta",
+      "exit": 101,
+      "compiled_binary_sha256": "4cd5b706ca00dcbb46adc428503a128befedd0956b5b6a1037d832800f9d1858",
+      "raw_receipt_sha256": "48692228ed8d6945adb696689c3b54f5efd239f4152a75ccc6c17ad185fd0a91",
+      "raw_log_sha256": "39ad973953ec8505a61949cb6cf0ef3635dafb6e47bd9b15bb1cb858ea2e9eb3",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        33
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:33:5:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::move_competing_primary_press_cannot_suppress_an_established_middle_delta' (3279288) panicked at src/workspace/tests/selection/modes.rs:33:5:",
+        "[3.3 0.7], expected [3.0 1.2]",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::selection::modes::move_competing_primary_press_cannot_suppress_an_established_middle_delta ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "drag-14",
+      "name": "workspace::tests::selection::modes::move_navigates_sparse_overview_and_brush_shortcut_claims_old_primary_batch",
+      "exit": 101,
+      "compiled_binary_sha256": "4cd5b706ca00dcbb46adc428503a128befedd0956b5b6a1037d832800f9d1858",
+      "raw_receipt_sha256": "eb49a441ffe51360564f0e6f1e156933afd176786c7deb7646076d5e9456b5c8",
+      "raw_log_sha256": "d2405967a7b2f4ff783ffe9ed39a92dca8c6c016d69f226ae87273d4c6c3390c",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        33
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:33:5:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::move_navigates_sparse_overview_and_brush_shortcut_claims_old_primary_batch' (3279304) panicked at src/workspace/tests/selection/modes.rs:33:5:",
+        "[200.5 1.0], expected [189.4 -2.7]",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::selection::modes::move_navigates_sparse_overview_and_brush_shortcut_claims_old_primary_batch ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "focus-09",
+      "name": "workspace::tests::selection::modes::focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer",
+      "exit": 101,
+      "compiled_binary_sha256": "e787456077cfbecdc3ef175a13cd79fd2f5ee125b4c6f6aae448d45862896f50",
+      "raw_receipt_sha256": "bf255851065bc5a8d7b385f2017dac522e913f115953b06e4a2b6dd794b28a9c",
+      "raw_log_sha256": "bb88bacd9ef1a682654872fef695466146760324facb85f2e5579ac2eb5663da",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        1231
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:1231:17:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer' (3290626) panicked at src/workspace/tests/selection/modes.rs:1231:17:",
+        "assertion `left == right` failed: 1\u00d7 paste Enter first",
+        "  left: Pencil",
+        " right: Pointer",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "focus-10",
+      "name": "workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation",
+      "exit": 101,
+      "compiled_binary_sha256": "e787456077cfbecdc3ef175a13cd79fd2f5ee125b4c6f6aae448d45862896f50",
+      "raw_receipt_sha256": "ef4adba708cb808f4ace7627d3845726ce646c27d4c57089222821a64c691d80",
+      "raw_log_sha256": "60b058ea3107c1a335002e7960e0aca3884935fffd88a619f9aa26ab7c7209c9",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        1345
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:1345:9:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation' (3290631) panicked at src/workspace/tests/selection/modes.rs:1345:9:",
+        "Enter",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "focus-11",
+      "name": "workspace::tests::selection::modes::focused_mode_fallback_leaves_foreign_release_and_transferred_focus_with_their_owner",
+      "exit": 101,
+      "compiled_binary_sha256": "e787456077cfbecdc3ef175a13cd79fd2f5ee125b4c6f6aae448d45862896f50",
+      "raw_receipt_sha256": "ffd6b47b01db3e3eaff04e1c8ebe6bb32ebac7b843ed73e12c16e1b73ef041da",
+      "raw_log_sha256": "15c3bf3908a3ac1174da6461d267398b73a9c9c94e09bb70730c404745393c7c",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        1482
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:1482:9:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::focused_mode_fallback_leaves_foreign_release_and_transferred_focus_with_their_owner' (3290635) panicked at src/workspace/tests/selection/modes.rs:1482:9:",
+        "assertion `left == right` failed",
+        "  left: Pencil",
+        " right: Pointer",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "focus-13",
+      "name": "workspace::tests::selection::modes::move_respects_focus_modal_numeric_and_map_switch_owners_and_recovers",
+      "exit": 101,
+      "compiled_binary_sha256": "e787456077cfbecdc3ef175a13cd79fd2f5ee125b4c6f6aae448d45862896f50",
+      "raw_receipt_sha256": "e746a88171fd406decff40d547215baab545b4c48a31f3692a98be8664496376",
+      "raw_log_sha256": "334d418692455a32554509cd147bfe4418b006305b8acdcb2c23d12b96c3d403",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        33
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:33:5:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::move_respects_focus_modal_numeric_and_map_switch_owners_and_recovers' (3290639) panicked at src/workspace/tests/selection/modes.rs:33:5:",
+        "[3.4 0.6], expected [4.0 1.0]",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::selection::modes::move_respects_focus_modal_numeric_and_map_switch_owners_and_recovers ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "fresh-06",
+      "name": "workspace::tests::selection::modes::changing_mode_does_not_revoke_middle_first_or_fresh_middle_after_primary_release",
+      "exit": 101,
+      "compiled_binary_sha256": "ea23d7aad76612ebc322ddf5b1cda148be24881e382128f0f077235162f9d580",
+      "raw_receipt_sha256": "d8e2abf1bcab03c35b7cdc0361442eec234c9e88d26c73fc7dbd4e764bd9910b",
+      "raw_log_sha256": "1e45685f0ac00a04922a603dd1b0fd9a6be272797470b32651f7db95494340db",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        797
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:797:9:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::changing_mode_does_not_revoke_middle_first_or_fresh_middle_after_primary_release' (3318911) panicked at src/workspace/tests/selection/modes.rs:797:9:",
+        "assertion `left == right` failed",
+        "  left: None",
+        " right: Some(id_5026)",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "guards-06",
+      "name": "workspace::tests::selection::modes::changing_mode_does_not_revoke_middle_first_or_fresh_middle_after_primary_release",
+      "exit": 0,
+      "compiled_binary_sha256": "9f9e0100af3d76fbae90ca7c845c5f5ff62ea28a7574ae6fa7960d46f48d8e89",
+      "raw_receipt_sha256": "ac4983b505b05297c383eaa6a1a30aa002ef28976f706096f50b07b2630461f0",
+      "raw_log_sha256": "0bcdc779e7d04435322460f7e318236f4b4ec16b1d337859abc1df34add59012",
+      "original_automated_match": false,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        797
+      ],
+      "actual_panic": [],
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::changing_mode_does_not_revoke_middle_first_or_fresh_middle_after_primary_release ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.03s"
+      ],
+      "disposition": "retained survivor; superseded by separate narrow control"
+    },
+    {
+      "receipt": "guards-15",
+      "name": "workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was",
+      "exit": 101,
+      "compiled_binary_sha256": "9f9e0100af3d76fbae90ca7c845c5f5ff62ea28a7574ae6fa7960d46f48d8e89",
+      "raw_receipt_sha256": "d1a0788bbb4c7d6f78f276bf0b38b2ae41a857d94265f00de783fd99f38acfdd",
+      "raw_log_sha256": "59aafd73c04a3755dcdb021a9d43ffa9488e22d9d5cd4727b25c4144f6d42d4a",
+      "original_automated_match": false,
+      "expected": [
+        "workspace/tests/map_view.rs",
+        340
+      ],
+      "actual_panic": [
+        "src/workspace/tests/map_view.rs:329:17:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was' (3301759) panicked at src/workspace/tests/map_view.rs:329:17:",
+        "[1366.0 768.0] at 1.5\u00d7: Select (Rectangle, Range true) put the Map View top at 114, Floor at 96",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was ... FAILED",
+        ""
+      ],
+      "disposition": "actual failure in older assertions, not sufficient evidence for strengthened Move branch; see addendum"
+    },
+    {
+      "receipt": "guards-17",
+      "name": "preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving",
+      "exit": 101,
+      "compiled_binary_sha256": "9f9e0100af3d76fbae90ca7c845c5f5ff62ea28a7574ae6fa7960d46f48d8e89",
+      "raw_receipt_sha256": "3ec347b32d55c1af79d4769cccb81a2c7c1e4ce449b288eb6cbd7aef29c72cca",
+      "raw_log_sha256": "b99afffff399a54431f9255137e666afd71c055f56a97655e11c22aab451798b",
+      "original_automated_match": true,
+      "expected": [
+        "preview/panel/tests.rs",
+        1552
+      ],
+      "actual_panic": [
+        "src/preview/panel/tests.rs:1552:13:"
+      ],
+      "observed_excerpt": [
+        "thread 'preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving' (3301763) panicked at src/preview/panel/tests.rs:1552:13:",
+        "assertion `left == right` failed",
+        "  left: Pointer",
+        " right: Pencil",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual failure in older assertions, not sufficient evidence for strengthened Move branch; see addendum"
+    },
+    {
+      "receipt": "guards-18",
+      "name": "preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu",
+      "exit": 101,
+      "compiled_binary_sha256": "9f9e0100af3d76fbae90ca7c845c5f5ff62ea28a7574ae6fa7960d46f48d8e89",
+      "raw_receipt_sha256": "177b076d6e4df45f7694d50bf2a237670a65b3e3986c9edce8fbbc3aa07c450c",
+      "raw_log_sha256": "1c4d64a3ddc767cfacd3ccfa557d9d26b13cc794bf55d850d6d4fbb7c5433ea3",
+      "original_automated_match": true,
+      "expected": [
+        "preview/panel/tests.rs",
+        1868
+      ],
+      "actual_panic": [
+        "src/preview/panel/tests.rs:1868:9:"
+      ],
+      "observed_excerpt": [
+        "thread 'preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu' (3301767) panicked at src/preview/panel/tests.rs:1868:9:",
+        "assertion failed: h.get_by_label(\"Show door\").accesskit_node().is_disabled()",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "guards-19",
+      "name": "preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners",
+      "exit": 101,
+      "compiled_binary_sha256": "9f9e0100af3d76fbae90ca7c845c5f5ff62ea28a7574ae6fa7960d46f48d8e89",
+      "raw_receipt_sha256": "1cb009916a2acdebe263503d5228f7aafb1c6fc8006e59a44766ab69175bff91",
+      "raw_log_sha256": "fb40d1675480e9fcacb01b521ec321369afa6bae9030258ba01c44ff8df99a75",
+      "original_automated_match": true,
+      "expected": [
+        "preview/panel/tests/geometry.rs",
+        715
+      ],
+      "actual_panic": [
+        "src/preview/panel/tests/geometry.rs:715:9:"
+      ],
+      "observed_excerpt": [
+        "thread 'preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners' (3301771) panicked at src/preview/panel/tests/geometry.rs:715:9:",
+        "assertion failed: h.get_by_label(\"Front\").accesskit_node().is_disabled()",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "negative-10",
+      "name": "workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation",
+      "exit": 101,
+      "compiled_binary_sha256": "5760967bc67b3b813edfa68f76f68811f8b57a1caa0adab2b0da1bd1653ee23f",
+      "raw_receipt_sha256": "14438cd6e9f2562651721e9ccf64807c1fd84d6544afe52200da8b0d9fa09f76",
+      "raw_log_sha256": "19f370e21331a21daadc33883cb1127e286e2e52164fc19fb961732b3474ca7d",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        1393
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:1393:5:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation' (3324467) panicked at src/workspace/tests/selection/modes.rs:1393:5:",
+        "modified Space",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "ordered-01",
+      "name": "workspace::tests::selection::modes::move_owns_ordered_primary_delta_and_never_applies_middle_twice",
+      "exit": 101,
+      "compiled_binary_sha256": "baa7b9b3760f9c870ee3c29db1eefbdf85c6bcc0eb5af5cd4c611e27f057820d",
+      "raw_receipt_sha256": "cfe72ebd0451b0597276de157e0ec9b487f444c8ae83bfe94f6b4f7a6189864c",
+      "raw_log_sha256": "8805ae5f16f4cf4a68932b79e22e8992eb4d73dc29dcb7ab6c3d5ad46e5f671f",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        33
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:33:5:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::move_owns_ordered_primary_delta_and_never_applies_middle_twice' (3307305) panicked at src/workspace/tests/selection/modes.rs:33:5:",
+        "[3.5 1.4], expected [2.9 0.7]",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "test workspace::tests::selection::modes::move_owns_ordered_primary_delta_and_never_applies_middle_twice ... FAILED",
+        ""
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "pointer-07",
+      "name": "workspace::tests::selection::modes::pointer_cancellation_preserves_the_original_independent_middle_drag",
+      "exit": 101,
+      "compiled_binary_sha256": "caae4088651a9a3122ef38f2e3526bf5badbe7f37e9da815d091b2cd26afcd32",
+      "raw_receipt_sha256": "946de268c8d2b17c5734de7188abd6decccffa0bc41044159b999f8fbf9b05b9",
+      "raw_log_sha256": "62f4b6dd7f7534717bb15887526091071dd369b29857d941447050a957a07ca1",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        864
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:864:13:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::pointer_cancellation_preserves_the_original_independent_middle_drag' (3313455) panicked at src/workspace/tests/selection/modes.rs:864:13:",
+        "assertion `left == right` failed",
+        "  left: None",
+        " right: Some(id_5026)",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "positive-00",
+      "name": "workspace::tests::selection::modes::explicit_modes_keep_retained_brush_and_use_native_target_cycle",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "84cd6049e8315a5778949476ac4f79c3f6c0f265a8bd7767313ef23c16e58129",
+      "raw_log_sha256": "663032b8c08f6053013ce9dd20ccf4ad8df0e0e7d04d930435617542fa840b95",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::explicit_modes_keep_retained_brush_and_use_native_target_cycle ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.08s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-01",
+      "name": "workspace::tests::selection::modes::move_owns_ordered_primary_delta_and_never_applies_middle_twice",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "24b011f8584400b09f9473bd273acad60dea424728f9eb222aece0ad06087c39",
+      "raw_log_sha256": "e928ac51a8394d949c5837f304ecf4b42e5de76b4e68083804cf4c92194c7aba",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::move_owns_ordered_primary_delta_and_never_applies_middle_twice ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.06s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-02",
+      "name": "workspace::tests::selection::modes::move_press_cannot_resize_divider_but_a_real_divider_drag_can",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "8530d17c48d458836258443d614ba84a98ef3b0135a5131c2800487c719b2503",
+      "raw_log_sha256": "78d04e0ab0081fa39f9219b1e838d25f05ffd29f748dbb31399b0cc3d3c2cb6f",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::move_press_cannot_resize_divider_but_a_real_divider_drag_can ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.02s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-03",
+      "name": "workspace::tests::selection::modes::move_release_repress_uses_latest_map_owner_even_when_shortcut_cancels",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "f607a0a14406464da08dd228fac9e3f1d8eacd3df88262a069df2d27c0216837",
+      "raw_log_sha256": "ca3c243e72e98e75b8a567e6fc4aec1a3479ebcbce49bd88796f6b2ae08c28c4",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::move_release_repress_uses_latest_map_owner_even_when_shortcut_cancels ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.07s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-04",
+      "name": "workspace::tests::selection::modes::move_competing_primary_press_cannot_suppress_an_established_middle_delta",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "6fd2c6043c6f73b5a81e149adfec9711c2510e5f812b6a2b9411c60dcd194b52",
+      "raw_log_sha256": "292a092fb05c96594e461f62f83851dd2c86ed2adca92558a9ed1718600f349d",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::move_competing_primary_press_cannot_suppress_an_established_middle_delta ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.02s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-05",
+      "name": "workspace::tests::selection::modes::cancelling_accepted_primary_stops_its_shared_middle_chord_until_fresh_input",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "6f0d40b3f6520723bca538e3b888ce797787fcf6aedafaad5010ab6afdf188df",
+      "raw_log_sha256": "5662ccf92cef99e6dc9c7098b38249f394587bfe0c7d5376db97bf47864977fd",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::cancelling_accepted_primary_stops_its_shared_middle_chord_until_fresh_input ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.15s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-06",
+      "name": "workspace::tests::selection::modes::changing_mode_does_not_revoke_middle_first_or_fresh_middle_after_primary_release",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "7f068a61bf86c080935761161eece2e3ed22b3605a447ecbb1988f7bdb87f7b1",
+      "raw_log_sha256": "14f915091ea88dd951b957d5d9cb1520efb977962ebfef7eaf0103773e988065",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::changing_mode_does_not_revoke_middle_first_or_fresh_middle_after_primary_release ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.02s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-07",
+      "name": "workspace::tests::selection::modes::pointer_cancellation_preserves_the_original_independent_middle_drag",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "777506fba3eea453bfd2365a9a3b2a17b5c79203dcdda81fb1ced2ae82c9ee56",
+      "raw_log_sha256": "153eedff8b908686dc92aa564feb0a1ad232c01139adb4fb40259dce67090b28",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::pointer_cancellation_preserves_the_original_independent_middle_drag ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.07s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-08",
+      "name": "workspace::tests::selection::modes::stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "e5e33f8c75df28ea9ccd31387ae8c2f4d712b68e82c248bec30ce8f7468d4920",
+      "raw_log_sha256": "2b8e607f6d6c4d4116cda839b106c711a64cf7c79adce69f294ebf4e5c7082b6",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.12s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-09",
+      "name": "workspace::tests::selection::modes::focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "4642eb0c1f1f640d4991811bb219339fc30a19e809c8f7afc594f954d3c2e8fc",
+      "raw_log_sha256": "3237140dd6d965a87f6df18cc855718c3d5389f593f10a4586268e0e38cf8e0d",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.67s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-10",
+      "name": "workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "e3fd49e4bb54462a6f248cc9cac558db5225d246ad57c4d30d87ef5e3fed105c",
+      "raw_log_sha256": "98c974442527bcb5f1658e9a605083a527c6d28ab97659afdc97534b387688b7",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.00s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-11",
+      "name": "workspace::tests::selection::modes::focused_mode_fallback_leaves_foreign_release_and_transferred_focus_with_their_owner",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "e75af134e15ac603efffb72388f7d80fa2f0ad517b833ecf7367b38bbd1b5672",
+      "raw_log_sha256": "68ea70565fc867cdb08fc4ce2ab65ffbe9f6b1ec52777473cad390037c885424",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::focused_mode_fallback_leaves_foreign_release_and_transferred_focus_with_their_owner ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.02s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-12",
+      "name": "workspace::tests::selection::modes::sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "7be4168644c46d548162fc809c0971001acb4df1c9919429827a446a33f02465",
+      "raw_log_sha256": "c7cc77dc4ef909e52d8eea7bdb43c693592db978c756c18550a9d03a2cb33dcf",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.04s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-13",
+      "name": "workspace::tests::selection::modes::move_respects_focus_modal_numeric_and_map_switch_owners_and_recovers",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "3584c022df07b505d46287b18b3a5f3835a783de16a8141e83569abeb973bc89",
+      "raw_log_sha256": "378e90f7233db84c0ce56dd4c3cd373bd795755d6ac88409908a98150c8779ae",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::move_respects_focus_modal_numeric_and_map_switch_owners_and_recovers ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.07s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-14",
+      "name": "workspace::tests::selection::modes::move_navigates_sparse_overview_and_brush_shortcut_claims_old_primary_batch",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "2d2427089dc6c0cedc8d25d1e3abcabff0c5e2870e65bf7b19385b0cc91eea20",
+      "raw_log_sha256": "d92ddd7cdff7c08a14243b52d22a48fd6468266283508dcd308e251005d2d412",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::selection::modes::move_navigates_sparse_overview_and_brush_shortcut_claims_old_primary_batch ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.01s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-15",
+      "name": "workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "02ec8815b5431c2c14db3bab96a85c41fcb9a651cc66473771c9f3122e3cfe2a",
+      "raw_log_sha256": "648a1741bb09bd2f7cc64be958591a337e1bcbc44c1ec8f5f49f6369e2009445",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 1.26s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-16",
+      "name": "workspace::tests::compare::the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "b66cda048a9c5e54bbd10bf67ecca6ce6921c234ccd7007b94edfd948991ebbe",
+      "raw_log_sha256": "7c80debfbd424fb9cfb050ecfd9fe4c12487debde6bdda5db66b98d1930010ca",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test workspace::tests::compare::the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.16s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-17",
+      "name": "preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "9f3155a753c7ed4454119c6bb47205e357274bb2b168174bf6c2d7c6cf01c7fe",
+      "raw_log_sha256": "5957525b6ad8d760144ae389929b179d22d424819cfd900b51648076d357369a",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.44s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-18",
+      "name": "preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "8876585d5076b562ec620fec0561d9b1c281fec8a786adbef711b7856d5a55cb",
+      "raw_log_sha256": "52bbde6f15f24355e4b94933a57e5b1f7cb65174a843ccd23020562c7faa6515",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.20s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "positive-19",
+      "name": "preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners",
+      "exit": 0,
+      "compiled_binary_sha256": "f775df3f01531433a3806678b40391140c4e5ab058e3583f14fef7b8ecd39637",
+      "raw_receipt_sha256": "97ea600a490013d1be0fa747f8e0c290594378bd426fb65cdbbe5c87e41cf041",
+      "raw_log_sha256": "fdcd705eced9347f5b14227f302029f63d4aa0a179d097838bbcd24ccc67a820",
+      "original_automated_match": true,
+      "expected": null,
+      "actual_panic": null,
+      "observed_excerpt": [
+        "test preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 688 filtered out; finished in 0.16s"
+      ],
+      "disposition": "clean exact pass"
+    },
+    {
+      "receipt": "select-00",
+      "name": "workspace::tests::selection::modes::explicit_modes_keep_retained_brush_and_use_native_target_cycle",
+      "exit": 101,
+      "compiled_binary_sha256": "8a508ff151d0950f0e9e1709450cdfbd16c37cffb9e85564f5a8f58de156caea",
+      "raw_receipt_sha256": "1c7abe0ddf7ed8e56523d16a5e69ff8d6fa4401734a59a2ae36ed619d424e911",
+      "raw_log_sha256": "c3356c09983bc443b85457edd572be2d59a8ebe2ac58add52e3ab7a95a001219",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        143
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:143:13:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::explicit_modes_keep_retained_brush_and_use_native_target_cycle' (3296199) panicked at src/workspace/tests/selection/modes.rs:143:13:",
+        "assertion `left == right` failed: 1\u00d7 Start(NodeId(1))",
+        "  left: Some(Tile(NodeId(1)))",
+        " right: Some(Start(NodeId(1)))",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "select-12",
+      "name": "workspace::tests::selection::modes::sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions",
+      "exit": 101,
+      "compiled_binary_sha256": "8a508ff151d0950f0e9e1709450cdfbd16c37cffb9e85564f5a8f58de156caea",
+      "raw_receipt_sha256": "18c3eb7c734b3066c75e4cd110f267abf326fc1aa3a6a73626543e71ca617204",
+      "raw_log_sha256": "f616ebcc96858373eebf0d1d62fe3af6270155abefc49f687c296759a136a10b",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/selection/modes.rs",
+        1527
+      ],
+      "actual_panic": [
+        "src/workspace/tests/selection/modes.rs:1527:5:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::selection::modes::sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions' (3296203) panicked at src/workspace/tests/selection/modes.rs:1527:5:",
+        "assertion `left == right` failed",
+        "  left: (Move, Select)",
+        " right: (Pencil, Select)",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual intended failed assertion"
+    },
+    {
+      "receipt": "select-16",
+      "name": "workspace::tests::compare::the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking",
+      "exit": 101,
+      "compiled_binary_sha256": "8a508ff151d0950f0e9e1709450cdfbd16c37cffb9e85564f5a8f58de156caea",
+      "raw_receipt_sha256": "0709658a61422aaa6eb715e223dcf7898b0a90bde553c3130dcecc76194f234e",
+      "raw_log_sha256": "bbb539c7fc91bfcadcce0888d1069d779ddddcea7c8d4a0270fc4e8189601996",
+      "original_automated_match": true,
+      "expected": [
+        "workspace/tests/compare.rs",
+        274
+      ],
+      "actual_panic": [
+        "src/workspace/tests/compare.rs:274:5:"
+      ],
+      "observed_excerpt": [
+        "thread 'workspace::tests::compare::the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking' (3296208) panicked at src/workspace/tests/compare.rs:274:5:",
+        "assertion `left == right` failed",
+        "  left: Some(Tile(NodeId(10)))",
+        " right: None",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+      ],
+      "disposition": "actual intended failed assertion"
+    }
+  ]
+}

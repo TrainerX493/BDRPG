@@ -1464,10 +1464,12 @@ fn show_authored_blockers_selects_and_frames_without_authoring_or_moving() {
     use egui::containers::panel::PanelState;
 
     for scale in [1., 1.5] {
-        for (kind, label, picking) in [
-            (Some(BoundaryKind::Wall), "Show wall", false),
-            (Some(BoundaryKind::Door), "Show door", true),
-            (None, "Show tile", false),
+        use crate::canvas::MapMode;
+        for (kind, label, mode) in [
+            (Some(BoundaryKind::Wall), "Show wall", MapMode::Pencil),
+            (Some(BoundaryKind::Door), "Show door", MapMode::Pointer),
+            (None, "Show tile", MapMode::Pencil),
+            (Some(BoundaryKind::Wall), "Show wall", MapMode::Move),
         ] {
             let root = tempfile::tempdir().unwrap();
             let (mut e, target) = blocked_hall(root.path(), kind);
@@ -1508,8 +1510,8 @@ fn show_authored_blockers_selects_and_frames_without_authoring_or_moving() {
             let copied = e.session.clipboard().unwrap().clone();
             let orientation = e.session.orientation();
             e.canvas.inspection.select(map, Target::Tile(NodeId(8)));
-            e.canvas.inspection.set_picking(picking);
-            if picking {
+            e.canvas.inspection.set_mode(mode);
+            if mode == MapMode::Pointer {
                 e.inventory = Some(Default::default());
             }
             let mut h = harness_at(e, scale);
@@ -1547,7 +1549,7 @@ fn show_authored_blockers_selects_and_frames_without_authoring_or_moving() {
             assert_eq!(walk.blocking_target(&e.session), Ok(target));
             assert!(e.inventory.is_some());
             assert_eq!(e.canvas.inspection.current(&e.session), Some(target));
-            assert_eq!(e.canvas.inspection.picking, picking);
+            assert_eq!(e.canvas.mode(), mode);
             let bounds = target.bounds(e.session.map().dungeon()).unwrap();
             assert_eq!(e.canvas.drawn.unwrap().1.center, bounds.center().to_vec2());
             assert_eq!(e.canvas.selecting.selection(map), Some(selected));
@@ -1759,11 +1761,17 @@ fn show_blocker_rejects_interrupted_and_misdirected_primary_clicks() {
 
 #[test]
 fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
+    use crate::canvas::MapMode;
     use bdrpg::dungeon::BoundaryKind;
     use editor_model::Tool;
     use egui::Event::PointerMoved;
 
-    for scale in [1., 1.5] {
+    for (scale, mode_label, mode) in [
+        (1., "Pointer", MapMode::Pointer),
+        (1.5, "Pointer", MapMode::Pointer),
+        (1., "Move", MapMode::Move),
+        (1.5, "Move", MapMode::Move),
+    ] {
         let root = tempfile::tempdir().unwrap();
         let (e, expected) = blocked_hall(root.path(), Some(BoundaryKind::Door));
         let mut h = harness_at(e, scale);
@@ -1843,6 +1851,41 @@ fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
         assert_eq!(e.session.selected(&selected).floors, vec![NodeId(8)]);
         check(&h);
 
+        // Both non-authoring modes own genuine held primary gestures, even
+        // though neither creates an editor-model stroke. Show may not retarget them.
+        h.get_by_label(mode_label).click();
+        h.run();
+        assert_eq!(h.state().canvas.mode(), mode);
+        let (frame, view) = h.state().canvas.drawn.unwrap();
+        let start_at = view.to_screen(frame, egui::pos2(0.5, 0.5));
+        assert!(frame.contains(start_at));
+        batch(
+            &mut h,
+            vec![PointerMoved(start_at), native::primary(start_at, true)],
+        );
+        assert!(h.state().canvas.non_pencil_primary_active());
+        h.step();
+        assert!(h.get_by_label("Show door").accesskit_node().is_disabled());
+        h.get_by_label("Show door").click_accesskit();
+        h.step();
+        check(&h);
+        assert!(h.state().canvas.non_pencil_primary_active());
+        // Deliberate motion makes the release a drag, not a Pointer pick.
+        let end = start_at + egui::vec2(25., 12.);
+        batch(&mut h, vec![PointerMoved(end), native::primary(end, false)]);
+        h.run();
+        check(&h);
+        assert!(!h.state().canvas.non_pencil_primary_active());
+        let after = h.state().canvas.drawn.unwrap().1;
+        let expected_center = if mode == MapMode::Move {
+            view.center - (end - start_at) / view.zoom
+        } else {
+            view.center
+        };
+        assert!((after.center - expected_center).length() < 0.002);
+        assert_eq!(after.zoom, view.zoom);
+        assert_eq!(h.state().canvas.mode(), mode);
+
         // The popup owns its input; a click to dismiss it cannot also Show.
         h.get_by_label("View").click();
         h.run();
@@ -1866,6 +1909,7 @@ fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
         h.run();
         let e = h.state();
         assert_eq!(e.canvas.inspection.current(&e.session), Some(expected));
+        assert_eq!(e.canvas.mode(), mode);
         assert_eq!(
             e.canvas.selecting.selection(e.session.map_id()),
             Some(selected)

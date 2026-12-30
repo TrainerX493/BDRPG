@@ -1,0 +1,23 @@
+diff --git c/desktop/src/workspace.rs w/desktop/src/workspace.rs
+index b98c3f42c292fc0c8b95ad02717ddc9322f629c1..94e5a9d1ad8be83a6545c775325f7bb06df03aa6 100644
+--- c/desktop/src/workspace.rs
++++ w/desktop/src/workspace.rs
+@@ -937,6 +937,9 @@ fn show_blocker(ctx: &egui::Context, editor: &mut Editor, target: crate::inspect
+         .canvas
+         .inspection
+         .reveal_target(editor.session.map_id(), target);
++    if editor.canvas.mode() == MapMode::Move {
++        editor.canvas.inspection.set_mode(MapMode::Pencil);
++    }
+     editor.canvas.frame_selection(bounds);
+     ctx.request_repaint();
+ }
+@@ -1316,7 +1319,7 @@ fn tool_options(ui: &mut egui::Ui, editor: &mut Editor, move_allowed: bool) -> M
+                 }
+                 if editor.canvas.mode() == MapMode::Move {
+                     move_options(ui);
+-                    return (level, tallest);
++                    return (level, 0.0);
+                 }
+                 if editor.canvas.selecting.pasting() {
+                     let (turn, mirror) = paste_options(ui, Some(&editor.keymap));

@@ -2050,7 +2050,7 @@ fn raw_right_input_uses_ordered_positions_and_refuses_bad_stock_release_before_r
     {
         let e = h.world().resource::<Editor>();
         assert_eq!(e.inspected(), Some(Target::Tile(NodeId(1))));
-        assert!(!e.canvas.palette_open() && !e.canvas.inspection.picking);
+        assert!(!e.canvas.palette_open() && !e.canvas.inspection.picking());
         assert_eq!(e.session.tool, Tool::Erase);
         assert_eq!(e.session.map().dungeon(), &original);
     }

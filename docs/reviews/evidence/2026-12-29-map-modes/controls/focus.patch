@@ -1,0 +1,35 @@
+diff --git i/desktop/src/shortcuts.rs w/desktop/src/shortcuts.rs
+index e729640a..04481aa8 100644
+--- i/desktop/src/shortcuts.rs
++++ w/desktop/src/shortcuts.rs
+@@ -777,7 +777,7 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
+             {
+                 owner = owner.or(Some(egui::Rect::NOTHING));
+             }
+-            if press(event).is_some_and(|key| key.logical_key == Key::Escape) {
++            if press(event).is_some_and(|key| key.logical_key == Key::Escape) && !editor.canvas.move_active() {
+                 editor.canvas.blocked_map_press_pass = Some(pass);
+                 editor.canvas.cancel_right();
+                 editor.session.cancel_stroke();
+diff --git i/desktop/src/workspace.rs w/desktop/src/workspace.rs
+index b98c3f42..99f66af8 100644
+--- i/desktop/src/workspace.rs
++++ w/desktop/src/workspace.rs
+@@ -1463,7 +1463,7 @@ fn focused_mode_fallback_key(i: &egui::InputState) -> bool {
+         && i.events.iter().any(|event| {
+             matches!(event,
+             egui::Event::Key {
+-                key: Key::Space | Key::Enter,
++                key: Key::Space,
+                 pressed: true,
+                 repeat: false,
+                 modifiers,
+@@ -1539,7 +1539,7 @@ fn mode_controls(ui: &mut egui::Ui, editor: &mut Editor) -> egui::Vec2 {
+                 || editor.canvas.selecting.paste_pressed()
+                 || editor.canvas.non_pencil_primary_active()
+                 || editor.canvas.has_map_press(ui.ctx()))
+-            && editor.canvas.primary_batch_on_map(ui.ctx());
++            ;
+         if (inventory::clicked_last(&response) || keyboard)
+             && (editor.canvas.mode() != mode
+                 || mode == MapMode::Pencil && editor.canvas.selecting.pasting())

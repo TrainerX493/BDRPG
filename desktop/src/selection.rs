@@ -592,8 +592,9 @@ pub fn paste(editor: &mut Editor) {
         editor.message = Some("Stopped pasting".into());
         return;
     }
-    editor.session.cancel_stroke();
-    editor.canvas.inspection.set_picking(false);
+    editor
+        .canvas
+        .change_mode(&mut editor.session, crate::canvas::MapMode::Pencil);
     editor.canvas.selecting.start_pasting();
     editor.message = Some(
         "Click to place. Right-click or R turns it, H mirrors it, hold right-click 1.2 s, Ctrl+V or Esc stops pasting"
