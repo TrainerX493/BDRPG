@@ -1,0 +1,14 @@
+diff --git i/desktop/src/preview/panel.rs w/desktop/src/preview/panel.rs
+index 3448f390..a02e96de 100644
+--- i/desktop/src/preview/panel.rs
++++ w/desktop/src/preview/panel.rs
+@@ -958,8 +958,7 @@ impl Playback {
+                 if previous.is_none_or(|(map, _)| map != revision.0) {
+                     geometry.fit();
+                 } else {
+-                    geometry.invalidate();
+-                    geometry.cancel_navigation();
++                    geometry.fit();
+                 }
+             }
+         }
