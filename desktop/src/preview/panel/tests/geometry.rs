@@ -399,13 +399,16 @@ fn custom_map() -> Dungeon {
 
 #[test]
 fn custom_only_and_mixed_geometry_upload_real_pixels_without_enabling_preview() {
+    use crate::preview::scene::render_orthographic;
     use OrthographicView::{Front, Isometric, Side, Top};
     let purple = egui::Color32::from_rgb(193, 161, 255);
+    let void = egui::Color32::from_rgb(28, 33, 43);
     for scale in [1., 1.5] {
         for deck in [
             custom_map(),
             custom_map().edited(&[Edit::Erase(NodeId(1))]).unwrap(),
         ] {
+            let custom_only = deck.floors().is_empty();
             let root = tempfile::tempdir().unwrap();
             let saved = root.path().join("project.json");
             let e = editor(root.path(), deck.clone());
@@ -425,34 +428,63 @@ fn custom_only_and_mixed_geometry_upload_real_pixels_without_enabling_preview() 
                 direction(&h, view);
                 let key = image(&h).0;
                 let fitted = images.pixels(&h);
-                assert!(fitted.pixels.contains(&purple), "{view:?}");
+                let case = format!("scale {scale}, custom-only {custom_only}, {view:?}");
+                assert!(fitted.pixels.contains(&purple), "fit: {case}");
                 // Front and Side of a single flat rectangle can have the
                 // same normalized fitted silhouette. Top and Iso are not
                 // edge-on; their image changes are independently meaningful.
                 if matches!(view, Top | Isometric) {
-                    assert_ne!(&fitted, prior.as_ref().unwrap());
+                    assert_ne!(&fitted, prior.as_ref().unwrap(), "projection: {case}");
                 }
                 prior = Some(fitted.clone());
-                // Actual texture changes after wheel, then returns byte-for-byte
-                // at the independently projected fit. No picking/painter state.
-                let at = navigation_rect(&h).center();
+                // Zoom out to 70% of the fitted scale. Fit uses at most 88%
+                // of each picture axis, so the silhouette has ample room to
+                // pan without either clipping it away or filling the entire
+                // picture with one material (which can legitimately leave a
+                // pan visually unchanged).
+                let rect = navigation_rect(&h);
+                let at = rect.center();
                 hover(&mut h, at);
-                batch(&mut h, vec![wheel(40.)]);
+                let rate = h.ctx.options(|o| o.input_options.scroll_zoom_speed);
+                batch(&mut h, vec![wheel(0.7_f32.ln() / rate)]);
                 h.run();
                 let zoom_camera = image(&h).0.camera.unwrap();
                 let zoomed = images.pixels(&h);
-                assert_ne!(zoomed, fitted);
-                let end = at + egui::vec2(9., 7.);
+                assert_ne!(zoomed, fitted, "wheel: {case}");
+                assert!(zoomed.pixels.contains(&purple), "zoomed surface: {case}");
+                assert!(zoomed.pixels.contains(&void), "zoomed margin: {case}");
+
+                let end = at + rect.size() * egui::vec2(0.10, 0.08);
+                let delta = [
+                    f64::from(end.x - at.x) / f64::from(rect.width()) * key.raster[0] as f64,
+                    f64::from(end.y - at.y) / f64::from(rect.height()) * key.raster[1] as f64,
+                ];
+                let mut expected = zoom_camera;
+                assert!(expected.pan(key.raster, delta), "pan delta: {case}");
                 batch(&mut h, vec![middle(at, true)]);
                 batch(&mut h, vec![Event::PointerMoved(end)]);
                 batch(&mut h, vec![middle(end, false)]);
                 h.run();
-                assert_ne!(image(&h).0.camera, Some(zoom_camera));
-                assert_ne!(images.pixels(&h), zoomed);
+                assert_eq!(image(&h).0.camera, Some(expected), "pan camera: {case}");
+                let panned = images.pixels(&h);
+                assert!(panned.pixels.contains(&purple), "panned surface: {case}");
+                assert!(panned.pixels.contains(&void), "panned margin: {case}");
+                assert_ne!(panned, zoomed, "pan pixels: {case}");
+                let session = &h.state().session;
+                let projected = render_orthographic(
+                    session.compiled(),
+                    session.map().dungeon().layout(),
+                    view,
+                    key.raster,
+                    Some(expected),
+                )
+                .unwrap()
+                .0;
+                assert_eq!(panned.as_ref(), &projected, "pan projection: {case}");
                 click(&mut h, "Fit");
                 direction(&h, view);
-                assert_eq!(image(&h).0, key);
-                assert_eq!(images.pixels(&h), fitted);
+                assert_eq!(image(&h).0, key, "fit key: {case}");
+                assert_eq!(images.pixels(&h), fitted, "fit pixels: {case}");
             }
             click(&mut h, "Preview");
             assert!(h.state().play.geometry.is_none());
