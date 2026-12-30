@@ -860,8 +860,8 @@ fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
 }
 
 /// Keep the name being typed, as when its field loses focus. Something that replaces
-/// the draft, such as adding a map, runs before the field can see that.
-fn finish_rename(editor: &mut Editor) -> bool {
+/// the draft, such as adding a map or closing the window, runs before the field can see that.
+pub(crate) fn finish_rename(editor: &mut Editor) -> bool {
     let Some(rename) = editor.renaming.take() else {
         return true;
     };

@@ -1,7 +1,9 @@
 //! The map list's + and the Brushes act only on their own click, and adding or renaming
-//! a map keeps the name being typed.
+//! a map, or closing the window, keeps the name being typed.
 
 use super::*;
+use crate::dialogs::{request, After};
+use bdrpg::project::Project;
 use egui::{Event, Modifiers, PointerButton};
 
 fn workspace(root: &std::path::Path) -> Harness<'static, Editor> {
@@ -476,4 +478,88 @@ fn map_list_widgets_use_guarded_commands() {
             }
         }
     }
+}
+
+/// Renames the first map to `name`, up to the point where the field still has the focus.
+fn start_naming(h: &mut Harness<'_, Editor>, name: &str) {
+    let first = h.state().session.map_id();
+    open_row_menu(h, &format!("{}  {}", first.0, names(h)[0]));
+    let rename = h.get_by_role_and_label(Role::Button, "Rename").rect();
+    click(h, rename.center());
+    type_name(h, name);
+    assert_eq!(h.state().renaming.as_ref().unwrap().text, name);
+    assert!(!h.state().session.unsaved());
+}
+
+/// The window's close button, through the system that guards it in the app.
+fn close(h: &mut Harness<'_, Editor>) {
+    let elsewhere = tempfile::tempdir().unwrap();
+    let stand_in = crate::shortcuts::tests::editor(elsewhere.path());
+    let mut app = crate::close_tests::app(std::mem::replace(h.state_mut(), stand_in));
+    crate::close_tests::close(&mut app);
+    *h.state_mut() = app.world_mut().remove_resource::<Editor>().unwrap();
+}
+
+fn asks_about<'a>(h: &'a Harness<'_, Editor>) -> Option<&'a After> {
+    match &h.state().dialog {
+        Some(Dialog::Unsaved(after)) => Some(after),
+        _ => None,
+    }
+}
+
+#[test]
+fn closing_the_window_while_naming_a_map_asks_about_the_typed_name() {
+    for answer in ["Save", "Discard", "Cancel"] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = workspace(root.path());
+        start_naming(&mut h, "Garden");
+        close(&mut h);
+        assert!(!h.state().quit, "{answer}: quit without a question");
+        assert!(matches!(asks_about(&h), Some(After::Quit)), "{answer}");
+        h.run();
+        let button = h.get_by_role_and_label(Role::Button, answer).rect();
+        click(&mut h, button.center());
+
+        let editor = h.state();
+        assert!(editor.dialog.is_none() && editor.renaming.is_none());
+        assert_eq!(names(&h), ["Garden"], "{answer}");
+        assert_eq!(editor.quit, answer != "Cancel");
+        assert_eq!(editor.session.unsaved(), answer != "Save");
+        let file = Project::open(editor.session.directory()).unwrap();
+        let saved: Vec<_> = file.maps().values().map(|map| map.name.clone()).collect();
+        let kept = if answer == "Save" { "Garden" } else { "Map 1" };
+        assert_eq!(saved, [kept], "{answer}");
+    }
+}
+
+#[test]
+fn closing_the_window_with_no_new_name_typed_quits_at_once() {
+    for (typed, escape) in [("  ", false), ("Map 1", false), ("Garden", true)] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = workspace(root.path());
+        start_naming(&mut h, typed);
+        if escape {
+            h.key_press(egui::Key::Escape);
+            h.run();
+        }
+        close(&mut h);
+        assert!(h.state().quit && h.state().dialog.is_none(), "{typed:?}");
+        assert_eq!(names(&h), ["Map 1"]);
+        let refused =
+            h.state().message.as_deref() == Some("A map needs a name, so it kept its old one");
+        assert_eq!(refused, typed == "  ", "{typed:?}");
+    }
+}
+
+/// Every Quit, New and Open goes through the same request, so none of them drops the name.
+#[test]
+fn opening_another_project_while_naming_a_map_asks_about_the_typed_name() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = workspace(root.path());
+    let here = h.state().session.directory().to_path_buf();
+    start_naming(&mut h, "Garden");
+    request(h.state_mut(), After::Open(root.path().join("other")));
+    assert!(matches!(asks_about(&h), Some(After::Open(_))));
+    assert_eq!(h.state().session.directory(), here);
+    assert_eq!(names(&h), ["Garden"]);
 }
