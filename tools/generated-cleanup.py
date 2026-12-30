@@ -144,6 +144,79 @@ def mount_paths():
     return result
 
 
+PROCESS_PROOF_FIELDS = {"pid", "uid", "ppid", "start_ticks", "comm", "cgroup",
+                        "kind", "unit", "control_group", "manager_pid"}
+BUILD_OR_EDITOR_COMM = {"cargo", "rustup", "rustc", "clippy-driver", "bdrpg-editor"}
+
+
+def cgroup_path(value):
+    return (isinstance(value, str) and 1 < len(value) <= 4096 and
+            value.startswith("/") and all(part not in ("", ".", "..")
+                                           for part in value[1:].split("/")) and
+            all(ch.isprintable() for ch in value))
+
+
+def validate_process_proofs(proofs):
+    """Private exact identities only; never a wildcard/name allowlist."""
+    need(isinstance(proofs, list) and len(proofs) <= 128, "INVALID_FIXTURE_PROCESS_PROOFS")
+    result = {}
+    for entry in proofs:
+        need(isinstance(entry, dict) and set(entry) == PROCESS_PROOF_FIELDS and
+             integer(entry["pid"], 1) and entry["pid"] not in result and
+             type(entry["uid"]) is int and entry["uid"] == os.getuid() and
+             integer(entry["ppid"]) and integer(entry["start_ticks"], 1) and
+             isinstance(entry["comm"], str) and 0 < len(entry["comm"]) <= 128 and
+             all(ch.isprintable() for ch in entry["comm"]) and
+             cgroup_path(entry["cgroup"]) and cgroup_path(entry["control_group"]) and
+             contains(PurePosixPath(entry["control_group"]), PurePosixPath(entry["cgroup"])) and
+             isinstance(entry["unit"], str) and
+             len(entry["unit"]) <= 255 and
+             re.fullmatch(r"(?:[A-Za-z0-9_:@.-]|\\x[0-9a-fA-F]{2})+\.(service|scope)",
+                          entry["unit"]) and
+             not entry["unit"].startswith("-"), "INVALID_FIXTURE_PROCESS_PROOFS")
+        kind = entry["kind"]
+        if kind in ("manager", "manager-child"):
+            need(entry["unit"] == f'user@{entry["uid"]}.service' and
+                 integer(entry["manager_pid"], 1), "INVALID_FIXTURE_PROCESS_PROOFS")
+            if kind == "manager":
+                need(entry["comm"] == "systemd" and entry["pid"] == entry["manager_pid"],
+                     "INVALID_FIXTURE_PROCESS_PROOFS")
+            else:
+                need(entry["comm"] == "(sd-pam)" and entry["ppid"] == entry["manager_pid"] and
+                     entry["pid"] != entry["manager_pid"], "INVALID_FIXTURE_PROCESS_PROOFS")
+        else:
+            need(kind == "user-unit" and entry["manager_pid"] is None,
+                 "INVALID_FIXTURE_PROCESS_PROOFS")
+        result[entry["pid"]] = dict(entry)
+    return result
+
+
+def process_stat(proc):
+    """Read only PID/state/parent/start identity and comm from proc."""
+    pid = int(proc.name)
+    # comm can contain spaces or closing parentheses. The final delimiter
+    # separates it from the numeric/tail stat fields (state is field 3).
+    raw = (proc / "stat").read_text()
+    prefix, sep, tail = raw.partition(" (")
+    command, end, rest = tail.rpartition(") ")
+    fields = rest.split()
+    comm = (proc / "comm").read_text().removesuffix("\n")
+    need(sep and end and prefix == str(pid) and command == comm and len(fields) >= 20 and
+         len(fields[0]) == 1 and fields[1].isascii() and fields[1].isdecimal() and
+         fields[19].isascii() and fields[19].isdecimal(), "PROCESS_CHECK_UNAVAILABLE")
+    return {"pid": pid, "uid": proc.stat().st_uid, "ppid": int(fields[1]),
+            "start_ticks": int(fields[19]), "comm": comm, "state": fields[0]}
+
+
+def process_identity(proc):
+    """Exact approved identity metadata; no command arguments or environment."""
+    observed = process_stat(proc)
+    cgroup = (proc / "cgroup").read_text().removesuffix("\n")
+    need(cgroup.startswith("0::") and (cgroup[3:] == "/" or cgroup_path(cgroup[3:])),
+         "PROCESS_CHECK_UNAVAILABLE")
+    return {**observed, "cgroup": cgroup[3:]}
+
+
 class Backend:
     """External facts, plus a deliberately disabled production apply runner.
 
@@ -152,10 +225,29 @@ class Backend:
     """
     live_apply = False
 
-    def __init__(self, root=None, *, fixture_toolchain_root=None):
+    def __init__(self, root=None, *, fixture_toolchain_root=None,
+                 fixture_process_proofs=None, fixture_proc_root=None):
         self.root = Path.home() / ".cache/bdrpg" if root is None else Path(root)
         self.fixture_toolchain_root = (Path(fixture_toolchain_root)
                                        if fixture_toolchain_root is not None else None)
+        need(fixture_process_proofs is None and fixture_proc_root is None or
+             self.fixture_apply_allowed(), "LIVE_APPLY_DISABLED")
+        self._fixture_process_proofs = (None if fixture_process_proofs is None else
+                                        validate_process_proofs(fixture_process_proofs))
+        need(fixture_proc_root is None or fixture_process_proofs is not None,
+             "INVALID_FIXTURE_PROCESS_PROOFS")
+        self._fixture_proc_root = Path("/proc") if fixture_proc_root is None else Path(fixture_proc_root)
+        self.fixture_process_proofs_used = set()
+
+    @property
+    def fixture_process_proofs_sha256(self):
+        proofs = self._fixture_process_proofs or {}
+        return sha(canonical([proofs[pid] for pid in sorted(proofs)]))
+
+    def fixture_process_proof_use(self):
+        return {"approved_sha256": self.fixture_process_proofs_sha256,
+                "used_count": len(self.fixture_process_proofs_used),
+                "used_pid_set_sha256": sha(canonical(sorted(self.fixture_process_proofs_used)))}
 
     def fixture_apply_allowed(self):
         production = Path.home() / ".cache/bdrpg"
@@ -344,8 +436,116 @@ class Backend:
         need(len(data) == int(size), "EVIDENCE_BLOB_SIZE_MISMATCH")
         return data
 
+    def verify_fixture_process_scope(self, proof):
+        """Verify exact approved unit against the live systemd manager."""
+        manager = proof["kind"] != "user-unit"
+        args = ["systemctl", *([] if manager else ["--user"]), "show", proof["unit"],
+                "--property=Id,ActiveState,ControlGroup" + (",MainPID" if manager else "")]
+        fields = {}
+        for line in self.run(args).stdout.decode("utf-8").splitlines():
+            key, sep, value = line.partition("=")
+            need(sep and key not in fields, "PROCESS_CHECK_UNAVAILABLE")
+            fields[key] = value
+        expected = {"Id": proof["unit"], "ActiveState": "active",
+                    "ControlGroup": proof["control_group"]}
+        if manager:
+            expected["MainPID"] = str(proof["manager_pid"])
+        need(fields == expected, "PROCESS_CHECK_UNAVAILABLE")
+
+    def fixture_process_hold(self, paths):
+        """Only the isolated synthetic witness may prove opaque nonproject identities.
+
+        Inspect both accessible path fields before considering an exception.
+        An unknown identity, reused PID, changed unit, unreadable live path of
+        another kind, or any build/editor/relevant path remains a HOLD.
+        """
+        need(self.fixture_apply_allowed() and self._fixture_process_proofs is not None,
+             "LIVE_APPLY_DISABLED")
+        identity_fields = ("pid", "uid", "ppid", "start_ticks", "comm", "cgroup")
+        try:
+            for proc in self._fixture_proc_root.iterdir():
+                if not proc.name.isdecimal() or int(proc.name) == os.getpid():
+                    continue
+                try:
+                    if proc.stat().st_uid != os.getuid():
+                        continue
+                    comm = (proc / "comm").read_text().removesuffix("\n")
+                    if comm in BUILD_OR_EDITOR_COMM:
+                        return "COMPETING_BUILD_OR_EDITOR"
+                    proof = self._fixture_process_proofs.get(int(proc.name))
+                    # Read exact full identity only for explicitly approved
+                    # PIDs. Unlisted readable processes need no cgroup probe.
+                    before = process_identity(proc) if proof is not None else None
+                    if before is not None:
+                        if before["uid"] != os.getuid():
+                            return "PROCESS_CHECK_UNAVAILABLE"
+                        if before["comm"] in BUILD_OR_EDITOR_COMM:
+                            return "COMPETING_BUILD_OR_EDITOR"
+                    inaccessible = False
+                    missing = False
+                    for item in ("cwd", "exe"):
+                        try:
+                            observed = Path(os.readlink(proc / item))
+                            if any(contains(path, observed) for path in paths):
+                                return "RELEVANT_PROCESS_ACTIVE"
+                        except FileNotFoundError:
+                            missing = True
+                        except PermissionError:
+                            inaccessible = True
+                    if missing:
+                        # Only a confirmed gone task or still identical zombie
+                        # lacks these links legitimately. Do not excuse live
+                        # missing metadata with an opaque-process proof.
+                        if not inaccessible:
+                            after = process_identity(proc) if before is not None else process_stat(proc)
+                            if (after["state"] == "Z" and after["uid"] == os.getuid() and
+                                    after["comm"] == comm and (before is None or
+                                    all(before[key] == after[key] for key in identity_fields))):
+                                continue
+                        return "PROCESS_CHECK_UNAVAILABLE"
+                    if not inaccessible:
+                        continue
+                    if proof is None or any(before[key] != proof[key] for key in identity_fields):
+                        return "PROCESS_CHECK_UNAVAILABLE"
+                    self.verify_fixture_process_scope(proof)
+                    after = process_identity(proc)
+                    if any(after[key] != before[key] for key in identity_fields):
+                        return "PROCESS_CHECK_UNAVAILABLE"
+                    # Recheck both paths: a process that changed directory/exe
+                    # while we checked its unit may have become readable and
+                    # relevant. At least originally denied metadata must still
+                    # be denied to record a used exception.
+                    denied_again = False
+                    for item in ("cwd", "exe"):
+                        try:
+                            observed = Path(os.readlink(proc / item))
+                            if any(contains(path, observed) for path in paths):
+                                return "RELEVANT_PROCESS_ACTIVE"
+                        except PermissionError:
+                            denied_again = True
+                        except FileNotFoundError:
+                            return "PROCESS_CHECK_UNAVAILABLE"
+                    final = process_identity(proc)
+                    if any(final[key] != before[key] for key in identity_fields):
+                        return "PROCESS_CHECK_UNAVAILABLE"
+                    if denied_again:
+                        self.fixture_process_proofs_used.add(before["pid"])
+                except FileNotFoundError:
+                    # A task which really left /proc is harmless; partial
+                    # metadata failure on a still-existing entry is not.
+                    try:
+                        proc.stat()
+                    except FileNotFoundError:
+                        continue
+                    return "PROCESS_CHECK_UNAVAILABLE"
+        except (Hold, OSError, ValueError, UnicodeError):
+            return "PROCESS_CHECK_UNAVAILABLE"
+        return None
+
     def process_hold(self, paths):
         """No cmdline/env/history reads. CWD/executable and comm only, same UID."""
+        if self._fixture_process_proofs is not None:
+            return self.fixture_process_hold(paths)
         try:
             for proc in Path("/proc").iterdir():
                 if not proc.name.isdecimal() or int(proc.name) == os.getpid():
@@ -354,7 +554,7 @@ class Backend:
                     if proc.stat().st_uid != os.getuid():
                         continue
                     comm = (proc / "comm").read_text().strip()
-                    if comm in {"cargo", "rustup", "rustc", "clippy-driver", "bdrpg-editor"}:
+                    if comm in BUILD_OR_EDITOR_COMM:
                         return "COMPETING_BUILD_OR_EDITOR"
                     for item in ("cwd", "exe"):
                         try:
@@ -803,7 +1003,10 @@ def validate_attempt(attempt, record):
     keys = {"id", "attempt_id", "epoch", "record_sha256", "plan_sha256", "plan",
             "stage", "reason", "created_at", "updated_at", "before", "after",
             "protection", "dryrun", "clean"}
-    need(isinstance(attempt, dict) and set(attempt) == keys and
+    # Earlier draft journal receipts remain readable; only the new plan
+    # format may produce an attempt with this fixture-process observation.
+    need(isinstance(attempt, dict) and set(attempt) in
+         (keys, keys | {"fixture_process_proof_use"}) and
          attempt["id"] == record["id"] and valid_hex(attempt["attempt_id"], ID) and
          attempt["epoch"] == record["epoch"] and
          attempt["record_sha256"] == sha(canonical(record)) and
@@ -822,6 +1025,14 @@ def validate_attempt(attempt, record):
          valid_hex(plan_data.get("tool_sha256"), HEX64) and
          sha(canonical({k: v for k, v in plan_data.items() if k != "plan_sha256"})) ==
          attempt["plan_sha256"], "INVALID_APPLY_PLAN")
+    proof_use = attempt.get("fixture_process_proof_use")
+    proof_hash = plan_data.get("fixture_process_proofs_sha256")
+    need((proof_use is None and proof_hash is None and "fixture_process_proof_use" not in attempt) or
+         (isinstance(proof_use, dict) and set(proof_use) ==
+          {"approved_sha256", "used_count", "used_pid_set_sha256"} and
+          valid_hex(proof_hash, HEX64) and proof_use["approved_sha256"] == proof_hash and
+          integer(proof_use["used_count"]) and proof_use["used_count"] <= 128 and
+          valid_hex(proof_use["used_pid_set_sha256"], HEX64)), "INVALID_FIXTURE_PROCESS_PROOF_USE")
     protect = attempt["protection"]
     need(isinstance(protect, dict) and set(protect) ==
          {"parent_chain_sha256", "selected_chain_sha256", "complement_sha256",
@@ -1035,6 +1246,7 @@ def plan(backend, record, worktree, master, evidence_tip, receipt, pr):
     if backend.live_apply is True:
         exact["apply_protocol"] = APPLY_PROTOCOL
         exact["tool_sha256"] = sha(Path(__file__).read_bytes())
+        exact["fixture_process_proofs_sha256"] = backend.fixture_process_proofs_sha256
     exact["plan_sha256"] = sha(canonical(exact))
     return exact
 
@@ -1141,7 +1353,7 @@ def report(backend, data, args, *, own_attempt=None):
                     for key in ("master", "evidence_tip", "receipt_sha256", "evidence_pin",
                                 "pr_head", "merge_commit", "cwd", "dry_run_argv",
                                 "proposed_clean_argv", "source_head", "plan_sha256",
-                                "apply_protocol", "tool_sha256"):
+                                "apply_protocol", "tool_sha256", "fixture_process_proofs_sha256"):
                         row.pop(key, None)
                     row.update(status="HOLD", reason="FREE_SPACE_GUARD_UNAVAILABLE")
     if not rows and (args.id or args.target):
@@ -1152,7 +1364,8 @@ def report(backend, data, args, *, own_attempt=None):
 
 PLAN_FIELDS = ("record_sha256", "epoch", "master", "evidence_tip", "receipt_sha256",
                "evidence_pin", "pr_head", "merge_commit", "cwd", "dry_run_argv",
-               "proposed_clean_argv", "source_head", "apply_protocol", "tool_sha256", "plan_sha256")
+               "proposed_clean_argv", "source_head", "apply_protocol", "tool_sha256",
+               "fixture_process_proofs_sha256", "plan_sha256")
 
 
 def selected_root(backend, record):
@@ -1364,9 +1577,12 @@ def run_logged(backend, attempt, kind, plan_data, save, gate):
 
 def public_attempt(attempt):
     # Historical receipts include only hashes and observations; no action argv.
-    return {k: attempt[k] for k in ("attempt_id", "epoch", "record_sha256", "plan_sha256",
-                                   "stage", "reason", "created_at", "updated_at",
-                                   "before", "after", "dryrun", "clean")}
+    public = {k: attempt[k] for k in ("attempt_id", "epoch", "record_sha256", "plan_sha256",
+                                     "stage", "reason", "created_at", "updated_at",
+                                     "before", "after", "dryrun", "clean")}
+    if "fixture_process_proof_use" in attempt:
+        public["fixture_process_proof_use"] = attempt["fixture_process_proof_use"]
+    return public
 
 
 def verify_completed(backend, record, attempt):
@@ -1382,7 +1598,9 @@ def current_apply_plan(backend, data, record, expected, own_attempt=None):
     row = current["records"][0]
     need(row["status"] == "ELIGIBLE", row["reason"])
     need(row["plan_sha256"] == expected and row.get("apply_protocol") == APPLY_PROTOCOL and
-         valid_hex(row.get("tool_sha256"), HEX64), "APPLY_PLAN_CHANGED_OR_NOT_EXECUTABLE")
+         valid_hex(row.get("tool_sha256"), HEX64) and
+         row.get("fixture_process_proofs_sha256") == backend.fixture_process_proofs_sha256,
+         "APPLY_PLAN_CHANGED_OR_NOT_EXECUTABLE")
     fields = {k: row[k] for k in PLAN_FIELDS}
     need(valid_space(current["free_space"]) and
          integer(current["free_space"]["conservative_available_bytes"], FLOOR), "FREE_SPACE_GUARD_UNAVAILABLE")
@@ -1409,6 +1627,7 @@ def apply(backend, data, record, args, save):
         "record_sha256": sha(canonical(record)), "plan_sha256": expected, "plan": plan_data,
         "stage": "PREPARED", "reason": "INTENT_PERSISTED", "created_at": now, "updated_at": now,
         "before": free, "after": None, "dryrun": None, "clean": None, "protection": protection,
+        "fixture_process_proof_use": backend.fixture_process_proof_use(),
     }
     # v1 remains byte-for-byte read compatible. Migrate only on an explicit
     # eligible attempt. The existing registration, epoch and commitment stay.
@@ -1419,6 +1638,14 @@ def apply(backend, data, record, args, save):
     save()
     launched = False
 
+    def record_process_proof_use():
+        # The approved private manifest is bound to the plan. Only the
+        # observed count and PID-set digest, not the identities, are journaled.
+        current = backend.fixture_process_proof_use()
+        need(current["approved_sha256"] == plan_data["fixture_process_proofs_sha256"],
+             "FIXTURE_PROCESS_PROOF_SET_CHANGED")
+        attempt["fixture_process_proof_use"] = current
+
     def gate(before_clean=False):
         quick_apply_gate(backend, record, protection, save, plan_data["tool_sha256"])
         reason = backend.process_hold([backend.root / record["worktree"], backend.root / record["target"]])
@@ -1426,12 +1653,17 @@ def apply(backend, data, record, args, save):
         space = backend.free_space()
         need(valid_space(space) and integer(space["conservative_available_bytes"], FLOOR),
              "FREE_SPACE_GUARD_UNAVAILABLE")
+        record_process_proof_use()
         if before_clean:
             attempt["before"] = space
-            save()
+        save()
         last_identity_gate(backend, record, protection, save, plan_data["tool_sha256"])
+        need(backend.fixture_process_proofs_sha256 == plan_data["fixture_process_proofs_sha256"],
+             "FIXTURE_PROCESS_PROOF_SET_CHANGED")
 
     def transition(stage, reason):
+        if backend.fixture_process_proofs_sha256 == plan_data["fixture_process_proofs_sha256"]:
+            record_process_proof_use()
         attempt.update(stage=stage, reason=reason, updated_at=backend.now())
         save()
 

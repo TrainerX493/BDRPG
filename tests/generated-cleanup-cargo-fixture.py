@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -81,8 +82,9 @@ class SyntheticBackend(cleanup.Backend):
     """
     live_apply = True
 
-    def __init__(self, root, toolchain_root, worktree):
-        super().__init__(root=root, fixture_toolchain_root=toolchain_root)
+    def __init__(self, root, toolchain_root, worktree, proofs):
+        super().__init__(root=root, fixture_toolchain_root=toolchain_root,
+                         fixture_process_proofs=proofs)
         self.live_apply = True
         self.worktree = worktree
         self.source_head = None
@@ -151,7 +153,8 @@ def invoke(backend, *args):
 
 
 def build(backend, scratch, worktree, real_cache, target, name, options):
-    need(backend.process_hold([worktree, target]) is None, "competing process")
+    reason = backend.process_hold([worktree, target])
+    need(reason is None, "process guard: " + str(reason))
     space = backend.free_space()
     need(space.get("conservative_available_bytes") is not None and
          space["conservative_available_bytes"] >= cleanup.FLOOR + 128 * 1024**2,
@@ -189,14 +192,44 @@ def build(backend, scratch, worktree, real_cache, target, name, options):
     return receipt
 
 
+def load_reviewed_process_proofs(real_cache, path_text, expected_hash):
+    path = Path(path_text)
+    need(re.fullmatch(r"[0-9a-f]{64}", expected_hash) is not None,
+         "missing exact reviewed process proof hash")
+    need(path.is_absolute() and path.parent.parent == real_cache and
+         path.parent.name.startswith("review-i410-process-proof.") and
+         path.name == "approved-processes.json" and path.resolve(strict=True) == path,
+         "process proof must be a dedicated private reviewed fixture file")
+    st = path.parent.lstat()
+    need(stat.S_ISDIR(st.st_mode) and st.st_uid == os.getuid() and
+         stat.S_IMODE(st.st_mode) == 0o700, "process proof parent not private")
+    st = path.lstat()
+    need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and
+         stat.S_IMODE(st.st_mode) == 0o600 and st.st_nlink == 1,
+         "process proof file not private")
+    data = cleanup.own_file(path)
+    need(sha(data) == expected_hash, "reviewed process proof hash changed")
+    proofs = cleanup.strict_json(data)
+    need(isinstance(proofs, list), "expected reviewed identity list")
+    return proofs, data
+
+
 def main():
-    if sys.argv[1:] != ["--run-new-synthetic-fixture"]:
+    args = sys.argv[1:]
+    if (len(args) != 5 or args[0:2] != ["--run-new-synthetic-fixture", "--approved-processes"]
+            or args[3] != "--sha256"):
         print("Not run. Explicit opt-in: python3 -IB tests/generated-cleanup-cargo-fixture.py "
-              "--run-new-synthetic-fixture", file=sys.stderr)
+              "--run-new-synthetic-fixture --approved-processes PRIVATE_REVIEWED_FILE "
+              "--sha256 EXACT_REVIEWED_SHA", file=sys.stderr)
         return 2
     real_cache = Path.home() / ".cache/bdrpg"
     need(real_cache.is_dir() and not real_cache.is_symlink(), "installed cache unavailable")
+    proofs, proof_bytes = load_reviewed_process_proofs(real_cache, args[2], args[4])
     scratch = Path(tempfile.mkdtemp(prefix="review-i410-actual-fixture.", dir=real_cache))
+    proof_copy = scratch / "approved-processes.json"
+    with proof_copy.open("xb") as handle:
+        os.chmod(proof_copy, 0o600)
+        handle.write(proof_bytes)
     print(f"New synthetic fixture: {scratch}", flush=True)
     root = scratch / "fixture-root"
     worktree = root / "worktrees/fixture"
@@ -207,7 +240,7 @@ def main():
         '[package]\nname = "generated_retirement_fixture"\nversion = "0.1.0"\nedition = "2024"\n')
     (worktree / "desktop/src/lib.rs").write_text("pub fn value() -> u32 { 42 }\n")
     target = worktree / "desktop/target"
-    backend = SyntheticBackend(root, real_cache, worktree)
+    backend = SyntheticBackend(root, real_cache, worktree, proofs)
 
     # Real fixture metadata. The remote configuration is an identity string only;
     # no remote is contacted. All Git writes and Cargo output are under scratch.
@@ -307,8 +340,16 @@ def main():
     (scratch / "post-report.json").write_bytes(json_bytes(final))
     need(final["records"][0]["status"] == "ABSENT" and final["records"][0]["reason"] == "APPLIED",
          "expected recorded absence")
+    used = sorted(backend.fixture_process_proofs_used)
+    need(set(used) <= {proof["pid"] for proof in proofs}, "unreviewed process observed")
+    (scratch / "used-process-proofs.json").write_bytes(json_bytes(used))
+    os.chmod(scratch / "used-process-proofs.json", 0o600)
     summary = {"fixture_only": True, "no_live_github_or_registry": True,
                "actual_cleanup_invocations": len(backend.executions),
+               "approved_process_proof_file_sha256": sha(proof_bytes),
+               "approved_process_proof_set_sha256": backend.fixture_process_proofs_sha256,
+               "approved_process_count": len(proofs), "used_process_count": len(used),
+               "used_process_ids_sha256": sha(json_bytes(used)),
                "plan_sha256": row["plan_sha256"], "selected_profile_absent": True,
                "protected_release_hashes_match": True, "marker_hashes_match": True,
                "source_clean": True, "idempotence_no_new_command": True,

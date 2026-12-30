@@ -1666,5 +1666,295 @@ class ActualApplyEntryPointTests(unittest.TestCase):
             self.assertFalse(sentinel.exists())
 
 
+class FixtureProcessProofTests(unittest.TestCase):
+    """Exercise the exact process predicate with synthetic proc/systemctl facts.
+
+    No access to live /proc or systemd; every process field, permission fault
+    and unit state is a disposable fixture observation. The actual parser and
+    relevance predicate, not a mocked process_hold result, are under test.
+    """
+
+    MANAGER = 41001
+    CHILD = 41002
+    APP = 41003
+    UNKNOWN = 41004
+
+    class ProofBackend(cleanup.Backend):
+        live_apply = True
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="generated-cleanup-fixture-process-")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "cache"
+        self.root.mkdir()
+        self.proc = self.root / "proc"
+        self.proc.mkdir()
+        self.worktree = self.root / "worktrees" / "fixture"
+        self.target = self.worktree / "desktop" / "target"
+        self.target.mkdir(parents=True)
+        self.unrelated = self.root / "unrelated"
+        self.unrelated.mkdir()
+        self.uid = os.getuid()
+        self.manager_unit = f"user@{self.uid}.service"
+        self.manager_group = f"/user.slice/user-{self.uid}.slice/{self.manager_unit}"
+        self.app_unit = "app-fixture.scope"
+        self.app_group = self.manager_group + "/app.slice/" + self.app_unit
+        self.scopes = {
+            (False, self.manager_unit): {
+                "Id": self.manager_unit, "ActiveState": "active",
+                "ControlGroup": self.manager_group, "MainPID": str(self.MANAGER),
+            },
+            (True, self.app_unit): {
+                "Id": self.app_unit, "ActiveState": "active", "ControlGroup": self.app_group,
+            },
+        }
+        self.links = {}
+        self.queries = []
+        self.systemctl_hook = None
+        self.systemctl_exit = 0
+        self.systemctl_output = None
+
+    def proof(self, pid, *, kind="user-unit", comm=None):
+        if kind in ("manager", "manager-child"):
+            group, unit = self.manager_group, self.manager_unit
+            cgroup = group + "/init.scope"
+            manager = self.MANAGER
+            ppid = 1 if kind == "manager" else manager
+            comm = comm or ("systemd" if kind == "manager" else "(sd-pam)")
+        else:
+            group, unit = self.app_group, self.app_unit
+            cgroup = group
+            manager = None
+            ppid = 1
+            comm = comm or "fixture-app"
+        return {"pid": pid, "uid": self.uid, "ppid": ppid,
+                "start_ticks": pid + 1000, "comm": comm, "cgroup": cgroup,
+                "kind": kind, "unit": unit, "control_group": group,
+                "manager_pid": manager}
+
+    def observed(self, proof, *, cwd=None, exe=None, **changes):
+        facts = {**proof, **changes}
+        proc = self.proc / str(proof["pid"])
+        proc.mkdir(exist_ok=True)
+        # Linux stat fields: pid, parenthesized comm, state, ppid, fields
+        # 5..21, then starttime (22). Nested parentheses in (sd-pam) are real.
+        fields = [str(facts["pid"]), "(" + facts["comm"] + ")", "S",
+                  str(facts["ppid"]), *(["0"] * 17), str(facts["start_ticks"]), "0"]
+        (proc / "stat").write_text(" ".join(fields) + "\n")
+        (proc / "comm").write_text(facts["comm"] + "\n")
+        (proc / "cgroup").write_text("0::" + facts["cgroup"] + "\n")
+        self.links[proc / "cwd"] = PermissionError("synthetic cwd denial") if cwd is None else cwd
+        self.links[proc / "exe"] = PermissionError("synthetic exe denial") if exe is None else exe
+
+    def run_unit(self, argv, cwd=None, allow_failure=False):
+        self.assertIsNone(cwd)
+        args = list(argv)
+        user = "--user" in args
+        unit = args[args.index("show") + 1]
+        self.assertEqual(args, ["systemctl", *(["--user"] if user else []), "show", unit,
+                               "--property=Id,ActiveState,ControlGroup" + ("" if user else ",MainPID")])
+        self.assertIn((user, unit), self.scopes)
+        self.queries.append((user, unit))
+        facts = self.scopes[(user, unit)]
+        body = self.systemctl_output
+        if body is None:
+            body = ("\n".join(f"{key}={value}" for key, value in facts.items()) + "\n").encode()
+        if self.systemctl_hook is not None:
+            self.systemctl_hook()
+        if self.systemctl_exit and not allow_failure:
+            # Match Backend.run's nonzero command contract; no real systemctl.
+            raise cleanup.Hold("EXTERNAL_CHECK_FAILED")
+        return subprocess.CompletedProcess(argv, self.systemctl_exit, stdout=body, stderr=b"")
+
+    def scan(self, proofs):
+        backend = self.ProofBackend(root=self.root, fixture_process_proofs=proofs,
+                                    fixture_proc_root=self.proc)
+        original_iterdir = Path.iterdir
+
+        def iterdir(path):
+            # A bug ignoring the fixture root must fail, never read live proc.
+            self.assertEqual(path, self.proc, "unexpected actual process directory")
+            return original_iterdir(path)
+
+        def readlink(path, *args, **kwargs):
+            self.assertIn(Path(path), self.links, "unexpected actual process link")
+            result = self.links[Path(path)]
+            if isinstance(result, BaseException):
+                raise result
+            return str(result)
+
+        with mock.patch.object(Path, "iterdir", iterdir), \
+                mock.patch.object(cleanup.os, "readlink", side_effect=readlink), \
+                mock.patch.object(backend, "run", side_effect=self.run_unit), \
+                mock.patch.object(subprocess, "run", side_effect=AssertionError("actual process command")):
+            disposition = backend.process_hold([self.worktree, self.target])
+        return disposition, backend
+
+    def test_exact_inaccessible_manager_child_and_app_scope_are_fixture_only_proved(self):
+        manager = self.proof(self.MANAGER, kind="manager")
+        child = self.proof(self.CHILD, kind="manager-child")
+        app = self.proof(self.APP)
+        self.observed(manager, exe=self.unrelated / "systemd")
+        self.observed(child)
+        self.observed(app, cwd=self.unrelated)
+        disposition, backend = self.scan([app, child, manager])
+        self.assertIsNone(disposition)
+        self.assertEqual(backend.fixture_process_proofs_used, {self.MANAGER, self.CHILD, self.APP})
+        self.assertIn((False, self.manager_unit), self.queries)
+        self.assertIn((True, self.app_unit), self.queries)
+        self.assertRegex(backend.fixture_process_proofs_sha256, r"^[0-9a-f]{64}$")
+
+    def test_unknown_and_reused_or_changed_process_identity_still_hold(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        unknown = self.proof(self.UNKNOWN, comm="unknown-fixture")
+        self.observed(unknown)
+        disposition, _ = self.scan([app])
+        self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+        # The unknown was not rendered benign by a nearby known app scope.
+        (self.proc / str(self.UNKNOWN)).rename(self.root / "unlisted-process-fixture")
+        for change in ({"start_ticks": app["start_ticks"] + 1},
+                       {"cgroup": app["cgroup"] + "/changed.scope"},
+                       {"ppid": app["ppid"] + 1},
+                       {"comm": "different-fixture-app"}):
+            with self.subTest(change=change):
+                self.observed(app, **change)
+                disposition, backend = self.scan([app])
+                self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+                self.assertNotIn(self.APP, backend.fixture_process_proofs_used)
+
+    def test_live_systemd_unit_proof_cannot_be_stale_or_unknown(self):
+        manager = self.proof(self.MANAGER, kind="manager")
+        self.observed(manager)
+        original = dict(self.scopes[(False, self.manager_unit)])
+        for changes in ({"ActiveState": "inactive"},
+                        {"MainPID": str(self.MANAGER + 1)},
+                        {"ControlGroup": self.manager_group + "/changed"},
+                        {"Id": "unrelated.service"}):
+            with self.subTest(changes=changes):
+                self.scopes[(False, self.manager_unit)] = {**original, **changes}
+                disposition, backend = self.scan([manager])
+                self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+                self.assertNotIn(self.MANAGER, backend.fixture_process_proofs_used)
+        self.scopes[(False, self.manager_unit)] = original
+        self.systemctl_exit = 1
+        self.assertEqual(self.scan([manager])[0], "PROCESS_CHECK_UNAVAILABLE")
+        self.systemctl_exit = 0
+        self.systemctl_output = b"unexpected systemd unit output\n"
+        self.assertEqual(self.scan([manager])[0], "PROCESS_CHECK_UNAVAILABLE")
+        self.systemctl_output = None
+        # Even the initially exact PID may be reused during the live unit query.
+        self.systemctl_hook = lambda: self.observed(manager, start_ticks=manager["start_ticks"] + 1)
+        disposition, backend = self.scan([manager])
+        self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+        self.assertNotIn(self.MANAGER, backend.fixture_process_proofs_used)
+
+    def test_approved_process_still_holds_readable_relevant_cwd_or_executable(self):
+        app = self.proof(self.APP)
+        for cwd, exe in ((self.worktree, None), (None, self.target / "fixture-bin")):
+            with self.subTest(cwd=cwd, exe=exe):
+                self.observed(app, cwd=cwd, exe=exe)
+                disposition, _ = self.scan([app])
+                self.assertEqual(disposition, "RELEVANT_PROCESS_ACTIVE")
+        # Also catch a relevant path that becomes readable during scope proof.
+        self.observed(app)
+        self.systemctl_hook = lambda: self.observed(app, cwd=self.worktree)
+        disposition, backend = self.scan([app])
+        self.assertEqual(disposition, "RELEVANT_PROCESS_ACTIVE")
+        self.assertNotIn(self.APP, backend.fixture_process_proofs_used)
+
+    def test_competing_build_editor_still_holds_even_with_exact_fixture_proof(self):
+        for comm in ("cargo", "rustup", "rustc", "clippy-driver", "bdrpg-editor"):
+            with self.subTest(comm=comm):
+                app = self.proof(self.APP, comm=comm)
+                self.observed(app, cwd=self.unrelated, exe=self.unrelated / comm)
+                disposition, backend = self.scan([app])
+                self.assertEqual(disposition, "COMPETING_BUILD_OR_EDITOR")
+                self.assertNotIn(self.APP, backend.fixture_process_proofs_used)
+
+    def test_fixture_proof_set_digest_is_bound_to_plan_and_persisted_attempt(self):
+        case = ApplyTests("test_valid_exact_selected_profiles_and_full_target_apply_once")
+        case.prepare()
+        self.addCleanup(case.doCleanups)
+        # Keep the earlier fake apply runner and fake external facts. Inject
+        # the new proof manifest via the real backend constructor only; its
+        # process_hold override deliberately claims no usage of this list.
+        app = self.proof(self.APP)
+        isolated_proc = case.fixture.root / "proc-fixture"
+        isolated_proc.mkdir()
+        def initialize(proofs):
+            cleanup.Backend.__init__(case.fixture, root=case.fixture.root,
+                                     fixture_process_proofs=proofs, fixture_proc_root=isolated_proc)
+        initialize([app])
+        first = case.case.assert_eligible(case.record_id)
+        self.assertEqual(first["fixture_process_proofs_sha256"],
+                         digest(json.dumps([app], sort_keys=True, separators=(",", ":")).encode()))
+        changed = {**app, "start_ticks": app["start_ticks"] + 1}
+        initialize([changed])
+        second = case.case.assert_eligible(case.record_id)
+        self.assertNotEqual(first["plan_sha256"], second["plan_sha256"])
+        self.assertNotEqual(first["fixture_process_proofs_sha256"],
+                            second["fixture_process_proofs_sha256"])
+        unchanged = case.registry.read_bytes()
+        rc, out, err = case.apply(sha=first["plan_sha256"])
+        self.assertNotEqual(rc, 0, (out, err))
+        self.assertIn("APPLY_PLAN_CHANGED_OR_NOT_EXECUTABLE", err + out)
+        self.assertEqual(case.registry.read_bytes(), unchanged)
+        self.assertFalse(case.fixture.cleanup_calls)
+        case.plan = second
+        case.fixture.prepare(case.record_id, case.path, "dev", second)
+        rc, result = case.apply_body()
+        self.assertEqual(rc, 0, result)
+        observed = {"approved_sha256": second["fixture_process_proofs_sha256"],
+                    "used_count": 0, "used_pid_set_sha256": digest(b"[]")}
+        self.assertEqual(result["attempt"]["fixture_process_proof_use"], observed)
+        self.assertEqual(case.attempt()["fixture_process_proof_use"], observed)
+        # A mismatching persisted proof-set receipt must never be trusted or
+        # cause another invocation. This is a wholly synthetic ledger edit.
+        ledger = case.ledger()
+        ledger["attempts"][case.record_id]["fixture_process_proof_use"]["approved_sha256"] = first["fixture_process_proofs_sha256"]
+        case.registry.write_text(json.dumps(ledger, sort_keys=True) + "\n")
+        calls = list(case.fixture.cleanup_calls)
+        rc, out, err = case.case.invoke("report", "--id", case.record_id)
+        self.assertNotEqual(rc, 0, (out, err))
+        self.assertIn("INVALID_FIXTURE_PROCESS_PROOF_USE", err + out)
+        self.assertEqual(case.fixture.cleanup_calls, calls)
+
+    def test_production_backend_cannot_opt_into_fixture_proofs(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        with self.assertRaises(cleanup.Hold):
+            cleanup.Backend(root=self.root, fixture_process_proofs=[app],
+                            fixture_proc_root=self.proc)
+
+
+    def test_missing_links_require_stat_confirmed_zombie_not_live_or_opaque_task(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        proc = self.proc / str(self.APP)
+        self.links[proc / "cwd"] = FileNotFoundError("synthetic missing live cwd")
+        self.links[proc / "exe"] = FileNotFoundError("synthetic missing live exe")
+        # An unlisted task has no cgroup proof. The fallback may only read
+        # stat for its state; do not require or inspect an unknown cgroup.
+        (proc / "cgroup").rename(self.root / "unlisted-cgroup-fixture")
+        disposition, _ = self.scan([])
+        self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+        stat_path = proc / "stat"
+        original = stat_path.read_text()
+        self.assertIn(") S ", original)
+        stat_path.write_text(original.replace(") S ", ") Z ", 1))
+        disposition, backend = self.scan([])
+        self.assertIsNone(disposition)
+        self.assertFalse(backend.fixture_process_proofs_used)
+        # Even exact approved identity cannot excuse a missing link in a
+        # still-live task or a second link denied by permissions.
+        self.observed(app)
+        self.links[proc / "cwd"] = FileNotFoundError("synthetic missing live cwd")
+        disposition, backend = self.scan([app])
+        self.assertEqual(disposition, "PROCESS_CHECK_UNAVAILABLE")
+        self.assertFalse(backend.fixture_process_proofs_used)
+        self.assertFalse(self.queries)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
