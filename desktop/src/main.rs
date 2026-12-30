@@ -501,7 +501,11 @@ fn main() -> ExitCode {
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         })
-        .add_systems(EguiPrimaryContextPass, ui);
+        .add_systems(EguiPrimaryContextPass, || {});
+    // Planted fault: only a debug build draws the editor.
+    if cfg!(debug_assertions) {
+        app.add_systems(EguiPrimaryContextPass, ui);
+    }
     redraw_until_pipelines_are_ready(&mut app);
     if let Some(job) = capture {
         capture::install(&mut app, job);
