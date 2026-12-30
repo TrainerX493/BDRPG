@@ -1,0 +1,13 @@
+# #416 Scoped process-review fixture prototype
+
+[Issue #416](https://github.com/TrainerX493/BDRPG/issues/416) · [PR #417](https://github.com/TrainerX493/BDRPG/pull/417) · [Durable compact actual fixture evidence](https://github.com/TrainerX493/BDRPG/tree/f2c044ec16323a090b044812a43b83fbc4964f80/pr-417).
+
+Follow-on to #406/#410 and [the real #415 default handback HOLD](https://github.com/TrainerX493/BDRPG/pull/415#issuecomment-8229822088). Inert, isolated-only prototype: exact approved private byte digest, one operation/target epoch/record/protected-receipt+PR+boot+namespace+verifier, 120s dual clock, consume nonce before live admission checks, report's two scans same attempt. The real CLI, production process predicate and registry do not call this prototype; existing production apply disabled. No actual host process/registry action or #415 retry; fixture PASS is not eligibility. Durable process-reviewed journal and actual owner-authorized scope are separate work.
+
+| Round | Reviewed commit | Verdict | Report |
+|---|---|---|---|
+| R1 | `f348542d6683f850a9c01e6c15f8a551daa21257` | CHANGES REQUIRED: 4 Medium synthetic scope/late path/nonce/target alias findings. 75 fixture tests pass, 7 controls. | [R1](https://github.com/TrainerX493/BDRPG/pull/417#issuecomment-8230157764) |
+| R1b | `df25c477358d5e5cd137474efba1ba5634c696d6` | Original four regressions HOLD. 79 fixtures and 11 intended controls pass. One separate M3b pre-admission missing proc path nonce replay remained, Medium. | [Fix](https://github.com/TrainerX493/BDRPG/pull/417#issuecomment-8230249521), [R1b](https://github.com/TrainerX493/BDRPG/pull/417#issuecomment-8230333858) |
+| R1c | `fc11a25b35668c5a2010954c19e46cea0bbc3d79` | PASS. Lexical-only synthetic capability before any I/O, exact approved nonce burned before actual fixture path checks; missing/aliased restored paths reject replay. No unresolved findings. 80/80 fixture tests, 12 new methods, 11 prior controls independently revalidated and actual new intended-failure control. | [R1c](https://github.com/TrainerX493/BDRPG/pull/417#issuecomment-8230429893) |
+
+Owner chose merge inert prototype after CI on Dec 30, 11:29 MST. Reconcile #412 current master `c1d014a7` without changing any three reviewed implementation/test/docs blobs or #412 signed/proof files. Final current exact CI remains required. Checkpoint planned `checkpoint/i416-scoped-process-review` after verified merge. Initial unique synthetic failures and exact actual control patch hashes/evidence preserved; no repeating unaffected fixtures, no real production processes or Cargo. A next scoped guarded handback/report draft requires durable journal, independently reviewed exact actual identities and owner review. Existing actual #415 lease untouched.
