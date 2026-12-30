@@ -1,6 +1,8 @@
 //! Parallel views of the shared scene, plus read-only authored custom surfaces.
 //! Nothing in this transient raster belongs to the authored map or the walker.
-use super::{visit_scene, FloorColors, Material, Plane, Profile, VOID};
+use super::{grade_walls, visit_scene, FloorColors, Material, Plane, Profile, VOID};
+use crate::inspect::Target;
+use bdrpg::dungeon::BoundaryKind;
 use bdrpg::layout::{Layout, Surface};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{Block, CompiledMap};
@@ -155,6 +157,100 @@ pub(in crate::preview) fn render_orthographic(
     let raster = rasterize_camera(map, layout, view, size, camera)?;
     let camera = camera.or_else(|| raster.fit.fitted_camera(map.dimensions().cell_meters()))?;
     Some((raster.image, camera))
+}
+
+/// Fit the actual drawn parts belonging to one live authored object, not
+/// an occupancy box or a coordinate lookup. The global Fit remains distinct.
+pub(in crate::preview) fn frame_selected_camera(
+    map: &CompiledMap,
+    layout: &Layout,
+    target: Target,
+    view: OrthographicView,
+    size: [usize; 2],
+) -> Option<OrthographicCamera> {
+    short_side(size)?;
+    let dims = map.dimensions();
+    let mut min = [f64::INFINITY; 2];
+    let mut max = [f64::NEG_INFINITY; 2];
+    let mut valid = true;
+    let mut include_part = |block: Block, profile| {
+        if !block
+            .min
+            .into_iter()
+            .zip(block.max)
+            .all(|(lo, hi)| lo.is_finite() && hi.is_finite() && lo <= hi)
+        {
+            valid = false;
+            return;
+        }
+        // Unlike a box fit, the extrema of a sloping part in Isometric
+        // must come from its actual faces (including mixed-sign corners).
+        faces(block, profile, |points| {
+            for world in points {
+                let point = view.axes(world);
+                if !world.into_iter().chain(point).all(f64::is_finite) {
+                    valid = false;
+                    continue;
+                }
+                for a in 0..2 {
+                    min[a] = min[a].min(point[a]);
+                    max[a] = max[a].max(point[a]);
+                }
+            }
+        });
+    };
+    match target {
+        Target::CustomSurface(id) => include_part(
+            custom_rectangle(
+                *layout.custom_surfaces().get(&id)?,
+                layout.subdivisions(),
+                dims,
+            ),
+            None,
+        ),
+        Target::Tile(id) => {
+            let cell = map.floors().get(&id)?;
+            // A shared smooth run has no per-floor drawn part. Do not
+            // manufacture a slab or attribute the entire run to this ID.
+            if map.graded_floor_flats(id).is_some() {
+                return None;
+            }
+            // Match visit_scene's ungraded floor slab exactly.
+            let edge = |n: f64| n * f64::from(dims.cell_mm) / 1000.;
+            let (x, y, z) = (
+                f64::from(cell.x),
+                dims.height(cell.level),
+                f64::from(cell.z),
+            );
+            include_part(
+                Block {
+                    min: [edge(x), y, edge(z)],
+                    max: [edge(x + 1.), y, edge(z + 1.)],
+                },
+                None,
+            );
+        }
+        Target::Boundary(edge, id) => {
+            // Never retarget a stale edge or ID to another authored wall,
+            // and never substitute a generated wall for an opening.
+            let plan = map
+                .boundaries()
+                .iter()
+                .find(|plan| plan.edge == edge && plan.boundary.id == id)?;
+            if !matches!(plan.boundary.kind, BoundaryKind::Wall | BoundaryKind::Door)
+                || plan.blocks.is_empty()
+            {
+                return None;
+            }
+            let slopes = grade_walls::slopes(map, [0.; 3], f64::INFINITY);
+            grade_walls::draw(map, &slopes, edge, &plan.blocks, include_part);
+        }
+        Target::Start(_) | Target::Link(_) => return None,
+    }
+    if !valid {
+        return None;
+    }
+    Fit::new(view, size, min, max)?.fitted_camera(dims.cell_meters())
 }
 
 // Match the authored-obstruction conversion in Dungeon::compile: exact for
@@ -1873,5 +1969,292 @@ mod tests {
         let (restored, _) =
             render_orthographic(&map, &Layout::default(), view, size, None).unwrap();
         assert_eq!(restored.pixels, original.pixels);
+    }
+    // Derive the selected fit from literal world vertices and independent
+    // screen axes. A correct camera has one scale and encloses every vertex.
+    fn selected_fit_matches(
+        camera: OrthographicCamera,
+        view: OrthographicView,
+        size: [usize; 2],
+        vertices: &[[f64; 3]],
+        cell_metres: f64,
+    ) {
+        assert!(camera.valid());
+        let project = |[x, y, z]: [f64; 3]| match view {
+            OrthographicView::Front => [x, -y],
+            OrthographicView::Side => [z, -y],
+            OrthographicView::Top => [x, z],
+            OrthographicView::Isometric => {
+                [(x - z) / 2_f64.sqrt(), (x + z - 2. * y) / 6_f64.sqrt()]
+            }
+        };
+        let mut min = [f64::INFINITY; 2];
+        let mut max = [f64::NEG_INFINITY; 2];
+        for &vertex in vertices {
+            let screen = project(vertex);
+            for a in 0..2 {
+                min[a] = min[a].min(screen[a]);
+                max[a] = max[a].max(screen[a]);
+            }
+        }
+        let short = size[0].min(size[1]) as f64;
+        let span = (short * (max[0] - min[0]) / (0.88 * size[0] as f64))
+            .max(short * (max[1] - min[1]) / (0.88 * size[1] as f64))
+            .max(MIN_SPAN_METRES);
+        close(camera.span, span);
+        close(
+            camera.min_span,
+            (span / 16.).min(cell_metres * 0.25).max(MIN_SPAN_METRES),
+        );
+        close(camera.max_span, (span * 16.).min(MAX_CAMERA_METRES));
+        for a in 0..2 {
+            close(camera.center[a], (min[a] + max[a]) * 0.5);
+        }
+        for &vertex in vertices {
+            let screen = project(vertex);
+            for a in 0..2 {
+                let offset = (screen[a] - camera.center[a]) * short / camera.span;
+                assert!(offset.abs() <= 0.44 * size[a] as f64 + 1e-6);
+            }
+        }
+    }
+
+    fn selection_views() -> [OrthographicView; 4] {
+        [
+            OrthographicView::Front,
+            OrthographicView::Side,
+            OrthographicView::Top,
+            OrthographicView::Isometric,
+        ]
+    }
+
+    #[test]
+    fn selected_fit_uses_typed_flat_tile_and_fractional_surface_vertices() {
+        use bdrpg::layout::{LayoutEdit, SurfaceId};
+        let dims = Dimensions {
+            cell_mm: 3001,
+            elevation_mm: 333,
+            ..Dimensions::default()
+        };
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dims),
+                Edit::SetExteriorWalls(false),
+                Edit::Layout(LayoutEdit::SetSubdivisions(6)),
+                tile(7, -2, 3, -30),
+                tile(8, 100, -100, 0),
+                // Same number, a different kind, a different place.
+                custom(7, [-6, -2], [2, 7], 37),
+            ])
+            .unwrap();
+        let map = dungeon.compile();
+        let tile_vertices: Vec<_> = [-6.002, -3.001]
+            .into_iter()
+            .flat_map(|x| [9.003, 12.004].map(|z| [x, -0.999, z]))
+            .collect();
+        let surface_vertices: Vec<_> = [-3.001, 6002. / 6000.]
+            .into_iter()
+            .flat_map(|x| [-6002. / 6000., 21007. / 6000.].map(|z| [x, 1.2321, z]))
+            .collect();
+        for view in selection_views() {
+            for size in [[241, 161], [81, 201]] {
+                let floor = frame_selected_camera(
+                    &map,
+                    dungeon.layout(),
+                    Target::Tile(NodeId(7)),
+                    view,
+                    size,
+                )
+                .unwrap();
+                let surface = frame_selected_camera(
+                    &map,
+                    dungeon.layout(),
+                    Target::CustomSurface(SurfaceId(7)),
+                    view,
+                    size,
+                )
+                .unwrap();
+                selected_fit_matches(floor, view, size, &tile_vertices, 3.001);
+                selected_fit_matches(surface, view, size, &surface_vertices, 3.001);
+                assert_ne!(floor.center, surface.center);
+                // Fit map still includes the distant tile, not the selected fit.
+                let (_, global) =
+                    render_orthographic(&map, dungeon.layout(), view, size, None).unwrap();
+                assert!(global.span > floor.span && global.span > surface.span);
+                for camera in [floor, surface] {
+                    let (image, effective) =
+                        render_orthographic(&map, dungeon.layout(), view, size, Some(camera))
+                            .unwrap();
+                    assert_eq!(effective, camera);
+                    assert!(image.pixels.iter().any(|&color| color != VOID));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn selected_fit_uses_actual_sloped_wall_and_door_vertices() {
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetExteriorWalls(false),
+                tile(1, 0, 0, 0),
+                tile(2, 1, 0, 30),
+                tile(3, 2, 0, 60),
+                Edit::SetSmoothUphill(NodeId(1), true),
+                Edit::SetSmoothUphill(NodeId(2), true),
+                side(2, Side::South, BoundaryKind::Wall, 2),
+                side(2, Side::North, BoundaryKind::Door, 3),
+            ])
+            .unwrap();
+        let map = dungeon.compile();
+        assert_eq!(map.ramps().len(), 2);
+        assert!(map.graded_floor_flats(NodeId(2)).is_some());
+        for (side, id, zs, blocks) in [
+            (Side::South, BoundaryId(2), [1.9, 2.1], 1),
+            (Side::North, BoundaryId(3), [-0.1, 0.1], 3),
+        ] {
+            let edge = map.floors()[&NodeId(2)].edge(side);
+            let plan = map
+                .boundaries()
+                .iter()
+                .find(|plan| plan.edge == edge)
+                .unwrap();
+            assert_eq!(plan.blocks.len(), blocks);
+            // The outer face corners are at x=2 and x=4, on the ramp
+            // y=.375*(x-1). The full-height wall or door jambs rise 3 m
+            // above it. All lintel and inner-jamb vertices fit within
+            // those actual sloped extremes. Mixed corners of the enclosing
+            // AABB (for instance x=2,y=4.125) are absent from the scene.
+            let vertices: Vec<_> = [(2., 0.375), (4., 1.125)]
+                .into_iter()
+                .flat_map(|(x, y)| {
+                    zs.into_iter()
+                        .flat_map(move |z| [[x, y, z], [x, y + 3., z]])
+                })
+                .collect();
+            for view in selection_views() {
+                let camera = frame_selected_camera(
+                    &map,
+                    dungeon.layout(),
+                    Target::Boundary(edge, id),
+                    view,
+                    SIZE,
+                )
+                .unwrap();
+                selected_fit_matches(camera, view, SIZE, &vertices, 2.);
+            }
+        }
+        // The selected floor itself is part of a shared run, not an exact
+        // separately drawn slab. The wall/door results do not imply a fit for it.
+        for view in selection_views() {
+            assert!(frame_selected_camera(
+                &map,
+                dungeon.layout(),
+                Target::Tile(NodeId(2)),
+                view,
+                SIZE,
+            )
+            .is_none());
+        }
+    }
+
+    #[test]
+    fn selected_fit_refuses_nonphysical_missing_and_stale_typed_targets() {
+        use bdrpg::dungeon::{Transition, TransitionId, TransitionKind};
+        use bdrpg::layout::SurfaceId;
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetExteriorWalls(true),
+                tile(1, 0, 0, 0),
+                tile(2, 4, 0, 0),
+                side(1, Side::North, BoundaryKind::Opening, 1),
+                side(1, Side::South, BoundaryKind::Wall, 2),
+                Edit::SetStart(Some(NodeId(1))),
+                Edit::AddTransition(Transition {
+                    id: TransitionId(1),
+                    from: NodeId(1),
+                    to: NodeId(2),
+                    kind: TransitionKind::Portal,
+                }),
+            ])
+            .unwrap();
+        let map = dungeon.compile();
+        let cell = map.floors()[&NodeId(1)];
+        let opening = cell.edge(Side::North);
+        let wall = cell.edge(Side::South);
+        let unbound = cell.edge(Side::East);
+        assert!(map.boundaries().iter().all(|plan| plan.edge != unbound));
+        for target in [
+            Target::Start(NodeId(1)),
+            Target::Link(TransitionId(1)),
+            Target::CustomSurface(SurfaceId(1)),
+            Target::Tile(NodeId(99)),
+            Target::Boundary(opening, BoundaryId(1)),
+            Target::Boundary(opening, BoundaryId(2)),
+            Target::Boundary(wall, BoundaryId(1)),
+            Target::Boundary(wall, BoundaryId(99)),
+            Target::Boundary(unbound, BoundaryId(2)),
+        ] {
+            assert!(
+                frame_selected_camera(
+                    &map,
+                    dungeon.layout(),
+                    target,
+                    OrthographicView::Isometric,
+                    SIZE,
+                )
+                .is_none(),
+                "{target:?}"
+            );
+        }
+        for invalid in [[0, 128], [768, 769]] {
+            assert!(frame_selected_camera(
+                &map,
+                dungeon.layout(),
+                Target::Tile(NodeId(1)),
+                OrthographicView::Top,
+                invalid,
+            )
+            .is_none());
+        }
+    }
+
+    #[test]
+    fn selected_fit_of_tiny_extreme_rectangle_stays_finite_in_all_views() {
+        use bdrpg::layout::{LayoutEdit, SurfaceId};
+        let dims = Dimensions {
+            cell_mm: 2,
+            door_width_mm: 1,
+            wall_thickness_mm: 1,
+            body_width_mm: 1,
+            ..Dimensions::default()
+        };
+        let density = 65534;
+        let far = i64::from(i32::MAX) * i64::from(density);
+        let dungeon = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dims),
+                Edit::Layout(LayoutEdit::SetSubdivisions(density)),
+                custom(7, [far, -far], [far + 1, -far + 1], -10),
+            ])
+            .unwrap();
+        let map = dungeon.compile();
+        for view in selection_views() {
+            let size = [81, 61];
+            let camera = frame_selected_camera(
+                &map,
+                dungeon.layout(),
+                Target::CustomSurface(SurfaceId(7)),
+                view,
+                size,
+            )
+            .unwrap();
+            assert!(camera.valid());
+            close(camera.span, MIN_SPAN_METRES);
+            let (image, effective) =
+                render_orthographic(&map, dungeon.layout(), view, size, Some(camera)).unwrap();
+            assert_eq!(effective, camera);
+            assert!(image.pixels.iter().any(|&p| p == CUSTOM_SURFACE));
+        }
     }
 }

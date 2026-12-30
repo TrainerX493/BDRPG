@@ -1213,6 +1213,7 @@ impl Playback {
             if geometry.show(
                 ui,
                 session,
+                selection,
                 &mut self.geometry_press,
                 allow_blocker,
                 cancelled_primary,
