@@ -1,0 +1,82 @@
+{
+  "scope": "Actual historical useful registered type-check producer, not current post-413 type-check evidence. Target registered before Cargo created it; no extra build for pilot. Source and exact outputs kept sealed without use. Report-only, no live deletion or enablement.",
+  "schema": "bdrpg-generated-producer-evidence-v1",
+  "registration_id": "68543b98af79473298ce40c681284151",
+  "epoch": 1,
+  "pr": 415,
+  "source_head": "4d410f92f90e698a32f6fe7a9d190a8c9a3ea2f7",
+  "source_tree": "1b6bba05e582cd5ff28c8bb9543cb393c985dc22",
+  "source_parents": [
+    "8cfca46ddf43f3dd4402a9868da88037073c7126",
+    "378e90d7f04868f92c7fefe890f5b3d16dfc02f3"
+  ],
+  "pin": "1.100.1",
+  "manifest": "desktop/Cargo.toml",
+  "profile": "dev",
+  "registration_created_at": 1798627595,
+  "producer_sha256": "12fcf26a17455155146dc16219fcccefd71d2871303c80321d38e32d39255fcf",
+  "registration_raw_sha256": "804a2ad45dc8fa0869d6e79c49a9fbb17ff710072556875352ac73f00c16cdb8",
+  "seal_raw_sha256": "83c8264cf92b95c43a7466deccccf28450c85721b6e4d8501479089ac1885611",
+  "sealed_at": 1798627914,
+  "marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+  "rustc_info_sha256": "ef6d3d39e7572a3b7479f2eb96e75d151a0e5cbded9456a8aff90a4c57ba0347",
+  "raw_receipt_manifest_sha256": "5f6507fd3fe6d9ffb3a4d97723100a8d96d56247aab9c62671a44c9b0a370980",
+  "commands": [
+    {
+      "stage": "default",
+      "command": "cargo check --locked --offline --all-targets --target-dir <registered private target>",
+      "guard": "systemd-run --user --scope MemoryMax=6G MemorySwapMax=0; CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true; pinned Rust 1.100.1",
+      "start_utc": "2026-12-30T10:49:00+00:00",
+      "end_utc": "2026-12-30T10:50:05+00:00",
+      "exit": 0,
+      "seconds": 65,
+      "disk_before": {
+        "epoch": 1798627740,
+        "statfs": 9041072128,
+        "btrfs_min": 8559775744
+      },
+      "disk_after": {
+        "epoch": 1798627805,
+        "statfs": 8741904384,
+        "btrfs_min": 8260608000
+      },
+      "minimum_floor_bytes": 6442450944,
+      "reserve_bytes": 805306368,
+      "completion": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 04s",
+      "raw_log_sha256": {
+        "types-default.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "types-default.stderr.log": "2403b7041fc978011e58085622f03c5d1b28bac6007888e595074125a6f409ac"
+      },
+      "raw_receipt_sha256": "e1df992e4b3c21eaccf52cc78401cf50feca0ef9c3a717852f3225d5aa6c746d",
+      "raw_post_receipt_sha256": "b89dcfc49e05c4edfe996edc38a0fe54e49714748e16fe743210d07360b4a735"
+    },
+    {
+      "stage": "remote",
+      "command": "cargo check --locked --offline --all-targets --target-dir <registered private target> --features remote",
+      "guard": "systemd-run --user --scope MemoryMax=6G MemorySwapMax=0; CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true; pinned Rust 1.100.1",
+      "start_utc": "2026-12-30T10:50:31+00:00",
+      "end_utc": "2026-12-30T10:51:20+00:00",
+      "exit": 0,
+      "seconds": 49,
+      "disk_before": {
+        "epoch": 1798627831,
+        "statfs": 8609861632,
+        "btrfs_min": 8128565248
+      },
+      "disk_after": {
+        "epoch": 1798627880,
+        "statfs": 8388153344,
+        "btrfs_min": 7906856960
+      },
+      "minimum_floor_bytes": 6442450944,
+      "reserve_bytes": 805306368,
+      "completion": "Finished `dev` profile [unoptimized + debuginfo] target(s) in 48.55s",
+      "raw_log_sha256": {
+        "types-remote.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "types-remote.stderr.log": "eb08b728dce3854eab9dee14a7cbd52027f0310cb6db7205004432402e836046"
+      },
+      "raw_receipt_sha256": "2343a483328df8ab8b2b25f9f8c3eceea90e55e32b0c4545437fc7d090a4b352",
+      "raw_post_receipt_sha256": "b89dcfc49e05c4edfe996edc38a0fe54e49714748e16fe743210d07360b4a735"
+    }
+  ]
+}

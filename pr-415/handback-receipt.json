@@ -1,0 +1,34 @@
+{
+  "epoch": 1,
+  "files": [
+    {
+      "path": "pr-415/producer.json",
+      "sha256": "12fcf26a17455155146dc16219fcccefd71d2871303c80321d38e32d39255fcf"
+    },
+    {
+      "path": "pr-415/pilot-producer-execution.json",
+      "sha256": "4a2c2da9e6d909bea4e9cfe931f45dde6c7078dd9eb57ccf3b5fa29731f45a46"
+    }
+  ],
+  "id": "68543b98af79473298ce40c681284151",
+  "manifest": "desktop/Cargo.toml",
+  "manifest_sha256": "36076429cf14a626f7b0049c363d33d37b603a13a6a1cb2b0569fa8237087425",
+  "pr": 415,
+  "pr_head": "77f2f960c163fb2feb11968e88477f57afb1a5e5",
+  "producer_sha256": "12fcf26a17455155146dc16219fcccefd71d2871303c80321d38e32d39255fcf",
+  "profile": "dev",
+  "recipe": "Pinned Rust locked offline ordinary desktop type checks",
+  "recoverability": 3,
+  "role": "build",
+  "schema": "bdrpg-generated-receipt-v1",
+  "source": {
+    "head": "4d410f92f90e698a32f6fe7a9d190a8c9a3ea2f7",
+    "parents": [
+      "8cfca46ddf43f3dd4402a9868da88037073c7126",
+      "378e90d7f04868f92c7fefe890f5b3d16dfc02f3"
+    ],
+    "pin": "1.100.1",
+    "tree": "1b6bba05e582cd5ff28c8bb9543cb393c985dc22"
+  },
+  "target_commitment": "6d79c88dfe4ac8666507f5568a350134a0d6e38040e8592a1c07963674f008d9"
+}

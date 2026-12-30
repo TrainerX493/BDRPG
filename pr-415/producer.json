@@ -1,0 +1,13 @@
+{
+  "schema": "bdrpg-generated-producer-v1",
+  "id": "68543b98af79473298ce40c681284151",
+  "epoch": 1,
+  "source_head": "4d410f92f90e698a32f6fe7a9d190a8c9a3ea2f7",
+  "source_tree": "1b6bba05e582cd5ff28c8bb9543cb393c985dc22",
+  "pin": "1.100.1",
+  "manifest": "desktop/Cargo.toml",
+  "profile": "dev",
+  "exit": 0,
+  "command": "cargo check --locked --offline --all-targets then cargo check --locked --offline --all-targets --features remote",
+  "finished_at": 1798627880
+}
