@@ -147,7 +147,7 @@ To make `histories.txt` again, with the pinned Bend, from the repository root (i
 
 ```sh
 cargo test --locked -p editor-model --test mixed_map_histories write_histories_for_nothing -- --ignored
-rm -rf target/tmp/lost && mkdir target/tmp/lost && split -l 6 target/tmp/nothing-lost.txt target/tmp/lost/
+rm -rf target/tmp/lost && mkdir target/tmp/lost && split -l 4 target/tmp/nothing-lost.txt target/tmp/lost/
 cd verification/nothing-lost-161
 for part in ../../target/tmp/lost/*; do bend answers.bend "$part" || break; done > ../../target/tmp/answers.txt
 { sha256sum answers.bend statements.bend subject.bend; cat ../../target/tmp/answers.txt; } > histories.txt
