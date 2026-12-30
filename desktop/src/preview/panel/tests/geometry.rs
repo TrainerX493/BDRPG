@@ -577,11 +577,12 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
         h.run();
         let rect = PanelState::load(&h.ctx, id).unwrap().outer_rect;
         assert!(rect.width() <= 171.);
-        assert!(rect.height() <= 151.);
+        assert!(rect.height() <= 151., "short dock {rect:?} at {scale}×");
         for (label, caption) in [
             ("Preview", "Preview"),
             ("Front", "Front"),
             ("Fit", "Fit"),
+            ("Frame selected", "Frame"),
             ("Isometric view", "Iso"),
         ] {
             assert!(rect.contains_rect(h.get_by_label(label).rect()));
@@ -604,6 +605,7 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
             ("Preview", "Preview"),
             ("Isometric", "Isometric"),
             ("Fit", "Fit"),
+            ("Frame selected", "Frame"),
             ("Isometric view", "Iso"),
         ] {
             assert!(rect.contains_rect(h.get_by_label(label).rect()));
@@ -1895,5 +1897,331 @@ fn geometry_wheel_does_not_scroll_foreign_map_list_or_leave_smoothed_tail() {
         h.run();
         assert!(row_y(&h) < original_y);
         assert_eq!(image(&h).0.camera, camera);
+    }
+}
+
+fn selected_frame_fixture() -> Dungeon {
+    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
+    use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
+    use bdrpg::spatial::Elevation;
+    Dungeon::default()
+        .edited(&[
+            Edit::SetExteriorWalls(false),
+            Edit::Paint(NodeId(7), Cell::new(0, 0, 0)),
+            Edit::Paint(NodeId(8), Cell::new(18, 9, 0)),
+            Edit::SetStart(Some(NodeId(7))),
+            Edit::SetBoundary(
+                NodeId(7),
+                Side::North,
+                Boundary {
+                    id: BoundaryId(7),
+                    kind: BoundaryKind::Wall,
+                },
+            ),
+            Edit::SetBoundary(
+                NodeId(7),
+                Side::East,
+                Boundary {
+                    id: BoundaryId(8),
+                    kind: BoundaryKind::Door,
+                },
+            ),
+            Edit::SetBoundary(
+                NodeId(7),
+                Side::West,
+                Boundary {
+                    id: BoundaryId(9),
+                    kind: BoundaryKind::Opening,
+                },
+            ),
+            Edit::Layout(LayoutEdit::SetSubdivisions(6)),
+            Edit::Layout(LayoutEdit::AddSurface(
+                SurfaceId(7),
+                Surface {
+                    min: [33, -14],
+                    max: [45, -2],
+                    level: Elevation::from_tenths(7).unwrap(),
+                },
+            )),
+        ])
+        .unwrap()
+}
+
+#[test]
+fn geometry_frame_selected_uses_exact_typed_target_and_keeps_global_fit() {
+    use crate::preview::scene::{frame_selected_camera, render_orthographic};
+    use bdrpg::dungeon::BoundaryId;
+    use bdrpg::layout::SurfaceId;
+    use OrthographicView::{Front, Isometric, Side as SideView, Top};
+    let fixture = selected_frame_fixture();
+    let cell = fixture.floors()[&NodeId(7)];
+    let tile = Target::Tile(NodeId(7));
+    let surface = Target::CustomSurface(SurfaceId(7));
+    let wall = Target::Boundary(cell.edge(Side::North), BoundaryId(7));
+    let door = Target::Boundary(cell.edge(Side::East), BoundaryId(8));
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path(), fixture.clone());
+        let map = e.session.map_id();
+        let manifest = root.path().join("project.json");
+        let saved = std::fs::read(&manifest).unwrap();
+        let height = e.session.map().dungeon().dimensions().wall_height_mm;
+        assert!(e.session.set_wall_height(map, height + 100).unwrap());
+        assert!(e.session.set_exterior_walls(true).unwrap());
+        let redo = e.session.map().dungeon().clone();
+        assert!(e.session.undo());
+        let model = e.session.map().dungeon().clone();
+        let revision = e.session.revision();
+        let height = e.session.elevation;
+        e.session.tool = Tool::Door;
+        e.canvas.selecting.begin_marquee(map, (0, 0));
+        e.canvas.selecting.extend_marquee((0, 0));
+        let _ = e.canvas.selecting.finish_marquee(&e.session);
+        let selected = e.canvas.selecting.selection(map).unwrap();
+        assert!(e.session.copy(&selected));
+        assert!(e.session.rotate_clipboard());
+        let copy = e.session.clipboard().unwrap().clone();
+        let orientation = e.session.orientation();
+        e.inventory = Some(Default::default());
+        let (mut h, images) = navigation_harness(e, scale);
+        click(&mut h, "Geometry");
+        assert!(h
+            .get_by_label("Frame selected")
+            .accesskit_node()
+            .is_disabled());
+        let map_view = map_camera(&h);
+        for (index, view) in [Front, SideView, Top, Isometric].into_iter().enumerate() {
+            match view {
+                Front => {}
+                SideView => click(&mut h, "Front"),
+                Top => click(&mut h, "Side"),
+                Isometric => click(&mut h, "Isometric view"),
+            }
+            direction(&h, view);
+            assert!(image(&h).0.camera.is_none());
+            let global = images.pixels(&h);
+            let mut prior = None;
+            for (i, target) in [tile, surface, wall, door].into_iter().enumerate() {
+                h.state_mut().canvas.inspection.reveal_target(map, target);
+                h.run();
+                assert!(!h
+                    .get_by_label("Frame selected")
+                    .accesskit_node()
+                    .is_disabled());
+                if i == 1 {
+                    // Actual focused activation in the existing native shortcut router.
+                    h.get_by_label("Frame selected").focus();
+                    h.run();
+                    assert!(h.get_by_label("Frame selected").is_focused());
+                    h.key_press(if index % 2 == 0 {
+                        Key::Enter
+                    } else {
+                        Key::Space
+                    });
+                    h.run();
+                } else {
+                    click(&mut h, "Frame selected");
+                }
+                let key = image(&h).0;
+                let expected = frame_selected_camera(
+                    h.state().session.compiled(),
+                    h.state().session.map().dungeon().layout(),
+                    target,
+                    view,
+                    key.raster,
+                )
+                .unwrap();
+                assert_eq!(key.camera, Some(expected), "{scale}× {view:?} {target:?}");
+                let actual = images.pixels(&h);
+                assert_eq!(
+                    actual.as_ref(),
+                    &render_orthographic(
+                        h.state().session.compiled(),
+                        h.state().session.map().dungeon().layout(),
+                        view,
+                        key.raster,
+                        Some(expected)
+                    )
+                    .unwrap()
+                    .0
+                );
+                if matches!(target, Target::CustomSurface(_)) {
+                    assert_ne!(actual, global);
+                    assert_ne!(
+                        key.camera, prior,
+                        "same-numbered Floor and Surface must not alias"
+                    );
+                    assert!(actual
+                        .pixels
+                        .contains(&egui::Color32::from_rgb(193, 161, 255)));
+                }
+                if index == 0 && i == 1 {
+                    // Frame is already the current camera; an image-owned
+                    // wheel in the same raw batch as the focused Frame
+                    // command must still be discarded rather than zoom it.
+                    h.get_by_label("Frame selected").focus();
+                    h.run();
+                    let at = navigation_rect(&h).center();
+                    hover(&mut h, at);
+                    assert!(h.get_by_label("Frame selected").is_focused());
+                    let enter = |pressed| Event::Key {
+                        key: Key::Enter,
+                        physical_key: None,
+                        pressed,
+                        repeat: false,
+                        modifiers: egui::Modifiers::NONE,
+                    };
+                    batch(&mut h, vec![enter(true), enter(false), wheel(70.)]);
+                    h.run();
+                    assert!(!h.get_by_label("Frame selected").is_focused());
+                    assert_eq!(image(&h).0.camera, key.camera);
+                    assert_eq!(images.pixels(&h), actual);
+                    hover(&mut h, at);
+                    batch(&mut h, vec![wheel(70.)]);
+                    h.run();
+                    assert_ne!(image(&h).0.camera, key.camera);
+                    click(&mut h, "Frame selected");
+                    assert_eq!(image(&h).0.camera, key.camera);
+                }
+                prior = key.camera;
+                assert_eq!(
+                    h.state().canvas.inspection.current(&h.state().session),
+                    Some(target)
+                );
+                assert_eq!(map_camera(&h), map_view);
+                assert!(!h.state().play.active());
+            }
+            click(&mut h, "Fit");
+            assert!(image(&h).0.camera.is_none());
+            assert_eq!(images.pixels(&h), global);
+        }
+        let e = h.state();
+        assert_eq!(e.session.map_id(), map);
+        assert_eq!(e.session.map().dungeon(), &model);
+        assert_eq!(e.session.revision(), revision);
+        assert!(e.session.unsaved() && e.session.can_undo() && e.session.can_redo());
+        assert_eq!(e.session.tool, Tool::Door);
+        assert_eq!(e.session.elevation, height);
+        assert_eq!(e.session.clipboard(), Some(&copy));
+        assert_eq!(e.session.orientation(), orientation);
+        assert_eq!(e.canvas.selecting.selection(map), Some(selected));
+        assert_eq!(std::fs::read(&manifest).unwrap(), saved);
+        assert!(h.state_mut().session.redo());
+        h.run();
+        assert_eq!(h.state().session.map().dungeon(), &redo);
+        assert!(h.state_mut().session.undo());
+        h.run();
+        assert_eq!(h.state().session.map().dungeon(), &model);
+    }
+}
+
+#[test]
+fn geometry_frame_selected_refuses_stale_unsupported_and_held_target_changes() {
+    use bdrpg::dungeon::BoundaryId;
+    use bdrpg::layout::SurfaceId;
+    let fixture = selected_frame_fixture();
+    let cell = fixture.floors()[&NodeId(7)];
+    let tile = Target::Tile(NodeId(7));
+    let surface = Target::CustomSurface(SurfaceId(7));
+    let opening = Target::Boundary(cell.edge(Side::West), BoundaryId(9));
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut e = editor(root.path(), fixture.clone());
+        let map = e.session.map_id();
+        e.canvas.selecting.begin_marquee(map, (0, 0));
+        e.canvas.selecting.extend_marquee((0, 0));
+        let _ = e.canvas.selecting.finish_marquee(&e.session);
+        assert!(e.session.copy(&e.canvas.selecting.selection(map).unwrap()));
+        e.canvas.inspection.reveal_target(map, surface);
+        e.inventory = Some(Default::default());
+        let (mut h, images) = navigation_harness(e, scale);
+        click(&mut h, "Geometry");
+        click(&mut h, "Frame selected");
+        let framed = image(&h).0;
+        assert!(framed.camera.is_some());
+        let pixels = images.pixels(&h);
+        for target in [
+            Target::Start(NodeId(7)),
+            opening,
+            Target::CustomSurface(SurfaceId(700)),
+        ] {
+            h.state_mut().canvas.inspection.reveal_target(map, target);
+            h.run();
+            assert!(h
+                .get_by_label("Frame selected")
+                .accesskit_node()
+                .is_disabled());
+            h.get_by_label("Frame selected").click_accesskit();
+            h.run();
+            assert_eq!(image(&h).0, framed);
+            assert_eq!(images.pixels(&h), pixels);
+        }
+        h.state_mut().canvas.inspection.reveal_target(map, tile);
+        h.run();
+        assert!(!h
+            .get_by_label("Frame selected")
+            .accesskit_node()
+            .is_disabled());
+        // A live paste owns input, even though the tile is a valid target.
+        h.state_mut().canvas.selecting.start_pasting();
+        h.run();
+        assert!(h
+            .get_by_label("Frame selected")
+            .accesskit_node()
+            .is_disabled());
+        h.get_by_label("Frame selected").click_accesskit();
+        h.run();
+        assert_eq!(image(&h).0, framed);
+        assert_eq!(images.pixels(&h), pixels);
+        assert!(h.state().canvas.selecting.pasting());
+        h.state_mut().canvas.selecting.stop_pasting();
+        h.run();
+        click(&mut h, "Fit");
+        let before = image(&h).0;
+        let at = h.get_by_label("Frame selected").rect().center();
+        hover(&mut h, at);
+        batch(&mut h, vec![native::primary(at, true)]);
+        h.run();
+        // Same displayed number but a different typed target while the primary
+        // button is still down. Its release must not invoke the new target.
+        h.state_mut().canvas.inspection.reveal_target(map, surface);
+        h.run();
+        let at = h.get_by_label("Frame selected").rect().center();
+        batch(
+            &mut h,
+            vec![Event::PointerMoved(at), native::primary(at, false)],
+        );
+        h.run();
+        assert_eq!(image(&h).0, before);
+        assert_eq!(
+            h.state().canvas.inspection.current(&h.state().session),
+            Some(surface)
+        );
+        click(&mut h, "Frame selected");
+        assert_eq!(image(&h).0.camera, framed.camera);
+        assert_eq!(h.state().session.map().dungeon(), &fixture);
+        assert_eq!(h.state().session.revision(), 0);
+        // Map switch clears the previous map-local identity and refits. A
+        // correct same-number object on the new map cannot pick itself.
+        assert!(h.state_mut().session.open_map(MapId(2)));
+        h.run();
+        assert_eq!(image(&h).0.camera, None);
+        assert!(h
+            .get_by_label("Frame selected")
+            .accesskit_node()
+            .is_disabled());
+        assert!(h.state_mut().session.open_map(map));
+        h.run();
+        assert_eq!(image(&h).0.camera, None);
+        assert_eq!(
+            h.state().canvas.inspection.current(&h.state().session),
+            Some(surface)
+        );
+        assert!(!h
+            .get_by_label("Frame selected")
+            .accesskit_node()
+            .is_disabled());
+        click(&mut h, "Frame selected");
+        assert_eq!(image(&h).0.camera, framed.camera);
     }
 }

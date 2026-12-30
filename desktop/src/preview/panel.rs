@@ -1214,9 +1214,12 @@ impl Playback {
                 ui,
                 session,
                 &mut self.geometry_press,
-                allow_blocker,
-                cancelled_primary,
-                native_mouse_held,
+                geometry::GeometryInput {
+                    selection,
+                    allowed: allow_blocker,
+                    cancelled_primary,
+                    native_mouse_held,
+                },
             ) {
                 self.geometry = None;
                 ui.ctx().request_repaint();

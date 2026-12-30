@@ -2351,5 +2351,598 @@ class FixtureProcessProofTests(unittest.TestCase):
         self.assertFalse(self.queries)
 
 
+class GuardedReviewTests(unittest.TestCase):
+    """Actual CLI, private journal and reviewed reader, only synthetic transports."""
+
+    class ReviewBackend(FakeBackend):
+        def __init__(self, root, proc_fixture):
+            super().__init__(root)
+            self.proc_fixture = proc_fixture
+            self.boot_id = "12345678-9abc-4def-8123-123456789abc"
+            self.namespace = "pid:[12345]"
+            self.boottime = 123 * 10**9
+            self.scan_count = 0
+            self.scan_hook = None
+            self.proc = "PROCESS_CHECK_UNAVAILABLE"  # ordinary default remains HOLD
+
+        def review_host(self):
+            return {"boot_id": self.boot_id, "pid_namespace": self.namespace, "uid": os.getuid()}
+
+        def review_clock(self):
+            return self.clock, self.boottime
+
+        def reviewed_process_scan(self, paths, proofs, check_live, final_context):
+            self.scan_count += 1
+            if self.scan_hook:
+                self.scan_hook(self.scan_count)
+            fixture = self.proc_fixture
+
+            def readlink(name, *args, **kwargs):
+                self_fd = kwargs.get("dir_fd")
+                if self_fd is None:
+                    raise AssertionError("unexpected actual path readlink")
+                st = os.fstat(self_fd)
+                matches = [p for p in fixture.links if p.name == name and p.parent.exists() and
+                           cleanup.identity(p.parent.lstat()) == cleanup.identity(st)]
+                fixture.assertEqual(len(matches), 1, "unexpected nonfixture process link")
+                value = fixture.links[matches[0]]
+                if isinstance(value, BaseException):
+                    raise value
+                return str(value)
+
+            # Exercise the actual descriptor-relative LiveProcReader on a
+            # deliberately synthetic numeric tree. No /proc or real systemctl.
+            with cleanup.fixture_directory(fixture.root, "proc") as fd, \
+                 mock.patch.object(cleanup.os, "readlink", side_effect=readlink), \
+                 mock.patch.object(self, "run", side_effect=fixture.run_unit):
+                return cleanup.reviewed_process_scan_with_reader(self, paths, proofs,
+                    cleanup.LiveProcReader(fd), check_live, final_context)
+
+    def setUp(self):
+        self.case = RetirementTests("test_disabled_does_not_create_registry")
+        self.case.setUp()
+        self.addCleanup(self.case.doCleanups)
+        self.procfx = FixtureProcessProofTests("test_exact_inaccessible_manager_child_and_app_scope_are_fixture_only_proved")
+        self.procfx.setUp()
+        self.addCleanup(self.procfx.doCleanups)
+        self.backend = self.ReviewBackend(self.case.root, self.procfx)
+        self.case.fixture = self.backend
+        self.id = self.case.register(profile="dev")
+        self.target = self.case.seal(self.id)
+        rc, receipt, err = self.case.proposal(self.id)
+        self.assertEqual(rc, 0, err)
+        self.receipt = self.case.publish(receipt)
+        self.context_receipt = (*self.receipt[:-2], "--receipt-sha256", self.receipt[-1])
+        self.folder = self.case.root / cleanup.REGISTRY / "process-reviews"
+        self.folder.mkdir(mode=0o700)
+        self.app = self.procfx.proof(self.procfx.APP)
+        self.procfx.observed(self.app)
+        self.nonces = 0
+        self.activation_tokens = {}
+
+    def ledger(self):
+        return json.loads((self.case.root / cleanup.REGISTRY / "registry.json").read_text())
+
+    def make_proof(self, operation="handback", *, proofs=None, alter=None):
+        self.nonces += 1
+        nonce = f"{self.nonces:032x}"
+        args = self.context_receipt if operation == "handback" else ()
+        context = self.case.succeed("process-review-context", self.id, "--operation", operation, *args)
+        proofs = [self.app] if proofs is None else proofs
+        env = {"schema": cleanup.LIVE_PROCESS_REVIEW_SCHEMA, "nonce": nonce,
+               "binding": context["binding"], "issued_at": context["wall_seconds"],
+               "expires_at": context["wall_seconds"] + 60, "issued_boot_ns": context["boottime_ns"],
+               "expires_boot_ns": context["boottime_ns"] + 60 * 10**9, "processes": copy.deepcopy(proofs),
+               "reviewed_reasons": [{"pid": p["pid"], "reason": "independently reviewed synthetic unrelated helper"}
+                                    for p in proofs]}
+        if alter:
+            alter(env)
+        raw = cleanup.canonical(env) + b"\n"
+        name = f"review-{nonce}.json"
+        path = self.folder / name
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+            stream.write(raw)
+        return nonce, path, digest(raw), args
+
+    def authorize(self, spec, operation="handback", *, confirm=True, expected=True):
+        _, path, sha, args = spec
+        call = ("authorize-review", self.id, "--operation", operation, "--proof", path.name, "--sha256", sha, *args)
+        if confirm:
+            call += ("--confirm",)
+        if expected:
+            scans = self.backend.scan_count
+            result = self.case.succeed(*call)
+            self.assertEqual(result["stage"], "AUTHORIZED")
+            token = result["activation_token"]
+            self.assertTrue(cleanup.valid_hex(token, cleanup.HEX64))
+            self.assertEqual(self.grant(spec)["activation_token_sha256"], digest(token.encode("ascii")))
+            self.assertNotIn(token, json.dumps(self.ledger()))
+            self.activation_tokens[sha] = token
+            self.assertEqual(self.backend.scan_count, scans, "authorization never inspects process list")
+            return result
+        return self.case.reject(*call)
+
+    def attempt(self, spec, operation="handback"):
+        sha = spec[2]
+        args = ("handback", self.id, *self.receipt) if operation == "handback" else ("report", "--id", self.id)
+        with mock.patch.object(cleanup.sys, "stdin", io.StringIO(self.activation_tokens.get(sha, "f" * 64) + "\n")):
+            return self.case.invoke(*args, "--process-review-sha256", sha, "--process-review-token-stdin")
+
+    def grant(self, spec):
+        return self.ledger()["process_reviews"][spec[0]]
+
+    def pass_handback(self):
+        spec = self.make_proof()
+        self.authorize(spec)
+        rc, out, err = self.attempt(spec)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(json.loads(out)["status"], "HANDED_BACK")
+        self.assertEqual(self.grant(spec)["reason"], "HANDBACK_COMPLETED")
+        return spec
+
+    def assert_held(self, spec, reason, operation="handback"):
+        rc, out, err = self.attempt(spec, operation)
+        self.assertEqual(self.grant(spec)["stage"], "CONSUMED")
+        self.assertNotEqual(rc, 0, (out, err))
+        self.assertIn(reason, err)
+        self.assertEqual(self.ledger()["records"][self.id]["lease"], "active")
+        self.assertFalse(out.strip())
+
+    def test_review_grants_exact_handback_then_different_report_two_scans_default_unchanged(self):
+        _, err = self.case.reject("handback", self.id, *self.receipt)
+        self.assertIn("PROCESS_CHECK_UNAVAILABLE", err)
+        handback = self.pass_handback()
+        self.assertEqual(self.backend.scan_count, 1)
+        self.assertEqual(self.ledger()["version"], 3)
+        rc, _, err = self.attempt(handback)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("PROCESS_REVIEW_CONSUMED", err)
+        self.assertEqual(self.case.row(self.id)["reason"], "PROCESS_CHECK_UNAVAILABLE")
+        report = self.make_proof("report")
+        self.authorize(report, "report")
+        rc, out, err = self.attempt(report, "report")
+        self.assertEqual(rc, 0, err)
+        row = json.loads(out)["records"][0]
+        self.assertEqual((row["status"], row["reason"]), ("ELIGIBLE", "VERIFIED_REVIEWED_REPORT_ONLY"))
+        self.assertEqual(row["process_review_sha256"], report[2])
+        self.assertEqual(self.backend.scan_count, 3)
+        self.assertEqual(self.grant(report)["reason"], "REPORT_ELIGIBLE_ONLY")
+        _, err = self.case.reject("apply", self.id, "--plan-sha256", row["plan_sha256"], "--confirm")
+        self.assertIn("LIVE_APPLY_DISABLED", err)
+        self.assertTrue(self.target.exists())
+
+    def test_review_grant_consumed_before_missing_or_replaced_proof_and_never_replayed(self):
+        for replaced in (False, True):
+            with self.subTest(replaced=replaced):
+                spec = self.make_proof()
+                self.authorize(spec)
+                path = spec[1]
+                saved = path.with_suffix(".saved")
+                path.rename(saved)
+                if replaced:
+                    raw = saved.read_bytes()
+                    with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as out:
+                        out.write(raw)
+                self.assert_held(spec, "PROCESS_REVIEW_FILE_CHANGED" if replaced else "CHECK_FAILED")
+                if replaced:
+                    path.unlink()
+                saved.rename(path)
+                rc, _, err = self.attempt(spec)
+                self.assertNotEqual(rc, 0)
+                self.assertIn("PROCESS_REVIEW_CONSUMED", err)
+        self.assertEqual(self.backend.scan_count, 0)
+
+    def test_review_grant_durable_burn_on_interruption_before_any_live_check(self):
+        spec = self.make_proof()
+        self.authorize(spec)
+
+        class SimulatedCrash(BaseException):
+            pass
+
+        with mock.patch.object(cleanup, "private_review_file", side_effect=SimulatedCrash()):
+            with self.assertRaises(SimulatedCrash):
+                self.attempt(spec)
+        self.assertEqual((self.grant(spec)["stage"], self.grant(spec)["reason"]), ("CONSUMED", "ATTEMPT_STARTED"))
+        rc, _, err = self.attempt(spec)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("PROCESS_REVIEW_CONSUMED", err)
+        self.assertEqual(self.backend.scan_count, 0)
+
+    def test_review_grant_private_file_and_confirmation_checks_no_grant_on_untrusted_bytes(self):
+        spec = self.make_proof()
+        _, path, sha, args = spec
+        _, err = self.authorize(spec, confirm=False, expected=False)
+        self.assertIn("PROCESS_REVIEW_CONFIRMATION_REQUIRED", err)
+        raw = path.read_bytes()
+        for bad in ("mode", "hardlink", "symlink", "digest", "traversal"):
+            with self.subTest(bad=bad):
+                name = path.name
+                approved = sha
+                if bad == "mode":
+                    path.chmod(0o644)
+                elif bad == "hardlink":
+                    os.link(path, path.with_suffix(".link"))
+                elif bad == "symlink":
+                    path.rename(path.with_suffix(".real"))
+                    path.symlink_to(path.with_suffix(".real"))
+                elif bad == "digest":
+                    approved = "a" * 64
+                else:
+                    name = "../" + name
+                self.case.reject("authorize-review", self.id, "--operation", "handback", "--proof", name,
+                                 "--sha256", approved, "--confirm", *args)
+                self.assertNotIn("process_reviews", self.ledger())
+                if bad == "mode":
+                    path.chmod(0o600)
+                elif bad == "hardlink":
+                    path.with_suffix(".link").unlink()
+                elif bad == "symlink":
+                    path.unlink()
+                    path.with_suffix(".real").rename(path)
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertEqual(self.backend.scan_count, 0)
+
+    def test_review_grant_revocation_and_wrong_operation_do_not_authorize_other_scope(self):
+        spec = self.make_proof()
+        self.authorize(spec)
+        rc, _, err = self.attempt(spec, "report")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("PROCESS_REVIEW_NOT_AUTHORIZED", err)
+        self.assertEqual(self.grant(spec)["stage"], "AUTHORIZED")
+        self.case.reject("report", "--id", "e" * 32, "--process-review-sha256", spec[2])
+        self.case.reject("handback", self.id, *self.receipt, "--process-review-sha256", "a" * 64)
+        self.assertEqual(self.grant(spec)["stage"], "AUTHORIZED")
+        _, err = self.case.reject("report", "--process-review-sha256", spec[2])
+        self.assertIn("PROCESS_REVIEW_EXACT_ID_AND_DIGEST_REQUIRED", err)
+        self.case.reject("revoke-review", self.id, "--sha256", spec[2])
+        self.case.succeed("revoke-review", self.id, "--sha256", spec[2], "--confirm")
+        self.assertEqual(self.grant(spec)["stage"], "REVOKED")
+        rc, _, err = self.attempt(spec)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("PROCESS_REVIEW_REVOKED", err)
+        self.assertEqual(self.backend.scan_count, 0)
+
+    def test_review_grant_refused_authorization_nonce_burns_even_if_scope_restored(self):
+        spec = self.make_proof()
+        original = self.backend.review_host()
+        self.backend.boot_id = "22345678-9abc-4def-8123-123456789abc"
+        _, err = self.authorize(spec, expected=False)
+        self.assertIn("PROCESS_REVIEW_BINDING_MISMATCH", err)
+        self.assertEqual(self.grant(spec)["stage"], "REFUSED")
+        self.backend.boot_id = original["boot_id"]
+        _, err = self.authorize(spec, expected=False)
+        self.assertIn("PROCESS_REVIEW_ALREADY_RECORDED", err)
+        self.assertEqual(self.backend.scan_count, 0)
+
+    def test_review_grant_live_changed_epoch_pr_evidence_boot_clock_consumed_before_scan(self):
+        for bad, reason in (("master", "PROCESS_REVIEW_BINDING_MISMATCH"),
+                            ("tip", "PROCESS_REVIEW_BINDING_MISMATCH"),
+                            ("boot", "PROCESS_REVIEW_BINDING_MISMATCH"),
+                            ("namespace", "PROCESS_REVIEW_BINDING_MISMATCH"),
+                            ("expiry", "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED"),
+                            ("pr", "PR_NOT_MERGED")):
+            with self.subTest(bad=bad):
+                spec = self.make_proof()
+                self.authorize(spec)
+                if bad == "master":
+                    # Advance to a different valid master still containing merge.
+                    self.backend.commits[OTHER] = {"tree": TREE, "parents": [MASTER]}
+                    self.backend.refs["master"] = OTHER
+                elif bad == "tip":
+                    self.backend.commits[OTHER] = {"tree": TREE, "parents": [EVIDENCE]}
+                    self.backend.refs["z-stack-evidence"] = OTHER
+                elif bad == "boot":
+                    self.backend.boot_id = "22345678-9abc-4def-8123-123456789abc"
+                elif bad == "namespace":
+                    self.backend.namespace = "pid:[54321]"
+                elif bad == "expiry":
+                    self.backend.boottime += 61 * 10**9
+                else:
+                    self.backend.pull.update(state="open", merged=False)
+                self.assert_held(spec, reason)
+                self.backend.refs.update(master=MASTER, **{"z-stack-evidence": EVIDENCE})
+                self.backend.boot_id = "12345678-9abc-4def-8123-123456789abc"
+                self.backend.namespace = "pid:[12345]"
+                self.backend.pull.update(state="closed", merged=True)
+        # Epoch change is a valid normal claim even while an unused old grant exists.
+        spec = self.make_proof()
+        self.authorize(spec)
+        self.case.succeed("claim", self.id)
+        self.assert_held(spec, "PROCESS_REVIEW_RECORD_CHANGED")
+        self.assertEqual(self.backend.scan_count, 0)
+
+    def test_review_grant_scanner_relevant_reused_changed_unknown_and_compiler_hold(self):
+        for bad, reason in (("cwd", "RELEVANT_PROCESS_ACTIVE"), ("exe", "RELEVANT_PROCESS_ACTIVE"),
+                            ("reuse", "PROCESS_REVIEW_IDENTITY_CHANGED"), ("scope", "PROCESS_CHECK_UNAVAILABLE"),
+                            ("mid-reuse", "PROCESS_REVIEW_IDENTITY_CHANGED"),
+                            ("unknown", "PROCESS_CHECK_UNAVAILABLE"), ("cargo", "COMPETING_BUILD_OR_EDITOR")):
+            with self.subTest(bad=bad):
+                self.procfx.observed(self.app)
+                spec = self.make_proof()
+                self.authorize(spec)
+                if bad == "cwd":
+                    self.procfx.observed(self.app, cwd=self.target)
+                elif bad == "exe":
+                    self.procfx.observed(self.app, exe=self.target / "debug/fixture-bin")
+                elif bad == "reuse":
+                    self.procfx.observed(self.app, cwd=self.procfx.unrelated, exe=self.procfx.unrelated / "app",
+                                         start_ticks=self.app["start_ticks"] + 1)
+                elif bad == "scope":
+                    self.procfx.scopes[(True, self.procfx.app_unit)]["ControlGroup"] += "/changed"
+                elif bad == "mid-reuse":
+                    self.procfx.systemctl_hook = lambda: self.procfx.observed(self.app,
+                        start_ticks=self.app["start_ticks"] + 1)
+                else:
+                    unknown = self.procfx.proof(self.procfx.UNKNOWN, comm="cargo" if bad == "cargo" else "unreviewed")
+                    self.procfx.observed(unknown)
+                self.assert_held(spec, reason)
+                self.procfx.systemctl_hook = None
+                self.procfx.scopes[(True, self.procfx.app_unit)]["ControlGroup"] = self.procfx.app_group
+                if bad in ("unknown", "cargo"):
+                    (self.procfx.proc / str(self.procfx.UNKNOWN)).rename(self.procfx.root / ("retired-" + bad))
+
+    def test_review_grant_report_late_second_scan_hold_has_no_plan(self):
+        self.pass_handback()
+        spec = self.make_proof("report")
+        self.authorize(spec, "report")
+        self.backend.scan_hook = lambda count: self.procfx.observed(self.app, cwd=self.target) if count == 3 else None
+        rc, out, err = self.attempt(spec, "report")
+        self.assertEqual(rc, 0, err)
+        row = json.loads(out)["records"][0]
+        self.assertEqual((row["status"], row["reason"]), ("HOLD", "RELEVANT_PROCESS_ACTIVE"))
+        self.assertFalse(any(k in row for k in ("plan_sha256", "dry_run_argv", "proposed_clean_argv")))
+        self.assertEqual(self.backend.scan_count, 3)
+        self.assertEqual(self.grant(spec)["stage"], "CONSUMED")
+        self.assertEqual(self.grant(spec)["reason"], "RELEVANT_PROCESS_ACTIVE")
+
+    def test_review_grant_descriptor_reader_new_opaque_deleted_path_and_exact_manager_helpers(self):
+        spec = self.make_proof()
+        self.authorize(spec)
+        initial_queries = len(self.procfx.queries)
+
+        def late_unknown():
+            if len(self.procfx.queries) >= initial_queries + 3:
+                self.procfx.observed(self.procfx.proof(self.procfx.UNKNOWN))
+
+        self.procfx.systemctl_hook = late_unknown
+        self.assert_held(spec, "PROCESS_CHECK_UNAVAILABLE")
+        self.procfx.systemctl_hook = None
+        (self.procfx.proc / str(self.procfx.UNKNOWN)).rename(self.procfx.root / "late-unknown-fixture")
+        spec = self.make_proof()
+        self.authorize(spec)
+        self.procfx.observed(self.app, cwd=Path(str(self.target) + " (deleted)"))
+        self.assert_held(spec, "RELEVANT_PROCESS_ACTIVE")
+        # Exact independent manager/child plus known app opaque identities all
+        # take the same live-reader code path, against synthetic descriptors.
+        manager = self.procfx.proof(self.procfx.MANAGER, kind="manager")
+        child = self.procfx.proof(self.procfx.CHILD, kind="manager-child")
+        self.procfx.observed(manager, exe=self.procfx.unrelated / "systemd")
+        self.procfx.observed(child)
+        self.procfx.observed(self.app, cwd=self.procfx.unrelated)
+        spec = self.make_proof(proofs=[manager, child, self.app])
+        self.authorize(spec)
+        rc, out, err = self.attempt(spec)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(json.loads(out)["reviewed_process_count"], 3)
+
+    def test_review_grant_proof_and_live_ref_change_during_scope_fail_closed(self):
+        for change, reason in (("file", "PROCESS_REVIEW_FILE_CHANGED"),
+                               ("ref", "PROCESS_REVIEW_BINDING_MISMATCH")):
+            with self.subTest(change=change):
+                spec = self.make_proof()
+                self.authorize(spec)
+                if change == "file":
+                    # After the actual scoped reader has started, modify the
+                    # synthetic approved file in place (not any real receipt).
+                    self.procfx.systemctl_hook = lambda: spec[1].write_bytes(b"changed fixture proof")
+                else:
+                    self.backend.commits[OTHER] = {"tree": TREE, "parents": [EVIDENCE]}
+                    self.procfx.systemctl_hook = lambda: self.backend.refs.update({"z-stack-evidence": OTHER})
+                self.assert_held(spec, reason)
+                self.procfx.systemctl_hook = None
+                self.backend.refs["z-stack-evidence"] = EVIDENCE
+
+    def test_review_grant_late_remote_context_cannot_hide_relevant_process(self):
+        # Independently derived late-arrival witness: the same reviewed app
+        # becomes relevant during an ordinary post-predicate ref check, not
+        # during a unit query. Both handback and report must still see it.
+        for operation in ("handback", "report"):
+            with self.subTest(operation=operation):
+                if operation == "report":
+                    self.procfx.observed(self.app)
+                    self.pass_handback()
+                spec = self.make_proof(operation)
+                self.authorize(spec, operation)
+                pending = []
+                injected = []
+                target_scan = self.backend.scan_count + (1 if operation == "handback" else 2)
+                predicate = self.backend._reviewed_process_hold
+                ref = self.backend.ref
+
+                def after_predicate(*args, **kwargs):
+                    result = predicate(*args, **kwargs)
+                    if self.backend.scan_count == target_scan:
+                        pending.append(True)
+                    return result
+
+                def late_ref(*args, **kwargs):
+                    if pending and not injected:
+                        injected.append(True)
+                        self.procfx.observed(self.app, cwd=self.target)
+                    return ref(*args, **kwargs)
+
+                with mock.patch.object(self.backend, "_reviewed_process_hold", side_effect=after_predicate), \
+                     mock.patch.object(self.backend, "ref", side_effect=late_ref):
+                    if operation == "handback":
+                        self.assert_held(spec, "RELEVANT_PROCESS_ACTIVE")
+                    else:
+                        rc, out, err = self.attempt(spec, operation)
+                        self.assertEqual(rc, 0, err)
+                        row = json.loads(out)["records"][0]
+                        self.assertEqual((row["status"], row["reason"]),
+                                         ("HOLD", "RELEVANT_PROCESS_ACTIVE"))
+                        self.assertFalse(any(k in row for k in ("plan_sha256", "dry_run_argv", "proposed_clean_argv")))
+                        self.assertEqual(self.grant(spec)["reason"], "RELEVANT_PROCESS_ACTIVE")
+                self.assertEqual(injected, [True])
+                self.assertEqual(self.grant(spec)["stage"], "CONSUMED")
+
+    def test_review_grant_final_paths_after_all_remote_space_queries(self):
+        for operation in ("handback", "report"):
+            with self.subTest(operation=operation):
+                spec = self.make_proof(operation)
+                self.authorize(spec, operation)
+                final_pass = []
+                final_scan = self.backend.scan_count + (1 if operation == "handback" else 2)
+                final_paths = cleanup.final_reviewed_paths
+                ref, source, space = self.backend.ref, self.backend.source, self.backend.free_space
+
+                def mark_final(*args, **kwargs):
+                    result = final_paths(*args, **kwargs)
+                    if self.backend.scan_count == final_scan:
+                        final_pass.append(True)
+                    return result
+
+                def guard(call):
+                    def checked(*args, **kwargs):
+                        self.assertFalse(final_pass, "slow context query after final process paths")
+                        return call(*args, **kwargs)
+                    return checked
+
+                with mock.patch.object(cleanup, "final_reviewed_paths", side_effect=mark_final), \
+                     mock.patch.object(self.backend, "ref", side_effect=guard(ref)), \
+                     mock.patch.object(self.backend, "source", side_effect=guard(source)), \
+                     mock.patch.object(self.backend, "free_space", side_effect=guard(space)):
+                    rc, out, err = self.attempt(spec, operation)
+                self.assertEqual(rc, 0, err)
+                result = json.loads(out)
+                self.assertEqual(result["status"], "HANDED_BACK" if operation == "handback" else "OK")
+                if operation == "report":
+                    self.assertEqual(result["records"][0]["status"], "ELIGIBLE")
+                self.assertEqual(final_pass, [True])
+
+    def test_review_grant_failed_authorize_save_never_releases_activation_token(self):
+        spec = self.make_proof()
+        fsync = os.fsync
+        calls = []
+
+        def fail_final_sync(fd):
+            calls.append(True)
+            if len(calls) == 4:
+                raise OSError("synthetic final directory fsync failure")
+            return fsync(fd)
+
+        with mock.patch.object(cleanup.os, "fsync", side_effect=fail_final_sync):
+            out, err = self.authorize(spec, expected=False)
+        self.assertIn("CHECK_FAILED", err)
+        self.assertFalse(out.strip(), "failure must not emit private activation capability")
+        self.assertEqual(len(calls), 4)
+        # Rename preceded the failed fsync, so authorization may be visible;
+        # the proof digest is known, but the unavailable capability is not.
+        self.assertEqual(self.grant(spec)["stage"], "AUTHORIZED")
+        self.assertNotIn("activation_token", self.grant(spec))
+        self.assertNotIn(spec[2], self.activation_tokens)
+        rc, _, err = self.attempt(spec)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("PROCESS_REVIEW_ACTIVATION_TOKEN_INVALID", err)
+        _, err = self.case.reject("handback", self.id, *self.receipt, "--process-review-sha256", spec[2])
+        self.assertIn("PROCESS_REVIEW_ACTIVATION_TOKEN_REQUIRED", err)
+        self.assertEqual(self.ledger()["records"][self.id]["lease"], "active")
+        self.assertEqual(self.backend.scan_count, 0)
+        # A separate approved operation requires a fresh nonce/digest after
+        # explicit revocation, not reuse of the uncertain old authorization.
+        self.case.succeed("revoke-review", self.id, "--sha256", spec[2], "--confirm")
+        fresh = self.make_proof()
+        self.authorize(fresh)
+        rc, out, err = self.attempt(fresh)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(json.loads(out)["status"], "HANDED_BACK")
+
+    def test_review_grant_uncertain_terminal_save_burned_never_retried(self):
+        spec = self.make_proof()
+        self.authorize(spec)
+        fsync = os.fsync
+        calls = []
+        def fail_final_sync(fd):
+            calls.append(True)
+            if len(calls) == 4:
+                raise OSError("synthetic terminal directory fsync failure")
+            return fsync(fd)
+        with mock.patch.object(cleanup.os, "fsync", side_effect=fail_final_sync):
+            rc, out, err = self.attempt(spec)
+        self.assertNotEqual(rc, 0)
+        self.assertFalse(out.strip())
+        self.assertIn("CHECK_FAILED", err)
+        self.assertEqual(len(calls), 4)
+        self.assertEqual(self.grant(spec)["stage"], "CONSUMED")
+        # Journal rename happened; HOLD does NOT promise the lease is active.
+        self.assertEqual(self.ledger()["records"][self.id]["lease"], "handed-back")
+        self.assertEqual(self.backend.scan_count, 1)
+        rc, _, err = self.attempt(spec)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("PROCESS_REVIEW_CONSUMED", err)
+        self.assertEqual(self.backend.scan_count, 1)
+
+    def test_review_grant_counts_distinct_opaque_identities_across_report_scans(self):
+        self.pass_handback()
+        second = self.procfx.proof(self.procfx.UNKNOWN)
+        self.procfx.observed(second, cwd=self.procfx.unrelated,
+                             exe=self.procfx.unrelated / "helper")
+        spec = self.make_proof("report", proofs=[self.app, second])
+        self.authorize(spec, "report")
+        first_scan = self.backend.scan_count + 1
+        def alternating(count):
+            if count == first_scan:
+                self.procfx.observed(self.app)
+                self.procfx.observed(second, cwd=self.procfx.unrelated,
+                                     exe=self.procfx.unrelated / "helper")
+            else:
+                self.procfx.observed(second)
+                self.procfx.observed(self.app, cwd=self.procfx.unrelated,
+                                     exe=self.procfx.unrelated / "helper")
+        self.backend.scan_hook = alternating
+        rc, out, err = self.attempt(spec, "report")
+        self.assertEqual(rc, 0, err)
+        row = json.loads(out)["records"][0]
+        self.assertEqual(row["status"], "ELIGIBLE")
+        self.assertEqual(row["reviewed_process_count"], 2)
+        self.assertFalse(any(k in row for k in ("processes", "reviewed_reasons", "activation_token")))
+
+    def test_review_grant_visible_proc_mount_parser_refuses_restricted_or_ambiguous(self):
+        standard = "25 1 0:42 / /proc rw,nosuid,nodev,noexec - proc proc rw\n"
+        allowed = (standard, standard.replace("proc rw", "proc rw,hidepid=0"),
+                   standard.replace("proc rw", "proc rw,hidepid=off"))
+        for value in allowed:
+            cleanup.verify_visible_proc_mount(value, "0:42")
+        rejected = (standard.replace("proc rw", "proc rw,hidepid=2"),
+                    standard.replace("proc rw", "proc rw,hidepid=ptraceable"),
+                    standard.replace("proc rw", "proc rw,subset=pid"),
+                    standard.replace("0:42", "0:43"), standard.replace("/ /proc", "/sub /proc"),
+                    standard.replace("- proc proc", "- tmpfs tmpfs"),
+                    standard + standard, standard.replace("/proc", "/other"), "malformed")
+        for value in rejected:
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(cleanup.Hold, "PROCESS_CHECK_UNAVAILABLE"):
+                    cleanup.verify_visible_proc_mount(value, "0:42")
+
+    def test_review_grant_overlapping_authorization_and_other_active_lease_hold(self):
+        first = self.make_proof()
+        self.authorize(first)
+        rejected = self.make_proof()
+        _, err = self.authorize(rejected, expected=False)
+        self.assertIn("OVERLAPPING_PROCESS_REVIEW_GRANTS", err)
+        self.assertEqual(self.grant(rejected)["stage"], "REFUSED")
+        self.case.succeed("revoke-review", self.id, "--sha256", first[2], "--confirm")
+        _, err = self.authorize(rejected, expected=False)
+        self.assertIn("PROCESS_REVIEW_ALREADY_RECORDED", err)
+        blocked = self.make_proof()
+        wt = "worktrees/second-fixture"
+        self.case.make_source(wt)
+        self.case.register(wt=wt, target=wt + "/desktop/target", profile="dev")
+        _, err = self.authorize(blocked, expected=False)
+        self.assertIn("OTHER_ACTIVE_LEASE", err)
+        self.assertEqual(self.grant(blocked)["stage"], "REFUSED")
+        self.assertEqual(self.backend.scan_count, 0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
