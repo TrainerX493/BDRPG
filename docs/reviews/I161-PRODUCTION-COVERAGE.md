@@ -121,8 +121,9 @@ They are samples: a rarer mistake can still slip through. The checks of every
 kind of edit and of the routing are only as right as their references, which
 nobody has signed. No proof says what painting, erasing, walls or the other
 edits draw. MH1 says, for its model, that the result goes to the open map only,
-as one step to undo. ID1, which isn't signed, says for its model which numbers
-new things get and that a thing keeps its number.
+as one step to undo. ID1, which isn't signed, says for its model that a new thing
+never gets a used number, and that a thing never gets another one. It doesn't say
+that nothing gets lost.
 
 #### Reviews
 

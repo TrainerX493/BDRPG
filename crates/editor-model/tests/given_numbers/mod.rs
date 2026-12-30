@@ -15,8 +15,10 @@
 //! follows each thing by itself, and the model gives its own. So a number that comes to belong to
 //! another floor doesn't go unseen. Projects are really saved, closed and opened in between.
 //!
-//! verification/given-numbers-161/README.md says what this shows, what is left out, and how to make
-//! the answers again. Agreement on these histories, not a proof.
+//! Left out: Floor's "Finish only" (#389), freehand and line strokes and the wider brushes, which the
+//! generator doesn't make, and requests that the game refuses for another reason than a number.
+//! verification/given-numbers-161/README.md has the whole list, and how to make the answers again.
+//! This is agreement on these histories, not a proof.
 use super::*;
 use std::collections::VecDeque;
 use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};

@@ -13,7 +13,7 @@
 | [times.bend](times.bend) | Law 3 for every history |
 | [proof.bend](proof.bend) | The three laws, from these |
 | [files.bend](files.bend) | Any project file that the game opens is covered: one history of a new map gives the same things with the same numbers, and the same next free numbers, also when the file says that a higher number than any on the map was used |
-| [examples.bend](examples.bend) | Short stories with ends worked out by hand, and the laws applied to one: in it, both things that law 1 speaks of had the number |
+| [examples.bend](examples.bend) | Short stories with ends worked out by hand, and the laws applied to one, with both premises of law 1 met |
 | [controls/](controls/controls.py) | 33 broken models, each with a history that makes a law false, and weakened definitions |
 | [replay.py](replay.py) | Runs the kernel directly on the pinned books, and on five wrong proofs |
 | [quick.bend](quick.bend) | A quicker way to run the model, proved to give the same things and the same next numbers |
@@ -109,7 +109,7 @@ git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha25
 
 [Two tests](../../crates/editor-model/tests/given_numbers/mod.rs) run in the normal suite on Linux. `answers.bend` runs this folder's own `subject.bend` on the same histories.
 
-- **The editor.** 20 histories of 260 steps with a real `Session`, on one to five maps. The generator of [the mixed edits](../../crates/editor-model/tests/mixed_map_histories.rs) makes them: Floor, Erase, Wall, Door, Opening and Clear dragged over a rectangle, fills, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. In between, the project is closed, with saving and without, and opened again from the disk.
+- **The editor.** 20 histories of 260 steps with a real `Session`, on up to five maps at a time. The generator of [the mixed edits](../../crates/editor-model/tests/mixed_map_histories.rs) makes them: Floor, Erase, Wall, Door, Opening and Clear dragged over a rectangle, fills, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. In between, the project is closed, with saving and without, and opened again from the disk.
 - **[Requests](../../crates/editor-model/tests/given_numbers/requests.rs).** 16 histories of 200 steps and more with `Project::edit_map`, on two maps. They make, change and remove all five kinds, also Custom Surfaces and anchors, which no tool makes. They skip numbers, use a number up in one change without leaving anything, and ask for numbers in the other order. They also ask for numbers that something has, had, or had last, for one number twice in a change, and for the number of what the same change removes. Those have to be refused.
 
 After every step, and for every map, the test compares in any order:
@@ -119,7 +119,7 @@ After every step, and for every map, the test compares in any order:
 - **Which change made it.** That is its mark in the model. The game has none, so the test follows each thing by itself, with a reference that never asks the game. The things that one change makes have the same mark.
 - **The next free number** of each kind.
 
-What a tool draws, moves and removes comes from that reference before the `Session` is asked, and so do the new numbers. Only which of a change's new things gets which of its new numbers is up to the editor. After closing without saving, the model goes on from the history up to the last save. The tests have a list of [82 things that have to come up](../../crates/editor-model/tests/given_numbers/mod.rs) in the editor and 109 in the requests, and fail if one never does: each kind made, changed, removed and brought back, a new thing right after the last one went by Undo, by a removal or before opening, each sort of refused number for each kind, more than 50 steps, and Redo.
+What a tool draws, moves and removes comes from that reference before the `Session` is asked, and so do the new numbers. Only which of a change's new things gets which of its new numbers is up to the editor. After closing without saving, the model goes on from the history up to the last save. The tests have a list of [113 things that have to come up](../../crates/editor-model/tests/given_numbers/mod.rs) in the editor and 136 in the requests, and fail if one never does: each kind made, changed, removed and brought back, a new thing right after the last one went by Undo, by a removal or before opening, each sort of refused number for each kind, more than 50 steps, and Redo.
 
 Left out of these histories:
 
@@ -131,11 +131,11 @@ Left out of these histories:
 - files that were made by hand, Save As, and the end of the numbers at 2^64 - 1
 - the numbers of the maps themselves
 
-**The code changes:** BREAKS
+**The code changes:** [59 faults in the game's code](../../docs/reviews/evidence/2026-12-30-i161-given-numbers/README.md), each made alone, all fail one of the tests or both, and the model's answers alone notice each. Every law has some.
 
 **The model changes:** the pinned hashes fail, and these tests too, until `histories.txt` is made again.
 
-LARGER This is agreement on those histories, not a proof about the Rust code.
+They found no bug, also not in [2,000 more histories](../../docs/reviews/evidence/2026-12-30-i161-given-numbers/README.md#a-larger-run). This is agreement on those histories, not a proof about the Rust code.
 
 To make `histories.txt` again, with the pinned Bend, from the repository root (in parts, because Bend runs out of stack on much more than 20 maps at once):
 

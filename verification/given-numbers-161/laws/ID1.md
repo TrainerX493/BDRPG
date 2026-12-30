@@ -90,6 +90,7 @@ Also a project file that was made in some other way. The game opens only files i
 - **What has no number,** such as the Start, the wall height, Auto Wall, and Steps and Ramps. In the model all of that can be one more thing with a kind of its own.
 - **Files with wrong numbers.** The game refuses to open a file in which something has a higher number than the highest one that the file says was used. The model has no such files.
 - **One erased floor** also takes its portals, its anchors and the sides that no other floor holds. In the model these are separate removals in the same change.
+- **Two requests that no tool makes.** The game never takes number 0 for a Custom Surface or an anchor, and the model takes it once. Clearing a side where there is none does nothing in the game, and the model refuses it.
 - **The used numbers.** The game keeps only the highest of each kind. The model has a list of all, but there too only the highest matters.
 
 Undo goes back 50 steps in both, and in both a change that changes nothing is no step.
