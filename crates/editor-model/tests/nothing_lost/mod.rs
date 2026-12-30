@@ -275,7 +275,7 @@ struct Request {
     places: Vec<Place>,
     uphill: BTreeSet<Place>,
     /// What a cut copies.
-    copy: Option<Clip>,
+    copy: Option<(Clip, i32)>,
 }
 
 impl Request {
@@ -664,7 +664,8 @@ struct Tie {
     notes: BTreeMap<MapId, String>,
     states: States,
     open: MapId,
-    clip: Option<Clip>,
+    /// And the lowest elevation in it, where it was copied.
+    clip: Option<(Clip, i32)>,
     seen: Counts,
 }
 
@@ -810,12 +811,12 @@ impl Tie {
                     return Ok(None);
                 }
                 Request {
-                    copy: cut.then(|| Clip::of(&map, &found)).flatten(),
+                    copy: cut.then(|| copied(&map, &found)).flatten(),
                     ..Request::erase(found.floors, found.sides)
                 }
             }
             Do::Paste((x, z), level) => {
-                let clip = self.clip.as_ref().ok_or("nothing copied")?;
+                let (clip, _) = self.clip.as_ref().ok_or("nothing copied")?;
                 let to = |at: Place| (x + at.0, z + at.1, level + at.2);
                 let side = |side: &(Line, Kind)| {
                     let (x, z, level) = to((side.0.x, side.0.z, side.0.level));
@@ -937,7 +938,7 @@ impl Tie {
                 self.session.elevation = elevation(level);
                 self.session.copy(&picked.selection());
                 let map = self.story().map();
-                self.clip = Clip::of(&map, &map.found(picked, level)).or(self.clip.take());
+                self.clip = copied(&map, &map.found(picked, level)).or(self.clip.take());
                 Ok(false)
             }
             Do::Turn { mirror } => {
@@ -946,7 +947,8 @@ impl Tie {
                 } else {
                     self.session.rotate_clipboard();
                 }
-                self.clip = self.clip.take().map(|clip| clip.turned(mirror));
+                let clip = self.clip.take();
+                self.clip = clip.map(|(clip, low)| (clip.turned(mirror), low));
                 Ok(false)
             }
             Do::Paste((x, z), level) => {
@@ -1007,7 +1009,7 @@ impl Tie {
                     let before = self.stories[story].things();
                     self.stories[story].step("X".into());
                     let after = self.stories[story].things();
-                    self.look(name, &Request::default(), &before, &after);
+                    self.look(name, None, &before, &after);
                 }
                 self.open = *self.maps.keys().next().unwrap();
                 self.clip = None;
@@ -1081,6 +1083,7 @@ impl Tie {
         let name = match step {
             Do::Draw(stroke) => stroke.name(),
             Do::Delete { cut: true, .. } => "Cut".into(),
+            Do::Uphill(..) => "Smooth uphill".into(),
             Do::Undo if differs => {
                 if undone + 1 == UNDO_LIMIT {
                     self.saw("Undo: the 50th in a row".into());
@@ -1103,22 +1106,36 @@ impl Tie {
                 self.saw(format!("{name}: nothing asked"));
             }
             Ok(request) => {
-                let request = request.clone().unwrap_or_default();
                 if let Err(why) = said {
                     // `Edit(EdgeOccupied(Edge {`
                     let mut why = why.split(['(', ' ']);
                     let why = why.find(|why| !["Edit", "Blocked"].contains(why)).unwrap();
                     return self.saw(format!("{name}: refused, {why}"));
                 }
-                if let Do::Draw(stroke) = step {
+                let request = request.as_ref();
+                if let (Do::Draw(stroke), Some(request)) = (step, request) {
                     if differs {
                         self.saw(format!("{name}: with {}", stroke.brush()));
                     }
                     if stroke.tool == Tool::Floor && !stroke.finish_only {
-                        self.near(stroke.level, &request, before, after);
+                        self.near(stroke.level, request, before, after);
                     }
                 }
-                self.look(&name, &request, before, after);
+                let copy = self.clip.as_ref().filter(|_| matches!(step, Do::Paste(..)));
+                if let Some((clip, _)) = copy {
+                    let far = clip.portals.iter().any(|(from, to)| from != to);
+                    if clip.turned && far && differs {
+                        self.saw("Paste: a turned copy with a portal".into());
+                    }
+                    let lines = request.unwrap().word.split(',').skip(1);
+                    let sides = lines.filter(|part| part.split('.').count() == 5).count();
+                    let new = after.keys().filter(|which| which.0 == 'S');
+                    let new = new.filter(|which| !before.contains_key(which)).count();
+                    if new < sides {
+                        self.saw("Paste: a side that is there already stays".into());
+                    }
+                }
+                self.look(&name, request, before, after);
             }
         }
     }
@@ -1143,8 +1160,8 @@ impl Tie {
         }
     }
 
-    /// What became of each thing.
-    fn look(&mut self, name: &str, request: &Request, before: &Things, after: &Things) {
+    /// What became of each thing. Undo, Redo and opening have no request.
+    fn look(&mut self, name: &str, request: Option<&Request>, before: &Things, after: &Things) {
         let mut saw = BTreeSet::new();
         let floor = |number: u64| ('F', vec![number]);
         let moved = |number: u64| before.get(&floor(number)) != after.get(&floor(number));
@@ -1186,12 +1203,16 @@ impl Tie {
                     saw.insert(format!("{kind} changed"));
                 }
                 None => {
-                    let picked = match which.0 {
+                    let picked = request.map(|request| match which.0 {
                         'F' => request.floors.contains(&place(what)),
                         'S' => request.sides.contains(&line(what)),
                         _ => false,
+                    });
+                    let how = match picked {
+                        Some(true) => "erased",
+                        Some(false) => "gone along",
+                        None => "gone",
                     };
-                    let how = if picked { "erased" } else { "gone along" };
                     saw.insert(format!("{kind} {how}"));
                 }
             }
@@ -1204,6 +1225,95 @@ impl Tie {
         }
         for what in saw {
             self.saw(format!("{name}: {what}"));
+        }
+    }
+
+    /// A few steps after each other that chance alone would hardly bring up.
+    fn scene(&self, random: &mut Random) -> Vec<Do> {
+        let map = self.story().map();
+        let finish = random.pick(&FINISHES);
+        let draw = |tool, from, to| Do::Draw(Stroke::over(tool, from, to, finish));
+        let whole = Picked {
+            area: EVERYWHERE,
+            levels: Some((0, ends().1)),
+            floors: true,
+            sides: true,
+        };
+        let beside = (SPAN * (1 + random.below(3) as i32), random.below(3) as i32);
+        let copy = [
+            Do::Copy(whole, 0),
+            Do::Turn {
+                mirror: random.one_in(2),
+            },
+            Do::Paste(beside, 0),
+            Do::Undo,
+            Do::Redo,
+            Do::Paste(beside, 0),
+        ];
+        let sides = map.sides.iter().filter(|side| can_change(side.0.level));
+        let sides: Vec<_> = sides.collect();
+        match random.below(3) {
+            0 => copy.into(),
+            // A copy of sides back where they are: first the same ones, and then another sort there.
+            1 if !sides.is_empty() => {
+                let (line, (_, sort)) = random.pick(&sides);
+                let [(x, z, level), _] = line.places();
+                let picked = Picked {
+                    area: Area {
+                        min: (x, z),
+                        max: (x, z),
+                    },
+                    levels: None,
+                    floors: false,
+                    sides: true,
+                };
+                let found = map.found(picked, level);
+                let (clip, _) = copied(&map, &found).unwrap();
+                let walls = *sort == Kind::Wall;
+                let other = [Tool::Wall, Tool::Opening][usize::from(walls)];
+                let paste = Do::Paste(clip.from, level);
+                let around = Stroke {
+                    shape: BrushShape::Rectangle,
+                    ..Stroke::over(other, (x, z, level), (x, z), finish)
+                };
+                let clear = Stroke::over(Tool::Clear, (x, z, level), (x, z), finish);
+                vec![
+                    Do::Copy(picked, level),
+                    paste.clone(),
+                    Do::Draw(clear),
+                    paste.clone(),
+                    Do::Draw(around),
+                    paste,
+                ]
+            }
+            // A room with a hole, which a fill closes. All of it comes up with its sides, and goes.
+            _ => {
+                let (x, z) = (-8, random.below(4) as i32);
+                let level = random.pick(&[0, 5]);
+                let at = |dx, dz| (x + dx, z + dz, level);
+                let far = (x + 2, z + 2);
+                let hole = draw(Tool::Erase, at(1, 1), (x + 1, z + 1));
+                let side = |tool, dx, dz| draw(tool, at(dx, dz), (x + dx, z + dz));
+                vec![
+                    draw(Tool::Floor, at(0, 0), far),
+                    hole,
+                    Do::Fill(at(1, 1), FillMode::Contiguous, random.pick(&FINISHES)),
+                    Do::Undo,
+                    Do::Redo,
+                    side(Tool::Wall, 1, 0),
+                    side(Tool::Door, 2, 1),
+                    side(Tool::Opening, 1, 2),
+                    Do::Draw(Stroke::over(
+                        Tool::Floor,
+                        (x, z, level + 5),
+                        far,
+                        random.pick(&FINISHES),
+                    )),
+                    Do::Undo,
+                    Do::Redo,
+                    Do::Fill((x, z, level + 5), FillMode::Contiguous, finish),
+                ]
+            }
         }
     }
 
@@ -1263,9 +1373,17 @@ impl Tie {
                     FillMode::BoundaryAware,
                     FillMode::AllMatching,
                 ];
-                // Often where a pocket starts.
-                let start = random.one_in(2);
-                let at = if start { (1, 1, 0) } else { place(random) };
+                // Half of the time in a pocket, if a few tries find one.
+                let mut tries = (0..if random.one_in(2) { 20 } else { 0 }).map(|_| {
+                    let (x, z) = random.cell();
+                    (x, z, random.pick(&levels()[..4]))
+                });
+                let pocket = tries.find(|&at| {
+                    let mut filled = map.clone();
+                    let some = filled.fill(at, modes[0], finish).is_some();
+                    some && filled.floors.len() > map.floors.len()
+                });
+                let at = pocket.unwrap_or_else(|| place(random));
                 Do::Fill(at, random.pick(&modes), finish)
             }
             45..=52 => {
@@ -1283,13 +1401,23 @@ impl Tie {
             57..=58 => Do::Turn {
                 mirror: random.one_in(2),
             },
+            59..=65 if self.clip.is_none() && !random.one_in(5) => {
+                let at = place(random);
+                Do::Copy(picked(random, at), at.2)
+            }
             59..=65 => {
                 let (x, z) = random.cell();
-                // Mostly beside the rest, where there is room, and now and then where it was.
+                // Mostly beside the rest, where there is room, and now and then where it was. Sides
+                // alone fit there.
                 let beside = SPAN * random.below(3) as i32;
-                let back = self.clip.as_ref().filter(|_| random.one_in(4));
-                let to = back.map_or((x + beside, z), |clip| clip.from);
-                Do::Paste(to, random.pick(&brushes()))
+                let back = self.clip.as_ref().filter(|(clip, _)| {
+                    let sides = clip.floors.is_empty();
+                    random.one_in(if sides { 2 } else { 5 })
+                });
+                match back {
+                    Some((clip, level)) => Do::Paste(clip.from, *level),
+                    None => Do::Paste((x + beside, z), random.pick(&brushes())),
+                }
             }
             66..=68 => Do::Start(floor(random)),
             69..=70 => {
@@ -1299,7 +1427,12 @@ impl Tie {
                 Do::Facing(start, random.pick(&Side::ALL))
             }
             71..=74 => {
-                let at = place(random);
+                // Mostly a floor with a side that goes up.
+                let up = places.iter().filter(|&&at| can_change(at.2));
+                let up = up.filter(|&&at| map.neighbors(at).any(|to| to.2 > at.2));
+                let up: Vec<_> = up.copied().collect();
+                let any = up.is_empty() || random.one_in(4);
+                let at = if any { place(random) } else { random.pick(&up) };
                 let level = if random.one_in(8) { levels()[4] } else { 0 };
                 let floor = map.floors.get(&at).map_or(story.last('F') + 1, |f| f.0);
                 Do::Uphill(floor, level, finish)
@@ -1341,8 +1474,8 @@ fn many_changes(tie: &mut Tie, model: Option<&BTreeMap<&str, Said>>) {
     }
 }
 
-const HISTORIES: std::ops::Range<u64> = 1..13;
-const STEPS: usize = 220;
+const HISTORIES: std::ops::Range<u64> = 101..117;
+const STEPS: usize = 240;
 
 fn play(seed: u64, model: Option<&BTreeMap<&str, Said>>) -> Tie {
     let mut random = Random(seed ^ 0x161);
@@ -1352,7 +1485,9 @@ fn play(seed: u64, model: Option<&BTreeMap<&str, Said>>) -> Tie {
     let mut next = VecDeque::new();
     for at in 0..STEPS {
         if next.is_empty() {
-            next = tie.next(&mut random).into();
+            let scene = random.one_in(40);
+            let steps = if scene { Tie::scene } else { Tie::next };
+            next = steps(&tie, &mut random).into();
         }
         let step = next.pop_front().unwrap();
         let written = format!("{step:?}");
@@ -1385,9 +1520,125 @@ fn model() -> BTreeMap<&'static str, Said> {
     lines.collect()
 }
 
-/// Everything that has to come up.
+/// Everything that has to come up, by what the model says of each thing. `*` stands for each kind,
+/// `side` for a wall, a door and an opening, and `cells` and `sides` for each brush. "Gone along" is
+/// what went although nobody picked it.
 const EVERY: &str = "
+Floor: * kept | cells | floor new | floor changed | nothing
+Floor: side moved | side moved with both floors | side kept by its other floor
+Floor: portal kept, its floor moved | finish kept, its floor moved | Start kept, its floor moved
+Floor: anchor kept, its floor moved | older request kept, its floor moved
+Floor: finish new | finish changed
+Floor: a floor comes from just near enough | a floor just too far away stays
+Floor: refused, AmbiguousFloorReplacement | refused, EdgeOccupied
+Floor: refused, a height that can't be edited
+Finish only: * kept | sides | finish new | finish changed | nothing
+Finish only: refused, a height that can't be edited
+Smooth uphill: * kept | finish new | finish changed | nothing
+Smooth uphill: refused, a height that can't be edited
+Erase: * kept | cells | floor erased | side gone along | side kept by its other floor
+Erase: portal gone along | finish gone along | Start gone along | anchor gone along
+Erase: older request gone along | nothing | refused, a height that can't be edited
+Fill: * kept | floor erased | side gone along
+Fill: wall kept by its other floor | door kept by its other floor
+Fill: portal gone along | finish gone along | Start gone along | anchor gone along
+Fill: older request gone along | floor new | finish new
+Fill: refused, no pocket, but the outside | refused, a height that can't be edited
+Delete: * kept | floor erased | side erased | side gone along
+Delete: portal gone along | finish gone along | Start gone along | anchor gone along
+Delete: older request gone along | refused, a height that can't be edited
+Cut: * kept | floor erased | side erased | side gone along
+Cut: portal gone along | finish gone along | Start gone along | anchor gone along
+Cut: older request gone along | refused, a height that can't be edited
+Wall: * kept | sides | wall new | door changed | opening changed | nothing
+Wall: refused, a height that can't be edited
+Door: * kept | with one side | door new | wall changed | opening changed | nothing
+Door: refused, a height that can't be edited
+Opening: * kept | sides | opening new | wall changed | door changed | nothing
+Opening: refused, a height that can't be edited
+Clear: * kept | sides | side erased | nothing | refused, a height that can't be edited
+Paste: * kept | floor new | side new | portal new | finish new | older request new | nothing
+Paste: a side that is there already stays | a turned copy with a portal
+Paste: refused, Occupied | refused, EdgeOccupied | refused, NoFloor
+Paste: refused, a height that can't be edited | refused, nothing copied
+Start: * kept | Start new | Start changed | nothing | refused, MissingNode
+Facing: * kept | Start changed | nothing | refused, not the Start
+WallHeight: * kept | setting changed | nothing | refused, too low for the doors
+AutoWall: * kept | setting changed | nothing
+Undo: * kept | floor new | side new | portal new | finish new | Start new | anchor new
+Undo: older request new | floor gone | side gone | portal gone | finish gone | Start gone
+Undo: older request gone | floor changed | side changed | finish changed | Start changed
+Undo: setting changed | side moved | side moved with both floors
+Undo: the 50th in a row | nothing
+Undo, the 51st: nothing
+Redo: * kept | floor new | side new | portal new | finish new | Start new | older request new
+Redo: floor gone | side gone | portal gone | finish gone | Start gone | anchor gone
+Redo: older request gone | floor changed | side changed | finish changed | Start changed
+Redo: setting changed | side moved | side moved with both floors | nothing
+Open again: nothing
+Open again, not saved: * kept | floor new | side new | portal new | finish new | anchor new
+Open again, not saved: older request new | floor gone | side gone | portal gone | finish gone
+Open again, not saved: floor changed | side changed | finish changed | Start changed
+Open again, not saved: setting changed | nothing
+LetGo: nothing asked
+AddMap: nothing asked
+DeleteMap: nothing asked
+Turn: nothing asked
 ";
+
+/// Every kind of thing on a map. A finish is a painted Step or Ramp.
+const KINDS_OF_THINGS: [&str; 12] = [
+    "floor",
+    "wall",
+    "door",
+    "opening",
+    "portal",
+    "finish",
+    "Start",
+    "anchor",
+    "older request",
+    "Custom Surface",
+    "Surface's anchor",
+    "setting",
+];
+
+/// The brushes that the list wants for cells and for sides. Ctrl with each shape is there too.
+fn every_brush() -> Vec<String> {
+    let shapes = ["freehand 1", "freehand 2", "freehand 3"];
+    let shapes = shapes.into_iter().chain(["line 1", "line 2", "line 3"]);
+    let shapes = shapes.chain(["rectangle"]);
+    shapes.map(|brush| format!("with {brush}")).collect()
+}
+
+/// All of [`EVERY`], written out.
+fn every() -> Vec<String> {
+    let mut all = Vec::new();
+    for line in EVERY.trim().lines() {
+        let (name, every) = line.split_once(": ").unwrap();
+        for what in every.split(" | ") {
+            let what: Vec<_> = if what == "cells" || what == "sides" {
+                every_brush()
+            } else if let Some(rest) = what.strip_prefix('*') {
+                // There is one Start, and these two are about it.
+                let start = ["Start", "Facing"].contains(&name);
+                let kinds = KINDS_OF_THINGS.iter();
+                let kinds = kinds.filter(|&&kind| !(start && kind == "Start"));
+                kinds.map(|kind| format!("{kind}{rest}")).collect()
+            } else if let Some(rest) = what.strip_prefix("side ") {
+                let sorts = KINDS_OF_THINGS[1..4].iter();
+                sorts.map(|sort| format!("{sort} {rest}")).collect()
+            } else {
+                vec![what.into()]
+            };
+            all.extend(what.iter().map(|what| format!("{name}: {what}")));
+        }
+    }
+    for brush in ["Wall: with", "Floor: with"] {
+        let ctrl = ["freehand 1, Ctrl", "line 1, Ctrl", "rectangle, Ctrl"];
+        all.extend(ctrl.map(|ctrl| format!("{brush} {ctrl}")));
+    }
+    all
+}
 
 #[test]
 fn nothing_gets_lost_in_the_editor() {
@@ -1403,14 +1654,79 @@ fn nothing_gets_lost_in_the_editor() {
             *seen.entry(what).or_default() += times;
         }
     }
-    println!("{seen:#?}");
     assert_eq!(stories, model.len(), "{OUT_OF_DATE}");
-    let every = EVERY.trim().lines().flat_map(|line| {
-        let (name, every) = line.split_once(": ").unwrap();
-        every.split(" | ").map(move |what| format!("{name}: {what}"))
-    });
-    let never: Vec<_> = every.filter(|what| !seen.contains_key(what)).collect();
+    println!("{seen:#?}");
+    let mut never = every();
+    never.retain(|what| !seen.contains_key(what));
     assert!(never.is_empty(), "never came up: {never:#?}");
+}
+
+/// The model has no height that can't be edited, so there this one case is by hand: a floor above the
+/// highest elevation that the tools change, and near enough to it that Floor would move it.
+#[test]
+fn a_floor_that_cant_be_edited_stays() {
+    for (highest, up) in [(ends().1, 1), (ends().0, -1)] {
+        let folder = TestDir::new();
+        let above = highest + 5 * up;
+        let paint = |id, level| {
+            let (x, z, level) = (0, 0, elevation(level));
+            Edit::Paint(NodeId(id), Cell { x, z, level })
+        };
+        let map = Dungeon::default().edited(&[paint(1, above)]).unwrap();
+        let mut project = Project::default();
+        project.add_map("One floor".into(), map).unwrap();
+        project.save(&folder.0).unwrap();
+        let mut session = Session::open(&folder.0, None).unwrap();
+        let mut floor = |level| {
+            session.elevation = elevation(level);
+            session.begin_stroke(point((0, 0)));
+            let said = session.finish_stroke();
+            let floors = Authored::read(session.map().dungeon()).floors;
+            let floors: Vec<_> = floors.iter().map(|(at, floor)| (floor.0, at.2)).collect();
+            (said, floors)
+        };
+        let mut two = vec![(1, above), (2, highest)];
+        two.sort_by_key(|floor| floor.1);
+        assert_eq!(floor(highest), (Ok(true), two.clone()));
+        assert_eq!(floor(above), (Ok(false), two));
+    }
+}
+
+/// The model has 0.70 and 50 as numbers of its own, and the page has these and 1.2 in its text. All of
+/// them have to be the game's.
+#[test]
+fn the_games_numbers_are_those_of_the_model_and_the_page() {
+    let folder = TestDir::new();
+    let mut session = Session::create(&folder.0).unwrap();
+    for n in 0..100 {
+        session.set_exterior_walls(n % 2 == 1).unwrap();
+    }
+    let mut undos = 0;
+    while session.undo() {
+        undos += 1;
+    }
+    let read = |name: &str| {
+        let folder = "../../verification/nothing-lost-161";
+        std::fs::read_to_string(format!("{folder}/{name}")).unwrap()
+    };
+    let (subject, laws, page) = (
+        read("subject.bend"),
+        read("statements.bend"),
+        read("laws/NL1.md"),
+    );
+    let reach = reach();
+    for file in [&subject, &laws] {
+        let there = file.matches(&format!("Nat.add({reach}n, ")).count();
+        assert_eq!((there, file.matches("Nat.add(").count()), (2, 2 + usize::from(file == &subject)));
+    }
+    assert!(subject.contains(&format!("def limit() -> Nat:\n  {undos}n\n")));
+    assert!(laws.contains(&format!("up_to(here <> undos, {undos}n)")));
+    assert!(page.contains(&format!("at most 0.{reach} away")));
+    assert!(page.contains(&format!("up to {undos} changes back")));
+    let (low, high) = ends();
+    let [low, high] = [-low, high].map(|end| f64::from(end) / 100.0);
+    let ends = format!("at heights from −{low} to {high}");
+    assert!(page.contains(&ends), "{ends}");
 }
 
 /// Writes the questions for the Bend model; its answers are histories.txt.
@@ -1419,13 +1735,6 @@ fn nothing_gets_lost_in_the_editor() {
 fn write_histories_for_nothing_lost() {
     let path = concat!(env!("CARGO_TARGET_TMPDIR"), "/nothing-lost.txt");
     let all = on_every_core(HISTORIES, |seed| play(seed, None));
-    let mut seen = Counts::new();
-    for (_, tie) in &all {
-        for (what, times) in &tie.seen {
-            *seen.entry(what.clone()).or_default() += times;
-        }
-    }
-    println!("{seen:#?}");
     let all = all.iter().flat_map(|(_, tie)| &tie.stories);
     std::fs::write(path, all.map(Story::finished).collect::<String>()).unwrap();
     println!("{path}");
@@ -1455,6 +1764,13 @@ fn furnish(project: &mut Project, id: MapId, random: &mut Random) {
         edits.push(Edit::Layout(LayoutEdit::AddAnchor(AnchorId(next + n), anchor)));
     }
     project.edit_map(id, &edits).unwrap();
+}
+
+/// What a copy of this holds, and its lowest elevation.
+fn copied(map: &Authored, found: &Found) -> Option<(Clip, i32)> {
+    let heights = found.floors.iter().map(|at| at.2);
+    let heights = heights.chain(found.sides.iter().map(|line| line.level));
+    Some((Clip::of(map, found)?, heights.min()?))
 }
 
 /// The connections across these sides, each by its two floors: a floor at the height of the side, and

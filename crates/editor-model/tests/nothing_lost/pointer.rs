@@ -201,7 +201,8 @@ impl Stroke {
         let ctrl = if self.ctrl { ", Ctrl" } else { "" };
         match self.shape {
             BrushShape::Rectangle => format!("rectangle{ctrl}"),
-            shape => format!("{shape:?} {}{ctrl}", self.size.width()).to_lowercase(),
+            BrushShape::Line => format!("line {}{ctrl}", self.size.width()),
+            BrushShape::Freehand => format!("freehand {}{ctrl}", self.size.width()),
         }
     }
 
@@ -210,6 +211,22 @@ impl Stroke {
             "Finish only".into()
         } else {
             format!("{:?}", self.tool)
+        }
+    }
+
+    /// A rectangle from one cell to another. For a side, the west one of a single cell.
+    pub fn over(tool: Tool, from: Place, to: Corner, finish: Finish) -> Self {
+        let point = |(x, z): Corner| (x as f32 + 0.1, z as f32 + 0.45);
+        let one = tool.paints_boundaries() && (from.0, from.1) == to;
+        Self {
+            tool,
+            finish_only: false,
+            shape: [BrushShape::Rectangle, BrushShape::Freehand][usize::from(one)],
+            size: BrushSize::One,
+            level: from.2,
+            finish,
+            ctrl: false,
+            points: vec![point((from.0, from.1)), point(to)],
         }
     }
 
@@ -240,7 +257,7 @@ impl Stroke {
         ];
         let mut stroke = Self {
             tool,
-            finish_only: tool == Tool::Floor && random.one_in(4),
+            finish_only: tool == Tool::Floor && random.one_in(3),
             shape: random.pick(&shapes),
             size: random.pick(&sizes),
             level: random.pick(&brushes()),
