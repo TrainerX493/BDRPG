@@ -1766,7 +1766,7 @@ class FixtureProcessProofTests(unittest.TestCase):
             raise cleanup.Hold("EXTERNAL_CHECK_FAILED")
         return subprocess.CompletedProcess(argv, self.systemctl_exit, stdout=body, stderr=b"")
 
-    def scan(self, proofs):
+    def scan(self, proofs, *, reviewed=None):
         backend = self.ProofBackend(root=self.root, fixture_process_proofs=proofs,
                                     fixture_proc_root=self.proc)
         original_iterdir = Path.iterdir
@@ -1787,8 +1787,265 @@ class FixtureProcessProofTests(unittest.TestCase):
                 mock.patch.object(cleanup.os, "readlink", side_effect=readlink), \
                 mock.patch.object(backend, "run", side_effect=self.run_unit), \
                 mock.patch.object(subprocess, "run", side_effect=AssertionError("actual process command")):
-            disposition = backend.process_hold([self.worktree, self.target])
+            disposition = (backend.process_hold([self.worktree, self.target]) if reviewed is None
+                           else reviewed(backend))
         return disposition, backend
+
+    def scoped_review(self, proofs, operation="handback"):
+        """Trusted synthetic facts come from a separately built record/PR, not the envelope."""
+        proof = {"epoch": 1, "completed_at": 950, "pr_head": HEAD, "ref": "z-stack-evidence",
+                 "pin": PIN, "path": "pr-42/handback.json", "sha256": PRODUCER}
+        profile = self.target / "debug"
+        profile.mkdir(exist_ok=True)
+        record = {
+            "id": "9" * 32, "worktree": "worktrees/fixture", "target": "worktrees/fixture/desktop/target",
+            "manifest": "desktop/Cargo.toml", "manifest_sha256": "1" * 64,
+            "toolchain_sha256": "2" * 64, "profile": "dev", "role": "build", "pr": PR,
+            "baseline_group": None, "created_at": 800, "epoch": 1, "epoch_started_at": 800,
+            "source": {"head": HEAD, "tree": TREE, "parents": [BASE], "reflog": [HEAD], "pin": "1.100.1"},
+            "cache_identity": cleanup.identity(self.root.stat()),
+            "worktree_identity": cleanup.identity(self.worktree.stat()),
+            "parent_identity": cleanup.identity(self.target.parent.stat()), "hold": None,
+            "lease": "active" if operation == "handback" else "handed-back",
+            "seal": {"identity": cleanup.identity(self.target.stat()),
+                     "profile_identity": cleanup.identity(profile.stat()), "marker_sha256": "3" * 64,
+                     "rustc_info_sha256": "4" * 64, "metadata_sha256": "5" * 64,
+                     "producer_sha256": PRODUCER, "epoch": 1, "sealed_at": 900},
+            "handback": None if operation == "handback" else copy.deepcopy(proof),
+        }
+        state = {"record": record, "operation": operation,
+                 "pr": {"number": PR, "head": {"sha": HEAD, "ref": "fixture"},
+                        "state": "closed", "merged": True, "merge_commit_sha": MERGE},
+                 "master": MASTER, "evidence_tip": EVIDENCE, "proof": proof,
+                 "boot_id": "12345678-9abc-4def-8123-123456789abc", "pid_namespace": "pid:[12345]",
+                 "wall": 1000, "boot": 100 * 10**9}
+
+        def binding():
+            return cleanup.process_review_binding(state["record"], state["operation"], state["pr"],
+                state["master"], state["evidence_tip"], state["proof"], state["boot_id"], state["pid_namespace"])
+
+        def clock():
+            return state["wall"], state["boot"]
+
+        envelope = {"schema": cleanup.PROCESS_REVIEW_SCHEMA, "nonce": "8" * 32,
+                    "binding": binding(), "issued_at": 999, "expires_at": 1060,
+                    "issued_boot_ns": 99 * 10**9, "expires_boot_ns": 160 * 10**9,
+                    "processes": copy.deepcopy(proofs),
+                    "reviewed_reasons": [{"pid": p["pid"], "reason": "independently reviewed fixture-only facts"}
+                                         for p in proofs]}
+        uses = cleanup.FixtureProcessReviewUses()
+
+        def admit(backend, *, raw=None, approved=None):
+            data = cleanup.canonical(envelope) if raw is None else raw
+            return cleanup.open_fixture_process_review(backend, state["record"], data,
+                digest(data) if approved is None else approved, binding, clock, uses)
+
+        return state, envelope, binding, clock, uses, admit
+
+    def test_scoped_process_review_handback_one_scan_then_nonce_consumed(self):
+        app = self.proof(self.APP)
+        self.observed(app, cwd=self.unrelated)
+        state, env, _, _, uses, admit = self.scoped_review([app])
+
+        def run(backend):
+            attempt = admit(backend)
+            result = attempt.scan()
+            self.assertEqual(result["status"], "PROCESS_CLEAR_FIXTURE")
+            self.assertEqual(result["remaining_scans"], 0)
+            self.assertEqual(result["used_count"], 1)
+            self.assertNotIn("used_pid_set_sha256", result)
+            self.assertEqual(attempt.scan()["reason"], "PROCESS_REVIEW_ATTEMPT_CLOSED")
+            with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_ALREADY_CONSUMED"):
+                admit(backend)
+            # A completed handback changes the bound record; its exact former
+            # proof cannot be admitted for an independently reviewed report.
+            state["operation"] = "report"
+            state["record"].update(lease="handed-back", handback=copy.deepcopy(state["proof"]))
+            with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_BINDING_MISMATCH"):
+                admit(backend)
+            return result
+
+        result, _ = self.scan([app], reviewed=run)
+        self.assertEqual(uses.consumed[env["nonce"]], result["review_sha256"])
+        self.assertGreater(len(self.queries), 0)
+
+    def test_scoped_process_review_report_two_scans_not_two_attempts(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        state, _, _, _, uses, admit = self.scoped_review([app], "report")
+
+        def run(backend):
+            attempt = admit(backend)
+            self.assertEqual(attempt.scan()["remaining_scans"], 1)
+            state["wall"] += 1
+            state["boot"] += 10**9
+            self.assertEqual(attempt.scan()["remaining_scans"], 0)
+            self.assertEqual(attempt.scan()["reason"], "PROCESS_REVIEW_ATTEMPT_CLOSED")
+            with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_ALREADY_CONSUMED"):
+                admit(backend)
+
+        self.scan([app], reviewed=run)
+        self.assertEqual(len(uses.consumed), 1)
+
+    def test_scoped_process_review_bad_bytes_binding_and_proofs_never_scan(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        _, env, _, _, uses, admit = self.scoped_review([app])
+        approved = digest(cleanup.canonical(env))
+
+        def run(backend):
+            with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_DIGEST_MISMATCH"):
+                admit(backend, raw=cleanup.canonical(env) + b" ", approved=approved)
+            with self.assertRaisesRegex(cleanup.Hold, "DUPLICATE_JSON_KEY"):
+                admit(backend, raw=b'{"nonce":"1","nonce":"2"}')
+            for field, altered in (("id", "a" * 32), ("epoch", True), ("operation", "apply"),
+                ("record_sha256", "a" * 64), ("target_commitment", "a" * 64), ("master", OTHER),
+                ("pr_head", OTHER), ("evidence_tip", OTHER), ("evidence_pin", OTHER),
+                ("receipt_sha256", "a" * 64), ("boot_id", "22345678-9abc-4def-8123-123456789abc"),
+                ("pid_namespace", "pid:[54321]"), ("verifier_sha256", "a" * 64)):
+                with self.subTest(field=field):
+                    bad = copy.deepcopy(env)
+                    bad["binding"][field] = altered
+                    with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_.*MISMATCH|PROCESS_REVIEW_WRONG_LEASE"):
+                        admit(backend, raw=cleanup.canonical(bad))
+            bad = copy.deepcopy(env)
+            bad["processes"][0]["start_ticks"] += 1
+            with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_PROOFS_MISMATCH"):
+                admit(backend, raw=cleanup.canonical(bad))
+            bad = copy.deepcopy(env)
+            bad["reviewed_reasons"] = []
+            with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_MISSING_INDEPENDENT_REASON"):
+                admit(backend, raw=cleanup.canonical(bad))
+
+        self.scan([app], reviewed=run)
+        self.assertFalse(self.queries)
+        self.assertFalse(uses.consumed)
+
+    def test_scoped_process_review_pre_admission_expiry_revocation_and_production_denial(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        state, env, _, _, uses, admit = self.scoped_review([app])
+        # An explicitly injected prototype must never select a default backend,
+        # even with perfectly valid, reviewed bytes and matching fake scope.
+        with self.assertRaisesRegex(cleanup.Hold, "LIVE_PROCESS_REVIEW_DISABLED"):
+            admit(cleanup.Backend(root=self.root))
+
+        def run(backend):
+            for altered in ({"issued_at": 1001}, {"expires_at": 1000}, {"expires_at": 1120},
+                            {"issued_boot_ns": 101 * 10**9}, {"expires_boot_ns": 100 * 10**9},
+                            {"expires_boot_ns": 220 * 10**9}):
+                with self.subTest(altered=altered):
+                    bad = {**env, **altered}
+                    with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED"):
+                        admit(backend, raw=cleanup.canonical(bad))
+            state["pr"]["merged"] = False
+            with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_PR_NOT_VERIFIED_MERGED"):
+                admit(backend)
+            state["pr"]["merged"] = True
+            uses.revoke(env["nonce"])
+            with self.assertRaisesRegex(cleanup.Hold, "PROCESS_REVIEW_REVOKED"):
+                admit(backend)
+
+        self.scan([app], reviewed=run)
+        self.assertFalse(self.queries)
+        self.assertFalse(uses.consumed)
+
+    def test_scoped_process_review_changed_scope_clock_or_revocation_closes_report_attempt(self):
+        app = self.proof(self.APP)
+        self.observed(app)
+        for change, reason in (("master", "PROCESS_REVIEW_BINDING_CHANGED"),
+                               ("boot", "PROCESS_REVIEW_BINDING_CHANGED"),
+                               ("record", "INVALID_HANDBACK"),
+                               ("expiry", "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED"),
+                               ("clock-back", "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED"),
+                               ("revoked", "PROCESS_REVIEW_REVOKED")):
+            with self.subTest(change=change):
+                state, env, _, _, uses, admit = self.scoped_review([app], "report")
+
+                def run(backend):
+                    attempt = admit(backend)
+                    self.assertEqual(attempt.scan()["status"], "PROCESS_CLEAR_FIXTURE")
+                    before = list(self.queries)
+                    if change == "master":
+                        state["master"] = OTHER
+                    elif change == "boot":
+                        state["boot_id"] = "22345678-9abc-4def-8123-123456789abc"
+                    elif change == "record":
+                        state["record"]["epoch"] += 1
+                    elif change == "expiry":
+                        state["boot"] = env["expires_boot_ns"]
+                    elif change == "clock-back":
+                        state["wall"] -= 1  # still within TTL, but rollback disallowed
+                    else:
+                        uses.revoke(env["nonce"])
+                    result = attempt.scan()
+                    self.assertEqual((result["status"], result["reason"]), ("HOLD", reason))
+                    self.assertEqual(self.queries, before)
+                    self.assertEqual(attempt.remaining, 0)
+                    self.assertIn(env["nonce"], uses.consumed)
+
+                self.scan([app], reviewed=run)
+
+    def test_scoped_process_review_checks_after_scope_and_consumes_even_if_process_holds(self):
+        app = self.proof(self.APP)
+        for change, reason in (("unknown", "PROCESS_CHECK_UNAVAILABLE"),
+                               ("reused-readable", "PROCESS_REVIEW_IDENTITY_CHANGED"),
+                               ("changed-scope-readable", "PROCESS_CHECK_UNAVAILABLE"),
+                               ("relevant-cwd", "RELEVANT_PROCESS_ACTIVE"),
+                               ("relevant-exe", "RELEVANT_PROCESS_ACTIVE"),
+                               ("missing-live", "PROCESS_CHECK_UNAVAILABLE"),
+                               ("midscan-binding", "PROCESS_REVIEW_BINDING_CHANGED"),
+                               ("midscan-revoked", "PROCESS_REVIEW_REVOKED"),
+                               ("midscan-expiry", "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED")):
+            with self.subTest(change=change):
+                self.observed(app)
+                state, env, _, _, uses, admit = self.scoped_review([app])
+                if change == "unknown":
+                    self.observed(self.proof(self.UNKNOWN))
+                elif change == "reused-readable":
+                    self.observed(app, cwd=self.unrelated, exe=self.unrelated / "helper",
+                                  start_ticks=app["start_ticks"] + 1)
+                elif change == "changed-scope-readable":
+                    self.observed(app, cwd=self.unrelated, exe=self.unrelated / "helper")
+                    self.scopes[(True, self.app_unit)]["ControlGroup"] += "/changed"
+                elif change == "relevant-cwd":
+                    self.observed(app, cwd=self.worktree)
+                elif change == "relevant-exe":
+                    self.observed(app, exe=self.target / "fixture-bin")
+                elif change == "missing-live":
+                    self.links[self.proc / str(self.APP) / "cwd"] = FileNotFoundError()
+                elif change == "midscan-binding":
+                    self.systemctl_hook = lambda: state.update(evidence_tip=OTHER)
+                elif change == "midscan-revoked":
+                    self.systemctl_hook = lambda: uses.revoke(env["nonce"])
+                elif change == "midscan-expiry":
+                    self.systemctl_hook = lambda: state.update(boot=env["expires_boot_ns"])
+
+                def run(backend):
+                    attempt = admit(backend)
+                    result = attempt.scan()
+                    self.assertEqual((result["status"], result["reason"]), ("HOLD", reason))
+                    self.assertIn(env["nonce"], uses.consumed)
+                    self.assertEqual(attempt.remaining, 0)
+                    self.assertEqual(attempt.scan()["reason"], "PROCESS_REVIEW_ATTEMPT_CLOSED")
+
+                self.scan([app], reviewed=run)
+                self.systemctl_hook = None
+                self.scopes[(True, self.app_unit)]["ControlGroup"] = self.app_group
+                if change == "unknown":
+                    (self.proc / str(self.UNKNOWN)).rename(self.root / "opaque-unreviewed-fixture")
+
+    def test_scoped_process_review_even_exact_listed_build_process_stays_held(self):
+        app = self.proof(self.APP, comm="cargo")
+        self.observed(app, cwd=self.unrelated, exe=self.unrelated / "cargo")
+        _, _, _, _, uses, admit = self.scoped_review([app])
+
+        def run(backend):
+            return admit(backend).scan()
+
+        result, _ = self.scan([app], reviewed=run)
+        self.assertEqual(result["reason"], "COMPETING_BUILD_OR_EDITOR")
+        self.assertEqual(len(uses.consumed), 1)
 
     def test_exact_inaccessible_manager_child_and_app_scope_are_fixture_only_proved(self):
         manager = self.proof(self.MANAGER, kind="manager")

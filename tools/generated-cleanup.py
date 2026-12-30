@@ -866,6 +866,249 @@ def target_commitment(record):
     return sha(canonical({key: record[key] for key in keys}))
 
 
+# #416: deliberately unconnected, isolated-fixture prototype. This does not
+# change the production process predicate, registry schema, CLI or apply path.
+PROCESS_REVIEW_SCHEMA = "bdrpg-generated-process-review-fixture-v1"
+PROCESS_REVIEW_TTL = 120  # seconds, on both wall and within-boot clocks
+BOOT_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z")
+PID_NAMESPACE = re.compile(r"pid:\[[1-9][0-9]{0,19}\]\Z")
+
+
+def validate_process_review_binding(binding, record):
+    keys = {"operation", "id", "epoch", "record_sha256", "target_commitment", "pr",
+            "pr_head", "merge", "master", "evidence_tip", "evidence_ref", "evidence_pin",
+            "evidence_path", "receipt_sha256", "uid", "boot_id", "pid_namespace", "verifier_sha256"}
+    need(isinstance(binding, dict) and set(binding) == keys and
+         binding["operation"] in ("handback", "report") and
+         binding["id"] == record["id"] and integer(binding["epoch"], 1) and
+         binding["epoch"] == record["epoch"] and integer(binding["pr"], 1) and
+         binding["pr"] == record["pr"] and binding["uid"] == os.getuid() and
+         integer(binding["uid"]) and binding["record_sha256"] == sha(canonical(record)) and
+         binding["target_commitment"] == target_commitment(record) and
+         all(valid_hex(binding[k], HEX40) for k in ("pr_head", "merge", "master", "evidence_tip", "evidence_pin")) and
+         valid_hex(binding["receipt_sha256"], HEX64) and binding["evidence_ref"] in BRANCHES and
+         valid_hex(binding["boot_id"], BOOT_ID) and isinstance(binding["pid_namespace"], str) and
+         PID_NAMESPACE.fullmatch(binding["pid_namespace"]) is not None and
+         binding["verifier_sha256"] == sha(Path(__file__).read_bytes()),
+         "PROCESS_REVIEW_BINDING_MISMATCH")
+    allowed_evidence_path(binding["evidence_path"], record["pr"], binding["evidence_ref"])
+    need(record["role"] in ("build", "control") and record["hold"] is None,
+         "PROCESS_REVIEW_PROTECTED_RECORD")
+    if binding["operation"] == "handback":
+        active_sealed(record)
+    else:
+        hb = record["handback"]
+        need(record["lease"] == "handed-back" and hb is not None and
+             (binding["pr_head"], binding["evidence_ref"], binding["evidence_pin"],
+              binding["evidence_path"], binding["receipt_sha256"]) ==
+             (hb["pr_head"], hb["ref"], hb["pin"], hb["path"], hb["sha256"]),
+             "PROCESS_REVIEW_WRONG_LEASE")
+
+
+def process_review_binding(record, operation, pr, master, evidence_tip, proof,
+                           boot_id, pid_namespace):
+    """Construct scope from trusted current facts, not from a review envelope.
+
+    A future caller must obtain these facts using the *normal* live checks under
+    the registry lock. This constructor alone is not a source/receipt verifier.
+    """
+    need(operation in ("handback", "report"), "PROCESS_REVIEW_WRONG_OPERATION")
+    need(isinstance(record, dict) and valid_hex(record.get("id"), ID),
+         "INVALID_REGISTRY_RECORD")
+    validate_record(record, record["id"])
+    need(record["role"] in ("build", "control") and record["hold"] is None,
+         "PROCESS_REVIEW_PROTECTED_RECORD")
+    if operation == "handback":
+        active_sealed(record)
+    else:
+        need(record["lease"] == "handed-back" and record["handback"] == proof,
+             "PROCESS_REVIEW_WRONG_LEASE")
+    need(isinstance(pr, dict) and set(pr) ==
+         {"number", "head", "state", "merged", "merge_commit_sha"} and
+         pr["number"] == record["pr"] and pr["state"] == "closed" and
+         pr["merged"] is True and valid_hex(pr["merge_commit_sha"], HEX40) and
+         isinstance(pr["head"], dict) and set(pr["head"]) == {"sha", "ref"} and
+         valid_hex(pr["head"]["sha"], HEX40) and isinstance(pr["head"]["ref"], str) and
+         valid_hex(master, HEX40) and valid_hex(evidence_tip, HEX40),
+         "PROCESS_REVIEW_PR_NOT_VERIFIED_MERGED")
+    need(isinstance(proof, dict) and set(proof) ==
+         {"epoch", "completed_at", "pr_head", "ref", "pin", "path", "sha256"} and
+         integer(proof["epoch"], 1) and proof["epoch"] == record["epoch"] and
+         integer(proof["completed_at"]) and proof["pr_head"] == pr["head"]["sha"] and
+         proof["ref"] in BRANCHES and valid_hex(proof["pin"], HEX40) and
+         valid_hex(proof["sha256"], HEX64), "PROCESS_REVIEW_EVIDENCE_MISMATCH")
+    path = allowed_evidence_path(proof["path"], record["pr"], proof["ref"])
+    need(valid_hex(boot_id, BOOT_ID) and isinstance(pid_namespace, str) and
+         PID_NAMESPACE.fullmatch(pid_namespace) is not None,
+         "PROCESS_REVIEW_HOST_IDENTITY_UNAVAILABLE")
+    binding = {"operation": operation, "id": record["id"], "epoch": record["epoch"],
+            "record_sha256": sha(canonical(record)), "target_commitment": target_commitment(record),
+            "pr": record["pr"], "pr_head": pr["head"]["sha"],
+            "merge": pr["merge_commit_sha"], "master": master, "evidence_tip": evidence_tip,
+            "evidence_ref": proof["ref"], "evidence_pin": proof["pin"],
+            "evidence_path": path, "receipt_sha256": proof["sha256"],
+            "uid": os.getuid(), "boot_id": boot_id, "pid_namespace": pid_namespace,
+            "verifier_sha256": sha(Path(__file__).read_bytes())}
+    validate_process_review_binding(binding, record)
+    return binding
+
+
+class FixtureProcessReviewUses:
+    """Synthetic in-memory nonce consumption/revocation, never the real ledger.
+
+    Future live review needs durable, locked consumption before a first scan.
+    One report attempt may scan twice; review cannot be used in a new attempt.
+    """
+
+    def __init__(self):
+        self.consumed = {}
+        self.revoked = set()
+
+    def consume(self, nonce, digest):
+        need(nonce not in self.revoked, "PROCESS_REVIEW_REVOKED")
+        need(nonce not in self.consumed, "PROCESS_REVIEW_ALREADY_CONSUMED")
+        self.consumed[nonce] = digest
+
+    def revoke(self, nonce):
+        need(valid_hex(nonce, ID), "INVALID_PROCESS_REVIEW_NONCE")
+        self.revoked.add(nonce)
+
+
+def fixture_review_scope(backend):
+    """Explicitly reject real /proc and production backend, even in this draft."""
+    root, proc = backend.root, backend._fixture_proc_root
+    need(backend.fixture_apply_allowed() and backend._fixture_process_proofs is not None and
+         root.is_absolute() and proc.is_absolute() and proc != root and contains(root, proc),
+         "LIVE_PROCESS_REVIEW_DISABLED")
+    relative = safe_rel(str(proc.relative_to(root)))
+    # Only fixture-owned nonsymlink directories; no live mount/proc discovery.
+    for parent in reversed(root.parents):
+        need(stat.S_ISDIR(parent.lstat().st_mode), "LIVE_PROCESS_REVIEW_DISABLED")
+    st = own_dir(root)
+    current = root
+    for part in relative.parts:
+        current = current / part
+        need(own_dir(current).st_dev == st.st_dev, "LIVE_PROCESS_REVIEW_DISABLED")
+
+
+class FixtureProcessReviewAttempt:
+    """One consumed scoped synthetic operation; no lease or report mutation."""
+
+    def __init__(self, backend, uses, envelope, digest, binding, paths, initial_clock,
+                 binding_reader, clock_reader):
+        self.backend, self.uses, self.envelope, self.digest = backend, uses, envelope, digest
+        self.envelope_digest = sha(canonical(envelope))
+        self.binding, self.paths = canonical(binding), paths
+        self.last_clock = initial_clock
+        self.binding_reader, self.clock_reader = binding_reader, clock_reader
+        self.remaining = 2 if binding["operation"] == "report" else 1
+
+    def live(self):
+        need(self.remaining > 0, "PROCESS_REVIEW_ATTEMPT_CLOSED")
+        need(sha(canonical(self.envelope)) == self.envelope_digest, "PROCESS_REVIEW_ENVELOPE_CHANGED")
+        need(canonical(self.binding_reader()) == self.binding, "PROCESS_REVIEW_BINDING_CHANGED")
+        need(self.envelope["nonce"] not in self.uses.revoked, "PROCESS_REVIEW_REVOKED")
+        need(self.uses.consumed.get(self.envelope["nonce"]) == self.digest,
+             "PROCESS_REVIEW_NOT_CONSUMED")
+        wall, boot = self.clock_reader()
+        need(integer(wall) and integer(boot) and
+             wall >= self.last_clock[0] and boot >= self.last_clock[1] and
+             self.envelope["issued_at"] <= wall < self.envelope["expires_at"] and
+             self.envelope["issued_boot_ns"] <= boot < self.envelope["expires_boot_ns"],
+             "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED")
+        self.last_clock = wall, boot
+        need(self.backend.fixture_process_proofs_sha256 ==
+             sha(canonical(sorted(self.envelope["processes"], key=lambda p: p["pid"]))),
+             "PROCESS_REVIEW_PROOFS_CHANGED")
+
+    def verify_listed(self):
+        # Unlike the original fixture path, every listed identity must still
+        # match, even if both path links became readable (no opaque exception).
+        fields = ("pid", "uid", "ppid", "start_ticks", "comm", "cgroup")
+        for proof in self.envelope["processes"]:
+            observed = process_identity(self.backend._fixture_proc_root / str(proof["pid"]))
+            need(all(observed[k] == proof[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
+            need(observed["comm"] not in BUILD_OR_EDITOR_COMM, "COMPETING_BUILD_OR_EDITOR")
+            self.backend.verify_fixture_process_scope(proof)
+            after = process_identity(self.backend._fixture_proc_root / str(proof["pid"]))
+            need(all(after[k] == observed[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
+
+    def scan(self):
+        """Recheck current scope and expiration before/after each actual fixture scan.
+
+        The existing fixture predicate always inspects readable relevant paths
+        and unreviewed processes. Success is only process evidence, not ELIGIBLE.
+        """
+        try:
+            fixture_review_scope(self.backend)
+            self.live()
+            self.verify_listed()
+            reason = self.backend.fixture_process_hold(self.paths)
+            need(reason is None, reason)
+            self.verify_listed()
+            self.live()
+            self.remaining -= 1
+            return {"status": "PROCESS_CLEAR_FIXTURE", "remaining_scans": self.remaining,
+                    "review_sha256": self.digest,
+                    "used_count": len(self.backend.fixture_process_proofs_used)}
+        except (Hold, OSError, ValueError, TypeError, KeyError, UnicodeError) as error:
+            self.remaining = 0
+            return {"status": "HOLD", "reason": str(error) if isinstance(error, Hold) else
+                    "PROCESS_CHECK_UNAVAILABLE", "review_sha256": self.digest}
+
+
+def open_fixture_process_review(backend, record, raw, approved_sha256, binding, clock, uses):
+    """Admit exact privately reviewed bytes for an isolated fixture operation.
+
+    `binding` and `clock` are trusted fixture callbacks, never values supplied
+    by the envelope. The production CLI does not call this function.
+    """
+    fixture_review_scope(backend)
+    need(isinstance(uses, FixtureProcessReviewUses), "INVALID_PROCESS_REVIEW_USES")
+    need(isinstance(raw, bytes) and 0 < len(raw) <= MAX_METADATA and
+         valid_hex(approved_sha256, HEX64) and sha(raw) == approved_sha256,
+         "PROCESS_REVIEW_DIGEST_MISMATCH")
+    env = strict_json(raw)
+    need(isinstance(env, dict) and set(env) ==
+         {"schema", "nonce", "binding", "issued_at", "expires_at", "issued_boot_ns",
+          "expires_boot_ns", "processes", "reviewed_reasons"} and env["schema"] == PROCESS_REVIEW_SCHEMA and
+         valid_hex(env["nonce"], ID), "INVALID_PROCESS_REVIEW")
+    current = binding()
+    need(isinstance(record, dict) and valid_hex(record.get("id"), ID), "INVALID_REGISTRY_RECORD")
+    validate_record(record, record["id"])
+    validate_process_review_binding(current, record)
+    validate_process_review_binding(env["binding"], record)
+    need(canonical(env["binding"]) == canonical(current), "PROCESS_REVIEW_BINDING_MISMATCH")
+    wall, boot = clock()
+    need(all(integer(env[k]) for k in ("issued_at", "expires_at", "issued_boot_ns", "expires_boot_ns")) and
+         integer(wall) and integer(boot) and env["issued_at"] <= wall < env["expires_at"] and
+         env["issued_boot_ns"] <= boot < env["expires_boot_ns"] and
+         0 < env["expires_at"] - env["issued_at"] <= PROCESS_REVIEW_TTL and
+         0 < env["expires_boot_ns"] - env["issued_boot_ns"] <= PROCESS_REVIEW_TTL * 10**9,
+         "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED")
+    proofs = validate_process_proofs(env["processes"])
+    need(bool(proofs) and backend.fixture_process_proofs_sha256 ==
+         sha(canonical([proofs[pid] for pid in sorted(proofs)])), "PROCESS_REVIEW_PROOFS_MISMATCH")
+    reasons = env["reviewed_reasons"]
+    # A separate reviewer, not this parser, judges each process's irrelevance.
+    # These private reasons are included in the exact reviewed byte digest.
+    need(isinstance(reasons, list) and len(reasons) == len(proofs) and
+         all(isinstance(r, dict) and set(r) == {"pid", "reason"} and
+             integer(r["pid"], 1) and isinstance(r["reason"], str) and
+             8 <= len(r["reason"]) <= 256 and all(c.isprintable() for c in r["reason"]) and
+             r["reason"].strip() == r["reason"] for r in reasons) and
+         {r["pid"] for r in reasons} == set(proofs), "PROCESS_REVIEW_MISSING_INDEPENDENT_REASON")
+    # Paths are derived from the bound record, not a caller-supplied list.
+    wt, dst = path_scope(record["worktree"], record["target"], record["manifest"])
+    # Consume before any process scan (including a later HOLD). A separate
+    # attempt needs a distinct, reviewed nonce; report's second scan uses this
+    # same object before expiration. No live registry update is attempted here.
+    uses.consume(env["nonce"], approved_sha256)
+    need(not backend.fixture_process_proofs_used, "PROCESS_REVIEW_FIXTURE_BACKEND_ALREADY_USED")
+    return FixtureProcessReviewAttempt(backend, uses, env, approved_sha256, current,
+                                       [backend.root / wt, backend.root / dst], (wall, boot), binding, clock)
+
+
 def public_receipt(record, pr_head, rating, recipe, files):
     need(integer(rating, 1) and rating <= 4, "RECOVERABILITY_UNPROVEN")
     # This is a description, never code to execute. Use a short command/recipe
