@@ -53,24 +53,29 @@ impl Stroke {
         (x.round() as i32, z.round() as i32)
     }
 
-    /// Where it was pressed, and the points that count after that. With Ctrl those are the ones from a
-    /// quarter of a cell away on, and only along the axis on which it went farther by then.
-    fn counted(&self) -> Vec<(f32, f32)> {
+    /// Ctrl keeps a drag on the axis on which it went farther, from a quarter of a cell away on: the
+    /// first point that counts, and whether it's the axis from west to east.
+    fn axis(&self) -> Option<(usize, bool)> {
         let from = self.points[0];
         let away = |p: &(f32, f32)| ((p.0 - from.0).abs(), (p.1 - from.1).abs());
+        let mut away = self.points.iter().map(away);
+        let first = away.position(|(x, z)| self.ctrl && x.max(z) >= 0.25)?;
+        let (x, z) = self.points[first];
+        Some((first, (x - from.0).abs() >= (z - from.1).abs()))
+    }
+
+    /// Where it was pressed, and the points that count after that.
+    fn counted(&self) -> Vec<(f32, f32)> {
+        let from = self.points[0];
         if !self.ctrl {
             return self.points.clone();
         }
-        let after = &self.points[1..];
-        let Some(first) = after.iter().position(|p| away(p).0.max(away(p).1) >= 0.25) else {
+        let Some((first, along_x)) = self.axis() else {
             return vec![from];
         };
-        let along_x = away(&after[first]).0 >= away(&after[first]).1;
         let on_axis = |p: &(f32, f32)| if along_x { (p.0, from.1) } else { (from.0, p.1) };
-        [from]
-            .into_iter()
-            .chain(after[first..].iter().map(on_axis))
-            .collect()
+        let after = self.points[first..].iter().map(on_axis);
+        [from].into_iter().chain(after).collect()
     }
 
     /// The brush goes one to the west and north when it's three wide, and to the east and south.
@@ -120,16 +125,13 @@ impl Stroke {
         let counted = self.counted();
         let mut at = Self::corner(counted[0]);
         let mut all = vec![at];
-        for (n, &(x, z)) in counted.iter().enumerate().skip(1) {
+        for &(x, z) in &counted[1..] {
             let (mut x, mut z) = (f64::from(x), f64::from(z));
-            if self.ctrl {
-                // On the grid line of the corner that it began at.
-                let along_x = counted[n].1 == counted[0].1 && counted[n].0 != counted[0].0;
-                if along_x {
-                    z = f64::from(all[0].1);
-                } else {
-                    x = f64::from(all[0].0);
-                }
+            // On the grid line of the corner that it began at.
+            match self.axis() {
+                Some((_, true)) => z = f64::from(all[0].1),
+                Some((_, false)) => x = f64::from(all[0].0),
+                None => {}
             }
             let far = |at: Corner| (x - f64::from(at.0)).hypot(z - f64::from(at.1));
             loop {
@@ -212,7 +214,7 @@ impl Stroke {
     }
 
     /// Somewhere on a map with floors at these places, and not always where one is.
-    pub fn random(random: &mut Random, floors: &[Place], heights: &Heights) -> Self {
+    pub fn random(random: &mut Random, floors: &[Place]) -> Self {
         let tool = random.pick(&[
             Tool::Floor,
             Tool::Floor,
@@ -241,12 +243,12 @@ impl Stroke {
             finish_only: tool == Tool::Floor && random.one_in(4),
             shape: random.pick(&shapes),
             size: random.pick(&sizes),
-            level: heights.any(random),
+            level: random.pick(&brushes()),
             finish: random.pick(&FINISHES),
             ctrl: random.one_in(5),
             points: Vec::new(),
         };
-        let mut at = cell(random);
+        let mut at = random.cell();
         if !floors.is_empty() && random.below(3) != 0 {
             let place = random.pick(floors);
             at = (place.0, place.1);

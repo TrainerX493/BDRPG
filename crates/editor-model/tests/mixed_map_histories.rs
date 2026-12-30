@@ -5,8 +5,9 @@
 //! every map, not only the open one: all authored records with their IDs, the revision, Undo
 //! and Redo, the IDs that may not come back, and whether the project counts as saved. Where a
 //! signed Bend model covers the edits, src/bend_histories.rs asks the model itself. The module
-//! `map_work` asks the model of MH1 which map an edit changes, and what Undo and Redo keep, and
-//! `given_numbers` that of ID1 which number each floor, side and portal has.
+//! `map_work` asks the model of MH1 which map an edit changes, and what Undo and Redo keep,
+//! `given_numbers` that of ID1 which number each floor, side and portal has, and `nothing_lost` that
+//! of NL1 what is on the map.
 #![cfg(not(target_family = "wasm"))]
 
 #[path = "../../../tests/common/mod.rs"]
@@ -15,6 +16,8 @@ mod common;
 mod given_numbers;
 #[cfg(target_os = "linux")]
 mod map_work;
+#[cfg(target_os = "linux")]
+mod nothing_lost;
 
 use bdrpg::dungeon::{
     Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, Finish, NodeId, Transition,
@@ -466,18 +469,17 @@ impl Authored {
             });
             return Some(());
         }
-        // Every floor is well inside this, even one from a copy laid down at the far corner of the
-        // widest place for a paste.
+        // Every floor of this elevation, and one row or column of cells around them.
+        let xs = || floors.iter().map(|at| at.0);
+        let zs = || floors.iter().map(|at| at.1);
         let all = Area {
-            min: (-1, -1),
-            max: (4 * SPAN, 2 * SPAN),
+            min: (xs().min()? - 1, zs().min()? - 1),
+            max: (xs().max()? + 1, zs().max()? + 1),
         };
-        assert!(floors
-            .iter()
-            .all(|&&at| at.0 < all.max.0 && at.1 < all.max.1));
         let empty = |at| all.holds(at) && !floors.contains(&at);
-        let outside = flood((-1, -1, level), |at, side| empty(step(at, side)));
-        if outside.contains(&seed) {
+        let corner = (all.min.0, all.min.1, level);
+        let outside = flood(corner, |at, side| empty(step(at, side)));
+        if !all.holds(seed) || outside.contains(&seed) {
             return None;
         }
         let pocket = if mode == FillMode::AllMatching {
@@ -879,14 +881,14 @@ const KINDS: [BoundaryKind; 3] = [
 
 /// Three maps that share cells and IDs but not contents, so that an edit to the wrong one
 /// still finds something to change.
-fn seed(random: &mut Random) -> Project {
+fn seed(random: &mut Random, levels: [i32; 6]) -> Project {
     let mut project = Project::default();
     for n in 0..3 {
         // Some maps start with a ring of floors around a pocket, some with one that leaks at a
         // corner.
         let (ring, leaks) = (random.below(3) != 0, random.one_in(2));
         let mut cells = Vec::new();
-        for (level, sparse) in LEVELS.into_iter().zip([4, 7, 7, 7, 12, 12]) {
+        for (level, sparse) in levels.into_iter().zip([4, 7, 7, 7, 12, 12]) {
             for (x, z) in (0..SPAN).flat_map(|x| (0..SPAN).map(move |z| (x, z))) {
                 let floor = if ring && level == 0 && x.max(z) <= 3 {
                     (x % 3 == 0 || z % 3 == 0) && !(leaks && z == 0 && x < 2)
@@ -986,7 +988,7 @@ fn refused(error: EditError) -> Result<bool, MapEditError> {
 
 impl Editor {
     fn new(random: &mut Random, steady: bool) -> Self {
-        let project = seed(random);
+        let project = seed(random, LEVELS);
         let folder = TestDir::new();
         project.save(&folder.0).unwrap();
         let session = Session::open(&folder.0, None).unwrap();
