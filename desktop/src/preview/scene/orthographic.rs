@@ -1143,6 +1143,32 @@ mod tests {
     }
 
     #[test]
+    fn a_door_on_a_step_opens_as_high_in_geometry_as_in_the_compiled_map() {
+        // The door is on the lower tile, and seen from it. At 0.2 its opening is 2.7 m high
+        // and the bar 0.3 m. At 0.32 the opening reaches the top of the frame.
+        for (ticks, bar) in [(20, DOOR), (32, VOID)] {
+            let map = Dungeon::default()
+                .edited(&[
+                    Edit::SetExteriorWalls(false),
+                    tile(1, 0, 0, 0),
+                    tile(2, 0, -1, ticks),
+                    side(1, Side::North, BoundaryKind::Door, 1),
+                ])
+                .unwrap()
+                .compile();
+            let front = rasterize(&map, OrthographicView::Front, SIZE).unwrap();
+            for (x, y, color) in [
+                (1., 2.6, VOID),
+                (1., 2.85, bar),
+                (0.2, 2.9, DOOR),
+                (1.8, 2.9, DOOR),
+            ] {
+                assert_eq!(sample(&front, [x, y, 0.1]).0, color, "{ticks}: {x}, {y}");
+            }
+        }
+    }
+
+    #[test]
     fn orthographic_open_ramp_side_rises_to_its_plane_not_its_enclosing_box() {
         let map = Dungeon::default()
             .edited(&[

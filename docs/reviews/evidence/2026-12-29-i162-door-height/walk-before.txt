@@ -1,0 +1,9 @@
+step  from -> asked for   what happened                      then at tile, height (m)
+1     #29   -> #26        moved                              #26, 0.0
+2     #26   -> #23        moved                              #23, 0.0
+3     #23   -> #20        moved                              #20, 0.0
+4     #20   -> #17        blocked by door 5                  #20, 0.0
+5     #20   -> #14        no link from here                  #20, 0.0
+6     #20   -> #11        no link from here                  #20, 0.0
+7     #20   -> #8         no link from here                  #20, 0.0
+8     #20   -> #5         no link from here                  #20, 0.0
