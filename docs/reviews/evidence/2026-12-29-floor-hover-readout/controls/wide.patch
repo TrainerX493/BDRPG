@@ -1,0 +1,28 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index 24d27b64..97d43433 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -1578,19 +1578,11 @@ impl Canvas {
+                     // Both faces of the hovered edge and all actual stamped
+                     // edges are relevant in Finish-only. Reserve the real
+                     // outside stroke as well as its incident cells.
+-                    let target = if let Some((_, cell)) = cell_highlight {
+-                        // Ordinary Floor uses the exact rectangle painted below.
+-                        cell
++                    let target = if cell_highlight.is_some() {
++                        view.rect_to_screen(frame, Rect::from_min_size(
++                            pos2(point.0.floor(), point.1.floor()), Vec2::splat(1.)))
+                     } else {
+-                        let target =
+-                            floor_hover::finish_hover_target(frame, view, point, brush, side_edges);
+-                        side_edges
+-                            .iter()
+-                            .copied()
+-                            .chain(side_edges.is_empty().then(|| nearest_edge(point, brush)))
+-                            .fold(target, |target, edge| {
+-                                target.union(outline_rect(edge).expand(outline_width))
+-                            })
++                        floor_hover::finish_hover_target(frame, view, point, brush, &[])
+                     };
+                     floor_hover::label_position(
+                         painter.clip_rect(),

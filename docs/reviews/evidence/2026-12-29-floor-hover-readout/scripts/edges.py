@@ -1,0 +1,15 @@
+def run(check):
+    check.key('Ctrl+F')
+    for label,dx,dy,x,y in [('left',-337,0,217,382),('right',337,0,911,382),('top',0,-300,564,72),('bottom',0,300,564,691)]:
+        check.step(label)
+        check.drag(564,382,dx,dy,button='middle')
+        check.move(x,y)
+        check.capture(label)
+        check.drag(564,382,-dx,-dy,button='middle')
+    check.move(586,382)
+    check.capture('center')
+    check.drag(919,382,-300,0)
+    check.capture('dock')
+    check.move(434,425)
+    check.capture('narrow')
+    assert (check.project/'project.json').read_bytes()==(check.options.project/'project.json').read_bytes()

@@ -1,0 +1,3 @@
+{"ms": 323987255, "event": "capture", "name": "0-start", "sha256": "31555fa3bde56bd4a8f1707b2599d1371d71fe6ec1377622b6570a830bcdcf6c"}
+{"ms": 323987256, "event": "key", "key": "Ctrl+F"}
+{"ms": 323987579, "event": "capture", "name": "floor", "sha256": "aee69d76798c59dd8915585eecd35a3032a1ff4f577a276e2d2a38dc08b33f88"}

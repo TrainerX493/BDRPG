@@ -1,0 +1,31 @@
+diff --git i/desktop/src/canvas/floor_hover.rs w/desktop/src/canvas/floor_hover.rs
+index a11a935a..6473943e 100644
+--- i/desktop/src/canvas/floor_hover.rs
++++ w/desktop/src/canvas/floor_hover.rs
+@@ -43,7 +43,7 @@ fn connection(session: &Session, id: NodeId, side: Side) -> String {
+                 .is_some()
+         });
+         return format!(
+-            "{side:?}: {}",
++            "{side:?}: Unresolved {}",
+             if nearby {
+                 "Ambiguous connection"
+             } else {
+@@ -64,7 +64,7 @@ fn connection(session: &Session, id: NodeId, side: Side) -> String {
+         _ => "Step",
+     };
+     format!(
+-        "{side:?}: {finish} to #{} at {}",
++        "{side:?}: Unknown {finish} to #{} at {}",
+         to.0,
+         display_elevation(there.level)
+     )
+@@ -157,7 +157,7 @@ impl Plan {
+             return Some(format!(
+                 "Tile Spaces at {} could move · Paint refused here · Brush {brush_height}{}",
+                 heights.join(" and "),
+-                visible_note(None)
++                ""
+             ));
+         }
+         let actual = match target {

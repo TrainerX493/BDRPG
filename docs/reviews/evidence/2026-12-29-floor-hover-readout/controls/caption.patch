@@ -1,0 +1,12 @@
+diff --git i/desktop/src/canvas/floor_hover.rs w/desktop/src/canvas/floor_hover.rs
+index a11a935a..b186512c 100644
+--- i/desktop/src/canvas/floor_hover.rs
++++ w/desktop/src/canvas/floor_hover.rs
+@@ -245,6 +245,7 @@ pub(super) fn label_position(
+     size: Vec2,
+     reserved: &[Rect],
+ ) -> Option<Pos2> {
++    let reserved = &reserved[..0];
+     let inner = frame.shrink(4.);
+     let max = (inner.max - size).max(inner.min);
+     let clamp = |at: Pos2| at.clamp(inner.min, max);

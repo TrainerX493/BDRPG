@@ -227,6 +227,7 @@ impl Selecting {
     }
 
     /// Draw the selection, a drag in progress and the paste preview over the map.
+    /// Return the backgrounds of the placed captions for the next painter-only label.
     pub fn paint(
         &mut self,
         painter: &egui::Painter,
@@ -235,7 +236,7 @@ impl Selecting {
         session: &Session,
         hover: Option<(f32, f32)>,
         level: Elevation,
-    ) {
+    ) -> Vec<Rect> {
         let rect = |world: Rect| {
             Rect::from_min_max(
                 view.to_screen(frame, world.min),
@@ -394,6 +395,7 @@ impl Selecting {
             painter.rect_filled(placed.expand(3.), 2., LABEL_BACK.gamma_multiply(0.85));
             painter.galley(placed.min, galley, color);
         }
+        taken
     }
 }
 

@@ -1,0 +1,14 @@
+diff --git i/desktop/src/canvas/floor_hover.rs w/desktop/src/canvas/floor_hover.rs
+index a11a935a..be92acaf 100644
+--- i/desktop/src/canvas/floor_hover.rs
++++ w/desktop/src/canvas/floor_hover.rs
+@@ -248,6 +248,9 @@ pub(super) fn label_position(
+     let inner = frame.shrink(4.);
+     let max = (inner.max - size).max(inner.min);
+     let clamp = |at: Pos2| at.clamp(inner.min, max);
++    if reserved.is_empty() {
++        return Some(clamp(cursor - size / 2.));
++    }
+     let clear = |pos, avoid: Option<Rect>| {
+         let background = Rect::from_min_size(pos, size).expand(4.);
+         !avoid.is_some_and(|r| r.intersects(background))

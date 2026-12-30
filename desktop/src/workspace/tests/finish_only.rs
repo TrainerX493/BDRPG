@@ -205,7 +205,7 @@ fn finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_ed
         h.hover_at(at);
         h.run();
         assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
-            egui::Shape::Text(text) if text.galley.text() == "Finish only · No change at 0.05"
+            egui::Shape::Text(text) if text.galley.text() == "Finish only · No change at 0.05 · No exact editable endpoint on hovered edge · Visible Tile Space #1 at 0.13"
         )));
         begin_elevation_input(&mut h, "0.13");
         h.run();
@@ -216,6 +216,10 @@ fn finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_ed
         assert_eq!((next_view.center, next_view.zoom), (view.center, view.zoom));
         assert!(!h.output().shapes.iter().any(|shape| matches!(&shape.shape,
             egui::Shape::Text(text) if text.galley.text().contains("Move Tile Space") || text.galley.text().contains("Finish only · No change")
+        )));
+        assert!(h.output().shapes.iter().any(|shape| matches!(&shape.shape,
+            egui::Shape::Text(text) if text.galley.text() == "Finish only · Tile Space #1 at 0.13 · West: Step to #2 at 0.43"
+                && shape.clip_rect.contains_rect(text.visual_bounding_rect())
         )));
         // Inspect the actual hover draw command at the projected west edge.
         let a = next_view.to_screen(next_frame, egui::pos2(0., 0.));
