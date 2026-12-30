@@ -1,0 +1,19 @@
+The kernel before this change (79ec069c) against the one after it, on generated maps.
+
+BY THE AUTHOR, at b2d23157: 18,000 maps, every link and every standing place
+  open before and after ........................ 207,242
+  shut by a door before, open now ............... 43,588
+  open before, shut now .............................. 0
+  shut before and after ........................ 175,674
+    of these, another cause is named now ........ 13,079
+  links, generated walls and ramps that differ ....... 0
+
+BY REVIEWER R1, at 0ee66296: 1,600,000 maps, 347,691 of them with ramps
+  walks compared ............................ 12,475,660
+  standing places compared ................... 9,258,934
+  doors with a thinner bar ..................... 468,242
+  doors without a bar .......................... 649,999
+  open before and after ..................... 10,682,208
+  shut by a door before, open now .............. 742,016
+  open before, shut now .............................. 0
+R1 also worked out every contact again in whole numbers for the maps without ramps, with no difference.

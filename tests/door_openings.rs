@@ -1,7 +1,7 @@
 //! A door's opening counts from the highest floor joined through the door (owner decision,
 //! 2026-12-28, "Count from higher tile"), whichever tile the door is painted on. The jambs
 //! and the top of the frame stay with the painted tile, so only the bar over the opening
-//! gets smaller, and no way that was open can close.
+//! gets smaller, and a frame is never in the way where it wasn't before.
 #![cfg(not(target_family = "wasm"))]
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, Finish, NodeId};

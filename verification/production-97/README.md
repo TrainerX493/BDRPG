@@ -122,7 +122,7 @@ On a route, the scenes test notices a change to any part of a contact. For a sta
 | The turn limit is left out, the first of two near exits wins, or a wanted exit isn't preferred | all 16 headings |
 | Turns don't wrap past north | 4 headings |
 
-The same programs built as native code with `bend -o` and clang 18 gave the same four files, byte for byte. That was at `177dec5`, with the files as they are here.
+The same programs built as native code with `bend -o` and clang 18 gave the same four files, byte for byte. That was at `177dec5`. `maps.txt` has 330 new answers since then, from `bend` itself and not from native code. The other files are as they were.
 
 ### Pinned files
 

@@ -13,3 +13,8 @@ Rust 1.100.1, Linux x86-64, 2026-12-29. The tests that guard the rule are in [do
 | After six moves | [picture](https://github.com/TrainerX493/BDRPG/blob/969ccad9c990e15a4cc77b7d51247826fdbd5cf5/branch-i162-door-height/before/3-after-six-moves.png): still at the first door | [picture](https://github.com/TrainerX493/BDRPG/blob/969ccad9c990e15a4cc77b7d51247826fdbd5cf5/branch-i162-door-height/after/3-after-six-moves.png): at the second door |
 
 The two text files are the last line of each step of `trace.jsonl`, put into columns.
+
+## Other records
+
+- [compared.txt](compared.txt): the old kernel against the new one on generated maps, by the author and by reviewer R1.
+- [broken.txt](broken.txt): each fault that was put into the code on purpose, and the tests that failed.
