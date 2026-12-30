@@ -1,19 +1,19 @@
-[profile.test.package.egui]
-opt-level = 1
-debug-assertions = true
-overflow-checks = true
-
-[profile.test.package.epaint]
-opt-level = 1
-debug-assertions = true
-overflow-checks = true
-
-[profile.test.package.harfrust]
-opt-level = 1
-debug-assertions = true
-overflow-checks = true
-
-[profile.test.package.vello_cpu]
-opt-level = 1
-debug-assertions = true
-overflow-checks = true
+# The editor's tests draw whole frames on the processor, and most of their time went to these
+# libraries: colors, text and drawing. Compiled with opt-level 1, the tests take under half the time.
+# Debug assertions and overflow checks stay on, and the editor and kernel keep opt-level 0.
+[profile.test.package]
+accesskit = { opt-level = 1 }
+accesskit_consumer = { opt-level = 1 }
+ecolor = { opt-level = 1 }
+egui = { opt-level = 1 }
+emath = { opt-level = 1 }
+epaint = { opt-level = 1 }
+fearless_simd = { opt-level = 1 }
+font-types = { opt-level = 1 }
+harfrust = { opt-level = 1 }
+nohash-hasher = { opt-level = 1 }
+polycool = { opt-level = 1 }
+read-fonts = { opt-level = 1 }
+skrifa = { opt-level = 1 }
+vello_common = { opt-level = 1 }
+vello_cpu = { opt-level = 1 }
