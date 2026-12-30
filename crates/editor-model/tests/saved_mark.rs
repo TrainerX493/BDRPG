@@ -167,9 +167,11 @@ impl Words {
     /// Everything on a map, with one number for all but the numbers that it used.
     fn sheet(&mut self, id: u64, map: &ProjectMap) -> (usize, usize, i64) {
         let highest = highest(map);
-        let used = count(highest) - self.first.get(&id).copied().unwrap_or(0);
-        let before = *self.used.entry((id, used)).or_insert(highest);
-        assert_eq!(before, highest, "map {id} has other used numbers");
+        let mut used = count(highest) - self.first.get(&id).copied().unwrap_or(0);
+        if *self.used.entry((id, used)).or_insert(highest) != highest {
+            // As many, but others: numbers were given back. The model never says this.
+            used = -1;
+        }
         let mut content = map.dungeon().records();
         content.allocations = Default::default();
         (
@@ -247,11 +249,9 @@ impl<'a> Play<'a> {
             Ok(fresh) => {
                 let (last, metadata) = read_text(at);
                 let file = self.words.sheets(&fresh, last);
-                // The editor never changes the metadata, and every file has it.
-                for id in fresh.maps().keys().map(|id| id.0).chain([0]) {
-                    let kept = self.metadata.get(&id).map_or("null", |text| text);
-                    assert_eq!(metadata[&id], kept, "the metadata of map {id}");
-                }
+                // The editor never changes the metadata, and every file has it. The model doesn't.
+                let mut kept = self.metadata.clone();
+                kept.retain(|&id, _| id == 0 || fresh.maps().contains_key(&MapId(id)));
                 // Two maps have the same content and used numbers here exactly when the game says
                 // that they are equal.
                 for (id, map) in fresh.maps() {
@@ -261,7 +261,9 @@ impl<'a> Play<'a> {
                         assert_eq!(mine.dungeon() == map.dungeon(), same, "{id:?}");
                     }
                 }
-                Ok(file)
+                (metadata == kept)
+                    .then_some(file)
+                    .ok_or("other_metadata".into())
             }
             Err(err) => Err(err.to_string().replace(' ', "_")),
         };
@@ -528,7 +530,7 @@ impl<'a> Play<'a> {
             }
             77..=80 => {
                 let name = random.pick(&NAMES);
-                let saved = Project::open(self.session.directory()).unwrap();
+                let saved = Project::open(self.session.directory()).unwrap_or_default();
                 let name = match saved.maps().get(&map) {
                     Some(saved) if random.one_in(3) => &saved.name,
                     _ if random.one_in(8) => " ",
@@ -642,6 +644,7 @@ fn read_text(folder: &Path) -> (u64, BTreeMap<u64, String>) {
             metadata.insert(0, value.into());
         }
     }
+    metadata.retain(|_, text| text != "null");
     (last.unwrap(), metadata)
 }
 
@@ -714,9 +717,18 @@ fn play(seed: u64) -> [Told; 2] {
         } else {
             Session::open(&folders[0], None)
         };
-        let mut play = Play::new(&dir.0, &folders, session.unwrap());
+        let mut line = format!("{seed}{part}");
+        let session = match session {
+            Ok(session) => session,
+            Err(err) => {
+                line += " x";
+                let (real, seen) = (vec![err.to_string()], Seen::new());
+                return Told { line, real, seen };
+            }
+        };
+        let mut play = Play::new(&dir.0, &folders, session);
         let mut real = vec![play.look()];
-        let mut line = format!("{seed}{part} {}", play.shown[1]);
+        line = line + " " + &play.shown[1];
         let (mostly, moves) = match (seed % 4, part) {
             (2, _) => (Mostly::Maps, 60),
             (3, "a") => (Mostly::Undo, 200),
@@ -793,17 +805,20 @@ fn the_mark_and_the_file_are_as_the_bend_model_says() {
         let name = told.line.split(' ').next().unwrap();
         let moves = told.line.split(' ').skip(1).zip(line.split(' ').skip(1));
         let answers = told.real.iter().zip(says.split(' '));
-        for (at, ((now, then), (real, says))) in moves.zip(answers).enumerate() {
-            if real != says {
-                let what = format!("the editor has {real}, and the model says {says}");
-                different.push(format!("{name}, move {at}, {now}: {what}"));
-                break;
-            }
-            if now != then {
-                let what = format!("histories.txt has {then} here, and is out of date");
-                different.push(format!("{name}, move {at}, {now}: {what}"));
-                break;
-            }
+        let mut all = moves.zip(answers).enumerate();
+        let wrong = all.find_map(|(at, ((now, then), (real, says)))| {
+            let what = if real != says {
+                format!("the editor has {real}, and the model says {says}")
+            } else if now != then {
+                format!("histories.txt has {then} here, and is out of date")
+            } else {
+                return None;
+            };
+            Some(format!("{name}, move {at}, {now}: {what}"))
+        });
+        match wrong {
+            Some(wrong) => different.push(wrong),
+            None => assert_eq!(told.line, line, "histories.txt is out of date"),
         }
         for (what, times) in &told.seen {
             *seen.entry(what.clone()).or_default() += times;
