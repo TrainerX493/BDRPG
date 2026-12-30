@@ -361,6 +361,29 @@ ROOTS
     diff <(sha256sum answers.bend statements.bend subject.bend) <(head -n 3 histories.txt)
 )
 
+# NL1 (#161), not signed yet. The first two are the exact files that a signature would cover. The
+# same rules, with the answers in histories.txt.
+check_nothing_lost() (
+    cd verification/nothing-lost-161 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+5c264cfdbff48a780f145f71351e8a48b2e38528b0e72f180bdaa6a542e52383  statements.bend
+f682f8cbfb363714bbc199048e7978f3b2eddbe6c926d592b0d76332f446e628  subject.bend
+ac54478b17219f075fc31a4fd023d106e5fd48fa5fdb156844df88aaa61e14ec  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    # All in git, so that a clean checkout has them too.
+    cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
+    sha256sum --strict --check SOURCES.sha256 || exit 1
+    # The page that explains the laws gives these two hashes and the toolchain's of base.bend.
+    # histories.txt begins with those of the files that gave its answers.
+    diff <(sha256sum statements.bend subject.bend &&
+        sed -n 's/^  "base_sha256": "\(.*\)",$/\1  base.bend/p' ../toolchains/bend-2.0.41/evidence.json) \
+        <(sed -n 's/^| .*`\(.*\)` | `\(.*\)` |$/\2  \1/p' laws/NL1.md) || exit 1
+    diff <(sha256sum answers.bend statements.bend subject.bend) <(head -n 3 histories.txt)
+)
+
 # The signed models' own answers for the game's tests (#97). The contact model is a copy of the
 # signed one; the plan and heading models are checked above.
 check_production_answers() (
@@ -420,6 +443,7 @@ step "Bend saving proof sources" check_unseen_work
 step "Bend painted map proof sources" check_painted_map
 step "Bend map work proof sources" check_map_work
 step "Bend given numbers proof sources" check_given_numbers
+step "Bend nothing lost proof sources" check_nothing_lost
 step "Bend answers for the game" check_production_answers
 step "Bend answers for the editor's histories" check_history_answers
 step "rustfmt" cargo fmt --all -- --check

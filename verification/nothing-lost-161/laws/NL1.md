@@ -1,6 +1,6 @@
 # NL1: nothing gets lost
 
-**Not signed yet, and not proved yet.** These are four laws about a Bend model of what the map editor does to one map. [What was tried](../notes.md) found nothing against them.
+**Not signed yet.** These are four laws about a Bend model of what the map editor does to one map. All four are proved, for every map and every history. [The package](../README.md) has the proof and its checks.
 
 ## In plain words
 
@@ -12,6 +12,8 @@ You draw a map: floors, walls, doors, openings, painted Steps and Ramps, portals
 4. **It all comes back.** Undo brings back exactly what was there before your last change, up to 50 changes back. Redo brings back exactly what Undo took away. When you save the project and open it again, everything is there, and there's nothing to undo.
 
 Without the second, an editor whose Erase does nothing would pass, and so would one whose Erase only moves the floor away. Without the third, so would one that leaves a wall in the air when its floor goes. Without the fourth, Undo could forget your doors.
+
+**These four need [ID1](../../given-numbers-161/laws/ID1.md) beside them,** "a number is never given twice", which is signed. They know a thing by its number. By themselves they would let an editor pass that gives a new floor a number that another floor has, and later makes one floor of the two.
 
 ### What needs what
 
@@ -99,7 +101,7 @@ The third law starts from a map that is in order. The game opens no others, and 
 
 ## What they leave out
 
-- **The Rust code.** This is about a Bend model. [A test](../notes.md#the-model-and-the-real-editor) compared it with the real editor code on 40 generated histories. That is a sample, not a proof.
+- **The Rust code.** This is about a Bend model. [A test](../README.md#the-model-and-the-real-code) compares it with the real editor code on 16 generated histories. That is a sample, not a proof.
 - **That a tool does everything you asked for.** Only erasing has to work. An editor in which Floor or Wall does nothing would pass, and so would a Paste that leaves the walls out.
 - **Something new that you didn't ask for,** when you draw, paste or change a setting. An editor that puts one more floor in a free place would pass, and so would one that puts a second Start beside the first. The game has room for only one Start on a map, one Step or Ramp on a connection, and one value for each setting.
 - **Which cells and sides a brush, a Fill or a selection covers,** and which two floors a connection joins. The laws take them as given. An Erase brush that reaches one cell too far would pass, and so would a Fill that goes on behind a painted wall.
@@ -107,7 +109,7 @@ The third law starts from a map that is in order. The game opens no others, and 
 - **What a copy holds.** If Cut took a door and the copy didn't have it, the laws wouldn't notice. Neither would they notice a copy that is turned the wrong way.
 - **The question before Delete and Cut.** The laws say what goes, not that the editor tells you first. Today the question never names a painted Step or Ramp to a floor that you keep.
 - **The walls that Auto Wall adds.** They aren't on the map. The game works them out each time from what you drew, so they come and go as you draw.
-- **That new things get new numbers,** and that nothing is there twice with the same number. [ID1](../../given-numbers-161/laws/ID1.md) has that, and these laws need it beside them. An editor that gives a new floor the number of an old one would pass here. A portal could then lead to the wrong floor, and an editor could make one floor of the two.
+- **That new things get new numbers,** and that nothing is there twice with the same number. [ID1](../../given-numbers-161/laws/ID1.md) has that, [as said above](#in-plain-words). An editor that gives a new floor the number of an old one would pass here. A portal could then lead to the wrong floor.
 - **Other maps of the project,** and adding, renaming and deleting maps. A deleted map doesn't come back with Undo. That a change leaves the other maps alone is in [MH1](../../map-work-161/laws/MH1.md).
 - **Drags, Escape, and which key or click does what.** [MH1](../../map-work-161/laws/MH1.md) has the drags.
 - **What you didn't save** when you close the project, Save As, and other programs that change the file.
@@ -130,6 +132,6 @@ In both, Undo goes back 50 steps, a change leaves nothing to redo, and a change 
 
 An Erase that takes the floor beside, above or below too, or a door that still has a floor beside it. An Erase that does nothing, that only moves the floor away, or that leaves the walls or the portals of the floor behind. A floor that loses its wall, door, portal, Ramp, Start or anchor when you paint it at another height, or that gets another number then. Two floors in one place after that. A Floor stroke that turns all Ramps on the map into Steps. A Paste that replaces the floor or the door that is in its way. A Wall drawn beside a door that changes the door. An Undo, a Redo or an opening that leaves something out. A setting that changes another one.
 
-There are [44 broken models](../notes.md#broken-models) of these kinds. For each, one of the laws is proved false.
+There are [44 broken models](../README.md#broken-models) of these kinds. For each, one of the laws is proved false.
 
 What they can't notice is a mistake in what they leave out, or one in the Rust code.
