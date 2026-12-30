@@ -1,0 +1,170 @@
+[
+  {
+    "bytes": 40255,
+    "provenance": "original digest published in issue #391",
+    "receipt": "pilot.py",
+    "sha256": "84ff0f6d6078d042ffb64b4b563aafd932d351cf6d0fd41626d62a260a3b239d"
+  },
+  {
+    "bytes": 4042,
+    "provenance": "original digest published in issue #391",
+    "receipt": "cc",
+    "sha256": "f545f99b7c8292727ba35ba60a369c1cb25d1f5fec905b0ccf1f721bbaf66de7"
+  },
+  {
+    "bytes": 277100,
+    "provenance": "original digest published in issue #391",
+    "receipt": "events.jsonl",
+    "sha256": "5300d045a86ccd5361441cd4f7bd3c1f856eb073c1984ff38ff98e6d9d42979d"
+  },
+  {
+    "bytes": 1288,
+    "provenance": "original digest published in issue #391",
+    "receipt": "failure.json",
+    "sha256": "886443b6c0562cb6990bcc29de5811754227d1f08e4d551bc9a8860d0b73d547"
+  },
+  {
+    "bytes": 748,
+    "provenance": "original digest published in issue #391",
+    "receipt": "configuration.json",
+    "sha256": "265de8e030de3692089b9403e3eddfccd38b62d5ccb0e8b11b4cfa995fadc614"
+  },
+  {
+    "bytes": 1941094,
+    "provenance": "original digest published in issue #391",
+    "receipt": "selected.json",
+    "sha256": "042348464eb048c27337624720ae49c966cbd3f3cb4cdd154b12f2b22a8dd962"
+  },
+  {
+    "bytes": 1229887,
+    "provenance": "original digest published in issue #391",
+    "receipt": "seed-manifest.json",
+    "sha256": "185c344de0a6f0cf648875970e80572211f9ba1fd9ecba11e4d48ecd4ff26078"
+  },
+  {
+    "bytes": 4966955,
+    "provenance": "original digest published in issue #391",
+    "receipt": "donor-release-compiler.json",
+    "sha256": "f931f12a23403f6baa6147ec13b7b46ef8907304ca7912c613654dc69e52a67d"
+  },
+  {
+    "bytes": 4377967,
+    "provenance": "original digest published in issue #391",
+    "receipt": "receiver-release-compiler.json",
+    "sha256": "fc49ae5e1cdc89bf3b6cfb40af363d164b49761a437775dc5934395ad91819bd"
+  },
+  {
+    "bytes": 1167164,
+    "provenance": "original digest published in issue #391",
+    "receipt": "donor-release-native-link.json",
+    "sha256": "39e92908bc0650685a2a6ecd1bea358e9ebc6e66b76e39137472cb5e60d2427f"
+  },
+  {
+    "bytes": 1180367,
+    "provenance": "original digest published in issue #391",
+    "receipt": "receiver-release-native-link.json",
+    "sha256": "9aadd710803f7dd8bf9490c524ef1124a30fa55333e3993eb66b2a1b6746ee17"
+  },
+  {
+    "bytes": 1139804,
+    "provenance": "original digest published in issue #391",
+    "receipt": "donor-test-native-link.json",
+    "sha256": "7cb03485770a4a60f96d294a62af7585d184943726c451da59aa9e81f3c83102"
+  },
+  {
+    "bytes": 1152581,
+    "provenance": "original digest published in issue #391",
+    "receipt": "receiver-test-native-link.json",
+    "sha256": "a3a192554941ef37b75cfec597a40320db59c4446d9412b62fcbf93b4313314d"
+  },
+  {
+    "bytes": 3406,
+    "provenance": "original digest published in issue #391",
+    "receipt": "donor-test-witness.json",
+    "sha256": "c81d860045de38044b346bc3801b3a3f72d0bbe322d71242cd811cac79b4b1d0"
+  },
+  {
+    "bytes": 3409,
+    "provenance": "original digest published in issue #391",
+    "receipt": "receiver-test-witness.json",
+    "sha256": "6cacdebd517de4983fae369ec2ed4cf488c0eb1561652b57c09d449370dcb221"
+  },
+  {
+    "bytes": 1723354,
+    "provenance": "original digest published in issue #391",
+    "receipt": "receiver-quarantine-events.log",
+    "sha256": "4f0697c72e0bee1da28c2d87c06270feef805c8f6efdbf25696da41fc42a82ba"
+  },
+  {
+    "bytes": 1723354,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "quarantine-access.log",
+    "sha256": "4f0697c72e0bee1da28c2d87c06270feef805c8f6efdbf25696da41fc42a82ba"
+  },
+  {
+    "bytes": 93,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "quarantine-watch.log",
+    "sha256": "397621e384a86cb11892d8d1020a6c0bcc617441fe9979a3fa3f7cbb6499883d"
+  },
+  {
+    "bytes": 51923,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "donor-release-scope.json",
+    "sha256": "c3e9ef5dcfd69aad9176c6588a66174c0cf394e4225b47e4bddda7437e57254e"
+  },
+  {
+    "bytes": 3245,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "donor-test-scope.json",
+    "sha256": "c7950e6bc18f1e0d20cc5ef42cf58848be50b2cc64c63d4b71bd16c09fece2c5"
+  },
+  {
+    "bytes": 42746,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "receiver-release-scope.json",
+    "sha256": "5238e8b5c9f7c2d627eb00338812b393166275388eda3a48ef7fcee3b2bf6f9a"
+  },
+  {
+    "bytes": 3242,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "receiver-test-scope.json",
+    "sha256": "6f53f13a28cfa03089211c19e4b32b38c0cffa6873528ae8195d0756af84226b"
+  },
+  {
+    "bytes": 21653,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "donor-release-compile-count.json",
+    "sha256": "73b3829142a0cf6caf2d93d683f6d1498320a42fe3d955f910e51f7f3546c8d4"
+  },
+  {
+    "bytes": 325,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "donor-test-compile-count.json",
+    "sha256": "aa30540d0e891bddead7a28529c310b83014f3deb9101e4ce5618626ce635f96"
+  },
+  {
+    "bytes": 5453,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "receiver-release-compile-count.json",
+    "sha256": "f4628a8f6b583b5d6fb83370ebac4d9450fa49dfbee658f9663cffe43fa1e217"
+  },
+  {
+    "bytes": 325,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "receiver-test-compile-count.json",
+    "sha256": "770bf0d11fda7a81d28270e74acfc101990090e1ac0f9276865e42882a1d972c"
+  },
+  {
+    "bytes": 2984,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "donor-release-binary.json",
+    "sha256": "8a982977481d82aca7942b716c1c2759f78fa32d8f5a574bf34111bd32877015"
+  },
+  {
+    "bytes": 2987,
+    "provenance": "additional original technical receipt; digest recorded for archival projection",
+    "receipt": "receiver-release-binary.json",
+    "sha256": "f2701cd212b5ac2f9cc4b226fb89d41106ea7f05bb5c506c881105b8f79e7d94"
+  }
+]

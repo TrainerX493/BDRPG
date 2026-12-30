@@ -1,0 +1,74 @@
+{
+  "command_receipts": {
+    "donor-release": {
+      "binary_sha256": "0cab547a307d28999c77eb65aa57d4b3f78f4a988f60be9179982f0c057d0eac",
+      "compilation_records": 443,
+      "depfile_input_rows": 433,
+      "embedded_commit": "62f981871d05b71fc0e14fcea9c1c05e1dc4a4b9",
+      "registry_paths": 372,
+      "runtime_hash_count": 5,
+      "system_link_hash_count": 41
+    },
+    "donor-test": {
+      "actual_witness_binary_sha256": [
+        "bb21672cac1719ea839088274c45fd885875b6028e479104931afc4e095d7493"
+      ],
+      "compilation_records": 4,
+      "depfile_input_rows": 439,
+      "registry_paths": 375,
+      "runtime_hash_count": 4,
+      "system_link_hash_count": 44,
+      "witness_test_names": [
+        "workspace::tests::finish_only::finish_only_checkbox_keeps_wrapped_toolbar_height_tab_order_and_tool_scope",
+        "workspace::tests::finish_only::finish_only_first_map_press_uses_pending_exact_height_and_refuses_invalid_draft",
+        "workspace::tests::finish_only::finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge",
+        "workspace::tests::finish_only::finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_replacement",
+        "workspace::tests::finish_only::finish_only_stationary_click_release_with_space_keeps_stock_focus_and_original_stroke"
+      ]
+    },
+    "receiver-release": {
+      "binary_sha256": "235f019215d4db1aab066919c0229b1a46d96b4a6e7e45ce552ac580b390ab49",
+      "compilation_records": 108,
+      "depfile_input_rows": 433,
+      "embedded_commit": "62f981871d05b71fc0e14fcea9c1c05e1dc4a4b9",
+      "registry_paths": 372,
+      "runtime_hash_count": 5,
+      "system_link_hash_count": 41
+    },
+    "receiver-test": {
+      "actual_witness_binary_sha256": [
+        "e261db24d4f7674634509a4f1d2485872011352f2728451ca3942bf4946717bf"
+      ],
+      "compilation_records": 4,
+      "depfile_input_rows": 439,
+      "registry_paths": 375,
+      "runtime_hash_count": 4,
+      "system_link_hash_count": 44,
+      "witness_test_names": [
+        "workspace::tests::finish_only::finish_only_checkbox_keeps_wrapped_toolbar_height_tab_order_and_tool_scope",
+        "workspace::tests::finish_only::finish_only_first_map_press_uses_pending_exact_height_and_refuses_invalid_draft",
+        "workspace::tests::finish_only::finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge",
+        "workspace::tests::finish_only::finish_only_mode_activation_cancels_either_held_stroke_and_blocks_batched_replacement",
+        "workspace::tests::finish_only::finish_only_stationary_click_release_with_space_keeps_stock_focus_and_original_stroke"
+      ]
+    }
+  },
+  "guard_peaks_and_samples": {
+    "donor-release": {
+      "peak_observed_bytes": 3986804736,
+      "samples": 130
+    },
+    "donor-test": {
+      "peak_observed_bytes": 2269437952,
+      "samples": 8
+    },
+    "receiver-release": {
+      "peak_observed_bytes": 3290861568,
+      "samples": 107
+    },
+    "receiver-test": {
+      "peak_observed_bytes": 1154494464,
+      "samples": 8
+    }
+  }
+}

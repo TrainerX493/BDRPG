@@ -1,0 +1,33 @@
+        # Observe quarantined donor. Setup is outside receiver timing; access
+        # events during watch setup are NOT receiver evidence.
+        iwlog=run_dir/"quarantine-access.log"; iwerr=run_dir/"quarantine-watch.log"
+        with iwlog.open("wb") as io,iwerr.open("wb") as ie:
+            watch=sp.Popen(["inotifywait","-m","-r","-e","access","-e","open",
+                   "--format","%w %e %f",moved],stdout=io,stderr=ie,start_new_session=True,env=env)
+            try:
+                until=time.monotonic()+25
+                while "Watches established" not in iwerr.read_text(errors="replace"):
+                    need(watch.poll() is None and time.monotonic()<until,"inotify readiness failed")
+                    time.sleep(.15);left()
+                time.sleep(.3)
+                offset=iwlog.stat().st_size
+                # Deny traversal to normal user processes, not just old path.
+                # Restore only this new private parent after both receiver commands.
+                os.chmod(quarantine,0)
+                need(not os.access(moved,os.R_OK|os.X_OK),"quarantine still traversable")
+                absences(donor)
+                space(1.75,"receiver build and witness")
+                receiver_log,receiver_link,receiver_libs=release(receiver,"receiver-release",(donor,moved))
+                absences(donor)
+                space(.8,"receiver witness")
+                receiver_names,receiver_test_link=test(receiver,"receiver-test",(donor,moved))
+                absences(donor)
+                need(watch.poll() is None,"quarantine watcher exited")
+                with iwlog.open("rb") as f:f.seek(offset); accesses=f.read()
+                (run_dir/"receiver-quarantine-events.log").write_bytes(accesses)
+                need(not accesses,"donor quarantine accessed during receiver")
+                need(donor_names==receiver_names,"different actual targeted witness inventory")
+                need(receiver_libs==donor_libs,"different actual runtime libraries")
+                need(receiver_link==donor_link,"different final link external/native libraries")
+                need(receiver_test_link==donor_test_link,"different test link external/native libraries")
+                matched_registry_inputs("donor-release","receiver-release",donor,receiver,picked)

@@ -1,0 +1,51 @@
+{
+  "error": "donor quarantine accessed during receiver",
+  "status": "NO-GO_OR_INCOMPLETE",
+  "timed_stages": [
+    [
+      "guard-preflight",
+      0.035,
+      0
+    ],
+    [
+      "donor-prepare",
+      0.264,
+      0
+    ],
+    [
+      "receiver-prepare",
+      0.314,
+      0
+    ],
+    [
+      "donor-release",
+      651.962,
+      0
+    ],
+    [
+      "reflink-copy",
+      0.267,
+      0
+    ],
+    [
+      "donor-test",
+      45.026,
+      0
+    ],
+    [
+      "quarantine-move",
+      0.016,
+      0
+    ],
+    [
+      "receiver-release",
+      539.063,
+      0
+    ],
+    [
+      "receiver-test",
+      43.273,
+      0
+    ]
+  ]
+}

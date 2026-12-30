@@ -1,0 +1,10 @@
+{
+  "Cargo.lock": "03d0ebdbe2841fa739e64a87af44491c2616a438b1bcb08099fe0c6d848bf13c",
+  "Cargo.toml": "efedfb253b430766aff0dd2745fb629b9081f163f52624b911b993e21244da3b",
+  "crates/editor-model/Cargo.toml": "753e316725a701e86b4b567b9914d18f845622f2ca314b4d9297a0aa752b08fe",
+  "desktop/.cargo/config.toml": "3a9aec45eb0360381b5222112dc03b93ac5139aec1fe2c5b6a999701c554016c",
+  "desktop/Cargo.lock": "53c3399424b46e2dd389e542f3a71de5d7973530d0dcd2411a839644aa90299e",
+  "desktop/Cargo.toml": "aaceb246ab855be8da7b49165868e85543ab77e2f8435efaaf51a64e481f65d9",
+  "rust-toolchain.toml": "5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3",
+  "tools/build-desktop.sh": "86345d7cbe9302a0b7a24e697c264cd8ad706ba57e9083db7e612e005f459e9c"
+}
