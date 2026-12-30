@@ -256,6 +256,51 @@ fn frame_button_key(target: Option<Target>) -> Option<(&'static str, u64)> {
     }
 }
 
+fn selected_button(
+    ui: &mut Ui,
+    selected: Result<Target, &'static str>,
+    pictured: bool,
+    allowed: bool,
+) -> Response {
+    // Reserve one ordinary button-sized slot in the parent wrapped row:
+    // nesting an independently wrapping child inside that row can advance
+    // the parent to another row a second time, stealing image height.
+    let caption = egui::WidgetText::from("Frame").into_galley(
+        ui,
+        Some(egui::TextWrapMode::Extend),
+        f32::INFINITY,
+        egui::FontSelection::Style(egui::TextStyle::Button),
+    );
+    let size = (caption.size() + ui.spacing().button_padding * 2.)
+        .max(egui::vec2(0., ui.spacing().interact_size.y));
+    let (_, slot) = ui.allocate_space(size);
+    let mut child = ui.new_child(
+        egui::UiBuilder::new()
+            .id_salt(("frame_selected", frame_button_key(selected.ok())))
+            .max_rect(slot)
+            .layout(egui::Layout::centered_and_justified(
+                egui::Direction::TopDown,
+            )),
+    );
+    let frame = child.add_enabled(
+        allowed && pictured && selected.is_ok(),
+        Button::new(caption),
+    );
+    frame.widget_info(|| {
+        egui::WidgetInfo::labeled(egui::WidgetType::Button, frame.enabled(), "Frame selected")
+    });
+    match selected {
+        Ok(_) => frame
+            .on_hover_text("Frame the selected authored object in this Geometry view.")
+            .on_disabled_hover_text(if pictured {
+                "Finish the current input before framing."
+            } else {
+                "The current Geometry picture is unavailable."
+            }),
+        Err(reason) => frame.on_disabled_hover_text(reason),
+    }
+}
+
 impl Default for Geometry {
     fn default() -> Self {
         Self {
@@ -732,34 +777,7 @@ impl Geometry {
                         let fit = ui
                             .add_enabled(allowed, Button::new("Fit"))
                             .on_hover_text("Fit the current map in this view.");
-                        let frame_selected = ui.push_id(
-                            ("frame_selected", frame_button_key(selected.ok())),
-                            |ui| {
-                                let frame = ui.add_enabled(
-                                    allowed && pictured && selected.is_ok(),
-                                    Button::new("Frame"),
-                                );
-                                // Fit and Frame must both fit even a short, narrow dock.
-                                // Keep the explicit command name for accessibility and help.
-                                frame.widget_info(|| {
-                                    egui::WidgetInfo::labeled(
-                                        egui::WidgetType::Button,
-                                        frame.enabled(),
-                                        "Frame selected",
-                                    )
-                                });
-                                match selected {
-                                    Ok(_) => frame
-                                        .on_hover_text("Frame the selected authored object in this Geometry view.")
-                                        .on_disabled_hover_text(if pictured {
-                                            "Finish the current input before framing."
-                                        } else {
-                                            "The current Geometry picture is unavailable."
-                                        }),
-                                    Err(reason) => frame.on_disabled_hover_text(reason),
-                                }
-                            },
-                        ).inner;
+                        let frame_selected = selected_button(ui, selected, pictured, allowed);
                         let iso = ui.add_enabled(
                             allowed,
                             Button::new("Iso").selected(direction == OrthographicView::Isometric),

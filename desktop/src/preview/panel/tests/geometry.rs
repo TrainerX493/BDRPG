@@ -577,7 +577,7 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
         h.run();
         let rect = PanelState::load(&h.ctx, id).unwrap().outer_rect;
         assert!(rect.width() <= 171.);
-        assert!(rect.height() <= 151.);
+        assert!(rect.height() <= 151., "short dock {rect:?} at {scale}×");
         for (label, caption) in [
             ("Preview", "Preview"),
             ("Front", "Front"),
