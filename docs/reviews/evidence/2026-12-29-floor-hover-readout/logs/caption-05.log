@@ -1,0 +1,16 @@
+Running as unit: run-p3118720-i3130228.scope; invocation ID: a8c90e8c38114f8f8da8e70da15e7731
+
+running 1 test
+test canvas::floor_hover::tests::routed_floor_hover_switches_and_clears_without_mutating_history_copy_or_input ... 
+thread 'canvas::floor_hover::tests::routed_floor_hover_switches_and_clears_without_mutating_history_copy_or_input' (3118721) panicked at src/canvas/floor_hover.rs:837:13:
+[[154.0 121.5] - [283.9 142.5]] [[70.8 122.5] - [350.0 145.5]]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    canvas::floor_hover::tests::routed_floor_hover_switches_and_clears_without_mutating_history_copy_or_input
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.00s
+

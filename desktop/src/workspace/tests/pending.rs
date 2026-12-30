@@ -1059,6 +1059,7 @@ fn a_stroke_that_could_move_two_floors_is_refused_from_hover_to_release() {
         &h,
         "Tile Spaces at 0.2 and 0.9 could move · Paint refused here"
     ));
+    assert!(caption(&h, "Brush 0.5 · Visible Tile Space #1 at 0.2"));
     let warning = "Paint refused · several nearby Tile Spaces could move; erase one in (0, 0)";
     elevation_button(&mut h, start, true);
     h.run();
@@ -1107,7 +1108,10 @@ fn same_band_hover_uses_the_exact_draft_without_an_edit() {
             assert_eq!(h.state().session.elevation.tenths(), 5);
             assert_eq!(h.state().session.revision(), 1);
             assert!(!caption(&h, draft_caption));
-            if tool == Tool::Fill {
+            if tool == Tool::Floor {
+                assert!(caption(&h, "Tile Space #1 at 0.14 ·"));
+                assert!(caption(&h, "No connection"));
+            } else if tool == Tool::Fill {
                 assert!(caption(&h, "Tile Space #1 at 0.14 · Fill erases"));
             }
             elevation_button(&mut h, at, true);

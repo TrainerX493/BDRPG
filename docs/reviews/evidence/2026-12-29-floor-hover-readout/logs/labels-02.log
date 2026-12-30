@@ -1,0 +1,18 @@
+Running as unit: run-p3101448-i3102711.scope; invocation ID: 9fc6047dbdf443ca8e6036e23599d088
+
+running 1 test
+test canvas::floor_hover::tests::floor_readout_does_not_choose_between_stacked_connections_or_too_far_floors ... 
+thread 'canvas::floor_hover::tests::floor_readout_does_not_choose_between_stacked_connections_or_too_far_floors' (3101449) panicked at src/canvas/floor_hover.rs:417:9:
+assertion `left == right` failed
+  left: Some("Tile Space #1 at 0.13 · East: Unresolved Ambiguous connection")
+ right: Some("Tile Space #1 at 0.13 · East: Ambiguous connection")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    canvas::floor_hover::tests::floor_readout_does_not_choose_between_stacked_connections_or_too_far_floors
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.00s
+

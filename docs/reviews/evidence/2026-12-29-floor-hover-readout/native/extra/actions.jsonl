@@ -1,0 +1,25 @@
+{"ms": 324283856, "event": "capture", "name": "0-start", "sha256": "edfc5ab7cc9e553199506f13ab31703a4a5d170c44eb3bf54996fe683cf40677"}
+{"ms": 324283857, "event": "key", "key": "Ctrl+F"}
+{"ms": 324284040, "event": "move", "at": [586, 382]}
+{"ms": 324284286, "event": "capture", "name": "ordinary", "sha256": "6ecf0caff83e6dc9d8db4f103194cc70a0aa242e6cd1005f998556346ad92be6"}
+{"ms": 324284286, "event": "click", "at": [659, 34], "button": "left"}
+{"ms": 324284659, "event": "click", "at": [598, 34], "button": "left"}
+{"ms": 324285036, "event": "click", "at": [356, 55], "button": "left"}
+{"ms": 324285414, "event": "click", "at": [356, 55], "button": "left"}
+{"ms": 324285779, "event": "move", "at": [586, 382]}
+{"ms": 324285953, "event": "capture", "name": "two-edges", "sha256": "1bcaa0e56a09c1863c8df23da70862d24148a97c10492eecddd7962e794a9a93"}
+{"ms": 324285953, "event": "click", "at": [356, 55], "button": "left"}
+{"ms": 324286324, "event": "click", "at": [598, 34], "button": "left"}
+{"ms": 324286702, "event": "click", "at": [659, 34], "button": "left"}
+{"ms": 324287080, "event": "move", "at": [586, 382]}
+{"ms": 324287255, "event": "capture", "name": "pre-switch", "sha256": "6ecf0caff83e6dc9d8db4f103194cc70a0aa242e6cd1005f998556346ad92be6"}
+{"ms": 324287255, "event": "click", "at": [80, 121], "button": "left"}
+{"ms": 324287625, "event": "key", "key": "Enter"}
+{"ms": 324287832, "event": "capture", "name": "opened", "sha256": "e1e5b596fec363528df2fb22933d5dddaecb67438d31406934f9c1745b0f4642"}
+{"ms": 324287832, "event": "move", "at": [564, 394]}
+{"ms": 324288015, "event": "capture", "name": "second", "sha256": "0867bb4688d6da3acb78233d13bfdf36762b9e1792b9094be8f8e2f279b2c1b6"}
+{"ms": 324288015, "event": "click", "at": [80, 100], "button": "left"}
+{"ms": 324288391, "event": "key", "key": "Enter"}
+{"ms": 324288598, "event": "capture", "name": "returned", "sha256": "bcf450a8e042175f8cfc5537d4ddb66a221edbd479c90c15c929e17288c1c5a6"}
+{"ms": 324288598, "event": "move", "at": [586, 394]}
+{"ms": 324288782, "event": "capture", "name": "restored", "sha256": "9adac575ad79cb0b3966bbfd3b1c0566ed1ecb41cbf6d31d82157adb93e53d07"}

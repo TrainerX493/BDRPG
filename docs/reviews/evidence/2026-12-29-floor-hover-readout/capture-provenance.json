@@ -1,0 +1,1107 @@
+[
+  {
+    "capture": "candidate-1280x720-1/east.png",
+    "raw_sha256": "703f05e5d9629364646d4baf51a371da16b74210555e749ab6a7b05d457a80e5",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "2c404d489b967fba1df4f56a732b5a23ef670595df6ef6841ac3679e39de4edf",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/size3.png",
+    "raw_sha256": "bae50142fbfadec727c8b551f6b4e96abc23df38e1c204b7d433357e41005c29",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "baac3884333dca5a8772f7cbaf13563db410d2360febab3c70baf34c13bdede4",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/finish-opposite.png",
+    "raw_sha256": "de0ba2412640d8ee6b010dafe3c6802fa73539c89b9fa7f29d4afb5c5acaf074",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "f6a657853cbec7e73dfb88ce45721a701f53280ef2f728314b9f207cf33aa183",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/caption.png",
+    "raw_sha256": "3ba55f42c0011475988d5288211a3008fcabc93f7b45153cd4963b4fad627199",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "1f97cc7ddddfbb0b01f3c869b680b7ddd181358e5b92db0d91a7e8c309de70bf",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/west.png",
+    "raw_sha256": "29bffafd4901b3cebf5db5d54c52c08aba84f125907d4a85e711d418202b6c1b",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "5b43a2ae89b966b0b723c51db7d9a3f6dab770176e8b389ae09f6e44e5cb850f",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/north.png",
+    "raw_sha256": "3972f8af71c376f28d21dfd64a25b7ceee2bd52a14f99eea6506e6bc3769a1c3",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "1c0496ab7bfb12a44f381bb0d325aca856cd1aee6b44d851ff16d59ab3ff5890",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/finish-wrong.png",
+    "raw_sha256": "69fdcb9e8a3fc375c02de21664929307af0c1222abd6e1eb78d010b66785e3bd",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "4e4e8103d30aff600ccbfe403a1115a71c0c8f6209e3ac26f87e9fc6a86eae1f",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/level.png",
+    "raw_sha256": "9ea3407220d23972e54cd180c87b2ab0d6b244322aa3fe2c84037906a68b13c6",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "69e8ab4f7ba35e357359abd8214d3ca40af94821dc155cab7e8784b304d1e58e",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/inactive.png",
+    "raw_sha256": "81435a3da84f2c125c63e7baa5357986b073c879842307ddf790f6b1d218f0c5",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "d8bfa317f89b03145bb26689e0349e6d8af2355cf9c648955b3b145b7604a058",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/refused.png",
+    "raw_sha256": "ddfe8be4428102a3a9495dc99c01bcf63d83aa8c9e6f8dcb9a4be30b3fc29106",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "ec1a0190b3169e48f4d4d50c401e8240928f4bd5be688b84dd2b7faa3a35966f",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/empty.png",
+    "raw_sha256": "9898aa8393898792d098a84c239c8754eb460ffbc7488bcbbb4dd34b5903ce49",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "edcbbe2e81ec879f97dcd99995bc7ac6d707743457d5b63905f2f843c3264dc6",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/leave.png",
+    "raw_sha256": "94bbe81e877108bdb99d2c92150e0aba02f86c0ec6d5a34ad706f313158267e5",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "27fd6e45c2f0ae190d41becbd0067b9d0078c152ee0c7f5bf42d9b00e9f78cf7",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/fill.png",
+    "raw_sha256": "9701ef560a0d53a2bde5863eb59d5d4cc26695241efb8e261950e6db33a91cad",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "650a7226eef0d6a0c605425dde9d2672a247a761662306f1a64bad779b61abda",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/selected.png",
+    "raw_sha256": "c5e4c3990aeb584a6c3744a27efedba375038906df2f404467e8d15108e4d6de",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "e6f385b4fb4103e8f9055e11c305f787888aa906053cf00011c8d4cd3fc16df9",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/copied.png",
+    "raw_sha256": "218f9aa807bed85c6637c95951d6e4620cf641c9bcb626f892de16ecf1c49f04",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "e6f385b4fb4103e8f9055e11c305f787888aa906053cf00011c8d4cd3fc16df9",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/paste.png",
+    "raw_sha256": "cdebb263c3349a33e685b2a0cfb03520245fe8c5730b8facd8cfddbf3fa672b9",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "3e0bd1a2b954d61704006b9a4c2e51b9182f20378e8fe6ea51cb08918475d44d",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/fresh.png",
+    "raw_sha256": "01239ee0000900af8f620b922460d1a281d67d6a9db962c1f1927697df2787a0",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "203c9f668e11e0f6e4fdbaacdfbc2141824b6456edb1cc0b0e125ff32c8374aa",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/painted.png",
+    "raw_sha256": "642f653286ce2229d061affefc63443207e66108e056c850b5c9695edc8537f1",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "6ce426de0d2a2496977929746efa8ea4e1a5658005e95dcb140fc7d6599c9964",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/undo.png",
+    "raw_sha256": "fcec782b7e469c5da2b824496386bf927c202ec3bded4588daeb4d3064ddec40",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "9657de301a2d7ba7ae258b11192567c3dbb5999af0fd90e1228605be2a2b4abe",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/with-redo.png",
+    "raw_sha256": "a71c070bfff2e22dc207baadc816b6b776e657f60bf68b029793acd9fbf1d6fa",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "1f97cc7ddddfbb0b01f3c869b680b7ddd181358e5b92db0d91a7e8c309de70bf",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1/redo.png",
+    "raw_sha256": "ff4ae5f7bf172802275aee5619a6a9ada5b0b3cd142b142a3e5bcb2872dcda22",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "6554b9b860c058c6cbcb069fab141944fe11e5c597b27ac256df2b0f144b905f",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "base-1280x720-1/east.png",
+    "raw_sha256": "462fd53a04b68841f774d6201eab71479ad70dbbead71e78a866eb0e4146fd5d",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "1e4de700ebe4c22366d551a6ad212b9bb821c889d5deb099e5564a9452c4b7d1",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "base-1280x720-1/size3.png",
+    "raw_sha256": "e265c69c5a15c4e9dca5bd2319604528f502eb9df74a985faba605871005e82b",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "9468c1d22565a14cc013a46d475e58e10139bdb9547154333c9b4b17f21f1b40",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1280x720-1.5/east.png",
+    "raw_sha256": "e74add34dea902783111048d6619e3964caec301b99c8ac5ea3b5c16581d5137",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      684
+    ],
+    "published_sha256": "c2fcd4df3d999a915d6e00c4244e617046eb6c6e2f0f9c313cf5d4ce01b80bc0",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "candidate-1280x720-1.5/size3.png",
+    "raw_sha256": "865ec3b08d37698fa86666e62fd857bd0f946145ac3110be009ba826bf5c08ed",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      684
+    ],
+    "published_sha256": "513fc9eba7445394cbce6e77db84b3e775dc6779208bda26e2d5758fa060a075",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "candidate-1280x720-1.5/finish-opposite.png",
+    "raw_sha256": "590babed21ce3e68f3db8eb599f4b8e3db25bece6c0d0acdb171450e1f265557",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      684
+    ],
+    "published_sha256": "2f1478c3d19033bfc7dd591c9c378fa3e09ab759d5faee301fde1cd8ea992747",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "candidate-1280x720-1.5/caption.png",
+    "raw_sha256": "4770dd82e13afb69f584c856c01ce2604778b61c146a1d95fb8109de8ef07e6f",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      684
+    ],
+    "published_sha256": "2217645d670ec0adcc0517f1fb620e066c095dd244af3cd706e9cabd2de7c395",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "base-1280x720-1.5/east.png",
+    "raw_sha256": "3a6cddb237c798d3c5f5fbeae0b495c2967c62923f1e63cfb9e2474e768d1c8e",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      684
+    ],
+    "published_sha256": "588e307f01142fd7f387e005df3f363496fd7cfc23349c4bf5564f693f88d2f2",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "base-1280x720-1.5/finish-opposite.png",
+    "raw_sha256": "99e6ed53482fab00335c2d262b7519c1b29cab778bd6d45983e106d526646c20",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      684
+    ],
+    "published_sha256": "9cb1d192a32776951af28ac70848a376248f06fa54d5fe43296e5a4cabd2ec69",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "candidate-1366x768-1/east.png",
+    "raw_sha256": "89ef1b9bfc6d8d2974437111bada07673d355b7f43e602845dc552f4902894e7",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      744
+    ],
+    "published_sha256": "c19d2285aa55320bde909257581d9fb3c714895b95b8c9198ead72cfc734ecc6",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1366x768-1/size3.png",
+    "raw_sha256": "01653ccc99564f105f77582dd3c80d8ddbbb635e5ab0f4cfa52d568e30b6b9c6",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      744
+    ],
+    "published_sha256": "8b0262c98ac7adb4c34b4f3b4fbc42444c4dae29e571efcb2e802cbea2668ea9",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1366x768-1/finish-opposite.png",
+    "raw_sha256": "0a09b7c4a318df9e134fcb5f7b21523955159f0b9fceea183d95654b33d5b302",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      744
+    ],
+    "published_sha256": "237bc8becad0e7f49fe66aa54e353778d47a268b81e1a0edb22a87d0c27374ae",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1366x768-1/caption.png",
+    "raw_sha256": "5a801e2e9bcd0e8c34d55e8b0fd7219a77f817966cbda65a273fad6bf669be3b",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      744
+    ],
+    "published_sha256": "64d7230c00e6db6d47f3403a3681d5a54d83777653ef7c66ad37254aaa0e5f8c",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "base-1366x768-1/east.png",
+    "raw_sha256": "172eac3e725f80f5938a396b17736832d439babb2717ec51c7f833fcf50039e2",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      744
+    ],
+    "published_sha256": "94fcdec1a5875b008a2e29439cc6607408a5295ac61accd5d6ed8e6b32bebda1",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "candidate-1366x768-1.5/east.png",
+    "raw_sha256": "77beab2efe8f44ddccfe0453a1a7ad3d31ce20f6aeab874e8ad6799697ed2382",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      732
+    ],
+    "published_sha256": "47d505dacafdf19d33ec6599624300502dc2c0a220ff8d841a6b0ace78f0ee88",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "candidate-1366x768-1.5/size3.png",
+    "raw_sha256": "020008271b4ee43bab8af2f6b898a11f599f1791df7104b2c1c3880eb5543276",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      732
+    ],
+    "published_sha256": "6fddc1d8c2c40dd4b3336d4588e319d27c1cd2e653899221e7d0d8ee4301e402",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "candidate-1366x768-1.5/finish-opposite.png",
+    "raw_sha256": "399cbdfbc8998ae813ae11ef159f4b33167c5217806a052fe390ce82b14de759",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      732
+    ],
+    "published_sha256": "5b3ba098834185db0973f02388501301f3f6ae9cc88d17269af6f0b442f4e8ff",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "candidate-1366x768-1.5/caption.png",
+    "raw_sha256": "6f8d8f761279f568caced657104bd7b5963e1075cb8d54dabe0fa5b5a6d55b04",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      732
+    ],
+    "published_sha256": "86d44e0a93b2500e1ec068ddce62e37a45b56b20d5ac5b8d3be4dc854fe029e1",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "base-1366x768-1.5/east.png",
+    "raw_sha256": "a95e3791499e16b3d4ab813bf4bcfbca0892c048623375de2e9639496549b6c4",
+    "raw_size": [
+      1366,
+      768
+    ],
+    "crop_box": [
+      0,
+      0,
+      1366,
+      732
+    ],
+    "published_sha256": "10efdf3adcc875fb3406984d7a630c73db29fb13d7d3b951c180582ae4e7aa6e",
+    "actual_status": "passed",
+    "scale": 1.5
+  },
+  {
+    "capture": "edges/left.png",
+    "raw_sha256": "4e062737c4781c996fda13b9c9ed900bc2727b7e4d3d1c451858356bcec76c3c",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "73496d4ccca0666ffaf286b24da86c320e32d8e1a7a8f5a46dd69cb9fc670786",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "edges/right.png",
+    "raw_sha256": "6d4b7d372d815f1913a4432f20ab7586c8026b59f657ae42f2fc5bed0af4dfa5",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "e8927aa2abdfc901a3165568707eecbcf2ada4c71eab3ea361a7d12456b0cf9d",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "edges/top.png",
+    "raw_sha256": "a25b5d85a06a24675afe00efc3ca445fc043d2bfe12e243d4fa488d0741d4400",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "627b34e8ee297a71f7da495d0b4d56f077396b2dddbf6d4c481ad59545289623",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "edges/bottom.png",
+    "raw_sha256": "585d6ddfb572ad3609983b75c1492635f8e62c93abef1f9b8a341f50cb32e59b",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "f9b1bcc982ace9ca6c62332e694b61271e77f27e282688ee0a8c531606a0544a",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "edges/dock.png",
+    "raw_sha256": "1a717ddee5ab8b45a3a6b9cefca0c4841ad14a8330fd57a8665d871be82a87a6",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "9556d10d32c209e1bcb00a66cb1a114274bd18e181416568e6206911734740d1",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "extra/two-edges.png",
+    "raw_sha256": "1bcaa0e56a09c1863c8df23da70862d24148a97c10492eecddd7962e794a9a93",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "f82a605a595a56acd46a6b1c4ccf78778b6062b4de14713015ac616a8b932613",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "map/before.png",
+    "raw_sha256": "b2b41248b1e34fcf194e196b958f6c3e6bfc56904fc83473309184fcca7ddc7e",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "2c404d489b967fba1df4f56a732b5a23ef670595df6ef6841ac3679e39de4edf",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "map/other.png",
+    "raw_sha256": "c54e3273236e2e75d068a94c15547b4bec0390979e0efe148d16ff16a7c5c078",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "8812d2e6e1e2d2ab332ed804ba3ca63e726e76a5140e87110f0ff290fd24eb7d",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "map/restored.png",
+    "raw_sha256": "b6fff88e2679b7fd9c4cf8454efcfb60c44552aad0cea443b04b59c38f0d31a5",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "41843ad8be0a896246bf8e06c053b47c9f953e725463c0f2c38b6801b40d3bd5",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "narrow/narrow.png",
+    "raw_sha256": "d064e5854c1df5902982236a4cfe045c2e1ea24091990e9ab76317197a8acbd0",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "53f74bba77761591258972b06916e7c5809ca926f9e9622224a5fc0c4e747f2c",
+    "actual_status": "failed",
+    "scale": 1.0
+  },
+  {
+    "capture": "amb/near-step.png",
+    "raw_sha256": "daff045a03ed8c3d8bd83413af631f9ee89a52d6bd32c81a8969d9aa4aacd9ff",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "0707d5d02124a40c790b04b4496b9834ff9745f3f9bbd272cb88303a676846d4",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "amb/too-far.png",
+    "raw_sha256": "0631108498ec6eb8372351ed61991136b59ee23cb3a06bb434391abe82de4f31",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "bce383f805501c4c6da14dad212eecb94b3a7fdd41b398d97770ec6ff3601231",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "amb/ambiguous.png",
+    "raw_sha256": "eb9e6fa645f0768d9bbc21c6e31aad2b14c100228b9d0062772e5b3c62593f2a",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "7ff5d56d6b49cb430d3a7b545dadff098c7b0f2ba91a49188d011e271600b41c",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "amb/reverse.png",
+    "raw_sha256": "baf852392f622bc6fb52b9277a64364ab07ed3c79cd9432dddf3ede3c1e93649",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "0e7131c75aaacf952b09cada2d42a046a658498681b2b2f9a5e6907a8f3ed427",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "amb/missing.png",
+    "raw_sha256": "f800d5b90e3b0c1f80ba6c27119a1e92aea5a336e7276c80c1cf5e8b0f01cf95",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "69e1bd7f23db7a22cc20f2c2829e7a4c4c0ffeb30af257d5316e35c30a32dd5a",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "amb/finish-ambiguous.png",
+    "raw_sha256": "e4afec7d8c0b77696fbede4465f55e0ac35ed27340c1c7941531c722658f3ec1",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "08cd060c57dc45d7bc0530ee7263f240b9eafbc1a6cc1ac9fb2f5d3b16ab6df5",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "amb/finish-opposite.png",
+    "raw_sha256": "ed24759d8fe22645cbb8fdd553f38d646b269819af58d4414fc8aff586a9996f",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "fb952915fb78d8cbbe7514841e693cceb4da57fd61237dc18b4860251f9742e6",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "amb/finish-too-far.png",
+    "raw_sha256": "a8048f9cc1e43281f1c68f7bc96fbd65b4074fed9c1c2a5ae094cc23b3e595f7",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "cc88380202566e0dc8d988878104911593170223eea77c7fcd5b29f3b256557e",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "through/ordinary.png",
+    "raw_sha256": "b2b41248b1e34fcf194e196b958f6c3e6bfc56904fc83473309184fcca7ddc7e",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "2c404d489b967fba1df4f56a732b5a23ef670595df6ef6841ac3679e39de4edf",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "through/painted.png",
+    "raw_sha256": "f174ab86e0ac6337a3f5646e0b422225254fd1774541dd8521c1846900a69887",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "d7bc52e58a36ca3c7dde644892fdd2e29fb4f7aac72ec2263de71ecdee1d48f8",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "reopen/reopened.png",
+    "raw_sha256": "7113776e621ff332f54b8010976e14c407bd4bd1f6db0824aa2cbf79f7d6fcfd",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "25ec2f42dba40681a5b6b353e5eb2638a9800dc0a04e648740e8b5b6ff0e6080",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "reopen/north.png",
+    "raw_sha256": "a02d34f5eae02ad58aca39b64c11973893a63f18924db79d9bf28830dcb466a1",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "4a0c0be290240c97b390828eab5648c9546842e1f78cc9bd6a37a762a1ae9b91",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "reopen/south.png",
+    "raw_sha256": "b4e4deb7884735730acb91f617f9573d38b63fec96aeb41563ce5d515974c48f",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "79708f76efe63338c3dbdcb680450436eb92a4856e51fd8ab290f852a2799fbf",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "stock-smoke/1-paint.png",
+    "raw_sha256": "77d32a3ba96bd6f98f0c6959d4760663c771988614e516a014a6c020e9bd7ff6",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "fdf283440ad42210ad14834118c1a3dc12ca565877faaff2a0adc952bc80f874",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "stock-smoke/3-pan.png",
+    "raw_sha256": "8a4b2077a20c74324192dfd51df420f646c6754a45b514736650fbbaec4142ac",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "fcfc7161a46c09316df646e75fd3f7f684f9f5baf0d398d30eef9e9ae9d5a117",
+    "actual_status": "passed",
+    "scale": 1.0
+  },
+  {
+    "capture": "stock-smoke/4-zoom.png",
+    "raw_sha256": "b34c52e02536808911f998fe4b6b05e13d09ae3404f8873dc3dccf10429f8a0c",
+    "raw_size": [
+      1280,
+      720
+    ],
+    "crop_box": [
+      0,
+      0,
+      1280,
+      696
+    ],
+    "published_sha256": "4a5027c680e2b464217a2302bb7e4db691e25277822bd726df42f3a2461b7827",
+    "actual_status": "passed",
+    "scale": 1.0
+  }
+]

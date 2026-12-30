@@ -1,0 +1,287 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 2,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Fractional finishes",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3250,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2250,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 35,
+          "boundaries": 3,
+          "transitions": null
+        },
+        "floors": [
+          [
+            10,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": -13
+            }
+          ],
+          [
+            11,
+            {
+              "x": -1,
+              "z": 0,
+              "level_tenths": 17
+            }
+          ],
+          [
+            12,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 27
+            }
+          ],
+          [
+            20,
+            {
+              "x": -1,
+              "z": -2,
+              "level_tenths": 13
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": -2,
+              "level_tenths": 33
+            }
+          ],
+          [
+            22,
+            {
+              "x": 1,
+              "z": -2,
+              "level_tenths": 13
+            }
+          ],
+          [
+            30,
+            {
+              "x": 3,
+              "z": 0,
+              "level_tenths": 13
+            }
+          ],
+          [
+            31,
+            {
+              "x": 4,
+              "z": 0,
+              "level_tenths": -13
+            }
+          ],
+          [
+            32,
+            {
+              "x": 0,
+              "z": 2,
+              "level_tenths": 13
+            }
+          ],
+          [
+            33,
+            {
+              "x": 1,
+              "z": 2,
+              "level_tenths": 13
+            }
+          ],
+          [
+            34,
+            {
+              "x": 3,
+              "z": 2,
+              "level_tenths": 43
+            }
+          ],
+          [
+            35,
+            {
+              "x": 3,
+              "z": 2,
+              "level_tenths": 48
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 10,
+            "side": "north",
+            "boundary": {
+              "id": 1,
+              "kind": "wall"
+            }
+          },
+          {
+            "floor": 20,
+            "side": "east",
+            "boundary": {
+              "id": 2,
+              "kind": "door"
+            }
+          },
+          {
+            "floor": 30,
+            "side": "east",
+            "boundary": {
+              "id": 3,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 10,
+          "facing": "east"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        },
+        "finishes": [
+          [
+            10,
+            11,
+            "step"
+          ],
+          [
+            10,
+            12,
+            "ramp"
+          ],
+          [
+            20,
+            21,
+            "ramp"
+          ],
+          [
+            21,
+            22,
+            "step"
+          ],
+          [
+            30,
+            31,
+            "step"
+          ]
+        ]
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Unsupported finish targets",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3250,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 2250,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 104,
+          "boundaries": null,
+          "transitions": null
+        },
+        "floors": [
+          [
+            100,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 3
+            }
+          ],
+          [
+            101,
+            {
+              "x": 1,
+              "z": 0,
+              "level_tenths": 74
+            }
+          ],
+          [
+            102,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 23
+            }
+          ],
+          [
+            103,
+            {
+              "x": 0,
+              "z": 1,
+              "level_tenths": 33
+            }
+          ],
+          [
+            104,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 13
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [],
+        "transitions": [],
+        "start": {
+          "floor": 100,
+          "facing": "east"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        },
+        "finishes": [
+          [
+            100,
+            104,
+            "step"
+          ]
+        ]
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": {
+    "synthetic": "i399 independent hover fixture"
+  }
+}

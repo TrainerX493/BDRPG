@@ -1,0 +1,20 @@
+Running as unit: run-p3101541-i3102730.scope; invocation ID: d43d99bc570346b0aad79f71e4e07f9c
+
+running 1 test
+test workspace::tests::finish_only::finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge ... 
+thread 'workspace::tests::finish_only::finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge' (3101542) panicked at src/workspace/tests/finish_only.rs:220:9:
+assertion failed: h.output().shapes.iter().any(|shape|
+        matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text()
+            ==
+            "Finish only · Tile Space #1 at 0.13 · West: Step to #2 at 0.43"
+            && shape.clip_rect.contains_rect(text.visual_bounding_rect())))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    workspace::tests::finish_only::finish_only_hover_follows_the_exact_pending_height_and_highlights_just_one_edge
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 669 filtered out; finished in 0.01s
+

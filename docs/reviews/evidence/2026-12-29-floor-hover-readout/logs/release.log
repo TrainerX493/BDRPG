@@ -1,0 +1,5 @@
+cwd=. tools/build-desktop.sh
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Running as unit: run-p3091748-i3086895.scope; invocation ID: a0053b1813d2452eb942f451cd01a735
+   Compiling bdrpg-editor v0.1.0 ([registered private worktree]/review-i399-1e1f3aac-trial/desktop)
+    Finished `release` profile [optimized] target(s) in 18.63s
