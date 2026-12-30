@@ -4,7 +4,8 @@
     tools/native-check.py EDITOR PROJECT OUT [--steps FILE] [--size 1280x720] [--scale 1] [-- EDITOR ARGS]
 
 Opens a copy of PROJECT, waits for the first picture, then paints a floor, saves, pans, zooms, and
-walks and turns in Preview if the opened map has a start.
+walks and turns in Preview if the opened map has a start. That start must be playable: check a map
+with custom surfaces or a blocked start with --steps instead.
 Your windows and PROJECT are never touched. With --steps, FILE's `run(check)` replaces that
 input; `standard` below is an example, and Check's public methods are what it can use.
 Commands it starts see the private display, not yours.
@@ -474,7 +475,7 @@ def standard(check):
         run = [] if dock in (line[i:i + 3] for i in range(0, len(line), 3)) else [*run, row]
         rows = max(rows, run, key=len)
     if len(rows) < 100 * check.options.scale:
-        raise AssertionError("Play showed no picture")
+        raise AssertionError("Play showed no picture. This check needs a start you can play from")
     # Blank means the empty dock again, as in #408. A picture that turned another flat color doesn't count.
     blank_line = dock * (right - left)
     for key in ("Up", "Right"):
