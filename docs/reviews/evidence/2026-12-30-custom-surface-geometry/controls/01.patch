@@ -1,0 +1,13 @@
+diff --git i/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 8fe5683d..054591af 100644
+--- i/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -163,7 +163,7 @@ pub(in crate::preview) fn render_orthographic(
+ fn custom_rectangle(surface: Surface, subdivisions: u16, dims: Dimensions) -> Block {
+     let density = i128::from(subdivisions);
+     let twice_cell_mm = 2 * i128::from(dims.cell_mm);
+-    let scale = f64::from(dims.cell_mm) / f64::from(subdivisions);
++    let scale = f64::from(dims.cell_mm);
+     let axis = |index: i64| {
+         let twice_mm = i128::from(index) * twice_cell_mm;
+         let mm = if twice_mm % density == 0 {

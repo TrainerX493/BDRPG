@@ -83,7 +83,7 @@ Keep the [required checks](../development/WORKFLOW.md#full-verification-suite). 
   tools/native-check.py desktop/target/release/bdrpg-editor PROJECT_DIR NEW_DIR
   ```
 
-  It paints, saves, pans and zooms on a copy of the project. To check something else, put `def run(check):` in a file and pass it with `--steps FILE`. `--scale 1.5` sets the display scale; leave the editor's own `--scale` out, because it overrides that. The script picks Sway's renderer: `gles2` with a GPU, because the editor can't open on `pixman` there, and `pixman` without one.
+  It paints, saves, pans and zooms on a copy of the project, then walks and turns in Preview and fails if the picture goes blank on the way (#408). Use a project whose start is playable, such as the demo project; check a map with custom surfaces or a blocked start with `--steps`. To check something else, put `def run(check):` in a file and pass it with `--steps FILE`. `--scale 1.5` sets the display scale; leave the editor's own `--scale` out, because it overrides that. The script picks Sway's renderer: `gles2` with a GPU, because the editor can't open on `pixman` there, and `pixman` without one.
 - **Omarchy workspace 6 (the owner's desktop):** only when the owner asks. It shows what Sway can't: Hyprland workspace behavior, the owner's monitor and GPU, and pinch gestures from a real touchpad (in-memory tests cover the editor's pinch handling). These never block a ticket. Flag each one to the owner at the top of your report and in the PR, for example "Needs you: try pinch zoom on your touchpad", then carry on.
 - **In-memory egui:** check state, gestures and draw commands quickly. This gives no native screenshots, OS input or hardware coverage.
 

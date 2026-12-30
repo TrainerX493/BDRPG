@@ -1,0 +1,13 @@
+diff --git i/desktop/src/preview/panel/geometry.rs w/desktop/src/preview/panel/geometry.rs
+index 968b05ae..2f05db46 100644
+--- i/desktop/src/preview/panel/geometry.rs
++++ w/desktop/src/preview/panel/geometry.rs
+@@ -428,7 +428,7 @@ impl Geometry {
+         if self.image.as_ref().map(|(previous, _)| *previous) != Some(key) {
+             let rendered = render_orthographic(
+                 session.compiled(),
+-                session.map().dungeon().layout(),
++                &bdrpg::layout::Layout::default(),
+                 self.direction,
+                 raster,
+                 self.camera,
