@@ -12,7 +12,7 @@ A door joins two tiles as an opening does. So on a map with doors, the ramps, he
 
 1. **Open where the player fits.** The way between two tiles is open exactly when they are joined and the player fits through each door on it. A door without a bar lets every player through. Under a bar, the head must never get above the start of the bar, all the way through the frame. Every height that the feet pass counts, lifts included (over a low frame, [at whole steps only](#over-the-frame-or-beneath-it)). Touching the frame does no harm. And no door anywhere else on the map closes the way. (A body wider than the doorway meets the posts. It can only go [over the whole frame or beneath it](#over-the-frame-or-beneath-it).)
 2. **Without ramps, a doorway as big as the player is enough.** If neither of the two tiles has a ramp, the way is open exactly when they are joined and, for each door on it, the body is no wider than the doorway, and the player is no taller than the doorway or the door has no bar. So a doorway as big as the player is open on any step, whichever of the two tiles the door is painted on.
-3. **Only ramps beside the way can shut a door, and only if they climb far.** A ramp through the door, or straight on from it, never does. Look at the two tiles to the left of the way and the two to the right, and at the ramps that lead up to them from the door's own two tiles around the end of the door. How far they get above the higher one of the door's tiles is the climb. They lift the player by at most a share of it: the climb times half the body's width over the width of a tile. That is **an eighth of the climb** at the default sizes. If each door on the way has that much to spare above the player, or no bar, the way between two joined tiles is open for a body no wider than the doorways.
+3. **Only ramps beside the way can shut a door, and only if they climb far.** On its own, a ramp through the door, or straight on from it, never does. Look at the two tiles to the left of the way and the two to the right, and at the ramps that lead up to them from the door's own two tiles around the end of the door. How far they get above the higher one of the door's tiles is the climb. They lift the player by at most a share of it: the climb times half the body's width over the width of a tile. That is **an eighth of the climb** at the default sizes. If each door on the way has that much to spare above the player, or no bar, the way between two joined tiles is open for a body no wider than the doorways.
 
 For the sizes that the first law covers, the second and the third follow from it. They are here because they say it in a painter's words, and because at least one of them would be false if the first one put a frame or its opening in the wrong place.
 
@@ -46,9 +46,9 @@ The player is 1,800 mm tall and 500 mm wide. A doorway is 2,200 mm high and 1,20
 The test checks these numbers in the game and in the model, there and back.
 
 - **From a step of 0.32 a door on the lower tile has no bar.** The frame is 0.32 higher than its doorway, so the bar would start at the top. No player is too tall for such a door, and no ramp shuts it.
-- **A ramp through the door makes room.** The player is still below the higher tile while in the frame. So at the default sizes, with no ramp beside the way, the doorway can be lower than the player by a fifth of that ramp's rise.
+- **A ramp through the door makes room.** The player is still below the higher tile while in the frame. So at the default sizes, with no ramp beside the way, the doorway can be lower than the player by a fifth of that ramp's rise. With ramps beside the way it can also do the opposite. On a step of 0.02 to 0.04, two ramps of 0.7 in a row around the corner from the lower tile shut a default door if a ramp goes through it, and leave it open if none does. They climb more than 1.28, so the third law promises nothing there.
 - **The share is all that ramps can do.** With ramps up by `r` and then by `r` more, both numbers come out exactly at the law's limit: two ramps of 0.64 climb 1.28, and an eighth of that is the 400 mm to spare.
-- **The limit is exact** where the ramps go on from the higher one of the door's tiles, or from one of two level ones, and no ramp goes through the door. Ramps from the lower tile lift the player less above the higher one. On a step of 0.02 or more they never shut a default door.
+- **The limit is exact** where the ramps that climb farthest go on from the higher one of the door's tiles, or from one of two level ones, no ramp goes through the door, and no tile that ramps lead to around that corner is lower than the higher one of the door's tiles. Ramps from the lower tile lift the player less above the higher one. On a step of 0.02 or more they never shut a default door without a ramp through it, and on a step of 0.05 or more they never shut one at all.
 - **One corner can lift less than the third law allows for.** Where three ramps wind up around a corner, the corner is halfway between the lowest and the highest of the four tiles, and the door's own tiles are among them. The law promises an open way only up to its limit. Past it, the first law decides.
 
 ### Over the frame, or beneath it
@@ -107,8 +107,8 @@ law plain_doors_are_open_by_size:
     Pair({L.joined(plan, s, ahead) == True{} : Bool}, EachDoor(doors, s, ahead, door => Passes(plan, s, ahead, size, 0n, door))))
 
 # 3. With ramps. Only ramps that lead up beside the way can lift the player into the bar, and by no
-# more than a share of how far they climb. So with that much to spare the way is open. A ramp
-# through the door doesn't matter.
+# more than a share of how far they climb. So with that much to spare the way is open, with a ramp
+# through the door or without one.
 law ramps_shut_no_door_with_a_share_to_spare:
   for plan: P.Plan
   for doors: List<&2, D.Door>
@@ -283,7 +283,7 @@ A signature would cover exactly these files:
 
 | File | SHA-256 | Holds |
 | --- | --- | --- |
-| [statements.bend](../statements.bend) | `eb2478e4ab151798139c4335e5098df7e1c557459352a3a2d1bc96829229ef9c` | The meaning, and the three laws |
+| [statements.bend](../statements.bend) | `47b70b08b709cc4a29d3d49b0ad4ba74dd6d3166590fbfcc959a70672d4c2dec` | The meaning, and the three laws |
 | [map.bend](../map.bend) | `8b699e98a664fda49a43470edb952b2005b5deb8d0859f50f491979156a1b37f` | What a door is, and the sizes |
 | [subject.bend](../subject.bend) | `f9c4a1c3a2bc89b03a00158d3ff9825229a0166d5eb6becfa1d298b4b634d009` | The model |
 | PM1's [statements.bend](../../painted-map-162/statements.bend), unchanged | `8ca98746a63769651db7f2834d8589b338feefb9ea77c559a9d5fca7452de707` | Joined tiles, ramps, the painted floor, heights and lifts |

@@ -174,8 +174,8 @@ law plain_doors_are_open_by_size:
     Pair({L.joined(plan, s, ahead) == True{} : Bool}, EachDoor(doors, s, ahead, door => Passes(plan, s, ahead, size, 0n, door))))
 
 # 3. With ramps. Only ramps that lead up beside the way can lift the player into the bar, and by no
-# more than a share of how far they climb. So with that much to spare the way is open. A ramp
-# through the door doesn't matter.
+# more than a share of how far they climb. So with that much to spare the way is open, with a ramp
+# through the door or without one.
 law ramps_shut_no_door_with_a_share_to_spare:
   for plan: P.Plan
   for doors: List<&2, D.Door>

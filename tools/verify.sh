@@ -320,14 +320,14 @@ ROOTS
 check_painted_doors() (
     cd verification/painted-doors-162 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
-eb2478e4ab151798139c4335e5098df7e1c557459352a3a2d1bc96829229ef9c  statements.bend
+47b70b08b709cc4a29d3d49b0ad4ba74dd6d3166590fbfcc959a70672d4c2dec  statements.bend
 8b699e98a664fda49a43470edb952b2005b5deb8d0859f50f491979156a1b37f  map.bend
 f9c4a1c3a2bc89b03a00158d3ff9825229a0166d5eb6becfa1d298b4b634d009  subject.bend
 8ca98746a63769651db7f2834d8589b338feefb9ea77c559a9d5fca7452de707  ../painted-map-162/statements.bend
 b6d32ac76931fa678cda25f3c27142c67cf4561f0213b9e432e6cf0b3b16c364  ../painted-map-162/map.bend
 8fb4b197dd8f8980efa3f97ddda1f1015bfc5c979d18ed7775c5b0f7ac2a0574  ../painted-map-162/subject.bend
 ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
-68a309a715f604f4c4be90ffee80753580c8902f2b92590bdd15f392f94a6cf9  SOURCES.sha256
+edfd31e80102c07c192c850cc6553891b79ad09451b23678d74ce4cbc0b4b36d  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

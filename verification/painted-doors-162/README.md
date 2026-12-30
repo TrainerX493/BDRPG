@@ -13,7 +13,7 @@ It builds on [PM1](../painted-map-162/README.md), the signed law about painted m
 | [any_ramps.bend](any_ramps.bend) | A proof that ramps beside a way never climb more than two of the highest ramps. It's about the meaning alone and uses none of the three laws |
 | [at_work.bend](at_work.bend) | What follows from the laws: a doorway with room for two of the highest ramps is open on any map. At the default sizes 2,250 mm is enough whatever is painted, and 1,800 mm where neither tile has a ramp |
 | [examples.bend](examples.bend) | Hand-worked cases: ways through doors, doors that the meaning accepts and refuses, and why the laws ask for what they ask for. They use none of the three laws |
-| [answers.bend](answers.bend), [maps.txt](maps.txt) | A program that runs the model on 339 maps, and its answers |
+| [answers.bend](answers.bend), [maps.txt](maps.txt) | A program that runs the model on 347 maps, and its answers |
 
 ## How the proof goes
 
@@ -56,24 +56,24 @@ The laws were also tried out, before the proof and with the same `statements.ben
 
 ## The model and the game
 
-[`ways_through_doors_match_the_bend_model`](../../tests/ordinary_painted_doors.rs) runs in the normal suite. It builds 339 maps in the game and compares them with the model's answers in `maps.txt`:
+[`ways_through_doors_match_the_bend_model`](../../tests/ordinary_painted_doors.rs) runs in the normal suite. It builds 347 maps in the game and compares them with the model's answers in `maps.txt`:
 
 | Compared | How many |
 | --- | --- |
-| Ways through doors, open or shut | 7,346: 3,462 open and 3,884 shut |
-| of those, a door on the lower tile, on the higher, on both, between level tiles | 2,096, 2,194, 2,076, 980 |
-| of those, on a ramp through the door, and beside a ramp | 2,406 and 3,068 |
+| Ways through doors, open or shut | 7,362: 3,470 open and 3,892 shut |
+| of those, a door on the lower tile, on the higher, on both, between level tiles | 2,102, 2,198, 2,078, 984 |
+| of those, on a ramp through the door, and beside a ramp | 2,416 and 3,074 |
 | of those, without ramps, open only because the opening counts from the higher tile | 378 |
 | of those, open with a doorway lower than the player, because there is no bar | 364 |
-| of those, shut only because of ramps, and open only because of them | 406 and 372 |
-| of those, open with the feet over the frame, and with the head beneath it | 190 and 36 |
-| of those, shut for a body wider than the doorway | 926 |
-| Ways without a door on maps with doors, all open | 9,358 |
-| Which ramps there are, on every map | 2,553 |
-| The height of a player at the center of every tile | 2,292 of them lifted by a ramp |
-| The height at places along ways, and the lifts there | 6,516 and 650 |
+| of those, shut only because of ramps, and open only because of them | 410 and 372 |
+| of those, open with the feet over the frame, and with the head beneath it | 190 and 38 |
+| of those, shut for a body wider than the doorway | 928 |
+| Ways without a door on maps with doors, all open | 9,386 |
+| Which ramps there are, on every map | 2,570 |
+| The height of a player at the center of every tile | 2,309 of them lifted by a ramp |
+| The height at places along ways, and the lifts there | 6,524 and 650 |
 
-In 60 pairs of maps the doorway is just high enough for one way, and 1 mm lower in the second map. In 30 more the doorway is too low, but the door has no bar in the first map, and in the second one the frame is 1 mm higher, so there is a bar of 1 mm. The model opens the first and shuts the second, like the game. The last 69 maps are fixed cases, nearly all of them for the numbers on PD1's page. Where the game shuts a way, it names a door on that way.
+In 60 pairs of maps the doorway is just high enough for one way, and 1 mm lower in the second map. In 30 more the doorway is too low, but the door has no bar in the first map, and in the second one the frame is 1 mm higher, so there is a bar of 1 mm. The model opens the first and shuts the second, like the game. The last 77 maps are fixed cases, nearly all of them for the numbers on PD1's page. Where the game shuts a way, it names a door on that way.
 
 The same comparison with 80 other seeds, on 21,773 maps with 577,986 ways through doors and 7,373 such pairs, found no difference either. Those aren't kept. They can differ in one odd case, [over a low frame](laws/PD1.md#over-the-frame-or-beneath-it), which these maps didn't hit.
 
@@ -93,42 +93,42 @@ Each change below was made alone, in a copy. The proof stayed as it is. "Refused
 
 ### Wrong models
 
-| Change to `subject.bend` | Refused at | Examples | Maps changed, of 339 | Wrong for law 1, 2, 3 |
+| Change to `subject.bend` | Refused at | Examples | Maps changed, of 347 | Wrong for law 1, 2, 3 |
 | --- | --- | --- | --- | --- |
-| The opening counts from the tile that the door is painted on (the rule before #401) | `linked` (onway) | refused at `steps` | 217 | 488, 58, 356 |
-| The opening counts from the lower of the two tiles | `linked` (onway) | refused at `steps` | 242 | 1,012, 116, 756 |
+| The opening counts from the tile that the door is painted on (the rule before #401) | `linked` (onway) | refused at `steps` | 219 | 488, 58, 356 |
+| The opening counts from the lower of the two tiles | `linked` (onway) | refused at `steps` | 244 | 1,012, 116, 756 |
 | The opening counts from the next tile's floor | `linked` (onway) | refused at `steps` | 186 | 598, 66, 448 |
 | The opening counts from the higher tile, joined or not | `linked` (onway) | pass | 0 | 0, 0, 0 |
-| The whole frame stands on the higher tile | `one_past` (doors) | refused at `bars` | 86 | 176, 34, 64 |
+| The whole frame stands on the higher tile | `one_past` (doors) | refused at `bars` | 87 | 176, 34, 64 |
 | The frame's top counts from the higher tile too | `one_past` (doors) | refused at `bars` | 89 | 190, 44, 70 |
-| The posts start at the higher tile | `one_past` (doors) | refused at `low_frames` | 16 | 54, 8, 0 |
+| The posts start at the higher tile | `one_past` (doors) | refused at `low_frames` | 17 | 54, 8, 0 |
 | A bar is left where it would start at the frame's top or above | `section_hit` (blocks) | refused at `bars` | 75 | 170, 60, 72 |
-| The frame stands on the next tile's floor | `one_past` (doors) | refused at `bars` | 104 | 326, 72, 64 |
-| Every frame stands at height 0 | `one_past` (doors) | refused at `bars` | 153 | 506, 142, 0 |
-| Only doors on east and south sides count | `each` (doors) | refused at `low_doorways` | 207 | 444, 114, 0 |
+| The frame stands on the next tile's floor | `one_past` (doors) | refused at `bars` | 105 | 326, 72, 64 |
+| Every frame stands at height 0 | `one_past` (doors) | refused at `bars` | 154 | 506, 142, 0 |
+| Only doors on east and south sides count | `each` (doors) | refused at `low_doorways` | 208 | 444, 114, 0 |
 | Only the first door on the map counts | `each` (doors) | refused at `low_doorways` | 218 | 972, 270, 0 |
 | The body is never held against a frame while it goes straight up or down | `hits` (moves) | refused at `past_the_frame` | 3 | 18, 0, 0 |
 | The body is held against the frames only at whole places, not between them | `hits` (moves) | refused at `slopes` | 38 | 26, 0, 0 |
 | Only the lower end of a lift or slope counts | `move_two` (moves) | refused at `slopes` | 40 | 32, 0, 0 |
 | Only the upper end counts | `move_two` (moves) | refused at `low_frames` | 3 | 32, 0, 0 |
-| The body moves at the painted heights, without the ramps | `went` (doors) | refused at `slopes` | 149 | 114, 0, 0 |
+| The body moves at the painted heights, without the ramps | `went` (doors) | refused at `slopes` | 152 | 114, 0, 0 |
 | Touching a frame beside the body counts as inside | `hit` (blocks) | refused at `widths` | 81 | 1,122, 230, 342 |
 | Touching one in front or behind counts as inside | `hit` (blocks) | refused at `slopes` | 83 | 1,102, 240, 328 |
-| Touching one with the head counts as inside | `hit` (blocks) | refused at `steps` | 52 | 354, 46, 210 |
+| Touching one with the head counts as inside | `hit` (blocks) | refused at `steps` | 53 | 354, 46, 210 |
 | Touching one's top with the feet counts as inside | `hit` (blocks) | refused at `no_thickness` | 1 | 8, 0, 0 |
-| Frames have no thickness | `one_past` (doors) | refused at `slopes` | 64 | 76, 8, 0 |
-| Frames on a north to south edge are thick on the west side only | `section_hit` (blocks) | refused at `slopes` | 36 | 16, 0, 0 |
-| Frames have no posts | `one_past` (doors) | refused at `widths` | 37 | 444, 126, 0 |
-| No posts, and the bar goes all along the side | `one_past` (doors) | refused at `widths` | 37 | 444, 126, 0 |
-| Frames have no bar | `one_past` (doors) | refused at `low_doorways` | 199 | 490, 130, 0 |
+| Frames have no thickness | `one_past` (doors) | refused at `slopes` | 66 | 76, 8, 0 |
+| Frames on a north to south edge are thick on the west side only | `section_hit` (blocks) | refused at `slopes` | 38 | 16, 0, 0 |
+| Frames have no posts | `one_past` (doors) | refused at `widths` | 38 | 444, 126, 0 |
+| No posts, and the bar goes all along the side | `one_past` (doors) | refused at `widths` | 38 | 444, 126, 0 |
+| Frames have no bar | `one_past` (doors) | refused at `low_doorways` | 202 | 490, 130, 0 |
 | The bar has no top | `one_past` (doors) | refused at `bars` | 54 | 324, 92, 116 |
 | One post has no top | `one_past` (doors) | refused at `low_frames` | 8 | 108, 26, 24 |
-| A frame counts though the body passes beside it | `hit` (blocks) | refused at `steps` | 329 | 3,732, 756, 2,528 |
-| A door on a west side stands at the tile's east edge | `flat_on` (frame) | refused at `low_doorways` | 244 | 444, 104, 174 |
+| A frame counts though the body passes beside it | `hit` (blocks) | refused at `steps` | 335 | 3,732, 756, 2,528 |
+| A door on a west side stands at the tile's east edge | `flat_on` (frame) | refused at `low_doorways` | 245 | 444, 104, 174 |
 | Doorways are half as wide | `one_past` (doors) | refused at `widths` | 103 | 918, 174, 670 |
-| A way west or north isn't worked out from its other end | `went` (doors) | refused at `low_doorways` | 257 | 719, 180, 208 |
-| Nothing is ever in the way | `hit` (blocks) | refused at `low_doorways` | 240 | 1,072, 298, 0 |
-| Any door on the map shuts every way | `went` (doors) | refused at `steps` | 333 | 6,616, 1,322, 4,678 |
+| A way west or north isn't worked out from its other end | `went` (doors) | refused at `low_doorways` | 261 | 719, 180, 208 |
+| Nothing is ever in the way | `hit` (blocks) | refused at `low_doorways` | 244 | 1,072, 298, 0 |
+| Any door on the map shuts every way | `went` (doors) | refused at `steps` | 340 | 6,616, 1,322, 4,678 |
 | PM1's look for floors in the way is left out | `opened` (doors) | pass | 0 | 0, 0, 0 |
 
 Two leave the laws true. No way crosses a door where nothing is joined, so it doesn't matter there what its opening counts from. And PM1's second law says that no floor is ever in the way between joined tiles, so leaving out that look changes nothing. This proof refuses both, because it follows the model as it is written.
@@ -196,20 +196,20 @@ Two show nothing wrong, `beside` for any side and twice the share. They leave th
 
 The proof can't see a mistake that is in the meaning and the model alike, unless it makes the laws false. These were made in both:
 
-| Change | Refused at | Examples | Maps changed, of 339 | Wrong for law 1, 2, 3 |
+| Change | Refused at | Examples | Maps changed, of 347 | Wrong for law 1, 2, 3 |
 | --- | --- | --- | --- | --- |
-| The opening counts from the tile that the door is painted on | `linked` (onway) | refused at `steps` | 217 | 0, 58, 356 |
-| It counts from the lower of the two tiles | `linked` (onway) | refused at `steps` | 242 | 26, 116, 610 |
-| The whole frame stands on the higher tile | `fits.side` (fits) | refused at `bars` | 86 | 0, 34, 64 |
+| The opening counts from the tile that the door is painted on | `linked` (onway) | refused at `steps` | 219 | 0, 58, 356 |
+| It counts from the lower of the two tiles | `linked` (onway) | refused at `steps` | 244 | 26, 116, 610 |
+| The whole frame stands on the higher tile | `fits.side` (fits) | refused at `bars` | 87 | 0, 34, 64 |
 | Only the frame's top counts from the higher tile | `fits.side` (fits) | refused at `bars` | 89 | 0, 44, 70 |
-| Only the posts start at the higher tile | `fits.side` (fits) | refused at `low_frames` | 16 | 0, 8, 0 |
-| Frames never have a bar | `fits.side` (fits) | refused at `low_doorways` | 199 | 0, 130, 0 |
-| Frames have no thickness | `fits.side` (fits) | refused at `slopes` | 64 | 50, 8, 0 |
-| Doors do nothing (`on_way` is never true) | `hit` (blocks) | refused at `low_doorways` | 240 | 0, 0, 0 |
+| Only the posts start at the higher tile | `fits.side` (fits) | refused at `low_frames` | 17 | 0, 8, 0 |
+| Frames never have a bar | `fits.side` (fits) | refused at `low_doorways` | 202 | 0, 130, 0 |
+| Frames have no thickness | `fits.side` (fits) | refused at `slopes` | 66 | 50, 8, 0 |
+| Doors do nothing (`on_way` is never true) | `hit` (blocks) | refused at `low_doorways` | 244 | 0, 0, 0 |
 
 **The last one leaves all three laws true.** This proof stops at it, but a changed one would fit. If the meaning calls no door on the way and the model never looks for a frame, the laws say nothing about doors. That is why [PD1's page](laws/PD1.md#exact-statements) shows `on_way` in full. The examples and the comparison with the game refuse it.
 
-The meaning says where a frame stands in `start` and `end`, and a signature would cover it. So a model alone that moves the frame makes the first law false. If the meaning moves it too, the first law can't tell. The second and the third law say in their own words when a door has no bar (`Bare`, in `Passes`), so at least the second one is false then: for a frame that moves, its top or its posts, for one that never has a bar, and for an opening that counts from another tile. An earlier draft used `NoBar` there, and then none of the three noticed those mistakes. For a door on the way and a body no wider than the doorway, `Bare` asks the same as `NoBar`. So the two laws mean what they meant before, and only the check on `start` and `end` is new. A scratch proof, not kept here, showed that the old and the new `Passes` agree for every door on the way.
+The meaning says where a frame stands in `start` and `end`, and a signature would cover it. So a model alone that moves the frame makes the first law false. If the meaning moves it too, the first law can't tell. The second and the third law say in their own words when a door has no bar (`Bare`, in `Passes`), so at least the second one is false then: for a frame that moves up or down, its top or its posts, for one that never has a bar, and for an opening that counts from another tile. A frame that moves sideways makes only the third one false, and only for a body close to the limit of `Slim`. A frame that is thinner, but not without any thickness, may make neither false. `InFrame` says where the frame is, so read it before signing. An earlier draft used `NoBar` there, and then none of the three noticed those mistakes. For a door on the way and a body no wider than the doorway, `Bare` asks the same as `NoBar`. So the two laws mean what they meant before, and only the check on `start` and `end` is new. A scratch proof, not kept here, showed that the old and the new `Passes` agree for every door on the way.
 
 ## Making the answers again
 
@@ -222,3 +222,9 @@ bend verification/painted-doors-162/answers.bend target/tmp/doors/* > target/tmp
 cd verification/painted-doors-162
 { sha256sum answers.bend map.bend subject.bend ../painted-map-162/{answers,map,subject}.bend ../highest-support-162/subject.bend; cat ../../target/tmp/doors-answers.txt; } > maps.txt
 ```
+
+## Reviews
+
+| Round | Reviewed | Verdict |
+| --- | --- | --- |
+| R1 | `c943bc34` | [CHANGES REQUIRED](https://github.com/TrainerX493/BDRPG/pull/412#issuecomment-8222747389), for the wording only: one Medium, that the page and a comment in `statements.bend` said that a ramp through a door never shuts it. On a step of 0.02 to 0.04 it can, with ramps that climb more than 1.28 beside the way. The laws were right. Two Low, about when the limit is exact and about frames that move sideways, and a suggestion for the test. All taken. `statements.bend` changed in that comment only, and the emitted books are the same. |

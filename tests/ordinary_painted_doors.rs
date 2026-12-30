@@ -504,6 +504,10 @@ fn examples() -> Vec<(Map, bool)> {
         let heights = [Some(0), Some(h), Some(a + b), Some(a)];
         map(heights, &[door], &[([0, 0], 1), ([0, 1], 0)])
     };
+    let through = |mut map: Map| {
+        map.finishes.insert(WAY, true);
+        map
+    };
     let wind = |doors: &[Face]| {
         let heights = [Some(0), Some(70), Some(140), Some(210)];
         map(heights, doors, &[WAY, around[0], around[1]])
@@ -552,6 +556,11 @@ fn examples() -> Vec<(Map, bool)> {
         (from_lower(1, 70, 70, first), false),
         (from_lower(2, 70, 70, first), true),
         (from_lower(2, 70, 70, second), true),
+        // A ramp through the door joins the higher tile to those ramps, and can shut the door.
+        (from_lower(4, 70, 70, first), true),
+        (through(from_lower(4, 70, 70, first)), false),
+        (through(from_lower(4, 70, 70, second)), false),
+        (through(from_lower(5, 70, 70, first)), true),
         // What counts is how far they climb together.
         (turn(0, 70, 58, first), true),
         (turn(0, 70, 59, first), false),
@@ -570,6 +579,9 @@ fn examples() -> Vec<(Map, bool)> {
         (doorway(one(0, 70, first), 2019), true),
         (doorway(one(0, 70, first), 2018), false),
         (doorway(one(70, 0, first), 1800), true),
+        // Up from the second tile and then down below it: that corner lifts no one.
+        (doorway(turn(0, 30, -60, first), 1800), true),
+        (doorway(turn(0, 30, -60, first), 1799), false),
         (wind(&[first]), true),
         (wind(&[second]), true),
         (body(step(0, &[first]), 1200), true),
@@ -592,6 +604,18 @@ fn examples() -> Vec<(Map, bool)> {
         ..past.dims
     };
     examples.push((past, false));
+    // A body wider than the doorway goes beneath the frame on the higher tile, and meets the posts
+    // of the one on the lower tile.
+    for (doors, open) in [(&[second][..], true), (&[first, second], false)] {
+        let mut beneath = slope(70, doors);
+        beneath.dims = Dimensions {
+            body_height_mm: 300,
+            eye_mm: 10,
+            door_width_mm: 300,
+            ..beneath.dims
+        };
+        examples.push((beneath, open));
+    }
     examples
 }
 
