@@ -1,0 +1,3417 @@
+{
+  "schema": "bdrpg-current-runtime-evidence-v1",
+  "trial": "a7ea53ab3d2a7e904fa5518331e71f847a2ffa59",
+  "tree": "8529bce838e2b41de3788d9c62f5d5cf74847239",
+  "master": "ddf10e28facf522c503add22b2fa7caaf3177759",
+  "head": "bb382db9e23a8c1e64e4e31e5ed935c6ab67833a",
+  "historical_control_trial": "56a1c823c6395e6827caa377d0517ff9d2062bc7",
+  "binary": {
+    "revision": "a7ea53ab3d2a7e904fa5518331e71f847a2ffa59",
+    "sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+    "size": 101859272,
+    "offset": 9751773,
+    "driver": "c0c75f279aa840afa1e0a1d3d3e0b5133813a844a83953d3db22dd24cd6c8dca",
+    "manifest": "36076429cf14a626f7b0049c363d33d37b603a13a6a1cb2b0569fa8237087425",
+    "lock": "ffed3a45901dd95c61a9fc2dd4c063ab2a423cdb4129ee2405824f43579f86c8",
+    "stamp_sha": "6a10d604f33d581332964f91c45fed6a28b562f01b1306a93919d76afc85589d"
+  },
+  "release_compile_records": 383,
+  "release_elapsed_seconds": 403,
+  "signed_proof_scope": "No signed law or Bend proof changes by #404; ordinary CI only.",
+  "hosted": {
+    "names": [
+      "workspace::tests::selection::modes::explicit_modes_keep_retained_brush_and_use_native_target_cycle",
+      "workspace::tests::selection::modes::move_owns_ordered_primary_delta_and_never_applies_middle_twice",
+      "workspace::tests::selection::modes::move_press_cannot_resize_divider_but_a_real_divider_drag_can",
+      "workspace::tests::selection::modes::move_release_repress_uses_latest_map_owner_even_when_shortcut_cancels",
+      "workspace::tests::selection::modes::move_competing_primary_press_cannot_suppress_an_established_middle_delta",
+      "workspace::tests::selection::modes::cancelling_accepted_primary_stops_its_shared_middle_chord_until_fresh_input",
+      "workspace::tests::selection::modes::changing_mode_does_not_revoke_middle_first_or_fresh_middle_after_primary_release",
+      "workspace::tests::selection::modes::pointer_cancellation_preserves_the_original_independent_middle_drag",
+      "workspace::tests::selection::modes::stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag",
+      "workspace::tests::selection::modes::focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer",
+      "workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation",
+      "workspace::tests::selection::modes::focused_mode_fallback_leaves_foreign_release_and_transferred_focus_with_their_owner",
+      "workspace::tests::selection::modes::sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions",
+      "workspace::tests::selection::modes::move_respects_focus_modal_numeric_and_map_switch_owners_and_recovers",
+      "workspace::tests::selection::modes::move_navigates_sparse_overview_and_brush_shortcut_claims_old_primary_batch",
+      "workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was",
+      "workspace::tests::compare::the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking",
+      "preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving",
+      "preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu",
+      "preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners"
+    ],
+    "logs": {
+      "pr-checks": {
+        "run": 52675816554,
+        "job": 163017727665,
+        "checkout": "a7ea53ab3d2a7e904fa5518331e71f847a2ffa59",
+        "hash": "2c4ee014785a8610065e88ed43fbba1d0ee7947a349722391a05ab29efea6645",
+        "commands": [
+          "cargo fmt --check",
+          "cargo clippy --locked --all-targets -- -D warnings",
+          "cargo clippy --locked --all-targets --features remote -- -D warnings",
+          "cargo build --locked"
+        ]
+      },
+      "pr-remote": {
+        "run": 52675816554,
+        "job": 163017727905,
+        "checkout": "a7ea53ab3d2a7e904fa5518331e71f847a2ffa59",
+        "hash": "8956a3fb5ddbee73c2963f301c96a0cfc7ab28f0b6bc0d4c745b7d1aabf30719",
+        "commands": [
+          "cargo test --locked --features remote"
+        ]
+      },
+      "pr-tests": {
+        "run": 52675816554,
+        "job": 163017727909,
+        "checkout": "a7ea53ab3d2a7e904fa5518331e71f847a2ffa59",
+        "hash": "275430d3127c996005e1e5c62b73e2c33b05ade21e55ae5cd6ece5cac09ee719",
+        "commands": [
+          "cargo test --locked"
+        ]
+      },
+      "push-tests": {
+        "run": 52675809147,
+        "job": 163017704161,
+        "checkout": "bb382db9e23a8c1e64e4e31e5ed935c6ab67833a",
+        "hash": "88da606dfbf915e9c59911788ec537bb2aecc56c9e4a4dc8ab480f865fdc4b20",
+        "commands": [
+          "cargo test --locked"
+        ]
+      },
+      "push-checks": {
+        "run": 52675809147,
+        "job": 163017704353,
+        "checkout": "bb382db9e23a8c1e64e4e31e5ed935c6ab67833a",
+        "hash": "a14f63e3b7e26a9c916954bbd20fefbf2fd45a6173305ceece92ae6890651f95",
+        "commands": [
+          "cargo fmt --check",
+          "cargo clippy --locked --all-targets -- -D warnings",
+          "cargo clippy --locked --all-targets --features remote -- -D warnings",
+          "cargo build --locked"
+        ]
+      },
+      "push-remote": {
+        "run": 52675809147,
+        "job": 163017704520,
+        "checkout": "bb382db9e23a8c1e64e4e31e5ed935c6ab67833a",
+        "hash": "571eb94045ac373ce9219e7f784d205b292176e6e4a59c5efc0c0d9aeac5f616",
+        "commands": [
+          "cargo test --locked --features remote"
+        ]
+      },
+      "pr-verify": {
+        "run": 52675816626,
+        "job": 163017727676,
+        "checkout": "a7ea53ab3d2a7e904fa5518331e71f847a2ffa59",
+        "hash": "8bab40eff34648d17b222d5c8893207e5407817913b7337ff9b87c43e3290681",
+        "commands": [
+          "tools/verify.sh --rest",
+          "npx playwright test"
+        ]
+      },
+      "pr-release-tests": {
+        "run": 52675816626,
+        "job": 163017728219,
+        "checkout": "a7ea53ab3d2a7e904fa5518331e71f847a2ffa59",
+        "hash": "c28b836a7a402728eb53bdaace81537c8c05058dff34704a9f776608f909edb1",
+        "commands": [
+          "tools/verify.sh --release-tests"
+        ]
+      },
+      "push-verify": {
+        "run": 52675809102,
+        "job": 163017703807,
+        "checkout": "bb382db9e23a8c1e64e4e31e5ed935c6ab67833a",
+        "hash": "e02538ef62d35d47ac096d8bb193d365ce70440c02ecc21483b727345ce73f62",
+        "commands": [
+          "tools/verify.sh --rest",
+          "npx playwright test"
+        ]
+      },
+      "push-release-tests": {
+        "run": 52675809102,
+        "job": 163017704281,
+        "checkout": "bb382db9e23a8c1e64e4e31e5ed935c6ab67833a",
+        "hash": "43cd9f2c28c53580b2675a29aa463d34df9416afc3ae2f83fd7af176ce504df0",
+        "commands": [
+          "tools/verify.sh --release-tests"
+        ]
+      }
+    }
+  },
+  "local_stock": {
+    "release_test_count": 689,
+    "named_tests": [
+      "workspace::tests::selection::modes::explicit_modes_keep_retained_brush_and_use_native_target_cycle",
+      "workspace::tests::selection::modes::move_owns_ordered_primary_delta_and_never_applies_middle_twice",
+      "workspace::tests::selection::modes::move_press_cannot_resize_divider_but_a_real_divider_drag_can",
+      "workspace::tests::selection::modes::move_release_repress_uses_latest_map_owner_even_when_shortcut_cancels",
+      "workspace::tests::selection::modes::move_competing_primary_press_cannot_suppress_an_established_middle_delta",
+      "workspace::tests::selection::modes::cancelling_accepted_primary_stops_its_shared_middle_chord_until_fresh_input",
+      "workspace::tests::selection::modes::changing_mode_does_not_revoke_middle_first_or_fresh_middle_after_primary_release",
+      "workspace::tests::selection::modes::pointer_cancellation_preserves_the_original_independent_middle_drag",
+      "workspace::tests::selection::modes::stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag",
+      "workspace::tests::selection::modes::focused_mode_transitions_cancel_held_stroke_marquee_paste_move_and_pointer",
+      "workspace::tests::selection::modes::focused_mode_fallback_only_recovers_plain_unambiguous_activation",
+      "workspace::tests::selection::modes::focused_mode_fallback_leaves_foreign_release_and_transferred_focus_with_their_owner",
+      "workspace::tests::selection::modes::sidebar_radial_shortcuts_and_outliner_use_the_same_mode_transitions",
+      "workspace::tests::selection::modes::move_respects_focus_modal_numeric_and_map_switch_owners_and_recovers",
+      "workspace::tests::selection::modes::move_navigates_sparse_overview_and_brush_shortcut_claims_old_primary_batch",
+      "workspace::tests::map_view::switching_brushes_leaves_the_map_view_top_where_it_was",
+      "workspace::tests::compare::the_reference_takes_no_part_in_painting_erasing_filling_walls_or_picking",
+      "preview::panel::tests::show_authored_blockers_selects_and_frames_without_authoring_or_moving",
+      "preview::panel::tests::show_blocker_waits_for_held_map_gestures_and_the_view_menu",
+      "preview::panel::tests::geometry::geometry_waits_for_paste_stroke_marquee_menu_and_text_owners"
+    ],
+    "input_cases": [
+      "multiple always",
+      "multiple waiting",
+      "focus always",
+      "focus waiting",
+      "mixed always",
+      "mixed waiting",
+      "interleaved always",
+      "interleaved waiting",
+      "frames always",
+      "frames waiting",
+      "frames-touch always",
+      "frames-touch waiting"
+    ],
+    "portal_case_labels": [
+      "selected",
+      "non-utf8",
+      "cancel",
+      "method-cancel",
+      "failed",
+      "method-error",
+      "no-interface",
+      "no-reply",
+      "nonlocal",
+      "empty",
+      "abandon",
+      "missing session bus",
+      "mutation failure (exit 1)",
+      "mutation cancel (exit 1)"
+    ],
+    "isolated_portal_observations_and_controls_log_sha256": "846d5738be7a45274cbeeee10ad65cc98c076c0cc29de30cb2a6437daa1d7125"
+  },
+  "exact_prior_manifests": {
+    "historical_full": "a0e9123e91189cac8473a014cf7379b15866f8d3ef2c9640a84c452dc03670ba",
+    "historical_addendum": "2866994e802c077a52f49a9f48d55e3db149e6aac25afb24a295596a4491002d",
+    "current_parked": "a876598dff2b68566878ccc593557e7d05debaf0d261f2fe98b57ec63d89bcb3",
+    "current_timed": "b30f9e9ef59aac8d56e7670d346355a1ec100fe775a2404e14db9baf9e2ff4f6",
+    "old_timed": "46d685cd3f1363a8e4d27aba1f6fe4158fbaff31aba54077d5b62378a286d1ca",
+    "current_final_smoke": "cf002a8401cdd47a013771550e3617a5c021542f04cce175f25f315424fbdafa"
+  },
+  "local_stages": {
+    "release": {
+      "command": "tools/build-desktop.sh",
+      "pin": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "exit": 0,
+      "memory_scope": "MemoryPeak=1016074240\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+      "log_sha256": "d1b7b8ffab8ea98b557e395fe89606ac42752a5d86bb143ea49e088f8589bf81",
+      "time_before": "2026-12-30T04:11:41.411753+00:00",
+      "time_after": "2026-12-30T04:18:24.600261+00:00",
+      "disk_min_before": 9916870656,
+      "disk_statfs_before": 10935037952,
+      "disk_min_after": 9311264768,
+      "disk_statfs_after": 10329432064
+    },
+    "fmt": {
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo fmt -- --check",
+      "pin": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "exit": 0,
+      "memory_scope": null,
+      "log_sha256": "0c4603ee1947f5002ece60093b508627b4f83ddb20a7e955fef53853e5bde2b3",
+      "time_before": "2026-12-30T04:18:39.041376+00:00",
+      "time_after": "2026-12-30T04:18:39.759648+00:00",
+      "disk_min_before": 9264812032,
+      "disk_statfs_before": 10282979328,
+      "disk_min_after": 9264812032,
+      "disk_statfs_after": 10282979328
+    },
+    "types": {
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets",
+      "pin": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "exit": 0,
+      "memory_scope": "MemoryPeak=795025408\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+      "log_sha256": "e26bb2ee70d8258b58ffba13c405086375168add387cbf3f7c3b07fca93b51e1",
+      "time_before": "2026-12-30T04:18:40.613402+00:00",
+      "time_after": "2026-12-30T04:19:49.351610+00:00",
+      "disk_min_before": 9264812032,
+      "disk_statfs_before": 10282979328,
+      "disk_min_after": 8984064000,
+      "disk_statfs_after": 10002231296
+    },
+    "remote": {
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets --features remote",
+      "pin": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "exit": 0,
+      "memory_scope": "MemoryPeak=962785280\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+      "log_sha256": "e6c3ae1acac9712ebfac566e2dfd4556efe68ee33fe5e775e3364faa7cea8e5c",
+      "time_before": "2026-12-30T04:19:50.632060+00:00",
+      "time_after": "2026-12-30T04:20:44.205244+00:00",
+      "disk_min_before": 8984064000,
+      "disk_statfs_before": 10002231296,
+      "disk_min_after": 8703455232,
+      "disk_statfs_after": 9721622528
+    },
+    "stock": {
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 tools/verify-desktop.sh",
+      "pin": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "exit": 0,
+      "memory_scope": "MemoryPeak=508149760\nMemoryMax=6442450944\nMemorySwapMax=0\n",
+      "log_sha256": "846d5738be7a45274cbeeee10ad65cc98c076c0cc29de30cb2a6437daa1d7125",
+      "time_before": "2026-12-30T04:20:45.445021+00:00",
+      "time_after": "2026-12-30T04:22:10.341296+00:00",
+      "disk_min_before": 8703455232,
+      "disk_statfs_before": 9721622528,
+      "disk_min_after": 8557940736,
+      "disk_statfs_after": 9576108032
+    }
+  },
+  "current_native_cases": {
+    "trial-a": {
+      "result": {
+        "status": "passed",
+        "step": "save-paste-redo-model",
+        "reason": null,
+        "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+        "project_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0.5,0.5,56"
+        ],
+        "steps_sha256": "555764a0748a040c174b2b98ac40b3a2edc0549c8c0729a521a4d5a4a40ff0b8",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "normalized_route_events": 423,
+      "current_trace_sha256": "31154656fcb21d309c537bb8ea6a208e5949d568d4dbe68bcf07ea9028aa35e2",
+      "historical_trace_sha256": "431621c770b7aaac7b350088ebb855ff999ce4dfee0129c00d553de617a857bb",
+      "saved_models": {
+        "cancel-by-mode-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "cancel-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "nonediting.json": "765fd0a633141e3d81013d1aef917a7ba6828b21f6b88533d73f8d626deedf56",
+        "painted-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "paste-redo-model.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "paste-undo-model.json": "c6e23cc63151f9bf4f43912cae78722f1f4e986ecb26a99707e9bbcd17801b09",
+        "placed-model.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "project/project.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "redo-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "undo-model.json": "9acff6bb3fa01d50d1e438e5550e63194e12f59923de1ed44ce2358209bf51bc"
+      },
+      "pixels_by_frame": {
+        "0-start": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "area": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "brush": {
+          "diff": 1433,
+          "retained": 0,
+          "box": null,
+          "footer": 1433
+        },
+        "cancel-by-move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "copied": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "cross-divider": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "cross-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "default": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "empty": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "escaped": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "inspect": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-after": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-after": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-before": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-click": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-with-copy": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "outside": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "painted": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pan-before": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-from-pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-redo": {
+          "diff": 1433,
+          "retained": 0,
+          "box": null,
+          "footer": 1433
+        },
+        "paste-undo": {
+          "diff": 1433,
+          "retained": 0,
+          "box": null,
+          "footer": 1433
+        },
+        "paste": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pasted": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "portal1": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "redo": {
+          "diff": 1433,
+          "retained": 0,
+          "box": null,
+          "footer": 1433
+        },
+        "return10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "select": {
+          "diff": 1433,
+          "retained": 0,
+          "box": null,
+          "footer": 1433
+        },
+        "short-move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "short-pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "short-pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "start10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tile10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tile36": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "turned": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "undo": {
+          "diff": 1433,
+          "retained": 0,
+          "box": null,
+          "footer": 1433
+        },
+        "wall1": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        }
+      },
+      "actual_pan_receipts": [
+        {
+          "ms": 335928163,
+          "event": "pan-measurement",
+          "expected": [
+            36,
+            24
+          ],
+          "matched": 33994,
+          "total": 33994,
+          "actual": [
+            36,
+            24
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 335929228,
+          "event": "pan-measurement",
+          "expected": [
+            -36,
+            -24
+          ],
+          "matched": 33994,
+          "total": 33994,
+          "actual": [
+            -36,
+            -24
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 335932759,
+          "event": "pan-measurement",
+          "expected": [
+            36,
+            24
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            36,
+            24
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 335933875,
+          "event": "pan-measurement",
+          "expected": [
+            -36,
+            -24
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            -36,
+            -24
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 335935377,
+          "event": "pan-measurement",
+          "expected": [
+            0,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            0,
+            0
+          ],
+          "logical": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 335937020,
+          "event": "pan-measurement",
+          "expected": [
+            60,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            60,
+            0
+          ],
+          "logical": [
+            60.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 335938588,
+          "event": "pan-measurement",
+          "expected": [
+            -60,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            -60,
+            0
+          ],
+          "logical": [
+            -60.0,
+            0.0
+          ]
+        }
+      ],
+      "historical_pan_receipts": [
+        {
+          "ms": 332334772,
+          "event": "pan-measurement",
+          "expected": [
+            36,
+            24
+          ],
+          "matched": 33994,
+          "total": 33994,
+          "actual": [
+            36,
+            24
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 332335740,
+          "event": "pan-measurement",
+          "expected": [
+            -36,
+            -24
+          ],
+          "matched": 33994,
+          "total": 33994,
+          "actual": [
+            -36,
+            -24
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 332338834,
+          "event": "pan-measurement",
+          "expected": [
+            36,
+            24
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            36,
+            24
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 332339869,
+          "event": "pan-measurement",
+          "expected": [
+            -36,
+            -24
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            -36,
+            -24
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 332341280,
+          "event": "pan-measurement",
+          "expected": [
+            0,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            0,
+            0
+          ],
+          "logical": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 332342828,
+          "event": "pan-measurement",
+          "expected": [
+            60,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            60,
+            0
+          ],
+          "logical": [
+            60.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 332344310,
+          "event": "pan-measurement",
+          "expected": [
+            -60,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            -60,
+            0
+          ],
+          "logical": [
+            -60.0,
+            0.0
+          ]
+        }
+      ],
+      "native_stage_log_sha256": "ab356e6478bb5640433555bacbeddfa7d04308eceb3d76ae5a98dd2798be94ec",
+      "raw_seal_sha256": "2d60fc418cb3727003e06047a763e5b937cc7b40617f05217177f4fe11f02b91",
+      "guard": "MemoryPeak=687747072\nMemoryMax=6442450944\nMemorySwapMax=0\n"
+    },
+    "trial-c": {
+      "result": {
+        "status": "passed",
+        "step": "save-paste-redo-model",
+        "reason": null,
+        "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+        "project_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90",
+        "size": "1366x768",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0.5,0.5,56"
+        ],
+        "steps_sha256": "555764a0748a040c174b2b98ac40b3a2edc0549c8c0729a521a4d5a4a40ff0b8",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "normalized_route_events": 423,
+      "current_trace_sha256": "e0b05db0286902ed827e2a76dc5d5faf40db31e78393aad48b12b49ab7976c50",
+      "historical_trace_sha256": "ac4838df96d2888c1aa76de9111c2804fbea519b134ec90c94e94dd2e87c69a8",
+      "saved_models": {
+        "cancel-by-mode-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "cancel-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "nonediting.json": "765fd0a633141e3d81013d1aef917a7ba6828b21f6b88533d73f8d626deedf56",
+        "painted-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "paste-redo-model.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "paste-undo-model.json": "c6e23cc63151f9bf4f43912cae78722f1f4e986ecb26a99707e9bbcd17801b09",
+        "placed-model.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "project/project.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "redo-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "undo-model.json": "9acff6bb3fa01d50d1e438e5550e63194e12f59923de1ed44ce2358209bf51bc"
+      },
+      "pixels_by_frame": {
+        "0-start": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "area": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "brush": {
+          "diff": 1409,
+          "retained": 0,
+          "box": null,
+          "footer": 1409
+        },
+        "cancel-by-move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "copied": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "cross-divider": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "cross-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "default": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "empty": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "escaped": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "inspect": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-after": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-after": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-before": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-click": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-with-copy": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "outside": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "painted": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pan-before": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-from-pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-redo": {
+          "diff": 1409,
+          "retained": 0,
+          "box": null,
+          "footer": 1409
+        },
+        "paste-undo": {
+          "diff": 1409,
+          "retained": 0,
+          "box": null,
+          "footer": 1409
+        },
+        "paste": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pasted": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "portal1": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "redo": {
+          "diff": 1409,
+          "retained": 0,
+          "box": null,
+          "footer": 1409
+        },
+        "return10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "select": {
+          "diff": 1409,
+          "retained": 0,
+          "box": null,
+          "footer": 1409
+        },
+        "short-move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "short-pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "short-pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "start10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tile10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tile36": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "turned": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "undo": {
+          "diff": 1409,
+          "retained": 0,
+          "box": null,
+          "footer": 1409
+        },
+        "wall1": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        }
+      },
+      "actual_pan_receipts": [
+        {
+          "ms": 335968687,
+          "event": "pan-measurement",
+          "expected": [
+            36,
+            24
+          ],
+          "matched": 33994,
+          "total": 33994,
+          "actual": [
+            36,
+            24
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 335969806,
+          "event": "pan-measurement",
+          "expected": [
+            -36,
+            -24
+          ],
+          "matched": 33994,
+          "total": 33994,
+          "actual": [
+            -36,
+            -24
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 335973423,
+          "event": "pan-measurement",
+          "expected": [
+            36,
+            24
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            36,
+            24
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 335974574,
+          "event": "pan-measurement",
+          "expected": [
+            -36,
+            -24
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            -36,
+            -24
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 335976106,
+          "event": "pan-measurement",
+          "expected": [
+            0,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            0,
+            0
+          ],
+          "logical": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 335977772,
+          "event": "pan-measurement",
+          "expected": [
+            60,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            60,
+            0
+          ],
+          "logical": [
+            60.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 335979365,
+          "event": "pan-measurement",
+          "expected": [
+            -60,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            -60,
+            0
+          ],
+          "logical": [
+            -60.0,
+            0.0
+          ]
+        }
+      ],
+      "historical_pan_receipts": [
+        {
+          "ms": 332397738,
+          "event": "pan-measurement",
+          "expected": [
+            36,
+            24
+          ],
+          "matched": 33994,
+          "total": 33994,
+          "actual": [
+            36,
+            24
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 332398714,
+          "event": "pan-measurement",
+          "expected": [
+            -36,
+            -24
+          ],
+          "matched": 33994,
+          "total": 33994,
+          "actual": [
+            -36,
+            -24
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 332401852,
+          "event": "pan-measurement",
+          "expected": [
+            36,
+            24
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            36,
+            24
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 332402890,
+          "event": "pan-measurement",
+          "expected": [
+            -36,
+            -24
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            -36,
+            -24
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 332404311,
+          "event": "pan-measurement",
+          "expected": [
+            0,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            0,
+            0
+          ],
+          "logical": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 332405873,
+          "event": "pan-measurement",
+          "expected": [
+            60,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            60,
+            0
+          ],
+          "logical": [
+            60.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 332407364,
+          "event": "pan-measurement",
+          "expected": [
+            -60,
+            0
+          ],
+          "matched": 34106,
+          "total": 34106,
+          "actual": [
+            -60,
+            0
+          ],
+          "logical": [
+            -60.0,
+            0.0
+          ]
+        }
+      ],
+      "native_stage_log_sha256": "47f63832f9cc5fce138109ba255a9097045f20c2c8ae8a5f16aac1cd1d6a67f6",
+      "raw_seal_sha256": "f61cbe112b5b9f44f6886bd7e4f2f5a7173e16fb68d57b9f0f7cee8e918533b2",
+      "guard": "MemoryPeak=438939648\nMemoryMax=6442450944\nMemorySwapMax=0\n"
+    },
+    "trial-d3-complete": {
+      "result": {
+        "status": "passed",
+        "step": "save-paste-redo-model",
+        "reason": null,
+        "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+        "project_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0.5,0.5,56"
+        ],
+        "steps_sha256": "555764a0748a040c174b2b98ac40b3a2edc0549c8c0729a521a4d5a4a40ff0b8",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "normalized_route_events": 423,
+      "current_trace_sha256": "aaf6976ea8d5f26ca940fb243d44d9ce7533ebfb7dc7bf0222e4e2849e3e4d17",
+      "historical_trace_sha256": "37080d26f35f705a37e69eac6ce368517fe7a0d6f2746215f688ee4fd645265b",
+      "saved_models": {
+        "cancel-by-mode-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "cancel-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "nonediting.json": "765fd0a633141e3d81013d1aef917a7ba6828b21f6b88533d73f8d626deedf56",
+        "painted-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "paste-redo-model.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "paste-undo-model.json": "c6e23cc63151f9bf4f43912cae78722f1f4e986ecb26a99707e9bbcd17801b09",
+        "placed-model.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "project/project.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "redo-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "undo-model.json": "9acff6bb3fa01d50d1e438e5550e63194e12f59923de1ed44ce2358209bf51bc"
+      },
+      "pixels_by_frame": {
+        "0-start": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "area": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "brush": {
+          "diff": 1346,
+          "retained": 0,
+          "box": null,
+          "footer": 1346
+        },
+        "cancel-by-move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "copied": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "cross-divider": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "cross-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "default": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "empty": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "escaped": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "inspect": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-after": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-after": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-before": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-click": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-with-copy": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "outside": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "painted": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pan-before": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-from-pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-redo": {
+          "diff": 958,
+          "retained": 0,
+          "box": null,
+          "footer": 958
+        },
+        "paste-undo": {
+          "diff": 958,
+          "retained": 0,
+          "box": null,
+          "footer": 958
+        },
+        "paste": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pasted": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "portal1": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "redo": {
+          "diff": 958,
+          "retained": 0,
+          "box": null,
+          "footer": 958
+        },
+        "return10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "select": {
+          "diff": 1346,
+          "retained": 0,
+          "box": null,
+          "footer": 1346
+        },
+        "short-move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "short-pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "short-pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "start10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tile10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tile36": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "turned": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "undo": {
+          "diff": 958,
+          "retained": 0,
+          "box": null,
+          "footer": 958
+        },
+        "wall1": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        }
+      },
+      "actual_pan_receipts": [
+        {
+          "ms": 336049178,
+          "event": "pan-measurement",
+          "expected": [
+            54,
+            36
+          ],
+          "matched": 56982,
+          "total": 56982,
+          "actual": [
+            54,
+            36
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 336050481,
+          "event": "pan-measurement",
+          "expected": [
+            -54,
+            -36
+          ],
+          "matched": 56982,
+          "total": 56983,
+          "actual": [
+            -54,
+            -36
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 336054669,
+          "event": "pan-measurement",
+          "expected": [
+            54,
+            36
+          ],
+          "matched": 57315,
+          "total": 57315,
+          "actual": [
+            54,
+            36
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 336055976,
+          "event": "pan-measurement",
+          "expected": [
+            -54,
+            -36
+          ],
+          "matched": 57315,
+          "total": 57316,
+          "actual": [
+            -54,
+            -36
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 336057655,
+          "event": "pan-measurement",
+          "expected": [
+            0,
+            0
+          ],
+          "matched": 57315,
+          "total": 57315,
+          "actual": [
+            0,
+            0
+          ],
+          "logical": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 336059418,
+          "event": "pan-measurement",
+          "expected": [
+            90,
+            0
+          ],
+          "matched": 56085,
+          "total": 56085,
+          "actual": [
+            90,
+            0
+          ],
+          "logical": [
+            60.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 336061267,
+          "event": "pan-measurement",
+          "expected": [
+            -90,
+            0
+          ],
+          "matched": 56085,
+          "total": 56086,
+          "actual": [
+            -90,
+            0
+          ],
+          "logical": [
+            -60.0,
+            0.0
+          ]
+        }
+      ],
+      "historical_pan_receipts": [
+        {
+          "ms": 332563557,
+          "event": "pan-measurement",
+          "expected": [
+            54,
+            36
+          ],
+          "matched": 56982,
+          "total": 56982,
+          "actual": [
+            54,
+            36
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 332564869,
+          "event": "pan-measurement",
+          "expected": [
+            -54,
+            -36
+          ],
+          "matched": 56982,
+          "total": 56983,
+          "actual": [
+            -54,
+            -36
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 332569057,
+          "event": "pan-measurement",
+          "expected": [
+            54,
+            36
+          ],
+          "matched": 57315,
+          "total": 57315,
+          "actual": [
+            54,
+            36
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 332570353,
+          "event": "pan-measurement",
+          "expected": [
+            -54,
+            -36
+          ],
+          "matched": 57315,
+          "total": 57316,
+          "actual": [
+            -54,
+            -36
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 332572024,
+          "event": "pan-measurement",
+          "expected": [
+            0,
+            0
+          ],
+          "matched": 57315,
+          "total": 57315,
+          "actual": [
+            0,
+            0
+          ],
+          "logical": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 332573779,
+          "event": "pan-measurement",
+          "expected": [
+            90,
+            0
+          ],
+          "matched": 56085,
+          "total": 56085,
+          "actual": [
+            90,
+            0
+          ],
+          "logical": [
+            60.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 332575639,
+          "event": "pan-measurement",
+          "expected": [
+            -90,
+            0
+          ],
+          "matched": 56085,
+          "total": 56086,
+          "actual": [
+            -90,
+            0
+          ],
+          "logical": [
+            -60.0,
+            0.0
+          ]
+        }
+      ],
+      "native_stage_log_sha256": "092a89630b144b4ea7d83077d989264a9451a9d420fcd1edcadf7ed4522b439e",
+      "raw_seal_sha256": "51670c281b99e83f30c979987fc252457e3feb41e634cb514e0dc5103ad1b8c1",
+      "guard": "MemoryPeak=439476224\nMemoryMax=6442450944\nMemorySwapMax=0\n"
+    },
+    "trial-e": {
+      "result": {
+        "status": "passed",
+        "step": "save-paste-redo-model",
+        "reason": null,
+        "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+        "project_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90",
+        "size": "1366x768",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0.5,0.5,56"
+        ],
+        "steps_sha256": "555764a0748a040c174b2b98ac40b3a2edc0549c8c0729a521a4d5a4a40ff0b8",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "normalized_route_events": 423,
+      "current_trace_sha256": "877d7a0dfb0ede3c931f4a7a04e841b68b766ca433785f2c6ca6f27508ec5569",
+      "historical_trace_sha256": "40b6f581cfb28fca4d69c7940b7b1c0da4562d986488d04de1e94c6d94f95c25",
+      "saved_models": {
+        "cancel-by-mode-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "cancel-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "nonediting.json": "765fd0a633141e3d81013d1aef917a7ba6828b21f6b88533d73f8d626deedf56",
+        "painted-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "paste-redo-model.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "paste-undo-model.json": "c6e23cc63151f9bf4f43912cae78722f1f4e986ecb26a99707e9bbcd17801b09",
+        "placed-model.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "project/project.json": "2c7d652f89ccf9edfa54bbb246d9385d48eb6183dbee0ba6c11990d4462b07ca",
+        "redo-model.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "undo-model.json": "9acff6bb3fa01d50d1e438e5550e63194e12f59923de1ed44ce2358209bf51bc"
+      },
+      "pixels_by_frame": {
+        "0-start": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "area": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "brush": {
+          "diff": 2283,
+          "retained": 0,
+          "box": null,
+          "footer": 2283
+        },
+        "cancel-by-move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "copied": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "cross-divider": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "cross-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "default": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "empty": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "escaped": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "inspect": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-after": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-after": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-before": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-click": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-return": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-with-copy": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "outside": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "painted": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pan-before": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-from-pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-redo": {
+          "diff": 1908,
+          "retained": 0,
+          "box": null,
+          "footer": 1908
+        },
+        "paste-undo": {
+          "diff": 1908,
+          "retained": 0,
+          "box": null,
+          "footer": 1908
+        },
+        "paste": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pasted": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "portal1": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "redo": {
+          "diff": 1908,
+          "retained": 0,
+          "box": null,
+          "footer": 1908
+        },
+        "return10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "select": {
+          "diff": 2283,
+          "retained": 0,
+          "box": null,
+          "footer": 2283
+        },
+        "short-move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "short-pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "short-pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "start10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tile10": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tile36": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "turned": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "undo": {
+          "diff": 1908,
+          "retained": 0,
+          "box": null,
+          "footer": 1908
+        },
+        "wall1": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        }
+      },
+      "actual_pan_receipts": [
+        {
+          "ms": 336096747,
+          "event": "pan-measurement",
+          "expected": [
+            54,
+            36
+          ],
+          "matched": 56249,
+          "total": 56253,
+          "actual": [
+            54,
+            36
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 336098057,
+          "event": "pan-measurement",
+          "expected": [
+            -54,
+            -36
+          ],
+          "matched": 56249,
+          "total": 56252,
+          "actual": [
+            -54,
+            -36
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 336102545,
+          "event": "pan-measurement",
+          "expected": [
+            54,
+            36
+          ],
+          "matched": 56580,
+          "total": 56581,
+          "actual": [
+            54,
+            36
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 336103904,
+          "event": "pan-measurement",
+          "expected": [
+            -54,
+            -36
+          ],
+          "matched": 56580,
+          "total": 56583,
+          "actual": [
+            -54,
+            -36
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 336105661,
+          "event": "pan-measurement",
+          "expected": [
+            0,
+            0
+          ],
+          "matched": 63385,
+          "total": 63385,
+          "actual": [
+            0,
+            0
+          ],
+          "logical": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 336107558,
+          "event": "pan-measurement",
+          "expected": [
+            90,
+            0
+          ],
+          "matched": 56572,
+          "total": 56581,
+          "actual": [
+            90,
+            0
+          ],
+          "logical": [
+            60.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 336109453,
+          "event": "pan-measurement",
+          "expected": [
+            -90,
+            0
+          ],
+          "matched": 56572,
+          "total": 56583,
+          "actual": [
+            -90,
+            0
+          ],
+          "logical": [
+            -60.0,
+            0.0
+          ]
+        }
+      ],
+      "historical_pan_receipts": [
+        {
+          "ms": 332649740,
+          "event": "pan-measurement",
+          "expected": [
+            54,
+            36
+          ],
+          "matched": 56249,
+          "total": 56253,
+          "actual": [
+            54,
+            36
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 332651025,
+          "event": "pan-measurement",
+          "expected": [
+            -54,
+            -36
+          ],
+          "matched": 56249,
+          "total": 56252,
+          "actual": [
+            -54,
+            -36
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 332655442,
+          "event": "pan-measurement",
+          "expected": [
+            54,
+            36
+          ],
+          "matched": 56580,
+          "total": 56581,
+          "actual": [
+            54,
+            36
+          ],
+          "logical": [
+            36.0,
+            24.0
+          ]
+        },
+        {
+          "ms": 332656797,
+          "event": "pan-measurement",
+          "expected": [
+            -54,
+            -36
+          ],
+          "matched": 56580,
+          "total": 56583,
+          "actual": [
+            -54,
+            -36
+          ],
+          "logical": [
+            -36.0,
+            -24.0
+          ]
+        },
+        {
+          "ms": 332658522,
+          "event": "pan-measurement",
+          "expected": [
+            0,
+            0
+          ],
+          "matched": 63385,
+          "total": 63385,
+          "actual": [
+            0,
+            0
+          ],
+          "logical": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 332660411,
+          "event": "pan-measurement",
+          "expected": [
+            90,
+            0
+          ],
+          "matched": 56572,
+          "total": 56581,
+          "actual": [
+            90,
+            0
+          ],
+          "logical": [
+            60.0,
+            0.0
+          ]
+        },
+        {
+          "ms": 332662292,
+          "event": "pan-measurement",
+          "expected": [
+            -90,
+            0
+          ],
+          "matched": 56572,
+          "total": 56583,
+          "actual": [
+            -90,
+            0
+          ],
+          "logical": [
+            -60.0,
+            0.0
+          ]
+        }
+      ],
+      "native_stage_log_sha256": "5aa0562e62d963c42fd91ac70b4bbc646c5c364f3c31ef7ac098ad08628055e1",
+      "raw_seal_sha256": "ad0866b67176b67978fbc85ac2d49b5d2508a53511cca96e88026bde931ff3f9",
+      "guard": "MemoryPeak=442994688\nMemoryMax=6442450944\nMemorySwapMax=0\n"
+    },
+    "held-b": {
+      "result": {
+        "status": "passed",
+        "step": "zoom-return",
+        "reason": null,
+        "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+        "project_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0.5,0.5,56"
+        ],
+        "steps_sha256": "f38b6f3412d7651072565501d756d7bf6bda3ded310f0beb84189c187663c032",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "normalized_route_events": 489,
+      "current_trace_sha256": "9a48832847e06cc6aa8e73453200ad5f9f3cbb0fdd63438f7c734d4f455afa1e",
+      "historical_trace_sha256": "8246b2127cc9877c745a65d77ced3c3a90b4c4b283c9cd64b8ee6c9fa3cd5e53",
+      "saved_models": {
+        "edit-1.json": "726a126b316785b832d98c1f6c5917fa4d6f8de156bead75b23f56df73785ab0",
+        "edit-2.json": "8314d734082e00673bad1261a5976b67ef7e9c7c599e756d5665d781730e41d5",
+        "end-model.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "history-redo.json": "8314d734082e00673bad1261a5976b67ef7e9c7c599e756d5665d781730e41d5",
+        "history-undo.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "long-cancel-model.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "marquee-model.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "menu-model.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "move-model.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "paste-model.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "pointer-model.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "project/project.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "stroke-model.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f",
+        "undo-model.json": "9eb73717ca82070f74f6a9bd84b1a4092a45d1d3a5e4df992c8f1b79e60a503f"
+      },
+      "pixels_by_frame": {
+        "0-start": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "after-wheel": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "after-zoom": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "before-wheel": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "copy": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "dismiss": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "enter": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "escape": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "held-ring": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "long-release": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "long-right": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "marquee-cancel": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "marquee-held": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "marquee-release": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move-cancel": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "move-held": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "move-release": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "paste-cancel": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-held": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "paste-release": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "persistent-erase": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "persistent-open": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "persistent": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pointer-cancel": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "pointer-held": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "pointer-release": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "restart": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "ring-clear": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "ring-door": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "ring-erase": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "ring-fill": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "ring-floor": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "ring-select": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "ring-wall": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "shift-tab": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "space": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "stroke-cancel": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "stroke-held": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "stroke-release": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tab": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        },
+        "zoom-return": {
+          "diff": 1441,
+          "retained": 0,
+          "box": null,
+          "footer": 1441
+        }
+      },
+      "actual_pan_receipts": [],
+      "historical_pan_receipts": [],
+      "native_stage_log_sha256": "6e0a75eb4444318f8f39bfffa2eeb1a3acab97172415062faddea1cad617d15b",
+      "raw_seal_sha256": "137250edf1ad0b4b19929a1d94f5da280f7c85be8143fdf7ca482fc88943eefd",
+      "guard": "MemoryPeak=435552256\nMemoryMax=6442450944\nMemorySwapMax=0\n"
+    },
+    "keyboard-d2-complete": {
+      "result": {
+        "status": "passed",
+        "step": "tab38",
+        "reason": null,
+        "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+        "project_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0.5,0.5,56"
+        ],
+        "steps_sha256": "a937e0a6f9b7ab10af1fedfcbca2692d2d27454ad6732c8a5e7588ce6084d4ce",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "normalized_route_events": 62,
+      "current_trace_sha256": "9b2fe57785e6b1b52527b634acef1f1c318d16ab0ac029470644c14adc54afae",
+      "historical_trace_sha256": "f2df6a53b3e1e296f6b8419998d8e51454db815dbda17efd78040c58c7d9b0cb",
+      "saved_models": {
+        "project/project.json": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90"
+      },
+      "pixels_by_frame": {
+        "0-start": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "cancelled": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "focus-move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "focus-pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "focus-pointer-again": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "focus-pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "held": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pencil": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pointer": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "released": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tab37": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tab38": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        }
+      },
+      "actual_pan_receipts": [],
+      "historical_pan_receipts": [],
+      "native_stage_log_sha256": "c60fbd4d022a12538f356c16b80f93afb8099aef445cdebbf7c359cad619f8dd",
+      "raw_seal_sha256": "660bce6ef1b510759fd2a48befa3cbe42fa7137fb1f2b1bdff7c974eb6d290cc",
+      "guard": "MemoryPeak=442683392\nMemoryMax=6442450944\nMemorySwapMax=0\n"
+    },
+    "extra-a": {
+      "result": {
+        "status": "passed",
+        "step": "resized",
+        "reason": null,
+        "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+        "project_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0.5,0.5,56"
+        ],
+        "steps_sha256": "d1515a333d0d76df4152cff462464422b7f80109b22e082775960f4ff1f5e5f1",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "normalized_route_events": 159,
+      "current_trace_sha256": "83794dace8a600046e2d395cf7c5b341dfaa9a3a3f729627042cca11d75b7cdb",
+      "historical_trace_sha256": "648ce618628ff2c82b0eb96cd6a34c340f10c005f3ef23da866c02db0b8ac11c",
+      "saved_models": {
+        "project/project.json": "765fd0a633141e3d81013d1aef917a7ba6828b21f6b88533d73f8d626deedf56"
+      },
+      "pixels_by_frame": {
+        "0-start": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "back-tab": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "chord-cancel": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "chord-release": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "chord-stale": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "enter": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "maps": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-first": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "middle-release": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "outliner": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pick": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "primary-first": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "resized": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "shortcut-wall": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "sidebar-select": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "space": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tab-again": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "tab": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        }
+      },
+      "actual_pan_receipts": [],
+      "historical_pan_receipts": [],
+      "native_stage_log_sha256": "391c3c2241d3e6c18a2a715b9d3e1632d8d6187b139c93dbecd164329806c7fa",
+      "raw_seal_sha256": "620300f36f7b125ccd76a68881bb9cfc2e385019a7a0015bd5d219cec58df7ba",
+      "guard": "MemoryPeak=439767040\nMemoryMax=6442450944\nMemorySwapMax=0\n"
+    },
+    "compare-a": {
+      "result": {
+        "status": "passed",
+        "step": "map1",
+        "reason": null,
+        "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+        "project_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0.5,0.5,56"
+        ],
+        "steps_sha256": "39f1b19ec4d69ece3a1c2a0cfcab9c060283f5d9f6bd1a3dbbf9a1e7627ae362",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "normalized_route_events": 35,
+      "current_trace_sha256": "8e034e2f9380eb0a12ce46c4157599675c027c6771b92a81d40d4cb450711470",
+      "historical_trace_sha256": "9c9c931f04d136af315bd06105b3c62feb9e122154aff170fcf06c1b62cef362",
+      "saved_models": {
+        "project/project.json": "765fd0a633141e3d81013d1aef917a7ba6828b21f6b88533d73f8d626deedf56"
+      },
+      "pixels_by_frame": {
+        "0-start": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "active-tile": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "compare": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "hover": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "map1": {
+          "diff": 1581,
+          "retained": 0,
+          "box": null,
+          "footer": 1581
+        },
+        "map2": {
+          "diff": 1581,
+          "retained": 0,
+          "box": null,
+          "footer": 1581
+        },
+        "move": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pan": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "reference-only": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "view": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        }
+      },
+      "actual_pan_receipts": [],
+      "historical_pan_receipts": [],
+      "native_stage_log_sha256": "6b35207706e62588ac64be837b247d4c035b4426e47000b125e0942292e71ec8",
+      "raw_seal_sha256": "39e0e09a67cca3f7c68ea6fc4d98e375ac81c654467b0770d60bb5a4d9d0ec06",
+      "guard": "MemoryPeak=434044928\nMemoryMax=6442450944\nMemorySwapMax=0\n"
+    },
+    "preview-c": {
+      "result": {
+        "status": "passed",
+        "step": "open the editor",
+        "reason": null,
+        "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+        "project_sha256": "c03315799708fb0d32c7919a33af985f614baee4378238333978f22e3a79858e",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0.5,0.5,56"
+        ],
+        "steps_sha256": "45390b25cf4ac0fc66ad4385d7a43e7105dd90019c8ff3b0eb712e4fef5c9445",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "normalized_route_events": 21,
+      "current_trace_sha256": "165052daa16b31484ba529e6ff89f3605d6cc70f9eff66ec13f187e7c612e9d5",
+      "historical_trace_sha256": "205367356b3aca5ff35de13bb7d0cdff3ccd1d347311d52a2842fff1cbaf9e20",
+      "saved_models": {
+        "project/project.json": "2587c424d0a56e3f6d68dd16b9cf5ff4fddd6f1b23362b6b46e5a1654e98ace2"
+      },
+      "pixels_by_frame": {
+        "0-start": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "blocked": {
+          "diff": 66736,
+          "retained": 66736,
+          "box": [
+            928,
+            73,
+            1271,
+            266
+          ],
+          "footer": 0
+        },
+        "held-geometry": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "held-show": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "pause": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "play": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "released-geometry": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "released-show": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        },
+        "show": {
+          "diff": 0,
+          "retained": 0,
+          "box": null,
+          "footer": 0
+        }
+      },
+      "actual_pan_receipts": [],
+      "historical_pan_receipts": [],
+      "native_stage_log_sha256": "ccd28cc725fa60ee84833e3a2e165e989b276ee25a932686cf5214d2e08f1579",
+      "raw_seal_sha256": "ce31cd229c72d31754e37bc24d06902d47981ed0016b5aaec1508f723c9232a4",
+      "guard": "MemoryPeak=427696128\nMemoryMax=6442450944\nMemorySwapMax=0\n"
+    }
+  },
+  "current_native_interruption_receipts": {
+    "trial-d3-interrupted": "9d920c61df92672501ac330bb5817cc858a6490adaec5fb4e2824accbf1e8239",
+    "keyboard-d2-initial": "c417c54eb0cf067e0cc34d50742a6a90469215deebac70a7c306ad125c0cab14",
+    "keyboard-d2-initial-log": "8b3951d955e339fcb9e32c0daadf3c19d727b9485ada41d84bd3120023f74ca7"
+  },
+  "owner_deferred_preview_finding": {
+    "issue": 408,
+    "owner_issue_comment": "https://github.com/TrainerX493/BDRPG/issues/408#issuecomment-8213415507",
+    "owner_pr_comment": "https://github.com/TrainerX493/BDRPG/pull/404#issuecomment-8213415827",
+    "evidence_pin": "31252cc485749028ce0fcc8ce39ea58782c4948d",
+    "observed": "Early current-only full blank during blocked Up; late exact recovery. >=500ms settled witness accepted by owner for #404; #408 open, no causal or continuous claim."
+  },
+  "final_native_stock_smoke": {
+    "case": {
+      "status": "passed",
+      "step": "4-zoom",
+      "reason": null,
+      "editor_sha256": "9f394ee620ac5507dcdad21b6918f1aca0b389fcadb0e71658ef94917bf39c48",
+      "project_sha256": "8c00211f8c8905e5b84ec4d15d619521c13fd41508d0400a2185e6467d91dd90",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [],
+      "steps_sha256": null,
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "exit": 0,
+    "images": {
+      "0-start.png": {
+        "sha256": "6c9aaad1a54e211a416fc67781ceb3ac2cbaf0a96c2280392b9cab22dcd952dd",
+        "diff_bounds": null,
+        "diff_above_footer": null
+      },
+      "1-empty.png": {
+        "sha256": "6c9aaad1a54e211a416fc67781ceb3ac2cbaf0a96c2280392b9cab22dcd952dd",
+        "diff_bounds": null,
+        "diff_above_footer": null
+      },
+      "1-paint.png": {
+        "sha256": "78629ca8cd608c471c2288721af7f069e1147fdb79fc2f04467460807dc13646",
+        "diff_bounds": null,
+        "diff_above_footer": null
+      },
+      "3-pan.png": {
+        "sha256": "90c823fb09616dba58e2ff0a74f7d74d724c4af978fad0a821ac48cb481a5a2f",
+        "diff_bounds": [
+          819,
+          704,
+          1034,
+          716
+        ],
+        "diff_above_footer": null
+      },
+      "4-zoom.png": {
+        "sha256": "1324666a538bc2cd10710b8469f19e4a56d2c23a9954a74924a3a7f9a0b2bd76",
+        "diff_bounds": [
+          819,
+          704,
+          1034,
+          716
+        ],
+        "diff_above_footer": null
+      }
+    },
+    "minima": {
+      "minimum": 9022164992,
+      "statfs": 9503461376,
+      "forecast": 8887947264
+    },
+    "samples": 15,
+    "trace": [
+      {
+        "ms": 346708961,
+        "event": "capture",
+        "name": "0-start",
+        "sha256": "6c9aaad1a54e211a416fc67781ceb3ac2cbaf0a96c2280392b9cab22dcd952dd"
+      },
+      {
+        "ms": 346708961,
+        "event": "key",
+        "key": "Ctrl+F"
+      },
+      {
+        "ms": 346709146,
+        "event": "move",
+        "at": [
+          512,
+          717
+        ]
+      },
+      {
+        "ms": 346709386,
+        "event": "capture",
+        "name": "1-empty",
+        "sha256": "6c9aaad1a54e211a416fc67781ceb3ac2cbaf0a96c2280392b9cab22dcd952dd"
+      },
+      {
+        "ms": 346709395,
+        "event": "click",
+        "at": [
+          512,
+          432
+        ],
+        "button": "left"
+      },
+      {
+        "ms": 346709759,
+        "event": "move",
+        "at": [
+          512,
+          717
+        ]
+      },
+      {
+        "ms": 346709934,
+        "event": "capture",
+        "name": "1-paint",
+        "sha256": "78629ca8cd608c471c2288721af7f069e1147fdb79fc2f04467460807dc13646"
+      },
+      {
+        "ms": 346709947,
+        "event": "key",
+        "key": "Ctrl+S"
+      },
+      {
+        "ms": 346710119,
+        "event": "drag",
+        "at": [
+          522,
+          424
+        ],
+        "by": [
+          45,
+          30
+        ],
+        "button": "middle"
+      },
+      {
+        "ms": 346711172,
+        "event": "move",
+        "at": [
+          567,
+          717
+        ]
+      },
+      {
+        "ms": 346711348,
+        "event": "capture",
+        "name": "3-pan",
+        "sha256": "90c823fb09616dba58e2ff0a74f7d74d724c4af978fad0a821ac48cb481a5a2f"
+      },
+      {
+        "ms": 346711357,
+        "event": "wheel",
+        "at": [
+          567,
+          454
+        ],
+        "steps": -40,
+        "modifier": "Ctrl"
+      },
+      {
+        "ms": 346711810,
+        "event": "move",
+        "at": [
+          567,
+          717
+        ]
+      },
+      {
+        "ms": 346712057,
+        "event": "capture",
+        "name": "4-zoom",
+        "sha256": "1324666a538bc2cd10710b8469f19e4a56d2c23a9954a74924a3a7f9a0b2bd76"
+      }
+    ],
+    "route_matches_prior_without_times_and_hashes": true,
+    "save_matches_prior": true,
+    "save_sha256": "5fcfb88d215216ded2a151d7ac2eb75015fb252485a6419b2bc2575a87f8ede8",
+    "added": [
+      [
+        38,
+        {
+          "x": 62,
+          "z": 1,
+          "level_tenths": -13
+        }
+      ]
+    ],
+    "floors_before": 20,
+    "floors_after": 21,
+    "tiles": [
+      {
+        "sample": [
+          522,
+          424
+        ],
+        "rgb": [
+          74,
+          70,
+          62
+        ],
+        "box": [
+          509,
+          411,
+          535,
+          437
+        ],
+        "width": 27,
+        "height": 27
+      },
+      {
+        "sample": [
+          567,
+          454
+        ],
+        "rgb": [
+          74,
+          70,
+          62
+        ],
+        "box": [
+          551,
+          439,
+          577,
+          465
+        ],
+        "width": 27,
+        "height": 27
+      },
+      {
+        "sample": [
+          567,
+          454
+        ],
+        "rgb": [
+          74,
+          70,
+          62
+        ],
+        "box": [
+          548,
+          435,
+          580,
+          468
+        ],
+        "width": 33,
+        "height": 34
+      }
+    ],
+    "raw_bytes": 2563112,
+    "raw_files": 54,
+    "guard": "MemoryPeak=114417664\nMemoryMax=6442450944\nMemorySwapMax=0",
+    "start_utc": "2026-12-30T07:22:04.774643+00:00",
+    "end_utc": "2026-12-30T07:22:10.864577+00:00",
+    "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- tools/native-check.py EXACT_CURRENT_RELEASE SYNTHETIC_FIXTURE NEW_OUTPUT --size 1280x720 --scale 1 --limit 600",
+    "log_sha256": "3868ae5330a7462eb0b1394e42e2d47df720cd7fe6f8521a0b593f6906379972",
+    "raw_trace_sha256": "00d477ede5f0b674e41520bd37871c5dbea0149a8718eb22218488961c64c5b9",
+    "raw_result_sha256": "3cf60ca8a9ada7a8d96bdef1b562fc1cf6ca4332ca12837907a0eddf36dd6edd"
+  }
+}
