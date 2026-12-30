@@ -1,0 +1,11 @@
+{"ms": 3685430, "event": "capture", "name": "0-start", "sha256": "63bea1fbbf492bf5b88dfddbc1eeb4af19fccb37c2e758d34c1a59f497f9f442"}
+{"ms": 3685434, "event": "click", "at": [55, 100], "button": "right"}
+{"ms": 3686005, "event": "click", "at": [87, 160], "button": "left"}
+{"ms": 3686401, "event": "key", "key": "G"}
+{"ms": 3686432, "event": "key", "key": "A"}
+{"ms": 3686463, "event": "key", "key": "R"}
+{"ms": 3686493, "event": "key", "key": "D"}
+{"ms": 3686524, "event": "key", "key": "E"}
+{"ms": 3686554, "event": "key", "key": "N"}
+{"ms": 3686585, "event": "close window"}
+{"ms": 3688388, "event": "editor quit", "code": 0}

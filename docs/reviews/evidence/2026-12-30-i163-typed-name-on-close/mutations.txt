@@ -1,0 +1,53 @@
+## without the fix
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test result: FAILED. 0 passed; 3 failed
+    panicked at src/workspace/tests/guards.rs:562:5: assertion failed: matches!(asks_about(&h), Some(After::Open(_)))
+    panicked at src/workspace/tests/guards.rs:550:9: assertion `left == right` failed: "  "
+    panicked at src/workspace/tests/guards.rs:517:9: Save: quit without a question
+## only the window's close enters the name
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_with_no_new_name_typed_quits_at_once ... ok
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test result: FAILED. 2 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:562:5: assertion failed: matches!(asks_about(&h), Some(After::Open(_)))
+## the name is dropped, not entered
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test result: FAILED. 0 passed; 3 failed
+    panicked at src/workspace/tests/guards.rs:562:5: assertion failed: matches!(asks_about(&h), Some(After::Open(_)))
+    panicked at src/workspace/tests/guards.rs:550:9: assertion `left == right` failed: "  "
+    panicked at src/workspace/tests/guards.rs:517:9: Save: quit without a question
+## the name is entered after the question is decided
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_with_no_new_name_typed_quits_at_once ... ok
+test result: FAILED. 1 passed; 2 failed
+    panicked at src/workspace/tests/guards.rs:562:5: assertion failed: matches!(asks_about(&h), Some(After::Open(_)))
+    panicked at src/workspace/tests/guards.rs:517:9: Save: quit without a question
+## a name being typed always counts as unsaved
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test result: FAILED. 2 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:546:9: "  "
+## an unchanged name counts as a change
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test result: FAILED. 2 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:546:9: "Map 1"
+## a blank name is accepted
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test result: FAILED. 2 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:546:9: "  "
+## Escape enters the name
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test result: FAILED. 2 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:546:9: "Garden"
