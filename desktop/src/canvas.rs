@@ -1012,6 +1012,23 @@ impl Canvas {
             })
     }
 
+    /// The raw button eligibility for a new Move gesture. Pre-layout capture
+    /// and the later logical gesture must agree: a stale middle release can
+    /// permit protective hit correction, but cannot grant a new map drag.
+    fn fresh_move_buttons(input: &egui::InputState) -> bool {
+        use egui::{
+            Event,
+            PointerButton::{Extra1, Extra2, Middle, Primary, Secondary},
+        };
+        ![Middle, Secondary, Extra1, Extra2]
+            .into_iter()
+            .any(|button| input.pointer.button_down(button))
+            && !input.raw.events.iter().any(|event| {
+                matches!(event,
+                Event::PointerButton { button, .. } if *button != Primary)
+            })
+    }
+
     /// egui derives its drag target using the final cursor position before the
     /// panels draw. Only a proven fresh Move press on the previously displayed
     /// map (or its replacement after a known stale primary-middle chord) may
@@ -1036,7 +1053,7 @@ impl Canvas {
         let Some(response) = ctx.read_response(id).filter(|r| r.enabled()) else {
             return;
         };
-        let (press, held, released, alternating, conflict, stale_middle, clear) = ctx.input(|i| {
+        let (press, held, released, alternating, conflict, fresh_buttons, clear) = ctx.input(|i| {
             // A held Move can resolve and a second press can begin in the
             // same native batch. Releasing clears egui's potential drag ID,
             // so the last still-held press needs the early hit correction.
@@ -1136,7 +1153,7 @@ impl Canvas {
                 released,
                 alternating,
                 conflict,
-                stale_middle,
+                Self::fresh_move_buttons(i),
                 clear,
             )
         });
@@ -1160,7 +1177,7 @@ impl Canvas {
         if !held || !alternating {
             return;
         }
-        let claim = allowed && !stale_middle;
+        let claim = allowed && fresh_buttons;
         let previous_stop = ctx.drag_stopped_id();
         match ctx.dragged_id() {
             Some(current) if current == id => {
@@ -1220,19 +1237,12 @@ impl Canvas {
         };
         let ctx = &response.ctx;
         let mode = self.mode();
-        let (events, down, middle_down, other_down) = ctx.input(|i| {
+        let (events, down, middle_down, fresh_buttons) = ctx.input(|i| {
             (
                 i.events.clone(),
                 i.pointer.primary_down(),
                 i.pointer.middle_down(),
-                [
-                    egui::PointerButton::Middle,
-                    egui::PointerButton::Secondary,
-                    egui::PointerButton::Extra1,
-                    egui::PointerButton::Extra2,
-                ]
-                .into_iter()
-                .any(|b| i.pointer.button_down(b)),
+                Self::fresh_move_buttons(i),
             )
         });
         // A true middle-first Pointer keeps that provenance until the
@@ -1280,11 +1290,7 @@ impl Canvas {
         // An already-owned primary drag pans once, regardless of middle state.
         let fresh_allowed = self.drawn_mode == mode
             && self.drawn.is_some_and(|(seen, _)| seen == frame)
-            && (mode != MapMode::Move
-                || (!other_down
-                    && !events.iter().any(
-                        |e| matches!(e, Event::PointerButton { button, .. } if *button != Primary),
-                    )));
+            && (mode != MapMode::Move || fresh_buttons);
         // egui supplies only one aggregate click target per pass. Avoid
         // retargeting it if multiple complete primary gestures coalesce.
         let ambiguous_pick = mode == MapMode::Pointer

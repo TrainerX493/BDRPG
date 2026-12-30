@@ -910,14 +910,18 @@ fn pointer_cancellation_preserves_the_original_independent_middle_drag() {
 #[test]
 fn stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag() {
     use egui::containers::panel::PanelState;
-    for (scale, shortcut, split) in [
-        (1., false, false),
-        (1.5, false, false),
-        (1., true, false),
-        (1.5, true, false),
+    for (scale, shortcut, split, middle_release) in [
+        (1., false, false, "held"),
+        (1.5, false, false, "held"),
+        (1., true, false, "held"),
+        (1.5, true, false, "held"),
         // The residue after a genuine old release must also survive a
         // separate native pass before the replacement map press.
-        (1., false, true),
+        (1., false, true, "held"),
+        // The old competing middle may release in the same pass. That
+        // permits protective correction, not a logical fresh Move.
+        (1., false, false, "primary first"),
+        (1.5, false, false, "middle first"),
     ] {
         let root = tempfile::tempdir().unwrap();
         let mut h = prepared(root.path(), scale);
@@ -942,7 +946,7 @@ fn stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag() {
         let divider = pos2(handle_rect.center().x + 2., at.y - 40.);
         assert!(handle_rect.contains(divider) && !frame.contains(divider));
         let far = divider + vec2(23., 0.);
-        let case = format!("{scale}× shortcut={shortcut} split={split}");
+        let case = format!("{scale}× shortcut={shortcut} split={split} {middle_release}");
         h.hover_at(at);
         h.run();
         batch(&mut h, [primary_event(at, true)]);
@@ -966,7 +970,14 @@ fn stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag() {
         if shortcut {
             events.extend(shortcut_events.clone());
         }
-        events.extend([Event::PointerMoved(release), primary_event(release, false)]);
+        events.push(Event::PointerMoved(release));
+        if middle_release == "middle first" {
+            events.push(press(release, PointerButton::Middle, false));
+        }
+        events.push(primary_event(release, false));
+        if middle_release == "primary first" {
+            events.push(press(release, PointerButton::Middle, false));
+        }
         if split {
             batch(&mut h, std::mem::take(&mut events));
             assert!(!h.state().canvas.move_active(), "{case}");
@@ -978,7 +989,10 @@ fn stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag() {
         ]);
         batch(&mut h, events);
         assert!(!h.state().canvas.move_active(), "{case}");
-        assert_ne!(h.ctx.dragged_id(), Some(handle), "{case}");
+        assert!(
+            h.ctx.dragged_id().is_none(),
+            "{case} refused latest press must not claim map or divider"
+        );
         assert_ne!(h.ctx.drag_stopped_id(), Some(handle), "{case}");
         assert_eq!(
             PanelState::load(&h.ctx, id).unwrap().size(),
@@ -997,7 +1011,7 @@ fn stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag() {
         };
         close(camera(&h).center, expected);
         batch(&mut h, [Event::PointerMoved(far)]);
-        assert_ne!(h.ctx.dragged_id(), Some(handle), "{case}");
+        assert!(h.ctx.dragged_id().is_none(), "{case} next held motion");
         assert_ne!(h.ctx.drag_stopped_id(), Some(handle), "{case}");
         assert_eq!(
             PanelState::load(&h.ctx, id).unwrap().size(),
@@ -1005,6 +1019,64 @@ fn stale_middle_cannot_turn_a_latest_map_repress_into_a_divider_drag() {
             "{case}"
         );
         close(camera(&h).center, expected);
+        if middle_release != "held" {
+            // The fresh primary was denied even though both earlier buttons
+            // resolved. A genuine new foreign middle press while that denied
+            // left remains held must not inherit a false map capture.
+            h.hover_at(divider);
+            h.run();
+            // egui suppresses hover while another button is down; use
+            // the real handle rectangle and an actual drag-ID witness.
+            let handle_response = h.ctx.read_response(handle).unwrap();
+            assert!(handle_response.interact_rect.contains(divider), "{case}");
+            assert_eq!(
+                h.ctx.layer_id_at(divider),
+                Some(handle_response.layer_id),
+                "{case}"
+            );
+            batch(&mut h, [press(divider, PointerButton::Middle, true)]);
+            batch(&mut h, [Event::PointerMoved(far)]);
+            assert_eq!(
+                h.ctx.dragged_id(),
+                Some(handle),
+                "{case} actual foreign middle"
+            );
+            batch(&mut h, [press(far, PointerButton::Middle, false)]);
+            batch(&mut h, [primary_event(far, false)]);
+            h.run();
+            assert!(
+                PanelState::load(&h.ctx, id).unwrap().size().x < width.x - 10.,
+                "{case}"
+            );
+            close(camera(&h).center, expected);
+            assert_eq!(h.state().session.map().dungeon(), &model, "{case}");
+            assert_eq!(h.state().session.revision(), revision, "{case}");
+            assert_eq!(
+                h.state().session.map().retained_undo_depth(),
+                depth,
+                "{case}"
+            );
+            assert!(h.state().session.can_undo() && h.state().session.can_redo());
+            assert_eq!(
+                h.state()
+                    .canvas
+                    .selecting
+                    .selection(h.state().session.map_id()),
+                chosen
+            );
+            assert_eq!(h.state().session.clipboard(), Some(&copy));
+            let (new_frame, before) = h.state().canvas.drawn.unwrap();
+            let start = new_frame.center();
+            let end = start + vec2(18., 11.);
+            drag(&mut h, start, end);
+            close(
+                camera(&h).center,
+                before.center - (end - start) / before.zoom,
+            );
+            assert_eq!(h.state().session.map().dungeon(), &model, "{case}");
+            assert_eq!(h.state().session.revision(), revision, "{case}");
+            continue;
+        }
         batch(&mut h, [primary_event(far, false)]);
         batch(&mut h, [press(far, PointerButton::Middle, false)]);
         h.run();
