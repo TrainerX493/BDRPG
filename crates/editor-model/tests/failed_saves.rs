@@ -4,10 +4,12 @@
 
 #[path = "../../../tests/common/mod.rs"]
 mod common;
+mod refuse;
 
 use bdrpg::project::Found;
 use common::TestDir;
 use editor_model::Session;
+use refuse::refuse;
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -104,41 +106,11 @@ fn a_failed_save_changes_nothing(error: i32, copied: bool, failing: impl Fn(Save
 
 /// Runs `save` in a thread of its own, for which the system refuses all of these `calls`.
 fn refusing(calls: &[libc::c_long], error: i32, save: Save) {
-    let refuse = || {
-        let [load, jump, answer] = [
-            libc::BPF_LD | libc::BPF_W | libc::BPF_ABS,
-            libc::BPF_JMP | libc::BPF_JEQ | libc::BPF_K,
-            libc::BPF_RET | libc::BPF_K,
-        ]
-        .map(|code| code as u16);
-        // SAFETY: these only make a filter. It holds for this thread alone, and the kernel copies
-        // it before `prctl` returns.
-        unsafe {
-            // The first thing that a filter is given is the number of the call.
-            let mut filter = vec![libc::BPF_STMT(load, 0)];
-            for &call in calls {
-                filter.push(libc::BPF_JUMP(jump, call as u32, 0, 1));
-                filter.push(libc::BPF_STMT(
-                    answer,
-                    libc::SECCOMP_RET_ERRNO | error as u32,
-                ));
-            }
-            filter.push(libc::BPF_STMT(answer, libc::SECCOMP_RET_ALLOW));
-            let filter = libc::sock_fprog {
-                len: filter.len() as u16,
-                filter: filter.as_mut_ptr(),
-            };
-            // `prctl` reads every number after the first as this type.
-            let [no, yes, by_filter]: [libc::c_ulong; 3] = [0, 1, libc::SECCOMP_MODE_FILTER.into()];
-            // Without this, only root may set a filter.
-            let set = libc::prctl(libc::PR_SET_NO_NEW_PRIVS, yes, no, no, no);
-            assert_eq!(set, 0, "{}", io::Error::last_os_error());
-            let set = libc::prctl(libc::PR_SET_SECCOMP, by_filter, &filter);
-            assert_eq!(set, 0, "{}", io::Error::last_os_error());
-        }
+    let run = || {
+        refuse(calls, error);
         save();
     };
-    thread::scope(|scope| scope.spawn(refuse).join()).unwrap();
+    thread::scope(|scope| scope.spawn(run).join()).unwrap();
 }
 
 #[test]
