@@ -1,5 +1,6 @@
 //! Which cells and sides a stroke covers, from where the pointer went, the brush and Ctrl. It restates
 //! docs/UI.md, and asks neither the map nor the editor.
+use super::steps::brushes;
 use super::*;
 use editor_model::BrushSize;
 
@@ -73,7 +74,13 @@ impl Stroke {
         let Some((first, along_x)) = self.axis() else {
             return vec![from];
         };
-        let on_axis = |p: &(f32, f32)| if along_x { (p.0, from.1) } else { (from.0, p.1) };
+        let on_axis = |p: &(f32, f32)| {
+            if along_x {
+                (p.0, from.1)
+            } else {
+                (from.0, p.1)
+            }
+        };
         let after = self.points[first..].iter().map(on_axis);
         [from].into_iter().chain(after).collect()
     }
@@ -85,7 +92,8 @@ impl Stroke {
             BrushSize::Two => 0..=1,
             BrushSize::Three => -1..=1,
         };
-        to.clone().flat_map(move |z| to.clone().map(move |x| (x, z)))
+        to.clone()
+            .flat_map(move |z| to.clone().map(move |x| (x, z)))
     }
 
     pub fn cells(&self) -> BTreeSet<Corner> {
