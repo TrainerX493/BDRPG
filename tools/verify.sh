@@ -315,8 +315,8 @@ ROOTS
     diff <(sha256sum answers.bend map.bend subject.bend ../highest-support-162/subject.bend) <(head -n 4 maps.txt)
 )
 
-# PD1 (#162), proposed and not signed. The first three are what a signature would cover here, the
-# next four are PM1's and HS1's as the owner signed them. The same rules.
+# PD1 (#162), signed too. The first three are the files the owner signed here, the next four are
+# PM1's and HS1's, which that signature covers as well. The same rules.
 check_painted_doors() (
     cd verification/painted-doors-162 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
@@ -327,7 +327,7 @@ f9c4a1c3a2bc89b03a00158d3ff9825229a0166d5eb6becfa1d298b4b634d009  subject.bend
 b6d32ac76931fa678cda25f3c27142c67cf4561f0213b9e432e6cf0b3b16c364  ../painted-map-162/map.bend
 8fb4b197dd8f8980efa3f97ddda1f1015bfc5c979d18ed7775c5b0f7ac2a0574  ../painted-map-162/subject.bend
 ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
-a15d532d9db0d0b17e449de503dc1fc1f577201578e524a726a61ca0b08f3ed3  SOURCES.sha256
+b41c070c8303b6ed5fc5e70c3b9517760254b68ef720906bee4fa5395b5cf83d  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
@@ -335,7 +335,7 @@ ROOTS
     # All in git, so that a clean checkout has them too.
     cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
     sha256sum --strict --check SOURCES.sha256 || exit 1
-    # The page that explains the laws gives the hashes a signature would cover, and maps.txt
+    # The page that explains the laws gives the hashes the signature covers, and maps.txt
     # begins with those of the files that gave its answers.
     diff <(sha256sum {.,../painted-map-162}/{statements,map,subject}.bend ../highest-support-162/subject.bend | cut -c -64 &&
         sed -n 's/^  "base_sha256": "\(.*\)",$/\1/p' ../toolchains/bend-2.0.41/evidence.json) \

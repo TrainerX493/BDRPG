@@ -214,7 +214,7 @@ The model tries every whole place, which takes long on maps with fine steps. So 
 
 No difference was found.
 
-PM1 leaves out maps with doors. ([PD1](../painted-doors-162/README.md) is about those. It's proposed and not signed.) The second test there, `doors_change_no_ramp_height_or_lift`, puts doors into 61 of the 303 maps, in about half of the places where two tiles meet without a wall. The model's answers for those maps without the doors still fit:
+PM1 leaves out maps with doors. ([PD1](../painted-doors-162/README.md) is about those. The owner signed it on 2026-12-30.) The second test there, `doors_change_no_ramp_height_or_lift`, puts doors into 61 of the 303 maps, in about half of the places where two tiles meet without a wall. The model's answers for those maps without the doors still fit:
 
 | Compared, on the 61 maps with doors | How many |
 | --- | --- |

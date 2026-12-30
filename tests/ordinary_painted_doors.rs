@@ -695,9 +695,9 @@ struct Seen {
     higher: usize,
     both: usize,
     level: usize,
-    /// The two tiles are joined by a ramp, or a ramp is beside the way.
+    /// The two tiles are joined by a ramp, or they aren't and one of them has another ramp.
     door_ramps: usize,
-    beside_ramps: usize,
+    other_ramps: usize,
     /// Without ramps the size of the doorway would let the player through, or not, and here it's
     /// the other way.
     shut_by_ramp: usize,
@@ -814,7 +814,7 @@ fn check(map: &Map, answer: &str, seen: &mut Seen) -> BTreeMap<Face, bool> {
             } += 1;
             let through = has_ramp(way);
             seen.door_ramps += usize::from(through);
-            seen.beside_ramps += usize::from(!through && (on_ramp(at) || on_ramp(facing(way).0)));
+            seen.other_ramps += usize::from(!through && (on_ramp(at) || on_ramp(facing(way).0)));
             seen.shut_by_ramp += usize::from(fits && by_size && !is_open);
             seen.open_by_ramp += usize::from(fits && !by_size && is_open);
             // Counted from the door's own tile, the bar would be in the way after the step up.
@@ -889,7 +889,7 @@ fn ways_through_doors_match_the_bend_model() {
     assert!(seen.clear > 8_500 && seen.open > 3_300 && seen.shut > 3_200);
     assert!(seen.lower > 1_800 && seen.higher > 1_900, "{seen:?}");
     assert!(seen.both > 1_800 && seen.level > 850, "{seen:?}");
-    assert!(seen.door_ramps > 2_100 && seen.beside_ramps > 2_700);
+    assert!(seen.door_ramps > 2_100 && seen.other_ramps > 2_700);
     assert!(seen.shut_by_ramp > 350 && seen.open_by_ramp > 280);
     assert!(seen.from_higher > 320 && seen.no_bar > 270, "{seen:?}");
     assert!(seen.over > 150 && seen.beneath > 25 && seen.too_wide > 800);

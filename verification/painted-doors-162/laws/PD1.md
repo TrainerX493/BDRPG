@@ -1,6 +1,6 @@
 # PD1: doors on a painted map
 
-**Proposed. Not signed.**
+**Signed by the owner on 2026-12-30** ([comment](https://github.com/TrainerX493/BDRPG/pull/412#issuecomment-8227614796)), for the Bend model.
 
 All three laws are proved, for the Bend model. The [README](../README.md) says how the proof goes, how to check it again and what else was checked.
 
@@ -10,11 +10,11 @@ A door is painted on one side of one tile. Its frame stands on the floor of that
 
 A door joins two tiles as an opening does. So on a map with doors, the ramps, heights and lifts are what [PM1](../../painted-map-162/laws/PM1.md) says for the same map without them. That isn't a law here. It's how these maps are put together, and [the ordinary test](../README.md#the-model-and-the-game) checks it in the game. What a door can do is shut a way.
 
-1. **Open where the player fits.** The way between two tiles is open exactly when they are joined and the player fits through each door on it. A door without a bar lets every player through. Under a bar, the head must never get above the start of the bar, all the way through the frame. Every height that the feet pass counts, lifts included (over a low frame, [at whole steps only](#over-the-frame-or-beneath-it)). Touching the frame does no harm. And no door anywhere else on the map closes the way. (A body wider than the doorway meets the posts. It can only go [over the whole frame or beneath it](#over-the-frame-or-beneath-it).)
-2. **Without ramps, a doorway as big as the player is enough.** If neither of the two tiles has a ramp, the way is open exactly when they are joined and, for each door on it, the body is no wider than the doorway, and the player is no taller than the doorway or the door has no bar. So a doorway as big as the player is open on any step, whichever of the two tiles the door is painted on.
+1. **Open where the player fits.** The way between two tiles is open exactly when they are joined and the player fits through each door on it. A door without a bar lets every player through who is no wider than the doorway. Under a bar, the head must never get above the start of the bar, all the way through the frame. Every height that the feet pass counts, lifts included (over a low frame, [at whole steps only](#over-the-frame-or-beneath-it)). Touching the frame does no harm. And no door anywhere else on the map closes the way. (A body wider than the doorway meets the posts. It can only go [over the whole frame or beneath it](#over-the-frame-or-beneath-it).)
+2. **Without ramps, a doorway as big as the player is enough.** If neither of the two tiles has a ramp, the way is open exactly when they are joined and, for each door on it, the body is no wider than the doorway, and the player is no taller than the doorway or the door has no bar. So a doorway as big as the player is open on any step, whichever of the two tiles the door is painted on. (A frame without any height counts as no frame. The game has none.)
 3. **Only ramps beside the way can shut a door, and only if they climb far.** On its own, a ramp through the door, or straight on from it, never does. Look at the two tiles to the left of the way and the two to the right, and at the ramps that lead up to them from the door's own two tiles around the end of the door. How far they get above the higher one of the door's tiles is the climb. They lift the player by at most a share of it: the climb times half the body's width over the width of a tile. That is **an eighth of the climb** at the default sizes. If each door on the way has that much to spare above the player, or no bar, the way between two joined tiles is open for a body no wider than the doorways.
 
-For the sizes that the first law covers, the second and the third follow from it. They are here because they say it in a painter's words, and because they check the first one. Where neither tile has a ramp, the second law says exactly which ways are open. So if the first law and the model both had a frame or its opening at the wrong height there, the second one would be false. But if `on_way` and the model both had a door on the wrong edge, all three would still be true. So read `on_way` before signing.
+For the sizes that the first law covers, the second and the third follow from it. They are here because they say it in a painter's words, and because they check the first one. Where neither tile has a ramp, the second law says exactly which ways are open. So if the first law and the model both had a frame or its opening at the wrong height there, the second one would be false. But if `on_way` and the model both had a door on the wrong edge, all three would still be true. That is why `on_way` has to be read by itself.
 
 **What the third law means for painting.** The default doorway has 400 mm to spare, so ramps can't shut a default door unless they climb more than 3,200 mm, or **1.28**. One ramp rises by 0.7 at most, so it takes two in a row around a corner. A doorway of 2,237.5 mm or more has room for two of the highest ramps, and ramps never climb farther beside a way. ([any_ramps.bend](../any_ramps.bend) proves that last part.) Such a door stays open whatever ramps are painted, as [at_work.bend](../at_work.bend) proves from the law. If ramps do shut a door, there are three ways out: lower ramps, a higher doorway, or painting the door on the lower tile, if the step is high enough to leave it without a bar.
 
@@ -71,7 +71,7 @@ The laws take these as given. The proof shows what follows from them, not that t
 
 - **"Count from higher tile"** is `higher` in `start`. The second law says it once more on its own: a doorway as big as the player is open on any step. A game that counts from the door's own tile breaks all three laws.
 - **"Only the opening"** is `end`, the top of the frame, and the last line of `start`, the foot of the posts. Both count from the door's own tile. No bar from a step of 0.32 follows from `end` and `start` at the default sizes. A game that moves the whole frame or its top up breaks all three laws. One that moves only the posts breaks the first two, but only for a body wider than the doorway, so nobody notices it by walking at the default sizes.
-- **These definitions are what a signature covers.** The proof can't tell whether they are the rule that was meant. It shows that the model follows them.
+- **These definitions are what the signature covers.** The proof can't tell whether they are the rule that was meant. It shows that the model follows them.
 - **What a door looks like isn't in the laws.** They are about walking. That a door without a bar shows two posts and an open top is checked by an ordinary test, [door_openings.rs](../../../tests/door_openings.rs), on the same blocks that the game draws.
 
 ## Exact statements
@@ -279,7 +279,7 @@ def Slim(size: D.Size) -> Type:
   L.AtMost((body + body + thick : Nat), half)
 ```
 
-A signature would cover exactly these files:
+The signature covers exactly these files:
 
 | File | SHA-256 | Holds |
 | --- | --- | --- |
@@ -304,7 +304,7 @@ These are the definitions in `statements.bend`, in order. They mention no blocks
 - **Feet** (`Feet`). Where the player stands at a place, by PM1, or any height on a lift there.
 - **In the frame** (`InFrame`). From the place where the front of the body comes to the frame to the place where its back leaves it. The edge between the tiles is halfway, and the frame reaches half its thickness to each side of it.
 - **Fits** (`Under`, `Over`, `Fits`). Nothing is in the way, or the head never gets above its start, or the feet never get below its end.
-- **Passes** (`Bare`, `Passes`). The body is no wider than the doorway. And the door has no bar, or the player is no taller than the doorway, with `more` to spare. In the second law `more` is 0. In the third it's the share. `Bare` says when there is no bar: one doorway's height above the higher tile is the frame's top, or above it. That is written out here once more, without `start` and `end`, so that the second and the third law check those two.
+- **Passes** (`Bare`, `Passes`). The frame has no height. Or the body is no wider than the doorway, and the door has no bar, or the player is no taller than the doorway, with `more` to spare. In the second law `more` is 0. In the third it's the share. `Bare` says when there is no bar: one doorway's height above the higher tile is the frame's top, or above it. That is written out here once more, without `start` and `end`, so that the second and the third law check those two.
 - **Climb** (`beside`, `Climbs`, `share`). Around the corner at each end of the door's edge, on the left and on the right, PM1's `highest` gives the highest of the four tiles there that ramps lead to from one of the door's two tiles. `climb` is at least as much as any of them is above the higher one of those two. The share is `climb` times half the body's width over a tile's width.
 - **What the laws ask for** (`Sound`, `Tall`, `Slim`). See the top of this page.
 
