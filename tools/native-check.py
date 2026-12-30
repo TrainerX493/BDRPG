@@ -489,7 +489,7 @@ def standard(check):
         check.settle()
         check.capture(f"5-{key.lower()}")
         blank = sum(all(strip(now, row) == blank_line for row in rows) for now in samples)
-        moved = any(now != still for now in samples)
+        moved = any(strip(now, row) != strip(still, row) for now in samples for row in rows)
         check.record("samples", key=key, taken=len(samples), blank=blank)
         if not moved:
             raise AssertionError(f"{key} didn't move the view")
