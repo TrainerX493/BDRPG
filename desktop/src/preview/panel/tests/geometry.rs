@@ -582,7 +582,7 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
             ("Preview", "Preview"),
             ("Front", "Front"),
             ("Fit", "Fit"),
-            ("Frame selected", "Frame selected"),
+            ("Frame selected", "Frame"),
             ("Isometric view", "Iso"),
         ] {
             assert!(rect.contains_rect(h.get_by_label(label).rect()));
@@ -605,7 +605,7 @@ fn geometry_controls_fit_the_narrow_short_dock_and_resize_the_texture() {
             ("Preview", "Preview"),
             ("Isometric", "Isometric"),
             ("Fit", "Fit"),
-            ("Frame selected", "Frame selected"),
+            ("Frame selected", "Frame"),
             ("Isometric view", "Iso"),
         ] {
             assert!(rect.contains_rect(h.get_by_label(label).rect()));
@@ -2221,5 +2221,7 @@ fn geometry_frame_selected_refuses_stale_unsupported_and_held_target_changes() {
             .get_by_label("Frame selected")
             .accesskit_node()
             .is_disabled());
+        click(&mut h, "Frame selected");
+        assert_eq!(image(&h).0.camera, framed.camera);
     }
 }

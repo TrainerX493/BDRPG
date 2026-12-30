@@ -2254,7 +2254,7 @@ mod tests {
             let (image, effective) =
                 render_orthographic(&map, dungeon.layout(), view, size, Some(camera)).unwrap();
             assert_eq!(effective, camera);
-            assert!(image.pixels.iter().any(|&p| p == CUSTOM_SURFACE));
+            assert!(image.pixels.contains(&CUSTOM_SURFACE));
         }
     }
 }

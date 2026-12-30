@@ -737,8 +737,17 @@ impl Geometry {
                             |ui| {
                                 let frame = ui.add_enabled(
                                     allowed && pictured && selected.is_ok(),
-                                    Button::new("Frame selected"),
+                                    Button::new("Frame"),
                                 );
+                                // Fit and Frame must both fit even a short, narrow dock.
+                                // Keep the explicit command name for accessibility and help.
+                                frame.widget_info(|| {
+                                    egui::WidgetInfo::labeled(
+                                        egui::WidgetType::Button,
+                                        frame.enabled(),
+                                        "Frame selected",
+                                    )
+                                });
                                 match selected {
                                     Ok(_) => frame
                                         .on_hover_text("Frame the selected authored object in this Geometry view.")
@@ -885,6 +894,12 @@ impl Geometry {
         );
         self.render(ui, session, raster);
         if let Some((_, Some(texture))) = &self.image {
+            if !pictured && selected.is_ok() {
+                // The header was drawn before the fresh picture. Repaint
+                // once so the newly available Frame action is enabled
+                // without waiting for another pointer/key event.
+                ui.ctx().request_repaint();
+            }
             egui::Image::new((texture.id(), size)).paint_at(ui, rect);
             if let Some((key, _)) = self.image.as_ref() {
                 let owner = WheelOwner {
