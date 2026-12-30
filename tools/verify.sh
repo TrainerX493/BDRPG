@@ -315,6 +315,35 @@ ROOTS
     diff <(sha256sum answers.bend map.bend subject.bend ../highest-support-162/subject.bend) <(head -n 4 maps.txt)
 )
 
+# PD1 (#162), signed too. The first three are the files the owner signed here, the next four are
+# PM1's and HS1's, which that signature covers as well. The same rules.
+check_painted_doors() (
+    cd verification/painted-doors-162 || exit 1
+    sha256sum --strict --check - <<'ROOTS' || exit 1
+47b70b08b709cc4a29d3d49b0ad4ba74dd6d3166590fbfcc959a70672d4c2dec  statements.bend
+8b699e98a664fda49a43470edb952b2005b5deb8d0859f50f491979156a1b37f  map.bend
+f9c4a1c3a2bc89b03a00158d3ff9825229a0166d5eb6becfa1d298b4b634d009  subject.bend
+8ca98746a63769651db7f2834d8589b338feefb9ea77c559a9d5fca7452de707  ../painted-map-162/statements.bend
+b6d32ac76931fa678cda25f3c27142c67cf4561f0213b9e432e6cf0b3b16c364  ../painted-map-162/map.bend
+8fb4b197dd8f8980efa3f97ddda1f1015bfc5c979d18ed7775c5b0f7ac2a0574  ../painted-map-162/subject.bend
+ac5f12737b9bccb926316371473c5e73a73e3f3dcf99b69478c7e6f5d78ce353  ../highest-support-162/subject.bend
+b41c070c8303b6ed5fc5e70c3b9517760254b68ef720906bee4fa5395b5cf83d  SOURCES.sha256
+ROOTS
+    # Exactly these regular files, no links.
+    diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
+        <(find . ! -type d ! -path ./README.md ! -path ./SOURCES.sha256 -printf '%y %P\n' | sort) || exit 1
+    # All in git, so that a clean checkout has them too.
+    cut -c 67- SOURCES.sha256 | xargs git ls-files --error-unmatch > /dev/null || exit 1
+    sha256sum --strict --check SOURCES.sha256 || exit 1
+    # The page that explains the laws gives the hashes the signature covers, and maps.txt
+    # begins with those of the files that gave its answers.
+    diff <(sha256sum {.,../painted-map-162}/{statements,map,subject}.bend ../highest-support-162/subject.bend | cut -c -64 &&
+        sed -n 's/^  "base_sha256": "\(.*\)",$/\1/p' ../toolchains/bend-2.0.41/evidence.json) \
+        <(sed -n 's/^| .* | `\([0-9a-f]\{64\}\)` | .*/\1/p' laws/PD1.md) || exit 1
+    diff <(sha256sum answers.bend map.bend subject.bend ../painted-map-162/{answers,map,subject}.bend ../highest-support-162/subject.bend) \
+        <(head -n 7 maps.txt)
+)
+
 # MH1 (#161), signed too. The first two are the exact files the owner signed. The same rules,
 # with the answers in histories.txt.
 check_map_work() (
@@ -418,6 +447,7 @@ step "Bend abstract first-contact visit-order proof sources" python3 -IB tools/c
 step "Bend highest support proof sources" check_highest_support
 step "Bend saving proof sources" check_unseen_work
 step "Bend painted map proof sources" check_painted_map
+step "Bend painted doors proof sources" check_painted_doors
 step "Bend map work proof sources" check_map_work
 step "Bend given numbers proof sources" check_given_numbers
 step "Bend answers for the game" check_production_answers
