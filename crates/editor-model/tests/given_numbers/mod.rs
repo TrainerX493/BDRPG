@@ -184,6 +184,8 @@ struct Story {
     /// What isn't on the map any more, and what took it away.
     lost: BTreeMap<Id, &'static str>,
     lost_when_saved: BTreeMap<Id, &'static str>,
+    /// How many Undos in a row there were, each with something to undo.
+    undone: usize,
 }
 
 impl Story {
@@ -203,6 +205,7 @@ impl Story {
             new: Vec::new(),
             lost: BTreeMap::new(),
             lost_when_saved: BTreeMap::new(),
+            undone: 0,
         }
     }
 
@@ -284,8 +287,22 @@ impl Story {
                 }
             }
         }
+        if word != "U" {
+            self.undone = 0;
+        }
         self.asked.push(word);
         heard
+    }
+
+    /// Undo or Redo. `some` if by the reference there is something to undo or redo.
+    fn travel(&mut self, undo: bool, some: bool, seen: &mut Seen) {
+        let (word, name) = if undo { ("U", "Undo") } else { ("D", "Redo") };
+        let heard = self.step(word.into());
+        saw_all(seen, name, &heard, ["back", "changed", "gone"]);
+        if undo && !some && self.undone == UNDO_LIMIT && heard.is_empty() {
+            saw(seen, "Undo: stops after 50 steps".into());
+        }
+        self.undone += usize::from(undo && some);
     }
 
     /// The map of the game after the last step: the numbers that the model has, and no others, each
@@ -419,16 +436,20 @@ fn saw_all(seen: &mut Seen, name: &str, heard: &[Heard], verbs: [&str; 3]) {
     }
 }
 
-/// Fails if something in the list never came up. `| a | b` stands for what comes before the colon
-/// with each of these.
+/// Fails if something in the list never came up. `a | b` stands for both, with what comes before the
+/// colon, and `*` for each kind that has numbers.
 fn all_came_up(seen: &Seen, every: &str) {
+    let mut never = BTreeSet::new();
     for line in every.trim().lines() {
         let (name, every) = line.split_once(": ").unwrap();
         for what in every.split(" | ") {
-            let what = format!("{name}: {what}");
-            assert!(seen.contains_key(&what), "never came up: {what}");
+            for kind in &KINDS[..5] {
+                never.insert(format!("{name}: {}", what.replace('*', kind)));
+            }
         }
     }
+    never.retain(|what| !seen.contains_key(what));
+    assert!(never.is_empty(), "never came up: {never:#?}");
 }
 
 /// What the project file has of a map.
@@ -466,8 +487,8 @@ enum Step {
     },
 }
 
-const EDITOR: std::ops::Range<u64> = 1_611..1_627;
-const STEPS: usize = 220;
+const EDITOR: std::ops::Range<u64> = 1_611..1_631;
+const STEPS: usize = 260;
 
 /// This one ends with more changes than Undo keeps, and then as many Undos.
 fn long(seed: u64) -> bool {
@@ -486,20 +507,19 @@ impl Tie {
             last_filed: 0,
             seen: Seen::new(),
         };
-        // What the project has that was saved, before any Session opened it. One change of a new
-        // map makes the same, as files.bend proves.
+        // What the project has that was saved, before any Session opened it.
         let maps = tie.editor.maps.iter();
         let maps: Vec<_> = maps.map(|(&id, map)| (id, map.now.map.clone())).collect();
         for (id, map) in maps {
             tie.add_map(id, &map, model);
         }
-        tie.save();
-        tie.open();
+        tie.file();
         tie.compare();
         tie
     }
 
-    /// A new story, of a map that begins with this.
+    /// A new story, of a map that begins with this and has nothing to undo. One change of a new map
+    /// that is then saved and opened makes the same, as files.bend proves.
     fn add_map(&mut self, id: MapId, map: &Authored, model: Option<&BTreeMap<&str, Said>>) {
         let name = format!("{}.{}", self.history, self.stories.len() + 1);
         let mut story = Story::new(name, model);
@@ -508,6 +528,8 @@ impl Tie {
         self.born.insert(id, born.collect());
         let wants = all.into_iter().map(|(id, record)| Want::New(id, record));
         story.change(wants.collect(), true);
+        story.step("S".into());
+        story.step("X".into());
         self.story.insert(id, self.stories.len());
         self.stories.push(story);
     }
@@ -520,9 +542,13 @@ impl Tie {
             .collect()
     }
 
-    /// The reference and the model hear that everything was saved.
+    /// The model and the reference hear that everything was saved.
     fn save(&mut self) {
         self.each("S");
+        self.file();
+    }
+
+    fn file(&mut self) {
         let maps = self.editor.maps.iter();
         let filed = maps.map(|(&id, map)| {
             let filed = Filed {
@@ -575,7 +601,7 @@ impl Tie {
         };
         let before = next(self);
         let heard = self.open();
-        let name = if save { "Open" } else { "Open, not saved" };
+        let name = ["Open again, not saved", "Open again"][usize::from(save)];
         for (id, heard) in heard {
             saw_all(&mut self.seen, name, &heard, ["back", "changed", "gone"]);
             let next = self.stories[self.story[&id]].next;
@@ -660,9 +686,9 @@ impl Tie {
             // During a drag they only end it.
             Command::Undo | Command::Redo if drag.is_none() => {
                 let undo = matches!(command, Command::Undo);
-                let (word, name) = if undo { ("U", "Undo") } else { ("D", "Redo") };
-                let heard = self.stories[self.story[&self.editor.open]].step(word.into());
-                saw_all(&mut self.seen, name, &heard, ["back", "changed", "gone"]);
+                let here = self.editor.here();
+                let some = !(if undo { &here.past } else { &here.future }).is_empty();
+                self.stories[self.story[&self.editor.open]].travel(undo, some, &mut self.seen);
             }
             _ => {}
         }
@@ -717,9 +743,38 @@ impl Tie {
     }
 }
 
-/// Everything that has to come up in the editor, by what the model says of the open map.
+/// Everything that has to come up in the editor, by what the model says of the open map. "Rest" is
+/// what has no number.
 const EVERY: &str = "
 Floor: floor new | floor changed | side changed | portal changed | rest changed | nothing | refused
+Erase: floor gone | side gone | portal gone | anchor gone | rest changed | nothing
+Wall: side new | side changed | nothing
+Door: side new | side changed | nothing
+Opening: side new | side changed | nothing
+Clear: side gone | nothing
+Fill: floor new | floor gone | side gone | portal gone | anchor gone | rest changed | refused
+Paste: floor new | side new | portal new | rest changed | nothing | refused
+Delete: floor gone | side gone | portal gone | anchor gone | rest changed | refused
+Cut: floor gone | side gone | portal gone | anchor gone | rest changed | refused
+WallHeight: rest changed | nothing | refused
+OuterWalls: rest changed | nothing
+Start: rest changed | nothing | refused
+Facing: rest changed | nothing | refused
+Smooth: rest changed | nothing | refused
+Undo: floor back | side back | portal back | anchor back
+Undo: floor changed | side changed | portal changed | rest changed
+Undo: floor gone | side gone | portal gone | nothing | stops after 50 steps
+Redo: floor back | side back | portal back
+Redo: floor changed | side changed | portal changed | rest changed
+Redo: floor gone | side gone | portal gone | nothing
+Open again: nothing
+Open again, not saved: floor back | side back | portal back | anchor back
+Open again, not saved: floor changed | side changed | portal changed | rest changed
+Open again, not saved: floor gone | side gone | portal gone | nothing | floor numbers free again
+New after Undo: floor | side | portal
+New after Redo: floor | side | portal
+New after a removal: floor | side | portal
+New after opening: floor | side | portal
 ";
 
 /// Walls that come and go around one floor, more often than Undo goes back, and then all of it back
@@ -746,6 +801,46 @@ fn many_changes(map: &Authored) -> VecDeque<Step> {
     steps
 }
 
+/// New floors, sides and portals right after the last ones went. Left to chance, some of it would
+/// hardly come up.
+fn once_more(open: MapId, random: &mut Random) -> VecDeque<Step> {
+    let beside = (SPAN * (1 + random.below(2) as i32), 0);
+    let copied = Picked {
+        area: EVERYWHERE,
+        levels: Some((0, 120)),
+        floors: true,
+        sides: true,
+    };
+    let there = Picked {
+        area: Area {
+            min: beside,
+            max: (beside.0 + SPAN - 1, SPAN),
+        },
+        ..copied
+    };
+    let delete = [Command::Ask(there), Command::Confirm { cut: false }].map(Step::Do);
+    let level = Command::Level(0);
+    let paste = [level, Command::Copy(copied), Command::Paste(beside)].map(Step::Do);
+    let (undo, redo) = (Step::Do(Command::Undo), Step::Do(Command::Redo));
+    let mut steps = vec![Step::Do(Command::Cancel)];
+    steps.extend(delete.iter().chain(&paste));
+    match random.below(5) {
+        0 => steps.push(undo),
+        1 => steps.extend(delete),
+        2 => steps.extend(delete.into_iter().chain([undo, redo])),
+        kind => {
+            steps.extend(if kind == 3 {
+                vec![undo]
+            } else {
+                delete.to_vec()
+            });
+            steps.extend([Step::Reopen { save: true }, Step::Do(Command::Open(open))]);
+        }
+    }
+    steps.extend(paste);
+    steps.into()
+}
+
 fn play(seed: u64, model: Option<&BTreeMap<&str, Said>>) -> Tie {
     let mut random = Random(seed);
     let mut tie = Tie::new(seed, &mut random, model);
@@ -754,15 +849,21 @@ fn play(seed: u64, model: Option<&BTreeMap<&str, Said>>) -> Tie {
         if long(seed) && at == 20 {
             next = many_changes(tie.editor.map());
         }
-        let step = next.pop_front().unwrap_or_else(|| {
-            if random.one_in(25) {
-                Step::Reopen {
-                    save: random.one_in(2),
-                }
+        if next.is_empty() {
+            next = if random.one_in(50) {
+                once_more(tie.editor.open, &mut random)
+            } else if random.one_in(25) {
+                let save = random.one_in(2);
+                [Step::Reopen { save }].into()
             } else {
-                Step::Do(tie.editor.next(&mut random))
-            }
-        });
+                [Step::Do(tie.editor.next(&mut random))].into()
+            };
+        }
+        let step = next.pop_front().unwrap();
+        if matches!(step, Step::Do(Command::Confirm { .. })) && tie.editor.asked.is_none() {
+            // There was nothing to delete, so there is no question.
+            continue;
+        }
         let written = format!("{step:?}");
         let _context = Context(seed, at, &written);
         tie.act(step, model);
@@ -825,7 +926,7 @@ fn write_numbers_for_the_bend_model() {
     let path = concat!(env!("CARGO_TARGET_TMPDIR"), "/given-numbers.txt");
     let editor = on_every_core(EDITOR, |seed| play(seed, None));
     let editor = editor.iter().flat_map(|(_, tie)| &tie.stories);
-    let text: String = editor.map(Story::finished).collect();
-    std::fs::write(path, text).unwrap();
+    let editor: String = editor.map(Story::finished).collect();
+    std::fs::write(path, editor + &requests::write()).unwrap();
     println!("{path}");
 }
