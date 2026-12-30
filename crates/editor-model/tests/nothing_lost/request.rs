@@ -163,7 +163,10 @@ impl Tie {
                     return Err(LOCKED);
                 }
                 let way = |from, to_| [at(to(from)), at(to(to_))].concat();
+                // By where they go, since a question can't depend on which portal has which number.
                 let portals = clip.portals.iter().map(|&(from, to)| way(from, to));
+                let portals: BTreeSet<_> = portals.zip(0..).collect();
+                let portals = portals.into_iter().map(|(way, _)| way);
                 let finishes = clip.finishes.iter();
                 let finishes = finishes
                     .map(|&(from, to, f)| [way(from, to), vec![index(&FINISHES, f)]].concat());

@@ -391,7 +391,7 @@ impl Story {
             let new = new.map(|one| (one.0 .1[0], self.named(one).1));
             let mut new: Vec<(u64, Vec<u64>)> = new.collect();
             // Those of the model. Without its answers, floors have the order in which it would add them.
-            // No question names a side or a portal.
+            // No question goes by the number of a side or a portal.
             let known = |((kind, which), _): &(&Key, &Vec<u64>)| *kind == letter && which[0] > last;
             let known = self.now.iter().filter(known);
             let mut known: Vec<_> = known
