@@ -2,8 +2,8 @@
 """Compare every picture two desktop builds draw: pictures.py BEFORE AFTER PROJECTS TOURS OUT
 
 Runs each build's --capture and --tour over the same projects and settings, each build on its own
-private headless Sway, and compares the results byte for byte. Sidecars are compared without the
-build's commit. PROJECTS holds the examples' projects (see README.md); TOURS is fixtures/.
+private headless Sway. Pictures and traces must match byte for byte, and sidecars in every field but
+the build's own commit and dirty flag. A run that fails, or leaves out a file, fails the comparison. PROJECTS holds the examples' projects (see README.md); TOURS is fixtures/.
 """
 import json, os, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -26,7 +26,9 @@ TOUR = ["--size", "1366x768", "--scale", "1", "--color-elevations", "on", "--tou
 
 
 def run(build, folder):
+    """Draw every case into the folder, and return what went wrong."""
     folder.mkdir()
+    wrong = []
     runtime = Path(tempfile.mkdtemp(prefix="cap.", dir="/tmp"))
     config = folder / "sway.conf"
     config.write_text("xwayland disable\noutput HEADLESS-1 mode 1920x1200 scale 1\ndefault_border none\n"
@@ -43,11 +45,21 @@ def run(build, folder):
         for name, args in jobs.items():
             done = subprocess.run([build, *args], cwd=projects, env=env, capture_output=True, text=True, timeout=300)
             if done.returncode:
-                print(f"{folder.name} {name}: exit {done.returncode}: {(done.stdout + done.stderr)[-300:]}")
+                wrong.append(f"{name}: exit {done.returncode}: {(done.stdout + done.stderr)[-300:]}")
     finally:
         sway.terminate()
         sway.wait()
         shutil.rmtree(runtime, ignore_errors=True)
+    expected = {f"{name}{suffix}" for name in cases for suffix in (".png", ".json")}
+    for tour in ("abbey-tour", "bridge-tour"):  # The editor writes the trace last, one line to a frame.
+        trace = folder / tour / "trace.jsonl"
+        frames = len(trace.read_text().splitlines()) if trace.exists() else 0
+        expected |= {f"{tour}/trace.jsonl"} | {f"{tour}/{n:04}{suffix}" for n in range(frames) for suffix in (".png", ".json")}
+    return [f"{folder.name} {w}" for w in wrong + [f"lacks {name}" for name in sorted(expected - files(folder))]]
+
+
+def files(folder):
+    return {str(p.relative_to(folder)) for p in folder.rglob("*") if p.suffix in (".png", ".json", ".jsonl")}
 
 
 def content(path):
@@ -57,9 +69,10 @@ def content(path):
 
 
 with ThreadPoolExecutor() as pool:
-    list(pool.map(run, (before, after), (out / "before", out / "after")))
-one, two = ({str(p.relative_to(d)) for p in d.rglob("*") if p.suffix in (".png", ".json", ".jsonl")} for d in (out / "before", out / "after"))
+    wrong = sum(pool.map(run, (before, after), (out / "before", out / "after")), [])
+one, two = files(out / "before"), files(out / "after")
 differ = [n for n in sorted(one & two) if content(out / "before" / n) != content(out / "after" / n)]
 print(f"{sum(n.endswith('.png') for n in one)} pictures among {len(one)} files on each side; "
       f"{len(one ^ two)} on one side only; {len(differ)} differ {differ[:20]}")
-sys.exit(bool(differ or one ^ two or not one))
+print("\n".join(wrong) or "Every run finished, with every file.")
+sys.exit(bool(differ or one ^ two or wrong))
