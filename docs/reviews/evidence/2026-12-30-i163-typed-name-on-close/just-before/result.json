@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "step": "open the editor",
+  "reason": null,
+  "editor_sha256": "c2139bfd68ca1bee6666bbd923b534a43ed203d5125db7970f3cbf90521f1697",
+  "project_sha256": "722ffa086456ba9bd1ab761a008116faf2a662124b02ab50d1ab48677de17a13",
+  "size": "1280x720",
+  "scale": 1,
+  "renderer": "pixman",
+  "editor_args": [],
+  "steps_sha256": "35e9fc0756abf2b1bee88044d72fe023afc21de003137da3b04f2060c480d79a",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+}
