@@ -4,7 +4,7 @@
 
 ## In plain words
 
-You draw a map: floors, walls, doors, openings, painted Steps and Ramps, portals, the Start. What is there stays as it is until you take it away or change it yourself. Take any map and do whatever you like to it, for as long as you like. This is always so:
+You draw a map: floors, walls, doors, openings, painted Steps and Ramps, and the Start. It can also have portals, which come with the file or a Paste. What is there stays as it is until you take it away or change it yourself. Take any map and do whatever you like to it, for as long as you like. This is always so:
 
 1. **Nothing else goes.** Of the tools, only Erase, Delete, Cut and a Fill on a floor take anything away. They take what you picked, and what needs something that isn't there any more. Everything else is still there: with the same number, in the same place, and the same in every other way. All the other tools take nothing away. They change only what you used them on and what goes along with it ([the whole list](#what-the-other-tools-may-change)).
 2. **What you pick is gone.** When you erase floors, or delete walls, doors or openings, they are really gone. They aren't moved somewhere else, and nothing new comes in their place. The game does this only at heights from −1.2 to 1.2. It refuses to erase anything higher or lower.
@@ -87,8 +87,8 @@ A signature would cover exactly these files:
 
 | File | SHA-256 |
 | --- | --- |
-| `statements.bend` | `5c264cfdbff48a780f145f71351e8a48b2e38528b0e72f180bdaa6a542e52383` |
-| `subject.bend` | `f682f8cbfb363714bbc199048e7978f3b2eddbe6c926d592b0d76332f446e628` |
+| `statements.bend` | `219c0ee3ecf79de0f327f5dc2ded8dd7c10a4858c06d0926f3a919d7f1c2a17a` |
+| `subject.bend` | `3b87a07f50454a24b0ebbbea011494a44216155153d5af81958b1abedb275e7d` |
 | Bend 2.0.41 `base.bend` | `bf00428ba6320fc92de5db11d2c2efd59ebbea8716b0ff8406b19e6f0a97676a` |
 
 The checker itself, `bend` and `bendtt.lean`, is pinned in the [toolchain lock](../../toolchains/bend-2.0.41/README.md).
@@ -105,7 +105,7 @@ The third law starts from a map that is in order. The game opens no others, and 
 - **That a tool does everything you asked for.** Only erasing has to work. An editor in which Floor or Wall does nothing would pass, and so would a Paste that leaves the walls out.
 - **Something new that you didn't ask for,** when you draw, paste or change a setting. An editor that puts one more floor in a free place would pass, and so would one that puts a second Start beside the first. The game has room for only one Start on a map, one Step or Ramp on a connection, and one value for each setting.
 - **Which cells and sides a brush, a Fill or a selection covers,** and which two floors a connection joins. The laws take them as given. An Erase brush that reaches one cell too far would pass, and so would a Fill that goes on behind a painted wall.
-- **When a tool has to refuse.** When two floors in one cell are at most 0.70 from the height that you paint at, and none is at that height itself, the game refuses the stroke. An editor that takes one of them would pass, and so would one that moves some of the floors and refuses the rest. The same goes for setting Steps or Ramps where the game skips the connection, because the floors are too far apart. That a refused change does nothing is in [MH1](../../map-work-161/laws/MH1.md).
+- **When a tool has to refuse.** When two floors that can be edited are in one cell, both at most 0.70 from the height that you paint at, and none is at that height itself, the game refuses the stroke. An editor that takes one of them would pass, and so would one that moves some of the floors and refuses the rest. The same goes for setting Steps or Ramps where the game skips the connection, because the floors are too far apart. That a refused change does nothing is in [MH1](../../map-work-161/laws/MH1.md).
 - **What a copy holds.** If Cut took a door and the copy didn't have it, the laws wouldn't notice. Neither would they notice a copy that is turned the wrong way.
 - **The question before Delete and Cut.** The laws say what goes, not that the editor tells you first. Today the question never names a painted Step or Ramp to a floor that you keep.
 - **The walls that Auto Wall adds.** They aren't on the map. The game works them out each time from what you drew, so they come and go as you draw.
@@ -116,14 +116,15 @@ The third law starts from a map that is in order. The game opens no others, and 
 
 ## Where the model and the game differ
 
-- **Floors that can't be edited.** No tool changes a floor above 1.2 or below −1.2. Delete and Cut refuse a selection with one in it, so there what you pick stays. The model has no such limit.
+- **Floors that can't be edited.** No tool changes a floor above 1.2 or below −1.2. Delete and Cut refuse a selection with one in it, so there what you pick stays. Such floors also don't count when the game looks for a near one. The model has no such limit. So it refuses a stroke over one of them and another near floor, where the game moves the other one.
 - **Where the grid starts and ends.** In the model cells and heights count from 0 up, without an end. In the game they also go below 0, and they end far out. Any map of the game fits into the model when you start counting far enough out.
 - **The end of the numbers.** In the game the last number is 18,446,744,073,709,551,615. After it the editor adds nothing new of that kind. The model has no last number.
+- **A very large Fill.** The game refuses a Fill that would add more than 1,000,000 floors. The model takes any number.
 - **Heights of walls.** The game refuses a wall height that the doors don't fit under, and one that is too large. The model takes any.
 - **Older ramp requests in a copy.** In the game a pasted floor also gets the request of the floor that was copied. In the model it doesn't. Either way it's something new, on a new floor.
 - **Connections.** In the game a Step or a Ramp is always between two floors in cells side by side. The model takes any two floors for Finish only and Smooth uphill.
 - **Custom Surfaces and their anchors.** No tool makes, changes or removes them. In the game an anchor on a Custom Surface goes when the Surface goes. The model has no request that removes one. It has one request for all settings, and that one could also change a Surface.
-- **Requests that no tool makes.** The code can also move a floor to another cell, take one portal, one anchor or the Start away, and add a Custom Surface or an anchor. The model has none of these. The code also has a brush that takes sides away, but no button for it. In the model that is an Erase with only sides.
+- **Requests that no tool makes.** The code can also move a floor to another cell, take one portal, one anchor or the Start away, and add a portal by itself, a Custom Surface or an anchor. The model has none of these. The code also has a brush that takes sides away, but no button for it. In the model that is an Erase with only sides.
 - **Files that aren't in order,** such as one with a door where no floor is. The game doesn't open them. The model does, and the first, second and fourth law hold there too. But there the first lets every Erase take a door that never had a floor.
 
 In both, Undo goes back 50 steps, a change leaves nothing to redo, and a change that changes nothing is no step.

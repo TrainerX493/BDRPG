@@ -280,17 +280,91 @@ impl Tie {
     }
 }
 
-/// Many small changes, and Undo until the editor has nothing left. Then one more, and a few Redos.
+/// Changes that are as good as any where only the steps matter. `n` and `n + 1` are different ones.
+fn small(n: usize) -> Do {
+    Do::WallHeight([2_500, 3_000, 3_500][n % 3])
+}
+
+/// More changes than Undo keeps, on one map while another has some of its own. All that is kept is
+/// undone, redone and undone again, with one more of each. Then a change comes in place of some of it.
 pub fn many_changes(tie: &mut Tie, model: Option<&BTreeMap<&str, Said>>) {
-    for n in 0..UNDO_LIMIT + 10 {
-        let mm = [2_500, 3_000, 3_500][n % 3];
-        tie.act(&Do::WallHeight(mm), model);
+    let here = tie.open;
+    let other = *tie.maps.keys().find(|&&map| map != here).unwrap();
+    let mut act = |times: usize, step: &dyn Fn(usize) -> Do| {
+        for n in 0..times {
+            tie.act(&step(n), model);
+        }
+    };
+    act(1, &|_| Do::Open(other));
+    act(5, &small);
+    act(3, &|_| Do::Undo);
+    act(1, &|_| Do::Open(here));
+    act(UNDO_LIMIT + 10, &small);
+    act(1, &|_| Do::Open(other));
+    act(3, &|_| Do::Redo);
+    act(4, &|_| Do::Undo);
+    act(1, &|_| Do::Open(here));
+    for step in [Do::Undo, Do::Redo, Do::Undo, Do::Redo] {
+        act(UNDO_LIMIT + 1, &|_| step.clone());
     }
-    while tie.session.can_undo() {
-        tie.act(&Do::Undo, model);
+    act(30, &|_| Do::Undo);
+    act(10, &|_| Do::Redo);
+    act(1, &|_| Do::AutoWall(false));
+    act(1, &|_| Do::AutoWall(true));
+    act(1, &|_| Do::Redo);
+    act(33, &|_| Do::Undo);
+}
+
+/// Undo and Redo right after each thing that has to leave them alone, and after the two that don't.
+pub fn in_between(tie: &mut Tie, model: Option<&BTreeMap<&str, Said>>) {
+    let here = tie.open;
+    let whole = Picked {
+        area: EVERYWHERE,
+        levels: Some(ends()),
+        floors: true,
+        sides: true,
+    };
+    let stroke = Stroke::over(Tool::Erase, (0, 0, 0), (3, 3), FINISHES[0]);
+    let let_go = |how| Do::LetGo(stroke.clone(), how);
+    // Two floors with nothing around them. The second time it changes nothing.
+    let again = Do::Draw(Stroke::over(
+        Tool::Floor,
+        (-14, -14, 0),
+        (-13, -14),
+        FINISHES[0],
+    ));
+    let other = |tie: &Tie| *tie.maps.keys().find(|&&map| map != here).unwrap();
+    let last = |tie: &Tie| *tie.maps.keys().last().unwrap();
+    // Each of these comes twice, first before an Undo and then before its Redo.
+    let between = |tie: &Tie, n: usize| match n {
+        0 => vec![Do::AddMap],
+        1 => vec![Do::Start(tie.story().last('F') + 1)],
+        2 => vec![again.clone()],
+        3 => vec![let_go('E'), let_go('U'), let_go('R')],
+        4 => vec![Do::Copy(whole, 0), Do::Turn { mirror: true }],
+        5 => vec![Do::Save],
+        6 => vec![Do::Open(other(tie)), Do::Open(here)],
+        7 => {
+            let (there, back) = (Do::Open(other(tie)), Do::Open(here));
+            vec![there, small(0), small(1), Do::Undo, Do::Redo, back]
+        }
+        _ => vec![Do::DeleteMap(last(tie))],
+    };
+    tie.act(&again, model);
+    for n in 0..9 {
+        tie.act(&small(n), model);
+        for step in [Do::Undo, Do::Redo] {
+            for step in between(tie, n) {
+                tie.act(&step, model);
+            }
+            tie.act(&step, model);
+        }
     }
-    tie.act(&Do::Undo, model);
-    for _ in 0..5 {
-        tie.act(&Do::Redo, model);
+    let lost = [small(0), small(1), Do::Undo, small(2), Do::Redo, Do::Undo];
+    for save in [true, false] {
+        let opened = [Do::Reopen { save }, Do::Redo, Do::Undo];
+        for step in lost.iter().chain(&opened) {
+            tie.act(step, model);
+        }
     }
 }

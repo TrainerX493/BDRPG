@@ -20,27 +20,17 @@ impl Tie {
         said: Result<bool, String>,
     ) {
         let differs = before != after;
-        let undone = self.stories[self.maps[&self.open]].undone;
+        let refused = request.is_err() || said.is_err();
+        self.count_steps(step, differs, refused);
         let name = match step {
             Do::Draw(stroke) => stroke.name(),
             Do::Delete { cut: true, .. } => "Cut".into(),
             Do::Uphill(..) => "Smooth uphill".into(),
-            Do::Undo if differs => {
-                if undone + 1 == UNDO_LIMIT {
-                    self.saw("Undo: the 50th in a row".into());
-                }
-                self.story_mut().undone += 1;
-                "Undo".into()
-            }
-            Do::Undo if undone == UNDO_LIMIT => "Undo, the 51st".into(),
             _ => {
                 let written = format!("{step:?}");
                 written.split(['(', ' ']).next().unwrap().into()
             }
         };
-        if !matches!(step, Do::Undo) {
-            self.story_mut().undone = 0;
-        }
         match request {
             Err(why) => self.saw(format!("{name}: refused, {why}")),
             Ok(None) if !matches!(step, Do::Undo | Do::Redo) => {
@@ -78,6 +68,86 @@ impl Tie {
                 }
                 self.look(&name, request, before, after);
             }
+        }
+    }
+
+    /// How far Undo and Redo go, and what they come after.
+    fn count_steps(&mut self, step: &Do, differs: bool, refused: bool) {
+        let here = self.maps[&self.open];
+        let mut others = self.maps.values().filter(|&&story| story != here);
+        let full = others.any(|&story| self.stories[story].steps.there[0] == UNDO_LIMIT);
+        let steps = &mut self.stories[here].steps;
+        let mut saw = Vec::new();
+        let between = match step {
+            Do::Undo | Do::Redo => {
+                let back = usize::from(matches!(step, Do::Redo));
+                let name = ["Undo", "Redo"][back];
+                let row = if steps.row.0 == name { steps.row.1 } else { 0 };
+                if differs {
+                    steps.row = (name, row + 1);
+                    steps.there[back] -= 1;
+                    steps.there[1 - back] += 1;
+                    let since = std::mem::take(&mut steps.since);
+                    saw.extend(since.iter().map(|what| format!("{name}: after {what}")));
+                    if full {
+                        saw.push(format!("{name}: with 50 steps on another map"));
+                    }
+                    if row + 1 == UNDO_LIMIT {
+                        saw.push(format!("{name}: the 50th in a row"));
+                        if steps.redone && back == 0 {
+                            saw.push("Undo: the 50th in a row, all redone before".into());
+                        }
+                        steps.redone = back == 1;
+                    }
+                } else if row == UNDO_LIMIT {
+                    saw.push(format!("{name}, the 51st: nothing"));
+                } else if let Some(what) = steps.lost[back] {
+                    saw.push(format!("{name}: nothing, after {what}"));
+                }
+                None
+            }
+            Do::Reopen { .. } => {
+                for &story in self.maps.values() {
+                    let steps = &mut self.stories[story].steps;
+                    let lost = steps.there.map(|there| (there > 0).then_some("opening"));
+                    *steps = Steps::default();
+                    steps.lost = lost;
+                }
+                None
+            }
+            _ if differs => {
+                let [undos, redos] = steps.there;
+                if redos > 0 && undos + redos == UNDO_LIMIT {
+                    saw.push("A change: with 50 steps, some of them undone".into());
+                }
+                if redos > 0 && steps.row.0 == "Redo" {
+                    saw.push("A change: after some Redos, with more to redo".into());
+                }
+                *steps = Steps::default();
+                steps.there = [UNDO_LIMIT.min(undos + 1), 0];
+                steps.lost[1] = (redos > 0).then_some("a change");
+                None
+            }
+            Do::Copy(..) => Some("Copy"),
+            Do::Turn { .. } => Some("Turn"),
+            Do::LetGo(..) => Some("a stroke let go"),
+            Do::Save => Some("Save"),
+            Do::Open(_) => Some("opening a map"),
+            Do::AddMap => Some("adding a map"),
+            Do::DeleteMap(_) => Some("deleting a map"),
+            _ if refused => Some("a refused change"),
+            _ => Some("a change of nothing"),
+        };
+        let reopened = matches!(step, Do::Reopen { .. });
+        let elsewhere = (differs && !reopened).then_some("work on another map");
+        for (n, story) in self.stories.iter_mut().enumerate() {
+            story.steps.since.extend(between);
+            if n != here {
+                story.steps.since.extend(elsewhere);
+            }
+        }
+        for what in saw {
+            self.saw(what);
         }
     }
 
@@ -167,8 +237,8 @@ impl Tie {
 }
 
 /// Everything that has to come up, by what the model says of each thing. `*` stands for each kind,
-/// `side` for a wall, a door and an opening, and `cells` and `sides` for each brush. "Gone along" is
-/// what went although nobody picked it.
+/// `side` for a wall, a door and an opening, `cells` and `sides` for each brush, and `between` for each
+/// of [`BETWEEN`]. "Gone along" is what went although nobody picked it.
 const EVERY: &str = "
 Floor: * kept | cells | floor new | floor changed | nothing
 Floor: side moved | side moved with both floors | side kept by its other floor
@@ -215,12 +285,17 @@ Undo: * kept | floor new | side new | portal new | finish new | Start new | anch
 Undo: older request new | floor gone | side gone | portal gone | finish gone | Start gone
 Undo: older request gone | floor changed | side changed | finish changed | Start changed
 Undo: setting changed | side moved | side moved with both floors
-Undo: the 50th in a row | nothing
+Undo: nothing | nothing, after opening | between | with 50 steps on another map
+Undo: the 50th in a row | the 50th in a row, all redone before
 Undo, the 51st: nothing
 Redo: * kept | floor new | side new | portal new | finish new | Start new | older request new
 Redo: floor gone | side gone | portal gone | finish gone | Start gone | anchor gone
 Redo: older request gone | floor changed | side changed | finish changed | Start changed
-Redo: setting changed | side moved | side moved with both floors | nothing
+Redo: setting changed | side moved | side moved with both floors
+Redo: nothing | nothing, after opening | nothing, after a change | between
+Redo: the 50th in a row | with 50 steps on another map
+Redo, the 51st: nothing
+A change: with 50 steps, some of them undone | after some Redos, with more to redo
 Open again: nothing
 Open again, not saved: * kept | floor new | side new | portal new | finish new | Start new
 Open again, not saved: anchor new | older request new | floor gone | side gone | portal gone
@@ -232,6 +307,20 @@ AddMap: nothing asked
 DeleteMap: nothing asked
 Turn: nothing asked
 ";
+
+/// What has to come between a change and its Undo, and between an Undo and its Redo.
+const BETWEEN: [&str; 10] = [
+    "a refused change",
+    "a change of nothing",
+    "a stroke let go",
+    "Copy",
+    "Turn",
+    "Save",
+    "opening a map",
+    "adding a map",
+    "deleting a map",
+    "work on another map",
+];
 
 /// Every kind of thing on a map. A finish is a painted Step or Ramp.
 const KINDS_OF_THINGS: [&str; 12] = [
@@ -265,6 +354,8 @@ pub fn every() -> Vec<String> {
         for what in every.split(" | ") {
             let what: Vec<_> = if what == "cells" || what == "sides" {
                 every_brush()
+            } else if what == "between" {
+                BETWEEN.map(|what| format!("after {what}")).into()
             } else if let Some(rest) = what.strip_prefix('*') {
                 // There is one Start, and these two are about it.
                 let start = ["Start", "Facing"].contains(&name);

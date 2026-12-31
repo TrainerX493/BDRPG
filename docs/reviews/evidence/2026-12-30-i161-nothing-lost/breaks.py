@@ -4,9 +4,9 @@ usage, from the root of a disposable copy: python3 -I breaks.py breaks.json RESU
 Each line is `LAW | NAME | WHAT`: the law that it goes against, `-` where the laws say nothing, and what
 the tests of crates/editor-model/tests/nothing_lost say first. `model:` is the comparison with the
 model's answers, which comes before the test checks anything else after a step. `test:` is something
-else that the test checks, `game:` a panic in the game's own code, and `by hand:` one of the two short
-tests beside the histories. Finished names in RESULTS.txt are skipped. RUN can hold a command to put
-before cargo."""
+else that the test checks, `game:` a panic in the game's own code, and `by hand:` one of the three
+short tests beside the histories. Finished names in RESULTS.txt are skipped. RUN can hold a command to
+put before cargo."""
 import json
 import os
 import re
@@ -34,7 +34,7 @@ def first(out):
         if what.endswith("by the model"):
             kind = "model"
         step = STEP.search(out, panic.end())
-        by_hand = "a_floor_that" in thread or "the_games_numbers" in thread
+        by_hand = re.search("a_floor_that|a_fill_adds|the_games_numbers", thread)
         if by_hand:
             kind, step = "by hand", None
             what = thread.split("::")[-1]

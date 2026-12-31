@@ -534,7 +534,7 @@ def lay_floors(places: List<&2, Place>, map: Maybe<&2, Version>) -> Maybe<&2, Ve
     case Con{+place, rest} Some{Version{+things, floors, sides, portals}}:
       lay_floors(rest, lay_floor(stands(things, place), Version{things, floors, sides, portals}, place))
 
-# Whether there's a side of this sort on this line, and whether there's one at all.
+# Whether there's a side of this sort on this line.
 def is_side(things: List<&2, Thing>, +line: Line, +sort: Nat) -> Bool:
   match things:
     case Nil{}:

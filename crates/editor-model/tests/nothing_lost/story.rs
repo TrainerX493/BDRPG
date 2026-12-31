@@ -221,8 +221,22 @@ pub struct Story {
     saved: (Names, BTreeSet<u64>),
     /// The last one.
     pub request: Request,
-    /// How many Undos in a row there were, each with something to undo.
-    pub undone: usize,
+    pub steps: Steps,
+}
+
+/// How far Undo and Redo of a map go, for the list of what has to come up.
+#[derive(Default)]
+pub struct Steps {
+    /// How many there are to undo, and to redo.
+    pub there: [usize; 2],
+    /// The last one, and how many of the same there were in a row, each with something to do.
+    pub row: (&'static str, usize),
+    /// Whether everything that can be undone was redone before.
+    pub redone: bool,
+    /// What came since the last step on this map that changed it.
+    pub since: BTreeSet<&'static str>,
+    /// What left nothing to undo, and nothing to redo.
+    pub lost: [Option<&'static str>; 2],
 }
 
 impl Story {
@@ -249,7 +263,7 @@ impl Story {
             names,
             uphill: BTreeSet::new(),
             request: Request::default(),
-            undone: 0,
+            steps: Steps::default(),
         };
         for (letter, last) in ['F', 'S', 'P'].into_iter().zip(last) {
             assert_eq!(story.last(letter), last, "the last number is on the map");

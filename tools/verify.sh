@@ -395,9 +395,9 @@ ROOTS
 check_nothing_lost() (
     cd verification/nothing-lost-161 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
-5c264cfdbff48a780f145f71351e8a48b2e38528b0e72f180bdaa6a542e52383  statements.bend
-f682f8cbfb363714bbc199048e7978f3b2eddbe6c926d592b0d76332f446e628  subject.bend
-aad69c23f0d896e8e5348f814d38489582f7959aa56799caa72104aa9254ef09  SOURCES.sha256
+219c0ee3ecf79de0f327f5dc2ded8dd7c10a4858c06d0926f3a919d7f1c2a17a  statements.bend
+3b87a07f50454a24b0ebbbea011494a44216155153d5af81958b1abedb275e7d  subject.bend
+4a8eedd3236c3d77382239bafbf5c1c59e6f10dd335cb5f9e6568d17134272b7  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

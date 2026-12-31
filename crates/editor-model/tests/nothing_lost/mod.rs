@@ -11,8 +11,8 @@
 //! model has it, before the [`Session`] hears of it: see [`Tie::request`]. Only which new thing of a
 //! change gets which of its new numbers is up to the editor, and [`story::Names`] keeps that.
 //!
-//! The model has no heights that can't be edited, no height that doors don't fit under, and no older
-//! ramp request in a copy. There the test says itself what has to happen.
+//! The model has no heights that can't be edited, no height that doors don't fit under, no largest
+//! fill, and no older ramp request in a copy. There the test says itself what has to happen.
 //!
 //! Left out of the histories: requests that no tool makes, such as taking one portal away or adding a
 //! Custom Surface, a question before Delete or Cut that is answered late, renaming maps, Save As, files
@@ -28,8 +28,8 @@ use request::{copied, Request, TOO_LOW};
 use seen::{every, Counts};
 use std::collections::VecDeque;
 use std::process;
-use steps::{furnish, levels, many_changes};
-use story::{model, read, Said, States, Story, Things};
+use steps::{furnish, in_between, levels, many_changes};
+use story::{model, read, Said, States, Steps, Story, Things};
 
 mod pointer;
 mod request;
@@ -98,7 +98,9 @@ enum Do {
 struct Tie {
     session: Session,
     folder: TestDir,
-    history: String,
+    seed: u64,
+    /// How many steps there were.
+    steps: usize,
     stories: Vec<Story>,
     /// The story of each map that there is, and of each that the project file has.
     maps: BTreeMap<MapId, usize>,
@@ -115,8 +117,8 @@ struct Tie {
 const PROJECT_FILE: &str = "project.json";
 
 impl Tie {
-    fn new(history: u64, random: &mut Random, model: Option<&BTreeMap<&str, Said>>) -> Self {
-        let mut project = seed(random, levels());
+    fn new(seed: u64, random: &mut Random, model: Option<&BTreeMap<&str, Said>>) -> Self {
+        let mut project = super::seed(random, levels());
         for id in [1, 2, 3].map(MapId) {
             furnish(&mut project, id, random);
         }
@@ -134,7 +136,8 @@ impl Tie {
         let mut tie = Self {
             session: Session::open(&folder.0, None).unwrap(),
             folder,
-            history: format!("h{history}"),
+            seed,
+            steps: 0,
             stories: Vec::new(),
             maps: BTreeMap::new(),
             filed: BTreeMap::new(),
@@ -162,7 +165,7 @@ impl Tie {
         notes: String,
         model: Option<&BTreeMap<&str, Said>>,
     ) {
-        let name = format!("{}.{}", self.history, self.stories.len() + 1);
+        let name = format!("h{}.{}", self.seed, self.stories.len() + 1);
         let things = read(map, &notes, &mut self.states);
         self.notes.insert(id, notes);
         self.maps.insert(id, self.stories.len());
@@ -346,6 +349,9 @@ impl Tie {
     }
 
     fn act(&mut self, step: &Do, model: Option<&BTreeMap<&str, Said>>) {
+        let written = format!("{step:?}");
+        let _context = Context(self.seed, self.steps, &written);
+        self.steps += 1;
         let before = self.story().things();
         let request = self.request(step);
         let here = self.maps[&self.open];
@@ -381,10 +387,6 @@ impl Tie {
             self.stories[self.maps[id]].compare(&game);
         }
     }
-
-    fn story_mut(&mut self) -> &mut Story {
-        &mut self.stories[self.maps[&self.open]]
-    }
 }
 
 const HISTORIES: std::ops::Range<u64> = 101..117;
@@ -396,20 +398,18 @@ fn play(seed: u64, model: Option<&BTreeMap<&str, Said>>) -> Tie {
     let mut tie = Tie::new(seed, &mut random, model);
     drop(start);
     let mut next = VecDeque::new();
-    for at in 0..STEPS {
+    for _ in 0..STEPS {
         if next.is_empty() {
             let scene = random.one_in(40);
             let steps = if scene { Tie::scene } else { Tie::next };
             next = steps(&tie, &mut random).into();
         }
-        let step = next.pop_front().unwrap();
-        let written = format!("{step:?}");
-        let _context = Context(seed, at, &written);
-        tie.act(&step, model);
+        tie.act(&next.pop_front().unwrap(), model);
     }
-    if seed == HISTORIES.start {
-        let _context = Context(seed, STEPS, "many changes");
-        many_changes(&mut tie, model);
+    match seed - HISTORIES.start {
+        0 => many_changes(&mut tie, model),
+        1 => in_between(&mut tie, model),
+        _ => {}
     }
     tie
 }
@@ -435,35 +435,53 @@ fn nothing_gets_lost_in_the_editor() {
     assert!(never.is_empty(), "never came up: {never:#?}");
 }
 
-/// The model has no height that can't be edited, so there this one case is by hand: a floor above the
-/// highest elevation that the tools change, and near enough to it that Floor would move it.
+/// The model has no height that can't be edited, so there these two cases are by hand: a floor above
+/// the highest elevation that the tools change, and near enough to it that Floor would move it, by
+/// itself and with another near one in its cell.
 #[test]
 fn a_floor_that_cant_be_edited_stays() {
     for (highest, up) in [(ends().1, 1), (ends().0, -1)] {
-        let folder = TestDir::new();
-        let above = highest + 5 * up;
-        let paint = |id, level| {
-            let (x, z, level) = (0, 0, elevation(level));
-            Edit::Paint(NodeId(id), Cell { x, z, level })
+        let (above, below) = (highest + 5 * up, highest - 20 * up);
+        // One new stroke at `level` after another, and the floors in the cell after each.
+        let strokes = |floors: &[(u64, i32)], levels: [i32; 2]| {
+            let paint = |&(id, level)| {
+                let (x, z, level) = (0, 0, elevation(level));
+                Edit::Paint(NodeId(id), Cell { x, z, level })
+            };
+            let floors: Vec<_> = floors.iter().map(paint).collect();
+            let mut session = opened(&floors);
+            levels.map(|level| {
+                session.elevation = elevation(level);
+                session.begin_stroke(point((0, 0)));
+                let said = session.finish_stroke();
+                let floors = Authored::read(session.map().dungeon()).floors;
+                let floors = floors.iter().map(|(at, floor)| (floor.0, at.2));
+                (said, floors.collect::<BTreeSet<_>>())
+            })
         };
-        let map = Dungeon::default().edited(&[paint(1, above)]).unwrap();
-        let mut project = Project::default();
-        project.add_map("One floor".into(), map).unwrap();
-        project.save(&folder.0).unwrap();
-        let mut session = Session::open(&folder.0, None).unwrap();
-        let mut floor = |level| {
-            session.elevation = elevation(level);
-            session.begin_stroke(point((0, 0)));
-            let said = session.finish_stroke();
-            let floors = Authored::read(session.map().dungeon()).floors;
-            let floors: Vec<_> = floors.iter().map(|(at, floor)| (floor.0, at.2)).collect();
-            (said, floors)
-        };
-        let mut two = vec![(1, above), (2, highest)];
-        two.sort_by_key(|floor| floor.1);
-        assert_eq!(floor(highest), (Ok(true), two.clone()));
-        assert_eq!(floor(above), (Ok(false), two));
+        let two = |other| BTreeSet::from([(1, above), (other, highest)]);
+        let one = strokes(&[(1, above)], [highest, above]);
+        assert_eq!(one, [(Ok(true), two(2)), (Ok(false), two(2))]);
+        // The model refuses this: two floors are near.
+        let near = strokes(&[(1, above), (2, below)], [highest, above]);
+        assert_eq!(near, [(Ok(true), two(2)), (Ok(false), two(2))]);
     }
+}
+
+/// A project of one map with these floors, saved and opened.
+fn opened(floors: &[Edit]) -> Session {
+    let folder = TestDir::new();
+    let map = Dungeon::default().edited(floors).unwrap();
+    let mut project = Project::default();
+    project.add_map("Floors".into(), map).unwrap();
+    project.save(&folder.0).unwrap();
+    Session::open(&folder.0, None).unwrap()
+}
+
+/// A file of the package.
+fn text(name: &str) -> String {
+    let folder = "../../verification/nothing-lost-161";
+    std::fs::read_to_string(format!("{folder}/{name}")).unwrap()
 }
 
 /// The model has 0.70 and 50 as numbers of its own, and the page has these and 1.2 in its text. All of
@@ -479,15 +497,8 @@ fn the_games_numbers_are_those_of_the_model_and_the_page() {
     while session.undo() {
         undos += 1;
     }
-    let read = |name: &str| {
-        let folder = "../../verification/nothing-lost-161";
-        std::fs::read_to_string(format!("{folder}/{name}")).unwrap()
-    };
-    let (subject, laws, page) = (
-        read("subject.bend"),
-        read("statements.bend"),
-        read("laws/NL1.md"),
-    );
+    let (subject, laws) = (text("subject.bend"), text("statements.bend"));
+    let page = text("laws/NL1.md");
     let reach = reach();
     for file in [&subject, &laws] {
         let there = file.matches(&format!("Nat.add({reach}n, ")).count();
@@ -504,6 +515,35 @@ fn the_games_numbers_are_those_of_the_model_and_the_page() {
     let [low, high] = [-low, high].map(|end| f64::from(end) / 100.0);
     let ends = format!("at heights from −{low} to {high}");
     assert!(page.contains(&ends), "{ends}");
+}
+
+/// The model takes a Fill of any size, so the game's limit is by hand too: a room of 1,000 by 1,000
+/// cells, and one with one cell more. One of the floors around them has the last number that there is.
+/// So the smaller room is refused for that, and no million floors have to be added.
+#[test]
+fn a_fill_adds_at_most_a_million_floors() {
+    let paint = |id, x, z| {
+        let level = elevation(0);
+        Edit::Paint(NodeId(id), Cell { x, z, level })
+    };
+    let ends = |at| at == 0 || at == 1_001;
+    let around = (0..=1_001).flat_map(|x| (0..=1_001).map(move |z| (x, z)));
+    let around = around.filter(|&(x, z)| ends(x) || ends(z));
+    let mut most: Vec<_> = (1..)
+        .zip(around)
+        .map(|(id, (x, z))| paint(id, x, z))
+        .collect();
+    most.push(paint(u64::MAX, 1, 1_002));
+    let mut too_many = most.clone();
+    too_many.retain(|edit| !matches!(edit, Edit::Paint(_, Cell { x: 1, z: 1_001, .. })));
+    let [most, too_many] = [most, too_many].map(|floors| {
+        let mut session = opened(&floors);
+        session.fill(point((1, 1))).unwrap_err().to_string()
+    });
+    let refused = "add more than 1,000,000 floors";
+    assert!(most.contains("no free IDs left"), "{most}");
+    assert!(too_many.contains(refused), "{too_many}");
+    assert!(text("laws/NL1.md").contains(refused));
 }
 
 /// Writes the questions for the Bend model; its answers are histories.txt.

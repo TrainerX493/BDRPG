@@ -105,7 +105,7 @@ def apart(things: List<&2, M.Thing>) -> Bool:
     case Con{_, rest}:
       apart(rest)
 
-# Nothing lacks what it needs, and nothing is on top of something else.
+# Nothing lacks what it needs, and no two floors or sides are in one place.
 def in_order(things: List<&2, M.Thing>) -> Bool:
   +things = things
   Bool.and(all_held(things, things), apart(things))
@@ -200,7 +200,7 @@ def changed(request: M.Request, +things: List<&2, M.Thing>, thing: M.Thing) -> M
 # LAW 1.
 
 # What may be so of a thing that was there, once `request` is done: it's still there, or there the way
-# that the request asked for. Only Erase takes something away: what the user picked, and what has lost
+# that the request asked for. Only Erase takes something away: what the user picked, and what lacks
 # something that it needs.
 def safe(request: M.Request, +things: List<&2, M.Thing>, +thing: M.Thing) -> Bool:
   match request:
