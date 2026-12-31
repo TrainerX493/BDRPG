@@ -6,7 +6,7 @@ This records what is signed in Bend and what was separately observed in
 in-memory Rust Session and kernel checks. It includes the [D2 Shared18][d2-public]
 and [D2 Disjoint][d2-disjoint] comparisons and three checks that pair
 revision labels with stored snapshots. Since 2026-12-25 it also has
-checks of [generated histories](#generated-histories), two of which ask the
+checks of [generated histories](#generated-histories), four of which ask the
 Bend models themselves. These finite observations do not
 establish [production refinement][boundary].
 
@@ -31,6 +31,16 @@ there only with a number that a change asked for, no more often than a change
 asked for it. The last is an upper limit: a thing that gets lost doesn't go
 against it. The steps are changes, Undo, Redo, and saving and opening again.
 What a change asks for is given, not proved.
+
+Proved, and not signed yet: [NL1][nl1], "nothing gets lost". For every map and
+every finite list of steps on it in a Bend model, only an Erase takes something
+away, and then only what was picked and what needs something that is gone. All
+the other tools leave each thing as it was or change it in the one way that was
+asked for. What was picked is gone, everything has what it needs and a place of
+its own, and Undo, Redo and opening bring back exactly what was there. The steps
+are requests to a tool, Undo, Redo, and saving and opening again. Which cells
+and sides a brush, a fill or a selection covers is given, not proved. The laws
+know a thing by its number, so they need ID1 beside them.
 
 The slices are complementary, not one theorem about every editor command or
 interleaving. The proof checkpoints record checker acceptance and intended
@@ -99,8 +109,8 @@ They do not derive every field independently from a Bend model.
 ### Generated histories
 
 Since 2026-12-25. Everything above this is histories written by hand, except
-#193's 24 episodes. These six checks make their histories from fixed seeds.
-Five run in the normal suite and the editor's own routing in the desktop tests.
+#193's 24 episodes. These seven checks make their histories from fixed seeds.
+Six run in the normal suite and the editor's own routing in the desktop tests.
 A group of edits is compared once, at its end. The others compare after every
 step.
 Each test lists the steps, results and refusals that it tells apart, and fails
@@ -112,21 +122,25 @@ when one of them never comes up.
 | [Every kind of edit][g-mixed] | 30 of 300 steps on 1 to 5 maps, 3 at the start: brushes dragged over a rectangle, fills, moved floors, [Steps and Ramps](PR358-shared-finishes.md) painted on new, moved and existing floors, Smooth uphill, copy, cut, paste and turns, removals with their question, settings, Undo, Redo, Save, and adding, renaming and deleting maps. Also refused edits, abandoned drags and late answers. Not yet Floor's "Finish only" (#389) | A reference written in Rust that never calls the kernel to edit. It takes only the IDs of new records from the editor, and checks that they are the next free ones. Compared are all records and IDs of every map, the Step or Ramp of each painted pair of floors, the map's revision, whether it has Undo and Redo, used IDs, and Unsaved. At the end every kept Undo and Redo step is taken and compared. Not checked: the preview while a brush is dragged, and the slope that Preview makes of a Ramp |
 | [The model of MH1][g-mh1], since 2026-12-28 | 24 more of the same kind, of 250 steps on three maps, without adding, renaming and deleting maps. A question ends a drag first, as in the editor | The [pinned answers][g-mh1-answers] of MH1's model: which map is open, everything on every map but IDs, whether it has Undo and Redo, and at the end every kept Undo and Redo step. What a change would make of a map comes from the reference of the row above, never from the `Session` |
 | [The model of ID1][g-id1], since 2026-12-30 | 20 more of the same kind, of 260 steps, with adding, renaming and deleting maps. In between the project is closed, with saving and without, and opened again. And [16 of requests][g-id1-requests], of 200 steps and more on two maps, to `Project::edit_map`: all five kinds of numbered things, also Custom Surfaces and anchors, and numbers that are taken, were used, come twice, are skipped or come in the other order | The [pinned answers][g-id1-answers] of ID1's model: every number on every map, what has it, which change made that, and the next free number of each kind. What a tool draws comes from the reference of "Every kind of edit", never from the `Session` |
+| [The model of NL1][g-nl1], since 2026-12-30 | 16 of 240 steps by a generator of its own, on up to five maps, the first with 60 more changes at the end and then every Undo and Redo that there is, twice, the second with other things between a change, its Undo and its Redo: freehand and line strokes with every brush size, rectangles, both also with Ctrl, "Finish only", fills, Smooth uphill, copy, cut, paste and turns, removals, the Start, settings, Undo, Redo, and adding and deleting maps. In between the project is closed, with saving and without, and opened again. Also refused edits and abandoned drags | The [pinned answers][g-nl1-answers] of NL1's model: every single thing on every map. What a tool is used on comes [from the pointer, the brush and the selection][g-nl1-pointer], and from the map as the model has it, never from the `Session` |
 | [A group of edits][g-batches] | 8,000 groups of up to 8 edits of every kind that the kernel has, right and wrong ones | The same edits one at a time: the same map, or the same refusal and nothing changed. The one difference is that new IDs in a group may come in any order. One that comes after a higher one has to do what the next free ID does alone. 757 of the groups have such an ID. When the group takes that record away again, its ID stays used |
 | [The editor's own routing][g-routed] | 12 of 50 steps on two maps: clicks, keys and menus for Open, tabs, the Wall Height dialog, Apply, Cancel, Undo, Redo and Save | An expectation written in Rust, with its own table of heights: both maps and their revisions, the open and the shown map, the height in the Inspector, Unsaved, and the dialog with its text. Of the buttons, whether Apply and "Change wall height…" are on, and Undo and Redo in the Edit menu when a step opens it. A control sends chosen steps to the other map and fails at the first of them. Not checked: which of its earlier texts the height field goes back to on its own Undo or Redo |
 
 They found no bug in the editor. [The evidence][g-evidence] has the deliberate
-breaks that each one notices, [MH1's][g-mh1-evidence] those of the third and
-[ID1's][g-id1-evidence] those of the fourth.
+breaks that each one notices, [MH1's][g-mh1-evidence] those of the third,
+[ID1's][g-id1-evidence] those of the fourth and [NL1's][g-nl1-evidence] those of
+the fifth.
 They are samples: a rarer mistake can still slip through. The checks of every
 kind of edit and of the routing are only as right as their references, which
-nobody has signed. No proof says what painting, erasing, walls or the other
-edits draw. MH1 says, for its model, that the result goes to the open map only,
-as one step to undo. ID1 says for its model that a number which something had on
-the map never goes to another thing, and that a thing is there only with a number
-that a change asked for. It doesn't cover a number that one change gives out and
-takes back itself: [the groups of edits][g-batches] check that. It doesn't say
-that nothing gets lost.
+nobody has signed. No signed law says what painting, erasing, walls or the other
+edits draw. NL1, which isn't signed yet, says what they may take away or change,
+but not that they do all that was asked for. MH1 says, for its model, that the
+result goes to the open map only, as one step to undo. ID1 says for its model
+that a number which something had on the map never goes to another thing, and
+that a thing is there only with a number that a change asked for. It doesn't
+cover a number that one change gives out and takes back itself:
+[the groups of edits][g-batches] check that. It doesn't say that nothing gets
+lost.
 
 #### Reviews
 
@@ -169,6 +183,20 @@ the latest first after Undo. Both are right now, so both files have new hashes. 
 code in them changed. R2 covers the fixes after R1. The last ones, after R2, change
 words and add that one check to the test, and have had no review of their own.
 
+Of [PR #429][g-nl1-pr], which added NL1 and the comparison with its model.
+
+| Round | Reviewed | Verdict | Fixed |
+|---|---|---|---|
+| R1 | `b8331103` | [PASS WITH FOLLOW-UPS][g-nl1-r1]: two Low, three suggestions | The Low: after 50 Undos the comparison took only 5 Redos, so a Redo that forgets steps went unnoticed. Now it takes all of them, twice, and does other things before an Undo and before a Redo. It notices the review's two faults and 14 more that the old test missed. And the law's page was wrong about two near floors of which one can't be edited. The suggestions: a comment in a file to sign says what the law says, the page and the package name the largest Fill, which has a test by hand now, and the page no longer says that you draw portals |
+
+Every other comment in the two files to sign was read against its code once more
+after R1. Two more said something wrong. The one above `in_order` said that
+nothing is on top of something else, but floors at other heights may be. In the
+model, the one above `is_side` named a second answer that it doesn't give. All
+three are right now, so both files have new hashes. No code in them changed, and
+what the kernel checks is the same byte for byte. The fixes after R1 have had no
+review of their own.
+
 ## Open correspondence boundary
 
 The two D2 comparisons match Rust against finite public projections of
@@ -206,6 +234,11 @@ persistence remain open. [UW1][uw1] covers which version a save may replace.
 [g-mh1-evidence]: evidence/2026-12-28-i161-map-work/README.md
 [mh1]: ../../verification/map-work-161/laws/MH1.md
 [id1]: ../../verification/given-numbers-161/laws/ID1.md
+[nl1]: ../../verification/nothing-lost-161/laws/NL1.md
+[g-nl1]: ../../crates/editor-model/tests/nothing_lost/mod.rs
+[g-nl1-pointer]: ../../crates/editor-model/tests/nothing_lost/pointer.rs
+[g-nl1-answers]: ../../verification/nothing-lost-161/README.md#the-model-and-the-real-code
+[g-nl1-evidence]: evidence/2026-12-30-i161-nothing-lost/README.md
 [id1-sign]: https://github.com/TrainerX493/BDRPG/pull/403#issuecomment-8209624406
 [g-id1]: ../../crates/editor-model/tests/given_numbers/mod.rs
 [g-id1-requests]: ../../crates/editor-model/tests/given_numbers/requests.rs
@@ -219,6 +252,8 @@ persistence remain open. [UW1][uw1] covers which version a save may replace.
 [g-id1-pr]: https://github.com/TrainerX493/BDRPG/pull/403
 [g-id1-r1]: https://github.com/TrainerX493/BDRPG/pull/403#issuecomment-8208547958
 [g-id1-r2]: https://github.com/TrainerX493/BDRPG/pull/403#issuecomment-8209884232
+[g-nl1-pr]: https://github.com/TrainerX493/BDRPG/pull/429
+[g-nl1-r1]: https://github.com/TrainerX493/BDRPG/pull/429#issuecomment-8238147387
 [g-batches]: ../../tests/edit_batches.rs
 [g-routed]: ../../desktop/src/dialogs/wall_height/routed.rs
 [g-evidence]: evidence/2026-12-25-i161-mixed-histories/README.md

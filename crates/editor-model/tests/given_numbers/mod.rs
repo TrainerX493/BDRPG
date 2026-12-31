@@ -880,7 +880,7 @@ fn play(seed: u64, model: Option<&BTreeMap<&str, Said>>) -> Tie {
 }
 
 /// All histories on every core, and what came up.
-fn on_every_core<T: Send>(
+pub(super) fn on_every_core<T: Send>(
     seeds: std::ops::Range<u64>,
     play: impl Fn(u64) -> T + Sync,
 ) -> Vec<(u64, T)> {
