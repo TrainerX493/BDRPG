@@ -1,8 +1,8 @@
 //! Failure-only replay support for the generated edit-batch test. No production wire format.
 use super::{
     asked_number, validate_case, Anchor, AnchorId, Boundary, Cell, Dimensions, Dungeon, Edit,
-    EditError, EditOutcome, Elevation, Finish, LayoutEdit, MapEditError, MapRecords, NodeId,
-    Reference, Side, Surface, SurfaceId, Transition, TransitionId,
+    EditError, EditOutcome, Elevation, FailedCase, Finish, LayoutEdit, MapEditError, MapRecords,
+    NodeId, Reference, Side, Surface, SurfaceId, Transition, TransitionId,
 };
 use serde::{Deserialize, Serialize};
 use std::{
@@ -98,6 +98,8 @@ pub(super) struct Step {
     pub edit: Edit,
     // None only if execution stopped before the command's reference result was known.
     pub admission: Option<Admission>,
+    // Only enriched from the executed reference on failure. Bootstrap is held fixed.
+    effect: Option<CommandEffect>,
 }
 
 impl Step {
@@ -105,6 +107,7 @@ impl Step {
         Self {
             edit,
             admission: None,
+            effect: None,
         }
     }
 }
@@ -273,6 +276,131 @@ impl Discrepancy {
     }
 }
 
+/// Command effects are inspected only for an original failing case and its replay.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CommandEffect {
+    context: String,
+    changed: Vec<RecordDelta>,
+}
+
+/// Capture related resolved records before the command, including no-op targets.
+/// The typed command itself is already frozen. Debug values here are exact
+/// comparison data from model getters, never interpreted as commands.
+fn resolved_context(map: &Dungeon, edit: &Edit) -> String {
+    let floor = |id| (id, map.floors().get(&id).copied());
+    let pair = |a, b| (floor(a), floor(b), map.finish(a, b));
+    let layout = map.layout();
+    let surface = |owner| layout.surface(owner, map.floors());
+    let portal = |id| {
+        map.transitions()
+            .get(&id)
+            .map(|t| (t, floor(t.from), floor(t.to)))
+    };
+    let start = || (map.start().map(floor), map.start_facing());
+    match *edit {
+        Edit::Paint(id, at) | Edit::Move(id, at) => format!("{:?}", (floor(id), map.at(at))),
+        Edit::Erase(id) | Edit::SetSmoothUphill(id, _) => format!("{:?}", floor(id)),
+        Edit::MoveFloorElevations(ref ids, level) => format!(
+            "{:?}",
+            ids.iter()
+                .map(|&id| (
+                    floor(id),
+                    map.floors()
+                        .get(&id)
+                        .map(|at| map.at(Cell { level, ..*at }))
+                ))
+                .collect::<Vec<_>>()
+        ),
+        Edit::Open(id, side) | Edit::ClearBoundary(id, side) | Edit::SetBoundary(id, side, _) => {
+            let target = map.floors().get(&id).map(|cell| {
+                let edge = cell.edge(side);
+                (edge, map.boundaries().get(&edge).copied())
+            });
+            format!("{:?}", (floor(id), target))
+        }
+        Edit::SetFinish(a, b, _) => format!("{:?}", pair(a, b)),
+        Edit::PaintFinish(id, _) => format!(
+            "{:?}",
+            (
+                floor(id),
+                Side::ALL.map(|side| map.finish_neighbor(id, side).map(|other| pair(id, other)))
+            )
+        ),
+        Edit::Layout(command) => {
+            let records = layout.records();
+            let anchor = |id| {
+                records
+                    .anchors
+                    .iter()
+                    .find(|row| row.0 == id)
+                    .map(|row| (row, surface(row.1.owner)))
+            };
+            match command {
+                LayoutEdit::SetSubdivisions(_) => format!(
+                    "{:?}",
+                    (records.subdivisions, &records.surfaces, &records.anchors)
+                ),
+                LayoutEdit::AddSurface(id, _) | LayoutEdit::RemoveSurface(id) => format!(
+                    "{:?}",
+                    (records.subdivisions, layout.custom_surfaces().get(&id))
+                ),
+                LayoutEdit::AddAnchor(id, target) => format!(
+                    "{:?}",
+                    (records.subdivisions, anchor(id), surface(target.owner))
+                ),
+                LayoutEdit::RemoveAnchor(id) => format!("{:?}", (records.subdivisions, anchor(id))),
+            }
+        }
+        Edit::AddTransition(t) => format!("{:?}", (portal(t.id), floor(t.from), floor(t.to))),
+        Edit::RemoveTransition(id) => format!("{:?}", portal(id)),
+        Edit::SetStart(id) => format!("{:?}", (start(), id.map(floor))),
+        Edit::SetStartFacing(id, _) => format!("{:?}", (start(), floor(id))),
+        Edit::SetDimensions(_) | Edit::SetExteriorWalls(_) => String::new(),
+    }
+}
+
+fn watermark(field: RecordField) -> bool {
+    matches!(
+        field,
+        RecordField::NodeWatermark
+            | RecordField::BoundaryWatermark
+            | RecordField::TransitionWatermark
+            | RecordField::SurfaceWatermark
+            | RecordField::AnchorWatermark
+    )
+}
+
+fn command_effect(
+    before: &Dungeon,
+    after: Option<&Dungeon>,
+    edit: &Edit,
+    admission: &Admission,
+) -> Result<CommandEffect, Probe> {
+    let context = resolved_context(before, edit);
+    let changed = match after {
+        Some(after) => match Discrepancy::records(&after.records(), &before.records()) {
+            Discrepancy::Records(mut fields) if admission.outcome == Outcome::Changed => {
+                // A deleted, unrelated explicit create may change the command's starting
+                // cursor. The exact changed records still freeze the IDs (including Open's
+                // implicit ID). Preserve cursor-only effects rather than dropping them.
+                if fields.iter().any(|delta| !watermark(delta.field)) {
+                    fields.retain(|delta| !watermark(delta.field));
+                }
+                fields
+            }
+            Discrepancy::HiddenState if admission.outcome == Outcome::Unchanged => Vec::new(),
+            Discrepancy::HiddenState | Discrepancy::Records(_) => {
+                return Err(Probe::UnclassifiedState)
+            }
+            _ => unreachable!(),
+        },
+        None if matches!(admission.outcome, Outcome::Refused(_)) => Vec::new(),
+        None => return Err(Probe::UnclassifiedState),
+    };
+    Ok(CommandEffect { context, changed })
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct FailureIdentity {
@@ -359,9 +487,10 @@ impl Trace {
                     .bootstrap
                     .iter()
                     .chain(&self.batch)
-                    .any(|step| step.admission.is_none()))
+                    .any(|step| step.admission.is_none())
+                || self.batch.iter().any(|step| step.effect.is_none()))
         {
-            return Err("typed failure requires a complete starting state and admissions");
+            return Err("typed failure requires complete starting state, admissions and effects");
         }
         Ok(())
     }
@@ -403,9 +532,23 @@ fn probe(trace: &Trace, batch: &[Step], initial: Option<&Dungeon>) -> Probe {
 
         let mut reference = Reference::new(&start);
         for step in batch {
-            let admission = reference.step(&step.edit, None);
-            if admission.is_none() || step.admission != admission {
-                return Probe::Invalid("retained command admission changed or became unreachable");
+            let Some((admission, before)) = reference.step(&step.edit, None) else {
+                return Probe::Invalid("retained command became unreachable");
+            };
+            if step.admission.as_ref() != Some(&admission) {
+                return Probe::Invalid("retained command admission changed");
+            }
+            let effect = match command_effect(
+                &before,
+                reference.expected.as_ref().ok(),
+                &step.edit,
+                &admission,
+            ) {
+                Ok(effect) => effect,
+                Err(probe) => return probe,
+            };
+            if step.effect.as_ref() != Some(&effect) {
+                return Probe::Invalid("retained command target/effect changed");
             }
         }
         let edits: Vec<_> = batch.iter().map(|step| step.edit.clone()).collect();
@@ -454,10 +597,12 @@ struct Reduction<T> {
 fn reduce<T: Clone>(
     original: &[T],
     limit: usize,
+    verified_original: Option<String>,
     mut evaluate: impl FnMut(&[T]) -> Probe,
 ) -> Reduction<T> {
     let mut steps = original.to_vec();
-    let mut replays = 0;
+    // When supplied, report_failure already verified the exact enriched original twice.
+    let mut replays = if verified_original.is_some() { 2 } else { 0 };
     let mut twice = |candidate: &[T]| -> Result<Probe, Stop> {
         if limit.saturating_sub(replays) < 2 {
             return Err(Stop::BudgetExhausted);
@@ -475,12 +620,14 @@ fn reduce<T: Clone>(
         }
         Ok(first)
     };
-    let mut observation = None;
+    let mut observation = verified_original;
     let stop = 'search: {
-        match twice(&steps) {
-            Ok(Probe::SameFailure(detail)) => observation = Some(detail),
-            Ok(other) => break 'search Stop::OriginalNotReproduced(other),
-            Err(stop) => break 'search stop,
+        if observation.is_none() {
+            match twice(&steps) {
+                Ok(Probe::SameFailure(detail)) => observation = Some(detail),
+                Ok(other) => break 'search Stop::OriginalNotReproduced(other),
+                Err(stop) => break 'search stop,
+            }
         }
         'restart: loop {
             for count in (1..=steps.len()).rev() {
@@ -526,31 +673,77 @@ pub(super) fn report_panic(trace: &Trace) {
         "case {} stopped at an unclassified panic; no typed shrink attempted",
         trace.case
     );
-    emit("BDRPG_EDIT_BATCH_ORIGINAL", trace);
+    emit("BDRPG_EDIT_BATCH_INCOMPLETE", trace);
 }
 
-pub(super) fn report_failure(mut trace: Trace, start: &Dungeon, failure: CaseFailure) -> ! {
+pub(super) fn report_failure(mut trace: Trace, start: &Dungeon, witness: FailedCase) -> ! {
+    let FailedCase {
+        failure,
+        before,
+        final_reference,
+    } = witness;
     eprintln!(
         "case {}: {:?}\n{}",
         trace.case, failure.identity, failure.observation
     );
     trace.failure = Some(*failure.identity);
-    // Always retain exact commands even if inspecting the starting state itself panics.
-    // Only an inspected, complete typed trace may be shrunk.
     match catch_unwind(AssertUnwindSafe(|| start.records())) {
         Ok(records) => trace.start = Some(records),
         Err(_) => {
-            emit("BDRPG_EDIT_BATCH_ORIGINAL", &trace);
-            panic!("could not inspect starting state for typed edit batch failure");
+            emit("BDRPG_EDIT_BATCH_INCOMPLETE", &trace);
+            panic!("could not inspect original starting state");
         }
     }
-    emit("BDRPG_EDIT_BATCH_ORIGINAL", &trace);
-    if let Err(reason) = trace.validate() {
+    let raw = trace.clone();
+    // Enrich from the original executed reference snapshots, not regenerated commands.
+    let enrich = catch_unwind(AssertUnwindSafe(|| -> Result<(), &'static str> {
+        if before.len() != trace.batch.len() {
+            return Err("reference snapshots incomplete");
+        }
+        for (index, step) in trace.batch.iter_mut().enumerate() {
+            let after = before
+                .get(index + 1)
+                .or_else(|| final_reference.as_ref().ok());
+            step.effect = Some(
+                command_effect(
+                    &before[index],
+                    after,
+                    &step.edit,
+                    step.admission.as_ref().ok_or("admission missing")?,
+                )
+                .map_err(|_| "unclassified reference effect")?,
+            );
+        }
+        trace.validate()
+    }))
+    .unwrap_or(Err("reference effect inspection panicked"));
+    if let Err(reason) = enrich {
+        emit("BDRPG_EDIT_BATCH_INCOMPLETE", &raw);
         panic!("typed edit batch trace unavailable for reduction: {reason}");
     }
-    let reduction = reduce(&trace.batch, MAX_REPLAYS, |batch| {
-        probe(&trace, batch, Some(start))
-    });
+
+    // Certify the enriched original twice against the *observed* failure, not just
+    // another failure at that property. This also checks original per-command effects.
+    let first = probe(&trace, &trace.batch, Some(start));
+    let second = probe(&trace, &trace.batch, Some(start));
+    if first != Probe::SameFailure(failure.observation.clone()) || second != first {
+        emit("BDRPG_EDIT_BATCH_INCOMPLETE", &raw);
+        panic!("original effect/failure replay was not exact and stable: {first:?}; {second:?}");
+    }
+    let encoded = match serde_json::to_string(&trace) {
+        Ok(encoded) if encoded.len() <= MAX_BYTES => encoded,
+        _ => {
+            emit("BDRPG_EDIT_BATCH_INCOMPLETE", &raw);
+            panic!("enriched edit batch trace exceeds encoding bounds");
+        }
+    };
+    eprintln!("BDRPG_EDIT_BATCH_ORIGINAL={encoded}");
+    let reduction = reduce(
+        &trace.batch,
+        MAX_REPLAYS,
+        Some(failure.observation),
+        |batch| probe(&trace, batch, Some(start)),
+    );
     eprintln!(
         "edit batch shrink: {} -> {} edits, {} replays, {:?}",
         trace.batch.len(),
@@ -695,12 +888,10 @@ fn codec_preserves_every_edit_and_rejects_out_of_scope_traces() {
     assert!(decode(&vec![b' '; MAX_BYTES + 1]).is_err());
 }
 
-#[test]
-fn concrete_replay_requires_original_admissions_and_starting_state() {
+fn captured_trace(bootstrap: &[Edit], batch: &[Edit]) -> (Trace, Dungeon) {
     let mut trace = Trace::new(0);
-    let paint = |id, x| Edit::Paint(NodeId(id), Cell::new(x, 0, 0));
     let mut start = Dungeon::default();
-    for edit in [paint(1, 0), Edit::Erase(NodeId(99))] {
+    for edit in bootstrap.iter().cloned() {
         let result = start.edited(std::slice::from_ref(&edit));
         trace.bootstrap.push(Step {
             edit,
@@ -708,15 +899,32 @@ fn concrete_replay_requires_original_admissions_and_starting_state() {
                 number_use: NumberUse::Ordinary,
                 outcome: Outcome::edit(&start, &result),
             }),
+            effect: None,
         });
         start = result.unwrap_or(start);
     }
     trace.start = Some(start.records());
     let mut reference = Reference::new(&start);
-    for edit in [paint(3, 1), paint(2, 2), Edit::SetStart(Some(NodeId(2)))] {
-        let admission = reference.step(&edit, None);
-        trace.batch.push(Step { edit, admission });
+    for edit in batch.iter().cloned() {
+        let (admission, before) = reference.step(&edit, None).unwrap();
+        let effect =
+            command_effect(&before, reference.expected.as_ref().ok(), &edit, &admission).unwrap();
+        trace.batch.push(Step {
+            edit,
+            admission: Some(admission),
+            effect: Some(effect),
+        });
     }
+    (trace, start)
+}
+
+#[test]
+fn concrete_replay_requires_original_admissions_and_starting_state() {
+    let paint = |id, x| Edit::Paint(NodeId(id), Cell::new(x, 0, 0));
+    let (mut trace, start) = captured_trace(
+        &[paint(1, 0), Edit::Erase(NodeId(99))],
+        &[paint(3, 1), paint(2, 2), Edit::SetStart(Some(NodeId(2)))],
+    );
     assert_eq!(
         trace.batch[1].admission.as_ref().unwrap().number_use,
         NumberUse::Late
@@ -756,6 +964,66 @@ fn concrete_replay_requires_original_admissions_and_starting_state() {
         probe(&trace, &trace.batch, None),
         Probe::Invalid("bootstrap admission changed")
     ));
+}
+
+#[test]
+fn replay_rejects_reallocated_or_retargeted_commands_but_keeps_independent_paints() {
+    let paint = |id, x| Edit::Paint(NodeId(id), Cell::new(x, 0, 0));
+    let one = NodeId(1);
+    let (trace, start) = captured_trace(
+        &[paint(1, 0)],
+        &[Edit::Open(one, Side::North), Edit::Open(one, Side::East)],
+    );
+    assert_eq!(probe(&trace, &trace.batch, Some(&start)), Probe::NoRepro);
+    // Open allocates the next BoundaryId. Dropping the first Open used to leave
+    // the same Changed admission even though East inherited the old North ID.
+    assert_eq!(
+        probe(&trace, &trace.batch[1..], Some(&start)),
+        Probe::Invalid("retained command target/effect changed")
+    );
+
+    // With the Move removed, the relative floor/side record and boundary ID
+    // are unchanged, but Open resolves to a different absolute edge. Even a
+    // no-op Clear must retain the original resolved target.
+    for command in [
+        Edit::Open(one, Side::East),
+        Edit::ClearBoundary(one, Side::East),
+    ] {
+        let (trace, start) = captured_trace(
+            &[paint(1, 0)],
+            &[Edit::Move(one, Cell::new(1, 0, 0)), command],
+        );
+        assert_eq!(probe(&trace, &trace.batch, Some(&start)), Probe::NoRepro);
+        assert_eq!(
+            probe(&trace, &trace.batch[1..], Some(&start)),
+            Probe::Invalid("retained command target/effect changed")
+        );
+    }
+
+    let (trace, start) = captured_trace(
+        &[paint(1, 0)],
+        &[
+            paint(2, 1),
+            paint(3, -1),
+            Edit::PaintFinish(one, Finish::Ramp),
+        ],
+    );
+    assert_eq!(probe(&trace, &trace.batch, Some(&start)), Probe::NoRepro);
+    // Removing one neighbor leaves PaintFinish Changed, but the mutually
+    // unique resolved connection set and authored effect are different.
+    assert_eq!(
+        probe(&trace, &trace.batch[1..], Some(&start)),
+        Probe::Invalid("retained command target/effect changed")
+    );
+
+    let (trace, start) = captured_trace(&[], &[paint(1, 0), paint(2, 1)]);
+    assert_eq!(probe(&trace, &trace.batch, Some(&start)), Probe::NoRepro);
+    // The second paint still makes exactly floor 2, regardless of the earlier
+    // cursor. Do not mistake the irrelevant watermark difference for retargeting.
+    assert_eq!(
+        probe(&trace, &trace.batch[1..], Some(&start)),
+        Probe::NoRepro
+    );
 }
 
 #[test]
@@ -849,7 +1117,7 @@ fn shrink_preserves_order_and_can_delete_nonmonotone_groups() {
         reference: Outcome::Changed,
         discrepancy: Discrepancy::False,
     };
-    let result = reduce(&original, 128, |steps| {
+    let result = reduce(&original, 128, None, |steps| {
         attempted.push(steps.to_vec());
         match steps {
             [1, 2, 3, 4] | [1, 4] => Probe::SameFailure("same".into()),
@@ -863,7 +1131,9 @@ fn shrink_preserves_order_and_can_delete_nonmonotone_groups() {
     assert_eq!(result.steps, [1, 4]);
     assert_eq!(result.stop, Stop::OneMinimal);
     assert_eq!(result.replays, attempted.len());
-    assert!(attempted.chunks_exact(2).all(|pair| pair[0] == pair[1]));
+    let (pairs, remainder) = attempted.as_chunks::<2>();
+    assert!(remainder.is_empty());
+    assert!(pairs.iter().all(|pair| pair[0] == pair[1]));
     assert!(attempted
         .iter()
         .all(|candidate| candidate.windows(2).all(|w| w[0] < w[1])));
@@ -873,18 +1143,28 @@ fn shrink_preserves_order_and_can_delete_nonmonotone_groups() {
 #[test]
 fn shrink_reports_budget_nonreproduction_and_unclassified_or_unstable_probes() {
     let original = [1, 2];
-    let result = reduce(&original, 3, |_| Probe::SameFailure("same".into()));
+    let result = reduce(&original, 3, None, |_| Probe::SameFailure("same".into()));
     assert_eq!(result.replays, 2);
     assert_eq!(result.steps, original);
     assert_eq!(result.stop, Stop::BudgetExhausted);
 
-    let result = reduce(&original, 128, |_| Probe::NoRepro);
+    let mut attempted = Vec::new();
+    let result = reduce(&original, 4, Some("same".into()), |steps| {
+        attempted.push(steps.to_vec());
+        Probe::SameFailure("same".into())
+    });
+    assert_eq!(attempted, [Vec::<i32>::new(), Vec::new()]);
+    assert_eq!(result.replays, 4); // includes the two already-sealed original replays
+    assert!(result.steps.is_empty());
+    assert_eq!(result.stop, Stop::OneMinimal);
+
+    let result = reduce(&original, 128, None, |_| Probe::NoRepro);
     assert_eq!(result.replays, 2);
     assert_eq!(result.steps, original);
     assert_eq!(result.stop, Stop::OriginalNotReproduced(Probe::NoRepro));
 
     let mut calls = 0;
-    let result = reduce(&original, 128, |_| {
+    let result = reduce(&original, 128, None, |_| {
         calls += 1;
         if calls < 4 {
             Probe::SameFailure("same".into())
@@ -896,7 +1176,7 @@ fn shrink_reports_budget_nonreproduction_and_unclassified_or_unstable_probes() {
     assert_eq!(result.steps, original);
     assert_eq!(result.stop, Stop::Nondeterministic);
 
-    let result = reduce(&original, 128, |steps| {
+    let result = reduce(&original, 128, None, |steps| {
         if steps == original {
             Probe::SameFailure("same".into())
         } else {

@@ -340,7 +340,7 @@ impl Reference {
         &mut self,
         edit: &Edit,
         mut seen: Option<&mut BTreeMap<String, usize>>,
-    ) -> Option<Admission> {
+    ) -> Option<(Admission, Dungeon)> {
         let Ok(map) = self.expected.clone() else {
             return None;
         };
@@ -385,10 +385,13 @@ impl Reference {
             self.skipped
                 .extend((next[&space]..after - 1).map(|n| (space, n)));
         }
-        Some(Admission {
-            number_use,
-            outcome: Outcome::edit(&map, &self.expected),
-        })
+        Some((
+            Admission {
+                number_use,
+                outcome: Outcome::edit(&map, &self.expected),
+            },
+            map,
+        ))
     }
 }
 
@@ -495,12 +498,18 @@ fn validate_case(
     Ok(())
 }
 
+struct FailedCase {
+    failure: CaseFailure,
+    before: Vec<Dungeon>,
+    final_reference: Result<Dungeon, EditError>,
+}
+
 fn generated_case(
     r: &mut Random,
     seen: &mut BTreeMap<String, usize>,
     start: &mut Dungeon,
     trace: &mut Trace,
-) -> Result<(), CaseFailure> {
+) -> Result<(), Box<FailedCase>> {
     // Whatever a few edits leave behind. Record concrete commands before calling the model,
     // so even an unexpected panic leaves a trace; no serialization or replay on success.
     for _ in 0..r.below(20) {
@@ -520,6 +529,9 @@ fn generated_case(
     let mixed = (r.below(4) == 0).then(|| r.pick(&['n', 'b', 't', 's', 'a']));
     let mut reference = Reference::new(start);
     let mut edits = Vec::new();
+    // Reference::step already owns this prior snapshot; keep at most eight for
+    // failure-only effect inspection without another clone or record extraction.
+    let mut before = Vec::new();
     let least = if mixed.is_some() { 4 } else { 1 };
     for _ in 0..least + r.below(9 - least) {
         let Ok(map) = &reference.expected else { break };
@@ -531,11 +543,21 @@ fn generated_case(
         };
         edits.push(edit.clone());
         trace.batch.push(Step::pending(edit.clone()));
-        trace.batch.last_mut().unwrap().admission = reference.step(&edit, Some(seen));
+        let (admission, previous) = reference
+            .step(&edit, Some(seen))
+            .expect("reachable reference");
+        trace.batch.last_mut().unwrap().admission = Some(admission);
+        before.push(previous);
     }
 
     let batch = start.edited(&edits);
-    validate_case(start, &edits, &reference.expected, &batch)?;
+    if let Err(failure) = validate_case(start, &edits, &reference.expected, &batch) {
+        return Err(Box::new(FailedCase {
+            failure,
+            before,
+            final_reference: reference.expected,
+        }));
+    }
 
     // Each edit that was accepted and each reason to refuse one, by its innermost name.
     let refusal = batch.as_ref().err();
@@ -570,7 +592,7 @@ fn a_batch_equals_its_edits_in_order_or_changes_nothing() {
             generated_case(&mut r, &mut seen, &mut start, &mut trace)
         })) {
             Ok(Ok(())) => {}
-            Ok(Err(failure)) => replay::report_failure(trace, &start, failure),
+            Ok(Err(failure)) => replay::report_failure(trace, &start, *failure),
             Err(payload) => {
                 replay::report_panic(&trace);
                 std::panic::resume_unwind(payload);
