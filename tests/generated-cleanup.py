@@ -185,10 +185,10 @@ class RetirementTests(unittest.TestCase):
         self.assertNotEqual(rc, 0, f"{args!r}: {out}\n{err}")
         return out, err
 
-    def register(self, *, wt=None, target=None, role="build", profile="all", group=None, managed=False):
+    def register(self, *, wt=None, target=None, role="build", profile="all", group=None, managed=False, pr=PR):
         args = ["register", "--worktree", wt or self.wt,
                 "--target", target or self.target, "--manifest", "desktop/Cargo.toml",
-                "--profile", profile, "--role", role, "--pr", str(PR)]
+                "--profile", profile, "--role", role, "--pr", str(pr)]
         if group:
             args += ["--baseline-group", group]
         if managed:
@@ -217,7 +217,7 @@ class RetirementTests(unittest.TestCase):
         return path
 
     def producer_path(self, record_id):
-        return f"pr-42/artifacts/producer-{record_id}.json"
+        return f"pr-{self.registrations[record_id]['pr']}/artifacts/producer-{record_id}.json"
 
     def seal_existing(self, record_id, *, producer_overrides=None):
         record = self.registrations[record_id]
@@ -241,7 +241,8 @@ class RetirementTests(unittest.TestCase):
         return path
 
     def proposal(self, record_id, *, recoverability=2, path=None, recipe=RECIPE):
-        path = path or self.repo_path
+        pr = self.registrations[record_id]["pr"]
+        path = path or self.repo_path.replace("pr-42/", f"pr-{pr}/", 1)
         content = b'{"tests":"passed","scope":"synthetic fixture"}\n'
         self.fixture.files[(self.evidence_pin, path)] = content
         producer = self.producers[record_id]
@@ -1652,11 +1653,17 @@ class ManagedApplyFixtureBackend(ApplyFixtureBackend):
         super().__init__(root, home)
         self.targets = {}
         self.source_overrides = {}
+        self.pull_overrides = {}
 
     def source(self, worktree):
         if worktree in self.source_overrides:
             return copy.deepcopy(self.source_overrides[worktree])
         return super().source(worktree)
+
+    def pr(self, number):
+        if number in self.pull_overrides:
+            return copy.deepcopy(self.pull_overrides[number])
+        return super().pr(number)
 
     def manager_process_hold(self, paths):
         # Separate state-machine simulation; the pinned ordinary reader has
@@ -1700,7 +1707,7 @@ class ManagedSweepTests(unittest.TestCase):
         self.assertEqual(self.fixture.ledger()["version"], 4)
 
     def complete(self, *, managed=True, role="build", profile="dev", native=False,
-                 handback=True, disposition=None, replace=None, source_head=None):
+                 handback=True, disposition=None, replace=None, source_head=None, pr=PR):
         self.serial += 1
         relative = f"review-managed-{self.serial}/target"
         (self.case.root / relative).parent.mkdir()
@@ -1709,21 +1716,39 @@ class ManagedSweepTests(unittest.TestCase):
             wt = f"worktrees/managed-{self.serial}"
             worktree = self.case.make_source(wt)
             self.fixture.source_overrides[worktree] = {
-                "head": source_head, "tree": TREE,
+                "head": source_head, "tree": self.fixture.commits[source_head]["tree"],
                 "parents": self.fixture.commits[source_head]["parents"],
                 "pin": "1.100.1", "reflog": [source_head],
             }
         rid = self.case.register(wt=wt, target=relative, role=role, profile=profile,
-                                 group="native" if role == "baseline" else None, managed=managed)
+                                 group="native" if role == "baseline" else None, managed=managed, pr=pr)
         path = self.case.marker(relative, profile=profile, baseline=native)
         if native:
             (path / "release/bdrpg-editor").chmod(0o700)
         self.case.seal_existing(rid)
         if handback:
-            self.case.handback(rid, path=f"pr-42/artifacts/{rid}.json",
+            self.case.handback(rid, path=f"pr-{pr}/artifacts/{rid}.json",
                                disposition=disposition or ("baseline" if role == "baseline" else "retire"),
                                replace=replace)
         return rid, path
+
+    def next_squash(self):
+        # The next PR's detached trial is equivalent to its squash merge,
+        # not its ancestor. Old PR source correspondence remains recoverable.
+        head, merge, trial = "9" * 40, "b" * 40, "c" * 40
+        tree = "d" * 40
+        self.fixture.commits.update({
+            head: {"tree": tree, "parents": [MASTER]},
+            merge: {"tree": tree, "parents": [MASTER]},
+            trial: {"tree": tree, "parents": [MASTER, head]},
+        })
+        pr = copy.deepcopy(self.fixture.pull)
+        pr.update(number=PR + 1, merge_commit_sha=merge)
+        pr["head"]["sha"] = head
+        pr["base"]["sha"] = MASTER
+        self.fixture.pull_overrides[PR + 1] = pr
+        self.fixture.refs["master"] = merge
+        return trial
 
     def rows(self):
         return {row["id"]: row for row in self.case.succeed("sweep")["records"]}
@@ -1765,6 +1790,50 @@ class ManagedSweepTests(unittest.TestCase):
         self.assertEqual(self.case.succeed("sweep")["status"], "DISABLED")
         self.assertNotEqual(self.execute()[0], 0)
         self.assertEqual(self.fixture.ledger()["attempts"], {})
+
+    def test_production_binding_missing_or_changed_never_runs(self):
+        # Model the production root with a disposable HOME and injected host
+        # facts. No actual host observation or command is used in this test.
+        host = {"boot_id": "0" * 8 + "-0000-0000-0000-" + "0" * 12,
+                "pid_namespace": "pid:[42]", "mount_namespace": "mnt:[43]",
+                "user_namespace": "user:[45]", "root_identity": [1, 1],
+                "uid": os.getuid(), "cache_identity": [1, 2]}
+        expected = digest(cleanup.canonical(host))
+        with mock.patch.object(Path, "home", return_value=self.case.home), \
+             mock.patch.object(self.fixture, "fixture_apply_allowed", return_value=False), \
+             mock.patch.object(self.fixture, "review_host", return_value=host):
+            _, err = self.case.reject("manager-policy", "enable", "--tool-sha256", self.tool_sha)
+            self.assertIn("MANAGER_HOST_CONTEXT_UNVERIFIED", err)
+            self.assertFalse(self.registry.exists())
+            _, err = self.case.reject("manager-policy", "enable", "--tool-sha256", self.tool_sha,
+                                      "--host-context-sha256", "0" * 64)
+            self.assertIn("MANAGER_HOST_CONTEXT_CHANGED", err)
+            self.assertFalse(self.registry.exists())
+            self.case.succeed("manager-policy", "enable", "--tool-sha256", self.tool_sha,
+                              "--host-context-sha256", expected)
+            rid, path = self.complete()
+            self.assertEqual(self.rows()[rid]["status"], "ELIGIBLE")
+            host["pid_namespace"] = "pid:[44]"
+            body = self.case.succeed("manager-policy", "status")
+            self.assertEqual(body["status"], "HOLD")
+            self.assertEqual(body["reason"], "MANAGER_HOST_CONTEXT_CHANGED")
+            self.case.reject("sweep")
+            rc, body = self.execute()
+            self.assertNotEqual(rc, 0, body)
+            self.assertEqual(body["reason"], "MANAGER_HOST_CONTEXT_CHANGED")
+            self.case.reject("manager-slot", "--", "fixture-command-must-not-launch")
+            self.assertTrue(path.exists())
+            self.assertFalse(self.fixture.cleanup_calls)
+            self.assertFalse(self.fixture.ledger()["attempts"])
+            host["pid_namespace"] = "pid:[42]"
+            self.prepare_execution((rid, path))
+            self.fixture.dry_hook = lambda: host.update(mount_namespace="mnt:[46]")
+            rc, body = self.execute()
+            self.assertNotEqual(rc, 0, body)
+            self.assertEqual(self.fixture.ledger()["attempts"][rid]["stage"], "REFUSED_PRE_APPLY")
+            self.assertEqual(len(self.fixture.cleanup_calls), 1)
+            self.assertTrue((path / "debug").exists())
+            self.case.succeed("manager-policy", "disable")
 
     def test_manager_registration_does_not_adopt_or_allow_whole_targets(self):
         self.enable()
@@ -1811,15 +1880,18 @@ class ManagedSweepTests(unittest.TestCase):
 
     def test_three_keep_slots_and_baseline_replacement_remains_live(self):
         self.enable()
-        old, old_path = self.complete(role="baseline", profile="release", native=True)
+        self.fixture.commits[TRIAL] = {"tree": TREE, "parents": [BASE, HEAD]}
+        old, old_path = self.complete(role="baseline", profile="release", native=True,
+                                      source_head=TRIAL)
         self.assertEqual(self.rows()[old]["reason"], "MANAGER_KEEP_SLOT")
         self.fixture.clock += 1
-        self.fixture.commits[MERGE]["parents"] = [HEAD]
+        trial = self.next_squash()
+        self.assertFalse(self.fixture.ancestor(self.case.root, TRIAL, trial))
         newer, new_path = self.complete(role="baseline", profile="release", native=True,
-                                        source_head=MERGE, handback=False)
+                                        source_head=trial, handback=False, pr=PR + 1)
         rc, receipt, err = self.case.proposal(newer)
         self.assertEqual(rc, 0, err)
-        published = self.case.publish(receipt, path=f"pr-42/artifacts/{newer}.json")
+        published = self.case.publish(receipt, path=f"pr-{PR + 1}/artifacts/{newer}.json")
         self.case.reject("handback", newer, *published, "--manager-disposition", "baseline")
         self.assertEqual(self.fixture.ledger()["records"][newer]["lease"], "active")
         self.case.succeed("handback", newer, *published,
@@ -1844,10 +1916,10 @@ class ManagedSweepTests(unittest.TestCase):
         self.enable()
         old, old_path = self.complete(role="baseline", profile="release", native=True)
         (old_path / "release").rename(self.case.home / "missing-old-baseline")
-        self.fixture.commits[MERGE]["parents"] = [HEAD]
         self.fixture.clock += 1
+        trial = self.next_squash()
         new, _ = self.complete(role="baseline", profile="release", native=True,
-                               source_head=MERGE, replace=old)
+                               source_head=trial, replace=old, pr=PR + 1)
         rows = self.rows()
         self.assertEqual(rows[old]["reason"], "MANAGER_RETIRED_SLOT_UNQUALIFIED")
         self.assertEqual(rows[new]["reason"], "MANAGER_KEEP_SLOT")
@@ -1863,6 +1935,18 @@ class ManagedSweepTests(unittest.TestCase):
         self.assertEqual(self.fixture.ledger()["records"][older]["lease"], "active")
         self.assertEqual(self.fixture.ledger()["manager_policy"]["keep"], {"baseline": new})
         self.assertFalse(self.fixture.cleanup_calls)
+
+    def test_recoverable_but_nonintegrated_tree_cannot_be_kept_as_baseline(self):
+        self.enable()
+        self.fixture.commits[MERGE]["tree"] = OTHER
+        rid, _ = self.complete(role="baseline", profile="release", native=True, handback=False)
+        rc, receipt, err = self.case.proposal(rid)
+        self.assertEqual(rc, 0, err)
+        published = self.case.publish(receipt, path=f"pr-42/artifacts/{rid}.json")
+        _, err = self.case.reject("handback", rid, *published, "--manager-disposition", "baseline")
+        self.assertIn("MANAGER_BASELINE_NOT_INTEGRATED_SOURCE", err)
+        self.assertEqual(self.fixture.ledger()["records"][rid]["lease"], "active")
+        self.assertEqual(self.fixture.ledger()["manager_policy"]["keep"], {})
 
     def test_release_stale_candidate_frees_slot_without_deletion(self):
         self.enable()
@@ -2134,7 +2218,8 @@ class ManagedOrdinaryProcessTests(unittest.TestCase):
     def scan(self):
         # The production entry uses a fixed verified /proc mount; inject
         # only this descriptor fixture, not a process-proof manifest.
-        def synthetic():
+        def synthetic(*, ordinary):
+            self.assertTrue(ordinary)
             return cleanup.fixture_directory(self.root, "proc")
         with mock.patch.object(cleanup, "live_proc_directory", side_effect=synthetic):
             return self.backend.manager_process_hold([self.target])
@@ -2159,6 +2244,13 @@ class ManagedOrdinaryProcessTests(unittest.TestCase):
                                side_effect=cleanup.Hold("PROCESS_CHECK_UNAVAILABLE")):
             self.assertEqual(self.backend.manager_process_hold([self.target]),
                              "PROCESS_CHECK_UNAVAILABLE")
+
+    def test_ordinary_mount_view_rejects_nested_mount(self):
+        base = "25 1 0:42 / /proc rw,nosuid,nodev,noexec - proc proc rw\n"
+        nested = "26 25 0:43 / /proc/sys rw - tmpfs tmpfs rw\n"
+        cleanup.verify_visible_proc_mount(base, "0:42", ordinary=True)
+        with self.assertRaisesRegex(cleanup.Hold, "PROCESS_CHECK_UNAVAILABLE"):
+            cleanup.verify_visible_proc_mount(base + nested, "0:42", ordinary=True)
 
     def test_open_file_mapped_file_and_ambiguous_namespace_hold(self):
         fd = self.task / "fd/3"
