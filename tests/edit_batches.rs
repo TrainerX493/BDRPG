@@ -3,11 +3,15 @@
 //!
 //! One thing differs: new numbers in a batch may come in any order. One that comes late does what
 //! the next free number would do alone, but the record has the number asked for.
+//! See edit_batches/README.md for a failed case’s replay and bounded reduction.
 #![cfg(not(target_family = "wasm"))]
 
 #[path = "common/bend_scene.rs"]
 #[allow(dead_code)]
 mod bend_scene;
+
+#[path = "edit_batches/replay.rs"]
+mod replay;
 
 use bdrpg::dungeon::{
     Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, EditOutcome, Finish, NodeId,
@@ -19,6 +23,7 @@ use bdrpg::project::{MapEditError, Project};
 use bdrpg::records::MapRecords;
 use bdrpg::spatial::{Cell, Elevation, Side};
 use bend_scene::Random;
+use replay::{Admission, CaseFailure, Discrepancy, NumberUse, Outcome, Property, Step, Trace};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn elevation(r: &mut Random) -> Elevation {
@@ -315,110 +320,261 @@ fn next_numbers(map: &Dungeon) -> BTreeMap<char, u64> {
     .into()
 }
 
+/// The original one-at-a-time reference, shared by generation and explicit replay.
+struct Reference {
+    expected: Result<Dungeon, EditError>,
+    skipped: BTreeSet<(char, u64)>,
+    were_late: Vec<(char, u64)>,
+}
+
+impl Reference {
+    fn new(start: &Dungeon) -> Self {
+        Self {
+            expected: Ok(start.clone()),
+            skipped: BTreeSet::new(),
+            were_late: Vec::new(),
+        }
+    }
+
+    fn step(
+        &mut self,
+        edit: &Edit,
+        mut seen: Option<&mut BTreeMap<String, usize>>,
+    ) -> Option<Admission> {
+        let Ok(map) = self.expected.clone() else {
+            return None;
+        };
+        let mut note = |name| {
+            if let Some(seen) = seen.as_deref_mut() {
+                *seen.entry(name).or_default() += 1;
+            }
+        };
+        let number_use =
+            if let Some(number) = asked_number(edit).filter(|number| self.skipped.remove(number)) {
+                self.were_late.push(number);
+                self.expected = late(&map, edit, number);
+                let whether = if self.expected.is_ok() {
+                    "made"
+                } else {
+                    "refused"
+                };
+                note(format!("late-{}-{whether}", number.0));
+                NumberUse::Late
+            } else {
+                let previously_late =
+                    asked_number(edit).filter(|number| self.were_late.contains(number));
+                let again = previously_late.filter(|&number| removal(&map, number).is_none());
+                self.expected = map.edited(std::slice::from_ref(edit));
+                // A batch gives out a number once, also when its record is gone.
+                if let (Some(number), true) = (again, self.expected.as_ref().is_err_and(is_used)) {
+                    note(format!("late-{}-again", number.0));
+                }
+                match (previously_late, again) {
+                    (Some(_), Some(_)) => NumberUse::LateGone,
+                    (Some(_), None) => NumberUse::LatePresent,
+                    _ => NumberUse::Ordinary,
+                }
+            };
+        let next = next_numbers(&map);
+        for (space, after) in self.expected.iter().flat_map(next_numbers) {
+            // Replay accepts only bounded generated-suite inputs. If a faulty model
+            // unexpectedly advances the allocator far beyond them, stop this probe.
+            if seen.is_none() && after.saturating_sub(next[&space]) > 256 {
+                return None;
+            }
+            self.skipped
+                .extend((next[&space]..after - 1).map(|n| (space, n)));
+        }
+        Some(Admission {
+            number_use,
+            outcome: Outcome::edit(&map, &self.expected),
+        })
+    }
+}
+
+/// Keep the existing assertions in their original order, but return the specific
+/// violated property instead of inferring a failure identity from a panic message.
+fn validate_case(
+    start: &Dungeon,
+    edits: &[Edit],
+    expected: &Result<Dungeon, EditError>,
+    batch: &Result<Dungeon, EditError>,
+) -> Result<(), CaseFailure> {
+    let reference = Outcome::edit(start, expected);
+    macro_rules! equal {
+        ($property:ident, $actual:expr, $expected:expr, $detail:expr) => {{
+            let (actual, expected) = (&$actual, &$expected);
+            if actual != expected {
+                return Err(CaseFailure::new(
+                    Property::$property,
+                    reference.clone(),
+                    ($detail)(actual, expected),
+                    actual,
+                    expected,
+                ));
+            }
+        }};
+    }
+    let records = |map: &Result<Dungeon, _>| map.as_ref().map(Dungeon::records).map_err(|&e| e);
+    equal!(
+        BatchRecords,
+        records(batch),
+        records(expected),
+        |actual: &Result<MapRecords, EditError>, expected: &Result<MapRecords, EditError>| match (
+            actual, expected
+        ) {
+            (Ok(actual), Ok(expected)) => Discrepancy::records(actual, expected),
+            _ => Discrepancy::Outcomes {
+                actual: Outcome::edit(start, batch),
+                expected: reference.clone(),
+            },
+        }
+    );
+    equal!(BatchState, batch, expected, |_, _| {
+        Discrepancy::HiddenState
+    });
+
+    // In a project a batch is one step, and a refused one costs no Redo.
+    let mut project = Project::default();
+    let id = project
+        .add_map("Map".into(), start.clone())
+        .map_err(|error| {
+            CaseFailure::new(
+                Property::SeedMap,
+                reference.clone(),
+                Discrepancy::SetupError(format!("{error:?}")),
+                &error,
+                &"new map",
+            )
+        })?;
+    let toggle = Edit::SetExteriorWalls(!start.exterior_walls());
+    let seed = project.edit_map(id, &[toggle]);
+    equal!(SeedEdit, seed, Ok(()), |actual, _| Discrepancy::SetupError(
+        format!("{actual:?}")
+    ));
+    equal!(SeedUndo, project.undo_map(id), true, |_, _| {
+        Discrepancy::False
+    });
+    let outcome = project.edit_map_with_outcome(id, edits);
+    let after = &project.maps()[&id];
+    let kept = (after.retained_undo_depth(), after.can_redo());
+    match batch {
+        Ok(batch) if batch != start => {
+            equal!(
+                ChangedOutcome,
+                outcome,
+                Ok(EditOutcome::Changed),
+                Discrepancy::project
+            );
+            equal!(ChangedState, after.dungeon(), batch, Discrepancy::state);
+            equal!(ChangedHistory, kept, (1, false), Discrepancy::history);
+            // Undo gives everything back but the numbers.
+            let mut back = start.records();
+            keep_numbers(&mut back, batch);
+            equal!(Undo, project.undo_map(id), true, |_, _| Discrepancy::False);
+            let undone = project.maps()[&id].dungeon().records();
+            equal!(UndoRecords, undone, back, Discrepancy::records);
+            equal!(Redo, project.redo_map(id), true, |_, _| Discrepancy::False);
+            equal!(
+                RedoState,
+                project.maps()[&id].dungeon(),
+                batch,
+                Discrepancy::state
+            );
+        }
+        _ => {
+            let expected = match batch {
+                Ok(_) => Ok(EditOutcome::Unchanged),
+                Err(error) => Err(MapEditError::Edit(*error)),
+            };
+            equal!(NoChangeOutcome, outcome, expected, Discrepancy::project);
+            equal!(NoChangeState, after.dungeon(), start, Discrepancy::state);
+            equal!(NoChangeHistory, kept, (0, true), Discrepancy::history);
+        }
+    }
+    Ok(())
+}
+
+fn generated_case(
+    r: &mut Random,
+    seen: &mut BTreeMap<String, usize>,
+    start: &mut Dungeon,
+    trace: &mut Trace,
+) -> Result<(), CaseFailure> {
+    // Whatever a few edits leave behind. Record concrete commands before calling the model,
+    // so even an unexpected panic leaves a trace; no serialization or replay on success.
+    for _ in 0..r.below(20) {
+        let edit = any_edit(r, start, false);
+        trace.bootstrap.push(Step::pending(edit.clone()));
+        let result = start.edited(&[edit]);
+        trace.bootstrap.last_mut().unwrap().admission = Some(Admission {
+            number_use: NumberUse::Ordinary,
+            outcome: Outcome::edit(start, &result),
+        });
+        if let Ok(after) = result {
+            *start = after;
+        }
+    }
+    // One at a time, up to the first that is refused. Some batches mostly make one kind of
+    // record and come back to numbers that they skipped.
+    let mixed = (r.below(4) == 0).then(|| r.pick(&['n', 'b', 't', 's', 'a']));
+    let mut reference = Reference::new(start);
+    let mut edits = Vec::new();
+    let least = if mixed.is_some() { 4 } else { 1 };
+    for _ in 0..least + r.below(9 - least) {
+        let Ok(map) = &reference.expected else { break };
+        let edit = match mixed {
+            Some(space) if r.below(4) != 0 => {
+                mixed_edit(r, map, space, &reference.skipped, &reference.were_late)
+            }
+            _ => any_edit(r, map, mixed.is_some()),
+        };
+        edits.push(edit.clone());
+        trace.batch.push(Step::pending(edit.clone()));
+        trace.batch.last_mut().unwrap().admission = reference.step(&edit, Some(seen));
+    }
+
+    let batch = start.edited(&edits);
+    validate_case(start, &edits, &reference.expected, &batch)?;
+
+    // Each edit that was accepted and each reason to refuse one, by its innermost name.
+    let refusal = batch.as_ref().err();
+    let accepted = &edits[..edits.len() - usize::from(refusal.is_some())];
+    let names = accepted.iter().map(|edit| format!("{edit:?}"));
+    let names = names.chain(refusal.map(|error| format!("{error:?}")));
+    let whole = if refusal.is_none() {
+        "accepted"
+    } else {
+        "refused"
+    };
+    let whole = [
+        Some(whole),
+        (!reference.were_late.is_empty()).then_some("any-late"),
+    ];
+    for name in names.chain(whole.into_iter().flatten().map(String::from)) {
+        let name = name.replace("InvalidLayout(", "").replace("Layout(", "");
+        let name = name.split(['(', ')', ' ']).next().unwrap();
+        *seen.entry(name.into()).or_default() += 1;
+    }
+    Ok(())
+}
+
 #[test]
 fn a_batch_equals_its_edits_in_order_or_changes_nothing() {
     let mut r = Random(161);
     let mut seen = BTreeMap::<String, usize>::new();
     for case in 0..8_000 {
-        // Whatever a few edits leave behind.
+        let mut trace = Trace::new(case);
         let mut start = Dungeon::default();
-        for _ in 0..r.below(20) {
-            let edit = any_edit(&mut r, &start, false);
-            start = start.edited(&[edit]).unwrap_or(start);
-        }
-        // One at a time, up to the first that is refused. Some batches mostly make one kind of
-        // record and come back to numbers that they skipped.
-        let mixed = (r.below(4) == 0).then(|| r.pick(&['n', 'b', 't', 's', 'a']));
-        let (mut expected, mut edits) = (Ok(start.clone()), Vec::new());
-        // Free, but below one that the batch has given out.
-        let (mut skipped, mut were_late) = (BTreeSet::new(), Vec::new());
-        let least = if mixed.is_some() { 4 } else { 1 };
-        for _ in 0..least + r.below(9 - least) {
-            let Ok(map) = expected.clone() else { break };
-            let edit = match mixed {
-                Some(space) if r.below(4) != 0 => {
-                    mixed_edit(&mut r, &map, space, &skipped, &were_late)
-                }
-                _ => any_edit(&mut r, &map, mixed.is_some()),
-            };
-            edits.push(edit.clone());
-            if let Some(number) = asked_number(&edit).filter(|number| skipped.remove(number)) {
-                were_late.push(number);
-                expected = late(&map, &edit, number);
-                let whether = if expected.is_ok() { "made" } else { "refused" };
-                let name = format!("late-{}-{whether}", number.0);
-                *seen.entry(name).or_default() += 1;
-            } else {
-                let again = asked_number(&edit).filter(|number| were_late.contains(number));
-                let again = again.filter(|&number| removal(&map, number).is_none());
-                expected = map.edited(&[edit]);
-                // A batch gives out a number once, also when its record is gone.
-                if let (Some(number), true) = (again, expected.as_ref().is_err_and(is_used)) {
-                    let name = format!("late-{}-again", number.0);
-                    *seen.entry(name).or_default() += 1;
-                }
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            generated_case(&mut r, &mut seen, &mut start, &mut trace)
+        })) {
+            Ok(Ok(())) => {}
+            Ok(Err(failure)) => replay::report_failure(trace, &start, failure),
+            Err(payload) => {
+                replay::report_panic(&trace);
+                std::panic::resume_unwind(payload);
             }
-            let next = next_numbers(&map);
-            for (space, after) in expected.iter().flat_map(next_numbers) {
-                skipped.extend((next[&space]..after - 1).map(|n| (space, n)));
-            }
-        }
-        let what = || format!("case {case}: {edits:?}\non {:?}", start.records());
-
-        let batch = start.edited(&edits);
-        let records = |map: &Result<Dungeon, _>| map.as_ref().map(Dungeon::records).map_err(|&e| e);
-        assert_eq!(records(&batch), records(&expected), "{}", what());
-        assert_eq!(batch, expected, "{}", what());
-
-        // In a project a batch is one step, and a refused one costs no Redo.
-        let mut project = Project::default();
-        let id = project.add_map("Map".into(), start.clone()).unwrap();
-        let toggle = Edit::SetExteriorWalls(!start.exterior_walls());
-        project.edit_map(id, &[toggle]).unwrap();
-        assert!(project.undo_map(id));
-        let outcome = project.edit_map_with_outcome(id, &edits);
-        let after = &project.maps()[&id];
-        let kept = (after.retained_undo_depth(), after.can_redo());
-        match &batch {
-            Ok(batch) if batch != &start => {
-                assert_eq!(outcome, Ok(EditOutcome::Changed), "{}", what());
-                assert_eq!(after.dungeon(), batch, "{}", what());
-                assert_eq!(kept, (1, false), "{}", what());
-                // Undo gives everything back but the numbers.
-                let mut back = start.records();
-                keep_numbers(&mut back, batch);
-                assert!(project.undo_map(id));
-                let undone = project.maps()[&id].dungeon().records();
-                assert_eq!(undone, back, "{}", what());
-                assert!(project.redo_map(id));
-                assert_eq!(project.maps()[&id].dungeon(), batch, "{}", what());
-            }
-            _ => {
-                let expected = match &batch {
-                    Ok(_) => Ok(EditOutcome::Unchanged),
-                    Err(error) => Err(MapEditError::Edit(*error)),
-                };
-                assert_eq!(outcome, expected, "{}", what());
-                assert_eq!(after.dungeon(), &start, "{}", what());
-                assert_eq!(kept, (0, true), "{}", what());
-            }
-        }
-
-        // Each edit that was accepted and each reason to refuse one, by its innermost name.
-        let refusal = batch.as_ref().err();
-        let accepted = &edits[..edits.len() - usize::from(refusal.is_some())];
-        let names = accepted.iter().map(|edit| format!("{edit:?}"));
-        let names = names.chain(refusal.map(|error| format!("{error:?}")));
-        let whole = if refusal.is_none() {
-            "accepted"
-        } else {
-            "refused"
-        };
-        let whole = [Some(whole), (!were_late.is_empty()).then_some("any-late")];
-        for name in names.chain(whole.into_iter().flatten().map(String::from)) {
-            let name = name.replace("InvalidLayout(", "").replace("Layout(", "");
-            let name = name.split(['(', ')', ' ']).next().unwrap();
-            *seen.entry(name.into()).or_default() += 1;
         }
     }
     println!("{seen:#?}");
