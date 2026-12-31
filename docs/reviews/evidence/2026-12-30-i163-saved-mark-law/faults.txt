@@ -1,0 +1,147 @@
+only the open map's changes show
+    histories.txt: 17 of 80 histories differ, such as 0b, move 6, O.1: the editor has S/0/=/=, and the model says U/0/=/=
+    asked anew:    17 of 80 histories differ, such as 0b, move 6, O.1: the editor has S/0/=/=, and the model says U/0/=/=
+new, renamed and deleted maps don't show
+    histories.txt: 42 of 80 histories differ, such as 0b, move 54, D.1: the editor has S/0/=/1.3.10,x, and the model says U/0/=/1.3.10,x
+    asked anew:    42 of 80 histories differ, such as 0b, move 54, D.1: the editor has S/0/=/1.3.10,x, and the model says U/0/=/1.3.10,x
+two unsaved maps hide each other
+    histories.txt: 9 of 80 histories differ, such as 7b, move 24, C.10.7.4: the editor has S/0/=/x,x,x,x,x,x,x,x,1.4.0,x,1.7.4, and the model says U/0/=/x,x,x,x,x,x,x,x,1.4.0,x,1.7.4
+    asked anew:    9 of 80 histories differ, such as 7b, move 24, C.10.7.4: the editor has S/0/=/x,x,x,x,x,x,x,x,1.4.0,x,1.7.4, and the model says U/0/=/x,x,x,x,x,x,x,x,1.4.0,x,1.7.4
+a change never shows
+    histories.txt: 78 of 80 histories differ, such as 0a, move 1, C.0.1.0: the editor has S/0/=/0.1.0, and the model says U/0/=/0.1.0
+    asked anew:    78 of 80 histories differ, such as 0a, move 1, C.0.1.0: the editor has S/0/=/0.1.0, and the model says U/0/=/0.1.0
+a change shows until a save
+    histories.txt: 38 of 80 histories differ, such as 0b, move 41, U.1.10: the editor has U/0/=/1.3.10,2.10.17, and the model says S/0/=/1.3.10,2.10.17
+    asked anew:    38 of 80 histories differ, such as 0b, move 41, U.1.10: the editor has U/0/=/1.3.10,2.10.17, and the model says S/0/=/1.3.10,2.10.17
+used numbers aren't compared
+    histories.txt: 26 of 80 histories differ, such as 0a, move 18, U.0.0: the editor has S/0/=/0.0.3, and the model says U/0/=/0.0.3
+    asked anew:    26 of 80 histories differ, such as 0a, move 18, U.0.0: the editor has S/0/=/0.0.3, and the model says U/0/=/0.0.3
+only floors are compared
+    histories.txt: 71 of 80 histories differ, such as 0a, move 1, C.0.1.0: the editor has S/0/=/0.1.0, and the model says U/0/=/0.1.0
+    asked anew:    71 of 80 histories differ, such as 0a, move 1, C.0.1.0: the editor has S/0/=/0.1.0, and the model says U/0/=/0.1.0
+Steps and Ramps aren't compared
+    histories.txt: 5 of 80 histories differ, such as 4b, move 35, C.0.9.0: the editor has S/0/=/1.9.11, and the model says U/0/=/1.9.11
+    asked anew:    5 of 80 histories differ, such as 4b, move 35, C.0.9.0: the editor has S/0/=/1.9.11, and the model says U/0/=/1.9.11
+the wall height isn't compared
+    histories.txt: 36 of 80 histories differ, such as 0a, move 31, C.1.6.0: the editor has S/2/=/0.5.19,1.6.0, and the model says U/2/=/0.5.19,1.6.0
+    asked anew:    36 of 80 histories differ, such as 0a, move 31, C.1.6.0: the editor has S/2/=/0.5.19,1.6.0, and the model says U/2/=/0.5.19,1.6.0
+Undo doesn't compare
+    histories.txt: 53 of 80 histories differ, such as 0a, move 7, U.0.0: the editor has S/0/=/0.0.0, and the model says U/0/=/0.0.0
+    asked anew:    53 of 80 histories differ, such as 0a, move 7, U.0.0: the editor has S/0/=/0.0.0, and the model says U/0/=/0.0.0
+Redo doesn't compare
+    histories.txt: 20 of 80 histories differ, such as 0b, move 39, U.1.11: the editor has S/0/=/1.3.10,2.11.17, and the model says U/0/=/1.3.10,2.11.17
+    asked anew:    20 of 80 histories differ, such as 0b, move 39, U.1.11: the editor has S/0/=/1.3.10,2.11.17, and the model says U/0/=/1.3.10,2.11.17
+opening a map forgets the others' changes
+    histories.txt: 17 of 80 histories differ, such as 0b, move 6, O.1: the editor has S/0/=/=, and the model says U/0/=/=
+    asked anew:    17 of 80 histories differ, such as 0b, move 6, O.1: the editor has S/0/=/=, and the model says U/0/=/=
+a new map isn't noted
+    histories.txt: 7 of 80 histories differ, such as 2a, move 41, A.0: the editor has S/2/=/1.1.6,x,2.0.0,3.0.0,0.0.0, and the model says U/2/=/1.1.6,x,2.0.0,3.0.0,0.0.0
+    asked anew:    7 of 80 histories differ, such as 2a, move 41, A.0: the editor has S/2/=/1.1.6,x,2.0.0,3.0.0,0.0.0, and the model says U/2/=/1.1.6,x,2.0.0,3.0.0,0.0.0
+a new name isn't noted
+    histories.txt: 30 of 80 histories differ, such as 1b, move 5, N.8.2: the editor has S/3/=/x,x,x,x,x,x,x,x,2.2.0,x, and the model says U/3/=/x,x,x,x,x,x,x,x,2.2.0,x
+    asked anew:    30 of 80 histories differ, such as 1b, move 5, N.8.2: the editor has S/3/=/x,x,x,x,x,x,x,x,2.2.0,x, and the model says U/3/=/x,x,x,x,x,x,x,x,2.2.0,x
+a new name marks the map as changed instead
+    histories.txt: 5 of 80 histories differ, such as 3b, move 10, U.8.2: the editor has S/0/=/x,x,x,x,x,x,x,x,2.2.0,x, and the model says U/0/=/x,x,x,x,x,x,x,x,2.2.0,x
+    asked anew:    5 of 80 histories differ, such as 3b, move 10, U.8.2: the editor has S/0/=/x,x,x,x,x,x,x,x,2.2.0,x, and the model says U/0/=/x,x,x,x,x,x,x,x,2.2.0,x
+the same name again counts as a new one
+    histories.txt: 28 of 80 histories differ, such as 1a, move 6, N.8.1: the editor has U/0/=/=, and the model says S/0/=/=
+    asked anew:    28 of 80 histories differ, such as 1a, move 6, N.8.1: the editor has U/0/=/=, and the model says S/0/=/=
+a deleted map isn't noted
+    histories.txt: 19 of 80 histories differ, such as 0b, move 54, D.1: the editor has S/0/=/1.3.10,x, and the model says U/0/=/1.3.10,x
+    asked anew:    19 of 80 histories differ, such as 0b, move 54, D.1: the editor has S/0/=/1.3.10,x, and the model says U/0/=/1.3.10,x
+deleting a map forgets every change
+    histories.txt: 24 of 80 histories differ, such as 0b, move 54, D.1: the editor has S/0/=/1.3.10,x, and the model says U/0/=/1.3.10,x
+    asked anew:    24 of 80 histories differ, such as 0b, move 54, D.1: the editor has S/0/=/1.3.10,x, and the model says U/0/=/1.3.10,x
+a project opens with the mark
+    histories.txt: 80 of 80 histories differ, such as 0a, move 0, 0.0.0: the editor has U/0/0.0.0/0.0.0, and the model says S/0/0.0.0/0.0.0
+    asked anew:    80 of 80 histories differ, such as 0a, move 0, 0.0.0: the editor has U/0/0.0.0/0.0.0, and the model says S/0/0.0.0/0.0.0
+a save that fails takes the mark away
+    histories.txt: 41 of 80 histories differ, such as 0a, move 39, S.0: the editor has S/1/=/=, and the model says U/1/=/=
+    asked anew:    41 of 80 histories differ, such as 0a, move 39, S.0: the editor has S/1/=/=, and the model says U/1/=/=
+a Save As that fails takes the mark away
+    histories.txt: 41 of 80 histories differ, such as 0a, move 12, V.5.0: the editor has S/0/=/=, and the model says U/0/=/=
+    asked anew:    41 of 80 histories differ, such as 0a, move 12, V.5.0: the editor has S/0/=/=, and the model says U/0/=/=
+a save leaves the mark
+    histories.txt: 80 of 80 histories differ, such as 0a, move 2, S.1: the editor has U/0/0.1.0/=, and the model says S/0/0.1.0/=
+    asked anew:    80 of 80 histories differ, such as 0a, move 2, S.1: the editor has U/0/0.1.0/=, and the model says S/0/0.1.0/=
+a save forgets the changes, but not a new name
+    histories.txt: 67 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has U/2/0.5.19,1.0.0/=, and the model says S/2/0.5.19,1.0.0/=
+    asked anew:    67 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has U/2/0.5.19,1.0.0/=, and the model says S/2/0.5.19,1.0.0/=
+a save doesn't renew the copies
+    histories.txt: 41 of 80 histories differ, such as 0a, move 7, U.0.0: the editor has S/0/=/0.0.0, and the model says U/0/=/0.0.0
+    asked anew:    41 of 80 histories differ, such as 0a, move 7, U.0.0: the editor has S/0/=/0.0.0, and the model says U/0/=/0.0.0
+a save renews only the open map's copy
+    histories.txt: 7 of 80 histories differ, such as 7a, move 164, O.8: the editor has U/0/=/=, and the model says S/0/=/=
+    asked anew:    7 of 80 histories differ, such as 7a, move 164, O.8: the editor has U/0/=/=, and the model says S/0/=/=
+after Save As, Save still writes the old file
+    histories.txt: 63 of 80 histories differ, such as 0a, move 39, S.1: the editor has S/1/invalid_JSON:_expected_value_at_line_1_column_1/=, and the model says U/1/=/=
+    asked anew:    54 of 80 histories differ, such as 0a, move 39, S.1: the editor has S/1/invalid_JSON:_expected_value_at_line_1_column_1/=, and the model says S/1/0.5.19,1.7.17/=
+after Save As, the editor names the old folder
+    histories.txt: 72 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/0/=/=, and the model says S/2/0.5.19,1.0.0/=
+    asked anew:    70 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/0/=/=, and the model says S/2/0.5.19,1.0.0/=
+a Save As that fails still moves the project
+    histories.txt: 58 of 80 histories differ, such as 0a, move 12, V.5.0: the editor has U/5/No_such_file_or_directory_(os_error_2)/=, and the model says U/0/=/=
+    asked anew:    54 of 80 histories differ, such as 0a, move 12, V.5.0: the editor has U/5/No_such_file_or_directory_(os_error_2)/=, and the model says U/0/=/=
+Save As without changes writes nothing
+    histories.txt: 49 of 80 histories differ, such as 0b, move 17, V.0.1: the editor has S/0/1.1.0,2.2.0/=, and the model says S/0/=/=
+    asked anew:    47 of 80 histories differ, such as 0b, move 17, V.0.1: the editor has S/0/1.1.0,2.2.0/=, and the model says S/0/=/=
+Save As to the project's own folder only takes the mark away
+    histories.txt: 29 of 80 histories differ, such as 1b, move 40, V.3.1: the editor has S/3/=/=, and the model says U/3/=/=
+    asked anew:    25 of 80 histories differ, such as 1b, move 40, V.3.1: the editor has S/3/=/=, and the model says S/3/x,x,x,x,x,x,x,x,2.11.15,x/=
+an edit also changes the first map
+    histories.txt: 39 of 80 histories differ, such as 0a, move 31, C.1.6.0: the editor has U/2/=/0.7.19,1.6.0, and the model says U/2/=/0.5.19,1.6.0
+    asked anew:    38 of 80 histories differ, such as 0a, move 31, C.1.6.0: the editor has U/2/=/0.7.19,1.6.0, and the model says U/2/=/0.5.19,1.6.0
+Undo gives used numbers back
+    histories.txt: 67 of 80 histories differ, such as 0a, move 18, U.0.0: the editor has S/0/=/0.0.0, and the model says U/0/=/0.0.3
+    asked anew:    67 of 80 histories differ, such as 0a, move 18, U.0.0: the editor has S/0/=/0.0.0, and the model says U/0/=/0.0.3
+a deleted map stays in the project
+    histories.txt: 34 of 80 histories differ, such as 0b, move 54, D.1: the editor has U/0/=/=, and the model says U/0/=/1.3.10,x
+    asked anew:    34 of 80 histories differ, such as 0b, move 54, D.1: the editor has U/0/=/=, and the model says U/0/=/1.3.10,x
+the file has the old names of unchanged maps
+    histories.txt: 53 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/2/0.5.19,0.0.0/=, and the model says S/2/0.5.19,1.0.0/=
+    asked anew:    52 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/2/0.5.19,0.0.0/=, and the model says S/2/0.5.19,1.0.0/=
+the file has only maps that were changed, and the first
+    histories.txt: 43 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/2/0.5.19,x/=, and the model says S/2/0.5.19,1.0.0/=
+    asked anew:    41 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/2/0.5.19,x/=, and the model says S/2/0.5.19,1.0.0/=
+the file has the last map's number as the highest
+    histories.txt: 45 of 80 histories differ, such as 1a, move 15, V.2.1: the editor has S/2/x,x,x,x,x,x,x,x,1.2.12/=, and the model says S/2/x,x,x,x,x,x,x,x,1.2.12,x/=
+    asked anew:    32 of 80 histories differ, such as 1a, move 15, V.2.1: the editor has S/2/x,x,x,x,x,x,x,x,1.2.12/=, and the model says S/2/x,x,x,x,x,x,x,x,1.2.12,x/=
+the file has only the numbers on the map as used
+    histories.txt: 76 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/2/invalid_project:_map_1:_InvalidAllocation/=, and the model says S/2/0.5.19,1.0.0/=
+    asked anew:    75 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/2/invalid_project:_map_1:_InvalidAllocation/=, and the model says S/2/0.5.19,1.0.0/=
+the file has no portals
+    histories.txt: 21 of 80 histories differ, such as 1a, move 15, V.2.1: the editor has S/2/x,x,x,x,x,x,x,x,1.3.12,x/=, and the model says S/2/x,x,x,x,x,x,x,x,1.2.12,x/=
+    asked anew:    18 of 80 histories differ, such as 1a, move 15, V.2.1: the editor has S/2/x,x,x,x,x,x,x,x,1.3.12,x/=, and the model says S/2/x,x,x,x,x,x,x,x,1.2.12,x/=
+the file has no Custom Surfaces and anchors
+    histories.txt: 20 of 80 histories differ, such as 1a, move 15, V.2.1: the editor has S/2/x,x,x,x,x,x,x,x,1.3.12,x/=, and the model says S/2/x,x,x,x,x,x,x,x,1.2.12,x/=
+    asked anew:    20 of 80 histories differ, such as 1a, move 15, V.2.1: the editor has S/2/x,x,x,x,x,x,x,x,1.3.12,x/=, and the model says S/2/x,x,x,x,x,x,x,x,1.2.12,x/=
+the file has no Steps and Ramps
+    histories.txt: 66 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/2/0.6.19,1.0.0/=, and the model says S/2/0.5.19,1.0.0/=
+    asked anew:    65 of 80 histories differ, such as 0a, move 30, V.2.1: the editor has S/2/0.6.19,1.0.0/=, and the model says S/2/0.5.19,1.0.0/=
+the file has no Start
+    histories.txt: 38 of 80 histories differ, such as 0a, move 57, S.1: the editor has S/1/1.5.19,2.16.23/=, and the model says S/1/1.5.19,2.15.23/=
+    asked anew:    33 of 80 histories differ, such as 0a, move 57, S.1: the editor has S/1/1.5.19,2.16.23/=, and the model says S/1/1.5.19,2.15.23/=
+the file has the default sizes
+    histories.txt: 52 of 80 histories differ, such as 0a, move 34, V.1.1: the editor has S/1/=/=, and the model says S/1/0.5.19,1.6.0/=
+    asked anew:    45 of 80 histories differ, such as 0a, move 34, V.1.1: the editor has S/1/=/=, and the model says S/1/0.5.19,1.6.0/=
+the file has no metadata of the maps
+    histories.txt: 20 of 80 histories differ, such as 1a, move 15, V.2.1: the editor has S/2/other_metadata/=, and the model says S/2/x,x,x,x,x,x,x,x,1.2.12,x/=
+    asked anew:    20 of 80 histories differ, such as 1a, move 15, V.2.1: the editor has S/2/other_metadata/=, and the model says S/2/x,x,x,x,x,x,x,x,1.2.12,x/=
+reading forgets the used numbers
+    histories.txt: 55 of 80 histories differ, such as 0a, move 45, S.1: the editor has S/1/1.5.19,2.7.8/=, and the model says S/1/1.5.19,2.7.17/=
+    asked anew:    55 of 80 histories differ, such as 0a, move 45, S.1: the editor has S/1/1.5.19,2.7.8/=, and the model says S/1/1.5.19,2.7.17/=
+the rename in a save isn't checked
+    histories.txt: 21 of 80 histories differ, such as 3b, move 60, V.4.1: the editor has S/4/the_file_is_truncated/=, and the model says U/0/=/=
+    asked anew:    20 of 80 histories differ, such as 3b, move 60, V.4.1: the editor has S/4/the_file_is_truncated/=, and the model says S/4/x,x,x,x,x,x,x,x,0.15.16,x,3.8.15/=
+a save that sees the other program's file late replaces it, and then stops
+    histories.txt: it stops at crates/editor-model/tests/saved_mark.rs:387: assertion `left == right` failed: Some(ChangedLate): the save stopped, but replaced the file
+    asked anew:    it stops at crates/editor-model/tests/saved_mark.rs:387: assertion `left == right` failed: Some(ChangedLate): the save stopped, but replaced the file
+a save writes what it wrote before
+    histories.txt: 78 of 80 histories differ, such as 0a, move 2, S.1: the editor has S/0/=/=, and the model says S/0/0.1.0/=
+    asked anew:    77 of 80 histories differ, such as 0a, move 2, S.1: the editor has S/0/=/=, and the model says S/0/0.1.0/=
+47 of 47 caught
+a new function: it stops at crates/editor-model/tests/saved_mark.rs:897: Session::anew isn't in the histories
+a new const function: it stops at crates/editor-model/tests/saved_mark.rs:897: Session::anew isn't in the histories
+one in another file: it stops at crates/editor-model/tests/saved_mark.rs:879: assertion `left == right` failed: another impl of Session
+one in a new folder: it stops at crates/editor-model/tests/saved_mark.rs:879: assertion `left == right` failed: another impl of Session
+one under another name of Session: it stops at crates/editor-model/tests/saved_mark.rs:879: assertion `left == right` failed: another impl of Session
