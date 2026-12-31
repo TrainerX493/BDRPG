@@ -1,0 +1,28 @@
+{
+  "step": "offset-active offset-active-menu",
+  "actions": [
+    [
+      "click",
+      61,
+      138
+    ],
+    [
+      "move",
+      512,
+      717
+    ],
+    [
+      "shot",
+      "offset-active"
+    ],
+    [
+      "click",
+      91,
+      11
+    ],
+    [
+      "shot",
+      "offset-active-menu"
+    ]
+  ]
+}

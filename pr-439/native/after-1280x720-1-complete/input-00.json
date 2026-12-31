@@ -1,0 +1,40 @@
+{
+  "step": "initial pointer",
+  "actions": [
+    [
+      "calibrate",
+      {
+        "origin_px": [
+          564,
+          382
+        ],
+        "cell_px": 26.0,
+        "frame_px": [
+          210,
+          67,
+          919,
+          697
+        ],
+        "source_capture": "calibration"
+      }
+    ],
+    [
+      "move",
+      512,
+      717
+    ],
+    [
+      "shot",
+      "initial"
+    ],
+    [
+      "click",
+      293,
+      34
+    ],
+    [
+      "shot",
+      "pointer"
+    ]
+  ]
+}

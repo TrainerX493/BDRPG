@@ -1,0 +1,264 @@
+{
+  "result": {
+    "status": "passed",
+    "step": "return-picked last edit-menu",
+    "reason": null,
+    "editor_sha256": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+    "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+    "size": "1366x768",
+    "scale": 1.5,
+    "renderer": "gles2",
+    "editor_args": [
+      "--map",
+      "1",
+      "--elevation",
+      "0",
+      "--view",
+      "0,0,26",
+      "--grid",
+      "off"
+    ],
+    "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+  },
+  "files": {
+    "sway.conf": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+    "sway.log": "d7d5d11cf18a2dcf4f2ef42dea949b0b75b5a658fb32bf5bd85dc78612ac66ae",
+    "editor.log": "64a8bca10aaed8ea9321eae48ea78ddba7606d9565a6d402f44954c597815b69",
+    "0-start.png": "2ebe05e6f002848b87c515c0ef6af6fc9bb3a521caa4fb2aae899b8595c5bec5",
+    "actions.jsonl": "1af37ab8190d4aa7cc38c2277daed99c74885468c732a16333f6565a27d77e90",
+    "calibration.png": "5c7f3b813cc9414c89ed8703e2eddad66e3689d68186bdedcc3cdecdbb8c8772",
+    "input-00.json": "d000e761487dda8ccfc38b931c1ba046cbafa90ec6f926d83388342ef05c41ac",
+    "initial.png": "2ebe05e6f002848b87c515c0ef6af6fc9bb3a521caa4fb2aae899b8595c5bec5",
+    "pointer.png": "0085e7f34105eec96ebd52952dabeec56b57ee5804dd3f60184e288f7233bd2d",
+    "ack-00": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-01.json": "cf9c13bf69c6750cef722bb35b637d97da7e3b6024225314bb904f0390fde61d",
+    "tile0.png": "fb711e2f0c5b34a69d2cf11a6caf4e0cda74dabab72f93c1744c44ff3ba62171",
+    "tile1.png": "636ba6b57fb4b25c4192da19eba18c3c43bcf9bcc81dd2cd8ebe50a9ce16bd9c",
+    "tile2.png": "d26302315cee9bcfb44fe00620ebe7848ac42a4c2cd9993fc6c20a34c4c29c90",
+    "tile3.png": "aefaf5b3ae065a19cb61fbbb827adc121a37eea9da274c176372740bf52f7347",
+    "tile4.png": "fb711e2f0c5b34a69d2cf11a6caf4e0cda74dabab72f93c1744c44ff3ba62171",
+    "wall0.png": "aa738911f6ef79202a435bb2c1b91e6d9079ae2f5532900710266bc223b53cbd",
+    "wall1.png": "fb711e2f0c5b34a69d2cf11a6caf4e0cda74dabab72f93c1744c44ff3ba62171",
+    "wall2.png": "636ba6b57fb4b25c4192da19eba18c3c43bcf9bcc81dd2cd8ebe50a9ce16bd9c",
+    "wall3.png": "d26302315cee9bcfb44fe00620ebe7848ac42a4c2cd9993fc6c20a34c4c29c90",
+    "wall4.png": "aefaf5b3ae065a19cb61fbbb827adc121a37eea9da274c176372740bf52f7347",
+    "wall5.png": "aa738911f6ef79202a435bb2c1b91e6d9079ae2f5532900710266bc223b53cbd",
+    "negative.png": "cbf0ed7a17ba809a35778022aed20760fe0aaf722d04d9a01ae9903abfa804e3",
+    "outside.png": "f170ca125a1e3f0b726eb780e3a7f193c691365fb35431b483e8add18a51559d",
+    "adjacent.png": "f01c6699a124c5a35f6a911f14a21cf9e4b29c09110d58bc6df95a469cf2dd15",
+    "hidden.png": "f170ca125a1e3f0b726eb780e3a7f193c691365fb35431b483e8add18a51559d",
+    "menu.png": "40f1f2f0fdaba0f40c70a6d0837e9cae2833d8dae9ba4dcbda0ca367455f4cdc",
+    "ack-01": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-02.json": "224a445a7f8b0f2659ef0bb0432cdeddbfc5bc76a5de53f9b1bcb637ee0d2560",
+    "all-bands.png": "da76a26ab967006206a13f8826aad007358fa336cdc4362b309b417abde8e871",
+    "remote.png": "9cfcc991016255292275ddf1f63df54b0e09d65a78aff0fa21da3bc3b4998036",
+    "normal.png": "00d51a56247f6c0c1a9a7455e539c3bf956c270717bfd89e44fdcc87099c9f1d",
+    "hidden-again.png": "f170ca125a1e3f0b726eb780e3a7f193c691365fb35431b483e8add18a51559d",
+    "ack-02": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-03.json": "b477c820fd3f8eeec8eec339394b8232340a9ba2b1e3c4d1f5d141b0b0bd0f4c",
+    "select.png": "c0094ad2caf2f579545e5781a1ece42f878ebe2ca63d928e2cdafc60178b620e",
+    "area.png": "a6df154c12c8656797786f900655b7830089e948df56582b9a7a665ec07ae308",
+    "copied.png": "73d25bbc8fb0df4a634b181bb96ff40ac7a358c193cde8669b698ce01ef7fc94",
+    "wall-brush.png": "0c71ee2a68f25db940eeecb0983379345156925508561dae9e00dcef6181546d",
+    "pencil-right.png": "fd359bfd004cbfb73f7b66d09a00c53b201e31454148993b68e832b12d41bf75",
+    "ghost.png": "245cc9cbf1fe5c4392817f232cffa428da8023aa40ca002268976ca7578f10a7",
+    "rotated.png": "5d5165eeaf9d6c9818c6e2db748cc651a5646439d4951a67f9d4ede9fe9af535",
+    "cancel.png": "83bc19df5e5ca89ef0824637cfce2a8056e2a94270ef7d788c059bab06a15b19",
+    "ghost-again.png": "5d5165eeaf9d6c9818c6e2db748cc651a5646439d4951a67f9d4ede9fe9af535",
+    "cancel-again.png": "76ad4045068033baa2d3e28313752d9fee3f9b303c5d271e3b2902ff026227d8",
+    "ack-03": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-04.json": "558c812be60726e823eba94d63a8cc1b83ef4ab6d92b235a1118b9f7f95ba6b3",
+    "prior.png": "6abf22a535719b51e3c661c9849374e702fa2b0384cf3ce896e4afa15ff609f1",
+    "pressed.png": "b432fc39e0feffd50c55a891635cbb88f55146bf437649146ad1f070ead8bc22",
+    "interrupted.png": "1808c31733aef88ae8a3fa04eb4efdf7fd9ae38ba9c9166d1ac554a15002d487",
+    "released.png": "48e1a1b10a7963f373eca76dff263b6f164cdd9293a6225c12934fc9e018e3fa",
+    "fresh.png": "bbefb2ccd8b46477f40d72b2a0817bdd61c2d695ad11b41db8e877cdd4c9e091",
+    "ack-04": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-05.json": "24292af9fe7a7066de9289b8acb41f4259c56ef81b84ce40aaa7febf60b57d94",
+    "short0.png": "3ab95566b775fcc91c8968dcbb036d4dabc0c9ebd3648bb7f564299728ded8ce",
+    "short1.png": "34723ad47bc835d4256c963e4937e515edc8007a4c451166e36e783e417258a5",
+    "short2.png": "3b1055cf60dd627d2a6ef24a13d57b414719524da04937041b9fe0e8f812fda5",
+    "short3.png": "1a2ecfd98367d8c05f73f8614bbc0e69e593c66067b90d99aee7a9dd283ab9f3",
+    "short4.png": "3ab95566b775fcc91c8968dcbb036d4dabc0c9ebd3648bb7f564299728ded8ce",
+    "prior-map7.png": "3b1055cf60dd627d2a6ef24a13d57b414719524da04937041b9fe0e8f812fda5",
+    "open-context.png": "a91c30a72c7315099f08ce0f8969c0e0021895e8b1f89766d4bfb72f4b7065d5",
+    "offset-active.png": "ced9f8b5534ee05068916868a0250d0450dd6c1433eb11ee45b5971ef47a1328",
+    "offset-active-menu.png": "704d1b9f3ae2fe38f2e03a98854505caf43a2de32d49fbb44b20e0e7274fc322",
+    "ack-05": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-06.json": "d9d78e4bb48adbee9e5d7abee4e0dc3c5f72f9f0bed9781ece5d65a02ce075bc",
+    "framed.png": "4544ad4012c59d336b1133b7ba7d056c56cc8df8ccaabc29e3f3090b56992ed1",
+    "offset-pointer.png": "94617ca7885b31a3b7beda0efd1af8a09cd371f4a2b54dd75a9813ff77f93dc6",
+    "ack-06": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-07.json": "9cc6ba94697404fcdd4f2f646415bc721c88490e0776609745c38cdec75dc78c",
+    "offset-picked.png": "aebde814c97dd4015d11c4d24e5df9c2b71a5a951d43077226471c9e815431a1",
+    "return-context.png": "9bbbe6a6618f022f3c1043958f1e12315d2d17b17fc87181c8003d4d971d5152",
+    "returned.png": "04cd6f8752ca3997d94fde182913ab44dbb87f99398c623bbb6d3f513b2d5e64",
+    "return-menu.png": "b25919e5044b7ce8ab644e9dc3d1196f6b8876256cbc30f3200732f17487225e",
+    "ack-07": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-08.json": "1a5b9507325b053059ead1f016d7067ce2dba658536dc29dc75957b518b96922",
+    "return-frame.png": "92b2668cdad487a3c60987248f90b2f919fb6bd3cbba9dc53a853186dcc2b7a9",
+    "return-pointer.png": "d5b782de2682def137e22bce5889a0c5e587a13a524b791ef834ca08c8daf739",
+    "ack-08": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-09.json": "3d9d3b193ce7b214f06a43c9643067cd395521ec33f980aff15795538ee13bf9",
+    "return-picked.png": "dd8be93ceb1319c929f85eac2ab34e44696f165e591d1bf7bccbbefc63f4f80d",
+    "last.png": "04d894c9e89dbfe9af0a8bcaf59c7254861644bc21386523b6aac1ac89f2146f",
+    "edit-menu.png": "615aa4daf5c75f4157028cb3dc9739c045fa9ec08c9caf0662ce0c36f07e115d",
+    "ack-09": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result.json": "5aea28bfa830a243c5c90aa18aa95cdf7a1425cb942847fa921343080f48b3fc",
+    "project/project.json": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+  },
+  "waits": {
+    "calibration": 1087,
+    "initial": 801,
+    "pointer": 799,
+    "tile0": 812,
+    "tile1": 801,
+    "tile2": 803,
+    "tile3": 803,
+    "tile4": 802,
+    "wall0": 820,
+    "wall1": 801,
+    "wall2": 799,
+    "wall3": 833,
+    "wall4": 804,
+    "wall5": 802,
+    "negative": 800,
+    "outside": 813,
+    "adjacent": 802,
+    "hidden": 801,
+    "menu": 808,
+    "all-bands": 801,
+    "remote": 803,
+    "normal": 801,
+    "hidden-again": 803,
+    "select": 803,
+    "area": 804,
+    "copied": 803,
+    "wall-brush": 822,
+    "pencil-right": 804,
+    "ghost": 801,
+    "rotated": 801,
+    "cancel": 802,
+    "ghost-again": 802,
+    "cancel-again": 801,
+    "prior": 805,
+    "pressed": 804,
+    "interrupted": 803,
+    "released": 801,
+    "fresh": 802,
+    "short0": 805,
+    "short1": 802,
+    "short2": 801,
+    "short3": 806,
+    "short4": 806,
+    "prior-map7": 805,
+    "open-context": 803,
+    "offset-active": 825,
+    "offset-active-menu": 805,
+    "framed": 816,
+    "offset-pointer": 802,
+    "offset-picked": 800,
+    "return-context": 800,
+    "returned": 812,
+    "return-menu": 819,
+    "return-frame": 815,
+    "return-pointer": 804,
+    "return-picked": 804,
+    "last": 820,
+    "edit-menu": 807
+  },
+  "short": [
+    {
+      "ms": 479703380,
+      "event": "short-right-up-ack",
+      "at": [
+        442,
+        374
+      ],
+      "elapsed_ms": 70.620713
+    },
+    {
+      "ms": 479705866,
+      "event": "short-right-up-ack",
+      "at": [
+        628,
+        350
+      ],
+      "elapsed_ms": 70.531531
+    },
+    {
+      "ms": 479715206,
+      "event": "short-right-up-ack",
+      "at": [
+        696,
+        383
+      ],
+      "elapsed_ms": 70.504825
+    },
+    {
+      "ms": 479716557,
+      "event": "short-right-up-ack",
+      "at": [
+        588,
+        468
+      ],
+      "elapsed_ms": 70.568035
+    },
+    {
+      "ms": 479717817,
+      "event": "short-right-up-ack",
+      "at": [
+        588,
+        468
+      ],
+      "elapsed_ms": 70.458533
+    },
+    {
+      "ms": 479719065,
+      "event": "short-right-up-ack",
+      "at": [
+        588,
+        468
+      ],
+      "elapsed_ms": 70.582903
+    },
+    {
+      "ms": 479720310,
+      "event": "short-right-up-ack",
+      "at": [
+        588,
+        468
+      ],
+      "elapsed_ms": 70.478129
+    },
+    {
+      "ms": 479721590,
+      "event": "short-right-up-ack",
+      "at": [
+        588,
+        468
+      ],
+      "elapsed_ms": 70.613033
+    },
+    {
+      "ms": 479722849,
+      "event": "short-right-up-ack",
+      "at": [
+        588,
+        468
+      ],
+      "elapsed_ms": 70.540621
+    },
+    {
+      "ms": 479723296,
+      "event": "short-right-up-ack",
+      "at": [
+        588,
+        468
+      ],
+      "elapsed_ms": 70.603855
+    }
+  ],
+  "original_manifest_sha256": "2a1fa2a13c1f0a85d43ca673c9eea651bdf38906ab662a4e6d08d6d07f47e4df"
+}

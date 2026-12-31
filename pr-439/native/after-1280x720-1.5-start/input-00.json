@@ -1,0 +1,23 @@
+{
+  "step": "initial offset-menu",
+  "actions": [
+    [
+      "move",
+      512,
+      717
+    ],
+    [
+      "shot",
+      "initial"
+    ],
+    [
+      "click",
+      136,
+      16
+    ],
+    [
+      "shot",
+      "offset-menu"
+    ]
+  ]
+}

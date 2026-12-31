@@ -1,0 +1,53 @@
+{
+  "result": {
+    "status": "passed",
+    "step": "offset-picked",
+    "reason": null,
+    "editor_sha256": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+    "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+    "size": "1280x720",
+    "scale": 1.5,
+    "renderer": "gles2",
+    "editor_args": [
+      "--map",
+      "2",
+      "--elevation",
+      "0",
+      "--grid",
+      "off"
+    ],
+    "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+  },
+  "files": {
+    "sway.conf": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+    "sway.log": "110ca703c735b93f9e851d921eed58e157efc82363284db44d8e5add403d7e17",
+    "editor.log": "272ff3da7984423b875dea26fd501eb222d4ad65fc2b6a27d05c2db8bf7dbc90",
+    "0-start.png": "a7d173d79dd29235091c31ae62c22407d5d75b3c8c513fa5b5f564e96b62bc0b",
+    "actions.jsonl": "d9b1afc30ad347b778673d469c7008a9a00db7ffd653698b22334f574681a8de",
+    "calibration.png": "5ac5f5c9c80e64d38a5645965c93a0dd0a918a23e68e20a1b79d231f5b209acb",
+    "input-00.json": "c0612e41b348c385b51492b9d7bfb84895b6b2a229f0d18b7e5a51e379d584a1",
+    "initial.png": "a7d173d79dd29235091c31ae62c22407d5d75b3c8c513fa5b5f564e96b62bc0b",
+    "offset-menu.png": "6eb89265222edc2d2ca8295e80e2089d468951760fba2136a2508dd4be911fa4",
+    "ack-00": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-01.json": "c482e8294a02a25bad84cb77b49ab7e561282d8b584b52eaee57a5e0615a86f7",
+    "framed.png": "a7d173d79dd29235091c31ae62c22407d5d75b3c8c513fa5b5f564e96b62bc0b",
+    "offset-pointer.png": "cfc7337781a4b084e974c36b0e6591f727ea9571b22c3486c81a1e48ea2ff35b",
+    "ack-01": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input-02.json": "d753339a0a9df166c560868e9be25cb1f9a50992c8ee43ac9ee9658a12cc16e9",
+    "offset-picked.png": "82f1f04621b30c2dfe55b255ee5cf0a4906bf8f5fc44081eed5db35d340afc69",
+    "ack-02": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result.json": "9906113f46b66dabaac4d5f5debcc768d21583df3db933f15d81add5aabfd9d6",
+    "project/project.json": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+  },
+  "waits": {
+    "calibration": 954,
+    "initial": 780,
+    "offset-menu": 781,
+    "framed": 779,
+    "offset-pointer": 784,
+    "offset-picked": 778
+  },
+  "short": [],
+  "original_manifest_sha256": "0b382e70c9e815032b74b8d17f966569340f2be9165823514d0ba11e1b145614"
+}

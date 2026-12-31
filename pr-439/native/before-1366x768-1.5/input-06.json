@@ -1,0 +1,28 @@
+{
+  "step": "framed offset-pointer",
+  "actions": [
+    [
+      "click",
+      164,
+      54
+    ],
+    [
+      "move",
+      546,
+      765
+    ],
+    [
+      "shot",
+      "framed"
+    ],
+    [
+      "click",
+      440,
+      97
+    ],
+    [
+      "shot",
+      "offset-pointer"
+    ]
+  ]
+}

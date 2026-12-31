@@ -1,0 +1,45 @@
+{
+  "step": "maps offset offset-menu",
+  "actions": [
+    [
+      "click",
+      36,
+      60
+    ],
+    [
+      "shot",
+      "maps"
+    ],
+    [
+      "invalidate"
+    ],
+    [
+      "click",
+      38,
+      121
+    ],
+    [
+      "click",
+      38,
+      121
+    ],
+    [
+      "move",
+      512,
+      717
+    ],
+    [
+      "shot",
+      "offset"
+    ],
+    [
+      "click",
+      91,
+      11
+    ],
+    [
+      "shot",
+      "offset-menu"
+    ]
+  ]
+}

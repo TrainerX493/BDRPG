@@ -1,0 +1,19 @@
+{
+  "step": "open-context",
+  "actions": [
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "click",
+      38,
+      121,
+      "right"
+    ],
+    [
+      "shot",
+      "open-context"
+    ]
+  ]
+}

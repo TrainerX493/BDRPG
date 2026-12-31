@@ -1,0 +1,55 @@
+{
+  "step": "prior pressed interrupted released fresh",
+  "actions": [
+    [
+      "click",
+      440,
+      51
+    ],
+    [
+      "world",
+      -3.25,
+      -1.9,
+      "left"
+    ],
+    [
+      "shot",
+      "prior"
+    ],
+    [
+      "world-down",
+      3.25,
+      -1.67,
+      "left"
+    ],
+    [
+      "shot",
+      "pressed"
+    ],
+    [
+      "key",
+      "Ctrl+W"
+    ],
+    [
+      "shot",
+      "interrupted"
+    ],
+    [
+      "mouse-up"
+    ],
+    [
+      "shot",
+      "released"
+    ],
+    [
+      "world",
+      3.25,
+      -1.67,
+      "right"
+    ],
+    [
+      "shot",
+      "fresh"
+    ]
+  ]
+}

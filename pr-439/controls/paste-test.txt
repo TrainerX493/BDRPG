@@ -1,0 +1,17 @@
+[guarded systemd scope]
+
+running 1 test
+
+thread 'workspace::tests::selection::custom_surfaces::stale_custom_presses_and_paste_right_clicks_do_not_select_a_surface' (process redacted) panicked at src/workspace/tests/selection/custom_surfaces.rs:337:5:
+assertion `left != right` failed
+  left: Orientation { turns: 1, mirrored: false }
+ right: Orientation { turns: 1, mirrored: false }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test workspace::tests::selection::custom_surfaces::stale_custom_presses_and_paste_right_clicks_do_not_select_a_surface ... FAILED
+
+failures:
+
+failures:
+    workspace::tests::selection::custom_surfaces::stale_custom_presses_and_paste_right_clicks_do_not_select_a_surface
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 720 filtered out; finished in 0.04s

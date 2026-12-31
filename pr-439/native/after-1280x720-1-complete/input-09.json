@@ -1,0 +1,39 @@
+{
+  "step": "return-picked last edit-menu",
+  "actions": [
+    [
+      "click",
+      652,
+      501
+    ],
+    [
+      "shot",
+      "return-picked"
+    ],
+    [
+      "move",
+      512,
+      717
+    ],
+    [
+      "shot",
+      "last"
+    ],
+    [
+      "click",
+      54,
+      11
+    ],
+    [
+      "shot",
+      "edit-menu"
+    ],
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "done"
+    ]
+  ]
+}

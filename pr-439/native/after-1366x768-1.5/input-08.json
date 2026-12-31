@@ -1,0 +1,28 @@
+{
+  "step": "return-frame return-pointer",
+  "actions": [
+    [
+      "click",
+      164,
+      54
+    ],
+    [
+      "move",
+      546,
+      765
+    ],
+    [
+      "shot",
+      "return-frame"
+    ],
+    [
+      "click",
+      440,
+      97
+    ],
+    [
+      "shot",
+      "return-pointer"
+    ]
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "step": "offset-picked return-context returned return-menu",
+  "actions": [
+    [
+      "click",
+      564,
+      394
+    ],
+    [
+      "shot",
+      "offset-picked"
+    ],
+    [
+      "click",
+      36,
+      60
+    ],
+    [
+      "invalidate"
+    ],
+    [
+      "click",
+      40,
+      100,
+      "right"
+    ],
+    [
+      "shot",
+      "return-context"
+    ],
+    [
+      "click",
+      64,
+      117
+    ],
+    [
+      "move",
+      512,
+      717
+    ],
+    [
+      "shot",
+      "returned"
+    ],
+    [
+      "click",
+      91,
+      11
+    ],
+    [
+      "shot",
+      "return-menu"
+    ]
+  ]
+}

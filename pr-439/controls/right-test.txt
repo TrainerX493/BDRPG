@@ -1,0 +1,17 @@
+[guarded systemd scope]
+
+running 1 test
+
+thread 'workspace::tests::selection::custom_surfaces::map_pointer_and_short_right_cycle_visible_surfaces_without_authoring' (process redacted) panicked at src/workspace/tests/selection/custom_surfaces.rs:177:9:
+assertion `left == right` failed
+  left: None
+ right: Some(CustomSurface(SurfaceId(5)))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test workspace::tests::selection::custom_surfaces::map_pointer_and_short_right_cycle_visible_surfaces_without_authoring ... FAILED
+
+failures:
+
+failures:
+    workspace::tests::selection::custom_surfaces::map_pointer_and_short_right_cycle_visible_surfaces_without_authoring
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 720 filtered out; finished in 0.04s

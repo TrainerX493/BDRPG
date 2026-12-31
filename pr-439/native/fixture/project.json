@@ -1,0 +1,222 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 2,
+  "last_map_id": 2,
+  "maps": [
+    {
+      "id": 1,
+      "name": "Footprints",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2401,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 275,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 8,
+          "boundaries": 7,
+          "transitions": null
+        },
+        "floors": [
+          [
+            7,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            8,
+            {
+              "x": 2,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 7,
+            "side": "north",
+            "boundary": {
+              "id": 7,
+              "kind": "wall"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": null,
+        "layout": {
+          "subdivisions": 6,
+          "last_surface_id": 12,
+          "last_anchor_id": 0,
+          "surfaces": [
+            [
+              7,
+              {
+                "min": [
+                  1,
+                  -1
+                ],
+                "max": [
+                  5,
+                  5
+                ],
+                "level_tenths": 0
+              }
+            ],
+            [
+              8,
+              {
+                "min": [
+                  1,
+                  -1
+                ],
+                "max": [
+                  5,
+                  5
+                ],
+                "level_tenths": 0
+              }
+            ],
+            [
+              9,
+              {
+                "min": [
+                  1,
+                  -1
+                ],
+                "max": [
+                  5,
+                  5
+                ],
+                "level_tenths": 51
+              }
+            ],
+            [
+              10,
+              {
+                "min": [
+                  -26,
+                  -17
+                ],
+                "max": [
+                  -13,
+                  -6
+                ],
+                "level_tenths": 0
+              }
+            ],
+            [
+              11,
+              {
+                "min": [
+                  15,
+                  -15
+                ],
+                "max": [
+                  25,
+                  -5
+                ],
+                "level_tenths": 51
+              }
+            ],
+            [
+              12,
+              {
+                "min": [
+                  18,
+                  10
+                ],
+                "max": [
+                  26,
+                  20
+                ],
+                "level_tenths": 151
+              }
+            ]
+          ],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    },
+    {
+      "id": 2,
+      "name": "Offset only",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2401,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 275,
+          "door_width_mm": 1200,
+          "door_height_mm": 2200,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": null,
+          "boundaries": null,
+          "transitions": null
+        },
+        "floors": [],
+        "smooth_uphill": [],
+        "boundaries": [],
+        "transitions": [],
+        "start": null,
+        "layout": {
+          "subdivisions": 6,
+          "last_surface_id": 8,
+          "last_anchor_id": 0,
+          "surfaces": [
+            [
+              7,
+              {
+                "min": [
+                  60,
+                  -30
+                ],
+                "max": [
+                  75,
+                  -16
+                ],
+                "level_tenths": 0
+              }
+            ],
+            [
+              8,
+              {
+                "min": [
+                  -180,
+                  0
+                ],
+                "max": [
+                  -170,
+                  10
+                ],
+                "level_tenths": 51
+              }
+            ]
+          ],
+          "anchors": []
+        }
+      },
+      "metadata": null
+    }
+  ],
+  "metadata": null
+}

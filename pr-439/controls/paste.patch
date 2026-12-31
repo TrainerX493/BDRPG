@@ -1,0 +1,13 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index c1712a01..bd114c68 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -1633,7 +1633,7 @@ impl Canvas {
+                                 self.selecting.stop_pasting();
+                                 *message = Some("Stopped pasting".into());
+                             } else {
+-                                session.rotate_clipboard();
++                                self.inspection.pick(session, press.world, press.zoom, self.surface_picture.hits(surface_key, press.custom_picture, press.origin));
+                                 paste_hover = on_map(pos).then_some(pos);
+                             }
+                         }

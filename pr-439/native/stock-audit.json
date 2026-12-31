@@ -1,0 +1,193 @@
+{
+  "result": {
+    "status": "passed",
+    "step": "5-preview",
+    "reason": null,
+    "editor_sha256": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+    "project_sha256": "722ffa086456ba9bd1ab761a008116faf2a662124b02ab50d1ab48677de17a13",
+    "size": "1280x720",
+    "scale": 1,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": null,
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+  },
+  "events": [
+    {
+      "ms": 479830493,
+      "event": "capture",
+      "name": "0-start",
+      "sha256": "665086598ef86dcdab1855bd634749a8310e3625479006394a389bf00154aa48"
+    },
+    {
+      "ms": 479830493,
+      "event": "key",
+      "key": "Ctrl+F"
+    },
+    {
+      "ms": 479830665,
+      "event": "move",
+      "at": [
+        512,
+        717
+      ]
+    },
+    {
+      "ms": 479830912,
+      "event": "capture",
+      "name": "1-empty",
+      "sha256": "665086598ef86dcdab1855bd634749a8310e3625479006394a389bf00154aa48"
+    },
+    {
+      "ms": 479830924,
+      "event": "click",
+      "at": [
+        512,
+        432
+      ],
+      "button": "left"
+    },
+    {
+      "ms": 479831290,
+      "event": "move",
+      "at": [
+        512,
+        717
+      ]
+    },
+    {
+      "ms": 479831472,
+      "event": "capture",
+      "name": "1-paint",
+      "sha256": "e25565fc49ec74e88723271c5a3266b24509f68ccf1a0ca52cbf57a49094c259"
+    },
+    {
+      "ms": 479831485,
+      "event": "key",
+      "key": "Ctrl+S"
+    },
+    {
+      "ms": 479831658,
+      "event": "drag",
+      "at": [
+        522,
+        424
+      ],
+      "by": [
+        45,
+        30
+      ],
+      "button": "middle"
+    },
+    {
+      "ms": 479832709,
+      "event": "move",
+      "at": [
+        567,
+        717
+      ]
+    },
+    {
+      "ms": 479832887,
+      "event": "capture",
+      "name": "3-pan",
+      "sha256": "62c70d7cd194968878a0483da9247a31132c43780e25398aefbe83c1c7cf1f92"
+    },
+    {
+      "ms": 479832896,
+      "event": "wheel",
+      "at": [
+        567,
+        454
+      ],
+      "steps": -40,
+      "modifier": "Ctrl"
+    },
+    {
+      "ms": 479833350,
+      "event": "move",
+      "at": [
+        567,
+        717
+      ]
+    },
+    {
+      "ms": 479833596,
+      "event": "capture",
+      "name": "4-zoom",
+      "sha256": "c64f7caba2441fde515d4d1e252e6256bdddb0b32f99b5d924b0f5deb8c53a62"
+    },
+    {
+      "ms": 479833649,
+      "event": "key",
+      "key": "Space"
+    },
+    {
+      "ms": 479833819,
+      "event": "move",
+      "at": [
+        567,
+        717
+      ]
+    },
+    {
+      "ms": 479833991,
+      "event": "capture",
+      "name": "5-play",
+      "sha256": "8f45703b45d3dfca3d62e518c172c93218cb9bd48a49e90753bacbaa43f39202"
+    },
+    {
+      "ms": 479834007,
+      "event": "key",
+      "key": "Up"
+    },
+    {
+      "ms": 479834831,
+      "event": "capture",
+      "name": "5-up",
+      "sha256": "87a863dfeb9a1637a296071692c8687be0d8f83a95c3360ccef6c6de756653a2"
+    },
+    {
+      "ms": 479834831,
+      "event": "samples",
+      "key": "Up",
+      "taken": 38,
+      "blank": 0
+    },
+    {
+      "ms": 479834831,
+      "event": "key",
+      "key": "Right"
+    },
+    {
+      "ms": 479835656,
+      "event": "capture",
+      "name": "5-right",
+      "sha256": "31ceeea8f84b0eb9ea30999d37e4e1d899e1d8666124e2831edd4dc8963c84a2"
+    },
+    {
+      "ms": 479835657,
+      "event": "samples",
+      "key": "Right",
+      "taken": 38,
+      "blank": 0
+    }
+  ],
+  "files": {
+    "stock/sway.conf": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "stock/sway.log": "02af1b27f10b831e486c51d9a458c5e9337624295b0c64e1a74bd6ead08b6ffd",
+    "stock/editor.log": "d08f88ab7c1449f646a451d2e2d37c553be7d15bb319f42a14990916e0b64e9d",
+    "stock/0-start.png": "665086598ef86dcdab1855bd634749a8310e3625479006394a389bf00154aa48",
+    "stock/actions.jsonl": "b9e6ecc2381eb1fbba6d9b1c8330ed2f6da22f16c5bb7e9b6cfe395c5c5da1e8",
+    "stock/1-empty.png": "665086598ef86dcdab1855bd634749a8310e3625479006394a389bf00154aa48",
+    "stock/1-paint.png": "e25565fc49ec74e88723271c5a3266b24509f68ccf1a0ca52cbf57a49094c259",
+    "stock/3-pan.png": "62c70d7cd194968878a0483da9247a31132c43780e25398aefbe83c1c7cf1f92",
+    "stock/4-zoom.png": "c64f7caba2441fde515d4d1e252e6256bdddb0b32f99b5d924b0f5deb8c53a62",
+    "stock/5-play.png": "8f45703b45d3dfca3d62e518c172c93218cb9bd48a49e90753bacbaa43f39202",
+    "stock/5-up.png": "87a863dfeb9a1637a296071692c8687be0d8f83a95c3360ccef6c6de756653a2",
+    "stock/5-right.png": "31ceeea8f84b0eb9ea30999d37e4e1d899e1d8666124e2831edd4dc8963c84a2",
+    "stock/result.json": "a7d412762b91b6ebae09145c528ed37fc37d85fdb893f1c24ffe56004f677b15",
+    "stock/project/project.json": "d31d2fbe1555c6d2ce99f5cb3c001fd7c6f78958ca7412746be6a1cfc69e8535"
+  },
+  "original_manifest_sha256": "8e1bfcff62612538d6e80f27b6aff1ce908f00c73fe445949a629ace60a86363"
+}

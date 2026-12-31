@@ -1,0 +1,56 @@
+{
+  "step": "short0 open-context offset-active offset-active-menu",
+  "actions": [
+    [
+      "world",
+      0.5,
+      0.5,
+      "right"
+    ],
+    [
+      "shot",
+      "short0"
+    ],
+    [
+      "click",
+      36,
+      60
+    ],
+    [
+      "invalidate"
+    ],
+    [
+      "click",
+      38,
+      121,
+      "right"
+    ],
+    [
+      "shot",
+      "open-context"
+    ],
+    [
+      "click",
+      62,
+      138
+    ],
+    [
+      "move",
+      546,
+      765
+    ],
+    [
+      "shot",
+      "offset-active"
+    ],
+    [
+      "click",
+      91,
+      11
+    ],
+    [
+      "shot",
+      "offset-active-menu"
+    ]
+  ]
+}

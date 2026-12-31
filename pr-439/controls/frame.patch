@@ -1,0 +1,13 @@
+diff --git i/desktop/src/canvas/custom_surfaces.rs w/desktop/src/canvas/custom_surfaces.rs
+index 6577d938..66e9a42d 100644
+--- i/desktop/src/canvas/custom_surfaces.rs
++++ w/desktop/src/canvas/custom_surfaces.rs
+@@ -91,7 +91,7 @@ pub(super) fn frame_bounds(map: &Dungeon, level: Elevation, floors: Option<Rect>
+     map.layout()
+         .custom_surfaces()
+         .iter()
+-        .filter(|(_, surface)| view_band(surface.level) == view_band(level))
++        .filter(|(_, surface)| view_band(surface.level).abs_diff(view_band(level)) <= 1)
+         .filter_map(|(&id, _)| world_rect(map, id))
+         .chain(floors)
+         .reduce(Rect::union)

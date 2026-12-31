@@ -1,0 +1,12 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index c1712a01..21340789 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -539,7 +539,6 @@ impl Inspection {
+         // Invalid input is an empty pick, not a repeatable overlap-cycle key.
+         // Pos2 equality itself rejects NaN, so discard it before comparison.
+         if !at.is_finite() || !zoom.is_finite() || zoom <= 0. {
+-            self.previous = None;
+             self.targets.remove(&id);
+             return;
+         }

@@ -1,0 +1,15 @@
+[guarded systemd scope]
+
+running 1 test
+
+thread 'canvas::custom_surfaces::tests::the_clipped_subgrid_footprint_is_both_the_paint_and_the_hit_region' (process redacted) panicked at src/canvas/custom_surfaces.rs:288:13:
+assertion failed: picture.hits(picture_key, captured, at).is_empty()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test canvas::custom_surfaces::tests::the_clipped_subgrid_footprint_is_both_the_paint_and_the_hit_region ... FAILED
+
+failures:
+
+failures:
+    canvas::custom_surfaces::tests::the_clipped_subgrid_footprint_is_both_the_paint_and_the_hit_region
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 720 filtered out; finished in 0.00s

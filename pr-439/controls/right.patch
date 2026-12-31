@@ -1,0 +1,17 @@
+diff --git i/desktop/src/canvas.rs w/desktop/src/canvas.rs
+index c1712a01..82a70538 100644
+--- i/desktop/src/canvas.rs
++++ w/desktop/src/canvas.rs
+@@ -1646,11 +1646,7 @@ impl Canvas {
+                                     self.change_mode(session, MapMode::Pencil);
+                                 }
+                             } else if now < press.deadline && !press.moved && on_map(pos) {
+-                                let custom = self.surface_picture.hits(
+-                                    surface_key,
+-                                    press.custom_picture,
+-                                    press.origin,
+-                                );
++                                let custom = Vec::new();
+                                 self.inspection
+                                     .pick(session, press.world, press.zoom, custom);
+                                 result = MapInteraction::RightSelection;

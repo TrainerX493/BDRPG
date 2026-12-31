@@ -1,0 +1,17 @@
+[guarded systemd scope]
+
+running 1 test
+
+thread 'canvas::custom_surfaces::tests::visible_custom_candidates_keep_ordinary_rank_ties_and_exact_band_order' (process redacted) panicked at src/canvas/custom_surfaces.rs:379:13:
+assertion `left == right` failed
+  left: [Boundary(Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(1)), Tile(NodeId(1)), Start(NodeId(1)), Link(TransitionId(1)), CustomSurface(SurfaceId(2)), CustomSurface(SurfaceId(1)), CustomSurface(SurfaceId(6)), CustomSurface(SurfaceId(4)), CustomSurface(SurfaceId(3))]
+ right: [Boundary(Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(1)), Tile(NodeId(1)), Start(NodeId(1)), Link(TransitionId(1)), CustomSurface(SurfaceId(1)), CustomSurface(SurfaceId(2)), CustomSurface(SurfaceId(6)), CustomSurface(SurfaceId(4)), CustomSurface(SurfaceId(3))]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test canvas::custom_surfaces::tests::visible_custom_candidates_keep_ordinary_rank_ties_and_exact_band_order ... FAILED
+
+failures:
+
+failures:
+    canvas::custom_surfaces::tests::visible_custom_candidates_keep_ordinary_rank_ties_and_exact_band_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 720 filtered out; finished in 0.00s

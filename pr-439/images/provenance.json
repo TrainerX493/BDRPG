@@ -1,0 +1,34 @@
+{
+  "before-map.png": {
+    "capture": "before-1280x720-1-live/initial.png",
+    "sha256": "5177bb48dca181cd87d7517cee7dec3e8706f7d2c7f4d6a1d1c41fc319c723e9"
+  },
+  "after-map.png": {
+    "capture": "after-1280x720-1-complete/initial.png",
+    "sha256": "6096f872540b37b30992a35d136ac96371267d6c65fa91823f5adb97be45ad8d"
+  },
+  "after-inspector.png": {
+    "capture": "after-1280x720-1-complete/negative.png",
+    "sha256": "b75fbdac85be1e980401ce850f142dbbb033104966097ae4497d4e47f8247952"
+  },
+  "after-all-bands.png": {
+    "capture": "after-1280x720-1-complete/all-bands.png",
+    "sha256": "fd93cc9785cb4379ba487b3df710b239f2befe6cddab38930f18fb0d00a30536"
+  },
+  "before-offset.png": {
+    "capture": "before-1280x720-1.5-start/initial.png",
+    "sha256": "a7d173d79dd29235091c31ae62c22407d5d75b3c8c513fa5b5f564e96b62bc0b"
+  },
+  "after-offset.png": {
+    "capture": "after-1280x720-1.5-start/initial.png",
+    "sha256": "0486ec5cf9546724ae68c40f250c11985293bdb1c27851dbfb79d5858fcac304"
+  },
+  "before-cancel-status.png": {
+    "capture": "before-1280x720-1.5-complete/cancel-again.png",
+    "sha256": "a7fbe5c8c09784b03fd0935225fa82541bc35d5e32e01c7c4c680f0ba354cefc"
+  },
+  "after-cancel-status.png": {
+    "capture": "after-1280x720-1.5-complete/cancel-again.png",
+    "sha256": "816cf72be117b452fecd052c9110ac6af60743fc3eb484e219f7dc91bd5427fe"
+  }
+}

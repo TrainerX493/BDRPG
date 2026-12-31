@@ -1,0 +1,927 @@
+{
+  "audit-1280x720-1-0": {
+    "records": [
+      {
+        "arm": "before-1280x720-1-live",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 49,
+        "native_action_packets": 12,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      }
+    ],
+    "original_sha256": "dbc7e89387cde83dfb338f32829ccaa1f2b267e46823c58d88a926495cca768c"
+  },
+  "audit-1280x720-1-1": {
+    "records": [
+      {
+        "arm": "before-1280x720-1-live",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 49,
+        "native_action_packets": 12,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 10,
+        "projected_bounds_px": [
+          451.3333333333333,
+          308.3333333333333,
+          507.6666666666667,
+          356.0
+        ],
+        "changed_pixels": 2688,
+        "changed_in_inner": 1872,
+        "inner_pixels": 1872,
+        "purple_delta_in_inner": 1872,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 910,
+        "changed_bounds_px": [
+          452,
+          308,
+          507,
+          355
+        ]
+      }
+    ],
+    "original_sha256": "cee6c51d4e99c8d2683b9c9968764098e49d41e86a4aa24471886ef55dfb06dc"
+  },
+  "audit-1280x720-1-2": {
+    "records": [
+      {
+        "arm": "before-1280x720-1-live",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 49,
+        "native_action_packets": 12,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 11,
+        "projected_bounds_px": [
+          629.0,
+          317.0,
+          672.3333333333334,
+          360.3333333333333
+        ],
+        "changed_pixels": 1892,
+        "changed_in_inner": 1225,
+        "inner_pixels": 1225,
+        "purple_delta_in_inner": 1225,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 791,
+        "changed_bounds_px": [
+          629,
+          317,
+          672,
+          359
+        ]
+      }
+    ],
+    "original_sha256": "cf6124b44e624beabe7006d8892e720481edc71a6e3edd63b9b899d42e6ad5c3"
+  },
+  "audit-1280x720-1-3": {
+    "records": [
+      {
+        "arm": "before-1280x720-1-live",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 49,
+        "native_action_packets": 12,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 12,
+        "projected_bounds_px": [
+          642.0,
+          425.3333333333333,
+          676.6666666666666,
+          468.6666666666667
+        ],
+        "changed_pixels": 0,
+        "changed_in_inner": 0,
+        "inner_pixels": 910,
+        "purple_delta_in_inner": 0,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 728,
+        "changed_bounds_px": null
+      }
+    ],
+    "original_sha256": "a53dc4a9d89c6a658b3fd25946979832c528ec05cb1acc05d9bb668c931b2d75"
+  },
+  "audit-1280x720-1-4": {
+    "records": [
+      {
+        "arm": "before-1280x720-1-live",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 49,
+        "native_action_packets": 12,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 12,
+        "projected_bounds_px": [
+          642.0,
+          425.3333333333333,
+          676.6666666666666,
+          468.6666666666667
+        ],
+        "changed_pixels": 1540,
+        "changed_in_inner": 910,
+        "inner_pixels": 910,
+        "purple_delta_in_inner": 910,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 728,
+        "changed_bounds_px": [
+          642,
+          425,
+          676,
+          468
+        ]
+      }
+    ],
+    "original_sha256": "a40042d8cb743bf57d3f3619c4ebe8bbbee62e67b7202f05c01433872f994e1a"
+  },
+  "audit-1280x720-1.5-0": {
+    "records": [
+      {
+        "arm": "before-1280x720-1.5-complete",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1.5-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      }
+    ],
+    "original_sha256": "e55bad7d14d9ebb300ffa8a27e153829504365df88d7f0c95c30f27d934d35a0"
+  },
+  "audit-1280x720-1.5-1": {
+    "records": [
+      {
+        "arm": "before-1280x720-1.5-complete",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1.5-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 10,
+        "projected_bounds_px": [
+          358.0,
+          327.5,
+          442.5,
+          399.0
+        ],
+        "changed_pixels": 6132,
+        "changed_in_inner": 4514,
+        "inner_pixels": 4514,
+        "purple_delta_in_inner": 4514,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 1692,
+        "changed_bounds_px": [
+          358,
+          327,
+          441,
+          399
+        ]
+      }
+    ],
+    "original_sha256": "220c6fef8e0c0fd3642612f663d86c61bc9fd7d5b79d1590107373e5e3674fb9"
+  },
+  "audit-1280x720-1.5-2": {
+    "records": [
+      {
+        "arm": "before-1280x720-1.5-complete",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1.5-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 11,
+        "projected_bounds_px": [
+          624.5,
+          340.5,
+          689.5,
+          405.5
+        ],
+        "changed_pixels": 4290,
+        "changed_in_inner": 3025,
+        "inner_pixels": 3025,
+        "purple_delta_in_inner": 3025,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 1467,
+        "changed_bounds_px": [
+          624,
+          340,
+          688,
+          405
+        ]
+      }
+    ],
+    "original_sha256": "b45d6287de43f565f6481185ef854cce1453109eb0566e5f06bc568afa3915f4"
+  },
+  "audit-1280x720-1.5-3": {
+    "records": [
+      {
+        "arm": "before-1280x720-1.5-complete",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1.5-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 12,
+        "projected_bounds_px": [
+          644.0,
+          503.0,
+          696.0,
+          568.0
+        ],
+        "changed_pixels": 0,
+        "changed_in_inner": 0,
+        "inner_pixels": 2214,
+        "purple_delta_in_inner": 0,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 1332,
+        "changed_bounds_px": null
+      }
+    ],
+    "original_sha256": "3b3482d7a3a5c335d016aed83216a08d32d86b0e8a6f11f692777b533d30cef9"
+  },
+  "audit-1280x720-1.5-4": {
+    "records": [
+      {
+        "arm": "before-1280x720-1.5-complete",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1.5-complete",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 12,
+        "projected_bounds_px": [
+          644.0,
+          503.0,
+          696.0,
+          568.0
+        ],
+        "changed_pixels": 3432,
+        "changed_in_inner": 2214,
+        "inner_pixels": 2214,
+        "purple_delta_in_inner": 2214,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 1332,
+        "changed_bounds_px": [
+          644,
+          503,
+          695,
+          568
+        ]
+      }
+    ],
+    "original_sha256": "79cec964967d6096c811a0e989025968a388a609aa09d1c8accecaf62bf22490"
+  },
+  "audit-1280x720-1.5-start-0": {
+    "records": [
+      {
+        "arm": "before-1280x720-1.5-start",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 7,
+        "native_action_packets": 3,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1280x720-1.5-start",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1280x720",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 7,
+        "native_action_packets": 3,
+        "app_saved_project_unchanged": true
+      }
+    ],
+    "original_sha256": "53eba99f0ed39674bbbaaf30c446d107fec0b44918832cd41c3d5dd776d7cc26"
+  },
+  "audit-1366x768-1-0": {
+    "records": [
+      {
+        "arm": "before-1366x768-1",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      }
+    ],
+    "original_sha256": "bb7b35e51f3d92c296fc7fe0d414592347eb596feeb83495f180d8d7a660f798"
+  },
+  "audit-1366x768-1-1": {
+    "records": [
+      {
+        "arm": "before-1366x768-1",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 10,
+        "projected_bounds_px": [
+          494.3333333333333,
+          332.3333333333333,
+          550.6666666666666,
+          380.0
+        ],
+        "changed_pixels": 2688,
+        "changed_in_inner": 1872,
+        "inner_pixels": 1872,
+        "purple_delta_in_inner": 1872,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 910,
+        "changed_bounds_px": [
+          495,
+          332,
+          550,
+          379
+        ]
+      }
+    ],
+    "original_sha256": "4b1a6ce04f0eb88bf4e94980459102dba95f742cea896c65962658818e11ca7f"
+  },
+  "audit-1366x768-1-2": {
+    "records": [
+      {
+        "arm": "before-1366x768-1",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 11,
+        "projected_bounds_px": [
+          672.0,
+          341.0,
+          715.3333333333334,
+          384.3333333333333
+        ],
+        "changed_pixels": 1892,
+        "changed_in_inner": 1225,
+        "inner_pixels": 1225,
+        "purple_delta_in_inner": 1225,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 791,
+        "changed_bounds_px": [
+          672,
+          341,
+          715,
+          383
+        ]
+      }
+    ],
+    "original_sha256": "381af6509969e6b83ca624ae0c15f408927d80cd816ebe2c60cc541b03ace940"
+  },
+  "audit-1366x768-1-3": {
+    "records": [
+      {
+        "arm": "before-1366x768-1",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 12,
+        "projected_bounds_px": [
+          685.0,
+          449.3333333333333,
+          719.6666666666666,
+          492.6666666666667
+        ],
+        "changed_pixels": 0,
+        "changed_in_inner": 0,
+        "inner_pixels": 910,
+        "purple_delta_in_inner": 0,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 728,
+        "changed_bounds_px": null
+      }
+    ],
+    "original_sha256": "86df2933d82c38f50e4bad73dbcc4d7a9c4935241fb7e8f78721d140f4fca84a"
+  },
+  "audit-1366x768-1-4": {
+    "records": [
+      {
+        "arm": "before-1366x768-1",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.0,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 12,
+        "projected_bounds_px": [
+          685.0,
+          449.3333333333333,
+          719.6666666666666,
+          492.6666666666667
+        ],
+        "changed_pixels": 1540,
+        "changed_in_inner": 910,
+        "inner_pixels": 910,
+        "purple_delta_in_inner": 910,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 728,
+        "changed_bounds_px": [
+          685,
+          449,
+          719,
+          492
+        ]
+      }
+    ],
+    "original_sha256": "53039f49bf66f0591e4d8758900de14a8827e32a97a60281a1ff9efe643b3ae5"
+  },
+  "audit-1366x768-1.5-0": {
+    "records": [
+      {
+        "arm": "before-1366x768-1.5",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1.5",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      }
+    ],
+    "original_sha256": "57ff45e8c000e2faa7a25ec5bdc5d7029ceaea3e8f0bebb7411cb09d799f7d5e"
+  },
+  "audit-1366x768-1.5-1": {
+    "records": [
+      {
+        "arm": "before-1366x768-1.5",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1.5",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 10,
+        "projected_bounds_px": [
+          400.0,
+          337.5,
+          484.5,
+          409.0
+        ],
+        "changed_pixels": 6048,
+        "changed_in_inner": 4514,
+        "inner_pixels": 4514,
+        "purple_delta_in_inner": 4514,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 1692,
+        "changed_bounds_px": [
+          400,
+          338,
+          483,
+          409
+        ]
+      }
+    ],
+    "original_sha256": "b5d7ac37e4b7ae19e5d79ff4ee4ef449469ad1ce1bccfd407bb5ba2dba92aaf2"
+  },
+  "audit-1366x768-1.5-2": {
+    "records": [
+      {
+        "arm": "before-1366x768-1.5",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1.5",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 11,
+        "projected_bounds_px": [
+          666.5,
+          350.5,
+          731.5,
+          415.5
+        ],
+        "changed_pixels": 4290,
+        "changed_in_inner": 3025,
+        "inner_pixels": 3025,
+        "purple_delta_in_inner": 3025,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 1467,
+        "changed_bounds_px": [
+          666,
+          351,
+          730,
+          416
+        ]
+      }
+    ],
+    "original_sha256": "0ec17e0b9c0cd562c90675ffb2516032a92dc6da05739dfe0ce36c39d1067f46"
+  },
+  "audit-1366x768-1.5-3": {
+    "records": [
+      {
+        "arm": "before-1366x768-1.5",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1.5",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 12,
+        "projected_bounds_px": [
+          686.0,
+          513.0,
+          738.0,
+          578.0
+        ],
+        "changed_pixels": 0,
+        "changed_in_inner": 0,
+        "inner_pixels": 2214,
+        "purple_delta_in_inner": 0,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 1332,
+        "changed_bounds_px": null
+      }
+    ],
+    "original_sha256": "b11aea2e9b4155291d063da7fe412bd4973879c88939396a3f6c00cf236e159b"
+  },
+  "audit-1366x768-1.5-4": {
+    "records": [
+      {
+        "arm": "before-1366x768-1.5",
+        "editor": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 46,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "arm": "after-1366x768-1.5",
+        "editor": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "steps": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "size": "1366x768",
+        "scale": 1.5,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+        "captures": 59,
+        "native_action_packets": 10,
+        "app_saved_project_unchanged": true
+      },
+      {
+        "surface": 12,
+        "projected_bounds_px": [
+          686.0,
+          513.0,
+          738.0,
+          578.0
+        ],
+        "changed_pixels": 3432,
+        "changed_in_inner": 2214,
+        "inner_pixels": 2214,
+        "purple_delta_in_inner": 2214,
+        "outside_guard_changed": 0,
+        "outside_guard_pixels": 1332,
+        "changed_bounds_px": [
+          686,
+          513,
+          737,
+          578
+        ]
+      }
+    ],
+    "original_sha256": "27b40ff0515fe919f723ccb292f7599ab40442d70864d31c503ff9ed103cd8a9"
+  }
+}

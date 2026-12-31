@@ -1,0 +1,18 @@
+[guarded systemd scope]
+   Compiling bdrpg v0.1.0 (<control-worktree>)
+   Compiling bdrpg-editor v0.1.0 (<control-worktree>/desktop)
+   Compiling editor-model v0.1.0 (<control-worktree>/crates/editor-model)
+warning: field `custom_picture` is never read
+   --> src/canvas.rs:419:5
+    |
+409 | struct RightPress {
+    |        ---------- field in this struct
+...
+419 |     custom_picture: Option<custom_surfaces::PictureKey>,
+    |     ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bdrpg-editor` (bin "bdrpg-editor" test) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 53.16s
+  Executable unittests src/main.rs (target/release/build/bdrpg-editor/0579c21f5751e63a/out/bdrpg_editor-0579c21f5751e63a)

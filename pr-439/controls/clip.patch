@@ -1,0 +1,13 @@
+diff --git i/desktop/src/canvas/custom_surfaces.rs w/desktop/src/canvas/custom_surfaces.rs
+index 6577d938..add7b4b1 100644
+--- i/desktop/src/canvas/custom_surfaces.rs
++++ w/desktop/src/canvas/custom_surfaces.rs
+@@ -208,7 +208,7 @@ impl Picture {
+         self.footprints
+             .iter()
+             .rev()
+-            .filter(|part| part.clipped.contains(at))
++            .filter(|part| part.screen.contains(at))
+             .map(|part| part.id)
+             .collect()
+     }

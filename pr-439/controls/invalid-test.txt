@@ -1,0 +1,15 @@
+[guarded systemd scope]
+
+running 1 test
+
+thread 'canvas::custom_surfaces::tests::custom_only_initial_and_frame_map_use_the_committed_band' (process redacted) panicked at src/canvas/custom_surfaces.rs:546:17:
+assertion failed: inspection.previous.is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test canvas::custom_surfaces::tests::custom_only_initial_and_frame_map_use_the_committed_band ... FAILED
+
+failures:
+
+failures:
+    canvas::custom_surfaces::tests::custom_only_initial_and_frame_map_use_the_committed_band
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 720 filtered out; finished in 0.00s

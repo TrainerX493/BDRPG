@@ -1,0 +1,17 @@
+{
+  "step": "offset-picked",
+  "actions": [
+    [
+      "click",
+      527,
+      438
+    ],
+    [
+      "shot",
+      "offset-picked"
+    ],
+    [
+      "done"
+    ]
+  ]
+}

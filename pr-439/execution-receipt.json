@@ -1,0 +1,150 @@
+{
+  "current_head": "9aeeec89080dea14215b8210da4882d9cb7d7794",
+  "base": "b96c61fc884564ea43feb63054e774a21bcf0b6a",
+  "trial": "72db635b9ccd094bdfdcac9ccc796e7d93f5f989",
+  "trial_tree": "ad18019f205198bab7f80af0f1216f4ccdddde82",
+  "artifacts": {
+    "binary": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+    "test": "67330e4b4099680a37a0e23a14e9e7ce82ee92c3190eef6457deac14fd82b3b0",
+    "profile": "release",
+    "features": "default",
+    "target": "x86_64-unknown-linux-gnu",
+    "names": [
+      "canvas::custom_surfaces::tests::the_clipped_subgrid_footprint_is_both_the_paint_and_the_hit_region",
+      "canvas::custom_surfaces::tests::visible_custom_candidates_keep_ordinary_rank_ties_and_exact_band_order",
+      "canvas::custom_surfaces::tests::a_held_picture_cannot_pick_a_changed_layer_view_map_or_revision",
+      "canvas::custom_surfaces::tests::custom_only_initial_and_frame_map_use_the_committed_band",
+      "workspace::tests::selection::custom_surfaces::map_pointer_and_short_right_cycle_visible_surfaces_without_authoring",
+      "workspace::tests::selection::custom_surfaces::stale_custom_presses_and_paste_right_clicks_do_not_select_a_surface"
+    ],
+    "release": "9e1d3f8577c1dab58b595d6bd57e75fa3cd8a836f7f3292d80b89d59eec937ba",
+    "writer": "dd95d3c5ff5b158773ea10ae26d03b89b523f47acd8db618cead78ae81833ce3",
+    "embedded_commit": "72db635b9ccd094bdfdcac9ccc796e7d93f5f989",
+    "dirty": false
+  },
+  "historical": {
+    "trial": "90ef64cd68e352ac311372381f0d91d3cbaf9446",
+    "tree": "b6d4ead0cffecd7d9656bf6a27485f579b9fd8b8",
+    "baseline": "b96c61fc884564ea43feb63054e774a21bcf0b6a",
+    "binary": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+    "delta": [
+      "docs/reviews/I431-reachability.md",
+      "docs/reviews/I436-edit-batches.md",
+      "docs/reviews/evidence/2026-12-31-i436-replay/SHA256SUMS",
+      "docs/reviews/evidence/2026-12-31-i436-replay/budget-control.patch",
+      "docs/reviews/evidence/2026-12-31-i436-replay/budget.log",
+      "docs/reviews/evidence/2026-12-31-i436-replay/context-control.patch",
+      "docs/reviews/evidence/2026-12-31-i436-replay/context.log",
+      "docs/reviews/evidence/2026-12-31-i436-replay/coverage.log",
+      "docs/reviews/evidence/2026-12-31-i436-replay/identity-control.patch",
+      "docs/reviews/evidence/2026-12-31-i436-replay/identity.log",
+      "docs/reviews/evidence/2026-12-31-i436-replay/ranges-control.patch",
+      "docs/reviews/evidence/2026-12-31-i436-replay/ranges.log",
+      "tests/edit_batches.rs",
+      "tests/edit_batches/README.md",
+      "tests/edit_batches/replay.rs"
+    ],
+    "inputs": [
+      "src",
+      "crates",
+      "Cargo.lock",
+      "Cargo.toml",
+      "desktop",
+      "rust-toolchain.toml",
+      "tools/native-check.py",
+      "tools/build-desktop.sh",
+      "tools/verify-desktop.sh"
+    ],
+    "oldlogs": {
+      "out": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "err": "beafdca09e16d29e132f903851c6f4588727b598391849ac0ebb9935794022de"
+    },
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+    "renderer": "gles2",
+    "plan": {
+      "fixture/project.json": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+      "steps.py": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+      "audit.py": "086eda137714e474b4e2d16c4242d48c6bf6d77ff8da2877995b69815c0beb1b"
+    },
+    "source_hashes": {
+      "tools/native-check.py": "4da2aa29ec6baca60466f8bfc6b8cd12c8d3da5b88e55d88293b229c696800ed",
+      "tools/build-desktop.sh": "86345d7cbe9302a0b7a24e697c264cd8ad706ba57e9083db7e612e005f459e9c",
+      "tools/verify-desktop.sh": "2af04af35d4c38d892c62eea4551091eec8f8007bc7ac0aeab2db5721e431199",
+      "rust-toolchain.toml": "5d40072e294b70643d388b14745ef3738e11d43ec78c2c63c99c1aca7deb3ee3",
+      "desktop/Cargo.lock": "ffed3a45901dd95c61a9fc2dd4c063ab2a423cdb4129ee2405824f43579f86c8",
+      "desktop/.cargo/config.toml": "80ced5e0a4a48260d3c91708e1d98a566a5299be20b25356a90ec80d99f06eb7"
+    },
+    "embedded_commit": "90ef64cd68e352ac311372381f0d91d3cbaf9446",
+    "dirty": false
+  },
+  "local_checks": [
+    {
+      "stage": "cargo-version",
+      "exit": 0,
+      "sha256": "6ba138d7b34131e428ed84992c962523d1ca01edaebef2b9c1083ce5071fb1fb",
+      "command": "rustup run 1.100.1 cargo -vV"
+    },
+    {
+      "stage": "compiler",
+      "exit": 0,
+      "sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d",
+      "command": "rustup run 1.100.1 rustc -vV"
+    },
+    {
+      "stage": "default",
+      "exit": 0,
+      "sha256": "0e3226197874618280ed0ef11a1d1d57876e139c2bdf96e7e57b6d2dfd5d8728",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets"
+    },
+    {
+      "stage": "demo",
+      "exit": 0,
+      "sha256": "9d061eeb597a7a47f1e6418ded285a0db8de310ad3449706c0cf72f748524cf8",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo run --release --locked --offline --example demo_project -- <review-output>/abbey"
+    },
+    {
+      "stage": "format",
+      "exit": 0,
+      "sha256": "c4170f1c85a276b44dd18c1e46cf4e27239e6fd7822441e21d59c4796eeb5882",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo fmt -- --check"
+    },
+    {
+      "stage": "release",
+      "exit": 0,
+      "sha256": "9e1d3f8577c1dab58b595d6bd57e75fa3cd8a836f7f3292d80b89d59eec937ba",
+      "command": "tools/build-desktop.sh"
+    },
+    {
+      "stage": "remote",
+      "exit": 0,
+      "sha256": "6a91aec07588720759d6ccc140fc915a9b3f1bb0c2afcd3065c38688514d8522",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets --features remote"
+    },
+    {
+      "stage": "stock",
+      "exit": 0,
+      "sha256": "d9eaacb17d1c0e6f3107fd9c82b3951feeed34f83e94810d838e07138ec0f16e",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- python <trial-worktree>/tools/native-check.py <trial-worktree>/desktop/target/release/bdrpg-editor <review-output>/abbey <review-output>/stock"
+    },
+    {
+      "stage": "writer",
+      "exit": 0,
+      "sha256": "dd95d3c5ff5b158773ea10ae26d03b89b523f47acd8db618cead78ae81833ce3",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 bash tools/verify-desktop.sh"
+    }
+  ],
+  "stock": {
+    "status": "passed",
+    "step": "5-preview",
+    "reason": null,
+    "editor_sha256": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+    "project_sha256": "722ffa086456ba9bd1ab761a008116faf2a662124b02ab50d1ab48677de17a13",
+    "size": "1280x720",
+    "scale": 1,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": null,
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+  },
+  "raw_summary_sha256": "91580611be69b0304d10646cde95df2bea5bd6d794ca89875dab858c48df2639"
+}

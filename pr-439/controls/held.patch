@@ -1,0 +1,14 @@
+diff --git i/desktop/src/canvas/custom_surfaces.rs w/desktop/src/canvas/custom_surfaces.rs
+index 6577d938..8fb6b07e 100644
+--- i/desktop/src/canvas/custom_surfaces.rs
++++ w/desktop/src/canvas/custom_surfaces.rs
+@@ -200,8 +200,7 @@ impl Picture {
+         if !at.is_finite()
+             || !current.valid()
+             || !pressed.valid()
+-            || pressed != current
+-            || self.capture(current) != Some(pressed)
++            || self.capture(current).is_none()
+         {
+             return Vec::new();
+         }

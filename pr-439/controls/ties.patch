@@ -1,0 +1,13 @@
+diff --git i/desktop/src/canvas/custom_surfaces.rs w/desktop/src/canvas/custom_surfaces.rs
+index 6577d938..3c82b995 100644
+--- i/desktop/src/canvas/custom_surfaces.rs
++++ w/desktop/src/canvas/custom_surfaces.rs
+@@ -168,7 +168,7 @@ impl Picture {
+         // Nearer surfaces are drawn last. Coincident equal-ranked surfaces
+         // are painted in reverse ID order and picked in ascending ID order.
+         footprints
+-            .sort_by_key(|part| Reverse((inspect::view_rank(key.level, part.level), part.id)));
++            .sort_by_key(|part| Reverse((inspect::view_rank(key.level, part.level), Reverse(part.id))));
+         for part in &footprints {
+             part.paint(mesh, key);
+         }

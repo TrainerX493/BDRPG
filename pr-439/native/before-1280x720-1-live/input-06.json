@@ -1,0 +1,36 @@
+{
+  "step": "offset-open offset-open-menu",
+  "actions": [
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "click",
+      38,
+      121
+    ],
+    [
+      "key",
+      "Enter"
+    ],
+    [
+      "move",
+      512,
+      717
+    ],
+    [
+      "shot",
+      "offset-open"
+    ],
+    [
+      "click",
+      91,
+      11
+    ],
+    [
+      "shot",
+      "offset-open-menu"
+    ]
+  ]
+}

@@ -1,0 +1,6 @@
+[guarded systemd scope]
+   Compiling bdrpg v0.1.0 (<control-worktree>)
+   Compiling bdrpg-editor v0.1.0 (<control-worktree>/desktop)
+   Compiling editor-model v0.1.0 (<control-worktree>/crates/editor-model)
+    Finished `release` profile [optimized] target(s) in 54.75s
+  Executable unittests src/main.rs (target/release/build/bdrpg-editor/572e792a131902cd/out/bdrpg_editor-572e792a131902cd)
