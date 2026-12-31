@@ -736,7 +736,9 @@ fn pasting_a_wall_over_door_or_opening_shows_the_retained_side_and_keeps_its_id(
                 .flat_map(|s| match &s.shape {
                     egui::Shape::Mesh(mesh) => mesh
                         .vertices
-                        .chunks_exact(4)
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
                         .filter(|quad| quad.iter().all(|v| v.color == kept_color))
                         .map(|quad| {
                             quad.iter().fold(egui::Rect::NOTHING, |mut r, v| {

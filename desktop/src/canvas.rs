@@ -2763,21 +2763,24 @@ fn paint_hover_labels_exact_draft_replacement_but_keeps_other_tool_hints() {
 fn paint_hover_says_when_the_whole_click_is_refused() {
     use bdrpg::dungeon::{Boundary, BoundaryId, Edit, NodeId};
     let root = tempfile::tempdir().unwrap();
-    let wall = |id| Boundary {
-        id: BoundaryId(id),
-        kind: BoundaryKind::Wall,
+    // Two sides meet in the click. A Wall gives way there, but one Door can't replace another.
+    let sides = |kind| {
+        [(1, Side::North), (2, Side::South)].map(|(id, side)| {
+            let id = (NodeId(id), BoundaryId(id));
+            Edit::SetBoundary(id.0, side, Boundary { id: id.1, kind })
+        })
     };
-    let dungeon = Dungeon::default()
+    let floors = Dungeon::default()
         .edited(&[
             Edit::Paint(NodeId(1), Cell::new(0, 0, 2)),
             Edit::Paint(NodeId(2), Cell::new(0, -1, 3)),
             Edit::Paint(NodeId(3), Cell::new(3, 0, 2)),
             Edit::Paint(NodeId(4), Cell::new(3, 0, 4)),
-            Edit::SetBoundary(NodeId(1), Side::North, wall(1)),
-            Edit::SetBoundary(NodeId(2), Side::South, wall(2)),
         ])
         .unwrap();
-    let mut session = crate::authored_fixture::open(root.path(), &dungeon);
+    let walls = floors.edited(&sides(BoundaryKind::Wall)).unwrap();
+    let doors = floors.edited(&sides(BoundaryKind::Door)).unwrap();
+    let mut session = crate::authored_fixture::open(root.path(), &doors);
     let brush = Elevation::from_level(3);
     session.elevation = brush;
     let mut plan = Plan::default();
@@ -2791,6 +2794,16 @@ fn paint_hover_says_when_the_whole_click_is_refused() {
     assert_eq!(
         plan.hover_label(&session, (2.5, 0.5), brush).as_deref(),
         Some("Paint refused · several nearby Tile Spaces could move; erase one in (3, 0)")
+    );
+
+    let root = tempfile::tempdir().unwrap();
+    let mut session = crate::authored_fixture::open(root.path(), &walls);
+    session.elevation = brush;
+    let mut plan = Plan::default();
+    plan.rebuild(&session, brush, false);
+    assert_eq!(
+        plan.hover_label(&session, (0.5, 0.5), brush).as_deref(),
+        Some("Move Tile Space #1 from 0.2 to 0.3 · North: Step to #2 at 0.3")
     );
 }
 
