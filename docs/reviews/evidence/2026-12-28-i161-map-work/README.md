@@ -1,6 +1,6 @@
 # #161: breaks of the editor's code against MH1's model
 
-What [the comparison with the model of MH1](../../../../verification/map-work-161/README.md#the-model-and-the-real-code) relies on. Made on 2026-12-28, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41 and Lean 4.34.0. The first list and the larger run were made again on 2026-12-29, after [review R1](../../I161-PRODUCTION-COVERAGE.md#reviews) gave one history another end. The editor's code is that of master `35529d2`.
+What [the comparison with the model of MH1](../../../../verification/map-work-161/README.md#the-model-and-the-real-code) relies on. Made on 2026-12-28, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41 and Lean 4.34.0. The first list and the larger run were made again on 2026-12-29, after [review R1](../../I161-PRODUCTION-COVERAGE.md#reviews) gave one history another end. The editor's code is that of master `35529d2`. The first list was made once more on 2026-12-31, with the one wall type of [#167](https://github.com/TrainerX493/BDRPG/issues/167) (`c276e8ba`) and the histories that it changed.
 
 | File | Shows |
 | --- | --- |
@@ -24,6 +24,7 @@ Every one is noticed. For the 44, the model's answers notice each by themselves 
 - **`yes-stops-after-undo-and-redo`** breaks no law. When a map was changed and Undo and Redo brought back what it held, the law allows a Yes to work or to do nothing. The model has it work, as the editor does, so the test is stricter here than the law.
 - **`limit-counts-redo-too`** shows only when a history ends right after it. That is why the second one ends with 50 changes, two Undos and a change.
 - **`door-brush-opens`, `new-floors-get-no-finish`, `fill-crosses-walls` and `paste-loses-a-portal`** are about what a tool draws, which the law takes as given. The test notices them by its reference for what each tool should draw.
+- **`refused-change-keeps-its-good-part`** was a change to the kernel until 2026-12-31. Since #167 the editor finds out that a stroke is refused before it asks the kernel, so this test no longer sees a kernel that keeps a part of a refused change. Others do, such as [edit_batches.rs](../../../../tests/edit_batches.rs) and the requests of [ID1's test](../../../../crates/editor-model/tests/given_numbers/requests.rs). The change is now in the editor, where the stroke is refused.
 
 The histories run side by side. When several fail, the one that `breaks.txt` names can differ from run to run.
 

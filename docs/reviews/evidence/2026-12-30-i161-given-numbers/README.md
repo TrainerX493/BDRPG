@@ -1,6 +1,6 @@
 # #161: breaks of the game's code against ID1's model
 
-What [the comparison with the model of ID1](../../../../verification/given-numbers-161/README.md#the-model-and-the-real-code) relies on. Made on 2026-12-30, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41 and Lean 4.34.0. The game's code is that of master `45b9885`.
+What [the comparison with the model of ID1](../../../../verification/given-numbers-161/README.md#the-model-and-the-real-code) relies on. Made on 2026-12-30, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41 and Lean 4.34.0. The game's code is that of master `45b9885`. The list was made again on 2026-12-31, with the one wall type of [#167](https://github.com/TrainerX493/BDRPG/issues/167) (`c276e8ba`) and the histories that it changed. The same tests notice the same changes.
 
 | File | Shows |
 | --- | --- |

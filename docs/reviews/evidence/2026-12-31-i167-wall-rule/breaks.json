@@ -1,0 +1,792 @@
+[
+ {
+  "part": "5",
+  "name": "meet-highest-number-stays",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            .unwrap_or_else(|| group.iter().min_by_key(|claim| claim.boundary.id).unwrap());",
+    "            .unwrap_or_else(|| group.iter().max_by_key(|claim| claim.boundary.id).unwrap());"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "meet-first-in-order-stays",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            .unwrap_or_else(|| group.iter().min_by_key(|claim| claim.boundary.id).unwrap());",
+    "            .unwrap_or_else(|| group.iter().min_by_key(|claim| claim.edge).unwrap());"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "meet-the-one-there-stays",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            .unwrap_or_else(|| group.iter().min_by_key(|claim| claim.boundary.id).unwrap());",
+    "            .unwrap_or_else(|| group.first().unwrap());"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "meet-wall-before-door",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "        let winner = protected_winner\n            .unwrap_or_else(|| group.iter().min_by_key(|claim| claim.boundary.id).unwrap());",
+    "        let walls = group.iter().filter(|claim| can_join(&claim.boundary));\n        let winner = walls.min_by_key(|claim| claim.boundary.id).or(protected_winner).unwrap();"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "meet-lowest-number-of-any-kind",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "        let winner = protected_winner\n            .unwrap_or_else(",
+    "        let _ = protected_winner;\n        let winner = None.unwrap_or_else("
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "meet-two-doors-keep-the-first",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "        if protected.next().is_some() {\n            return Err(EditError::EdgeOccupied(target));\n        }",
+    "        let _ = (protected.next(), target);"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "meet-two-of-one-kind-are-fine",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "if protected.next().is_some() {",
+    "if protected.next().is_some_and(|other| Some(other.boundary.kind) != protected_winner.map(|one| one.boundary.kind)) {"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "meet-refuses-as-before",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "    if losers.is_empty() {\n",
+    "    if true || losers.is_empty() {\n"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "meet-forgets-the-one-there",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "                .filter(|_| group.is_empty())",
+    "                .filter(|_| false && group.is_empty())"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "moves-a-side-that-another-floor-holds",
+  "edits": [
+   [
+    "src/dungeon.rs",
+    "                if old\n                    .neighbor(side)\n                    .and_then(|c| self.at(c))\n                    .is_some_and(|neighbor| !moves.contains_key(&neighbor))\n                    || !carried",
+    "                if !carried"
+   ],
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            if old\n                .neighbor(side)\n                .and_then(|cell| before.at(cell))\n                .is_some_and(|neighbor| !moves.contains_key(&neighbor))\n                || !carried",
+    "            if !carried"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "raw-move-lets-walls-meet",
+  "edits": [
+   [
+    "src/dungeon.rs",
+    "if self.boundaries.contains_key(&target) || !new_edges.insert(target) {",
+    "if !new_edges.insert(target) && boundary.kind != BoundaryKind::Wall {"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "preview-forgets-that-walls-meet",
+  "edits": [
+   [
+    "crates/editor-model/src/stroke.rs",
+    "let Ok(normalized) = auto_walls::normalize_floor_moves(map, &edits) else {",
+    "let Ok::<_, EditError>(normalized) = Ok(edits.clone()) else {"
+   ]
+  ]
+ },
+ {
+  "part": "5",
+  "name": "hint-forgets-that-walls-meet",
+  "edits": [
+   [
+    "crates/editor-model/src/lib.rs",
+    "        let edits = match auto_walls::normalize_floor_moves(map, stroke.edits()) {",
+    "        let edits = match Ok::<_, EditError>(Cow::Borrowed(stroke.edits())) {"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-only-a-single-floor",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS) {\n",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS) {\n                if after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS).nth(1).is_some() {\n                    continue;\n                }\n"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-only-the-lowest-of-a-stack",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS) {\n",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS).take(1) {\n"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-only-a-pair",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS) {\n",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS) {\n                if after.finish_neighbor(id, side) != Some(to) {\n                    continue;\n                }\n"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-for-an-old-neighbor-too",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "if were_near(before, id, to, side) {",
+    "if false && were_near(before, id, to, side) {"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "old-neighbor-only-if-a-pair",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "if were_near(before, id, to, side) {",
+    "if before.finish_neighbor(id, side) == Some(to) {"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "one-old-neighbor-keeps-the-side",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS) {\n",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS) {\n                if has_neighbor(before, before.floors().get(&id).copied().unwrap_or(cell), side) {\n                    continue;\n                }\n"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-only-with-auto-wall",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "    if !after.exterior_walls() {\n        return Ok(edits);",
+    "    if !after.exterior_walls() {\n        return Ok(Vec::new());"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-only-the-painted-floor",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "                    (to, side.opposite(), other.edge(side.opposite())),\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-only-the-other-floor",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "                    (id, side, cell.edge(side)),\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-doors",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "    boundary.kind == BoundaryKind::Wall\n",
+    "    boundary.kind != BoundaryKind::Opening\n"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-openings",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "    boundary.kind == BoundaryKind::Wall\n",
+    "    boundary.kind != BoundaryKind::Door\n"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-nothing",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "                        joins.entry(edge).or_insert((node, face));",
+    "                        let _ = (&mut joins, node, face);"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-within-0.69",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS) {\n",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS - 1) {\n"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-within-0.71",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS) {\n",
+    "            for (other, to) in after.floors_within_ticks(adjacent, DEFAULT_ORDINARY_STEP_TICKS + 1) {\n"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "old-neighbor-within-0.69",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "abs_diff(b.level.tenths()) <= DEFAULT",
+    "abs_diff(b.level.tenths()) < DEFAULT"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "old-neighbor-within-0.71",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "abs_diff(b.level.tenths()) <= DEFAULT_ORDINARY_STEP_TICKS",
+    "abs_diff(b.level.tenths()) <= DEFAULT_ORDINARY_STEP_TICKS + 1"
+   ]
+  ]
+ },
+ {
+  "part": "3",
+  "name": "opens-to-an-opening-record",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    ".map(|(id, side)| Edit::ClearBoundary(id, side))\n        .collect();\n    if",
+    ".map(|(id, side)| Edit::Open(id, side))\n        .collect();\n    if"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "no-floor-within-0.69",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "map.floors_within_ticks(neighbor, DEFAULT_ORDINARY_STEP_TICKS)\n",
+    "map.floors_within_ticks(neighbor, DEFAULT_ORDINARY_STEP_TICKS - 1)\n"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "no-floor-within-0.71",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "map.floors_within_ticks(neighbor, DEFAULT_ORDINARY_STEP_TICKS)\n",
+    "map.floors_within_ticks(neighbor, DEFAULT_ORDINARY_STEP_TICKS + 1)\n"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "no-floor-at-the-same-height",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "map.floors_within_ticks(neighbor, DEFAULT_ORDINARY_STEP_TICKS)\n",
+    "map.floors_within_ticks(neighbor, 0)\n"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "fills-old-gaps",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "if changed.contains(&id) || has_neighbor(before, cell, side) {",
+    "if true {"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "fills-old-gaps-of-moved-floors-only-where-they-lost-one",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "if changed.contains(&id) || has_neighbor(before, cell, side) {",
+    "if !before.floors().contains_key(&id) || has_neighbor(before, cell, side) {"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "no-wall-for-a-floor-that-stays",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "if changed.contains(&id) || has_neighbor(before, cell, side) {",
+    "if changed.contains(&id) {"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "no-wall-for-a-new-floor",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "if changed.contains(&id) || has_neighbor(before, cell, side) {",
+    "if has_neighbor(before, cell, side) {"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "floor-that-stays-at-another-height-forgotten",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "                        .floors_within_ticks(neighbor, DEFAULT_ORDINARY_STEP_TICKS)\n                        .map",
+    "                        .floors_within_ticks(neighbor, 0)\n                        .map"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "walls-with-auto-wall-off",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "    if !after.exterior_walls() {\n        return Ok(edits);\n    }\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "walls-between-near-floors",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "                || has_neighbor(&after, cell, side)\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "no-wall-at-the-end-of-the-grid",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "    cell.neighbor(side).is_some_and(|neighbor| {",
+    "    cell.neighbor(side).is_none_or(|neighbor| {"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "the-first-wall-is-forgotten",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "for (id, side) in walls.into_values() {",
+    "for (id, side) in walls.into_values().skip(1) {"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "walls-are-doors",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "                id: BoundaryId(fresh),\n                kind: BoundaryKind::Wall,",
+    "                id: BoundaryId(fresh),\n                kind: BoundaryKind::Door,"
+   ]
+  ]
+ },
+ {
+  "part": "4",
+  "name": "a-fill-has-no-walls",
+  "edits": [
+   [
+    "crates/editor-model/src/lib.rs",
+    "        self.commit_brush_batch(edits, Vec::new(), self.paint_finish())\n            .map_err(FillError::Edit)",
+    "        self.commit(&edits).map_err(FillError::Edit)"
+   ]
+  ]
+ },
+ {
+  "part": "4 Cut",
+  "name": "cut-and-delete-leave-the-side-open",
+  "edits": [
+   [
+    "crates/editor-model/src/lib.rs",
+    "            Ok(boundaries) => edits.extend(boundaries),\n            Err(error) => {\n                let error = MapEditError::Edit(error);\n                self.rejection = Some(Rejection {\n                    error,\n                    target: RejectionTarget",
+    "            Ok(_) => {}\n            Err(error) => {\n                let error = MapEditError::Edit(error);\n                self.rejection = Some(Rejection {\n                    error,\n                    target: RejectionTarget"
+   ]
+  ]
+ },
+ {
+  "part": "4 Cut",
+  "name": "cut-leaves-the-side-open",
+  "edits": [
+   [
+    "crates/editor-model/src/lib.rs",
+    "let removed = self.remove(removal)?;",
+    "self.cancel_stroke();\n        let removed = self.commit(removal.edits()).map_err(RemoveError::Edit)?;"
+   ]
+  ]
+ },
+ {
+  "part": "4 Cut",
+  "name": "a-picked-side-gets-a-wall",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "if explicitly_removed.contains(&edge)\n                || after",
+    "if after"
+   ]
+  ]
+ },
+ {
+  "part": "4 Cut",
+  "name": "a-picked-side-keeps-the-whole-floor-open",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "if explicitly_removed.contains(&edge)",
+    "if explicitly_removed.iter().any(|gone| Side::ALL.iter().any(|&side| cell.edge(side) == *gone))"
+   ]
+  ]
+ },
+ {
+  "part": "4 Cut",
+  "name": "removing-a-side-walls-the-rest",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            Edit::MoveFloorElevations(ids, _) => changed.extend(ids.iter().copied()),\n            _ => {}",
+    "            Edit::MoveFloorElevations(ids, _) => changed.extend(ids.iter().copied()),\n            Edit::ClearBoundary(id, _) if !explicitly_removed.is_empty() => {\n                changed.insert(*id);\n            }\n            _ => {}"
+   ],
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "    changed.retain(|id| before.floors().get(id) != after.floors().get(id));\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "part": "6",
+  "name": "a-refused-cut-still-copies",
+  "edits": [
+   [
+    "crates/editor-model/src/lib.rs",
+    "        let removed = self.remove(removal)?;\n        if let Some(copy) = copy {\n            self.clipboard = Some((copy, Orientation::default()));\n        }\n",
+    "        if let Some(copy) = copy {\n            self.clipboard = Some((copy, Orientation::default()));\n        }\n        let removed = self.remove(removal)?;\n"
+   ]
+  ]
+ },
+ {
+  "part": "2 Paste",
+  "name": "paste-wall-at-a-door-refuses",
+  "edits": [
+   [
+    "crates/editor-model/src/clipboard.rs",
+    "                || (boundary.kind == BoundaryKind::Wall\n                    && matches!(existing, Some(BoundaryKind::Door | BoundaryKind::Opening)))\n",
+    "                || (boundary.kind == BoundaryKind::Wall\n                    && matches!(existing, Some(BoundaryKind::Opening)))\n"
+   ]
+  ]
+ },
+ {
+  "part": "2 Paste",
+  "name": "paste-wall-at-an-opening-refuses",
+  "edits": [
+   [
+    "crates/editor-model/src/clipboard.rs",
+    "                || (boundary.kind == BoundaryKind::Wall\n                    && matches!(existing, Some(BoundaryKind::Door | BoundaryKind::Opening)))\n",
+    "                || (boundary.kind == BoundaryKind::Wall\n                    && matches!(existing, Some(BoundaryKind::Door)))\n"
+   ]
+  ]
+ },
+ {
+  "part": "2 Paste",
+  "name": "paste-any-kind-is-left-out",
+  "edits": [
+   [
+    "crates/editor-model/src/clipboard.rs",
+    "if existing == Some(boundary.kind)\n",
+    "if existing.is_some()\n"
+   ]
+  ]
+ },
+ {
+  "part": "2 Paste",
+  "name": "paste-door-at-a-wall-is-left-out",
+  "edits": [
+   [
+    "crates/editor-model/src/clipboard.rs",
+    "if existing == Some(boundary.kind)\n",
+    "if existing == Some(boundary.kind) || existing == Some(BoundaryKind::Wall)\n"
+   ]
+  ]
+ },
+ {
+  "part": "2 Paste",
+  "name": "paste-left-out-uses-a-number",
+  "edits": [
+   [
+    "crates/editor-model/src/clipboard.rs",
+    "            boundaries.push((edge, kind, state));\n",
+    "            boundaries.push((edge, kind, state));\n            if state == SideState::Kept {\n                next_boundary = next_boundary.and_then(|id| id.checked_add(1));\n            }\n"
+   ]
+  ]
+ },
+ {
+  "part": "2 Paste",
+  "name": "paste-shows-the-copied-kind",
+  "edits": [
+   [
+    "crates/editor-model/src/clipboard.rs",
+    "            let kind = if state == SideState::Kept {",
+    "            let kind = if false && state == SideState::Kept {"
+   ]
+  ]
+ },
+ {
+  "part": "2 Paste",
+  "name": "paste-runs-the-rule",
+  "edits": [
+   [
+    "crates/editor-model/src/lib.rs",
+    "        self.commit(placement.edits()).map_err(PasteError::Edit)",
+    "        let mut edits = placement.edits().to_vec();\n        let more = auto_walls::edits(self.map().dungeon(), &edits);\n        edits.extend(more.map_err(|error| PasteError::Edit(MapEditError::Edit(error)))?);\n        self.commit(&edits).map_err(PasteError::Edit)"
+   ]
+  ]
+ },
+ {
+  "part": "7",
+  "name": "numbers-backwards",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "for (id, side) in walls.into_values() {",
+    "for (id, side) in walls.into_values().rev() {"
+   ]
+  ]
+ },
+ {
+  "part": "7",
+  "name": "numbers-by-floor",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "let mut walls = BTreeMap::<Edge, (NodeId, Side)>::new();",
+    "let mut walls = BTreeMap::<(NodeId, u8), (NodeId, Side)>::new();"
+   ],
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "walls.entry(edge).or_insert((id, side));",
+    "walls.entry((id, side.heading().index() as u8)).or_insert((id, side));"
+   ]
+  ]
+ },
+ {
+  "part": "7",
+  "name": "last-number-is-never-given",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "next = fresh.checked_add(1);",
+    "next = Some(fresh.checked_add(1).ok_or(EditError::IdExhausted)?);"
+   ]
+  ]
+ },
+ {
+  "part": "7",
+  "name": "one-number-is-skipped",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "let mut next = after.next_boundary_id().map(|id| id.0);",
+    "let mut next = after.next_boundary_id().and_then(|id| id.0.checked_add(1));"
+   ]
+  ]
+ },
+ {
+  "part": "7",
+  "name": "out-of-numbers-leaves-walls-out",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "        let fresh = next.ok_or(EditError::IdExhausted)?;\n        next",
+    "        let Some(fresh) = next else { break };\n        next"
+   ]
+  ]
+ },
+ {
+  "part": "7",
+  "name": "hint-never-looks-at-the-numbers",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "    available < upper_bound\n",
+    "    available < upper_bound && false\n"
+   ]
+  ]
+ },
+ {
+  "part": "7",
+  "name": "hint-looks-at-too-few-numbers",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "let upper_bound = touched * 4 * (1 + 4 * levels);",
+    "let upper_bound = touched * 4;"
+   ]
+  ]
+ },
+ {
+  "part": "8",
+  "name": "order-by-height-first",
+  "edits": [
+   [
+    "src/spatial.rs",
+    "    start: [i64; 2],\n    end: [i64; 2],\n    level: Elevation,\n}\n\nimpl Edge",
+    "    level: Elevation,\n    start: [i64; 2],\n    end: [i64; 2],\n}\n\nimpl Edge"
+   ]
+  ]
+ },
+ {
+  "part": "8",
+  "name": "order-by-the-other-end-first",
+  "edits": [
+   [
+    "src/spatial.rs",
+    "    start: [i64; 2],\n    end: [i64; 2],\n    level: Elevation,\n}\n\nimpl Edge",
+    "    end: [i64; 2],\n    start: [i64; 2],\n    level: Elevation,\n}\n\nimpl Edge"
+   ]
+  ]
+ },
+ {
+  "part": "6",
+  "name": "walls-are-a-second-step",
+  "edits": [
+   [
+    "crates/editor-model/src/lib.rs",
+    "            Ok((Cow::Borrowed(_), boundaries)) => edits.extend(boundaries),",
+    "            Ok((Cow::Borrowed(_), boundaries)) => {\n                let first = self.commit(&edits)?;\n                return Ok(self.commit(&boundaries)? || first);\n            }"
+   ]
+  ]
+ },
+ {
+  "part": "6",
+  "name": "walls-after-erase-are-a-second-step",
+  "edits": [
+   [
+    "crates/editor-model/src/lib.rs",
+    "        self.commit(&edits).map_err(RemoveError::Edit)\n    }\n\n    /// Copy the selection",
+    "        let (first, then) = edits.split_at(removal.edits().len());\n        let done = self.commit(first).map_err(RemoveError::Edit)?;\n        Ok(self.commit(then).map_err(RemoveError::Edit)? || done)\n    }\n\n    /// Copy the selection"
+   ]
+  ]
+ },
+ {
+  "part": "2",
+  "name": "the-setting-walls-the-map",
+  "edits": [
+   [
+    "crates/editor-model/src/lib.rs",
+    "        self.commit(&[Edit::SetExteriorWalls(enabled)])",
+    "        let mut edits = vec![Edit::SetExteriorWalls(enabled)];\n        let map = self.map().dungeon();\n        let mut next = map.next_boundary_id().map_or(0, |id| id.0);\n        for (&id, &cell) in map.floors().iter() {\n            for side in Side::ALL {\n                let near = cell.neighbor(side).is_some_and(|to| map.floors_within_ticks(to, 70).next().is_some());\n                if enabled && next > 0 && !near && !map.boundaries().contains_key(&cell.edge(side)) {\n                    let kind = bdrpg::dungeon::BoundaryKind::Wall;\n                    let id_ = bdrpg::dungeon::BoundaryId(next);\n                    edits.push(Edit::SetBoundary(id, side, bdrpg::dungeon::Boundary { id: id_, kind }));\n                    next += 1;\n                }\n            }\n        }\n        self.commit(&edits)"
+   ]
+  ]
+ },
+ {
+  "part": "2",
+  "name": "exact-hits-count-as-painted",
+  "edits": [
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "            Edit::Paint(id, _) | Edit::Erase(id) => {",
+    "            Edit::Paint(id, _) | Edit::Erase(id) | Edit::PaintFinish(id, _) => {"
+   ],
+   [
+    "crates/editor-model/src/auto_walls.rs",
+    "    changed.retain(|id| before.floors().get(id) != after.floors().get(id));\n",
+    ""
+   ]
+  ]
+ }
+]
