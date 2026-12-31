@@ -616,9 +616,13 @@ fn guard_close(
         }
         Some(_) => true,
         None => {
-            dialogs::request(&mut editor, After::Quit);
+            // The name field reads this frame's keys after this system, so ask in the next one.
+            let wait = !editor.close_pending && editor.renaming.is_some();
+            if !wait {
+                dialogs::request(&mut editor, After::Quit);
+            }
             redraw.write(RequestRedraw);
-            false
+            wait
         }
     };
 }
