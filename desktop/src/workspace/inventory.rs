@@ -3032,7 +3032,12 @@ mod tests {
             h.run();
             let label = "Set Ramp East to #30";
             let button = visible_connection_button(&mut h, label);
-            click_at(&mut h, button);
+            // Harness::event queues each event into a different frame. Use
+            // RawInput to exercise an actual coalesced primary click here.
+            h.input_mut()
+                .events
+                .extend(click_events(button, egui::PointerButton::Primary));
+            h.step();
             h.run();
             let editor = h.state();
             let session = &editor.session;
@@ -3244,15 +3249,28 @@ mod tests {
         assert!(!h.ctx.text_edit_focused());
         assert_eq!(connection_button_id(&h, label), focused);
         assert!(!h.get_by_label(label).accesskit_node().is_disabled());
-        let release_pos = h.get_by_label(label).rect().center();
-        h.event(egui::Event::PointerButton {
-            pos: release_pos,
-            button: egui::PointerButton::Primary,
-            pressed: false,
-            modifiers: egui::Modifiers::NONE,
-        });
-        h.get_by_label(label).click_accesskit();
-        h.run_steps(2);
+        let button = h.get_by_label(label);
+        let release_pos = button.rect().center();
+        let (target_node, target_tree) = button.accesskit_node().locate();
+        // The release and addressed activation must be in ONE RawInput. The
+        // Kittest queue would otherwise schedule them in separate frames and
+        // the second, now unowned activation would correctly succeed.
+        h.input_mut().events.extend([
+            egui::Event::PointerButton {
+                pos: release_pos,
+                button: egui::PointerButton::Primary,
+                pressed: false,
+                modifiers: egui::Modifiers::NONE,
+            },
+            egui::Event::AccessKitActionRequest(egui::accesskit::ActionRequest {
+                target_node,
+                target_tree,
+                action: egui::accesskit::Action::Click,
+                data: None,
+            }),
+        ]);
+        h.step();
+        h.run_steps(1);
         assert_eq!(h.state().session.map().dungeon(), &connection_fixture());
         assert!(!h.state().session.can_undo());
         // With the competing drag gone, addressed activation on its own is valid.

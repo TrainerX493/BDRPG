@@ -159,7 +159,7 @@ impl ConnectionFinishTarget {
 // Exhaustion disables this action instead of allowing an old request to match.
 fn next_connection_view() -> Option<u64> {
     static NEXT: AtomicU64 = AtomicU64::new(1);
-    NEXT.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1))
+    NEXT.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1))
         .ok()
 }
 
