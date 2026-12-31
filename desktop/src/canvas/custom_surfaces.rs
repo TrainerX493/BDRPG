@@ -464,6 +464,7 @@ mod tests {
             .edited(&[
                 Edit::Layout(LayoutEdit::AddSurface(SurfaceId(1), active)),
                 Edit::Layout(LayoutEdit::AddSurface(SurfaceId(2), adjacent)),
+                Edit::Layout(LayoutEdit::AddSurface(SurfaceId(3), active)),
             ])
             .unwrap();
         let mut project = Project::default();
@@ -510,6 +511,46 @@ mod tests {
         for corner in [bounds.min, bounds.max] {
             assert!(frame.contains(fitted.to_screen(frame, corner)));
         }
+
+        // A settled, actually painted pair supplies the exact overlap cycle.
+        // Invalid positions/zoom clear only the current pick and never retain
+        // a NaN cycle key; fresh valid input starts at the first typed ID.
+        draw(&mut canvas, &mut session, None);
+        let key = canvas.surface_picture.key.unwrap();
+        let at = bounds.center();
+        let custom = canvas.surface_picture.hits(
+            key,
+            canvas.surface_picture.capture(key),
+            key.view.to_screen(key.frame, at),
+        );
+        assert_eq!(custom, [SurfaceId(1), SurfaceId(3)]);
+        let mut inspection = super::super::Inspection::default();
+        for (bad_at, bad_zoom) in [
+            (pos2(f32::NAN, at.y), key.view.zoom),
+            (pos2(at.x, f32::INFINITY), key.view.zoom),
+            (at, f32::NAN),
+            (at, f32::INFINITY),
+            (at, 0.),
+            (at, -1.),
+        ] {
+            for expected in [SurfaceId(1), SurfaceId(3)] {
+                inspection.pick(&session, at, key.view.zoom, custom.clone());
+                assert_eq!(
+                    inspection.current(&session),
+                    Some(Target::CustomSurface(expected))
+                );
+            }
+            for _ in 0..2 {
+                inspection.pick(&session, bad_at, bad_zoom, custom.clone());
+                assert_eq!(inspection.current(&session), None);
+                assert!(inspection.previous.is_none());
+            }
+        }
+        inspection.pick(&session, at, key.view.zoom, custom);
+        assert_eq!(
+            inspection.current(&session),
+            Some(Target::CustomSurface(SurfaceId(1)))
+        );
         assert_eq!(session.map().dungeon(), &map);
         assert_eq!(session.revision(), 0);
         assert!(!session.unsaved());

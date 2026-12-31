@@ -536,6 +536,13 @@ impl Inspection {
 
     fn pick(&mut self, session: &Session, at: Pos2, zoom: f32, custom: Vec<SurfaceId>) {
         let id = session.map_id();
+        // Invalid input is an empty pick, not a repeatable overlap-cycle key.
+        // Pos2 equality itself rejects NaN, so discard it before comparison.
+        if !at.is_finite() || !zoom.is_finite() || zoom <= 0. {
+            self.previous = None;
+            self.targets.remove(&id);
+            return;
+        }
         let hits = inspect::hits(
             session.map().dungeon(),
             at,
