@@ -1,0 +1,591 @@
+{
+  "before": {
+    "result": {
+      "status": "passed",
+      "step": "done finish",
+      "reason": null,
+      "editor_sha256": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+      "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+      "size": "1366x768",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0,0,26",
+        "--grid",
+        "off"
+      ],
+      "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+    },
+    "captures": {
+      "0-start": "2ebe05e6f002848b87c515c0ef6af6fc9bb3a521caa4fb2aae899b8595c5bec5",
+      "calibration": "5c7f3b813cc9414c89ed8703e2eddad66e3689d68186bdedcc3cdecdbb8c8772",
+      "front-base": "3dca1cdf0a5cd9268fd004f157fa4a496dfd9b09a8b250fe55c79a8ece5cd97e",
+      "front-selected": "c1ffce76cc0c21dcb1decfdf9e340044ed84e007c175b62f6afc58ef2d3731d6",
+      "front-tile8": "bc61416abb8f8c55157f58769fc94a4639b36f4f31c561849a0623311e141876",
+      "front-restored": "3dca1cdf0a5cd9268fd004f157fa4a496dfd9b09a8b250fe55c79a8ece5cd97e",
+      "side-base": "7f3cf020db0c1e0a3f79bd9472f1c0073237d33ff3f26892e423f30211121310",
+      "side-selected": "372001cc444ed1a0956b530cf26e1179d04043ce367b4d29fdfed0de6cdafc39",
+      "side-restored": "b203584e287881e9af5fe60e0e58d5ee68c89bdaa2e4519a245a5cceb7769f96",
+      "top-base": "188387ed81c4762972d66340f9a231a628dba59ce2fde5f56ca5b0ed06aa66cd",
+      "top-selected": "b01f1c36108e26a13f6e8bd7cf7e7066b528a729dc70d0dbe3589e2185c20181",
+      "top-restored": "188387ed81c4762972d66340f9a231a628dba59ce2fde5f56ca5b0ed06aa66cd",
+      "iso-base": "eadf9d79cb862e441d2e129a0f58321857aa49e78984ea65c80803a09985d24c",
+      "iso-selected": "ab2514ebfe0ecddc0922aca330ad327e31381ae2cb52091be151819491e5bcaf",
+      "iso-restored": "eadf9d79cb862e441d2e129a0f58321857aa49e78984ea65c80803a09985d24c",
+      "stack-top": "188387ed81c4762972d66340f9a231a628dba59ce2fde5f56ca5b0ed06aa66cd",
+      "outliner-open": "188387ed81c4762972d66340f9a231a628dba59ce2fde5f56ca5b0ed06aa66cd",
+      "find-8": "97ff67d01109ca3851c73fd20b98d665963bd05b1bd58d9a2654973df53f0915",
+      "selected-8": "b81d675c68ed52b3853c970b723a0f53a673ad0f5104eb78d505f8919014dfa0",
+      "find-7": "1d99ead95c294e63b3bf96c2fa562dc5d3eff6a25774b873e19bc4da3e93b619",
+      "find-7-visible": "0e8dd0fdef118de846e09532998c0f00c5169409ec2ccb840fdcb327bfc8409e",
+      "selected-7": "fc1fd3352c4bc5e8fa50c0a0c43a3893751cec6dde7372628988db5d06713a38",
+      "find-9": "66d523395b2a41e383a03d49e31a1b79216c3f2cad745037b224c819c6df554b",
+      "selected-9": "64a68cc1c6389093f302272d75ab9fd002a6b663dc0b511662b036c53d0a5b02",
+      "find-prior-map1-7": "9465b1657f321199eb5a4aee5e76979a58643e1522d168b8b055c336997a44ec",
+      "prior-visible": "17776731d9ed364046d2ee54415ca8c43862b6f988379febc48e0132fb0228f8",
+      "prior-map1-7": "67213140532c5158001fabf3b4e0615ba11c2d224473ad3a9cda36a319ee9d95",
+      "map2-menu": "8516f49cdce258156fad9334fd44cf4bcc3a3799e73fb4126b2572040514acad",
+      "map2-base": "0d8927bee22bde0bc662cecee2cc05e5162c38805218d6440b0128c1130103a5",
+      "map2-outliner": "775335617a761d30112af153ee7de2a62431f24f89a7a88d1df75301478273f3",
+      "find-map2-7": "d07048f448d9c0da84972fa22b6e59d1719f2e10d0cdcd891c82d057e419c1ec",
+      "selected-map2-7": "5cddbf5edaaf6eebbd6593e3e3e92301c7639bf3056d1b3ed847aa65a959d3a0"
+    },
+    "min_settle_ms": 800,
+    "actions_sha256": "5514676e9616d880b5a36912d65739b5c6b2fed1e9d9965d98e8090c2a7ff36f"
+  },
+  "after": {
+    "result": {
+      "status": "passed",
+      "step": "done finish",
+      "reason": null,
+      "editor_sha256": "d7286ddd95b4c176253359430586368c08f7f35eb99b9bac590fb6a158fba3c2",
+      "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+      "size": "1366x768",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0,0,26",
+        "--grid",
+        "off"
+      ],
+      "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+    },
+    "captures": {
+      "0-start": "2ebe05e6f002848b87c515c0ef6af6fc9bb3a521caa4fb2aae899b8595c5bec5",
+      "calibration": "5c7f3b813cc9414c89ed8703e2eddad66e3689d68186bdedcc3cdecdbb8c8772",
+      "front-base": "3dca1cdf0a5cd9268fd004f157fa4a496dfd9b09a8b250fe55c79a8ece5cd97e",
+      "front-selected": "8dfae596e0a5ccaaf58c053801c2e8c54187cdf05067b7fdd150ea0fb4d4caab",
+      "front-tile8": "bc61416abb8f8c55157f58769fc94a4639b36f4f31c561849a0623311e141876",
+      "front-restored": "3dca1cdf0a5cd9268fd004f157fa4a496dfd9b09a8b250fe55c79a8ece5cd97e",
+      "side-base": "7f3cf020db0c1e0a3f79bd9472f1c0073237d33ff3f26892e423f30211121310",
+      "side-selected": "13800655fd8c8a028934f311b17b07905eac5d08071f5b568dbe1712a6c21e15",
+      "side-restored": "b203584e287881e9af5fe60e0e58d5ee68c89bdaa2e4519a245a5cceb7769f96",
+      "top-base": "188387ed81c4762972d66340f9a231a628dba59ce2fde5f56ca5b0ed06aa66cd",
+      "top-selected": "7e2a65fc2bf3add923a6e313c9e9b6504834e9d02053a2a427edf1ed0a4c66c0",
+      "top-restored": "188387ed81c4762972d66340f9a231a628dba59ce2fde5f56ca5b0ed06aa66cd",
+      "iso-base": "eadf9d79cb862e441d2e129a0f58321857aa49e78984ea65c80803a09985d24c",
+      "iso-selected": "bfac3b68007f4b1e7d8dbe20d26e1d789b6f7fc9c9becdd157a43e72330cb8b5",
+      "iso-restored": "eadf9d79cb862e441d2e129a0f58321857aa49e78984ea65c80803a09985d24c",
+      "stack-top": "188387ed81c4762972d66340f9a231a628dba59ce2fde5f56ca5b0ed06aa66cd",
+      "outliner-open": "188387ed81c4762972d66340f9a231a628dba59ce2fde5f56ca5b0ed06aa66cd",
+      "find-8": "97ff67d01109ca3851c73fd20b98d665963bd05b1bd58d9a2654973df53f0915",
+      "selected-8": "b81d675c68ed52b3853c970b723a0f53a673ad0f5104eb78d505f8919014dfa0",
+      "find-7": "1d99ead95c294e63b3bf96c2fa562dc5d3eff6a25774b873e19bc4da3e93b619",
+      "find-7-visible": "286262294e4bfefcfd1160ab517f8ed0a21adc71d8c3ffb1bc3d92bf5be1c3e9",
+      "selected-7": "fc1fd3352c4bc5e8fa50c0a0c43a3893751cec6dde7372628988db5d06713a38",
+      "find-9": "66d523395b2a41e383a03d49e31a1b79216c3f2cad745037b224c819c6df554b",
+      "selected-9": "258692630da2920fd3687bda31303a3b555fce1d11ca8e082eb60db7fe86b6df",
+      "find-prior-map1-7": "91a9a63a8d8c63b2a20659525cf5baf4c9029bf836af1f76dcf39b4384afd8be",
+      "prior-visible": "29fb2fb500a2de563401cc3e9e5f011bdc7ac65765787eb14bce54fb4e02f83f",
+      "prior-map1-7": "67213140532c5158001fabf3b4e0615ba11c2d224473ad3a9cda36a319ee9d95",
+      "map2-menu": "8516f49cdce258156fad9334fd44cf4bcc3a3799e73fb4126b2572040514acad",
+      "map2-base": "0d8927bee22bde0bc662cecee2cc05e5162c38805218d6440b0128c1130103a5",
+      "map2-outliner": "775335617a761d30112af153ee7de2a62431f24f89a7a88d1df75301478273f3",
+      "find-map2-7": "d07048f448d9c0da84972fa22b6e59d1719f2e10d0cdcd891c82d057e419c1ec",
+      "selected-map2-7": "bed1a0fac23992989a11df9c484439c7512c77cba78a5991b9338d2048aa814f"
+    },
+    "min_settle_ms": 800,
+    "actions_sha256": "3cc95eb846042094d13c053e381329143a6982a79f79ea5c3a003597f8cdad5e"
+  },
+  "comparisons": [
+    {
+      "before": "front-base",
+      "after": "front-base",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-selected",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-restored",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-selected",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 228,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        12,
+        13,
+        -105
+      ],
+      "delta_max": [
+        45,
+        47,
+        -30
+      ],
+      "local_changed_bounds": [
+        31,
+        180,
+        145,
+        182
+      ],
+      "exact_purple_before": 0,
+      "exact_amber_after": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-restored",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-base",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-selected",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-restored",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-selected",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 272,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        14,
+        14,
+        -104
+      ],
+      "delta_max": [
+        43,
+        46,
+        -31
+      ],
+      "local_changed_bounds": [
+        31,
+        199,
+        167,
+        201
+      ],
+      "exact_purple_before": 0,
+      "exact_amber_after": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-restored",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "top-base",
+      "after": "top-base",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "top-base",
+      "after": "top-selected",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "top-base",
+      "after": "top-restored",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "top-base",
+      "after": "top-selected",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 6132,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        8,
+        9,
+        -135
+      ],
+      "delta_max": [
+        57,
+        61,
+        -20
+      ],
+      "local_changed_bounds": [
+        90,
+        15,
+        174,
+        88
+      ],
+      "exact_purple_before": 5964,
+      "exact_amber_after": 5964
+    },
+    {
+      "before": "top-base",
+      "after": "top-restored",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-base",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-selected",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-restored",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-selected",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 6284,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        7,
+        7,
+        -135
+      ],
+      "delta_max": [
+        57,
+        61,
+        -17
+      ],
+      "local_changed_bounds": [
+        76,
+        15,
+        221,
+        101
+      ],
+      "exact_purple_before": 5994,
+      "exact_amber_after": 5994
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-restored",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-tile8",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-tile8",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "stack-top",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-7",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-7",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-8",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-8",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-9",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-9",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 962,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        11,
+        11,
+        -135
+      ],
+      "delta_max": [
+        57,
+        61,
+        -24
+      ],
+      "local_changed_bounds": [
+        265,
+        119,
+        291,
+        159
+      ],
+      "exact_purple_before": 858,
+      "exact_amber_after": 858
+    },
+    {
+      "before": "map2-base",
+      "after": "map2-base",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "map2-base",
+      "after": "selected-map2-7",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 0
+    },
+    {
+      "before": "map2-base",
+      "after": "selected-map2-7",
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": 702,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        10,
+        10,
+        -135
+      ],
+      "delta_max": [
+        57,
+        61,
+        -25
+      ],
+      "local_changed_bounds": [
+        459,
+        100,
+        486,
+        126
+      ],
+      "exact_purple_before": 648,
+      "exact_amber_after": 648
+    }
+  ],
+  "scope": "screen pixels only; typed ID and map/camera/labels must be separately visually confirmed from native captures and route tests"
+}

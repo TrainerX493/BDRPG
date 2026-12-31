@@ -1,0 +1,671 @@
+{
+  "before": {
+    "result": {
+      "status": "passed",
+      "step": "done finish",
+      "reason": null,
+      "editor_sha256": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+      "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+      "size": "1280x720",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0,0,26",
+        "--grid",
+        "off"
+      ],
+      "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+    },
+    "captures": {
+      "0-start": "c17afe02f5976aebaf04beae34986b933720f8be8e4157d057948238a527b848",
+      "calibration": "4bfb6192ec17b250a73e3d5640c21a9c7cde9bb2b59633f34a073350a3330f1f",
+      "front-base": "56177cac9b44a55ac0cb1a9c7b84abcc53eeab9963c756d62003b002a087b60f",
+      "front-selected": "7f298039f4fd1c589211f318dd8b122d0dac463cb8ab80288081431399a90102",
+      "front-tile8": "d891841fbc99369163804b31470290b8e8c49278acbeeb29649b38992248ee9e",
+      "front-restored": "56177cac9b44a55ac0cb1a9c7b84abcc53eeab9963c756d62003b002a087b60f",
+      "side-base": "4f5cc515d12aba910084f16906ce350b85fe134108489b48680d5e6ade07a583",
+      "side-selected": "0b5009a88b9301a3d8dd4f78347f0364910af525433a3162383087cdeaffe547",
+      "side-restored": "af3bc74918ab62a1e66a898cea14d76fa44539eac824ff4f313660127cb0a6ba",
+      "top-base": "3b510e3ec1f1eaf8fdd08dccd9c5dc9974d4ce04cb6a6d584987e33ef6bd4ef3",
+      "top-selected": "9da08b95dc8409fe3a4021e6962d02ee764a4645467ef98d2b2628a0f3578602",
+      "top-restored": "3b510e3ec1f1eaf8fdd08dccd9c5dc9974d4ce04cb6a6d584987e33ef6bd4ef3",
+      "iso-base": "8b0f5371eae19b51ae227f29d4e62c311081623c6c86e98fc20ec50577b5bfda",
+      "iso-selected": "177bb8601e72f6803ff326d4597912ae6d924907bc5c351c76751d5261471cae",
+      "iso-restored": "8b0f5371eae19b51ae227f29d4e62c311081623c6c86e98fc20ec50577b5bfda",
+      "stack-top": "3b510e3ec1f1eaf8fdd08dccd9c5dc9974d4ce04cb6a6d584987e33ef6bd4ef3",
+      "outliner-open": "3b510e3ec1f1eaf8fdd08dccd9c5dc9974d4ce04cb6a6d584987e33ef6bd4ef3",
+      "find-8": "6d4a42e41d62a1187dde37c0473aa93e3227718e563890cc0a0e93e70f497c20",
+      "selected-8": "1effb52d8d65c3640f13d1367b65900caf412962c91c919ed5466ae40cc0ee9e",
+      "find-7": "a0dafd87df622e6eb3e8cedb254dd5c7222e85e809a0cfe5d32673e99bcbe1f2",
+      "find-7-visible": "d6678859edefdc2b32c6da9384c669cf586f9d8964ce6a3abf65fbfaae777f3c",
+      "selected-7": "05c49759c1a70d8b7d7d8004d28c7b647203369f7a6d438822d51e3305b76969",
+      "find-9": "48ac51b83b15807e816eec11cc00abe74b835764d7fa534fb69b733a77f5648b",
+      "selected-9": "6bfc90f15b9c003c9012b6689c3fc7fa7aabfa5a4adb0374782b92d6bf64f920",
+      "nav-selected": "28f3d0b5ca0b3b1eaa6e8bb50225244c303948bb9a3ee62d5c7e5379ae3a02c9",
+      "nav-cleared": "285a13876e0627ee081d57d2d854a718a2be9fa3dc47b30714f29fa0b9590a80",
+      "nav-reselected": "28f3d0b5ca0b3b1eaa6e8bb50225244c303948bb9a3ee62d5c7e5379ae3a02c9",
+      "find-prior-map1-7": "4fa7e1fc9572d0290340cd50e6a8bb4fa969c4a46b9dc52686f853260374d24a",
+      "prior-visible": "6e6974bb750003c8e04569bb28dac79a51a756cf799bb142352adf986bf6776b",
+      "prior-map1-7": "3908fd70f9da5c9c2ca9909501aeac3132f21c26a2e92dcb4eaa1785b4b2edf2",
+      "map2-menu": "1fd6c2733e2ac4bc43dd361bf538018c434c2628969656625cffbbe37fcb29c2",
+      "map2-base": "a3ee4bb65f1cdd251a395915463b0c85392597c1dbadc5723e10e8f9d8d2d5b8",
+      "map2-outliner": "f30439b5f1e57d0ceceb3ab509132a780cc0c7bec29f5f09a267c10a8f894fbc",
+      "find-map2-7": "f05dc67967306716565153d2909a77b30cec3f8018926560dbc486abad20b8cf",
+      "selected-map2-7": "ac2736d0beb533e887eb16fc64df987617903c7baf89e5735199273705e511ac"
+    },
+    "min_settle_ms": 778,
+    "actions_sha256": "a8f571a669155933389da325c2f00aefe5e665e8023107a1095b9f1def3048b1"
+  },
+  "after": {
+    "result": {
+      "status": "passed",
+      "step": "done finish",
+      "reason": null,
+      "editor_sha256": "d7286ddd95b4c176253359430586368c08f7f35eb99b9bac590fb6a158fba3c2",
+      "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+      "size": "1280x720",
+      "scale": 1.5,
+      "renderer": "gles2",
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0,0,26",
+        "--grid",
+        "off"
+      ],
+      "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+    },
+    "captures": {
+      "0-start": "c17afe02f5976aebaf04beae34986b933720f8be8e4157d057948238a527b848",
+      "calibration": "4bfb6192ec17b250a73e3d5640c21a9c7cde9bb2b59633f34a073350a3330f1f",
+      "front-base": "56177cac9b44a55ac0cb1a9c7b84abcc53eeab9963c756d62003b002a087b60f",
+      "front-selected": "7a67bc3e7b9b2c6552dfeed0d73e48b42952dc064c4afc900bc1b4fc94fb2a2f",
+      "front-tile8": "d891841fbc99369163804b31470290b8e8c49278acbeeb29649b38992248ee9e",
+      "front-restored": "56177cac9b44a55ac0cb1a9c7b84abcc53eeab9963c756d62003b002a087b60f",
+      "side-base": "4f5cc515d12aba910084f16906ce350b85fe134108489b48680d5e6ade07a583",
+      "side-selected": "ed3a7c8d46675c97706164c41bf5a8cd679f9f483cd407f9525de31daae6d6b2",
+      "side-restored": "af3bc74918ab62a1e66a898cea14d76fa44539eac824ff4f313660127cb0a6ba",
+      "top-base": "3b510e3ec1f1eaf8fdd08dccd9c5dc9974d4ce04cb6a6d584987e33ef6bd4ef3",
+      "top-selected": "fa2317c2cf4168239eb8bee8871a079813eaf193cb461afba630a428f78d7f85",
+      "top-restored": "3b510e3ec1f1eaf8fdd08dccd9c5dc9974d4ce04cb6a6d584987e33ef6bd4ef3",
+      "iso-base": "8b0f5371eae19b51ae227f29d4e62c311081623c6c86e98fc20ec50577b5bfda",
+      "iso-selected": "1ca8b1a832601ada14808796fbbb35da33b76d1835caa6c11a0cdb6f55992bad",
+      "iso-restored": "8b0f5371eae19b51ae227f29d4e62c311081623c6c86e98fc20ec50577b5bfda",
+      "stack-top": "3b510e3ec1f1eaf8fdd08dccd9c5dc9974d4ce04cb6a6d584987e33ef6bd4ef3",
+      "outliner-open": "3b510e3ec1f1eaf8fdd08dccd9c5dc9974d4ce04cb6a6d584987e33ef6bd4ef3",
+      "find-8": "6d4a42e41d62a1187dde37c0473aa93e3227718e563890cc0a0e93e70f497c20",
+      "selected-8": "1effb52d8d65c3640f13d1367b65900caf412962c91c919ed5466ae40cc0ee9e",
+      "find-7": "a0dafd87df622e6eb3e8cedb254dd5c7222e85e809a0cfe5d32673e99bcbe1f2",
+      "find-7-visible": "d6678859edefdc2b32c6da9384c669cf586f9d8964ce6a3abf65fbfaae777f3c",
+      "selected-7": "05c49759c1a70d8b7d7d8004d28c7b647203369f7a6d438822d51e3305b76969",
+      "find-9": "48ac51b83b15807e816eec11cc00abe74b835764d7fa534fb69b733a77f5648b",
+      "selected-9": "e61dda05012d108845dae141190d76ef5a51ee8afa0ceafc3cb9eaba3dc4f3f4",
+      "nav-selected": "2b902c8add7398ca6bbbc85500977c98765123044ce4957cdfca4339b834c1f1",
+      "nav-cleared": "285a13876e0627ee081d57d2d854a718a2be9fa3dc47b30714f29fa0b9590a80",
+      "nav-reselected": "2b902c8add7398ca6bbbc85500977c98765123044ce4957cdfca4339b834c1f1",
+      "find-prior-map1-7": "bdf96d7f822d282507554e81b3afa1f30de7003b534aed2db9f43fec351e409b",
+      "prior-visible": "6b69097646e7829a41ccb9cae2677811cd94aafab0e93ee85ff29b6e0f11d482",
+      "prior-map1-7": "3908fd70f9da5c9c2ca9909501aeac3132f21c26a2e92dcb4eaa1785b4b2edf2",
+      "map2-menu": "1fd6c2733e2ac4bc43dd361bf538018c434c2628969656625cffbbe37fcb29c2",
+      "map2-base": "a3ee4bb65f1cdd251a395915463b0c85392597c1dbadc5723e10e8f9d8d2d5b8",
+      "map2-outliner": "f30439b5f1e57d0ceceb3ab509132a780cc0c7bec29f5f09a267c10a8f894fbc",
+      "find-map2-7": "f05dc67967306716565153d2909a77b30cec3f8018926560dbc486abad20b8cf",
+      "selected-map2-7": "476612ea219af19aedaa3c695f73932a7d1a7647e867f2dde17ffad56dc8f7e6"
+    },
+    "min_settle_ms": 778,
+    "actions_sha256": "07ac03b25c299fc76f439e072b4fce3edb11c4b429437f7ba3778c51b2a6683a"
+  },
+  "comparisons": [
+    {
+      "before": "front-base",
+      "after": "front-base",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-selected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-restored",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-selected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 230,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        7,
+        7,
+        -120
+      ],
+      "delta_max": [
+        50,
+        53,
+        -15
+      ],
+      "local_changed_bounds": [
+        30,
+        168,
+        145,
+        170
+      ],
+      "exact_purple_before": 0,
+      "exact_amber_after": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-restored",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-base",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-selected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-restored",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-selected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 272,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        7,
+        7,
+        -118
+      ],
+      "delta_max": [
+        50,
+        53,
+        -17
+      ],
+      "local_changed_bounds": [
+        30,
+        187,
+        166,
+        189
+      ],
+      "exact_purple_before": 0,
+      "exact_amber_after": 0
+    },
+    {
+      "before": "side-base",
+      "after": "side-restored",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "top-base",
+      "after": "top-base",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "top-base",
+      "after": "top-selected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "top-base",
+      "after": "top-restored",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "top-base",
+      "after": "top-selected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 5082,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        5,
+        4,
+        -135
+      ],
+      "delta_max": [
+        57,
+        61,
+        -10
+      ],
+      "local_changed_bounds": [
+        104,
+        14,
+        181,
+        80
+      ],
+      "exact_purple_before": 4928,
+      "exact_amber_after": 4928
+    },
+    {
+      "before": "top-base",
+      "after": "top-restored",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-base",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-selected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-restored",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-selected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 5238,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        4,
+        4,
+        -135
+      ],
+      "delta_max": [
+        57,
+        61,
+        -9
+      ],
+      "local_changed_bounds": [
+        92,
+        14,
+        224,
+        92
+      ],
+      "exact_purple_before": 4974,
+      "exact_amber_after": 4974
+    },
+    {
+      "before": "iso-base",
+      "after": "iso-restored",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-tile8",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "front-base",
+      "after": "front-tile8",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "stack-top",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-7",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-7",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-8",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-8",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-9",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "stack-top",
+      "after": "selected-9",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 792,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        5,
+        5,
+        -135
+      ],
+      "delta_max": [
+        57,
+        61,
+        -13
+      ],
+      "local_changed_bounds": [
+        264,
+        109,
+        288,
+        145
+      ],
+      "exact_purple_before": 696,
+      "exact_amber_after": 696
+    },
+    {
+      "before": "nav-cleared",
+      "after": "nav-cleared",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "nav-selected",
+      "after": "nav-cleared",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "nav-selected",
+      "after": "nav-reselected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "nav-cleared",
+      "after": "nav-selected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 792,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        5,
+        5,
+        -135
+      ],
+      "delta_max": [
+        57,
+        61,
+        -13
+      ],
+      "local_changed_bounds": [
+        284,
+        119,
+        308,
+        155
+      ],
+      "exact_purple_before": 696,
+      "exact_amber_after": 696
+    },
+    {
+      "before": "nav-selected",
+      "after": "nav-reselected",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "map2-base",
+      "after": "map2-base",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "map2-base",
+      "after": "selected-map2-7",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 0
+    },
+    {
+      "before": "map2-base",
+      "after": "selected-map2-7",
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": 702,
+      "one_unit_filter_fringe": 0,
+      "delta_min": [
+        5,
+        5,
+        -135
+      ],
+      "delta_max": [
+        57,
+        61,
+        -12
+      ],
+      "local_changed_bounds": [
+        458,
+        88,
+        485,
+        114
+      ],
+      "exact_purple_before": 648,
+      "exact_amber_after": 648
+    }
+  ],
+  "scope": "screen pixels only; typed ID and map/camera/labels must be separately visually confirmed from native captures and route tests"
+}

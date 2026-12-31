@@ -1,0 +1,34 @@
+{
+  "title": "Geometry highlights the exact inspected custom surface",
+  "base": "79b11c753f599f1da034a692a48023f7f5227cea",
+  "after": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+  "createdAt": "2026-12-31T23:25:50.591169+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "top-selected",
+      "name": "top-selected",
+      "note": "Top, 1280x720 scale 1; same selected Surface #10, dark default, fitted camera, synthetic Footprints fixture, Intel Iris Xe Mesa26.3.1 GLES2. Amber replaces visible purple only.",
+      "before": "before/top-selected.png",
+      "after": "after/top-selected.png",
+      "beforeSHA256": "f0cb07f9fa2196a16a395702b43c0ee3aff9f881c3b4a301907b2981955721fc",
+      "afterSHA256": "e91b7f538733d2c8863bbbebf673563b27f169063f4555f7f3311767b8efdc56",
+      "identical": false,
+      "changedPercent": 0.52,
+      "diff": "diff/top-selected.png"
+    },
+    {
+      "id": "iso-selected",
+      "name": "iso-selected",
+      "note": "Isometric, 1280x720 scale 1.5; same selected Surface #10, dark default, fitted camera, same synthetic fixture and GPU. Other surfaces unchanged.",
+      "before": "before/iso-selected.png",
+      "after": "after/iso-selected.png",
+      "beforeSHA256": "177bb8601e72f6803ff326d4597912ae6d924907bc5c351c76751d5261471cae",
+      "afterSHA256": "1ca8b1a832601ada14808796fbbb35da33b76d1835caa6c11a0cdb6f55992bad",
+      "identical": false,
+      "changedPercent": 0.55,
+      "diff": "diff/iso-selected.png"
+    }
+  ]
+}

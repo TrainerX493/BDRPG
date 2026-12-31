@@ -1,0 +1,58 @@
+{
+  "trial": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+  "head": "e712b286c8d913f736500cc983a431b33e338922",
+  "base": "08a12d35451fd8cffa35f5542c158388a038271d",
+  "tree": "bdf119c86cc4c6d648a035aaf42ff436807ef9d8",
+  "pinned_toolchain": "1.100.1",
+  "job_count": 4,
+  "memory_limit_bytes": 6442450944,
+  "swap_limit_bytes": 0,
+  "offline_and_locked": true,
+  "editor_sha256": "d7286ddd95b4c176253359430586368c08f7f35eb99b9bac590fb6a158fba3c2",
+  "clean_test_sha256": "5cfac6032632dbcd3d1fdcc76fe350376dafbcfc13a051a0c5177c0e872adaac",
+  "local_stages": [
+    {
+      "stage": "fmt",
+      "exit": 0,
+      "log_sha256": "f6e118910efe314ee94792338d1b95dfac7684d3b649adb7f6af963fa1e04565",
+      "receipt_sha256": "9f80b1ff78ca984fa1addc07b3057fb40516d8887180f3ba8cd031a03c1369c6"
+    },
+    {
+      "stage": "default",
+      "exit": 0,
+      "log_sha256": "ec42465cf8e0ba47c8b4ad62a924d540e57b5d5cdd4bc14d3503c8435ebf81b0",
+      "receipt_sha256": "a1f68f363bd1f5b413ad783c4c0653dc7aece7a850d185bb62398ccd78ba3018"
+    },
+    {
+      "stage": "remote",
+      "exit": 0,
+      "log_sha256": "d1e2e0ca362b1f827064c744830cc326eee26829268a31f8c509f6b85ae516c9",
+      "receipt_sha256": "37063bf339ffd245be4888a14e7faa9bfef5e6a644931cd3378cd98aebc50e46"
+    },
+    {
+      "stage": "normal release",
+      "exit": 0,
+      "seconds": 387.137,
+      "log_sha256": "8885247af69fa7b5fa217055978e74b994d73476f5ff02b742d8bba6a18bb3e0",
+      "receipt_sha256": "b6682a0b481ca2d261a430ecc0547c93a373064c11bfb8d5df5924d900991122",
+      "editor_sha256": "d7286ddd95b4c176253359430586368c08f7f35eb99b9bac590fb6a158fba3c2"
+    },
+    {
+      "stage": "initial writer failure",
+      "exit": 101,
+      "seconds": 74.027,
+      "log_sha256": "0a96c6b32f8ce4b38fc0ed378b15add79072f377023cc1046b1b405edc57bd85",
+      "receipt_sha256": "fbb261de3d12b1187e9e5eaad5323530ebf916ec37c4bcdd73ed7515ffb875c6",
+      "editor_sha256": "d7286ddd95b4c176253359430586368c08f7f35eb99b9bac590fb6a158fba3c2"
+    },
+    {
+      "stage": "single successful writer recovery",
+      "exit": 0,
+      "seconds": 40.312,
+      "log_sha256": "edc544c190e4a5efe9c09f4fd0764eeb44d0c7f3f2fa11d9a47e156b850f220b",
+      "receipt_sha256": "2b2af27952a89593beb61f8281c91aa56bc4071523c62bfd2a8f891f9a4a882b",
+      "editor_sha256": "d7286ddd95b4c176253359430586368c08f7f35eb99b9bac590fb6a158fba3c2"
+    }
+  ],
+  "initial_writer_failure": "725 passed/1 failed existing dialog test at save_tests.rs:895, cause unknown. Single normal successful recovery 726/726, 12 input cases and portal including two expected negative controls; no code/test changes."
+}

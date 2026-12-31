@@ -1,0 +1,13 @@
+diff --git i/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 7cac2eae..28467110 100644
+--- i/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -370,7 +370,7 @@ fn rasterize_camera_highlighted(
+         // The ordinary depth test, clipping and equal-depth order decide
+         // whether that pigment is visible, just as for every other part.
+         let color = if highlighted == Some(id) {
+-            HIGHLIGHTED_SURFACE
++            CUSTOM_SURFACE
+         } else {
+             CUSTOM_SURFACE
+         };

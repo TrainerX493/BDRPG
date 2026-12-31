@@ -1,0 +1,13 @@
+diff --git i/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 7cac2eae..ab52aab2 100644
+--- i/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -743,6 +743,8 @@ impl Raster {
+         if depth > self.depth[i] {
+             self.depth[i] = depth;
+             self.image.pixels[i] = paint.color(along);
++        } else if matches!(paint, Paint::Solid(color) if color == HIGHLIGHTED_SURFACE) {
++            self.image.pixels[i] = paint.color(along);
+         }
+     }
+ 

@@ -1,0 +1,998 @@
+[
+  {
+    "event": "push",
+    "run": "53042963861",
+    "job": 164246619231,
+    "name": "tests",
+    "actual_checkout": "e712b286c8d913f736500cc983a431b33e338922",
+    "tests": [
+      "726"
+    ],
+    "seven_regressions": 7,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Bevy's Linux packages",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Restore the Cargo cache",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fmt --check",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo test --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --release --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run ../tools/verify-desktop.sh",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Paint, save, pan and zoom in the release build",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Keep the native check's pictures and logs",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Remove what the cache doesn't need",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Save the Cargo cache",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Show free disk space",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "push",
+    "run": "53042963861",
+    "job": 164246619486,
+    "name": "release build and native checks",
+    "actual_checkout": "e712b286c8d913f736500cc983a431b33e338922",
+    "tests": [
+      "726"
+    ],
+    "seven_regressions": 7,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Bevy's Linux packages",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Restore the Cargo cache",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fmt --check",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "run",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo build --release --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run ../tools/verify-desktop.sh",
+        "conclusion": "success"
+      },
+      {
+        "name": "Paint, save, pan and zoom in the release build",
+        "conclusion": "success"
+      },
+      {
+        "name": "Keep the native check's pictures and logs",
+        "conclusion": "success"
+      },
+      {
+        "name": "Remove what the cache doesn't need",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Save the Cargo cache",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Show free disk space",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "push",
+    "run": "53042963861",
+    "job": 164246619573,
+    "name": "tests with remote control",
+    "actual_checkout": "e712b286c8d913f736500cc983a431b33e338922",
+    "tests": [
+      "732"
+    ],
+    "seven_regressions": 7,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Bevy's Linux packages",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Restore the Cargo cache",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fmt --check",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo test --locked --features remote",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --release --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run ../tools/verify-desktop.sh",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Paint, save, pan and zoom in the release build",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Keep the native check's pictures and logs",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Remove what the cache doesn't need",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Save the Cargo cache",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Show free disk space",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "push",
+    "run": "53042963861",
+    "job": 164246619581,
+    "name": "checks and build",
+    "actual_checkout": "e712b286c8d913f736500cc983a431b33e338922",
+    "tests": [],
+    "seven_regressions": 0,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Bevy's Linux packages",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Restore the Cargo cache",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fmt --check",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo build --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "run",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --release --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run ../tools/verify-desktop.sh",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Paint, save, pan and zoom in the release build",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Keep the native check's pictures and logs",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Remove what the cache doesn't need",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Save the Cargo cache",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Show free disk space",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "push",
+    "run": "53042963899",
+    "job": 164246619496,
+    "name": "release-tests",
+    "actual_checkout": "e712b286c8d913f736500cc983a431b33e338922",
+    "tests": [],
+    "seven_regressions": 0,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run tools/verify.sh --release-tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "push",
+    "run": "53042963899",
+    "job": 164246619740,
+    "name": "verify",
+    "actual_checkout": "e712b286c8d913f736500cc983a431b33e338922",
+    "tests": [],
+    "seven_regressions": 0,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Show Python and Node versions",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run tools/verify.sh --rest",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run npm ci",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run npx playwright install --with-deps --only-shell chromium",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run npx playwright test",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "pull_request",
+    "run": "53042970995",
+    "job": 164246640560,
+    "name": "tests",
+    "actual_checkout": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+    "tests": [
+      "726"
+    ],
+    "seven_regressions": 7,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Bevy's Linux packages",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Restore the Cargo cache",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fmt --check",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo test --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --release --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run ../tools/verify-desktop.sh",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Paint, save, pan and zoom in the release build",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Keep the native check's pictures and logs",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Remove what the cache doesn't need",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Save the Cargo cache",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Show free disk space",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "pull_request",
+    "run": "53042970995",
+    "job": 164246641057,
+    "name": "checks and build",
+    "actual_checkout": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+    "tests": [],
+    "seven_regressions": 0,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Bevy's Linux packages",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Restore the Cargo cache",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fmt --check",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo build --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "run",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --release --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run ../tools/verify-desktop.sh",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Paint, save, pan and zoom in the release build",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Keep the native check's pictures and logs",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Remove what the cache doesn't need",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Save the Cargo cache",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Show free disk space",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "pull_request",
+    "run": "53042970995",
+    "job": 164246641099,
+    "name": "tests with remote control",
+    "actual_checkout": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+    "tests": [
+      "732"
+    ],
+    "seven_regressions": 7,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Bevy's Linux packages",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Restore the Cargo cache",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fmt --check",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo test --locked --features remote",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --release --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run ../tools/verify-desktop.sh",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Paint, save, pan and zoom in the release build",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Keep the native check's pictures and logs",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Remove what the cache doesn't need",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Save the Cargo cache",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Show free disk space",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "pull_request",
+    "run": "53042970995",
+    "job": 164246641153,
+    "name": "release build and native checks",
+    "actual_checkout": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+    "tests": [
+      "726"
+    ],
+    "seven_regressions": 7,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Bevy's Linux packages",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Restore the Cargo cache",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fmt --check",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo build --locked",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "run",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo build --release --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run ../tools/verify-desktop.sh",
+        "conclusion": "success"
+      },
+      {
+        "name": "Paint, save, pan and zoom in the release build",
+        "conclusion": "success"
+      },
+      {
+        "name": "Keep the native check's pictures and logs",
+        "conclusion": "success"
+      },
+      {
+        "name": "Remove what the cache doesn't need",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Save the Cargo cache",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Show free disk space",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "pull_request",
+    "run": "53042971079",
+    "job": 164246640925,
+    "name": "release-tests",
+    "actual_checkout": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+    "tests": [],
+    "seven_regressions": 0,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run tools/verify.sh --release-tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "event": "pull_request",
+    "run": "53042971079",
+    "job": 164246641252,
+    "name": "verify",
+    "actual_checkout": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+    "tests": [],
+    "seven_regressions": 0,
+    "success": true,
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the pinned Rust toolchain",
+        "conclusion": "success"
+      },
+      {
+        "name": "Show Python and Node versions",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run cargo fetch --locked",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run tools/verify.sh --rest",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run npm ci",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run npx playwright install --with-deps --only-shell chromium",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run npx playwright test",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  }
+]

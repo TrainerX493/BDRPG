@@ -1,0 +1,151 @@
+{
+  "pairs": {
+    "1280x720-1.5": {
+      "arms": {
+        "before": {
+          "status": "passed",
+          "reason": null,
+          "packets": 25,
+          "actions": 113,
+          "captures": 35,
+          "min_settle_ms": 778
+        },
+        "after": {
+          "status": "passed",
+          "reason": null,
+          "packets": 25,
+          "actions": 113,
+          "captures": 35,
+          "min_settle_ms": 778
+        }
+      },
+      "box": [
+        752,
+        111,
+        1268,
+        358
+      ],
+      "changed": {
+        "front-selected": 230,
+        "side-selected": 272,
+        "top-selected": 5082,
+        "iso-selected": 5238,
+        "selected-9": 792,
+        "nav-selected": 792,
+        "selected-map2-7": 702
+      },
+      "checks": 37,
+      "audit_sha256": "4a466d1b55b2c62942d245f4ea6bbec9fd9ce2a5aa378263b6d5de597d40efa0"
+    },
+    "1280x720-1": {
+      "arms": {
+        "before": {
+          "status": "passed",
+          "reason": null,
+          "packets": 28,
+          "actions": 122,
+          "captures": 38,
+          "min_settle_ms": 707
+        },
+        "after": {
+          "status": "passed",
+          "reason": null,
+          "packets": 25,
+          "actions": 113,
+          "captures": 35,
+          "min_settle_ms": 707
+        }
+      },
+      "box": [
+        928,
+        73,
+        1272,
+        359
+      ],
+      "changed": {
+        "front-selected": 77,
+        "side-selected": 91,
+        "top-selected": 4800,
+        "iso-selected": 4202,
+        "selected-9": 713,
+        "nav-selected": 713,
+        "selected-map2-7": 289
+      },
+      "checks": 37,
+      "audit_sha256": "51b83e6217f6c968b592942faead307c06a34568693b2217ce4ac766bb8fbcb2"
+    },
+    "1366x768-1.5": {
+      "arms": {
+        "before": {
+          "status": "passed",
+          "reason": null,
+          "packets": 23,
+          "actions": 104,
+          "captures": 32,
+          "min_settle_ms": 800
+        },
+        "after": {
+          "status": "passed",
+          "reason": null,
+          "packets": 23,
+          "actions": 104,
+          "captures": 32,
+          "min_settle_ms": 800
+        }
+      },
+      "box": [
+        836,
+        111,
+        1353,
+        382
+      ],
+      "changed": {
+        "front-selected": 228,
+        "side-selected": 272,
+        "top-selected": 6132,
+        "iso-selected": 6284,
+        "selected-9": 962,
+        "selected-map2-7": 702
+      },
+      "checks": 32,
+      "audit_sha256": "55a81bbb8424b24b865f51a610da5a3a326cfaf9e985b4438c630c2f8eecc11e"
+    },
+    "1366x768-1": {
+      "arms": {
+        "before": {
+          "status": "passed",
+          "reason": null,
+          "packets": 23,
+          "actions": 104,
+          "captures": 32,
+          "min_settle_ms": 713
+        },
+        "after": {
+          "status": "passed",
+          "reason": null,
+          "packets": 23,
+          "actions": 104,
+          "captures": 32,
+          "min_settle_ms": 713
+        }
+      },
+      "box": [
+        1014,
+        73,
+        1358,
+        383
+      ],
+      "changed": {
+        "front-selected": 77,
+        "side-selected": 91,
+        "top-selected": 4800,
+        "iso-selected": 4202,
+        "selected-9": 713,
+        "selected-map2-7": 289
+      },
+      "checks": 32,
+      "audit_sha256": "9bccecc2d0fd83e1209342fbaa1cb02dd08800b943a1eb6bdf78c1bc4136e871"
+    }
+  },
+  "scope": "Native Geometry screen pixels in matched measured boxes [left,top,right,bottom) only. Visually confirmed direction, typed Inspector IDs, map, revision 0 Saved. Map 1 Footprints #10 at elevation 0, Tile Space #8 at 2,0, #7 and #8 coincident at elevation 0 below #9 at 0.51. #9 only visibly amber on Top. Pan on both 1280 sizes only. Map List cleared inspection before switch. Offset only map 2 #7 at subgrid (60,-30) to (75,-16) highlighted its own part. Direct tests cover exact depth, clipboard, history and routing. No native equal-depth winner attribution."
+}

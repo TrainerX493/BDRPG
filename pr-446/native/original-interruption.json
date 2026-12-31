@@ -1,0 +1,79 @@
+{
+  "receipt_sha256": "526ede26f2548c9ccdb2420447f739deb8b4732d52b1dfaec54bc4dcec74fd0a",
+  "status": "interrupted",
+  "supervised_exit": 143,
+  "native_result": {
+    "status": "interrupted",
+    "step": "view side-selected side-restored top-base",
+    "reason": "no reason recorded: still running, or killed before it could finish",
+    "editor_sha256": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+    "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+    "size": "1280x720",
+    "scale": 1.0,
+    "renderer": "gles2",
+    "editor_args": [
+      "--map",
+      "1",
+      "--elevation",
+      "0",
+      "--view",
+      "0,0,26",
+      "--grid",
+      "off"
+    ],
+    "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "completed_pair": false,
+  "captures": {
+    "0-start": {
+      "sha256": "6096f872540b37b30992a35d136ac96371267d6c65fa91823f5adb97be45ad8d"
+    },
+    "calibration": {
+      "sha256": "c8338eaf2ba77fe775cd8fb63229966519d71dd9c742329638893c71a7a9c24e",
+      "elapsed_ms_since_previous_event": 911,
+      "model_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    },
+    "front-base": {
+      "sha256": "d4a36b6aa532a63d0175a65ee1e1d056d658e342e03f8ef5b9cea75616df0b9b",
+      "elapsed_ms_since_previous_event": 708,
+      "model_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    },
+    "front-selected": {
+      "sha256": "2d1718a3f9063665ed8dc14621a85116ec30a881f9df0b32a21aea5e663ba97c",
+      "elapsed_ms_since_previous_event": 708,
+      "model_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    },
+    "front-tile8": {
+      "sha256": "93abcd5508765862f546aee4b03a4b1fcc5c44c1868264e06d97004dbfd7b272",
+      "elapsed_ms_since_previous_event": 707,
+      "model_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    },
+    "front-restored": {
+      "sha256": "d4a36b6aa532a63d0175a65ee1e1d056d658e342e03f8ef5b9cea75616df0b9b",
+      "elapsed_ms_since_previous_event": 707,
+      "model_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    },
+    "side-base": {
+      "sha256": "a7049c80236b13e579e19b1cf1277a8c8c0643267f45eed8478046bc0b60f2ce",
+      "elapsed_ms_since_previous_event": 708,
+      "model_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    },
+    "side-selected": {
+      "sha256": "d05fef2d5b9e7fc262a9145bfde2746ebdd1531737084cbde6f791bbfdd876af",
+      "elapsed_ms_since_previous_event": 708,
+      "model_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    },
+    "side-restored": {
+      "sha256": "7e61c1b7884a72cf293711f50abd2adb317c670ec7962b0ae60e7d251deaccd8",
+      "elapsed_ms_since_previous_event": 717,
+      "model_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    },
+    "top-base": {
+      "sha256": "dd6e87be50572e591b0e8fdd9d258d21400d6f1f989f37c81b3038a1ed7166cc",
+      "elapsed_ms_since_previous_event": 708,
+      "model_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    }
+  },
+  "note": "Ordinary SIGTERM/143 after 60.683s, cause not identified; no documented time-limit/approval/permission/guard or OOM finding. Partial uncredited. One authorized ordinary same-workflow fresh attempt completed, remaining actual matched arms and stock passed."
+}

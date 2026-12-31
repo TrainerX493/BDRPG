@@ -1,0 +1,193 @@
+{
+  "trial": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+  "tree": "bdf119c86cc4c6d648a035aaf42ff436807ef9d8",
+  "base": "08a12d35451fd8cffa35f5542c158388a038271d",
+  "head": "e712b286c8d913f736500cc983a431b33e338922",
+  "controls": [
+    {
+      "name": "pigment",
+      "run_once": true,
+      "test": "preview::scene::orthographic::highlight_tests::selected_custom_part_recolors_existing_samples_all_axes_and_subpixel_edges",
+      "assertion": {
+        "location": "src/preview/scene/orthographic/highlight_tests.rs:65:9",
+        "message": "assertion `left != right` failed"
+      },
+      "exit": 101,
+      "duration_seconds": 54.25,
+      "log_sha256": "3b30e6ed2761b6a623defd3362027ba2509f7a7f96f2d5e6cd69e60b09c7b719",
+      "patch_sha256": "667599138d285d9c2738263b5d48867e87457568c186035a17582623cfa5dc94",
+      "compiled_product_crates": [
+        "bdrpg",
+        "bdrpg-editor",
+        "editor-model"
+      ],
+      "profile": "release, default features",
+      "toolchain": "1.100.1",
+      "offline": true,
+      "locked": true,
+      "jobs": 4,
+      "memory_limit_bytes": 6442450944,
+      "swap_limit_bytes": 0,
+      "exclusive_serial_lock": true,
+      "dirty_trial": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+      "test_executable_sha256": "799fc5b3b501b8fc36e23c428475c8512abf27fae149b762d4660503d30c7bb0",
+      "build_stamp_sha256": "2d6a7c057f9ec769638a434c3e6a34fc34029b1623996f1462d7174b5a499fc7",
+      "seed_receipt_sha256": "8adcd3f00a5844ea0bd371513ba90a7ab268e334d92712462523a7f198b3fb52",
+      "clean_positive": "PASS in 726/726 clean writer recovery",
+      "original_receipt_sha256": "9dc6abfe8d501f6675cbea38bef81f8e0ee78b72a9a8aceca0a46aaa65ad24dd",
+      "supplement_receipt_sha256": "0433ead2a66a46b0a27b8b016d1951392981f4dafc1718f1686f93cd78cefd26"
+    },
+    {
+      "name": "winner",
+      "run_once": true,
+      "test": "preview::scene::orthographic::highlight_tests::coincident_selection_respects_the_existing_equal_depth_winner_and_unknown_ids",
+      "assertion": {
+        "location": "src/preview/scene/orthographic/highlight_tests.rs:153:13",
+        "message": "assertion `left == right` failed",
+        "values": {
+          "left": "213",
+          "right": "0"
+        }
+      },
+      "exit": 101,
+      "duration_seconds": 55.662,
+      "log_sha256": "2a6f6f85976059c6dacd141d204e390d6143af5a0f3f3df5ae75a908f543c12f",
+      "patch_sha256": "1375e4a03e05fb53ee4cc93dde434672ceeed9810005c0203337402d77baca44",
+      "compiled_product_crates": [
+        "bdrpg",
+        "bdrpg-editor",
+        "editor-model"
+      ],
+      "profile": "release, default features",
+      "toolchain": "1.100.1",
+      "offline": true,
+      "locked": true,
+      "jobs": 4,
+      "memory_limit_bytes": 6442450944,
+      "swap_limit_bytes": 0,
+      "exclusive_serial_lock": true,
+      "dirty_trial": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+      "test_executable_sha256": "c0cdb4bf90b63eee3cdfa52eaa598332b1b77d360e9d616bddebf47c2114de41",
+      "build_stamp_sha256": "bdb34ee23cc00ed4e444d7f80f7f03da53e535e38b10da60c766fb51d0bca740",
+      "seed_receipt_sha256": "f592edb90b78f5cb73d94d60280c4a1b42736e9d391ea34b08edb506643bc34c",
+      "clean_positive": "PASS in 726/726 clean writer recovery",
+      "original_receipt_sha256": "c0125b8beaf1b09edd9ae54dce61bcaff91dd5ba09119f08d3df7a7a9a0ef2d5",
+      "supplement_receipt_sha256": null
+    },
+    {
+      "name": "occlusion",
+      "run_once": true,
+      "test": "preview::scene::orthographic::highlight_tests::selected_surface_never_recolors_nearer_ordinary_or_custom_geometry",
+      "assertion": {
+        "location": "src/preview/scene/orthographic/highlight_tests.rs:28:13",
+        "message": "assertion `left == right` failed",
+        "values": {
+          "left": "#56_69_7E_FF",
+          "right": "#C1_A1_FF_FF"
+        }
+      },
+      "exit": 101,
+      "duration_seconds": 57.632,
+      "log_sha256": "22448c39ae69e362ed0c92e33da8f8ebab1d6e98485939e5a27dd82df6f46624",
+      "patch_sha256": "1d707ea4f9807c0913bd4bc2dac20ef36397754a4f23637476de98b8cb9d647b",
+      "compiled_product_crates": [
+        "bdrpg",
+        "bdrpg-editor",
+        "editor-model"
+      ],
+      "profile": "release, default features",
+      "toolchain": "1.100.1",
+      "offline": true,
+      "locked": true,
+      "jobs": 4,
+      "memory_limit_bytes": 6442450944,
+      "swap_limit_bytes": 0,
+      "exclusive_serial_lock": true,
+      "dirty_trial": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+      "test_executable_sha256": "e5acc1827ae4761f81c524689b5d7379fc9c3bfd5ca96b0f618c0f6be70fb251",
+      "build_stamp_sha256": "ebd52c0cbb83f94b97b4dea24251888a8301ed4d690036f8c8972b38e8792c23",
+      "seed_receipt_sha256": "538cd7475166bc09394ddc587269592386b2591d918bc838cb3ee86200eef9f2",
+      "clean_positive": "PASS in 726/726 clean writer recovery",
+      "original_receipt_sha256": "f2ffd1f4784c39600cb362f25f7682f9aa4cd485bdec808a40fffacbe85c65e1",
+      "supplement_receipt_sha256": null
+    },
+    {
+      "name": "cache",
+      "run_once": true,
+      "test": "preview::panel::tests::geometry::custom_highlight::geometry_custom_highlight_refreshes_the_actual_texture_without_changing_camera_or_wheel_owner",
+      "assertion": {
+        "location": "src/preview/panel/tests/geometry/custom_highlight.rs:129:9",
+        "message": "assertion `left != right` failed",
+        "values": {
+          "left": "Managed(4)",
+          "right": "Managed(4)"
+        }
+      },
+      "exit": 101,
+      "duration_seconds": 56.189,
+      "log_sha256": "b1023a83b3e601b813088f2049ec85a8622b0151a73caa6979bfd608cc397473",
+      "patch_sha256": "2c8fb84fee7bc82a12d98852158d22e15f317ccf48154fb17f40dfe1523720bb",
+      "compiled_product_crates": [
+        "bdrpg",
+        "bdrpg-editor",
+        "editor-model"
+      ],
+      "profile": "release, default features",
+      "toolchain": "1.100.1",
+      "offline": true,
+      "locked": true,
+      "jobs": 4,
+      "memory_limit_bytes": 6442450944,
+      "swap_limit_bytes": 0,
+      "exclusive_serial_lock": true,
+      "dirty_trial": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+      "test_executable_sha256": "b8fa51d3dfd08b926af16d9f1fcacec62c72fd9993686b1bc4457128cf7b6a81",
+      "build_stamp_sha256": "931cef7ab37af92d4b4c46f78d07910dc6fb212f84ab96e17fff2fa46a54f931",
+      "seed_receipt_sha256": "508e4cf5c306025099850f71e71e698dc179c8c5f07405ed0ba8d29f93be7daf",
+      "clean_positive": "PASS in 726/726 clean writer recovery",
+      "original_receipt_sha256": "782bb3bc7c6b7d31e61994c81536ec1967c22d0b8aa0e2307cde48fee221ba2b",
+      "supplement_receipt_sha256": null
+    },
+    {
+      "name": "lifecycle",
+      "run_once": true,
+      "test": "preview::panel::tests::geometry::custom_highlight::geometry_custom_highlight_is_map_local_and_refreshes_on_revision_reopen_and_project_replacement",
+      "assertion": {
+        "location": "src/preview/panel/tests/geometry/custom_highlight.rs:63:5",
+        "message": "assertion `left == right` failed",
+        "values": {
+          "left": "ColorImage { size: [342, 278], pixel-count: 95076, .. }",
+          "right": "ColorImage { size: [342, 278], pixel-count: 95076, .. }"
+        }
+      },
+      "exit": 101,
+      "duration_seconds": 59.23,
+      "log_sha256": "0312e474f2d0448f330f277e205928198e326f5ba5dcf7abe76097c2d4193d5b",
+      "patch_sha256": "b254c004b858f3e1fea019cc9a408b6215bbcdd1554b6a66bc791eb632e3592e",
+      "compiled_product_crates": [
+        "bdrpg",
+        "bdrpg-editor",
+        "editor-model"
+      ],
+      "profile": "release, default features",
+      "toolchain": "1.100.1",
+      "offline": true,
+      "locked": true,
+      "jobs": 4,
+      "memory_limit_bytes": 6442450944,
+      "swap_limit_bytes": 0,
+      "exclusive_serial_lock": true,
+      "dirty_trial": "fdd535d46e4d58f88d987c0e75d077a42212378b",
+      "test_executable_sha256": "5505da8aa64350df6adbd8473d98a42eb5451610d14c939201ae85bc2559ac0f",
+      "build_stamp_sha256": "faf4fc035fb7bba102561dc84648bd320c1eede8e7ab21e1ba49b46982492ef0",
+      "seed_receipt_sha256": "5c3b0b8a157d49a7eb6570e719892c28ce6e8477be615823b69395ba0d0f7a7d",
+      "clean_positive": "PASS in 726/726 clean writer recovery",
+      "original_receipt_sha256": "62050f106550b805218f08a734d6c84af830a2292f0c1f6e427898cc91401fd5",
+      "supplement_receipt_sha256": "e73345525f61ff8bfaa047ce60a02214f746a873061d38e5ba497c467f92c690"
+    }
+  ],
+  "notes": [
+    "Pigment normal actual scope independently recorded live despite original banner parser stopped. Lifecycle actual named test failed helper inequality; first affected map2 call source-inferred, Debug has no individual pixels. Earlier qgroup metadata refusal and empty-directory preflight assertion are not executed controls. No actual Cargo test repeated.",
+    "Each seed was private same-trial registry-only 3849 files, independently hash/inode verified; no product outputs."
+  ]
+}

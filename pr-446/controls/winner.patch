@@ -1,0 +1,13 @@
+diff --git i/desktop/src/preview/scene/orthographic.rs w/desktop/src/preview/scene/orthographic.rs
+index 7cac2eae..5118bba0 100644
+--- i/desktop/src/preview/scene/orthographic.rs
++++ w/desktop/src/preview/scene/orthographic.rs
+@@ -369,7 +369,7 @@ fn rasterize_camera_highlighted(
+         // Only the actual identified authored part changes its pigment.
+         // The ordinary depth test, clipping and equal-depth order decide
+         // whether that pigment is visible, just as for every other part.
+-        let color = if highlighted == Some(id) {
++        let color = if highlighted.is_some_and(|selected| id <= selected) {
+             HIGHLIGHTED_SURFACE
+         } else {
+             CUSTOM_SURFACE
