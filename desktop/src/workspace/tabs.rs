@@ -62,6 +62,7 @@ impl Editor {
                 self.tabs.open.push(MapTab { id, saved: None });
                 (None, None)
             };
+        self.reachability.invalidate();
         self.canvas.switch_map(view);
         self.canvas.diagnostics.choice = diagnostic;
         self.tabs.list_clicks = MapListClicks::default();

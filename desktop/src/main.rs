@@ -289,6 +289,7 @@ struct Editor {
     bench: Option<bench::Bench>,
     tour: Option<preview::Tour>,
     play: preview::Playback,
+    reachability: workspace::Reachability,
     /// Show a new prompt with [`Editor::ask`], so it gets its own number. Assign this
     /// directly only to keep back the prompt being drawn.
     dialog: Option<Dialog>,
@@ -350,6 +351,7 @@ impl Editor {
             bench,
             tour: None,
             play: preview::Playback::default(),
+            reachability: workspace::Reachability::default(),
             dialog: None,
             prompt: 0,
             prompt_drawn: None,
@@ -372,6 +374,7 @@ impl Editor {
         self.tabs = workspace::MapTabs::new(session.map_id());
         self.inventory = None;
         self.play.reset_for_project();
+        self.reachability.reset_project();
         self.session = session;
         self.canvas = Canvas::new(None);
         self.renaming = None;

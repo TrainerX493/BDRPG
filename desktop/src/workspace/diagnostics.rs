@@ -2,6 +2,8 @@
 #[cfg(test)]
 mod custom_surface_tests;
 mod overlays;
+mod reachability;
+pub(crate) use reachability::Reachability;
 #[cfg(test)]
 mod tests;
 
@@ -166,7 +168,14 @@ impl Diagnostics {
         frame_request(&self.rows[index], action, session.map().dungeon(), drawn)
     }
 
-    fn controls(&mut self, ui: &mut Ui, map: &Dungeon, picking: bool) -> bool {
+    fn controls(
+        &mut self,
+        ui: &mut Ui,
+        map: &Dungeon,
+        picking: bool,
+        can_analyze: bool,
+    ) -> (bool, bool) {
+        let mut analyze = false;
         super::header(ui, "Diagnostics", |ui| {
             ui.menu_button("Overlays", |ui| {
                 ui.checkbox(&mut self.show_links, "Links")
@@ -188,8 +197,9 @@ impl Diagnostics {
                     }
                 });
             });
+            analyze = reachability::analyze_button(ui, can_analyze);
         });
-        ui.horizontal(|ui| {
+        let inspect = ui.horizontal(|ui| {
             let mut filter = self.filter;
             let text = format!("{} ({})", filter.map_or("All kinds", Kind::label), self.visible.len());
             egui::ComboBox::from_id_salt("diagnostic_kind")
@@ -210,7 +220,8 @@ impl Diagnostics {
             }
             clicked(&ui.selectable_label(picking, "Inspect")
                 .on_hover_text("Click a map marker to inspect a problem. Click again to cycle. Choose a brush to paint."))
-        }).inner
+        }).inner;
+        (inspect, analyze)
     }
 }
 
@@ -294,9 +305,15 @@ fn frame_request(
 
 pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     refresh(editor);
+    editor.reachability.refresh(ui.ctx(), &editor.session);
+    if editor.reachability.visible() {
+        reachability::show(ui, editor);
+        return;
+    }
+    let can_analyze = reachability::can_start(ui, editor);
     let map = editor.session.map().dungeon();
     let d = &mut editor.canvas.diagnostics;
-    let inspect = d.controls(ui, map, editor.canvas.inspection.picking());
+    let (inspect, analyze) = d.controls(ui, map, editor.canvas.inspection.picking(), can_analyze);
     let mut action = None;
     if d.visible.is_empty() {
         ui.weak(if d.rows.is_empty() {
@@ -364,7 +381,9 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
             }
         });
     }
-    if (inspect || action.is_some()) && allowed(ui.ctx(), editor) {
+    if analyze {
+        reachability::analyze(ui.ctx(), editor);
+    } else if (inspect || action.is_some()) && allowed(ui.ctx(), editor) {
         editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
         editor
             .canvas

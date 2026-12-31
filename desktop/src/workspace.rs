@@ -23,6 +23,7 @@ use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
 pub(super) use diagnostics::Diagnostics;
+pub(crate) use diagnostics::Reachability;
 use editor_model::{BrushShape, BrushSize, FillMode, Tool};
 pub(crate) use elevation::{
     claim_elevation_click_text, click_text_start, escape_press, keyboard_edit,
@@ -77,6 +78,7 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
     let ctx = root.ctx();
+    editor.reachability.refresh(ctx, &editor.session);
     let move_allowed = root.is_enabled()
         && inventory::allowed(ctx, editor)
         && !ctx.text_edit_focused()
@@ -269,6 +271,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     });
     elevation::restore_opening_click_focus_policy(root.ctx());
     // Tab switches and canvas edits happen after the dock.
+    editor.reachability.refresh(root.ctx(), &editor.session);
     if editor.play.sync(&editor.session) {
         root.ctx().request_repaint();
     }
