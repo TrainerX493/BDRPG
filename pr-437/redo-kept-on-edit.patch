@@ -1,0 +1,12 @@
+diff --git i/src/dungeon.rs w/src/dungeon.rs
+index 5eacd354..f5ac96c3 100644
+--- i/src/dungeon.rs
++++ w/src/dungeon.rs
+@@ -650,7 +650,6 @@ impl UndoLog {
+             self.past.pop_front();
+         }
+         self.past.push_back(std::mem::replace(current, candidate));
+-        self.future.clear();
+         Ok(EditOutcome::Changed)
+     }
+ 
