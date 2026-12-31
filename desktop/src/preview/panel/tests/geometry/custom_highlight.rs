@@ -116,7 +116,7 @@ fn geometry_custom_highlight_refreshes_the_actual_texture_without_changing_camer
         // Actual Outliner inspection entry point; later between-pass
         // changes use the existing inspection route to isolate cache and
         // gesture ownership from the input that selected the object.
-        let row = "Custom surface #7 · Elev. 0.7";
+        let row = "Custom surface #7 · Elev. 0.07";
         h.get_by_role_and_label(egui::accesskit::Role::Button, row)
             .scroll_to_me();
         h.run();
