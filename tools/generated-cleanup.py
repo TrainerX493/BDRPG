@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import fcntl
 import hashlib
 import hmac
@@ -35,7 +35,7 @@ ROLES = ("build", "control", "baseline")
 PROFILES = ("all", "dev", "release")
 HOLDS = ("prior-refusal", "protected", "unique", "unknown", "owner")
 MANAGER_SLOTS = ("baseline", "candidate", "owner-acceptance")
-MANAGER_DISPOSITIONS = ("managed", "baseline-replaced")
+MANAGER_DISPOSITIONS = ("pending", "retire", "kept", "baseline-replaced", "retained-unqualified")
 MANAGER_BATCH_LIMIT = 8
 MANIFESTS = ("Cargo.toml", "desktop/Cargo.toml")
 BRANCHES = ("master", "z-stack-evidence")
@@ -276,6 +276,7 @@ class Backend:
         self._fixture_proc_root = Path("/proc") if fixture_proc_root is None else Path(fixture_proc_root)
         self.fixture_process_proofs_used = set()
         self._manager_execution = False
+        self._manager_slot_fd = None
 
     @property
     def fixture_process_proofs_sha256(self):
@@ -298,7 +299,8 @@ class Backend:
         # Set only during an explicit, live policy-bound sweep under the
         # private slot and registry locks. Never accept fixture process proof
         # or an alternate cache root as a production capability.
-        return (self._manager_execution and self.root == Path.home() / ".cache/bdrpg"
+        return (self._manager_execution and self._manager_slot_fd is not None
+                and self.root == Path.home() / ".cache/bdrpg"
                 and self.fixture_toolchain_root is None
                 and self._fixture_process_proofs is None)
 
@@ -312,10 +314,13 @@ class Backend:
                "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS") if key in os.environ}
         env.update(PATH="/usr/bin:/bin", LC_ALL="C", LANG="C",
                    CARGO_TERM_COLOR="never", CARGO_TERM_PROGRESS_WHEN="never")
+        # The cleanup child inherits the cooperative slot as well. If the
+        # parent dies, its unresolved intent also interlocks the next launch.
+        pass_fds = () if self._manager_slot_fd is None else (self._manager_slot_fd,)
         try:
             with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                  start_new_session=True) as proc:
+                                  start_new_session=True, pass_fds=pass_fds) as proc:
                 total = 0
                 deadline = time.monotonic() + CLEAN_TIMEOUT
                 try:
@@ -623,6 +628,23 @@ class Backend:
                 except (OSError, UnicodeError):
                     return "PROCESS_CHECK_UNAVAILABLE"
         except OSError:
+            return "PROCESS_CHECK_UNAVAILABLE"
+        return None
+
+    def manager_process_hold(self, paths):
+        """Ordinary, pinned live observation; no approved-process exceptions."""
+        try:
+            need(self._fixture_process_proofs is None, "MANAGER_ORDINARY_PROCESS_REQUIRED")
+            with live_proc_directory() as fd:
+                reader = LiveProcReader(fd, ordinary=True)
+                # Two passes through the same pinned reader; a disappeared
+                # identity cannot silently reappear between observations.
+                for _ in range(2):
+                    final_reviewed_paths(paths, {}, reader, set(),
+                                         check_references=reader.check_references)
+        except Hold as error:
+            return str(error)
+        except (OSError, ValueError, TypeError, KeyError, UnicodeError):
             return "PROCESS_CHECK_UNAVAILABLE"
         return None
 
@@ -1275,15 +1297,15 @@ def proc_subdirectory(fd, parts):
         os.close(child)
 
 
-def read_proc_text(fd, name):
+def read_proc_text(fd, name, *, maximum=65536):
     """Bound dynamic procfs text. proc files report st_size=0, not empty content."""
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
     with os.fdopen(os.open(name, flags, dir_fd=fd), "rb") as stream:
         observed = os.fstat(stream.fileno())
         need(stat.S_ISREG(observed.st_mode) and observed.st_dev == os.fstat(fd).st_dev,
              "PROCESS_CHECK_UNAVAILABLE")
-        data = stream.read(65537)
-        need(len(data) <= 65536 and
+        data = stream.read(maximum + 1)
+        need(len(data) <= maximum and
              identity(os.fstat(stream.fileno())) == identity(observed) and
              identity(os.stat(name, dir_fd=fd, follow_symlinks=False)) == identity(observed),
              "PROCESS_CHECK_UNAVAILABLE")
@@ -1291,17 +1313,18 @@ def read_proc_text(fd, name):
 
 
 class LiveProcReader(FixtureProcReader):
-    """Pinned actual procfs metadata, only for the consumed-review path.
+    """Pinned actual procfs metadata for exact process observations.
 
-    No cmdline, environment, FD inventory or generic scope exemption. Repeated
-    same-UID enumeration allows transient exits but holds detected PID reuse,
-    credential/identity changes, unavailable metadata or directory aliases.
+    Ordinary manager checks additionally require readable credential and
+    open-file/mapping metadata; neither path reads cmdline or environment.
+    The separate consumed-review path retains its existing exact scope.
     """
 
-    def __init__(self, fd):
+    def __init__(self, fd, *, ordinary=False):
         super().__init__(Path("/proc"))
         self.fd = fd
         self.device = os.fstat(fd).st_dev
+        self.ordinary = ordinary
         self.directories = {}
         self.metadata_seen = {}
         self.gone = set()
@@ -1327,6 +1350,26 @@ class LiveProcReader(FixtureProcReader):
             except FileNotFoundError:
                 continue
             self.observe(name, st)
+            if self.ordinary:
+                # Nondumpable same-user tasks may have root-owned proc
+                # directories. Directory ownership alone cannot exclude them.
+                try:
+                    with proc_subdirectory(self.fd, (name,)) as fd:
+                        status = read_proc_text(fd, "status")
+                        match = re.search(r"^Uid:[ \t]+([0-9]+)[ \t]+([0-9]+)[ \t]+([0-9]+)[ \t]+([0-9]+)$",
+                                          status, re.MULTILINE)
+                        need(match is not None, "PROCESS_CHECK_UNAVAILABLE")
+                        ours = os.getuid() in map(int, match.groups())
+                        need(not ours or st.st_uid == os.getuid(), "PROCESS_CHECK_UNAVAILABLE")
+                        need(identity(os.fstat(fd)) == identity(st), "PROCESS_CHECK_UNAVAILABLE")
+                except FileNotFoundError:
+                    # Accept only a genuinely vanished entry. A partial
+                    # credential failure for a still-live task is a HOLD.
+                    try:
+                        os.stat(name, dir_fd=self.fd, follow_symlinks=False)
+                    except FileNotFoundError:
+                        continue
+                    raise Hold("PROCESS_CHECK_UNAVAILABLE") from None
             if st.st_uid == os.getuid():
                 current.add(name)
         # Exits are normal; a PID already observed and then absent may not
@@ -1396,6 +1439,47 @@ class LiveProcReader(FixtureProcReader):
             return path
 
 
+    def check_references(self, paths, proc):
+        """Only compare filesystem references in memory; never log a PID or path."""
+        with self.process_fd(proc) as (fd, st):
+            need(st.st_uid == os.getuid(), "PROCESS_CHECK_UNAVAILABLE")
+            # A different root/mount namespace could present an alias of the
+            # target instead of the path we compare. Treat it as unknown.
+            with proc_subdirectory(self.fd, (str(os.getpid()), "ns")) as own_ns:
+                with proc_subdirectory(fd, ("ns",)) as other_ns:
+                    need(os.readlink("mnt", dir_fd=own_ns) ==
+                         os.readlink("mnt", dir_fd=other_ns), "PROCESS_CHECK_UNAVAILABLE")
+            with proc_subdirectory(self.fd, (str(os.getpid()),)) as own_fd:
+                need(identity(os.stat("root", dir_fd=own_fd)) ==
+                     identity(os.stat("root", dir_fd=fd)), "PROCESS_CHECK_UNAVAILABLE")
+            with proc_subdirectory(fd, ("fd",)) as links:
+                names = os.listdir(links)
+                need(len(names) <= 4096 and all(n.isascii() and n.isdecimal() for n in names),
+                     "PROCESS_CHECK_UNAVAILABLE")
+                for name in names:
+                    observed = os.readlink(name, dir_fd=links)
+                    if observed.startswith("/"):
+                        need(".." not in Path(observed).parts, "PROCESS_CHECK_UNAVAILABLE")
+                        need(not reviewed_relevant_path(paths, Path(observed)),
+                             "RELEVANT_PROCESS_ACTIVE")
+                    else:
+                        # Kernel anonymous handles are not filesystem paths.
+                        need(observed.startswith(("socket:[", "pipe:[", "anon_inode:")),
+                             "PROCESS_CHECK_UNAVAILABLE")
+                need(set(os.listdir(links)) == set(names), "PROCESS_CHECK_UNAVAILABLE")
+            # A mapped build artifact can remain live after its fd is closed.
+            # Bounds or unavailable maps fail closed rather than assume idle.
+            for line in read_proc_text(fd, "maps", maximum=4 * 1024 * 1024).splitlines():
+                fields = line.split(None, 5)
+                need(len(fields) >= 5, "PROCESS_CHECK_UNAVAILABLE")
+                if len(fields) == 6 and fields[5].startswith("/"):
+                    need(".." not in Path(fields[5]).parts, "PROCESS_CHECK_UNAVAILABLE")
+                    need(not reviewed_relevant_path(paths, Path(fields[5])),
+                         "RELEVANT_PROCESS_ACTIVE")
+                elif len(fields) == 6:
+                    need(fields[5].startswith("["), "PROCESS_CHECK_UNAVAILABLE")
+
+
 def verify_reviewed_identities(backend, proofs, reader):
     """Every listed identity still matches, even with both links readable."""
     fields = ("pid", "uid", "ppid", "start_ticks", "comm", "cgroup")
@@ -1410,7 +1494,7 @@ def verify_reviewed_identities(backend, proofs, reader):
         need(all(after[k] == observed[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
 
 
-def final_reviewed_paths(paths, proofs, reader, used):
+def final_reviewed_paths(paths, proofs, reader, used, *, check_references=None):
     """After the last unit query, recheck identity and both links, including new tasks."""
     listed = {reader.root / str(pid) for pid in proofs}
 
@@ -1445,6 +1529,8 @@ def final_reviewed_paths(paths, proofs, reader, used):
                         denied = True
                     except FileNotFoundError:
                         missing = True
+                if check_references is not None and not (missing or denied):
+                    check_references(paths, proc)
                 after = reader.identity(proc) if proof is not None else reader.stat(proc)
                 need(all(before[k] == after[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
                 if missing:
@@ -1996,13 +2082,20 @@ def validate_manager_policy(policy, records):
                  records[record_id]["manifest"] == "desktop/Cargo.toml", "INVALID_MANAGED_BASELINE")
         if disposition == "baseline-replaced":
             need(records[record_id]["role"] == "baseline", "INVALID_MANAGED_BASELINE")
+        if disposition != "pending":
+            need(records[record_id]["lease"] == "handed-back", "INVALID_MANAGED_DISPOSITION")
+        if disposition == "retire":
+            need(records[record_id]["role"] != "baseline", "INVALID_MANAGED_BASELINE")
     keep = policy["keep"]
     need(set(keep) <= set(MANAGER_SLOTS) and
-         all(isinstance(v, str) and members.get(v) == "managed" for v in keep.values()) and
-         len(set(keep.values())) == len(keep), "INVALID_MANAGER_RETENTION")
+         all(isinstance(v, str) and members.get(v) == "kept" for v in keep.values()) and
+         len(set(keep.values())) == len(keep) and
+         set(keep.values()) == {rid for rid, state in members.items() if state == "kept"},
+         "INVALID_MANAGER_RETENTION")
     for slot, record_id in keep.items():
-        role = records[record_id]["role"]
-        need(role == ("baseline" if slot == "baseline" else "build"),
+        record = records[record_id]
+        need(record["role"] == ("baseline" if slot == "baseline" else "build") and
+             record["profile"] == "release" and record["manifest"] == "desktop/Cargo.toml",
              "INVALID_MANAGER_RETENTION")
 
 
@@ -2240,7 +2333,7 @@ def register(backend, args, data):
         if record["role"] == "baseline":
             need(record["profile"] == "release" and record["manifest"] == "desktop/Cargo.toml",
                  "INVALID_MANAGED_BASELINE")
-        policy["members"][record["id"]] = "managed"
+        policy["members"][record["id"]] = "pending"
     data["records"][record["id"]] = record
     return record
 
@@ -2504,9 +2597,22 @@ def report(backend, data, args, *, own_attempt=None, process_review=None,
             if attempt is not None and record["id"] != own_attempt:
                 row["attempt"] = public_attempt(attempt)
                 if attempt["stage"] == "SUCCESS":
-                    verify_completed(backend, record, attempt)
-                    rows.append({**row, "status": "ABSENT", "reason": "APPLIED",
-                                 "attempt": public_attempt(attempt)})
+                    reason = "APPLIED_RECEIPT_UNAVAILABLE"
+                    try:
+                        verify_completed(backend, record, attempt, check_current=False)
+                        reason = "APPLIED_LATER_DRIFT"
+                        postcondition(backend, record, attempt["protection"],
+                                      attempt.get("manager_metadata"), replay=True)
+                        rows.append({**row, "status": "ABSENT", "reason": "APPLIED"})
+                    except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError) as error:
+                        if not managed:
+                            raise
+                        # Terminal journal success is immutable; separately
+                        # disclose missing receipts or drift. Neither is
+                        # authority to clean that scope a second time.
+                        rows.append({**row, "status": "COMPLETED", "reason": reason,
+                                     "observation": str(error) if isinstance(error, Hold) else
+                                                    "COMPLETION_CHECK_UNAVAILABLE"})
                 else:
                     rows.append({**row, "status": "HOLD", "reason": "APPLY_" + attempt["stage"],
                                  "attempt": public_attempt(attempt)})
@@ -2522,17 +2628,20 @@ def report(backend, data, args, *, own_attempt=None, process_review=None,
                 need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
                 need(member, "NOT_MANAGED_NO_INSPECTION")
                 if keep_check is None:
-                    need(record["id"] not in policy["keep"].values(), "MANAGER_KEEP_SLOT")
+                    disposition = policy["members"][record["id"]]
+                    need(disposition != "pending", "MANAGER_TERMINAL_DISPOSITION_REQUIRED")
+                    need(disposition != "kept", "MANAGER_KEEP_SLOT")
+                    need(disposition != "retained-unqualified", "MANAGER_RETIRED_SLOT_UNQUALIFIED")
+                    need(disposition in ("retire", "baseline-replaced"), "INVALID_MANAGED_DISPOSITION")
                     if record["role"] == "baseline":
-                        need(policy["members"][record["id"]] == "baseline-replaced",
-                             "KEEP_MANAGED_BASELINE_UNTIL_REPLACED")
-                        # Never retire the old baseline merely because a slot
-                        # was assigned. The replacement must still qualify.
-                        replacement = policy["keep"].get("baseline")
-                        need(replacement is not None, "MANAGER_REPLACEMENT_MISSING")
-                        qualify_keep(backend, data, replacement, "baseline", own_attempt=own_attempt)
+                        need(disposition == "baseline-replaced", "KEEP_MANAGED_BASELINE_UNTIL_REPLACED")
+                        replacement = qualify_keep(backend, data, policy["keep"].get("baseline"),
+                                                   "baseline", own_attempt=own_attempt)
+                        newer_baseline(backend, record, replacement)
                 else:
-                    need(keep_check == record["id"] == args.id, "MANAGER_KEEP_SCOPE_MISMATCH")
+                    need(keep_check == record["id"] == args.id and
+                         policy["members"][record["id"]] in ("pending", "kept"),
+                         "MANAGER_KEEP_SCOPE_MISMATCH")
             else:
                 need(not member, "MANAGER_SWEEP_REQUIRED")
             if not managed and record["role"] == "baseline":
@@ -2554,7 +2663,8 @@ def report(backend, data, args, *, own_attempt=None, process_review=None,
             need(not any(r["lease"] == "active" for r in records.values()
                          if r["id"] != record["id"]), "OTHER_ACTIVE_LEASE")
             if process_review is None:
-                reason = backend.process_hold([worktree, backend.root / record["target"]])
+                scan = backend.manager_process_hold if managed else backend.process_hold
+                reason = scan([worktree, backend.root / record["target"]])
                 need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
             else:
                 need(args.id == record["id"] == process_review.record["id"], "PROCESS_REVIEW_BINDING_MISMATCH")
@@ -2574,8 +2684,9 @@ def report(backend, data, args, *, own_attempt=None, process_review=None,
             check_source(backend, record)
             check_apply_seal(backend, record, None, observed_seal)
             if process_review is None:
-                reason = backend.process_hold([worktree, backend.root / record["target"]])
-                need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+                if not managed:
+                    reason = scan([worktree, backend.root / record["target"]])
+                    need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
             else:
                 process_review.scan()
             if process_review is None:
@@ -2585,6 +2696,10 @@ def report(backend, data, args, *, own_attempt=None, process_review=None,
                 free = backend.free_space()
                 conservative = free.get("conservative_available_bytes")
                 need(integer(conservative) and conservative >= FLOOR, "FREE_SPACE_GUARD_UNAVAILABLE")
+                if managed:
+                    # No remote/free-space query after this final observation.
+                    reason = scan([worktree, backend.root / record["target"]])
+                    need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
             else:
                 # The exact single-row reviewed report verified the full live
                 # context and final space inside its second pinned scan, then
@@ -2637,8 +2752,8 @@ def report(backend, data, args, *, own_attempt=None, process_review=None,
 
 def qualify_keep(backend, data, record_id, slot, *, own_attempt=None):
     policy = manager_policy(data)
-    need(record_id in data["records"] and
-         policy["members"].get(record_id) == "managed", "UNKNOWN_MANAGED_KEEP")
+    need(isinstance(record_id, str) and record_id in data["records"] and
+         policy["members"].get(record_id) in ("pending", "kept"), "UNKNOWN_MANAGED_KEEP")
     record = data["records"][record_id]
     need(record["profile"] == "release" and record["manifest"] == "desktop/Cargo.toml" and
          record["role"] == ("baseline" if slot == "baseline" else "build"),
@@ -2657,29 +2772,63 @@ def qualify_keep(backend, data, record_id, slot, *, own_attempt=None):
     return record
 
 
-def change_keep(backend, data, args, save):
+def newer_baseline(backend, old, new):
+    """A newer handback timestamp cannot substitute for source ancestry."""
+    need(old["baseline_group"] == new["baseline_group"] and
+         old["source"]["pin"] == new["source"]["pin"] and
+         old["manifest"] == new["manifest"] and
+         old["source"]["head"] != new["source"]["head"] and
+         backend.ancestor(backend.root / new["worktree"], old["source"]["head"],
+                          new["source"]["head"]), "MANAGER_BASELINE_NOT_NEWER_COMPATIBLE")
+
+
+def retire_slot(backend, data, slot, previous):
+    """Free the slot, never turn a stale/missing former keep into a deletion."""
+    policy = manager_policy(data)
+    try:
+        qualify_keep(backend, data, previous, slot)
+    except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError):
+        policy["members"][previous] = "retained-unqualified"
+    else:
+        policy["members"][previous] = "baseline-replaced" if slot == "baseline" else "retire"
+
+
+def terminal_disposition(backend, data, record, args):
+    """Called under the registry and slot lock, before saving lease + disposition."""
+    policy = manager_policy(data)
+    disposition = args.manager_disposition
+    need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+    rid = record["id"]
+    need(policy["members"].get(rid) == "pending" and disposition is not None,
+         "MANAGER_TERMINAL_DISPOSITION_REQUIRED")
+    if disposition == "retire":
+        need(record["role"] != "baseline" and args.replace is None, "INVALID_MANAGED_BASELINE")
+        policy["members"][rid] = "retire"
+        return
+    previous = policy["keep"].get(disposition)
+    need(previous == args.replace, "MANAGER_KEEP_REPLACEMENT_REQUIRED")
+    new = qualify_keep(backend, data, rid, disposition)
+    if previous is not None:
+        if disposition == "baseline":
+            newer_baseline(backend, data["records"][previous], new)
+        retire_slot(backend, data, disposition, previous)
+    policy["members"][rid] = "kept"
+    policy["keep"][disposition] = rid
+
+
+def change_keep(backend, data, args, save, slot_guard):
     policy = manager_policy(data)
     need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
-    keep = policy["keep"]
-    previous = keep.get(args.slot)
-    if args.command == "manager-release":
-        need(args.slot != "baseline" and previous == args.id, "MANAGER_KEEP_SLOT_MISMATCH")
-        qualify_keep(backend, data, args.id, args.slot)
-        del keep[args.slot]
-    else:
-        need(previous == args.replace, "MANAGER_KEEP_REPLACEMENT_REQUIRED")
-        need(args.id not in keep.values(), "MANAGER_KEEP_ALREADY_ASSIGNED")
-        record = qualify_keep(backend, data, args.id, args.slot)
-        if previous is not None:
-            old = qualify_keep(backend, data, previous, args.slot)
-            if args.slot == "baseline":
-                need(old["baseline_group"] == record["baseline_group"] and
-                     old["handback"]["completed_at"] < record["handback"]["completed_at"],
-                     "MANAGER_BASELINE_NOT_NEWER_COMPATIBLE")
-                policy["members"][previous] = "baseline-replaced"
-        keep[args.slot] = args.id
+    need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
+         "UNRESOLVED_APPLY_ATTEMPT")
+    need(args.slot != "baseline" and policy["keep"].get(args.slot) == args.id,
+         "MANAGER_KEEP_SLOT_MISMATCH")
+    retire_slot(backend, data, args.slot, args.id)
+    del policy["keep"][args.slot]
+    slot_guard()
     save()
-    return {"status": "OK", "keep": keep}
+    return {"status": "OK", "keep": policy["keep"],
+            "disposition": policy["members"][args.id]}
 
 
 PLAN_FIELDS = ("record_sha256", "epoch", "master", "evidence_tip", "receipt_sha256",
@@ -2959,11 +3108,12 @@ def public_attempt(attempt):
     return public
 
 
-def verify_completed(backend, record, attempt):
+def verify_completed(backend, record, attempt, *, check_current=True):
     need(attempt["stage"] == "SUCCESS", "APPLY_NOT_COMPLETE")
     read_apply_log(backend, attempt, "dryrun")
     read_apply_log(backend, attempt, "clean")
-    postcondition(backend, record, attempt["protection"], attempt.get("manager_metadata"), replay=True)
+    if check_current:
+        postcondition(backend, record, attempt["protection"], attempt.get("manager_metadata"), replay=True)
 
 
 def current_apply_plan(backend, data, record, expected, own_attempt=None,
@@ -2998,7 +3148,8 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
     need(not any(a["stage"] in INTERLOCK_STAGES for a in attempts.values()),
          "UNRESOLVED_APPLY_ATTEMPT")
     if managed:
-        need(slot_guard is not None, "MANAGER_SLOT_REQUIRED")
+        need(slot_guard is not None and backend._manager_slot_fd is not None,
+             "MANAGER_SLOT_REQUIRED")
         slot_guard()
         need((backend.manager_execution_allowed() or backend.fixture_apply_allowed()) and
              manager_enabled(manager_policy(data)), "MANAGER_POLICY_DISABLED")
@@ -3026,6 +3177,7 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
     attempts[record["id"]] = attempt
     save()
     launched = False
+    dry_launched = False
 
     def record_process_proof_use():
         # The approved private manifest is bound to the plan. Only the
@@ -3047,13 +3199,16 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
                 need(replacement_id is not None, "MANAGER_REPLACEMENT_MISSING")
                 replacement = qualify_keep(backend, data, replacement_id, "baseline",
                                             own_attempt=record["id"])
+                newer_baseline(backend, record, replacement)
         quick_apply_gate(backend, record, gate_protection, save, plan_data["tool_sha256"],
                          observed_seal)
         paths = [backend.root / record["worktree"], backend.root / record["target"]]
         if replacement is not None:
             paths.extend((backend.root / replacement["worktree"], backend.root / replacement["target"]))
-        reason = backend.process_hold(paths)
-        need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+        scan = backend.manager_process_hold if managed else backend.process_hold
+        if not managed:
+            reason = scan(paths)
+            need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
         space = backend.free_space()
         need(valid_space(space) and integer(space["conservative_available_bytes"], FLOOR),
              "FREE_SPACE_GUARD_UNAVAILABLE")
@@ -3067,6 +3222,10 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
         last_identity_gate(backend, record, gate_protection, save, plan_data["tool_sha256"])
         if managed:
             slot_guard()
+            reason = scan(paths)
+            need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+            last_identity_gate(backend, record, gate_protection, save, plan_data["tool_sha256"])
+            slot_guard()
         need(backend.fixture_process_proofs_sha256 == plan_data["fixture_process_proofs_sha256"],
              "FIXTURE_PROCESS_PROOF_SET_CHANGED")
 
@@ -3079,7 +3238,12 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
     try:
         # Re-evaluate complete live proof even after journalling the intent.
         current_apply_plan(backend, data, record, expected, own_attempt=record["id"], managed=managed)
-        dry = run_logged(backend, attempt, "dryrun", plan_data, save, gate)
+        def dry_gate():
+            nonlocal dry_launched
+            gate()
+            dry_launched = True
+
+        dry = run_logged(backend, attempt, "dryrun", plan_data, save, dry_gate)
         validate_dryrun(dry, expected_paths, protection["files"], selected_root(backend, record))
         if managed:
             slot_guard()
@@ -3125,7 +3289,9 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
                 attempt["after"] = after
         except (Hold, OSError, ValueError, TypeError):
             pass
-        transition("FAILED_UNCERTAIN" if launched else "REFUSED_PRE_APPLY", reason)
+        dry_uncertain = managed and dry_launched and (
+            attempt["dryrun"] is None or attempt["dryrun"]["exit"] is None)
+        transition("FAILED_UNCERTAIN" if launched or dry_uncertain else "REFUSED_PRE_APPLY", reason)
         return {"status": "HOLD", "reason": reason, "attempt": public_attempt(attempt)}
 
 
@@ -3134,6 +3300,9 @@ def manager_sweep(backend, data, args, save, slot_guard=None):
     if not manager_enabled(policy):
         need(not args.execute, "MANAGER_POLICY_DISABLED")
         return {"status": "DISABLED", "records": [], "report_only": True}
+    if args.execute:
+        need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
+             "UNRESOLVED_APPLY_ATTEMPT")
     # Only registrations explicitly enlisted before creation are managed.
     # An old or unknown target has no authority merely because it looks like
     # an eligible output. Never scan arbitrary cache paths.
@@ -3150,15 +3319,8 @@ def manager_sweep(backend, data, args, save, slot_guard=None):
         row = report(backend, data, query, managed=True)["records"][0]
         if not args.execute or row["status"] != "ELIGIBLE":
             rows.append(row)
-            # Do not continue a destructive invocation past an uncertain
-            # prior attempt. Its tombstone and global interlock remain.
-            old = data.get("attempts", {}).get(record_id)
-            if args.execute and (row["reason"] in {
-                "UNRESOLVED_APPLY_ATTEMPT", "APPLY_PREPARED", "APPLY_DRYRUN_OK",
-                "APPLY_STARTED", "APPLY_FAILED_UNCERTAIN"
-            } or (old is not None and old["stage"] == "SUCCESS" and row["status"] != "ABSENT")):
-                status = "HOLD"
-                break
+            # Uncertain prior attempts interlock the whole invocation above;
+            # immutable completed or held rows are never retried here.
             continue
         # This digest was recomputed under both locks. It is not accepted
         # from a report, argv, owner token or external service as authority.
@@ -3178,6 +3340,8 @@ def manager_sweep(backend, data, args, save, slot_guard=None):
             status = "HOLD"
             break
         applied += 1
+    if args.execute and status == "OK" and applied == 0:
+        status = "HOLD" if any(row["status"] == "HOLD" for row in rows) else "NO_WORK"
     return {"status": status, "records": rows, "report_only": not args.execute,
             "applied": applied, "keep": policy["keep"]}
 
@@ -3259,6 +3423,9 @@ def parser():
     h.add_argument("--pin", required=True)
     h.add_argument("--path", required=True)
     h.add_argument("--sha256", required=True)
+    h.add_argument("--manager-disposition", choices=("retire", *MANAGER_SLOTS),
+                   help="required for managed handback: retire or reserve a named keep")
+    h.add_argument("--replace", help="exact current keep ID when replacing a slot")
     h.add_argument("--process-review-sha256", help="one explicitly authorized exact private digest; default unchanged")
     h.add_argument("--process-review-token-stdin", action="store_true", help="read the private authorization success token from stdin")
     c = sub.add_parser("claim", help="renew lease before any reuse; invalidate previous receipt")
@@ -3290,10 +3457,6 @@ def parser():
     m = sub.add_parser("manager-policy", help="inspect, enable or disable the exact reviewed class policy")
     m.add_argument("operation", choices=("status", "enable", "disable"))
     m.add_argument("--tool-sha256", help="exact independently reviewed verifier bytes; enable only")
-    k = sub.add_parser("manager-keep", help="assign a qualifying native release to one of three routine slots")
-    k.add_argument("slot", choices=MANAGER_SLOTS)
-    k.add_argument("id")
-    k.add_argument("--replace", help="explicit current slot ID, when replacing")
     k = sub.add_parser("manager-release", help="release a completed candidate or owner-acceptance slot")
     k.add_argument("slot", choices=("candidate", "owner-acceptance"))
     k.add_argument("id")
@@ -3330,6 +3493,10 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
             command = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
             need(bool(command), "MANAGER_SLOT_COMMAND_REQUIRED")
             with manager_slot(backend) as (guard, fd):
+                with registry(backend) as (data, _):
+                    need(data is not None and
+                         not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
+                         "UNRESOLVED_APPLY_ATTEMPT")
                 guard()
                 # Keep the cooperative lock inherited by the direct child
                 # if this wrapper is interrupted. No shell or argv rewrite.
@@ -3339,7 +3506,7 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
             if args.execute:
                 # Slot then registry is the only lock order for execution.
                 # A missing registry is disabled, not created by sweep.
-                with manager_slot(backend) as (guard, _):
+                with manager_slot(backend) as (guard, fd):
                     with registry(backend) as (data, save):
                         need(manager_enabled(manager_policy(data)), "MANAGER_POLICY_DISABLED")
                         need(backend.fixture_apply_allowed() or
@@ -3347,13 +3514,17 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                               backend.fixture_toolchain_root is None and
                               backend._fixture_process_proofs is None),
                              "MANAGER_EXECUTION_SCOPE_UNAVAILABLE")
+                        need(backend._fixture_process_proofs is None,
+                             "MANAGER_ORDINARY_PROCESS_REQUIRED")
                         backend._manager_execution = True
+                        backend._manager_slot_fd = fd
                         try:
                             result = manager_sweep(backend, data, args, save, guard)
                         finally:
+                            backend._manager_slot_fd = None
                             backend._manager_execution = False
                 print(json.dumps(result, indent=2, sort_keys=True), file=stdout)
-                return 0 if result["status"] == "OK" else 1
+                return 0 if result["status"] in ("OK", "NO_WORK") else 1
         if getattr(args, "id", None):
             need(valid_hex(args.id, ID), "INVALID_RECORD_ID")
         review_digest = getattr(args, "process_review_sha256", None)
@@ -3369,8 +3540,19 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
             need(not review_token_stdin, "PROCESS_REVIEW_EXACT_ID_AND_DIGEST_REQUIRED")
         if args.command in ("authorize-review", "revoke-review"):
             need(args.confirm and valid_hex(args.sha256, HEX64), "PROCESS_REVIEW_CONFIRMATION_REQUIRED")
-        with registry(backend, create=args.command == "register" or
-                      (args.command == "manager-policy" and args.operation == "enable")) as (data, save):
+        managed_handback = (args.command == "handback" and args.manager_disposition is not None)
+        slot = (manager_slot(backend) if managed_handback or args.command == "manager-release"
+                else nullcontext((None, None)))
+        with slot as (slot_guard, _), registry(
+                backend, create=args.command == "register" or
+                (args.command == "manager-policy" and args.operation == "enable")) as (data, save):
+            policy = manager_policy(data)
+            member = policy is not None and getattr(args, "id", None) in policy["members"]
+            if args.command in ("authorize-review", "process-review-context") or review_digest is not None:
+                need(not member, "MANAGER_ORDINARY_PROCESS_REQUIRED")
+            if args.command == "handback":
+                need(member == managed_handback and (managed_handback or args.replace is None),
+                     "MANAGER_TERMINAL_DISPOSITION_REQUIRED" if member else "NOT_MANAGED_NO_INSPECTION")
             if review_digest is not None:
                 # No other branch (including apply) receives a reviewed process
                 # grant. Consume before *any* record, source, clock or proof check.
@@ -3395,8 +3577,9 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                 result = report(backend, data, args)
             elif args.command == "manager-policy":
                 result = set_manager_policy(data, args, save)
-            elif args.command in ("manager-keep", "manager-release"):
-                result = change_keep(backend, data, args, save)
+            elif args.command == "manager-release":
+                slot_guard()
+                result = change_keep(backend, data, args, save, slot_guard)
             elif args.command == "sweep":
                 result = manager_sweep(backend, data, args, save)
             elif args.command == "register":
@@ -3420,6 +3603,11 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                     need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
                          "UNRESOLVED_APPLY_ATTEMPT")
                     need(record["hold"] is None, "PERSISTENT_HOLD")
+                    if member:
+                        need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+                        need(policy["members"][record["id"]] in ("pending", "retire"),
+                             "MANAGER_KEEP_OR_STALE_REQUIRES_NEW_REGISTRATION")
+                        policy["members"][record["id"]] = "pending"
                     check_source(backend, record)
                     # Once handed back, changes require a claim *before* use.
                     # Comparing the old complete seal prevents an after-the-fact
@@ -3466,10 +3654,26 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                         need(pr_facts(backend, record["pr"]) == pr, "PR_MOVED_DURING_HANDBACK")
                         check_source(backend, record)
                         check_seal(backend, record)
-                        reason = backend.process_hold([worktree, backend.root / record["target"]])
+                        if member:
+                            need(pr["state"] == "closed" and pr["merged"], "PR_NOT_MERGED")
+                            source_recoverable(backend, record, worktree, pr, backend.ref("master"))
+                            scan = backend.manager_process_hold
+                        else:
+                            scan = backend.process_hold
+                        reason = scan([worktree, backend.root / record["target"]])
                         need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
                         record["lease"] = "handed-back"
                         record["handback"] = proof
+                        if member:
+                            terminal_disposition(backend, data, record, args)
+                            need(pr_facts(backend, record["pr"]) == pr, "PR_MOVED_DURING_HANDBACK")
+                            check_source(backend, record)
+                            check_seal(backend, record)
+                            slot_guard()
+                            reason = scan([worktree, backend.root / record["target"]])
+                            need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+                        # Lease release and explicit disposition/slot are one
+                        # atomic save. Any failed proof leaves the active lease.
                         save()
                         result = record
         print(json.dumps(result, indent=2, sort_keys=True), file=stdout)
