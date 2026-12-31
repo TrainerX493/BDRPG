@@ -55,14 +55,14 @@ A signature would cover exactly these files:
 
 ## What it leaves out
 
-- **The Rust code.** This is about a Bend model. A test compares the real code with it, see below.
-- **The file while the mark is there.** An editor that writes the file by itself would pass. [UW1](../../unseen-work-163/laws/UW1.md) rules that out, and says that a save that fails leaves the file alone.
+- **The Rust code.** A test only compares it with this model.
+- **The file while the mark is there, and other folders.** An editor that writes the file by itself would pass. So would one whose Save As empties the old folder's file. [UW1](../../unseen-work-163/laws/UW1.md) rules out both, and says that a save that fails leaves the file alone.
 - **Reading and writing.** The model takes a file to give back exactly what was written into it.
 - **Other programs.** One can change or remove the file later, and the mark doesn't notice. What the next save does then is in UW1.
 - **A save that the system couldn't confirm, and a power cut.** The editor counts such a save as one that worked, and shows a warning.
 - **A name still being typed.** The bar still says "Saved" while you type a map's name. The name counts once it's entered. Closing the window, New and Open enter it before they look at the mark.
 - **A stroke before you let go, and a height still being typed.** Nothing marks those.
-- **What no file has:** Undo and Redo, the clipboard, the selection, which map is open, the camera, the tool and brush, the shortcuts.
+- **Not in the project's file:** Undo and Redo, the clipboard, the selection, which map is open, the camera, the tool and brush, the shortcuts.
 - **What a tool draws and what Undo brings back.** Both laws hold whatever it is.
 - **What the editor refuses, and whether a save works.** The history says so.
 - **The project's metadata,** which the editor never changes.
@@ -74,6 +74,7 @@ A signature would cover exactly these files:
 - **The map on the screen.** In the model, changes and Undo can go to any map. In the editor they go only to the open one.
 - **Map numbers** begin at 0 here and at 1 in the editor.
 - **Opening or making another project** begins a new history.
+- **Never seen:** only the model remembers a deleted map until the next save, and compares the open map when it's opened again.
 
 ## What the comparison looks at
 
