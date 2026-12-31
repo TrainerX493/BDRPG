@@ -128,9 +128,9 @@ git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha25
 
 ## The model and the real code
 
-[A test](../../crates/editor-model/tests/saved_mark.rs) in the normal suite plays 80 histories in a real `Session` on real folders, on Linux. `answers.bend` runs this folder's own `subject.bend` on the same ones. The histories have 6,280 states: the beginning of each, and one after every move. In 1,451 of them there is no mark. 466 saves work and 159 fail. The test takes about a second.
+[A test](../../crates/editor-model/tests/saved_mark.rs) in the normal suite plays 80 histories in a real `Session` on real folders, on Linux. `answers.bend` runs this folder's own `subject.bend` on the same ones. The histories have 6,280 states: the beginning of each, and one after every move. In 1,423 of them there is no mark. 466 saves work and 159 fail. The test takes about a second.
 
-A new project begins 20 of them, and [a project with every kind of record](../../fixtures/project-v2.json) another 20. Each of these is then opened again in the folder where it ended, which begins one more. That fixture has a portal, a Custom Surface, two anchors, metadata, a map numbered 9 after eight that are gone, and one more number that is used up. A move is one of these:
+A new project begins 20 of them, and [a project with every kind of record](../../fixtures/project-v3.json) another 20. Each of these is then opened again in the folder where it ended, which begins one more. That fixture has a portal, a Custom Surface, two anchors, metadata, a map numbered 9 after eight that are gone, and one more number that is used up. A move is one of these:
 
 - **Edits:** strokes with Floor, Erase, Wall, Door, Opening and Clear, one or two tiles wide and in every shape, with Step, Ramp and "Finish only"; fills; Auto Wall, Wall Height, Smooth uphill, the Start and its facing; copy, turn, mirror, cut, delete and paste. Some are refused, some change nothing, and some strokes are given up. Portals are erased, cut and pasted, anchors go with their floor, and both come back with Undo.
 - **Undo and Redo,** in some histories after more edits than the 50 that Undo keeps.
