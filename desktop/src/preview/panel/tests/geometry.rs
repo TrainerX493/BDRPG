@@ -5,6 +5,8 @@ use bdrpg::project::MapId;
 use editor_model::Tool;
 use egui::{containers::panel::PanelState, Event, TextureId};
 
+mod custom_highlight;
+
 fn direction(h: &Harness<'_, Editor>, view: OrthographicView) {
     let e = h.state();
     assert_eq!(e.play.geometry_direction(), Some(view.label()));
@@ -1969,7 +1971,7 @@ fn selected_frame_fixture() -> Dungeon {
 
 #[test]
 fn geometry_frame_selected_uses_exact_typed_target_and_keeps_global_fit() {
-    use crate::preview::scene::{frame_selected_camera, render_orthographic};
+    use crate::preview::scene::{frame_selected_camera, render_orthographic_highlighted};
     use bdrpg::dungeon::BoundaryId;
     use bdrpg::layout::SurfaceId;
     use OrthographicView::{Front, Isometric, Side as SideView, Top};
@@ -2055,12 +2057,16 @@ fn geometry_frame_selected_uses_exact_typed_target_and_keeps_global_fit() {
                 let actual = images.pixels(&h);
                 assert_eq!(
                     actual.as_ref(),
-                    &render_orthographic(
+                    &render_orthographic_highlighted(
                         h.state().session.compiled(),
                         h.state().session.map().dungeon().layout(),
                         view,
                         key.raster,
-                        Some(expected)
+                        Some(expected),
+                        match target {
+                            Target::CustomSurface(id) => Some(id),
+                            _ => None,
+                        },
                     )
                     .unwrap()
                     .0
@@ -2073,7 +2079,7 @@ fn geometry_frame_selected_uses_exact_typed_target_and_keeps_global_fit() {
                     );
                     assert!(actual
                         .pixels
-                        .contains(&egui::Color32::from_rgb(193, 161, 255)));
+                        .contains(&egui::Color32::from_rgb(250, 222, 120)));
                 }
                 if index == 0 && i == 1 {
                     // Frame is already the current camera; an image-owned
@@ -2137,6 +2143,7 @@ fn geometry_frame_selected_uses_exact_typed_target_and_keeps_global_fit() {
 
 #[test]
 fn geometry_frame_selected_refuses_stale_unsupported_and_held_target_changes() {
+    use crate::preview::scene::render_orthographic;
     use bdrpg::dungeon::BoundaryId;
     use bdrpg::layout::SurfaceId;
     let fixture = selected_frame_fixture();
@@ -2160,6 +2167,16 @@ fn geometry_frame_selected_refuses_stale_unsupported_and_held_target_changes() {
         let framed = image(&h).0;
         assert!(framed.camera.is_some());
         let pixels = images.pixels(&h);
+        let ordinary = render_orthographic(
+            h.state().session.compiled(),
+            h.state().session.map().dungeon().layout(),
+            framed.direction,
+            framed.raster,
+            framed.camera,
+        )
+        .unwrap()
+        .0;
+        assert_ne!(pixels.as_ref(), &ordinary);
         for target in [
             Target::Start(NodeId(7)),
             opening,
@@ -2174,7 +2191,7 @@ fn geometry_frame_selected_refuses_stale_unsupported_and_held_target_changes() {
             h.get_by_label("Frame selected").click_accesskit();
             h.run();
             assert_eq!(image(&h).0, framed);
-            assert_eq!(images.pixels(&h), pixels);
+            assert_eq!(images.pixels(&h).as_ref(), &ordinary);
         }
         h.state_mut().canvas.inspection.reveal_target(map, tile);
         h.run();
@@ -2192,7 +2209,7 @@ fn geometry_frame_selected_refuses_stale_unsupported_and_held_target_changes() {
         h.get_by_label("Frame selected").click_accesskit();
         h.run();
         assert_eq!(image(&h).0, framed);
-        assert_eq!(images.pixels(&h), pixels);
+        assert_eq!(images.pixels(&h).as_ref(), &ordinary);
         assert!(h.state().canvas.selecting.pasting());
         h.state_mut().canvas.selecting.stop_pasting();
         h.run();

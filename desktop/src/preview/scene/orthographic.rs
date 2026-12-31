@@ -3,7 +3,7 @@
 use super::{grade_walls, visit_scene, FloorColors, Material, Plane, Profile, VOID};
 use crate::inspect::Target;
 use bdrpg::dungeon::BoundaryKind;
-use bdrpg::layout::{Layout, Surface};
+use bdrpg::layout::{Layout, Surface, SurfaceId};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{Block, CompiledMap};
 use bevy_egui::egui::{Color32, ColorImage};
@@ -154,7 +154,18 @@ pub(in crate::preview) fn render_orthographic(
     size: [usize; 2],
     camera: Option<OrthographicCamera>,
 ) -> Option<(ColorImage, OrthographicCamera)> {
-    let raster = rasterize_camera(map, layout, view, size, camera)?;
+    render_orthographic_highlighted(map, layout, view, size, camera, None)
+}
+
+pub(in crate::preview) fn render_orthographic_highlighted(
+    map: &CompiledMap,
+    layout: &Layout,
+    view: OrthographicView,
+    size: [usize; 2],
+    camera: Option<OrthographicCamera>,
+    highlighted: Option<SurfaceId>,
+) -> Option<(ColorImage, OrthographicCamera)> {
+    let raster = rasterize_camera_highlighted(map, layout, view, size, camera, highlighted)?;
     let camera = camera.or_else(|| raster.fit.fitted_camera(map.dimensions().cell_meters()))?;
     Some((raster.image, camera))
 }
@@ -280,18 +291,33 @@ fn custom_rectangle(surface: Surface, subdivisions: u16, dims: Dimensions) -> Bl
 
 // Same authored-purple palette as the Diagnostics overlay.
 const CUSTOM_SURFACE: Color32 = Color32::from_rgb(193, 161, 255);
+// Same amber as Map View's inspected-side accent, distinct from the ordinary
+// purple surface and door material.
+const HIGHLIGHTED_SURFACE: Color32 = Color32::from_rgb(250, 222, 120);
 
 #[cfg(test)]
 fn rasterize(map: &CompiledMap, view: OrthographicView, size: [usize; 2]) -> Option<Raster> {
     rasterize_camera(map, &Layout::default(), view, size, None)
 }
 
+#[cfg(test)]
 fn rasterize_camera(
     map: &CompiledMap,
     layout: &Layout,
     view: OrthographicView,
     size: [usize; 2],
     camera: Option<OrthographicCamera>,
+) -> Option<Raster> {
+    rasterize_camera_highlighted(map, layout, view, size, camera, None)
+}
+
+fn rasterize_camera_highlighted(
+    map: &CompiledMap,
+    layout: &Layout,
+    view: OrthographicView,
+    size: [usize; 2],
+    camera: Option<OrthographicCamera>,
+    highlighted: Option<SurfaceId>,
 ) -> Option<Raster> {
     // The dock has a capped texture budget. Never allocate an arbitrary image
     // or loop over its pixels until the request and scene bounds are checked.
@@ -339,10 +365,18 @@ fn rasterize_camera(
     visit_scene(map, [0.; 3], f64::INFINITY, &mut include_part);
     // The first-person visitor deliberately remains ordinary-only. Include
     // independent authored rectangles for Geometry, not walkable floor IDs.
-    for &surface in layout.custom_surfaces().values() {
+    for (&id, &surface) in layout.custom_surfaces() {
+        // Only the actual identified authored part changes its pigment.
+        // The ordinary depth test, clipping and equal-depth order decide
+        // whether that pigment is visible, just as for every other part.
+        let color = if highlighted == Some(id) {
+            HIGHLIGHTED_SURFACE
+        } else {
+            CUSTOM_SURFACE
+        };
         include_part(
             custom_rectangle(surface, layout.subdivisions(), map.dimensions()),
-            Material::Other(CUSTOM_SURFACE),
+            Material::Other(color),
             None,
         );
     }
@@ -807,6 +841,9 @@ impl Raster {
         }
     }
 }
+
+#[cfg(test)]
+mod highlight_tests;
 
 #[cfg(test)]
 mod tests {
