@@ -1,6 +1,6 @@
 # I445 / PR446 exact verification receipt
 
-Exact reviewed product head , base , clean actual merge trial , tree , normal release SHA .
+Exact reviewed product head `e712b286c8d913f736500cc983a431b33e338922`, base `08a12d35451fd8cffa35f5542c158388a038271d`, clean actual merge trial `fdd535d46e4d58f88d987c0e75d077a42212378b`, tree `bdf119c86cc4c6d648a035aaf42ff436807ef9d8`, normal release SHA `d7286ddd95b4c176253359430586368c08f7f35eb99b9bac590fb6a158fba3c2`.
 
 - [Compact pinned native evidence](https://github.com/TrainerX493/BDRPG/tree/a9fa5781a2fefc9b77b9e007237a80f4b23286a9/pr-446), [two actual matched pairs and image manifest](https://github.com/TrainerX493/BDRPG/blob/a9fa5781a2fefc9b77b9e007237a80f4b23286a9/pr-446/manifest.json), [SHA256SUMS](https://github.com/TrainerX493/BDRPG/blob/a9fa5781a2fefc9b77b9e007237a80f4b23286a9/pr-446/SHA256SUMS).
 - [12 corrected exact CI jobs](https://github.com/TrainerX493/BDRPG/blob/a9fa5781a2fefc9b77b9e007237a80f4b23286a9/pr-446/hosted-checks.json), [normal local types/release, initial writer failure and successful unchanged recovery](https://github.com/TrainerX493/BDRPG/blob/a9fa5781a2fefc9b77b9e007237a80f4b23286a9/pr-446/execution-receipt.json), [five actual compiled intended-failure controls and patches](https://github.com/TrainerX493/BDRPG/tree/a9fa5781a2fefc9b77b9e007237a80f4b23286a9/pr-446/controls).
