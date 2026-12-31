@@ -5,6 +5,7 @@ pub mod metrics;
 pub mod navigation;
 #[cfg(not(target_family = "wasm"))]
 pub mod project;
+pub mod reachability;
 pub mod records;
 pub mod spatial;
 #[cfg(not(target_family = "wasm"))]

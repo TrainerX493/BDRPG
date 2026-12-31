@@ -2,6 +2,8 @@
 #[cfg(test)]
 mod custom_surface_tests;
 mod overlays;
+mod reachability;
+pub(crate) use reachability::Reachability;
 #[cfg(test)]
 mod tests;
 
@@ -166,8 +168,16 @@ impl Diagnostics {
         frame_request(&self.rows[index], action, session.map().dungeon(), drawn)
     }
 
-    fn controls(&mut self, ui: &mut Ui, map: &Dungeon, picking: bool) -> bool {
-        super::header(ui, "Diagnostics", |ui| {
+    fn controls(
+        &mut self,
+        ui: &mut Ui,
+        map: &Dungeon,
+        picking: bool,
+        can_analyze: bool,
+        serial: u64,
+    ) -> (bool, bool) {
+        let mut analyze = false;
+        diagnostic_header(ui, |ui| {
             ui.menu_button("Overlays", |ui| {
                 ui.checkbox(&mut self.show_links, "Links")
                     .on_hover_text("Links touching this elevation. Cyan lines connect neighbours. Violet arrows show portals. A link need not be passable.");
@@ -188,8 +198,9 @@ impl Diagnostics {
                     }
                 });
             });
+            analyze = reachability::analyze_button(ui, can_analyze, serial);
         });
-        ui.horizontal(|ui| {
+        let inspect = ui.horizontal(|ui| {
             let mut filter = self.filter;
             let text = format!("{} ({})", filter.map_or("All kinds", Kind::label), self.visible.len());
             egui::ComboBox::from_id_salt("diagnostic_kind")
@@ -210,7 +221,8 @@ impl Diagnostics {
             }
             clicked(&ui.selectable_label(picking, "Inspect")
                 .on_hover_text("Click a map marker to inspect a problem. Click again to cycle. Choose a brush to paint."))
-        }).inner
+        }).inner;
+        (inspect, analyze)
     }
 }
 
@@ -219,6 +231,40 @@ pub(super) fn refresh(editor: &mut Editor) {
         &editor.session,
         editor.inventory.as_ref().map(|_| &editor.canvas.inspection),
     );
+}
+
+// The dock's minimum *outer* size is 170 points, so reserve room for both
+// readable actions inside the panel and header margins. Only this narrow
+// header uses compact horizontal spacing; keep normal button height.
+fn diagnostic_header(ui: &mut Ui, right: impl FnOnce(&mut Ui)) {
+    if ui.available_width() >= 212. {
+        super::header(ui, "Diagnostics", right);
+        return;
+    }
+    egui::Frame::new()
+        .fill(if ui.visuals().dark_mode {
+            super::HEADER
+        } else {
+            egui::Color32::from_gray(222)
+        })
+        .inner_margin(egui::Margin::symmetric(2, 3))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.x = 2.;
+            ui.spacing_mut().button_padding.x = 2.;
+            ui.horizontal(|ui| {
+                let heading = ui.strong("Diag.");
+                heading.widget_info(|| {
+                    egui::WidgetInfo::labeled(
+                        egui::WidgetType::Label,
+                        heading.enabled(),
+                        "Diagnostics",
+                    )
+                });
+                heading.on_hover_text("Diagnostics");
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), right);
+            });
+        });
 }
 
 pub(super) fn describe(ui: &mut Ui, row: &Row) {
@@ -294,9 +340,22 @@ fn frame_request(
 
 pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     refresh(editor);
+    editor.reachability.refresh(ui.ctx(), &editor.session);
+    if editor.reachability.visible() {
+        reachability::show(ui, editor);
+        return;
+    }
+    let can_analyze = reachability::can_start(ui, editor);
+    let serial = reachability::serial(editor);
     let map = editor.session.map().dungeon();
     let d = &mut editor.canvas.diagnostics;
-    let inspect = d.controls(ui, map, editor.canvas.inspection.picking());
+    let (inspect, analyze) = d.controls(
+        ui,
+        map,
+        editor.canvas.inspection.picking(),
+        can_analyze,
+        serial,
+    );
     let mut action = None;
     if d.visible.is_empty() {
         ui.weak(if d.rows.is_empty() {
@@ -364,7 +423,9 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
             }
         });
     }
-    if (inspect || action.is_some()) && allowed(ui.ctx(), editor) {
+    if analyze {
+        reachability::analyze(ui.ctx(), editor);
+    } else if (inspect || action.is_some()) && allowed(ui.ctx(), editor) {
         editor.canvas.blocked_map_press_pass = Some(ui.ctx().cumulative_pass_nr());
         editor
             .canvas
