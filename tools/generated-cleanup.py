@@ -942,7 +942,9 @@ def target_commitment(record):
 # change the production process predicate, registry schema, CLI or apply path.
 PROCESS_REVIEW_SCHEMA = "bdrpg-generated-process-review-fixture-v1"
 LIVE_PROCESS_REVIEW_SCHEMA = "bdrpg-generated-process-review-v1"
-PROCESS_REVIEW_TTL = 120  # seconds, on both wall and within-boot clocks
+PROCESS_REVIEW_TTL = 120  # historical fixture-only envelope, both clocks
+LIVE_OWNER_REVIEW_TTL = 1200  # approved private envelope at token issue
+LIVE_EXECUTION_TTL = 120  # fresh one-use attempt after the durable authorization anchor
 BOOT_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z")
 PID_NAMESPACE = re.compile(r"pid:\[[1-9][0-9]{0,19}\]\Z")
 
@@ -1557,11 +1559,15 @@ def validate_review_payload(env, record, current, wall, boot):
     validate_process_review_binding(current, record)
     validate_process_review_binding(env["binding"], record)
     need(canonical(env["binding"]) == canonical(current), "PROCESS_REVIEW_BINDING_MISMATCH")
+    # The historical fixture is never granted the longer live owner window.
+    need(env["schema"] in (PROCESS_REVIEW_SCHEMA, LIVE_PROCESS_REVIEW_SCHEMA),
+         "INVALID_PROCESS_REVIEW")
+    ttl = LIVE_OWNER_REVIEW_TTL if env["schema"] == LIVE_PROCESS_REVIEW_SCHEMA else PROCESS_REVIEW_TTL
     need(all(integer(env[k]) for k in ("issued_at", "expires_at", "issued_boot_ns", "expires_boot_ns")) and
          integer(wall) and integer(boot) and env["issued_at"] <= wall < env["expires_at"] and
          env["issued_boot_ns"] <= boot < env["expires_boot_ns"] and
-         0 < env["expires_at"] - env["issued_at"] <= PROCESS_REVIEW_TTL and
-         0 < env["expires_boot_ns"] - env["issued_boot_ns"] <= PROCESS_REVIEW_TTL * 10**9,
+         0 < env["expires_at"] - env["issued_at"] <= ttl and
+         0 < env["expires_boot_ns"] - env["issued_boot_ns"] <= ttl * 10**9,
          "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED")
     proofs = validate_process_proofs(env["processes"])
     need(bool(proofs), "PROCESS_REVIEW_PROOFS_MISMATCH")
@@ -1854,11 +1860,22 @@ def private_review_file(backend, name):
             yield mark, read
 
 
+def authorization_clock(clock):
+    """The exact private, durably recorded dual-clock anchor, not CLI input."""
+    need(isinstance(clock, dict) and set(clock) == {"wall_seconds", "boottime_ns"} and
+         integer(clock["wall_seconds"]) and integer(clock["boottime_ns"]),
+         "PROCESS_REVIEW_AUTHORIZATION_CLOCK_UNAVAILABLE")
+    return clock["wall_seconds"], clock["boottime_ns"]
+
+
 def validate_process_grant(grant, nonce):
     keys = {"nonce", "id", "operation", "review_sha256", "file", "file_mark", "epoch",
             "record_sha256", "target_commitment", "activation_token_sha256",
             "created_at", "updated_at", "stage", "reason"}
-    need(isinstance(grant, dict) and set(grant) == keys and grant["nonce"] == nonce and
+    # Earlier exact v3 grants remain readable (including their tombstones)
+    # and revocable. A missing authorization clock never admits a live use.
+    need(isinstance(grant, dict) and set(grant) in (keys, keys | {"authorized_clock"}) and
+         grant["nonce"] == nonce and
          valid_hex(nonce, ID) and valid_hex(grant["id"], ID) and
          grant["operation"] in ("handback", "report") and valid_hex(grant["review_sha256"], HEX64) and
          grant["file"] == f"review-{nonce}.json" and grant["stage"] in GRANT_STAGES and
@@ -1868,6 +1885,12 @@ def validate_process_grant(grant, nonce):
     need((grant["stage"] == "REFUSED" and grant["activation_token_sha256"] is None) or
          (grant["stage"] != "REFUSED" and valid_hex(grant["activation_token_sha256"], HEX64)),
          "INVALID_PROCESS_REVIEW_GRANT")
+    if "authorized_clock" in grant:
+        if grant["stage"] == "REFUSED":
+            need(grant["authorized_clock"] is None, "INVALID_PROCESS_REVIEW_GRANT")
+        else:
+            wall, _ = authorization_clock(grant["authorized_clock"])
+            need(wall >= grant["created_at"], "INVALID_PROCESS_REVIEW_GRANT")
     mark = grant["file_mark"]
     need(isinstance(mark, dict) and set(mark) == {"directory", "identity", "size", "mtime_ns", "ctime_ns"} and
          valid_identity(mark["directory"]) and valid_identity(mark["identity"]) and
@@ -2193,7 +2216,7 @@ def authorize_process_review(backend, data, args, save):
                  "epoch": None if record is None else record["epoch"],
                  "record_sha256": None if record is None else sha(canonical(record)),
                  "target_commitment": None if record is None else target_commitment(record),
-                 "activation_token_sha256": None,
+                 "activation_token_sha256": None, "authorized_clock": None,
                  "created_at": when, "updated_at": when, "stage": "REFUSED",
                  "reason": "AUTHORIZATION_NOT_COMPLETED"}
         grants[nonce] = grant
@@ -2203,16 +2226,23 @@ def authorize_process_review(backend, data, args, save):
             need(record is not None, "UNKNOWN_REGISTRATION")
             need(not any(g["stage"] == "AUTHORIZED" and g["id"] == args.id and g["operation"] == args.operation
                          for g in grants.values()), "OVERLAPPING_PROCESS_REVIEW_GRANTS")
+            start_wall, start_boot = backend.review_clock()
             context = reviewed_context(backend, data, record, args.operation,
                                        reviewed_receipt_arguments(args, args.operation))
-            wall, boot = backend.review_clock()
-            validate_review_payload(env, record, context["binding"], wall, boot)
             need(read() == raw, "PROCESS_REVIEW_FILE_CHANGED")
+            wall, boot = backend.review_clock()
+            need(integer(start_wall) and integer(start_boot) and
+                 integer(wall) and integer(boot) and wall >= start_wall >= when and boot >= start_boot,
+                 "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED")
+            validate_review_payload(env, record, context["binding"], wall, boot)
             # A failed fsync after rename may leave AUTHORIZED visible. An
             # unreturned random activation token makes that grant unusable.
             # Never persist the plaintext or include it in public receipts.
             activation_token = secrets.token_hex(32)
             grant["activation_token_sha256"] = sha(activation_token.encode("ascii"))
+            # Record the exact sampled approval clock in the same durable save
+            # as the token hash. A slow save cannot extend the execution window.
+            grant["authorized_clock"] = {"wall_seconds": wall, "boottime_ns": boot}
             grant_transition(backend, grant, "AUTHORIZED", "OWNER_REVIEW_ATTESTED", save)
         except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError) as error:
             reason = str(error) if isinstance(error, Hold) else "PROCESS_REVIEW_AUTHORIZATION_FAILED"
@@ -2223,6 +2253,7 @@ def authorize_process_review(backend, data, args, save):
             # returned; do not rewrite uncertain durable state.
             if grant["stage"] == "REFUSED":
                 grant["activation_token_sha256"] = None
+                grant["authorized_clock"] = None
                 grant_transition(backend, grant, "REFUSED", reason, save)
             raise
         # This *private* one-use capability is emitted only after the complete
@@ -2244,13 +2275,30 @@ class LiveReviewedAttempt:
              record["id"] == grant["id"] and record["epoch"] == grant["epoch"] and
              sha(canonical(record)) == grant["record_sha256"] and
              target_commitment(record) == grant["target_commitment"], "PROCESS_REVIEW_RECORD_CHANGED")
-        self.last_clock = backend.review_clock()
+        # Consume happened durably before reaching here, even for an old
+        # grant with no anchor. Never infer an anchor from receipt/use time.
+        self.authorized_clock = authorization_clock(grant.get("authorized_clock"))
+        self.last_clock = self.authorized_clock
+        self.check_execution_clock()
         self.context = reviewed_context(backend, data, record, self.operation, receipt_args)
-        self.proofs = validate_review_payload(self.env, record, self.context["binding"], *self.last_clock)
+        self.proofs = validate_review_payload(self.env, record, self.context["binding"],
+                                              *self.authorized_clock)
+        self.check_execution_clock()
+
+    def check_execution_clock(self):
+        wall, boot = self.backend.review_clock()
+        auth_wall, auth_boot = self.authorized_clock
+        need(integer(wall) and integer(boot) and
+             auth_wall <= wall < auth_wall + LIVE_EXECUTION_TTL and
+             auth_boot <= boot < auth_boot + LIVE_EXECUTION_TTL * 10**9 and
+             wall >= self.last_clock[0] and boot >= self.last_clock[1],
+             "PROCESS_REVIEW_EXECUTION_EXPIRED_OR_CLOCK_CHANGED")
+        self.last_clock = wall, boot
 
     def check_gate(self):
         """Cheap within-scan gate; complete live context surrounds every scan."""
         self.save.lock_guard()
+        self.check_execution_clock()
         need(self.grant["stage"] == "CONSUMED" and self.grant["reason"] == "ATTEMPT_STARTED" and
              self.data["process_reviews"].get(self.grant["nonce"]) is self.grant,
              "PROCESS_REVIEW_NOT_CONSUMED")
@@ -2259,12 +2307,14 @@ class LiveReviewedAttempt:
         bound = self.context["binding"]
         need(host == {k: bound[k] for k in ("boot_id", "pid_namespace", "uid")},
              "PROCESS_REVIEW_HOST_IDENTITY_UNAVAILABLE")
-        wall, boot = self.backend.review_clock()
-        need(wall >= self.last_clock[0] and boot >= self.last_clock[1], "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED")
-        proofs = validate_review_payload(self.env, self.record, bound, wall, boot)
+        # The owner approved this exact envelope at the durable anchor. The
+        # live operation's short deadline is independent of that owner window.
+        need(authorization_clock(self.grant.get("authorized_clock")) == self.authorized_clock,
+             "PROCESS_REVIEW_AUTHORIZATION_CLOCK_CHANGED")
+        proofs = validate_review_payload(self.env, self.record, bound, *self.authorized_clock)
         need(proofs == self.proofs, "PROCESS_REVIEW_PROOFS_CHANGED")
-        self.last_clock = wall, boot
         self.save.lock_guard()
+        self.check_execution_clock()
 
     def check_live(self):
         self.check_gate()
@@ -2924,7 +2974,9 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                                            reviewed_receipt_arguments(args, args.operation))
                 wall, boot = backend.review_clock()
                 result = {"schema": LIVE_PROCESS_REVIEW_SCHEMA, "binding": context["binding"],
-                          "wall_seconds": wall, "boottime_ns": boot, "max_ttl_seconds": PROCESS_REVIEW_TTL}
+                          "wall_seconds": wall, "boottime_ns": boot,
+                          "max_ttl_seconds": LIVE_OWNER_REVIEW_TTL,
+                          "max_execution_seconds": LIVE_EXECUTION_TTL}
             elif args.command == "authorize-review":
                 result = authorize_process_review(backend, data, args, save)
             elif args.command == "revoke-review":

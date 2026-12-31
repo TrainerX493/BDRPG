@@ -2423,16 +2423,18 @@ class GuardedReviewTests(unittest.TestCase):
     def ledger(self):
         return json.loads((self.case.root / cleanup.REGISTRY / "registry.json").read_text())
 
-    def make_proof(self, operation="handback", *, proofs=None, alter=None):
+    def make_proof(self, operation="handback", *, proofs=None, alter=None, owner_ttl=60):
         self.nonces += 1
         nonce = f"{self.nonces:032x}"
         args = self.context_receipt if operation == "handback" else ()
         context = self.case.succeed("process-review-context", self.id, "--operation", operation, *args)
+        self.assertEqual((context["max_ttl_seconds"], context["max_execution_seconds"]), (1200, 120))
         proofs = [self.app] if proofs is None else proofs
         env = {"schema": cleanup.LIVE_PROCESS_REVIEW_SCHEMA, "nonce": nonce,
                "binding": context["binding"], "issued_at": context["wall_seconds"],
-               "expires_at": context["wall_seconds"] + 60, "issued_boot_ns": context["boottime_ns"],
-               "expires_boot_ns": context["boottime_ns"] + 60 * 10**9, "processes": copy.deepcopy(proofs),
+               "expires_at": context["wall_seconds"] + owner_ttl, "issued_boot_ns": context["boottime_ns"],
+               "expires_boot_ns": context["boottime_ns"] + owner_ttl * 10**9,
+               "processes": copy.deepcopy(proofs),
                "reviewed_reasons": [{"pid": p["pid"], "reason": "independently reviewed synthetic unrelated helper"}
                                     for p in proofs]}
         if alter:
@@ -2455,7 +2457,11 @@ class GuardedReviewTests(unittest.TestCase):
             self.assertEqual(result["stage"], "AUTHORIZED")
             token = result["activation_token"]
             self.assertTrue(cleanup.valid_hex(token, cleanup.HEX64))
-            self.assertEqual(self.grant(spec)["activation_token_sha256"], digest(token.encode("ascii")))
+            grant = self.grant(spec)
+            self.assertEqual(grant["activation_token_sha256"], digest(token.encode("ascii")))
+            self.assertEqual(grant["authorized_clock"], {"wall_seconds": self.backend.clock,
+                                                        "boottime_ns": self.backend.boottime})
+            self.assertNotIn("authorized_clock", result)  # private anchor, not a receipt field
             self.assertNotIn(token, json.dumps(self.ledger()))
             self.activation_tokens[sha] = token
             self.assertEqual(self.backend.scan_count, scans, "authorization never inspects process list")
@@ -2619,7 +2625,7 @@ class GuardedReviewTests(unittest.TestCase):
                             ("tip", "PROCESS_REVIEW_BINDING_MISMATCH"),
                             ("boot", "PROCESS_REVIEW_BINDING_MISMATCH"),
                             ("namespace", "PROCESS_REVIEW_BINDING_MISMATCH"),
-                            ("expiry", "PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED"),
+                            ("expiry", "PROCESS_REVIEW_EXECUTION_EXPIRED_OR_CLOCK_CHANGED"),
                             ("pr", "PR_NOT_MERGED")):
             with self.subTest(bad=bad):
                 spec = self.make_proof()
@@ -2636,7 +2642,7 @@ class GuardedReviewTests(unittest.TestCase):
                 elif bad == "namespace":
                     self.backend.namespace = "pid:[54321]"
                 elif bad == "expiry":
-                    self.backend.boottime += 61 * 10**9
+                    self.backend.boottime += 120 * 10**9
                 else:
                     self.backend.pull.update(state="open", merged=False)
                 self.assert_held(spec, reason)
@@ -2650,6 +2656,225 @@ class GuardedReviewTests(unittest.TestCase):
         self.case.succeed("claim", self.id)
         self.assert_held(spec, "PROCESS_REVIEW_RECORD_CHANGED")
         self.assertEqual(self.backend.scan_count, 0)
+
+    def advance_clocks(self, wall_seconds, boot_seconds):
+        self.backend.clock += wall_seconds
+        self.backend.boottime += boot_seconds * 10**9
+
+    def test_live_owner_window_late_approval_starts_separate_short_execution(self):
+        # Public owner window is not the historical fixture window. Approve
+        # just inside both owner deadlines, then use just inside the fresh
+        # execution deadlines even though the original envelope has expired.
+        for operation in ("handback", "report"):
+            with self.subTest(operation=operation):
+                spec = self.make_proof(operation, owner_ttl=1200)
+                self.advance_clocks(1199, 1199)
+                self.authorize(spec, operation)
+                self.advance_clocks(119, 119)
+                rc, out, err = self.attempt(spec, operation)
+                self.assertEqual(rc, 0, err)
+                result = json.loads(out)
+                self.assertNotIn("authorized_clock", result["review"])
+                if operation == "handback":
+                    self.assertEqual(result["status"], "HANDED_BACK")
+                else:
+                    self.assertEqual(result["records"][0]["status"], "ELIGIBLE")
+                    _, err = self.case.reject("apply", self.id, "--confirm", "--plan-sha256",
+                                              result["records"][0]["plan_sha256"])
+                    self.assertIn("LIVE_APPLY_DISABLED", err)
+                self.assertEqual(self.grant(spec)["stage"], "CONSUMED")
+                rc, _, err = self.attempt(spec, operation)
+                self.assertNotEqual(rc, 0)
+                self.assertIn("PROCESS_REVIEW_CONSUMED", err)
+        self.assertEqual(self.backend.scan_count, 3)
+        self.assertTrue(self.target.exists())
+
+    def test_live_owner_window_exact_expiry_on_either_clock_tombstones_before_token(self):
+        for wall_seconds, boot_seconds in ((1200, 1199), (1199, 1200)):
+            with self.subTest(wall_seconds=wall_seconds, boot_seconds=boot_seconds):
+                spec = self.make_proof(owner_ttl=1200)
+                self.advance_clocks(wall_seconds, boot_seconds)
+                out, err = self.authorize(spec, expected=False)
+                self.assertIn("PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED", err)
+                self.assertFalse(out.strip())
+                grant = self.grant(spec)
+                self.assertEqual(grant["stage"], "REFUSED")
+                self.assertIsNone(grant["authorized_clock"])
+                self.assertIsNone(grant["activation_token_sha256"])
+                _, err = self.authorize(spec, expected=False)
+                self.assertIn("PROCESS_REVIEW_ALREADY_RECORDED", err)
+        self.assertEqual(self.backend.scan_count, 0)
+
+    def test_live_owner_window_rejects_overlong_envelope_and_clock_rollback_at_authorization(self):
+        for field, extension in (("expires_at", 1), ("expires_boot_ns", 10**9)):
+            with self.subTest(field=field):
+                def overlong(env):
+                    env[field] += extension
+                spec = self.make_proof(owner_ttl=1200, alter=overlong)
+                out, err = self.authorize(spec, expected=False)
+                self.assertIn("PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED", err)
+                self.assertFalse(out.strip())
+                self.assertIsNone(self.grant(spec)["authorized_clock"])
+        for wall_seconds, boot_seconds in ((-1, 0), (0, -1)):
+            with self.subTest(wall_seconds=wall_seconds, boot_seconds=boot_seconds):
+                spec = self.make_proof(owner_ttl=1200)
+                self.advance_clocks(60, 60)
+                original_context = cleanup.reviewed_context
+
+                def rollback(*args, **kwargs):
+                    result = original_context(*args, **kwargs)
+                    # Still inside the owner envelope; nevertheless a clock
+                    # must not go backwards during the fresh context check.
+                    self.advance_clocks(wall_seconds, boot_seconds)
+                    return result
+
+                with mock.patch.object(cleanup, "reviewed_context", side_effect=rollback):
+                    _, err = self.authorize(spec, expected=False)
+                self.assertIn("PROCESS_REVIEW_EXPIRED_OR_CLOCK_CHANGED", err)
+                self.assertEqual(self.grant(spec)["stage"], "REFUSED")
+                self.assertIsNone(self.grant(spec)["authorized_clock"])
+        self.assertEqual(self.backend.scan_count, 0)
+
+    def test_live_execution_window_exact_expiry_and_pre_use_rollback_burn_before_scan(self):
+        for wall_seconds, boot_seconds in ((120, 119), (119, 120), (-1, 0), (0, -1)):
+            with self.subTest(wall_seconds=wall_seconds, boot_seconds=boot_seconds):
+                spec = self.make_proof(owner_ttl=1200)
+                self.advance_clocks(60, 60)
+                self.authorize(spec)
+                self.advance_clocks(wall_seconds, boot_seconds)
+                self.assert_held(spec, "PROCESS_REVIEW_EXECUTION_EXPIRED_OR_CLOCK_CHANGED")
+                self.assertEqual(self.grant(spec)["reason"],
+                                 "PROCESS_REVIEW_EXECUTION_EXPIRED_OR_CLOCK_CHANGED")
+                rc, _, err = self.attempt(spec)
+                self.assertNotEqual(rc, 0)
+                self.assertIn("PROCESS_REVIEW_CONSUMED", err)
+        self.assertEqual(self.backend.scan_count, 0)
+
+    def test_live_execution_window_rejects_rollback_within_pinned_scan(self):
+        for wall_seconds, boot_seconds in ((-1, 0), (0, -1)):
+            with self.subTest(wall_seconds=wall_seconds, boot_seconds=boot_seconds):
+                spec = self.make_proof(owner_ttl=1200)
+                self.authorize(spec)
+                moved = []
+                self.backend.scan_hook = lambda count: self.advance_clocks(10, 10)
+
+                def rollback():
+                    if not moved:
+                        moved.append(True)
+                        self.advance_clocks(wall_seconds, boot_seconds)
+
+                self.procfx.systemctl_hook = rollback
+                self.assert_held(spec, "PROCESS_REVIEW_EXECUTION_EXPIRED_OR_CLOCK_CHANGED")
+                self.assertEqual(moved, [True])
+                self.procfx.systemctl_hook = None
+        self.assertEqual(self.backend.scan_count, 2)
+
+    def test_live_execution_window_expires_after_final_paths_in_handback_or_report(self):
+        for operation, wall_seconds, boot_seconds in (("handback", 120, 119), ("report", 119, 120)):
+            with self.subTest(operation=operation):
+                if operation == "report":
+                    self.pass_handback()
+                spec = self.make_proof(operation, owner_ttl=1200)
+                self.authorize(spec, operation)
+                final_paths = cleanup.final_reviewed_paths
+                final_scan = self.backend.scan_count + (1 if operation == "handback" else 2)
+                expiry = []
+
+                def expire(*args, **kwargs):
+                    result = final_paths(*args, **kwargs)
+                    if self.backend.scan_count == final_scan:
+                        expiry.append(True)
+                        self.advance_clocks(wall_seconds, boot_seconds)
+                    return result
+
+                with mock.patch.object(cleanup, "final_reviewed_paths", side_effect=expire):
+                    if operation == "handback":
+                        self.assert_held(spec, "PROCESS_REVIEW_EXECUTION_EXPIRED_OR_CLOCK_CHANGED")
+                    else:
+                        rc, out, err = self.attempt(spec, operation)
+                        self.assertEqual(rc, 0, err)
+                        row = json.loads(out)["records"][0]
+                        self.assertEqual((row["status"], row["reason"]),
+                                         ("HOLD", "PROCESS_REVIEW_EXECUTION_EXPIRED_OR_CLOCK_CHANGED"))
+                        self.assertFalse(any(k in row for k in ("plan_sha256", "dry_run_argv", "proposed_clean_argv")))
+                self.assertEqual(expiry, [True])
+                self.assertEqual(self.grant(spec)["stage"], "CONSUMED")
+                self.assertEqual(self.grant(spec)["reason"], "PROCESS_REVIEW_EXECUTION_EXPIRED_OR_CLOCK_CHANGED")
+
+    def test_live_owner_wait_never_exempts_changed_current_process_or_reference(self):
+        for change, reason in (("relevant", "RELEVANT_PROCESS_ACTIVE"),
+                               ("unknown", "PROCESS_CHECK_UNAVAILABLE"),
+                               ("reuse", "PROCESS_REVIEW_IDENTITY_CHANGED"),
+                               ("scope", "PROCESS_CHECK_UNAVAILABLE"),
+                               ("ref", "PROCESS_REVIEW_BINDING_MISMATCH")):
+            with self.subTest(change=change):
+                self.procfx.observed(self.app)
+                spec = self.make_proof(owner_ttl=1200)
+                self.advance_clocks(1199, 1199)
+                # A change while waiting for owner approval is not permission
+                # to change the lease. The token authorizes only an attempt.
+                if change == "relevant":
+                    self.procfx.observed(self.app, cwd=self.target)
+                elif change == "unknown":
+                    self.procfx.observed(self.procfx.proof(self.procfx.UNKNOWN, comm="unreviewed"))
+                elif change == "reuse":
+                    self.procfx.observed(self.app, start_ticks=self.app["start_ticks"] + 1)
+                elif change == "scope":
+                    self.procfx.scopes[(True, self.procfx.app_unit)]["ControlGroup"] += "/changed"
+                self.authorize(spec)
+                self.assertEqual(self.ledger()["records"][self.id]["lease"], "active")
+                self.advance_clocks(1, 1)  # expired owner window but fresh live execution
+                if change == "ref":
+                    self.backend.commits[OTHER] = {"tree": TREE, "parents": [EVIDENCE]}
+                    self.backend.refs["z-stack-evidence"] = OTHER
+                self.assert_held(spec, reason)
+                if change == "unknown":
+                    (self.procfx.proc / str(self.procfx.UNKNOWN)).rename(self.procfx.root / "retired-long-owner-unknown")
+                self.procfx.scopes[(True, self.procfx.app_unit)]["ControlGroup"] = self.procfx.app_group
+                self.backend.refs["z-stack-evidence"] = EVIDENCE
+
+    def test_old_exact_v3_grants_read_and_revoke_but_never_admit_without_anchor(self):
+        # Simulate the old exact grant field set, not relaxed registry parsing.
+        path = self.case.root / cleanup.REGISTRY / "registry.json"
+        for revoke in (True, False):
+            with self.subTest(revoke=revoke):
+                spec = self.make_proof(owner_ttl=1200)
+                self.authorize(spec)
+                ledger = self.ledger()
+                del ledger["process_reviews"][spec[0]]["authorized_clock"]
+                path.write_text(json.dumps(ledger, sort_keys=True) + "\n")
+                unchanged = path.read_bytes()
+                row = self.case.row(self.id)  # ordinary read accepts old v3 shape
+                self.assertEqual(row["reason"], "ACTIVE_LEASE")
+                self.assertEqual(path.read_bytes(), unchanged)  # no proactive migration
+                if revoke:
+                    self.case.succeed("revoke-review", self.id, "--sha256", spec[2], "--confirm")
+                    self.assertEqual(self.grant(spec)["stage"], "REVOKED")
+                else:
+                    self.assert_held(spec, "PROCESS_REVIEW_AUTHORIZATION_CLOCK_UNAVAILABLE")
+                    rc, _, err = self.attempt(spec)
+                    self.assertNotEqual(rc, 0)
+                    self.assertIn("PROCESS_REVIEW_CONSUMED", err)
+                self.assertNotIn("authorized_clock", self.grant(spec))
+        self.assertEqual(self.backend.scan_count, 0)
+        # The prior tombstones remain readable as-is, after a fresh grant too.
+        completed = self.pass_handback()
+        self.assertEqual(self.backend.scan_count, 1)
+        ledger = self.ledger()
+        del ledger["process_reviews"][completed[0]]["authorized_clock"]
+        path.write_text(json.dumps(ledger, sort_keys=True) + "\n")
+        archived = path.read_bytes()
+        row = self.case.row(self.id)
+        self.assertEqual(row["reason"], "PROCESS_CHECK_UNAVAILABLE")
+        self.assertEqual(path.read_bytes(), archived)
+        self.assertEqual(self.ledger()["records"][self.id]["lease"], "handed-back")
+        report = self.make_proof("report")
+        self.authorize(report, "report")
+        rc, out, err = self.attempt(report, "report")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(json.loads(out)["records"][0]["status"], "ELIGIBLE")
+        self.assertEqual(self.grant(completed)["reason"], "HANDBACK_COMPLETED")
+        self.assertNotIn("authorized_clock", self.grant(completed))
 
     def test_review_grant_scanner_relevant_reused_changed_unknown_and_compiler_hold(self):
         for bad, reason in (("cwd", "RELEVANT_PROCESS_ACTIVE"), ("exe", "RELEVANT_PROCESS_ACTIVE"),
