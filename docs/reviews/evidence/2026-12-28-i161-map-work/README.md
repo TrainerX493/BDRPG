@@ -1,6 +1,6 @@
 # #161: breaks of the editor's code against MH1's model
 
-What [the comparison with the model of MH1](../../../../verification/map-work-161/README.md#the-model-and-the-real-code) relies on. Made on 2026-12-28, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41 and Lean 4.34.0. The first list and the larger run were made again on 2026-12-29, after [review R1](../../I161-PRODUCTION-COVERAGE.md#reviews) gave one history another end. The editor's code is that of master `35529d2`. The first list was made once more on 2026-12-31, with the one wall type of [#167](https://github.com/TrainerX493/BDRPG/issues/167) (`c276e8ba`) and the histories that it changed.
+What [the comparison with the model of MH1](../../../../verification/map-work-161/README.md#the-model-and-the-real-code) relies on. Made on 2026-12-28, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41 and Lean 4.34.0. The first list and the larger run were made again on 2026-12-29, after [review R1](../../I161-PRODUCTION-COVERAGE.md#reviews) gave one history another end. The editor's code is that of master `35529d2`. The first list was made once more on 2026-12-31, with the one wall type of [#167](https://github.com/TrainerX493/BDRPG/issues/167) (`c276e8ba`) and the histories that it changed. The list for the desktop editor was too, after a merge with master `08a12d35`, with the same result.
 
 | File | Shows |
 | --- | --- |
