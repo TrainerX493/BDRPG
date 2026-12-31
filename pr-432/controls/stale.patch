@@ -1,0 +1,12 @@
+--- a/desktop/src/workspace/diagnostics/reachability.rs
++++ b/desktop/src/workspace/diagnostics/reachability.rs
+@@ -164,8 +164,7 @@
+     }
+ 
+     fn contains_problem(&self, session: &Session, id: NodeId) -> bool {
+-        self.source == Some(source(session))
+-            && matches!(&self.outcome, Some(Outcome::Report(rows))
++        matches!(&self.outcome, Some(Outcome::Report(rows))
+                 if rows.unreachable.binary_search(&id).is_ok()
+                     || rows.no_way_back.binary_search(&id).is_ok())
+     }

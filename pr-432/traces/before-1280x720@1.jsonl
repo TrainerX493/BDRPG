@@ -1,0 +1,40 @@
+{"ms": 430819676, "event": "capture", "name": "0-start", "sha256": "5f31e9706708f42ed0eb508abbcc6678d66d877b69b0f0523a7ea74c7dee90fe"}
+{"ms": 430820617, "event": "capture", "name": "calibration", "sha256": "d13f855bf6f963d9a39f0a52f3615bc6aaa67ec85232a873960cecc489ed1c26"}
+{"ms": 430820617, "event": "audit", "capture": "calibration", "model_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb", "fast": false}
+{"ms": 430825889, "event": "move", "at": [510, 711]}
+{"ms": 430826037, "event": "ack", "action": "move", "args": [510, 711]}
+{"ms": 430826768, "event": "capture", "name": "ordinary", "sha256": "5f31e9706708f42ed0eb508abbcc6678d66d877b69b0f0523a7ea74c7dee90fe"}
+{"ms": 430826768, "event": "audit", "capture": "ordinary", "model_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb", "fast": false}
+{"ms": 430826768, "event": "click", "at": [1241, 286], "button": "left"}
+{"ms": 430827326, "event": "ack", "action": "click", "args": [1241, 286]}
+{"ms": 430828059, "event": "capture", "name": "overlay", "sha256": "8f3158f4ea1e55c44fb9a5f855d5b8cf247ab24423d2e17a883b3c928e1c2ce6"}
+{"ms": 430828060, "event": "audit", "capture": "overlay", "model_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb", "fast": false}
+{"ms": 430831172, "event": "click", "at": [1146, 312], "button": "left"}
+{"ms": 430831601, "event": "ack", "action": "click", "args": [1146, 312]}
+{"ms": 430831602, "event": "click", "at": [505, 710], "button": "left"}
+{"ms": 430831905, "event": "ack", "action": "click", "args": [505, 710]}
+{"ms": 430832632, "event": "capture", "name": "links", "sha256": "abbc1c74ddd02010cedc8e21c120b2a249c2fff745ac11ef228472a4c150a5a5"}
+{"ms": 430832633, "event": "audit", "capture": "links", "model_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb", "fast": false}
+{"ms": 430832633, "event": "drag", "at": [919, 410], "by": [250, 0], "button": "left"}
+{"ms": 430833743, "event": "ack", "action": "drag", "args": [919, 410, 250, 0]}
+{"ms": 430833743, "event": "move", "at": [505, 710]}
+{"ms": 430833883, "event": "ack", "action": "move", "args": [505, 710]}
+{"ms": 430834610, "event": "capture", "name": "narrow", "sha256": "6a781296d03f71e18990113d9cef088f4516cfeae8e4ae5775c8a9bc2dde3752"}
+{"ms": 430834610, "event": "audit", "capture": "narrow", "model_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb", "fast": false}
+{"ms": 430837623, "event": "double", "at": [58, 143]}
+{"ms": 430838058, "event": "ack", "action": "double", "args": [58, 143]}
+{"ms": 430838058, "event": "move", "at": [500, 710]}
+{"ms": 430838200, "event": "ack", "action": "move", "args": [500, 710]}
+{"ms": 430838928, "event": "capture", "name": "blocked-ordinary", "sha256": "839eb0e4deaffd552d9d396d505e8bcc2f7acfc93e358bce05f8db52726bf0db"}
+{"ms": 430838928, "event": "audit", "capture": "blocked-ordinary", "model_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb", "fast": false}
+{"ms": 430841388, "event": "click", "at": [1198, 311], "button": "left"}
+{"ms": 430841953, "event": "ack", "action": "click", "args": [1198, 311]}
+{"ms": 430842689, "event": "capture", "name": "filter", "sha256": "77e815f62b4fbafdb2fac58de2e57e74668ecf5cb351f80b184d3bdd77b5b114"}
+{"ms": 430842689, "event": "audit", "capture": "filter", "model_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb", "fast": false}
+{"ms": 430845701, "event": "click", "at": [1144, 421], "button": "left"}
+{"ms": 430846064, "event": "ack", "action": "click", "args": [1144, 421]}
+{"ms": 430846064, "event": "move", "at": [500, 710]}
+{"ms": 430846203, "event": "ack", "action": "move", "args": [500, 710]}
+{"ms": 430846931, "event": "capture", "name": "filtered", "sha256": "2bfaec2897a21c87f98dacc80b5d3f450139bf1138bf7bcd59c00c735198f173"}
+{"ms": 430846931, "event": "audit", "capture": "filtered", "model_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb", "fast": false}
+{"ms": 430847040, "event": "final-model", "sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb"}

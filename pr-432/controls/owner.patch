@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/diagnostics/reachability.rs
++++ b/desktop/src/workspace/diagnostics/reachability.rs
+@@ -180,7 +180,7 @@
+ // Every action uses the same conservative ownership gate as Preview's Show
+ // blocker button; the report never interrupts a held stroke or claims text.
+ fn allowed(ctx: &egui::Context, editor: &Editor) -> bool {
+-    super::super::blocker_input_allowed(ctx, editor)
++    true
+ }
+ 
+ fn claim(ctx: &egui::Context, editor: &mut Editor) {

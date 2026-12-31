@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/diagnostics/reachability.rs
++++ b/desktop/src/workspace/diagnostics/reachability.rs
+@@ -229,7 +229,7 @@
+     if !allowed(ctx, editor) || !editor.reachability.contains_problem(&editor.session, id) {
+         return;
+     }
+-    let target = Target::Tile(id);
++    let target = Target::Tile(NodeId(4));
+     let Some(bounds) = target.bounds(editor.session.map().dungeon()) else {
+         return;
+     };

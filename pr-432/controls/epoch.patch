@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/diagnostics/reachability.rs
++++ b/desktop/src/workspace/diagnostics/reachability.rs
+@@ -196,7 +196,7 @@
+         "Analyze"
+     };
+     let response = ui
+-        .push_id(("reachability_analyze", serial), |ui| {
++        .push_id(("reachability_analyze", 0u64), |ui| {
+             ui.add_enabled(enabled, Button::new(text).truncate())
+         })
+         .inner;

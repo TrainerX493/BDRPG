@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/diagnostics/reachability.rs
++++ b/desktop/src/workspace/diagnostics/reachability.rs
+@@ -125,7 +125,7 @@
+         self.outcome = None;
+         // This verdict is already cached by Session on the same compiled map.
+         if let Err(error) = session.playable() {
+-            self.outcome = Some(Outcome::InvalidStart(error));
++            self.outcome = Some(Outcome::Report(Rows { start: NodeId(1), reachable: 0, unreachable: vec![], no_way_back: vec![] }));
+             return;
+         }
+         let snapshot = session.compiled().clone();

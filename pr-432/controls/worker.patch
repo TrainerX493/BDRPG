@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/diagnostics/reachability.rs
++++ b/desktop/src/workspace/diagnostics/reachability.rs
+@@ -116,7 +116,7 @@
+ 
+     fn start(&mut self, ctx: &egui::Context, session: &Session) {
+         self.refresh(ctx, session);
+-        if self.job.is_some() {
++        if self.running() {
+             return;
+         }
+         self.visible = true;

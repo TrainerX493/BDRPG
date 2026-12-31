@@ -1,0 +1,668 @@
+{
+  "head": "3a6cf22f90a126fbd357033bcba74a7cb3375d2a",
+  "master": "c7e08db03e83b23fba3eae8684d30a223bd1f993",
+  "trial": "90ef64cd68e352ac311372381f0d91d3cbaf9446",
+  "tree": "b6d4ead0cffecd7d9656bf6a27485f579b9fd8b8",
+  "candidate_sha256": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+  "historical_actual_trial": "2d8521d4ddaad39e8fa22715a837e8ce6d63392c",
+  "historical_sha256": "edc123c048ea805ae3fdfd4c68219ac107bdd2e269ced0b1b4afd4dfa49023d4",
+  "historical_scope": "Same host and relevant Diagnostics/normal map interaction without rename or close only; not rebuilt current master and not whole-runtime equivalence.",
+  "images": {
+    "report-wide.png": {
+      "actual_session_capture": "after-1280x720@1/wide-report.png",
+      "sha256": "a1f27a7f888353e03e64364d91d0b38215a537e6671cb68e16d68290bb359d33",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    "stack-lower.png": {
+      "actual_session_capture": "after-1280x720@1/lower.png",
+      "sha256": "fc781076e04ccfea0b47d46a8ac5a2cd47b261c603d4722aaf6fa09838afa74a",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    "stack-upper.png": {
+      "actual_session_capture": "after-1280x720@1/upper.png",
+      "sha256": "7faea2008360823c7e073346fb0bee56ed9b175068346c1365418609d1a7adf9",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    "long-pan.png": {
+      "actual_session_capture": "long-1280x720@1/pan.png",
+      "sha256": "889b329af85044342a6c5afafa2d4ec264d2c6cf048fdf40a95e8397ad213780",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    "long-cancelled.png": {
+      "actual_session_capture": "long-1280x720@1/cancelled.png",
+      "sha256": "88ab1fe0675fcaa0c7f947414512f5e35fb29c699b905a4de1f8a8f10b2e3a12",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    "before-narrow-1280x720-s1.png": {
+      "actual_session_capture": "before-1280x720@1/narrow.png",
+      "sha256": "6a781296d03f71e18990113d9cef088f4516cfeae8e4ae5775c8a9bc2dde3752",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    "after-report-1280x720-s1.png": {
+      "actual_session_capture": "after-1280x720@1/report.png",
+      "sha256": "45ab8176c5b52728cebc2273d77ae6ac1c5abfe12a191843a646977e272bd057",
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    "report-1366x768-s1.5.png": {
+      "actual_session_capture": "after-1366x768@1.5/report.png",
+      "sha256": "9e73311f20c79b0f7bc37cfe79c952ea69399fce121159fc7d2f3cfab1907f4d",
+      "physical_size": [
+        1366,
+        768
+      ]
+    }
+  },
+  "fixtures": {
+    "route": {
+      "published": "fixtures/route-project.json",
+      "exact_json_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+      "published_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+      "map_count": 4,
+      "floor_counts": [
+        5,
+        1,
+        2,
+        1
+      ]
+    },
+    "long": {
+      "published": "fixtures/long-project.json.gz",
+      "exact_json_sha256": "c74e50339a586dc5be9d1bb04b1c51dcef5c819225bae0e7fec8b2a298dcde9f",
+      "published_sha256": "794676c43628ccc505606922457d74a4bdee05a54c301b03e2ebc80bc3a693d9",
+      "map_count": 2,
+      "floor_counts": [
+        15479,
+        1
+      ]
+    },
+    "playable": {
+      "published": "fixtures/playable-project.json",
+      "exact_json_sha256": "e72cd5bc35b48b7b8eb7cc5427d5adac202847ed923e54e8929a0af8fee937a3",
+      "published_sha256": "e72cd5bc35b48b7b8eb7cc5427d5adac202847ed923e54e8929a0af8fee937a3",
+      "map_count": 1,
+      "floor_counts": [
+        3
+      ]
+    },
+    "stock_saved": {
+      "published": "fixtures/stock-saved-project.json",
+      "sha256": "60945853ec09a22824f6e60d730b582225452d123cd3ef1230e4e7fd1016fb72"
+    }
+  },
+  "native": {
+    "before-1280x720@1": {
+      "result": {
+        "status": "passed",
+        "step": "input 05",
+        "reason": null,
+        "editor_sha256": "edc123c048ea805ae3fdfd4c68219ac107bdd2e269ced0b1b4afd4dfa49023d4",
+        "project_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0,0,28"
+        ],
+        "steps_sha256": "1fcb76430d9274243db408ace99d384af30fb03bfc0ae84615932140e0575057",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "8a6dbc4dfbd3207c9afec2756d4b9e2f5caffa4c9960037166a8e9a9a0453b22",
+      "raw_trace_sha256": "08a31d84e98562891478cf6d107e7a4514741f4a3f023f1cc60a0fc19f3d3f90",
+      "published_trace_sha256": "08a31d84e98562891478cf6d107e7a4514741f4a3f023f1cc60a0fc19f3d3f90",
+      "receipt_sha256": "bb17f4fe0750359673cd05bc8cb0b7254e3636df1d73348d34cfdfe89298462a",
+      "direct_exit": 0,
+      "wrapper_status": "pass",
+      "capture_count": 9,
+      "worker_aliases": 0
+    },
+    "after-1280x720@1": {
+      "result": {
+        "status": "passed",
+        "step": "input 19",
+        "reason": null,
+        "editor_sha256": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0,0,28"
+        ],
+        "steps_sha256": "1fcb76430d9274243db408ace99d384af30fb03bfc0ae84615932140e0575057",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "2aac3a86392e934b3d77aa029cd969dd021fc1470c2897a982ae696664cb246d",
+      "raw_trace_sha256": "7ee29ac05810460330e16e87ca5153a8d6d17a8904e4664237953d54ec3521fe",
+      "published_trace_sha256": "7ee29ac05810460330e16e87ca5153a8d6d17a8904e4664237953d54ec3521fe",
+      "receipt_sha256": "efe77eaa8482c1b776cc69f1f898b863a485029a0eb1a8486134a4d96608f002",
+      "direct_exit": 0,
+      "wrapper_status": "pass",
+      "capture_count": 69,
+      "worker_aliases": 0
+    },
+    "before-1280x720@1.5": {
+      "result": {
+        "status": "passed",
+        "step": "input 03",
+        "reason": null,
+        "editor_sha256": "edc123c048ea805ae3fdfd4c68219ac107bdd2e269ced0b1b4afd4dfa49023d4",
+        "project_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0,0,28"
+        ],
+        "steps_sha256": "1fcb76430d9274243db408ace99d384af30fb03bfc0ae84615932140e0575057",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "4ff78c077166922550f1937eb53438ef66141c1981dd90bbb3ea0854379ba19d",
+      "raw_trace_sha256": "23b33f7074f56256703f87585385bc503bf397e7274fcad364310ede1ad2b20f",
+      "published_trace_sha256": "23b33f7074f56256703f87585385bc503bf397e7274fcad364310ede1ad2b20f",
+      "receipt_sha256": "4037ffb65e40d2402a90f7a972c222710f3af22e2018ffd31121435d42fe161d",
+      "direct_exit": 0,
+      "wrapper_status": "pass",
+      "capture_count": 8,
+      "worker_aliases": 0
+    },
+    "after-1280x720@1.5": {
+      "result": {
+        "status": "passed",
+        "step": "input 03",
+        "reason": null,
+        "editor_sha256": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0,0,28"
+        ],
+        "steps_sha256": "1fcb76430d9274243db408ace99d384af30fb03bfc0ae84615932140e0575057",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "50bf3ad3d8cec1d2207790f113c281eef1e6d103a14ab34a2f58277c94819e97",
+      "raw_trace_sha256": "56ed89867ce3204305c862ff86fad5b79b1ea15fab61e75f10bae9e96de5be56",
+      "published_trace_sha256": "56ed89867ce3204305c862ff86fad5b79b1ea15fab61e75f10bae9e96de5be56",
+      "receipt_sha256": "0cb778fc75dc0cc8121cfb0448a486fb6eef0272bc931026958774e7d6590721",
+      "direct_exit": 0,
+      "wrapper_status": "pass",
+      "capture_count": 13,
+      "worker_aliases": 0
+    },
+    "before-1366x768@1": {
+      "result": {
+        "status": "passed",
+        "step": "input 02",
+        "reason": null,
+        "editor_sha256": "edc123c048ea805ae3fdfd4c68219ac107bdd2e269ced0b1b4afd4dfa49023d4",
+        "project_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+        "size": "1366x768",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0,0,28"
+        ],
+        "steps_sha256": "1fcb76430d9274243db408ace99d384af30fb03bfc0ae84615932140e0575057",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "9c5e40f2a948871688bfab2e8cb48548188d551cb527bdef44ecd5ba1982a4e3",
+      "raw_trace_sha256": "9173a57316e604969dd316de3ace0f93ba350fcbf93f06c6b8997e12691c6be4",
+      "published_trace_sha256": "9173a57316e604969dd316de3ace0f93ba350fcbf93f06c6b8997e12691c6be4",
+      "receipt_sha256": "46a7ad178cb3e6662b53b672548c9c12efe1a7b181656990c9a789df2238450d",
+      "direct_exit": 0,
+      "wrapper_status": "pass",
+      "capture_count": 6,
+      "worker_aliases": 0
+    },
+    "after-1366x768@1": {
+      "result": {
+        "status": "passed",
+        "step": "input 02",
+        "reason": null,
+        "editor_sha256": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+        "size": "1366x768",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0,0,28"
+        ],
+        "steps_sha256": "1fcb76430d9274243db408ace99d384af30fb03bfc0ae84615932140e0575057",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "10086609ed0a7f338be04486b3e274f9fc5309288931a565168de795affaea1b",
+      "raw_trace_sha256": "3b4d6a604445e10b578edaf9844f98d3796091f7206c70dd02225215fa7aa19d",
+      "published_trace_sha256": "3b4d6a604445e10b578edaf9844f98d3796091f7206c70dd02225215fa7aa19d",
+      "receipt_sha256": "5db1ddbe57a6d9c6f65e54ca01602f49e659b7248bb5483e1563741b9f26d2b5",
+      "direct_exit": 0,
+      "wrapper_status": "pass",
+      "capture_count": 11,
+      "worker_aliases": 0
+    },
+    "before-1366x768@1.5": {
+      "result": {
+        "status": "passed",
+        "step": "input 02",
+        "reason": null,
+        "editor_sha256": "edc123c048ea805ae3fdfd4c68219ac107bdd2e269ced0b1b4afd4dfa49023d4",
+        "project_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+        "size": "1366x768",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0,0,28"
+        ],
+        "steps_sha256": "1fcb76430d9274243db408ace99d384af30fb03bfc0ae84615932140e0575057",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "9615e0797bdfd63b865c9a5d9ec9766f27010c3de8c4e89ce44f6ab815331f94",
+      "raw_trace_sha256": "97702bbc3105244012fce8bf54608ec2ef385f9f32845e1771b97d59f3af4d1b",
+      "published_trace_sha256": "97702bbc3105244012fce8bf54608ec2ef385f9f32845e1771b97d59f3af4d1b",
+      "receipt_sha256": "0a058025ee04a16e30d1e11d77df7be126add43968e14b18f3ac7133f285c730",
+      "direct_exit": 0,
+      "wrapper_status": "pass",
+      "capture_count": 6,
+      "worker_aliases": 0
+    },
+    "after-1366x768@1.5": {
+      "result": {
+        "status": "passed",
+        "step": "input 04",
+        "reason": null,
+        "editor_sha256": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project_sha256": "187604ed5f53b01e1bcf67ac0a597fb987a5def73325651d2563c7933df31adb",
+        "size": "1366x768",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0,0,28"
+        ],
+        "steps_sha256": "1fcb76430d9274243db408ace99d384af30fb03bfc0ae84615932140e0575057",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "98b59fa87be31302a76019014ffced4409b775158fae3ce87e0889a397322344",
+      "raw_trace_sha256": "0e62f4c88c16526a974b4784c1d2b5077d1b5737df835ae4be0eac92ac6aaee8",
+      "published_trace_sha256": "0e62f4c88c16526a974b4784c1d2b5077d1b5737df835ae4be0eac92ac6aaee8",
+      "receipt_sha256": "7895e1cac4aee16d996531695196a5e83eb8c2e73634ed9d7c92acac5cf0732a",
+      "direct_exit": 0,
+      "wrapper_status": "pass",
+      "capture_count": 12,
+      "worker_aliases": 0
+    },
+    "long-1280x720@1": {
+      "result": {
+        "status": "passed",
+        "step": "input 05",
+        "reason": null,
+        "editor_sha256": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project_sha256": "c74e50339a586dc5be9d1bb04b1c51dcef5c819225bae0e7fec8b2a298dcde9f",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--view",
+          "0,0,28"
+        ],
+        "steps_sha256": "1fcb76430d9274243db408ace99d384af30fb03bfc0ae84615932140e0575057",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "f71e3504b0ce989e108f9c11190b5eba57223579b80e83b0f7d3fc4589ee324b",
+      "raw_trace_sha256": "663ccdbd1f4521f29739bf7e5d339c0d844df00daad1fa57588034fdb7eb6a24",
+      "published_trace_sha256": "ded48309a0c3bfb4bbcb45868a1f0f75ee21a4eb3b0da7442ae28c550e357692",
+      "receipt_sha256": "06407fa3cba776ba4e81ac43a3133461b7383035c5d14953a4df8f3aa17b3c40",
+      "direct_exit": 0,
+      "wrapper_status": "pass",
+      "capture_count": 12,
+      "worker_aliases": 2
+    },
+    "stock-1280x720@1": {
+      "result": {
+        "status": "passed",
+        "step": "5-preview",
+        "reason": null,
+        "editor_sha256": "01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735",
+        "project_sha256": "e72cd5bc35b48b7b8eb7cc5427d5adac202847ed923e54e8929a0af8fee937a3",
+        "size": "1280x720",
+        "scale": 1,
+        "renderer": "gles2",
+        "editor_args": [],
+        "steps_sha256": null,
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_result_sha256": "1103101070ae73104f38752b0f92f947740e934c36e9c98893ace6859da486b2",
+      "raw_trace_sha256": "ac1e07ff18812c72a9937baf09d6103d83f1045a1173f7424467893b0c12a303",
+      "published_trace_sha256": "ac1e07ff18812c72a9937baf09d6103d83f1045a1173f7424467893b0c12a303",
+      "receipt_sha256": "befb5b7e7457b11858d2fbf2450662d5e48097e31d31e89c97fb7cd7b2c3b023",
+      "direct_exit": 0,
+      "wrapper_status": "stopped",
+      "capture_count": 8,
+      "worker_aliases": 0
+    }
+  },
+  "matched_links": {
+    "1280x720@1": {
+      "actual_capture": "links.png",
+      "before_sha256": "abbc1c74ddd02010cedc8e21c120b2a249c2fff745ac11ef228472a4c150a5a5",
+      "after_sha256": "1c1dbd3f81ab78ec2ae9307ae6fe41982cc7aad67ad34cb9eb9c9ccbb966f6ef",
+      "changed_pixels": 2196,
+      "bbox": [
+        1078,
+        278,
+        1200,
+        296
+      ],
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    "1280x720@1.5": {
+      "actual_capture": "narrow-links.png",
+      "before_sha256": "a9a4a7435cd3cbbf85dfeea5851fedef873e8759c5b38543ab0ca26f23646adc",
+      "after_sha256": "95962278c42898a31e8663ec9fa4972dcde33f525d8944d9356bb2743168e366",
+      "changed_pixels": 3571,
+      "bbox": [
+        1043,
+        419,
+        1265,
+        447
+      ],
+      "physical_size": [
+        1280,
+        720
+      ]
+    },
+    "1366x768@1": {
+      "actual_capture": "links.png",
+      "before_sha256": "a02d26b138e40fcf542359640b1a28ba584a91fe2680518a2f7e9a62ac93b257",
+      "after_sha256": "9f300685ce69482c0ed8603c2d3631db9be8c5777c3aab24fd80b976c5b23286",
+      "changed_pixels": 2196,
+      "bbox": [
+        1164,
+        278,
+        1286,
+        296
+      ],
+      "physical_size": [
+        1366,
+        768
+      ]
+    },
+    "1366x768@1.5": {
+      "actual_capture": "links.png",
+      "before_sha256": "5c2531d66cc709a09e617b2d50054a154186a2cd9b6bda7c3f6e1764907d0bed",
+      "after_sha256": "e59ac7d0ddb014797517662008fae189f9341769944eb7babc9ee3810dd40e55",
+      "changed_pixels": 5148,
+      "bbox": [
+        1061,
+        417,
+        1245,
+        445
+      ],
+      "physical_size": [
+        1366,
+        768
+      ]
+    }
+  },
+  "controls": {
+    "cancel": {
+      "test": "cancellation_never_returns_a_partial_report",
+      "mutant_executable_sha256": "5cbb24366ae38cd8e3eb6cc18bcbdbdc266d1a52e37ad21d1f419e79971bf44d",
+      "clean_executable_sha256": "abe998bee2696a20ebe0d26db2419b46913a9cac8899d59e4094c79da420ecac",
+      "actual_exit": 101,
+      "patch_sha256": "7642cc9c42a106eda092c6db9377bb68884552510a3ee976672cd355d8323a1f",
+      "raw_failure_sha256": "10bcb1cbd6d0eab1048de476ad98a9704990c208fdf97ceb2b664fc9446c2ed4",
+      "failure_sanitized": "thread 'cancellation_never_returns_a_partial_report' panicked at tests/reachability.rs:380:9:\nassertion `left == right` failed: cancel at checkpoint 36\n  left: Ok(Some(Report { start: NodeId(1), reachable: {NodeId(1), NodeId(2), NodeId(3), NodeId(4)}, unreachable: {NodeId(5)}, no_way_back: {NodeId(3), NodeId(4)} }))\n right: Ok(None)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "intended_assertion": [
+        "        assert_eq!(",
+        "            analyze_cancellable(&map, || {",
+        "                calls += 1;",
+        "                calls == stop_at",
+        "            }),",
+        "            Ok(None),"
+      ]
+    },
+    "stack": {
+      "test": "stacked_fractional_spaces_keep_their_exact_ids_and_cells",
+      "mutant_executable_sha256": "7e6e578618de79bf42a908ebc4caf572fcb5907f555b63ec882e816eda414f60",
+      "clean_executable_sha256": "abe998bee2696a20ebe0d26db2419b46913a9cac8899d59e4094c79da420ecac",
+      "actual_exit": 101,
+      "patch_sha256": "a81b96023773f14bb850dcf3e8642791c32f31283b685463dbb75bc85d026750",
+      "raw_failure_sha256": "416a56020007ce5e56af1b5dce309b6c49d6867173464f5cf7d7543af41c03e4",
+      "failure_sanitized": "thread 'stacked_fractional_spaces_keep_their_exact_ids_and_cells' panicked at tests/reachability.rs:414:5:\nassertion `left == right` failed\n  left: Report { start: NodeId(1), reachable: {NodeId(1), NodeId(3)}, unreachable: {NodeId(2)}, no_way_back: {NodeId(1)} }\n right: Report { start: NodeId(1), reachable: {NodeId(1), NodeId(3)}, unreachable: {NodeId(2)}, no_way_back: {NodeId(3)} }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "intended_assertion": [
+        "    assert_eq!(",
+        "        report,",
+        "        Report {",
+        "            start: A,",
+        "            reachable: ids(&[A, C]),",
+        "            unreachable: ids(&[B]),"
+      ]
+    },
+    "inspect": {
+      "test": "routed_report_lists_exact_stacked_and_blocked_tiles_and_frames_without_authoring",
+      "mutant_executable_sha256": "0e23b017168878fbb54ee0cf519d3434226b174397d77c0033a41f27fb34931f",
+      "clean_executable_sha256": "0c0c6777c12e89d825a8468624eb8ace2b02f24eee0d957ba2368824bcda5980",
+      "actual_exit": 101,
+      "patch_sha256": "5898943c83ed73f413d79af94cdb7dd4eb9bd4fd27b2d7a84b8b0899c99147ba",
+      "raw_failure_sha256": "83e66cfe0d32a1f7839c73b06b37aff10744bfd5e32857a6dc672e8446a74a2f",
+      "failure_sanitized": "thread 'workspace::diagnostics::reachability::tests::routed_report_lists_exact_stacked_and_blocked_tiles_and_frames_without_authoring' panicked at src/workspace/diagnostics/reachability/tests.rs:222:17:\nassertion `left == right` failed\n  left: Some(Tile(NodeId(4)))\n right: Some(Tile(NodeId(3)))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "intended_assertion": [
+        "                assert_eq!(",
+        "                    e.canvas.inspection.current(&e.session),",
+        "                    Some(Target::Tile(id))",
+        "                );",
+        "                assert_eq!(e.canvas.drawn.unwrap().1.center, xz);",
+        "                check_read_only(&h);"
+      ]
+    },
+    "invalid": {
+      "test": "missing_or_blocked_start_is_not_a_valid_empty_problem_list",
+      "mutant_executable_sha256": "0afe9b9df7aea7ed675d3cfe8c752eb3fb0c9ee0a10817091f7efce8f83930dd",
+      "clean_executable_sha256": "0c0c6777c12e89d825a8468624eb8ace2b02f24eee0d957ba2368824bcda5980",
+      "actual_exit": 101,
+      "patch_sha256": "bab3a6ee22dc5c2403fa2d2ee396df4faca83d56fb45f43ad76c42f99f15fdce",
+      "raw_failure_sha256": "4094a06c4085851498b173ceaedc26e850562587b0ce5c325ffe8738ff08aab0",
+      "failure_sanitized": "thread 'workspace::diagnostics::reachability::tests::missing_or_blocked_start_is_not_a_valid_empty_problem_list' panicked at src/workspace/diagnostics/reachability/tests.rs:267:9:\nassertion failed: matches!(h.state().reachability.outcome, Some(Outcome::InvalidStart(actual))\n    if actual == error)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "intended_assertion": [
+        "        assert!(matches!(",
+        "            h.state().reachability.outcome,",
+        "            Some(Outcome::InvalidStart(actual)) if actual == error",
+        "        ));",
+        "        reveal(&mut h, label);",
+        "        assert!(h.state().reachability.ready());"
+      ]
+    },
+    "stale": {
+      "test": "edits_undo_redo_and_map_switch_invalidate_even_when_the_revision_number_returns",
+      "mutant_executable_sha256": "5e426db37c52484b86e184914c5432e06b3401390db3cae013e7e5cda3141f9e",
+      "clean_executable_sha256": "0c0c6777c12e89d825a8468624eb8ace2b02f24eee0d957ba2368824bcda5980",
+      "actual_exit": 101,
+      "patch_sha256": "675d0a17960234fe5c5f00edec157431d3dc21e07b2ec83ccb02af1541de1def",
+      "raw_failure_sha256": "76f5ca787abdd4bbf4fcf8e85d4c518c0283490406f6ec70805aeea5bafad403",
+      "failure_sanitized": "thread 'workspace::diagnostics::reachability::tests::edits_undo_redo_and_map_switch_invalidate_even_when_the_revision_number_returns' panicked at src/workspace/diagnostics/reachability/tests.rs:308:5:\nassertion failed: !h.state().reachability.contains_problem(&h.state().session, UPPER)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "intended_assertion": [
+        "    assert!(!h",
+        "        .state()",
+        "        .reachability",
+        "        .contains_problem(&h.state().session, UPPER));",
+        "    select(&ctx, h.state_mut(), UPPER);",
+        "    assert!(h"
+      ]
+    },
+    "worker": {
+      "test": "cancelled_worker_is_retained_and_a_replaced_same_id_project_discards_its_completion",
+      "mutant_executable_sha256": "2bb9a74bde0c8a3c32e6b1a2d64aae28cadce28251ff7db54bc95204714c4ffe",
+      "clean_executable_sha256": "0c0c6777c12e89d825a8468624eb8ace2b02f24eee0d957ba2368824bcda5980",
+      "actual_exit": 101,
+      "patch_sha256": "2f47a31327a7476be4b3f6e4dd85a0e1552a32c1943d0f734156dcbae6f05a2e",
+      "raw_failure_sha256": "63932eaf36f0ab0c61f80b17672f03b6cd2be5acdeed91196de7db1dad8b3b02",
+      "failure_sanitized": "thread 'workspace::diagnostics::reachability::tests::cancelled_worker_is_retained_and_a_replaced_same_id_project_discards_its_completion' panicked at src/workspace/diagnostics/reachability/tests.rs:395:5:\nassertion failed: e.reachability.source.is_none()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "intended_assertion": [
+        "    assert!(e.reachability.source.is_none());",
+        "    assert!(Arc::ptr_eq(",
+        "        &e.reachability.job.as_ref().unwrap().cancel,",
+        "        &cancel",
+        "    ));",
+        ""
+      ]
+    },
+    "owner": {
+      "test": "held_map_paste_and_numeric_owners_block_analysis_and_report_actions",
+      "mutant_executable_sha256": "9276e900f24145dc0205ff8fa5279ce6b0cd6942ea7ee40c6a791886374467b3",
+      "clean_executable_sha256": "0c0c6777c12e89d825a8468624eb8ace2b02f24eee0d957ba2368824bcda5980",
+      "actual_exit": 101,
+      "patch_sha256": "e72010efd1f3292fa09e8e9b6f63863f9adeaf5b59b95859ae40960b06da222c",
+      "raw_failure_sha256": "3fb4e068cab207b9e77fae97acf26ca2eae38dee389d491a7d8cb936bb7d96c9",
+      "failure_sanitized": "thread 'workspace::diagnostics::reachability::tests::held_map_paste_and_numeric_owners_block_analysis_and_report_actions' panicked at src/workspace/diagnostics/reachability/tests.rs:613:5:\nassertion failed: h.get_by_role_and_label(Role::Button,\n            \"Analyze reachability\").accesskit_node().is_disabled()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "intended_assertion": [
+        "    assert!(h",
+        "        .get_by_role_and_label(Role::Button, \"Analyze reachability\")",
+        "        .accesskit_node()",
+        "        .is_disabled());",
+        "    h.get_by_role_and_label(Role::Button, \"Analyze reachability\")",
+        "        .click_accesskit();"
+      ]
+    },
+    "overlap": {
+      "test": "cancel_press_cannot_restart_analysis_when_its_worker_completes_before_release",
+      "mutant_executable_sha256": "3361b62e6bcd5445de3bf4728c850c4478c5e5fa2260b86968ca293ddfe052ac",
+      "clean_executable_sha256": "0c0c6777c12e89d825a8468624eb8ace2b02f24eee0d957ba2368824bcda5980",
+      "actual_exit": 101,
+      "patch_sha256": "cc06dc4ca23bb1b9cde401f3bd1e8fc8c199211f090daf58a60db1829efebbc1",
+      "raw_failure_sha256": "d80e684393c378703c4fbf8fa87e63e8337e3fc3d0bfe93df07f7b65b8bd819f",
+      "failure_sanitized": "thread 'workspace::diagnostics::reachability::tests::cancel_press_cannot_restart_analysis_when_its_worker_completes_before_release' panicked at src/workspace/diagnostics/reachability/tests.rs:543:9:\nassertion `left == right` failed\n  left: 2\n right: 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "intended_assertion": [
+        "        assert_eq!(h.state().reachability.serial, serial);",
+        "        assert!(h.state().reachability.ready());",
+        "        check_problem_set(&h);",
+        "        assert_ne!(new_id, previous.accesskit_id());",
+        "        assert!(!new_focus);",
+        "        h.run();"
+      ]
+    },
+    "epoch": {
+      "test": "analyze_press_cannot_cross_map_or_same_numeric_source_project_replacement",
+      "mutant_executable_sha256": "ea4530db159af3659fa0fc97409b2595186c84631368576721396afb2cddb16c",
+      "clean_executable_sha256": "0c0c6777c12e89d825a8468624eb8ace2b02f24eee0d957ba2368824bcda5980",
+      "actual_exit": 101,
+      "patch_sha256": "4cd6a9b317a2725c7d46ce2d041c93667608c13d60b83b98e05338bd1a43fedb",
+      "raw_failure_sha256": "5e58947579fd2e1852d93ef4a694fdd268816b4c21b10a8914e0af5c74116a83",
+      "failure_sanitized": "thread 'workspace::diagnostics::reachability::tests::analyze_press_cannot_cross_map_or_same_numeric_source_project_replacement' panicked at src/workspace/diagnostics/reachability/tests.rs:592:9:\nassertion `left == right` failed\n  left: 4\n right: 3\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+      "intended_assertion": [
+        "        assert_eq!(h.state().reachability.serial, serial);",
+        "        absent(&h);",
+        "        assert!(!h.state().reachability.visible());",
+        "        assert_ne!(new_id, previous.accesskit_id());",
+        "        request(&mut h);",
+        "        assert_ne!(h.state().reachability.serial, serial);"
+      ]
+    },
+    "narrow": {
+      "test": "reachability_controls_and_exact_compact_rows_fit_the_minimum_width_dock",
+      "source": "hosted-audit.json",
+      "before": "1986ea09c6d9d047095184560017e80ad24459e3",
+      "line": 732,
+      "after": "90ef64cd68e352ac311372381f0d91d3cbaf9446",
+      "actual": "Analyze caption clipped at 1×. Current identical test passes on both scales."
+    }
+  },
+  "receipt_sha256": {
+    "hosted/hosted-final.json": "301114923ac5be2ee73d6c27c325c4bab796bf0a6bbebb21f8e3d150d9a2005d",
+    "hosted/narrow-negative.json": "824eb6f32fb8f87029dc280b57ad7d9dc293df7374688d949ad1a36b1fc8d41b",
+    "release.json": "191624842d83b151fe1b956e8cce8e718ce9902da554ff688f06b43d883c15fe",
+    "verify.json": "d148e4648ab18b4f5a17cf406eb708050de7dba54806f2e79b3ecc552f12b1b8",
+    "writer-audit.json": "1e7e0e1dcadb58a9d99bc6c8ce84d84d22ffdf37629ffa30c2a2412cc046c8f2",
+    "root-positive.json": "3ffbd0479fa7f80d095bc6fab0d1d1ab88ff71b4f65746809bdfaac76a6171be",
+    "qualify.json": "350796aefd06d1bd3537da592807e4e3e7babd8adccb6905a7c93ebf053eeb52",
+    "valid-fixtures.json": "ae4a0272f99d775fab2c4f9fcef6b7ca90e92a37d9d148655897ddd505086507",
+    "cli-valid.json": "a457ea94751e24d5ca3d38326091e8a0df8852691870ab6170d8c4e3ea0ff34f",
+    "controls-audit.json": "00966b3bdfdb3e987033198790b698d7d1ef186efb1c8015273fc80e27648d5c",
+    "pairs.json": "1fe94cbd3b5c506721ee68364e075ced1d6724ab4b8dc1a388c11614b3e94a2a",
+    "stock-audit.json": "6960fda96529d1e58f9559030ba0cb14199dee0bc62ad5ef7ccf1dde39ec37c7",
+    "index.json": "fe6f335adca8b72a200e75adb4a80f222d3d7c4229c8b12b5b089fa099399f57"
+  },
+  "stock": {
+    "audit_status": "pass",
+    "wrapper_status": "stopped after child exit 0; postprocessor KeyError(blank) from wrong trace event",
+    "audit_reason": "Postprocessor selected a capture instead of a samples event. Original stock exit 0, result passed. Audited both samples by event without replay.",
+    "measured_widths": [
+      27,
+      27,
+      33
+    ],
+    "saved_project_sha256": "60945853ec09a22824f6e60d730b582225452d123cd3ef1230e4e7fd1016fb72",
+    "sample_counts": [
+      {
+        "key": "Up",
+        "taken": 38,
+        "blank": 0
+      },
+      {
+        "key": "Right",
+        "taken": 38,
+        "blank": 0
+      }
+    ]
+  },
+  "native_audit": {
+    "sealed_file_hashes": 743,
+    "stdout_stderr_pairs": 10,
+    "native_command_ack_pairs": 205,
+    "feature_captures": 146,
+    "feature_model_audited_captures": 137,
+    "stock_captures": 8,
+    "total_captures": 154,
+    "long_pan_ack_ms": 402,
+    "long_pan_capture_after_ack_ms": 165,
+    "observed_worker_counts": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "long_cancel_no_rerun_same_png_sha256": "88ab1fe0675fcaa0c7f947414512f5e35fb29c699b905a4de1f8a8f10b2e3a12",
+    "stock_audit_sha256": "6960fda96529d1e58f9559030ba0cb14199dee0bc62ad5ef7ccf1dde39ec37c7",
+    "original_stopped_stock_receipt_sha256": "befb5b7e7457b11858d2fbf2450662d5e48097e31d31e89c97fb7cd7b2c3b023",
+    "calibration_caveats": [
+      "1280×720@1.5 initial Links toggle missed; exact paired narrow-links used",
+      "1366×768@1.5 historical narrow divider calibration accidentally painted; excluded, valid pre-drag ordinary and Links pairs retained",
+      "candidate first-session wide divider calibration accidentally painted; undone before valid wide-report; original retained"
+    ]
+  }
+}

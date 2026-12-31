@@ -1,0 +1,11 @@
+--- a/desktop/src/workspace/diagnostics/reachability.rs
++++ b/desktop/src/workspace/diagnostics/reachability.rs
+@@ -268,7 +268,7 @@
+             .inner;
+         if running {
+             cancel = ui
+-                .push_id(("reachability_cancel", serial), |ui| {
++                .push_id(("reachability_analyze", serial), |ui| {
+                     super::clicked(&ui.add_enabled(permitted, Button::new("Cancel").truncate()))
+                 })
+                 .inner;

@@ -1,0 +1,13 @@
+--- a/src/reachability.rs
++++ b/src/reachability.rs
+@@ -125,9 +125,7 @@
+         }
+         no_way_back.insert(id);
+     }
+-    if cancelled() {
+-        return Ok(None);
+-    }
++    let _ = cancelled();
+     Ok(Some(Report {
+         start,
+         unreachable,

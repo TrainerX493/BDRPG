@@ -1,0 +1,11 @@
+--- a/src/reachability.rs
++++ b/src/reachability.rs
+@@ -123,7 +123,7 @@
+         if cancelled() {
+             return Ok(None);
+         }
+-        no_way_back.insert(id);
++        no_way_back.insert(start);
+     }
+     if cancelled() {
+         return Ok(None);
