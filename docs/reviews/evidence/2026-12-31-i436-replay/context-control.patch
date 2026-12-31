@@ -1,0 +1,13 @@
+diff --git i/tests/edit_batches/replay.rs w/tests/edit_batches/replay.rs
+index ee863e67..c2e44e9d 100644
+--- i/tests/edit_batches/replay.rs
++++ w/tests/edit_batches/replay.rs
+@@ -547,7 +547,7 @@ fn probe(trace: &Trace, batch: &[Step], initial: Option<&Dungeon>) -> Probe {
+                 Ok(effect) => effect,
+                 Err(probe) => return probe,
+             };
+-            if step.effect.as_ref() != Some(&effect) {
++            if step.effect.as_ref().map(|e| &e.changed) != Some(&effect.changed) {
+                 return Probe::Invalid("retained command target/effect changed");
+             }
+         }

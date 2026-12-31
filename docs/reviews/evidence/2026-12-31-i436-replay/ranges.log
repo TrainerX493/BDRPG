@@ -1,0 +1,26 @@
+trial 93236a64badb3c1f1d5b9bf92dc14c427b95985b
+rustc 1.100.1 (20ddd0171 2026-11-25), x86_64-unknown-linux-gnu, CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true RUSTFLAGS="-D warnings"
+systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p bdrpg --test edit_batches replay::shrink_preserves_order_and_can_delete_nonmonotone_groups -- --exact --nocapture
+exit 101
+patch SHA256 dd69793a0d2549bec335458e071af3f2073b34beedf061e5b4589c7df9546aaa
+patched source SHA256 e98b1e4d202f91dcde28f15a98dd5ed2fcd0166c59f06e473871d0b3d05930a6
+binary SHA256 e99767234ee2b65f28a33242e0ea4c062cd2c0913589301746977e7e3602831a
+raw log SHA256 af4c426c0c3bc335ef290127d57144a20fb3dee79be2b66926913e17d7ba845c
+
+running 1 test
+
+thread 'replay::shrink_preserves_order_and_can_delete_nonmonotone_groups' panicked at tests/edit_batches/replay.rs:1131:5:
+assertion `left == right` failed
+  left: [1, 2, 3, 4]
+ right: [1, 4]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test replay::shrink_preserves_order_and_can_delete_nonmonotone_groups ... FAILED
+
+failures:
+
+failures:
+    replay::shrink_preserves_order_and_can_delete_nonmonotone_groups
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p bdrpg --test edit_batches`
