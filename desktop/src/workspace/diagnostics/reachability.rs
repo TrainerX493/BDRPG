@@ -52,6 +52,7 @@ struct Job {
 pub(crate) struct Reachability {
     visible: bool,
     source: Option<Source>,
+    observed: Option<Source>,
     // Distinct widget and scroll ownership for each explicit request, even
     // after undo/reopen to identical map and revision numbers.
     serial: u64,
@@ -71,6 +72,7 @@ impl Reachability {
     }
 
     pub(crate) fn invalidate(&mut self) {
+        self.serial = self.serial.wrapping_add(1);
         self.source = None;
         self.outcome = None;
         if let Some(job) = &self.job {
@@ -82,12 +84,15 @@ impl Reachability {
     // happen to match. Retain a cancelling worker, but never its result.
     pub(crate) fn reset_project(&mut self) {
         self.invalidate();
+        self.observed = None;
         self.visible = false;
     }
 
     pub(crate) fn refresh(&mut self, ctx: &egui::Context, session: &Session) {
-        if self.source.is_some_and(|key| key != source(session)) {
+        let current = source(session);
+        if self.observed != Some(current) {
             self.invalidate();
+            self.observed = Some(current);
             ctx.request_repaint();
         }
         if self
@@ -183,14 +188,18 @@ fn claim(ctx: &egui::Context, editor: &mut Editor) {
     ctx.request_repaint();
 }
 
-pub(super) fn analyze_button(ui: &mut Ui, enabled: bool) -> bool {
+pub(super) fn analyze_button(ui: &mut Ui, enabled: bool, serial: u64) -> bool {
     // Keep the Diagnostics header compact, including at fractional UI scales.
     let text = if ui.available_width() >= 148.0 {
         "Analyze reachability"
     } else {
         "Analyze"
     };
-    let response = ui.add_enabled(enabled, Button::new(text).truncate());
+    let response = ui
+        .push_id(("reachability_analyze", serial), |ui| {
+            ui.add_enabled(enabled, Button::new(text).truncate())
+        })
+        .inner;
     response.widget_info(|| {
         egui::WidgetInfo::labeled(
             egui::WidgetType::Button,
@@ -199,6 +208,10 @@ pub(super) fn analyze_button(ui: &mut Ui, enabled: bool) -> bool {
         )
     });
     super::clicked(&response.on_hover_text("Analyze reachability from this map's Start"))
+}
+
+pub(super) fn serial(editor: &Editor) -> u64 {
+    editor.reachability.serial
 }
 
 pub(super) fn can_start(ui: &Ui, editor: &Editor) -> bool {
@@ -246,12 +259,21 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     let mut back = false;
     let mut start = false;
     let mut cancel = false;
-    super::super::header(ui, "Diagnostics", |ui| {
-        back = super::clicked(&ui.add_enabled(permitted, Button::new("Problems").truncate()));
+    let serial = editor.reachability.serial;
+    super::diagnostic_header(ui, |ui| {
+        back = ui
+            .push_id(("reachability_problems", serial), |ui| {
+                super::clicked(&ui.add_enabled(permitted, Button::new("Problems").truncate()))
+            })
+            .inner;
         if running {
-            cancel = super::clicked(&ui.add_enabled(permitted, Button::new("Cancel").truncate()));
+            cancel = ui
+                .push_id(("reachability_cancel", serial), |ui| {
+                    super::clicked(&ui.add_enabled(permitted, Button::new("Cancel").truncate()))
+                })
+                .inner;
         } else {
-            start = analyze_button(ui, permitted && editor.reachability.ready());
+            start = analyze_button(ui, permitted && editor.reachability.ready(), serial);
         }
     });
     if back && allowed(ui.ctx(), editor) {
@@ -317,19 +339,36 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
                                 ("No way back", rows.no_way_back[j - rows.unreachable.len()])
                             };
                             let label = format!("{kind}: {}", tile_label(&editor.session, id));
+                            let cell = editor.session.compiled().floors()[&id];
+                            let elevation = crate::elevation::display_elevation(cell.level);
+                            // At narrow widths keep kind, identity and exact elevation
+                            // first; the accessible name and tooltip always carry the
+                            // full typed ID and coordinates.
+                            let caption = if ui.available_width() < 260. {
+                                format!("{kind} · #{} · {elevation}", id.0)
+                            } else {
+                                label.clone()
+                            };
                             let response = ui
                                 .push_id((key, id.0), |ui| {
                                     ui.add_enabled(
                                         permitted,
-                                        Button::new(&label)
+                                        Button::new(caption)
                                             .min_size(egui::vec2(ui.available_width(), height))
                                             .truncate(),
                                     )
                                 })
-                                .inner
-                                .on_hover_text(format!(
-                                    "{label}\nInspect and frame this exact Tile Space"
-                                ));
+                                .inner;
+                            response.widget_info(|| {
+                                egui::WidgetInfo::labeled(
+                                    egui::WidgetType::Button,
+                                    response.enabled(),
+                                    &label,
+                                )
+                            });
+                            let response = response.on_hover_text(format!(
+                                "{label}\nInspect and frame this exact Tile Space"
+                            ));
                             if super::clicked(&response) {
                                 selected = Some(id);
                             }

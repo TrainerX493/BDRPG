@@ -174,9 +174,10 @@ impl Diagnostics {
         map: &Dungeon,
         picking: bool,
         can_analyze: bool,
+        serial: u64,
     ) -> (bool, bool) {
         let mut analyze = false;
-        super::header(ui, "Diagnostics", |ui| {
+        diagnostic_header(ui, |ui| {
             ui.menu_button("Overlays", |ui| {
                 ui.checkbox(&mut self.show_links, "Links")
                     .on_hover_text("Links touching this elevation. Cyan lines connect neighbours. Violet arrows show portals. A link need not be passable.");
@@ -197,7 +198,7 @@ impl Diagnostics {
                     }
                 });
             });
-            analyze = reachability::analyze_button(ui, can_analyze);
+            analyze = reachability::analyze_button(ui, can_analyze, serial);
         });
         let inspect = ui.horizontal(|ui| {
             let mut filter = self.filter;
@@ -229,6 +230,23 @@ pub(super) fn refresh(editor: &mut Editor) {
     editor.canvas.diagnostics.refresh(
         &editor.session,
         editor.inventory.as_ref().map(|_| &editor.canvas.inspection),
+    );
+}
+
+// Keep both actions legible at the dock's minimum width. Only the heading
+// abbreviates; its accessible name and tooltip remain Diagnostics.
+fn diagnostic_header(ui: &mut Ui, right: impl FnOnce(&mut Ui)) {
+    let narrow = ui.available_width() < 212.;
+    super::header_row(
+        ui,
+        |ui| {
+            let heading = ui.strong(if narrow { "Diag." } else { "Diagnostics" });
+            heading.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::WidgetType::Label, heading.enabled(), "Diagnostics")
+            });
+            heading.on_hover_text("Diagnostics");
+        },
+        right,
     );
 }
 
@@ -311,9 +329,16 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
         return;
     }
     let can_analyze = reachability::can_start(ui, editor);
+    let serial = reachability::serial(editor);
     let map = editor.session.map().dungeon();
     let d = &mut editor.canvas.diagnostics;
-    let (inspect, analyze) = d.controls(ui, map, editor.canvas.inspection.picking(), can_analyze);
+    let (inspect, analyze) = d.controls(
+        ui,
+        map,
+        editor.canvas.inspection.picking(),
+        can_analyze,
+        serial,
+    );
     let mut action = None;
     if d.visible.is_empty() {
         ui.weak(if d.rows.is_empty() {

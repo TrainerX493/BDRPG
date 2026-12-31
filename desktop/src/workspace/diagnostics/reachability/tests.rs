@@ -374,6 +374,7 @@ fn cancelled_worker_is_retained_and_a_replaced_same_id_project_discards_its_comp
     });
     h.state_mut().reachability = Reachability {
         visible: true,
+        observed: Some(old),
         source: Some(old),
         serial: 1,
         outcome: None,
@@ -439,6 +440,172 @@ fn primary(at: Pos2, pressed: bool) -> Event {
         pressed,
         button: PointerButton::Primary,
         modifiers: Modifiers::NONE,
+    }
+}
+
+/// Establish that this exact enabled response acquired an actual primary
+/// press before changing the displayed owner; release-only assertions are
+/// insufficient when the old and new buttons share their screen slot.
+fn press_button(h: &mut App, label: &str) -> (Pos2, egui::Id) {
+    let button = h.get_by_role_and_label(Role::Button, label);
+    assert!(!button.accesskit_node().is_disabled());
+    let at = button.rect().center();
+    let node = button.accesskit_node().locate().0;
+    h.event(Event::PointerMoved(at));
+    h.step();
+    let id = h
+        .ctx
+        .interaction_snapshot(|s| {
+            s.hovered
+                .iter()
+                .copied()
+                .find(|id| id.accesskit_id() == node)
+        })
+        .expect("hovered exact action response");
+    assert!(h.ctx.read_response(id).unwrap().hovered());
+    h.event(primary(at, true));
+    h.step();
+    assert!(h.ctx.input(|i| i.pointer.primary_down()));
+    assert!(h.ctx.read_response(id).unwrap().is_pointer_button_down_on());
+    (at, id)
+}
+
+#[test]
+fn cancel_press_cannot_restart_analysis_when_its_worker_completes_before_release() {
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = app(&root, rooms(), vec2(1366., 768.), scale);
+        let old = source(&h.state().session);
+        let (release, blocked) = mpsc::channel::<()>();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let thread = thread::spawn(move || {
+            blocked.recv().ok()?;
+            Some(Outcome::Report(Rows {
+                start: START,
+                reachable: 3,
+                unreachable: vec![LOWER, BLOCKED],
+                no_way_back: vec![UPPER],
+            }))
+        });
+        h.state_mut().reachability = Reachability {
+            visible: true,
+            observed: Some(old),
+            source: Some(old),
+            serial: 1,
+            outcome: None,
+            job: Some(Job {
+                cancel: Arc::clone(&cancel),
+                thread,
+            }),
+        };
+        h.step();
+        h.get_by_role_and_label(Role::Button, "Cancel").focus();
+        h.step();
+        assert!(h.get_by_role_and_label(Role::Button, "Cancel").is_focused());
+        let (at, previous) = press_button(&mut h, "Cancel");
+        assert!(h.state().reachability.running());
+
+        // Seal the first result between these two real pointer frames,
+        // without advancing the harness's logical clock while waiting.
+        release.send(()).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while !h
+            .state()
+            .reachability
+            .job
+            .as_ref()
+            .unwrap()
+            .thread
+            .is_finished()
+        {
+            assert!(Instant::now() < deadline);
+            thread::sleep(Duration::from_millis(1));
+        }
+        h.step();
+        assert!(h.state().reachability.ready());
+        check_problem_set(&h);
+        assert!(!cancel.load(Ordering::Relaxed));
+        let serial = h.state().reachability.serial;
+        let button = h.get_by_role_and_label(Role::Button, "Analyze reachability");
+        assert!(
+            button.rect().contains(at),
+            "the old release lands inside Analyze"
+        );
+        assert!(!button.accesskit_node().is_disabled());
+        let new_id = button.accesskit_node().locate().0;
+        let new_focus = button.is_focused();
+        assert!(h.ctx.input(|i| i.pointer.primary_down()));
+        h.event(primary(at, false));
+        h.step();
+
+        // A stale release must neither cancel the finished report nor start
+        // a second worker even if that worker could complete immediately.
+        assert_eq!(h.state().reachability.serial, serial);
+        assert!(h.state().reachability.ready());
+        check_problem_set(&h);
+        assert_ne!(new_id, previous.accesskit_id());
+        assert!(!new_focus);
+        h.run();
+        request(&mut h);
+        assert_ne!(h.state().reachability.serial, serial);
+        check_problem_set(&h);
+    }
+}
+
+#[test]
+fn analyze_press_cannot_cross_map_or_same_numeric_source_project_replacement() {
+    for replace_project in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let replacement = tempfile::tempdir().unwrap();
+        let mut h = app(&root, rooms(), vec2(1366., 768.), 1.5);
+        let old = source(&h.state().session);
+        let (at, previous) = press_button(&mut h, "Analyze reachability");
+        assert!(h.state().reachability.outcome.is_none());
+        assert!(h.state().reachability.ready());
+        if replace_project {
+            let new_map = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(START, Cell::new(8, 8, 0)),
+                    Edit::SetStart(Some(START)),
+                ])
+                .unwrap();
+            let session = crate::authored_fixture::open(replacement.path(), &new_map);
+            assert_eq!(source(&session), old);
+            h.state_mut().replace_session(session);
+            h.step();
+        } else {
+            h.state_mut().open_from_list(MapId(2));
+            h.step();
+            assert_ne!(source(&h.state().session), old);
+        }
+        let serial = h.state().reachability.serial;
+        let button = h.get_by_role_and_label(Role::Button, "Analyze reachability");
+        assert!(
+            button.rect().contains(at),
+            "the old release lands inside the new action"
+        );
+        assert!(!button.accesskit_node().is_disabled());
+        let new_id = button.accesskit_node().locate().0;
+        assert!(h.ctx.input(|i| i.pointer.primary_down()));
+        h.event(primary(at, false));
+        h.step();
+        assert_eq!(h.state().reachability.serial, serial);
+        absent(&h);
+        assert!(!h.state().reachability.visible());
+        assert_ne!(new_id, previous.accesskit_id());
+        request(&mut h);
+        assert_ne!(h.state().reachability.serial, serial);
+        if replace_project {
+            let rows = report(&h);
+            assert_eq!(rows.start, START);
+            assert_eq!(rows.reachable, 1);
+            assert!(rows.unreachable.is_empty() && rows.no_way_back.is_empty());
+        } else {
+            assert!(matches!(
+                h.state().reachability.outcome,
+                Some(Outcome::InvalidStart(FollowError::MissingStart))
+            ));
+        }
     }
 }
 
@@ -541,5 +708,77 @@ fn held_map_paste_and_numeric_owners_block_analysis_and_report_actions() {
         assert_eq!(e.session.revision(), 0);
         assert!(e.session.can_redo());
         assert_eq!(e.session.clipboard(), Some(&copy));
+    }
+}
+
+#[test]
+fn reachability_controls_and_exact_compact_rows_fit_the_minimum_width_dock() {
+    use egui::containers::panel::PanelState;
+
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let mut h = app(&root, rooms(), vec2(1366., 768.), scale);
+        let right = egui::Id::new("right");
+        let mut column = PanelState::load(&h.ctx, right).unwrap();
+        column.outer_rect.min.x = column.outer_rect.max.x - 170.;
+        h.ctx.data_mut(|d| d.insert_persisted(right, column));
+        h.run();
+
+        // AccessKit labels alone do not establish visible text. The exact
+        // displayed caption must also have a non-elided, unclipped galley
+        // within its corresponding widget.
+        let visible_caption = |h: &App, label: &str, caption: &str| {
+            let rect = h.get_by_label(label).rect();
+            assert!(
+                h.output().shapes.iter().any(|shape| {
+                    matches!(&shape.shape, egui::Shape::Text(t)
+                        if t.galley.text() == caption && !t.galley.elided
+                        && shape.clip_rect.contains_rect(t.visual_bounding_rect())
+                        && rect.expand(1. / scale).contains_rect(t.visual_bounding_rect()))
+                }),
+                "{label:?} caption {caption:?} clipped or elided at {scale}×"
+            );
+        };
+        let header = |h: &App, second: &str| {
+            let rect = PanelState::load(&h.ctx, right).unwrap().outer_rect;
+            assert!((169. ..=171.).contains(&rect.width()), "{rect:?}");
+            let controls = [
+                ("Diagnostics", "Diag."),
+                ("Analyze reachability", "Analyze"),
+                (second, second),
+            ];
+            let mut bounds = Vec::new();
+            for (label, caption) in controls {
+                let widget = h.get_by_label(label).rect();
+                assert!(rect.contains_rect(widget), "{label:?}: {widget:?}");
+                assert!(bounds.iter().all(|other| !widget.intersects(*other)));
+                bounds.push(widget);
+                visible_caption(h, label, caption);
+            }
+        };
+        header(&h, "Overlays");
+        request(&mut h);
+        check_problem_set(&h);
+        header(&h, "Problems");
+        let label = "No way back: Tile Space #4 · (5, -1) · elev. 0.81";
+        reveal(&mut h, label);
+        visible_caption(&h, label, "No way back · #4 · 0.81");
+        let row = h.get_by_role_and_label(Role::Button, label).rect();
+        assert!(PanelState::load(&h.ctx, right)
+            .unwrap()
+            .outer_rect
+            .contains_rect(row));
+        h.get_by_role_and_label(Role::Button, label).click();
+        h.run();
+        assert_eq!(
+            h.state().canvas.inspection.current(&h.state().session),
+            Some(Target::Tile(UPPER))
+        );
+        h.get_by_role_and_label(Role::Button, "Problems").click();
+        h.run();
+        header(&h, "Overlays");
+        assert!(!h.state().reachability.visible());
+        assert_eq!(h.state().session.map().dungeon(), &rooms());
+        assert_eq!(h.state().session.revision(), 0);
     }
 }
