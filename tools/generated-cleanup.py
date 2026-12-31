@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Opt-in ledger and non-executing retirement plans for dedicated Cargo targets.
 
-Production apply is disabled in this draft. Only injected synthetic fixture
-backends may exercise guarded one-target application; no automatic cleanup or
-session-exit lease release. A plan is a snapshot, not permission.
+Ordinary reports and the legacy apply interface remain non-executing on
+production. An explicitly activated manager policy may sweep eligible new
+registered profiles after terminal handback. Process exit is not handback.
 """
 from __future__ import annotations
 
@@ -34,6 +34,9 @@ REGISTRY = "generated-retirement"
 ROLES = ("build", "control", "baseline")
 PROFILES = ("all", "dev", "release")
 HOLDS = ("prior-refusal", "protected", "unique", "unknown", "owner")
+MANAGER_SLOTS = ("baseline", "candidate", "owner-acceptance")
+MANAGER_DISPOSITIONS = ("managed", "baseline-replaced")
+MANAGER_BATCH_LIMIT = 8
 MANIFESTS = ("Cargo.toml", "desktop/Cargo.toml")
 BRANCHES = ("master", "z-stack-evidence")
 TAG_SIGNATURE = b"Signature: 8a477f597d28d172789f06886806bc55"
@@ -252,10 +255,10 @@ class FixtureProcReader:
 
 
 class Backend:
-    """External facts, plus a deliberately disabled production apply runner.
+    """External facts and the guarded command runner.
 
-    Tests inject fixture facts and may explicitly opt a new synthetic cache
-    root into the actual pinned command runner. There is no CLI/env switch.
+    The legacy fixture apply capability is separate from the explicitly
+    enabled manager sweep. The latter is bound to its policy and held slot.
     """
     live_apply = False
 
@@ -272,6 +275,7 @@ class Backend:
              "INVALID_FIXTURE_PROCESS_PROOFS")
         self._fixture_proc_root = Path("/proc") if fixture_proc_root is None else Path(fixture_proc_root)
         self.fixture_process_proofs_used = set()
+        self._manager_execution = False
 
     @property
     def fixture_process_proofs_sha256(self):
@@ -290,10 +294,18 @@ class Backend:
                 any(part.startswith(("review-i410-", "generated-cleanup-fixture-"))
                     for part in self.root.parts))
 
+    def manager_execution_allowed(self):
+        # Set only during an explicit, live policy-bound sweep under the
+        # private slot and registry locks. Never accept fixture process proof
+        # or an alternate cache root as a production capability.
+        return (self._manager_execution and self.root == Path.home() / ".cache/bdrpg"
+                and self.fixture_toolchain_root is None
+                and self._fixture_process_proofs is None)
+
     def run_cleanup(self, argv, cwd, log):
-        """Execute only the pinned synthetic fixture plan; bound private merged logs."""
-        need(self.fixture_apply_allowed() and self.fixture_toolchain_root is not None,
-             "LIVE_APPLY_DISABLED")
+        """Execute the pinned plan; bound private merged logs."""
+        need((self.fixture_apply_allowed() and self.fixture_toolchain_root is not None)
+             or self.manager_execution_allowed(), "LIVE_APPLY_DISABLED")
         # The inherited process can have arbitrary Cargo configuration/target
         # overrides. The fixture runner uses the exact plan with minimal env.
         env = {key: os.environ[key] for key in ("HOME", "USER", "LOGNAME",
@@ -785,6 +797,13 @@ def target_state(backend, record, *, allow_absent=False, inspection=None, after_
              "INVALID_RUSTC_INFO")
         digest = hashlib.sha256()
         complement = hashlib.sha256()
+        # Manager execution may observe only a scoped in-place refresh of
+        # Cargo's generated rustc metadata during the normal command. These
+        # additional digests omit that one exact root file, never any profile
+        # path or sibling. The ordinary seal digest above remains unchanged.
+        normalized = hashlib.sha256()
+        normalized_complement = hashlib.sha256()
+        rustc_mark = None
         selected_paths = []
         selected_files = 0
         selected_inodes = set()
@@ -804,11 +823,15 @@ def target_state(backend, record, *, allow_absent=False, inspection=None, after_
                     item.st_mtime_ns, item.st_ctime_ns, item.st_nlink]
 
         def include(fields):
-            nonlocal selected_files
+            nonlocal selected_files, rustc_mark
             encoded = canonical(fields) + b"\n"
             digest.update(encoded)
             if inspection is not None:
                 rel, mode = fields[:2]
+                if rel == ".rustc_info.json":
+                    rustc_mark = fields
+                else:
+                    normalized.update(encoded)
                 inside = selected is None or rel == selected or rel.startswith(selected + "/")
                 if inside:
                     need(len(selected_paths) < MAX_CLEAN_PATHS, "CLEAN_PATH_LIMIT")
@@ -818,6 +841,8 @@ def target_state(backend, record, *, allow_absent=False, inspection=None, after_
                         selected_inodes.add(tuple(fields[2:4]))
                 elif rel != ".":
                     complement.update(encoded)
+                    if rel != ".rustc_info.json":
+                        normalized_complement.update(encoded)
                     if stat.S_ISREG(mode):
                         protected_inodes.add(tuple(fields[2:4]))
 
@@ -850,9 +875,19 @@ def target_state(backend, record, *, allow_absent=False, inspection=None, after_
         need(identity(target.lstat()) == identity(st), "TARGET_REPLACED")
         if inspection is not None:
             need(not (selected_inodes & protected_inodes), "PROTECTED_PROFILE_HARDLINK")
+            # Bind the observed metadata bytes to the descriptor-relative
+            # scan's regular, singly linked file. No moving-file snapshot.
+            need(rustc_mark is not None and
+                 metadata_fields(".rustc_info.json", os.stat(".rustc_info.json", dir_fd=target_fd,
+                                                             follow_symlinks=False)) == rustc_mark and
+                 sha(own_file(".rustc_info.json", dir_fd=target_fd)) == sha(rustc),
+                 "RUSTC_INFO_CHANGED_DURING_SCAN")
             inspection.update(paths=sorted(selected_paths), files=selected_files,
                               complement_sha256=complement.hexdigest(),
-                              marker_sha256=sha(marker), rustc_info_sha256=sha(rustc))
+                              marker_sha256=sha(marker), rustc_info_sha256=sha(rustc),
+                              metadata_without_rustc_sha256=normalized.hexdigest(),
+                              complement_without_rustc_sha256=normalized_complement.hexdigest(),
+                              rustc_info_mark=rustc_mark)
         return {"identity": identity(st), "profile_identity": identity(profile_st),
                 "marker_sha256": sha(marker), "rustc_info_sha256": sha(rustc),
                 "metadata_sha256": digest.hexdigest()}
@@ -1746,7 +1781,8 @@ def validate_attempt(attempt, record):
     # Earlier draft journal receipts remain readable; only the new plan
     # format may produce an attempt with this fixture-process observation.
     need(isinstance(attempt, dict) and set(attempt) in
-         (keys, keys | {"fixture_process_proof_use"}) and
+         (keys, keys | {"fixture_process_proof_use"},
+          keys | {"fixture_process_proof_use", "manager_metadata"}) and
          attempt["id"] == record["id"] and valid_hex(attempt["attempt_id"], ID) and
          attempt["epoch"] == record["epoch"] and
          attempt["record_sha256"] == sha(canonical(record)) and
@@ -1765,6 +1801,13 @@ def validate_attempt(attempt, record):
          valid_hex(plan_data.get("tool_sha256"), HEX64) and
          sha(canonical({k: v for k, v in plan_data.items() if k != "plan_sha256"})) ==
          attempt["plan_sha256"], "INVALID_APPLY_PLAN")
+    if "manager_policy_sha256" in plan_data:
+        need(valid_hex(plan_data["manager_policy_sha256"], HEX64) and
+             record["profile"] in ("dev", "release") and "manager_metadata" in attempt,
+             "INVALID_MANAGER_APPLY_PLAN")
+        validate_manager_metadata(attempt)
+    else:
+        need("manager_metadata" not in attempt, "INVALID_MANAGER_APPLY_PLAN")
     proof_use = attempt.get("fixture_process_proof_use")
     proof_hash = plan_data.get("fixture_process_proofs_sha256")
     need((proof_use is None and proof_hash is None and "fixture_process_proof_use" not in attempt) or
@@ -1799,6 +1842,26 @@ def validate_attempt(attempt, record):
              integer(attempt["after"]["conservative_available_bytes"]), "INVALID_APPLY_SUCCESS")
     if attempt["stage"] == "REFUSED_PRE_APPLY":
         need(attempt["clean"] is None or not attempt["clean"]["started"], "INVALID_APPLY_ATTEMPT")
+
+
+def validate_manager_metadata(attempt):
+    metadata = attempt["manager_metadata"]
+    need(isinstance(metadata, dict) and set(metadata) ==
+         {"metadata_without_rustc_sha256", "complement_without_rustc_sha256",
+          "rustc_identity", "after_dryrun_sha256", "after_clean_sha256",
+          "after_clean_complement_sha256"} and
+         all(valid_hex(metadata[k], HEX64) for k in
+             ("metadata_without_rustc_sha256", "complement_without_rustc_sha256")) and
+         isinstance(metadata["rustc_identity"], list) and len(metadata["rustc_identity"]) == 4 and
+         all(integer(x) for x in metadata["rustc_identity"]) and
+         all(metadata[k] is None or valid_hex(metadata[k], HEX64) for k in
+             ("after_dryrun_sha256", "after_clean_sha256", "after_clean_complement_sha256")),
+         "INVALID_MANAGER_METADATA")
+    if attempt["stage"] in ("DRYRUN_OK", "STARTED", "SUCCESS"):
+        need(metadata["after_dryrun_sha256"] is not None, "MANAGER_DRYRUN_METADATA_MISSING")
+    if attempt["stage"] == "SUCCESS":
+        need(metadata["after_clean_sha256"] is not None and
+             metadata["after_clean_complement_sha256"] is not None, "MANAGER_CLEAN_METADATA_MISSING")
 
 
 def log_name(attempt, kind):
@@ -1884,7 +1947,7 @@ def public_process_grant(grant):
 
 
 def process_grants(data):
-    if data["version"] != 3:
+    if data["version"] < 3:
         data["version"] = 3
         data.setdefault("attempts", {})
         data["process_reviews"] = {}
@@ -1918,12 +1981,74 @@ def consume_process_grant(backend, data, record_id, operation, digest, activatio
     return grant
 
 
+def validate_manager_policy(policy, records):
+    need(isinstance(policy, dict) and set(policy) == {"enabled_tool_sha256", "members", "keep"}
+         and (policy["enabled_tool_sha256"] is None or
+              valid_hex(policy["enabled_tool_sha256"], HEX64))
+         and isinstance(policy["members"], dict) and isinstance(policy["keep"], dict),
+         "INVALID_MANAGER_POLICY")
+    members = policy["members"]
+    for record_id, disposition in members.items():
+        need(record_id in records and disposition in MANAGER_DISPOSITIONS and
+             records[record_id]["profile"] in ("dev", "release"), "INVALID_MANAGED_RECORD")
+        if records[record_id]["role"] == "baseline":
+            need(records[record_id]["profile"] == "release" and
+                 records[record_id]["manifest"] == "desktop/Cargo.toml", "INVALID_MANAGED_BASELINE")
+        if disposition == "baseline-replaced":
+            need(records[record_id]["role"] == "baseline", "INVALID_MANAGED_BASELINE")
+    keep = policy["keep"]
+    need(set(keep) <= set(MANAGER_SLOTS) and
+         all(isinstance(v, str) and members.get(v) == "managed" for v in keep.values()) and
+         len(set(keep.values())) == len(keep), "INVALID_MANAGER_RETENTION")
+    for slot, record_id in keep.items():
+        role = records[record_id]["role"]
+        need(role == ("baseline" if slot == "baseline" else "build"),
+             "INVALID_MANAGER_RETENTION")
+
+
+def manager_policy(data):
+    return None if data is None else data.get("manager_policy")
+
+
+def manager_enabled(policy):
+    return (policy is not None and
+            policy["enabled_tool_sha256"] == sha(Path(__file__).read_bytes()))
+
+
+def set_manager_policy(data, args, save):
+    if args.operation == "status":
+        need(args.tool_sha256 is None, "MANAGER_UNEXPECTED_TOOL_REVISION")
+        policy = manager_policy(data)
+        return {"status": "ENABLED" if manager_enabled(policy) else "DISABLED",
+                "policy": policy, "tool_sha256": sha(Path(__file__).read_bytes())}
+    need(data is not None, "MANAGER_REGISTRY_UNAVAILABLE")
+    if args.operation == "enable":
+        expected = sha(Path(__file__).read_bytes())
+        need(args.tool_sha256 == expected, "MANAGER_TOOL_REVISION_REQUIRED")
+        if data["version"] < 4:
+            process_grants(data)
+            data["version"] = 4
+            data["manager_policy"] = {"enabled_tool_sha256": None, "members": {}, "keep": {}}
+        data["manager_policy"]["enabled_tool_sha256"] = expected
+    else:
+        need(args.tool_sha256 is None, "MANAGER_UNEXPECTED_TOOL_REVISION")
+        if manager_policy(data) is None:
+            return {"status": "DISABLED", "policy": None}
+        data["manager_policy"]["enabled_tool_sha256"] = None
+    save()
+    return {"status": "ENABLED" if manager_enabled(manager_policy(data)) else "DISABLED",
+            "policy": manager_policy(data)}
+
+
 def validate_registry(data):
     need(isinstance(data, dict) and type(data.get("version")) is int and
          ((data["version"] == 1 and set(data) == {"version", "records"}) or
           (data["version"] == 2 and set(data) == {"version", "records", "attempts"} and
            isinstance(data["attempts"], dict)) or
           (data["version"] == 3 and set(data) == {"version", "records", "attempts", "process_reviews"} and
+           isinstance(data["attempts"], dict) and isinstance(data["process_reviews"], dict)) or
+          (data["version"] == 4 and set(data) ==
+           {"version", "records", "attempts", "process_reviews", "manager_policy"} and
            isinstance(data["attempts"], dict) and isinstance(data["process_reviews"], dict))) and
          isinstance(data["records"], dict),
          "INVALID_REGISTRY")
@@ -1934,6 +2059,8 @@ def validate_registry(data):
         need(not any(contains(target, old) or contains(old, target) for old in targets),
              "OVERLAPPING_REGISTRATIONS")
         targets.append(target)
+    if data["version"] == 4:
+        validate_manager_policy(data["manager_policy"], data["records"])
     for record_id, attempt in data.get("attempts", {}).items():
         need(record_id in data["records"], "ORPHAN_APPLY_ATTEMPT")
         validate_attempt(attempt, data["records"][record_id])
@@ -2041,6 +2168,43 @@ def registry(backend, create=False):
         os.close(fd)
 
 
+@contextmanager
+def manager_slot(backend):
+    """One cooperative slot: take this before the registry lock.
+
+    A competing manager build or sweep does not wait or start another command.
+    An ordinary process check remains mandatory for each deletion, since the
+    owner's other tools need not participate in this cooperative lock.
+    """
+    directory, directory_st = checked_path(backend.root, REGISTRY)
+    need(stat.S_IMODE(directory_st.st_mode) == 0o700, "REGISTRY_NOT_PRIVATE")
+    chain = directory_chain(directory)
+    path = directory / "manager-slot"
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                 0o600)
+    try:
+        st = os.fstat(fd)
+        need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and st.st_nlink == 1 and
+             stat.S_IMODE(st.st_mode) == 0o600, "UNSAFE_MANAGER_SLOT")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Hold("MANAGER_SLOT_BUSY") from None
+
+        def guard():
+            named = path.lstat()
+            need(directory_chain(directory) == chain and
+                 identity(named) == identity(st) == identity(os.fstat(fd)) and
+                 stat.S_ISREG(named.st_mode) and named.st_uid == os.getuid() and
+                 named.st_nlink == 1 and stat.S_IMODE(named.st_mode) == 0o600,
+                 "MANAGER_SLOT_CHANGED")
+
+        guard()
+        yield guard, fd
+    finally:
+        os.close(fd)
+
+
 def register(backend, args, data):
     wt, dst = path_scope(args.worktree, args.target, args.manifest)
     need(integer(args.pr, 1) and args.pr != 391, "PROTECTED_OR_INVALID_PR")
@@ -2069,6 +2233,14 @@ def register(backend, args, data):
               "hold": None, "handback": None}
     check_source(backend, record)
     need(not os.path.lexists(backend.root / dst), "TARGET_APPEARED_DURING_REGISTRATION")
+    if getattr(args, "managed", False):
+        policy = manager_policy(data)
+        need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+        need(record["profile"] in ("dev", "release"), "MANAGER_PROFILE_REQUIRED")
+        if record["role"] == "baseline":
+            need(record["profile"] == "release" and record["manifest"] == "desktop/Cargo.toml",
+                 "INVALID_MANAGED_BASELINE")
+        policy["members"][record["id"]] = "managed"
     data["records"][record["id"]] = record
     return record
 
@@ -2088,13 +2260,23 @@ def check_seal(backend, record, state=None):
     need(all(current[k] == record["seal"][k] for k in fields), "TARGET_CHANGED_SINCE_SEAL")
 
 
-def plan(backend, record, worktree, master, evidence_tip, receipt, pr):
+def check_apply_seal(backend, record, state, observed_seal):
+    if observed_seal is None:
+        check_seal(backend, record, state)
+    else:
+        # Only the running managed attempt may supply the separately
+        # checked post-dry-run metadata snapshot. Do not rewrite the seal.
+        current = target_state(backend, record) if state is None else state
+        need(current == observed_seal, "TARGET_CHANGED_AFTER_DRYRUN")
+
+
+def plan(backend, record, worktree, master, evidence_tip, receipt, pr, *, managed_policy=None):
     profile = {"all": [], "dev": ["--profile", "dev"], "release": ["--release"]}[record["profile"]]
     target = backend.root / record["target"]
     manifest = worktree / record["manifest"]
     toolchain_root = backend.fixture_toolchain_root or backend.root
     rustup = (str(toolchain_root / "cargo/bin/rustup") if
-              backend.fixture_toolchain_root is not None else "rustup")
+              backend.fixture_toolchain_root is not None or managed_policy is not None else "rustup")
     base = ["systemd-run", "--user", "--scope", "-p", "MemoryMax=6G", "-p", "MemorySwapMax=0",
             "--", "env", "-u", "CARGO_TARGET_DIR", "-u", "CARGO_BUILD_TARGET_DIR",
             "-u", "CARGO_BUILD_BUILD_DIR", "-u", "CARGO_BUILD_TARGET",
@@ -2109,10 +2291,12 @@ def plan(backend, record, worktree, master, evidence_tip, receipt, pr):
              "dry_run_argv": [*base, "--dry-run"], "proposed_clean_argv": base,
              "source_head": receipt["source"]["head"]}
     # A #406 report-only digest cannot authorize this execution protocol.
-    if backend.live_apply is True:
+    if backend.live_apply is True or managed_policy is not None:
         exact["apply_protocol"] = APPLY_PROTOCOL
         exact["tool_sha256"] = sha(Path(__file__).read_bytes())
         exact["fixture_process_proofs_sha256"] = backend.fixture_process_proofs_sha256
+    if managed_policy is not None:
+        exact["manager_policy_sha256"] = sha(canonical(managed_policy))
     exact["plan_sha256"] = sha(canonical(exact))
     return exact
 
@@ -2293,13 +2477,15 @@ class LiveReviewedAttempt:
         self.remaining -= 1
 
 
-def report(backend, data, args, *, own_attempt=None, process_review=None):
+def report(backend, data, args, *, own_attempt=None, process_review=None,
+           managed=False, keep_check=None, observed_seal=None):
     now = backend.now()
     # A fresh host has not opted in. Do not probe even free space there.
     free = None if data is None else backend.free_space()
     rows = []
     records = {} if data is None else data["records"]
     attempts = {} if data is None else data.get("attempts", {})
+    policy = manager_policy(data)
     baselines = {}
     for record in records.values():
         if record["role"] == "baseline" and record["handback"] is not None:
@@ -2331,7 +2517,25 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
             need(record["lease"] == "handed-back", "ACTIVE_LEASE")
             need(record["seal"] is not None and record["seal"]["epoch"] == record["epoch"],
                  "UNSEALED_GENERATION")
-            if record["role"] == "baseline":
+            member = policy is not None and record["id"] in policy["members"]
+            if managed:
+                need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+                need(member, "NOT_MANAGED_NO_INSPECTION")
+                if keep_check is None:
+                    need(record["id"] not in policy["keep"].values(), "MANAGER_KEEP_SLOT")
+                    if record["role"] == "baseline":
+                        need(policy["members"][record["id"]] == "baseline-replaced",
+                             "KEEP_MANAGED_BASELINE_UNTIL_REPLACED")
+                        # Never retire the old baseline merely because a slot
+                        # was assigned. The replacement must still qualify.
+                        replacement = policy["keep"].get("baseline")
+                        need(replacement is not None, "MANAGER_REPLACEMENT_MISSING")
+                        qualify_keep(backend, data, replacement, "baseline", own_attempt=own_attempt)
+                else:
+                    need(keep_check == record["id"] == args.id, "MANAGER_KEEP_SCOPE_MISMATCH")
+            else:
+                need(not member, "MANAGER_SWEEP_REQUIRED")
+            if not managed and record["role"] == "baseline":
                 latest = baselines.get(record["baseline_group"]) == (
                     record["handback"]["completed_at"], record["id"])
                 raise Hold("KEEP_LATEST_BASELINE" if latest else "KEEP_HISTORICAL_BASELINE")
@@ -2340,12 +2544,12 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
             if state is None:
                 rows.append({**row, "status": "ABSENT", "reason": "TARGET_OR_PROFILE_ABSENT"})
                 continue
-            check_seal(backend, record, state)
+            check_apply_seal(backend, record, state, observed_seal)
             # Native release executables can be exact historical/baseline
             # evidence, even if misclassified as build/control. Hold them all
             # pending a separately reviewed replacement/removal disposition.
             native = backend.root / record["target"] / "release/bdrpg-editor"
-            need(record["profile"] == "dev" or not os.path.lexists(native),
+            need(managed or record["profile"] == "dev" or not os.path.lexists(native),
                  "KEEP_NATIVE_RELEASE_EXECUTABLE")
             need(not any(r["lease"] == "active" for r in records.values()
                          if r["id"] != record["id"]), "OTHER_ACTIVE_LEASE")
@@ -2368,7 +2572,7 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
             need(backend.ref("master") == master and
                  pr_facts(backend, record["pr"]) == pr, "LIVE_REFS_CHANGED_DURING_CHECK")
             check_source(backend, record)
-            check_seal(backend, record)
+            check_apply_seal(backend, record, None, observed_seal)
             if process_review is None:
                 reason = backend.process_hold([worktree, backend.root / record["target"]])
                 need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
@@ -2388,8 +2592,12 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
                 need(process_review.remaining == 0, "PROCESS_REVIEW_ATTEMPT_INCOMPLETE")
                 process_review.check_gate()
                 free = process_review.context["free"]
-            row.update(status="ELIGIBLE", reason="VERIFIED_REPORT_ONLY",
-                       **plan(backend, record, worktree, master, evidence_tip, receipt, pr))
+            if keep_check is not None:
+                row.update(status="QUALIFIED_KEEP", reason="VERIFIED_TERMINAL_KEEP")
+            else:
+                row.update(status="ELIGIBLE", reason="VERIFIED_REPORT_ONLY",
+                           **plan(backend, record, worktree, master, evidence_tip, receipt, pr,
+                                  managed_policy=policy if managed else None))
             if process_review is not None:
                 row.update(reason="VERIFIED_REVIEWED_REPORT_ONLY",
                            process_review_sha256=process_review.grant["review_sha256"],
@@ -2404,7 +2612,8 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
     # candidate command plans if that bound is unavailable or unsafe.
     # Reviewed reports are exact-id only; the final sample was inside their
     # pinned process scan. Keep the normal aggregate guard on all ordinary reports.
-    if process_review is None and any(row["status"] == "ELIGIBLE" for row in rows):
+    if process_review is None and any(row["status"] in ("ELIGIBLE", "QUALIFIED_KEEP")
+                                      for row in rows):
         try:
             free = backend.free_space()
         except (Hold, OSError, ValueError, TypeError):
@@ -2412,11 +2621,12 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
         conservative = free.get("conservative_available_bytes") if isinstance(free, dict) else None
         if not integer(conservative) or conservative < FLOOR:
             for row in rows:
-                if row["status"] == "ELIGIBLE":
+                if row["status"] in ("ELIGIBLE", "QUALIFIED_KEEP"):
                     for key in ("master", "evidence_tip", "receipt_sha256", "evidence_pin",
                                 "pr_head", "merge_commit", "cwd", "dry_run_argv",
                                 "proposed_clean_argv", "source_head", "plan_sha256",
-                                "apply_protocol", "tool_sha256", "fixture_process_proofs_sha256"):
+                                "apply_protocol", "tool_sha256", "fixture_process_proofs_sha256",
+                                "manager_policy_sha256"):
                         row.pop(key, None)
                     row.update(status="HOLD", reason="FREE_SPACE_GUARD_UNAVAILABLE")
     if not rows and (args.id or args.target):
@@ -2424,6 +2634,53 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
                      "reason": "NOT_REGISTERED_NO_INSPECTION"})
     return {"status": "DISABLED" if data is None else "OK", "records": rows,
             "free_space": free, "report_only": True}
+
+def qualify_keep(backend, data, record_id, slot, *, own_attempt=None):
+    policy = manager_policy(data)
+    need(record_id in data["records"] and
+         policy["members"].get(record_id) == "managed", "UNKNOWN_MANAGED_KEEP")
+    record = data["records"][record_id]
+    need(record["profile"] == "release" and record["manifest"] == "desktop/Cargo.toml" and
+         record["role"] == ("baseline" if slot == "baseline" else "build"),
+         "MANAGER_KEEP_REQUIRES_NATIVE_RELEASE")
+    row = report(backend, data, argparse.Namespace(id=record_id, target=None),
+                 managed=True, keep_check=record_id, own_attempt=own_attempt)["records"][0]
+    need(row["status"] == "QUALIFIED_KEEP", row["reason"])
+    # report verified the entire sealed target, including every regular
+    # descendant. Require the actual native executable rather than an ID or
+    # role alone, and recheck the seal after inspecting it.
+    native = backend.root / record["target"] / "release/bdrpg-editor"
+    st = native.lstat()
+    need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and
+         st.st_mode & stat.S_IXUSR, "MANAGER_KEEP_REQUIRES_NATIVE_RELEASE")
+    check_seal(backend, record)
+    return record
+
+
+def change_keep(backend, data, args, save):
+    policy = manager_policy(data)
+    need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+    keep = policy["keep"]
+    previous = keep.get(args.slot)
+    if args.command == "manager-release":
+        need(args.slot != "baseline" and previous == args.id, "MANAGER_KEEP_SLOT_MISMATCH")
+        qualify_keep(backend, data, args.id, args.slot)
+        del keep[args.slot]
+    else:
+        need(previous == args.replace, "MANAGER_KEEP_REPLACEMENT_REQUIRED")
+        need(args.id not in keep.values(), "MANAGER_KEEP_ALREADY_ASSIGNED")
+        record = qualify_keep(backend, data, args.id, args.slot)
+        if previous is not None:
+            old = qualify_keep(backend, data, previous, args.slot)
+            if args.slot == "baseline":
+                need(old["baseline_group"] == record["baseline_group"] and
+                     old["handback"]["completed_at"] < record["handback"]["completed_at"],
+                     "MANAGER_BASELINE_NOT_NEWER_COMPATIBLE")
+                policy["members"][previous] = "baseline-replaced"
+        keep[args.slot] = args.id
+    save()
+    return {"status": "OK", "keep": keep}
+
 
 PLAN_FIELDS = ("record_sha256", "epoch", "master", "evidence_tip", "receipt_sha256",
                "evidence_pin", "pr_head", "merge_commit", "cwd", "dry_run_argv",
@@ -2464,10 +2721,10 @@ def parent_chain(backend, record):
     return sha(canonical([directory_chain(path) for path in paths]))
 
 
-def clean_scope_snapshot(backend, record):
+def clean_scope_snapshot(backend, record, *, observed_seal=None, manager_metadata=None):
     details = {}
     observed = target_state(backend, record, inspection=details)
-    check_seal(backend, record, observed)
+    check_apply_seal(backend, record, observed, observed_seal)
     need(details["files"] > 0, "NO_CLEAN_FILE_PROOF")
     protection = {
         "parent_chain_sha256": parent_chain(backend, record),
@@ -2479,16 +2736,49 @@ def clean_scope_snapshot(backend, record):
         "files": details["files"],
         "path_count": len(details["paths"]),
     }
+    if manager_metadata is not None:
+        mark = details["rustc_info_mark"]
+        manager_metadata.update(metadata_without_rustc_sha256=details["metadata_without_rustc_sha256"],
+                                complement_without_rustc_sha256=details["complement_without_rustc_sha256"],
+                                rustc_identity=mark[1:4] + [mark[-1]])
     return protection, details["paths"]
 
 
-def quick_apply_gate(backend, record, protection, save, expected_tool):
+def dryrun_metadata(backend, record, protection, metadata):
+    """Observe exactly the in-place Cargo-generated file refresh, if any.
+
+    Do not reseal or rewrite any original receipt. The entire selected and
+    unselected tree is still compared with the pre-dry-run snapshot except
+    size/timestamps/content of the one regular, validated Cargo metadata
+    file, whose inode, mode and link count must match.
+    """
+    details = {}
+    state = target_state(backend, record, inspection=details)
+    need(parent_chain(backend, record) == protection["parent_chain_sha256"] and
+         sha(canonical(directory_chain(selected_root(backend, record)))) ==
+         protection["selected_chain_sha256"] and
+         state["identity"] == record["seal"]["identity"] and
+         state["profile_identity"] == record["seal"]["profile_identity"] and
+         details["marker_sha256"] == protection["marker_sha256"] and
+         details["files"] == protection["files"] and
+         len(details["paths"]) == protection["path_count"] and
+         sha(canonical(details["paths"])) == protection["paths_sha256"] and
+         details["metadata_without_rustc_sha256"] == metadata["metadata_without_rustc_sha256"] and
+         details["complement_without_rustc_sha256"] == metadata["complement_without_rustc_sha256"] and
+         details["rustc_info_mark"][1:4] + [details["rustc_info_mark"][-1]] ==
+         metadata["rustc_identity"], "MANAGER_PROTECTED_OUTPUT_CHANGED")
+    metadata["after_dryrun_sha256"] = details["rustc_info_sha256"]
+    return state, {**protection, "complement_sha256": details["complement_sha256"],
+                   "rustc_info_sha256": details["rustc_info_sha256"]}
+
+
+def quick_apply_gate(backend, record, protection, save, expected_tool, observed_seal=None):
     # Full local validation after the live proof; no network from here.
     # Normal Cargo re-resolves paths: this is cooperative quiescence, not a
     # guarantee against an uncooperative same-UID rename after validation.
     save.lock_guard()
     check_source(backend, record)
-    current, _ = clean_scope_snapshot(backend, record)
+    current, _ = clean_scope_snapshot(backend, record, observed_seal=observed_seal)
     need(current == protection, "APPLY_SCOPE_CHANGED")
 
 
@@ -2568,7 +2858,7 @@ def validate_clean_output(raw, backend, record, count):
     clean_summary(lines[1], "Removed", count)
 
 
-def postcondition(backend, record, protection):
+def postcondition(backend, record, protection, manager_metadata=None, *, replay=False):
     check_source(backend, record)
     need(parent_chain(backend, record) == protection["parent_chain_sha256"], "APPLY_PARENT_CHAIN_CHANGED")
     target = backend.root / record["target"]
@@ -2577,9 +2867,25 @@ def postcondition(backend, record, protection):
     else:
         after = {}
         target_state(backend, record, inspection=after, after_clean=True)
-        need(after["complement_sha256"] == protection["complement_sha256"] and
-             after["marker_sha256"] == protection["marker_sha256"] and
-             after["rustc_info_sha256"] == protection["rustc_info_sha256"], "PROTECTED_OUTPUT_CHANGED")
+        if manager_metadata is None:
+            need(after["complement_sha256"] == protection["complement_sha256"] and
+                 after["marker_sha256"] == protection["marker_sha256"] and
+                 after["rustc_info_sha256"] == protection["rustc_info_sha256"],
+                 "PROTECTED_OUTPUT_CHANGED")
+        else:
+            mark = after["rustc_info_mark"]
+            need(after["complement_without_rustc_sha256"] ==
+                 manager_metadata["complement_without_rustc_sha256"] and
+                 after["marker_sha256"] == protection["marker_sha256"] and
+                 mark[1:4] + [mark[-1]] == manager_metadata["rustc_identity"],
+                 "MANAGER_PROTECTED_OUTPUT_CHANGED")
+            if replay:
+                need(after["rustc_info_sha256"] == manager_metadata["after_clean_sha256"] and
+                     after["complement_sha256"] == manager_metadata["after_clean_complement_sha256"],
+                     "MANAGER_CLEAN_METADATA_CHANGED")
+            else:
+                manager_metadata["after_clean_sha256"] = after["rustc_info_sha256"]
+                manager_metadata["after_clean_complement_sha256"] = after["complement_sha256"]
 
 
 def private_log_dir(backend, *, create=False):
@@ -2645,6 +2951,11 @@ def public_attempt(attempt):
                                      "before", "after", "dryrun", "clean")}
     if "fixture_process_proof_use" in attempt:
         public["fixture_process_proof_use"] = attempt["fixture_process_proof_use"]
+    if "manager_metadata" in attempt:
+        public["metadata_refresh"] = {
+            "before_sha256": attempt["protection"]["rustc_info_sha256"],
+            "after_dryrun_sha256": attempt["manager_metadata"]["after_dryrun_sha256"],
+            "after_clean_sha256": attempt["manager_metadata"]["after_clean_sha256"]}
     return public
 
 
@@ -2652,12 +2963,14 @@ def verify_completed(backend, record, attempt):
     need(attempt["stage"] == "SUCCESS", "APPLY_NOT_COMPLETE")
     read_apply_log(backend, attempt, "dryrun")
     read_apply_log(backend, attempt, "clean")
-    postcondition(backend, record, attempt["protection"])
+    postcondition(backend, record, attempt["protection"], attempt.get("manager_metadata"), replay=True)
 
 
-def current_apply_plan(backend, data, record, expected, own_attempt=None):
+def current_apply_plan(backend, data, record, expected, own_attempt=None,
+                       *, managed=False, observed_seal=None):
     query = argparse.Namespace(id=record["id"], target=None)
-    current = report(backend, data, query, own_attempt=own_attempt)
+    current = report(backend, data, query, own_attempt=own_attempt, managed=managed,
+                     observed_seal=observed_seal)
     row = current["records"][0]
     need(row["status"] == "ELIGIBLE", row["reason"])
     need(row["plan_sha256"] == expected and row.get("apply_protocol") == APPLY_PROTOCOL and
@@ -2665,12 +2978,14 @@ def current_apply_plan(backend, data, record, expected, own_attempt=None):
          row.get("fixture_process_proofs_sha256") == backend.fixture_process_proofs_sha256,
          "APPLY_PLAN_CHANGED_OR_NOT_EXECUTABLE")
     fields = {k: row[k] for k in PLAN_FIELDS}
+    if managed:
+        fields["manager_policy_sha256"] = row["manager_policy_sha256"]
     need(valid_space(current["free_space"]) and
          integer(current["free_space"]["conservative_available_bytes"], FLOOR), "FREE_SPACE_GUARD_UNAVAILABLE")
     return fields, current["free_space"]
 
 
-def apply(backend, data, record, args, save):
+def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
     expected = args.plan_sha256
     attempts = data.get("attempts", {})
     old = attempts.get(record["id"])
@@ -2682,8 +2997,17 @@ def apply(backend, data, record, args, save):
         return {"status": "SUCCESS", "reason": "APPLIED_REPLAY", "attempt": public_attempt(old)}
     need(not any(a["stage"] in INTERLOCK_STAGES for a in attempts.values()),
          "UNRESOLVED_APPLY_ATTEMPT")
-    plan_data, free = current_apply_plan(backend, data, record, expected)
-    protection, expected_paths = clean_scope_snapshot(backend, record)
+    if managed:
+        need(slot_guard is not None, "MANAGER_SLOT_REQUIRED")
+        slot_guard()
+        need((backend.manager_execution_allowed() or backend.fixture_apply_allowed()) and
+             manager_enabled(manager_policy(data)), "MANAGER_POLICY_DISABLED")
+    plan_data, free = current_apply_plan(backend, data, record, expected, managed=managed)
+    metadata = ({"after_dryrun_sha256": None, "after_clean_sha256": None,
+                 "after_clean_complement_sha256": None} if managed else None)
+    protection, expected_paths = clean_scope_snapshot(backend, record, manager_metadata=metadata)
+    gate_protection = protection
+    observed_seal = None
     now = backend.now()
     attempt = {
         "id": record["id"], "attempt_id": uuid.uuid4().hex, "epoch": record["epoch"],
@@ -2692,6 +3016,8 @@ def apply(backend, data, record, args, save):
         "before": free, "after": None, "dryrun": None, "clean": None, "protection": protection,
         "fixture_process_proof_use": backend.fixture_process_proof_use(),
     }
+    if managed:
+        attempt["manager_metadata"] = metadata
     # v1 remains byte-for-byte read compatible. Migrate only on an explicit
     # eligible attempt. The existing registration, epoch and commitment stay.
     if data["version"] == 1:
@@ -2710,8 +3036,23 @@ def apply(backend, data, record, args, save):
         attempt["fixture_process_proof_use"] = current
 
     def gate(before_clean=False):
-        quick_apply_gate(backend, record, protection, save, plan_data["tool_sha256"])
-        reason = backend.process_hold([backend.root / record["worktree"], backend.root / record["target"]])
+        replacement = None
+        if managed:
+            slot_guard()
+            need(manager_enabled(manager_policy(data)) and
+                 sha(canonical(manager_policy(data))) == plan_data["manager_policy_sha256"],
+                 "MANAGER_POLICY_CHANGED")
+            if record["role"] == "baseline":
+                replacement_id = manager_policy(data)["keep"].get("baseline")
+                need(replacement_id is not None, "MANAGER_REPLACEMENT_MISSING")
+                replacement = qualify_keep(backend, data, replacement_id, "baseline",
+                                            own_attempt=record["id"])
+        quick_apply_gate(backend, record, gate_protection, save, plan_data["tool_sha256"],
+                         observed_seal)
+        paths = [backend.root / record["worktree"], backend.root / record["target"]]
+        if replacement is not None:
+            paths.extend((backend.root / replacement["worktree"], backend.root / replacement["target"]))
+        reason = backend.process_hold(paths)
         need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
         space = backend.free_space()
         need(valid_space(space) and integer(space["conservative_available_bytes"], FLOOR),
@@ -2720,7 +3061,12 @@ def apply(backend, data, record, args, save):
         if before_clean:
             attempt["before"] = space
         save()
-        last_identity_gate(backend, record, protection, save, plan_data["tool_sha256"])
+        if replacement is not None:
+            check_source(backend, replacement)
+            check_seal(backend, replacement)
+        last_identity_gate(backend, record, gate_protection, save, plan_data["tool_sha256"])
+        if managed:
+            slot_guard()
         need(backend.fixture_process_proofs_sha256 == plan_data["fixture_process_proofs_sha256"],
              "FIXTURE_PROCESS_PROOF_SET_CHANGED")
 
@@ -2732,11 +3078,16 @@ def apply(backend, data, record, args, save):
 
     try:
         # Re-evaluate complete live proof even after journalling the intent.
-        current_apply_plan(backend, data, record, expected, own_attempt=record["id"])
+        current_apply_plan(backend, data, record, expected, own_attempt=record["id"], managed=managed)
         dry = run_logged(backend, attempt, "dryrun", plan_data, save, gate)
         validate_dryrun(dry, expected_paths, protection["files"], selected_root(backend, record))
+        if managed:
+            check_source(backend, record)
+            observed_seal, gate_protection = dryrun_metadata(backend, record, protection, metadata)
         transition("DRYRUN_OK", "EXACT_DRYRUN_VERIFIED")
-        current, free = current_apply_plan(backend, data, record, expected, own_attempt=record["id"])
+        current, free = current_apply_plan(backend, data, record, expected,
+                                           own_attempt=record["id"], managed=managed,
+                                           observed_seal=observed_seal)
         need(current == plan_data, "APPLY_PLAN_CHANGED")
         attempt["before"] = free
         transition("STARTED", "CLEAN_INTENT_PERSISTED")
@@ -2748,7 +3099,7 @@ def apply(backend, data, record, args, save):
 
         cleaned = run_logged(backend, attempt, "clean", plan_data, save, clean_gate)
         validate_clean_output(cleaned, backend, record, protection["files"])
-        postcondition(backend, record, protection)
+        postcondition(backend, record, protection, metadata)
         after = backend.free_space()
         need(valid_space(after) and integer(after["conservative_available_bytes"], FLOOR),
              "AFTER_SPACE_GUARD_UNAVAILABLE")
@@ -2770,6 +3121,59 @@ def apply(backend, data, record, args, save):
             pass
         transition("FAILED_UNCERTAIN" if launched else "REFUSED_PRE_APPLY", reason)
         return {"status": "HOLD", "reason": reason, "attempt": public_attempt(attempt)}
+
+
+def manager_sweep(backend, data, args, save, slot_guard=None):
+    policy = manager_policy(data)
+    if not manager_enabled(policy):
+        need(not args.execute, "MANAGER_POLICY_DISABLED")
+        return {"status": "DISABLED", "records": [], "report_only": True}
+    # Only registrations explicitly enlisted before creation are managed.
+    # An old or unknown target has no authority merely because it looks like
+    # an eligible output. Never scan arbitrary cache paths.
+    records = sorted(policy["members"], key=lambda key: (data["records"][key]["created_at"], key))
+    rows = []
+    status = "OK"
+    applied = 0
+    for record_id in records:
+        if args.execute and applied >= args.limit:
+            break
+        if slot_guard is not None:
+            slot_guard()
+        query = argparse.Namespace(id=record_id, target=None)
+        row = report(backend, data, query, managed=True)["records"][0]
+        if not args.execute or row["status"] != "ELIGIBLE":
+            rows.append(row)
+            # Do not continue a destructive invocation past an uncertain
+            # prior attempt. Its tombstone and global interlock remain.
+            old = data.get("attempts", {}).get(record_id)
+            if args.execute and (row["reason"] in {
+                "UNRESOLVED_APPLY_ATTEMPT", "APPLY_PREPARED", "APPLY_DRYRUN_OK",
+                "APPLY_STARTED", "APPLY_FAILED_UNCERTAIN"
+            } or (old is not None and old["stage"] == "SUCCESS" and row["status"] != "ABSENT")):
+                status = "HOLD"
+                break
+            continue
+        # This digest was recomputed under both locks. It is not accepted
+        # from a report, argv, owner token or external service as authority.
+        try:
+            result = apply(backend, data, data["records"][record_id],
+                           argparse.Namespace(plan_sha256=row["plan_sha256"]), save,
+                           managed=True, slot_guard=slot_guard)
+        except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError):
+            # Never continue on a failed precondition or uncertain ledger
+            # save; reconcile the actual journal before another invocation.
+            rows.append({"id": record_id, "target": row["target"],
+                         "status": "HOLD", "reason": "MANAGER_APPLY_CHECK_FAILED"})
+            status = "HOLD"
+            break
+        rows.append({"id": record_id, "target": row["target"], **result})
+        if result["status"] != "SUCCESS":
+            status = "HOLD"
+            break
+        applied += 1
+    return {"status": status, "records": rows, "report_only": not args.execute,
+            "applied": applied, "keep": policy["keep"]}
 
 
 def granted_operation(backend, data, args, grant, save):
@@ -2834,6 +3238,7 @@ def parser():
     r.add_argument("--role", choices=ROLES, required=True)
     r.add_argument("--pr", required=True, type=int)
     r.add_argument("--baseline-group")
+    r.add_argument("--managed", action="store_true", help="enlist a new ordinary profile in the enabled manager class")
     s = sub.add_parser("seal", help="record actual Cargo metadata after the normal build")
     s.add_argument("id")
     s.add_argument("--producer-sha", required=True)
@@ -2876,6 +3281,22 @@ def parser():
     x.add_argument("id")
     x.add_argument("--sha256", required=True)
     x.add_argument("--confirm", action="store_true")
+    m = sub.add_parser("manager-policy", help="inspect, enable or disable the exact reviewed class policy")
+    m.add_argument("operation", choices=("status", "enable", "disable"))
+    m.add_argument("--tool-sha256", help="exact independently reviewed verifier bytes; enable only")
+    k = sub.add_parser("manager-keep", help="assign a qualifying native release to one of three routine slots")
+    k.add_argument("slot", choices=MANAGER_SLOTS)
+    k.add_argument("id")
+    k.add_argument("--replace", help="explicit current slot ID, when replacing")
+    k = sub.add_parser("manager-release", help="release a completed candidate or owner-acceptance slot")
+    k.add_argument("slot", choices=("candidate", "owner-acceptance"))
+    k.add_argument("id")
+    w = sub.add_parser("sweep", help="report managed profiles; execute only with enabled exact class policy")
+    w.add_argument("--execute", action="store_true")
+    w.add_argument("--limit", type=int, default=MANAGER_BATCH_LIMIT,
+                   help="maximum successful retirements in one serial execution")
+    g = sub.add_parser("manager-slot", help="hold the cooperative slot around an ordinary guarded command")
+    g.add_argument("argv", nargs=argparse.REMAINDER)
     a = sub.add_parser("apply", help="disabled production draft; exact injected synthetic plan only")
     a.add_argument("id")
     a.add_argument("--plan-sha256", required=True)
@@ -2896,6 +3317,37 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
             need(args.confirm and valid_hex(args.plan_sha256, HEX64), "APPLY_CONFIRMATION_REQUIRED")
         if args.command == "report" and args.target:
             safe_rel(args.target)
+        if args.command == "manager-policy" and args.operation == "enable":
+            need(args.tool_sha256 == sha(Path(__file__).read_bytes()),
+                 "MANAGER_TOOL_REVISION_REQUIRED")
+        if args.command == "manager-slot":
+            command = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
+            need(bool(command), "MANAGER_SLOT_COMMAND_REQUIRED")
+            with manager_slot(backend) as (guard, fd):
+                guard()
+                # Keep the cooperative lock inherited by the direct child
+                # if this wrapper is interrupted. No shell or argv rewrite.
+                return subprocess.run(command, pass_fds=(fd,), check=False).returncode
+        if args.command == "sweep":
+            need(1 <= args.limit <= MANAGER_BATCH_LIMIT, "INVALID_MANAGER_BATCH_LIMIT")
+            if args.execute:
+                # Slot then registry is the only lock order for execution.
+                # A missing registry is disabled, not created by sweep.
+                with manager_slot(backend) as (guard, _):
+                    with registry(backend) as (data, save):
+                        need(manager_enabled(manager_policy(data)), "MANAGER_POLICY_DISABLED")
+                        need(backend.fixture_apply_allowed() or
+                             (backend.root == Path.home() / ".cache/bdrpg" and
+                              backend.fixture_toolchain_root is None and
+                              backend._fixture_process_proofs is None),
+                             "MANAGER_EXECUTION_SCOPE_UNAVAILABLE")
+                        backend._manager_execution = True
+                        try:
+                            result = manager_sweep(backend, data, args, save, guard)
+                        finally:
+                            backend._manager_execution = False
+                print(json.dumps(result, indent=2, sort_keys=True), file=stdout)
+                return 0 if result["status"] == "OK" else 1
         if getattr(args, "id", None):
             need(valid_hex(args.id, ID), "INVALID_RECORD_ID")
         review_digest = getattr(args, "process_review_sha256", None)
@@ -2911,7 +3363,8 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
             need(not review_token_stdin, "PROCESS_REVIEW_EXACT_ID_AND_DIGEST_REQUIRED")
         if args.command in ("authorize-review", "revoke-review"):
             need(args.confirm and valid_hex(args.sha256, HEX64), "PROCESS_REVIEW_CONFIRMATION_REQUIRED")
-        with registry(backend, create=args.command == "register") as (data, save):
+        with registry(backend, create=args.command == "register" or
+                      (args.command == "manager-policy" and args.operation == "enable")) as (data, save):
             if review_digest is not None:
                 # No other branch (including apply) receives a reviewed process
                 # grant. Consume before *any* record, source, clock or proof check.
@@ -2934,6 +3387,12 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                 result = public_process_grant(grant)
             elif args.command == "report":
                 result = report(backend, data, args)
+            elif args.command == "manager-policy":
+                result = set_manager_policy(data, args, save)
+            elif args.command in ("manager-keep", "manager-release"):
+                result = change_keep(backend, data, args, save)
+            elif args.command == "sweep":
+                result = manager_sweep(backend, data, args, save)
             elif args.command == "register":
                 need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
                      "UNRESOLVED_APPLY_ATTEMPT")
