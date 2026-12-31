@@ -390,14 +390,14 @@ ROOTS
     diff <(sha256sum answers.bend statements.bend subject.bend) <(head -n 3 histories.txt)
 )
 
-# SM1 (#163), not signed. The first two are the exact files that a signature would cover. The same
+# SM1 (#163). The first two are the exact files that the owner signed. The same
 # rules, with the answers in histories.txt.
 check_saved_mark() (
     cd verification/saved-mark-163 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
 2ddab6de280a312711d127eb60fffe8ad4ff103012704b215fd1479cccb78d8d  statements.bend
 7795a5c426093fd88e390c5d4abf4dc6cfe1c0162b9de432a24637b52f0529e4  subject.bend
-89bd5fe11ff8428df77024d9287e30556ae9c453fe1ec687f0b56d1287c4c494  SOURCES.sha256
+b4a8f38b601d31710dba8a060f64c53af1d15a98488e899484bc188ac1d216c7  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

@@ -1,6 +1,6 @@
 # Without the unsaved mark, everything is saved (#163)
 
-**Not signed.** Two Bend laws about a model of how the editor knows when to show its unsaved mark, both proved for every history. [SM1](laws/SM1.md) has the exact laws, what they leave out, and where the model and the editor differ. They prove nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 80 generated histories instead. The laws say that without the mark the project's file has everything in the project, and that the mark goes away again when everything is as it was saved. After a map was renamed, the second one says nothing until the next save.
+**Signed by the owner on 2026-12-31** ([comment](https://github.com/TrainerX493/BDRPG/pull/430#issuecomment-8239403473)). Two Bend laws about a model of how the editor knows when to show its unsaved mark, both proved for every history. [SM1](laws/SM1.md) has the exact laws, what they leave out, and where the model and the editor differ. They prove nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 80 generated histories instead. The laws say that without the mark the project's file has everything in the project, and that the mark goes away again when everything is as it was saved. After a map was renamed, the second one says nothing until the next save. Changing the laws, or a definition they use, needs a new signature.
 
 | File | Holds |
 | --- | --- |

@@ -1,6 +1,6 @@
 # SM1: without the unsaved mark, everything is saved
 
-**Not signed.** Two laws about a Bend model, both proved for every history. [The package](../README.md) has the proof and its checks.
+**Signed by the owner on 2026-12-31** ([comment](https://github.com/TrainerX493/BDRPG/pull/430#issuecomment-8239403473)), for the Bend model. Two laws, both proved for every history. [The package](../README.md) has the proof and its checks.
 
 ## In plain words
 
@@ -37,7 +37,7 @@ law the_mark_goes_away_again:
   {M.mark(M.run(start, home, history)) == False{} : Bool}
 ```
 
-A signature would cover exactly these files:
+The signature covers exactly these files:
 
 | File | SHA-256 |
 | --- | --- |

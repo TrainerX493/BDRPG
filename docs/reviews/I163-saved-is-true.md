@@ -2,7 +2,7 @@
 
 [PR #430](https://github.com/TrainerX493/BDRPG/pull/430) adds two Bend laws, [SM1](../../verification/saved-mark-163/laws/SM1.md), about the editor's unsaved mark: without it, the project's file has everything in the project, and it goes away again when everything is as it was saved, unless a map was renamed since. With them come their proof and a test that compares the real editor's `Session` with their model. It changes nothing in the editor. [#163](https://github.com/TrainerX493/BDRPG/issues/163) stays open. Claude Code wrote it.
 
-**Not signed yet.** The laws wait for the owner's signature. No fix below changed `statements.bend` or `subject.bend`, so their hashes on SM1's page are still those that R1 saw.
+**The owner signed both laws on 2026-12-31** ([comment](https://github.com/TrainerX493/BDRPG/pull/430#issuecomment-8239403473)), with the hashes of `statements.bend`, `subject.bend` and Bend 2.0.41's `base.bend`. None of them has changed since `3df206f9`, the commit that R1 reviewed.
 
 | Round | Reviewed commit | Verdict |
 |---|---|---|
@@ -20,6 +20,6 @@
 
 R1 found only Low, so the fixes had no reinspection. Nothing is deferred.
 
-**Before the merge:** the signature, and [#420](https://github.com/TrainerX493/BDRPG/pull/420). The page says that closing the window, New and Open enter a map name that is still being typed. That is true only with #420.
+[#420](https://github.com/TrainerX493/BDRPG/pull/420) was merged first. The page says that closing the window, New and Open enter a map name that is still being typed, and that is true since then.
 
 Methods and results: [the package](../../verification/saved-mark-163/README.md#checks) and [faults in the editor](evidence/2026-12-30-i163-saved-mark-law/README.md). Not covered: the Rust code by the proof itself, the dialogs and the bar, power loss, and other systems than Linux.
