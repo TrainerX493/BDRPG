@@ -9,7 +9,8 @@ mod ramp_fronts;
 use bdrpg::spatial::Side;
 use bevy_egui::egui::{Color32, ColorImage};
 pub(super) use orthographic::{
-    frame_selected_camera, render_orthographic, OrthographicCamera, OrthographicView,
+    frame_selected_camera, render_orthographic, render_orthographic_highlighted,
+    OrthographicCamera, OrthographicView,
 };
 use pitch::Pitch;
 use std::ops::Range;
