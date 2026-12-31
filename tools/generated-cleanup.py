@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Opt-in ledger and non-executing retirement plans for dedicated Cargo targets.
 
-Production apply is disabled in this draft. Only injected synthetic fixture
-backends may exercise guarded one-target application; no automatic cleanup or
-session-exit lease release. A plan is a snapshot, not permission.
+Ordinary reports and the legacy apply interface remain non-executing on
+production. An explicitly activated manager policy may sweep eligible new
+registered profiles after terminal handback. Process exit is not handback.
 """
 from __future__ import annotations
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import fcntl
 import hashlib
 import hmac
@@ -34,6 +34,9 @@ REGISTRY = "generated-retirement"
 ROLES = ("build", "control", "baseline")
 PROFILES = ("all", "dev", "release")
 HOLDS = ("prior-refusal", "protected", "unique", "unknown", "owner")
+MANAGER_SLOTS = ("baseline", "candidate", "owner-acceptance")
+MANAGER_DISPOSITIONS = ("pending", "retire", "kept", "baseline-replaced", "retained-unqualified")
+MANAGER_BATCH_LIMIT = 8
 MANIFESTS = ("Cargo.toml", "desktop/Cargo.toml")
 BRANCHES = ("master", "z-stack-evidence")
 TAG_SIGNATURE = b"Signature: 8a477f597d28d172789f06886806bc55"
@@ -252,10 +255,10 @@ class FixtureProcReader:
 
 
 class Backend:
-    """External facts, plus a deliberately disabled production apply runner.
+    """External facts and the guarded command runner.
 
-    Tests inject fixture facts and may explicitly opt a new synthetic cache
-    root into the actual pinned command runner. There is no CLI/env switch.
+    The legacy fixture apply capability is separate from the explicitly
+    enabled manager sweep. The latter is bound to its policy and held slot.
     """
     live_apply = False
 
@@ -272,6 +275,8 @@ class Backend:
              "INVALID_FIXTURE_PROCESS_PROOFS")
         self._fixture_proc_root = Path("/proc") if fixture_proc_root is None else Path(fixture_proc_root)
         self.fixture_process_proofs_used = set()
+        self._manager_execution = False
+        self._manager_slot_fd = None
 
     @property
     def fixture_process_proofs_sha256(self):
@@ -290,20 +295,32 @@ class Backend:
                 any(part.startswith(("review-i410-", "generated-cleanup-fixture-"))
                     for part in self.root.parts))
 
+    def manager_execution_allowed(self):
+        # Set only during an explicit, live policy-bound sweep under the
+        # private slot and registry locks. Never accept fixture process proof
+        # or an alternate cache root as a production capability.
+        return (self._manager_execution and self._manager_slot_fd is not None
+                and self.root == Path.home() / ".cache/bdrpg"
+                and self.fixture_toolchain_root is None
+                and self._fixture_process_proofs is None)
+
     def run_cleanup(self, argv, cwd, log):
-        """Execute only the pinned synthetic fixture plan; bound private merged logs."""
-        need(self.fixture_apply_allowed() and self.fixture_toolchain_root is not None,
-             "LIVE_APPLY_DISABLED")
+        """Execute the pinned plan; bound private merged logs."""
+        need((self.fixture_apply_allowed() and self.fixture_toolchain_root is not None)
+             or self.manager_execution_allowed(), "LIVE_APPLY_DISABLED")
         # The inherited process can have arbitrary Cargo configuration/target
         # overrides. The fixture runner uses the exact plan with minimal env.
         env = {key: os.environ[key] for key in ("HOME", "USER", "LOGNAME",
                "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS") if key in os.environ}
         env.update(PATH="/usr/bin:/bin", LC_ALL="C", LANG="C",
                    CARGO_TERM_COLOR="never", CARGO_TERM_PROGRESS_WHEN="never")
+        # The cleanup child inherits the cooperative slot as well. If the
+        # parent dies, its unresolved intent also interlocks the next launch.
+        pass_fds = () if self._manager_slot_fd is None else (self._manager_slot_fd,)
         try:
             with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                  start_new_session=True) as proc:
+                                  start_new_session=True, pass_fds=pass_fds) as proc:
                 total = 0
                 deadline = time.monotonic() + CLEAN_TIMEOUT
                 try:
@@ -614,6 +631,23 @@ class Backend:
             return "PROCESS_CHECK_UNAVAILABLE"
         return None
 
+    def manager_process_hold(self, paths):
+        """Ordinary, pinned live observation; no approved-process exceptions."""
+        try:
+            need(self._fixture_process_proofs is None, "MANAGER_ORDINARY_PROCESS_REQUIRED")
+            with live_proc_directory(ordinary=True) as fd:
+                reader = LiveProcReader(fd, ordinary=True)
+                # Two passes through the same pinned reader; a disappeared
+                # identity cannot silently reappear between observations.
+                for _ in range(2):
+                    final_reviewed_paths(paths, {}, reader, set(),
+                                         check_references=reader.check_references)
+        except Hold as error:
+            return str(error)
+        except (OSError, ValueError, TypeError, KeyError, UnicodeError):
+            return "PROCESS_CHECK_UNAVAILABLE"
+        return None
+
     def reviewed_process_scan(self, paths, proofs, check_live, final_context):
         """For a durably consumed exact review only; never authorizes a lease/apply."""
         try:
@@ -624,17 +658,27 @@ class Backend:
         except (OSError, ValueError, TypeError, KeyError, UnicodeError):
             raise Hold("PROCESS_CHECK_UNAVAILABLE") from None
 
-    def review_host(self):
-        """Fixed machine/namespace facts for a scoped review, no process inventory."""
+    def review_host(self, *, ordinary=False):
+        """Machine/namespace facts, not proof of complete host visibility."""
         try:
-            with live_proc_directory() as fd:
+            with live_proc_directory(ordinary=ordinary) as fd:
                 with proc_subdirectory(fd, ("sys", "kernel", "random")) as boot_fd:
                     boot_id = read_proc_text(boot_fd, "boot_id").removesuffix("\n")
                 with proc_subdirectory(fd, (str(os.getpid()), "ns")) as ns_fd:
                     pid_namespace = os.readlink("pid", dir_fd=ns_fd)
+                    mount_namespace = os.readlink("mnt", dir_fd=ns_fd) if ordinary else None
+                    user_namespace = os.readlink("user", dir_fd=ns_fd) if ordinary else None
                 need(valid_hex(boot_id, BOOT_ID) and PID_NAMESPACE.fullmatch(pid_namespace) is not None,
                      "PROCESS_REVIEW_HOST_IDENTITY_UNAVAILABLE")
-            return {"boot_id": boot_id, "pid_namespace": pid_namespace, "uid": os.getuid()}
+                observed = {"boot_id": boot_id, "pid_namespace": pid_namespace, "uid": os.getuid()}
+                if ordinary:
+                    need(re.fullmatch(r"mnt:\[[0-9]+\]", mount_namespace) is not None and
+                         re.fullmatch(r"user:\[[0-9]+\]", user_namespace) is not None,
+                         "MANAGER_HOST_CONTEXT_UNAVAILABLE")
+                    observed.update(mount_namespace=mount_namespace, user_namespace=user_namespace,
+                                    root_identity=identity(Path("/").lstat()),
+                                    cache_identity=identity(own_dir(self.root)))
+            return observed
         except (OSError, ValueError, UnicodeError):
             raise Hold("PROCESS_REVIEW_HOST_IDENTITY_UNAVAILABLE") from None
 
@@ -785,6 +829,13 @@ def target_state(backend, record, *, allow_absent=False, inspection=None, after_
              "INVALID_RUSTC_INFO")
         digest = hashlib.sha256()
         complement = hashlib.sha256()
+        # Manager execution may observe only a scoped in-place refresh of
+        # Cargo's generated rustc metadata during the normal command. These
+        # additional digests omit that one exact root file, never any profile
+        # path or sibling. The ordinary seal digest above remains unchanged.
+        normalized = hashlib.sha256()
+        normalized_complement = hashlib.sha256()
+        rustc_mark = None
         selected_paths = []
         selected_files = 0
         selected_inodes = set()
@@ -804,11 +855,15 @@ def target_state(backend, record, *, allow_absent=False, inspection=None, after_
                     item.st_mtime_ns, item.st_ctime_ns, item.st_nlink]
 
         def include(fields):
-            nonlocal selected_files
+            nonlocal selected_files, rustc_mark
             encoded = canonical(fields) + b"\n"
             digest.update(encoded)
             if inspection is not None:
                 rel, mode = fields[:2]
+                if rel == ".rustc_info.json":
+                    rustc_mark = fields
+                else:
+                    normalized.update(encoded)
                 inside = selected is None or rel == selected or rel.startswith(selected + "/")
                 if inside:
                     need(len(selected_paths) < MAX_CLEAN_PATHS, "CLEAN_PATH_LIMIT")
@@ -818,6 +873,8 @@ def target_state(backend, record, *, allow_absent=False, inspection=None, after_
                         selected_inodes.add(tuple(fields[2:4]))
                 elif rel != ".":
                     complement.update(encoded)
+                    if rel != ".rustc_info.json":
+                        normalized_complement.update(encoded)
                     if stat.S_ISREG(mode):
                         protected_inodes.add(tuple(fields[2:4]))
 
@@ -850,9 +907,19 @@ def target_state(backend, record, *, allow_absent=False, inspection=None, after_
         need(identity(target.lstat()) == identity(st), "TARGET_REPLACED")
         if inspection is not None:
             need(not (selected_inodes & protected_inodes), "PROTECTED_PROFILE_HARDLINK")
+            # Bind the observed metadata bytes to the descriptor-relative
+            # scan's regular, singly linked file. No moving-file snapshot.
+            need(rustc_mark is not None and
+                 metadata_fields(".rustc_info.json", os.stat(".rustc_info.json", dir_fd=target_fd,
+                                                             follow_symlinks=False)) == rustc_mark and
+                 sha(own_file(".rustc_info.json", dir_fd=target_fd)) == sha(rustc),
+                 "RUSTC_INFO_CHANGED_DURING_SCAN")
             inspection.update(paths=sorted(selected_paths), files=selected_files,
                               complement_sha256=complement.hexdigest(),
-                              marker_sha256=sha(marker), rustc_info_sha256=sha(rustc))
+                              marker_sha256=sha(marker), rustc_info_sha256=sha(rustc),
+                              metadata_without_rustc_sha256=normalized.hexdigest(),
+                              complement_without_rustc_sha256=normalized_complement.hexdigest(),
+                              rustc_info_mark=rustc_mark)
         return {"identity": identity(st), "profile_identity": identity(profile_st),
                 "marker_sha256": sha(marker), "rustc_info_sha256": sha(rustc),
                 "metadata_sha256": digest.hexdigest()}
@@ -1179,7 +1246,7 @@ def reviewed_relevant_path(paths, path):
     return False
 
 
-def verify_visible_proc_mount(mountinfo, device):
+def verify_visible_proc_mount(mountinfo, device, *, ordinary=False):
     """Reject restricted/ambiguous procfs views before an exact review scan."""
     mounts = []
     for line in mountinfo.splitlines():
@@ -1189,6 +1256,8 @@ def verify_visible_proc_mount(mountinfo, device):
         need(separator >= 6 and len(fields) == separator + 4, "PROCESS_CHECK_UNAVAILABLE")
         if fields[4] == "/proc":
             mounts.append((fields, separator))
+        elif ordinary:
+            need(not fields[4].startswith("/proc/"), "PROCESS_CHECK_UNAVAILABLE")
     need(len(mounts) == 1, "PROCESS_CHECK_UNAVAILABLE")
     fields, separator = mounts[0]
     need(fields[2] == device and fields[3] == "/" and fields[separator + 1] == "proc",
@@ -1199,7 +1268,7 @@ def verify_visible_proc_mount(mountinfo, device):
 
 
 @contextmanager
-def live_proc_directory():
+def live_proc_directory(*, ordinary=False):
     """Fixed actual procfs, pinned to the caller's PID namespace during a scan."""
     fd = os.open("/proc", FIXTURE_DIR_FLAGS)
     try:
@@ -1212,7 +1281,8 @@ def live_proc_directory():
             device = os.fstat(fd).st_dev
             with proc_subdirectory(fd, (str(os.getpid()),)) as self_fd:
                 verify_visible_proc_mount(read_proc_text(self_fd, "mountinfo"),
-                                          f"{os.major(device)}:{os.minor(device)}")
+                                          f"{os.major(device)}:{os.minor(device)}",
+                                          ordinary=ordinary)
 
         verify()
         yield fd
@@ -1240,15 +1310,15 @@ def proc_subdirectory(fd, parts):
         os.close(child)
 
 
-def read_proc_text(fd, name):
+def read_proc_text(fd, name, *, maximum=65536):
     """Bound dynamic procfs text. proc files report st_size=0, not empty content."""
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
     with os.fdopen(os.open(name, flags, dir_fd=fd), "rb") as stream:
         observed = os.fstat(stream.fileno())
         need(stat.S_ISREG(observed.st_mode) and observed.st_dev == os.fstat(fd).st_dev,
              "PROCESS_CHECK_UNAVAILABLE")
-        data = stream.read(65537)
-        need(len(data) <= 65536 and
+        data = stream.read(maximum + 1)
+        need(len(data) <= maximum and
              identity(os.fstat(stream.fileno())) == identity(observed) and
              identity(os.stat(name, dir_fd=fd, follow_symlinks=False)) == identity(observed),
              "PROCESS_CHECK_UNAVAILABLE")
@@ -1256,17 +1326,18 @@ def read_proc_text(fd, name):
 
 
 class LiveProcReader(FixtureProcReader):
-    """Pinned actual procfs metadata, only for the consumed-review path.
+    """Pinned actual procfs metadata for exact process observations.
 
-    No cmdline, environment, FD inventory or generic scope exemption. Repeated
-    same-UID enumeration allows transient exits but holds detected PID reuse,
-    credential/identity changes, unavailable metadata or directory aliases.
+    Ordinary manager checks additionally require readable credential and
+    open-file/mapping metadata; neither path reads cmdline or environment.
+    The separate consumed-review path retains its existing exact scope.
     """
 
-    def __init__(self, fd):
+    def __init__(self, fd, *, ordinary=False):
         super().__init__(Path("/proc"))
         self.fd = fd
         self.device = os.fstat(fd).st_dev
+        self.ordinary = ordinary
         self.directories = {}
         self.metadata_seen = {}
         self.gone = set()
@@ -1292,6 +1363,26 @@ class LiveProcReader(FixtureProcReader):
             except FileNotFoundError:
                 continue
             self.observe(name, st)
+            if self.ordinary:
+                # Nondumpable same-user tasks may have root-owned proc
+                # directories. Directory ownership alone cannot exclude them.
+                try:
+                    with proc_subdirectory(self.fd, (name,)) as fd:
+                        status = read_proc_text(fd, "status")
+                        match = re.search(r"^Uid:[ \t]+([0-9]+)[ \t]+([0-9]+)[ \t]+([0-9]+)[ \t]+([0-9]+)$",
+                                          status, re.MULTILINE)
+                        need(match is not None, "PROCESS_CHECK_UNAVAILABLE")
+                        ours = os.getuid() in map(int, match.groups())
+                        need(not ours or st.st_uid == os.getuid(), "PROCESS_CHECK_UNAVAILABLE")
+                        need(identity(os.fstat(fd)) == identity(st), "PROCESS_CHECK_UNAVAILABLE")
+                except FileNotFoundError:
+                    # Accept only a genuinely vanished entry. A partial
+                    # credential failure for a still-live task is a HOLD.
+                    try:
+                        os.stat(name, dir_fd=self.fd, follow_symlinks=False)
+                    except FileNotFoundError:
+                        continue
+                    raise Hold("PROCESS_CHECK_UNAVAILABLE") from None
             if st.st_uid == os.getuid():
                 current.add(name)
         # Exits are normal; a PID already observed and then absent may not
@@ -1361,6 +1452,47 @@ class LiveProcReader(FixtureProcReader):
             return path
 
 
+    def check_references(self, paths, proc):
+        """Only compare filesystem references in memory; never log a PID or path."""
+        with self.process_fd(proc) as (fd, st):
+            need(st.st_uid == os.getuid(), "PROCESS_CHECK_UNAVAILABLE")
+            # A different root/mount namespace could present an alias of the
+            # target instead of the path we compare. Treat it as unknown.
+            with proc_subdirectory(self.fd, (str(os.getpid()), "ns")) as own_ns:
+                with proc_subdirectory(fd, ("ns",)) as other_ns:
+                    need(os.readlink("mnt", dir_fd=own_ns) ==
+                         os.readlink("mnt", dir_fd=other_ns), "PROCESS_CHECK_UNAVAILABLE")
+            with proc_subdirectory(self.fd, (str(os.getpid()),)) as own_fd:
+                need(identity(os.stat("root", dir_fd=own_fd)) ==
+                     identity(os.stat("root", dir_fd=fd)), "PROCESS_CHECK_UNAVAILABLE")
+            with proc_subdirectory(fd, ("fd",)) as links:
+                names = os.listdir(links)
+                need(len(names) <= 4096 and all(n.isascii() and n.isdecimal() for n in names),
+                     "PROCESS_CHECK_UNAVAILABLE")
+                for name in names:
+                    observed = os.readlink(name, dir_fd=links)
+                    if observed.startswith("/"):
+                        need(".." not in Path(observed).parts, "PROCESS_CHECK_UNAVAILABLE")
+                        need(not reviewed_relevant_path(paths, Path(observed)),
+                             "RELEVANT_PROCESS_ACTIVE")
+                    else:
+                        # Kernel anonymous handles are not filesystem paths.
+                        need(observed.startswith(("socket:[", "pipe:[", "anon_inode:")),
+                             "PROCESS_CHECK_UNAVAILABLE")
+                need(set(os.listdir(links)) == set(names), "PROCESS_CHECK_UNAVAILABLE")
+            # A mapped build artifact can remain live after its fd is closed.
+            # Bounds or unavailable maps fail closed rather than assume idle.
+            for line in read_proc_text(fd, "maps", maximum=4 * 1024 * 1024).splitlines():
+                fields = line.split(None, 5)
+                need(len(fields) >= 5, "PROCESS_CHECK_UNAVAILABLE")
+                if len(fields) == 6 and fields[5].startswith("/"):
+                    need(".." not in Path(fields[5]).parts, "PROCESS_CHECK_UNAVAILABLE")
+                    need(not reviewed_relevant_path(paths, Path(fields[5])),
+                         "RELEVANT_PROCESS_ACTIVE")
+                elif len(fields) == 6:
+                    need(fields[5].startswith("["), "PROCESS_CHECK_UNAVAILABLE")
+
+
 def verify_reviewed_identities(backend, proofs, reader):
     """Every listed identity still matches, even with both links readable."""
     fields = ("pid", "uid", "ppid", "start_ticks", "comm", "cgroup")
@@ -1375,7 +1507,7 @@ def verify_reviewed_identities(backend, proofs, reader):
         need(all(after[k] == observed[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
 
 
-def final_reviewed_paths(paths, proofs, reader, used):
+def final_reviewed_paths(paths, proofs, reader, used, *, check_references=None):
     """After the last unit query, recheck identity and both links, including new tasks."""
     listed = {reader.root / str(pid) for pid in proofs}
 
@@ -1410,6 +1542,8 @@ def final_reviewed_paths(paths, proofs, reader, used):
                         denied = True
                     except FileNotFoundError:
                         missing = True
+                if check_references is not None and not (missing or denied):
+                    check_references(paths, proc)
                 after = reader.identity(proc) if proof is not None else reader.stat(proc)
                 need(all(before[k] == after[k] for k in fields), "PROCESS_REVIEW_IDENTITY_CHANGED")
                 if missing:
@@ -1746,7 +1880,8 @@ def validate_attempt(attempt, record):
     # Earlier draft journal receipts remain readable; only the new plan
     # format may produce an attempt with this fixture-process observation.
     need(isinstance(attempt, dict) and set(attempt) in
-         (keys, keys | {"fixture_process_proof_use"}) and
+         (keys, keys | {"fixture_process_proof_use"},
+          keys | {"fixture_process_proof_use", "manager_metadata"}) and
          attempt["id"] == record["id"] and valid_hex(attempt["attempt_id"], ID) and
          attempt["epoch"] == record["epoch"] and
          attempt["record_sha256"] == sha(canonical(record)) and
@@ -1765,6 +1900,13 @@ def validate_attempt(attempt, record):
          valid_hex(plan_data.get("tool_sha256"), HEX64) and
          sha(canonical({k: v for k, v in plan_data.items() if k != "plan_sha256"})) ==
          attempt["plan_sha256"], "INVALID_APPLY_PLAN")
+    if "manager_policy_sha256" in plan_data:
+        need(valid_hex(plan_data["manager_policy_sha256"], HEX64) and
+             record["profile"] in ("dev", "release") and "manager_metadata" in attempt,
+             "INVALID_MANAGER_APPLY_PLAN")
+        validate_manager_metadata(attempt)
+    else:
+        need("manager_metadata" not in attempt, "INVALID_MANAGER_APPLY_PLAN")
     proof_use = attempt.get("fixture_process_proof_use")
     proof_hash = plan_data.get("fixture_process_proofs_sha256")
     need((proof_use is None and proof_hash is None and "fixture_process_proof_use" not in attempt) or
@@ -1799,6 +1941,26 @@ def validate_attempt(attempt, record):
              integer(attempt["after"]["conservative_available_bytes"]), "INVALID_APPLY_SUCCESS")
     if attempt["stage"] == "REFUSED_PRE_APPLY":
         need(attempt["clean"] is None or not attempt["clean"]["started"], "INVALID_APPLY_ATTEMPT")
+
+
+def validate_manager_metadata(attempt):
+    metadata = attempt["manager_metadata"]
+    need(isinstance(metadata, dict) and set(metadata) ==
+         {"metadata_without_rustc_sha256", "complement_without_rustc_sha256",
+          "rustc_identity", "after_dryrun_sha256", "after_clean_sha256",
+          "after_clean_complement_sha256"} and
+         all(valid_hex(metadata[k], HEX64) for k in
+             ("metadata_without_rustc_sha256", "complement_without_rustc_sha256")) and
+         isinstance(metadata["rustc_identity"], list) and len(metadata["rustc_identity"]) == 4 and
+         all(integer(x) for x in metadata["rustc_identity"]) and
+         all(metadata[k] is None or valid_hex(metadata[k], HEX64) for k in
+             ("after_dryrun_sha256", "after_clean_sha256", "after_clean_complement_sha256")),
+         "INVALID_MANAGER_METADATA")
+    if attempt["stage"] in ("DRYRUN_OK", "STARTED", "SUCCESS"):
+        need(metadata["after_dryrun_sha256"] is not None, "MANAGER_DRYRUN_METADATA_MISSING")
+    if attempt["stage"] == "SUCCESS":
+        need(metadata["after_clean_sha256"] is not None and
+             metadata["after_clean_complement_sha256"] is not None, "MANAGER_CLEAN_METADATA_MISSING")
 
 
 def log_name(attempt, kind):
@@ -1884,7 +2046,7 @@ def public_process_grant(grant):
 
 
 def process_grants(data):
-    if data["version"] != 3:
+    if data["version"] < 3:
         data["version"] = 3
         data.setdefault("attempts", {})
         data["process_reviews"] = {}
@@ -1918,12 +2080,112 @@ def consume_process_grant(backend, data, record_id, operation, digest, activatio
     return grant
 
 
+def validate_manager_policy(policy, records):
+    need(isinstance(policy, dict) and set(policy) ==
+         {"enabled_tool_sha256", "host_context_sha256", "members", "keep"}
+         and all(policy[k] is None or valid_hex(policy[k], HEX64)
+                 for k in ("enabled_tool_sha256", "host_context_sha256"))
+         and isinstance(policy["members"], dict) and isinstance(policy["keep"], dict),
+         "INVALID_MANAGER_POLICY")
+    members = policy["members"]
+    for record_id, disposition in members.items():
+        need(record_id in records and disposition in MANAGER_DISPOSITIONS and
+             records[record_id]["profile"] in ("dev", "release"), "INVALID_MANAGED_RECORD")
+        if records[record_id]["role"] == "baseline":
+            need(records[record_id]["profile"] == "release" and
+                 records[record_id]["manifest"] == "desktop/Cargo.toml", "INVALID_MANAGED_BASELINE")
+        if disposition == "baseline-replaced":
+            need(records[record_id]["role"] == "baseline", "INVALID_MANAGED_BASELINE")
+        if disposition != "pending":
+            need(records[record_id]["lease"] == "handed-back", "INVALID_MANAGED_DISPOSITION")
+        if disposition == "retire":
+            need(records[record_id]["role"] != "baseline", "INVALID_MANAGED_BASELINE")
+    keep = policy["keep"]
+    need(set(keep) <= set(MANAGER_SLOTS) and
+         all(isinstance(v, str) and members.get(v) == "kept" for v in keep.values()) and
+         len(set(keep.values())) == len(keep) and
+         set(keep.values()) == {rid for rid, state in members.items() if state == "kept"},
+         "INVALID_MANAGER_RETENTION")
+    for slot, record_id in keep.items():
+        record = records[record_id]
+        need(record["role"] == ("baseline" if slot == "baseline" else "build") and
+             record["profile"] == "release" and record["manifest"] == "desktop/Cargo.toml",
+             "INVALID_MANAGER_RETENTION")
+
+
+def manager_policy(data):
+    return None if data is None else data.get("manager_policy")
+
+
+def manager_enabled(policy):
+    return (policy is not None and
+            policy["enabled_tool_sha256"] == sha(Path(__file__).read_bytes()))
+
+
+def check_manager_host(backend, policy):
+    """Match an independently verified host binding; never certify it here."""
+    expected = policy["host_context_sha256"]
+    if backend.fixture_apply_allowed():
+        need(expected is None, "MANAGER_HOST_CONTEXT_MISMATCH")
+        return
+    need(backend.root == Path.home() / ".cache/bdrpg" and valid_hex(expected, HEX64),
+         "MANAGER_HOST_CONTEXT_UNVERIFIED")
+    try:
+        observed = sha(canonical(backend.review_host(ordinary=True)))
+    except (Hold, OSError, ValueError, UnicodeError):
+        raise Hold("MANAGER_HOST_CONTEXT_UNAVAILABLE") from None
+    need(observed == expected, "MANAGER_HOST_CONTEXT_CHANGED")
+
+
+def set_manager_policy(backend, data, args, save):
+    if args.operation == "status":
+        need(args.tool_sha256 is None and args.host_context_sha256 is None,
+             "MANAGER_UNEXPECTED_TOOL_REVISION")
+        policy = manager_policy(data)
+        result = {"status": "ENABLED" if manager_enabled(policy) else "DISABLED",
+                  "policy": policy, "tool_sha256": sha(Path(__file__).read_bytes())}
+        if manager_enabled(policy):
+            try:
+                check_manager_host(backend, policy)
+            except Hold as error:
+                result.update(status="HOLD", reason=str(error))
+        return result
+    need(data is not None, "MANAGER_REGISTRY_UNAVAILABLE")
+    if args.operation == "enable":
+        expected = sha(Path(__file__).read_bytes())
+        need(args.tool_sha256 == expected, "MANAGER_TOOL_REVISION_REQUIRED")
+        # The activating manager obtains this digest independently from the
+        # trusted full-host execution environment. This tool does not emit or
+        # attest its own proposed binding; absent/changed context cannot enable.
+        check_manager_host(backend, {"host_context_sha256": args.host_context_sha256})
+        if data["version"] < 4:
+            process_grants(data)
+            data["version"] = 4
+            data["manager_policy"] = {"enabled_tool_sha256": None, "host_context_sha256": None,
+                                      "members": {}, "keep": {}}
+        data["manager_policy"].update(enabled_tool_sha256=expected,
+                                      host_context_sha256=args.host_context_sha256)
+    else:
+        need(args.tool_sha256 is None and args.host_context_sha256 is None,
+             "MANAGER_UNEXPECTED_TOOL_REVISION")
+        if manager_policy(data) is None:
+            return {"status": "DISABLED", "policy": None}
+        data["manager_policy"]["enabled_tool_sha256"] = None
+        data["manager_policy"]["host_context_sha256"] = None
+    save()
+    return {"status": "ENABLED" if manager_enabled(manager_policy(data)) else "DISABLED",
+            "policy": manager_policy(data)}
+
+
 def validate_registry(data):
     need(isinstance(data, dict) and type(data.get("version")) is int and
          ((data["version"] == 1 and set(data) == {"version", "records"}) or
           (data["version"] == 2 and set(data) == {"version", "records", "attempts"} and
            isinstance(data["attempts"], dict)) or
           (data["version"] == 3 and set(data) == {"version", "records", "attempts", "process_reviews"} and
+           isinstance(data["attempts"], dict) and isinstance(data["process_reviews"], dict)) or
+          (data["version"] == 4 and set(data) ==
+           {"version", "records", "attempts", "process_reviews", "manager_policy"} and
            isinstance(data["attempts"], dict) and isinstance(data["process_reviews"], dict))) and
          isinstance(data["records"], dict),
          "INVALID_REGISTRY")
@@ -1934,6 +2196,8 @@ def validate_registry(data):
         need(not any(contains(target, old) or contains(old, target) for old in targets),
              "OVERLAPPING_REGISTRATIONS")
         targets.append(target)
+    if data["version"] == 4:
+        validate_manager_policy(data["manager_policy"], data["records"])
     for record_id, attempt in data.get("attempts", {}).items():
         need(record_id in data["records"], "ORPHAN_APPLY_ATTEMPT")
         validate_attempt(attempt, data["records"][record_id])
@@ -2041,6 +2305,43 @@ def registry(backend, create=False):
         os.close(fd)
 
 
+@contextmanager
+def manager_slot(backend):
+    """One cooperative slot: take this before the registry lock.
+
+    A competing manager build or sweep does not wait or start another command.
+    An ordinary process check remains mandatory for each deletion, since the
+    owner's other tools need not participate in this cooperative lock.
+    """
+    directory, directory_st = checked_path(backend.root, REGISTRY)
+    need(stat.S_IMODE(directory_st.st_mode) == 0o700, "REGISTRY_NOT_PRIVATE")
+    chain = directory_chain(directory)
+    path = directory / "manager-slot"
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                 0o600)
+    try:
+        st = os.fstat(fd)
+        need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and st.st_nlink == 1 and
+             stat.S_IMODE(st.st_mode) == 0o600, "UNSAFE_MANAGER_SLOT")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Hold("MANAGER_SLOT_BUSY") from None
+
+        def guard():
+            named = path.lstat()
+            need(directory_chain(directory) == chain and
+                 identity(named) == identity(st) == identity(os.fstat(fd)) and
+                 stat.S_ISREG(named.st_mode) and named.st_uid == os.getuid() and
+                 named.st_nlink == 1 and stat.S_IMODE(named.st_mode) == 0o600,
+                 "MANAGER_SLOT_CHANGED")
+
+        guard()
+        yield guard, fd
+    finally:
+        os.close(fd)
+
+
 def register(backend, args, data):
     wt, dst = path_scope(args.worktree, args.target, args.manifest)
     need(integer(args.pr, 1) and args.pr != 391, "PROTECTED_OR_INVALID_PR")
@@ -2069,6 +2370,15 @@ def register(backend, args, data):
               "hold": None, "handback": None}
     check_source(backend, record)
     need(not os.path.lexists(backend.root / dst), "TARGET_APPEARED_DURING_REGISTRATION")
+    if getattr(args, "managed", False):
+        policy = manager_policy(data)
+        need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+        check_manager_host(backend, policy)
+        need(record["profile"] in ("dev", "release"), "MANAGER_PROFILE_REQUIRED")
+        if record["role"] == "baseline":
+            need(record["profile"] == "release" and record["manifest"] == "desktop/Cargo.toml",
+                 "INVALID_MANAGED_BASELINE")
+        policy["members"][record["id"]] = "pending"
     data["records"][record["id"]] = record
     return record
 
@@ -2088,13 +2398,23 @@ def check_seal(backend, record, state=None):
     need(all(current[k] == record["seal"][k] for k in fields), "TARGET_CHANGED_SINCE_SEAL")
 
 
-def plan(backend, record, worktree, master, evidence_tip, receipt, pr):
+def check_apply_seal(backend, record, state, observed_seal):
+    if observed_seal is None:
+        check_seal(backend, record, state)
+    else:
+        # Only the running managed attempt may supply the separately
+        # checked post-dry-run metadata snapshot. Do not rewrite the seal.
+        current = target_state(backend, record) if state is None else state
+        need(current == observed_seal, "TARGET_CHANGED_AFTER_DRYRUN")
+
+
+def plan(backend, record, worktree, master, evidence_tip, receipt, pr, *, managed_policy=None):
     profile = {"all": [], "dev": ["--profile", "dev"], "release": ["--release"]}[record["profile"]]
     target = backend.root / record["target"]
     manifest = worktree / record["manifest"]
     toolchain_root = backend.fixture_toolchain_root or backend.root
     rustup = (str(toolchain_root / "cargo/bin/rustup") if
-              backend.fixture_toolchain_root is not None else "rustup")
+              backend.fixture_toolchain_root is not None or managed_policy is not None else "rustup")
     base = ["systemd-run", "--user", "--scope", "-p", "MemoryMax=6G", "-p", "MemorySwapMax=0",
             "--", "env", "-u", "CARGO_TARGET_DIR", "-u", "CARGO_BUILD_TARGET_DIR",
             "-u", "CARGO_BUILD_BUILD_DIR", "-u", "CARGO_BUILD_TARGET",
@@ -2109,10 +2429,12 @@ def plan(backend, record, worktree, master, evidence_tip, receipt, pr):
              "dry_run_argv": [*base, "--dry-run"], "proposed_clean_argv": base,
              "source_head": receipt["source"]["head"]}
     # A #406 report-only digest cannot authorize this execution protocol.
-    if backend.live_apply is True:
+    if backend.live_apply is True or managed_policy is not None:
         exact["apply_protocol"] = APPLY_PROTOCOL
         exact["tool_sha256"] = sha(Path(__file__).read_bytes())
         exact["fixture_process_proofs_sha256"] = backend.fixture_process_proofs_sha256
+    if managed_policy is not None:
+        exact["manager_policy_sha256"] = sha(canonical(managed_policy))
     exact["plan_sha256"] = sha(canonical(exact))
     return exact
 
@@ -2293,13 +2615,15 @@ class LiveReviewedAttempt:
         self.remaining -= 1
 
 
-def report(backend, data, args, *, own_attempt=None, process_review=None):
+def report(backend, data, args, *, own_attempt=None, process_review=None,
+           managed=False, keep_check=None, observed_seal=None):
     now = backend.now()
     # A fresh host has not opted in. Do not probe even free space there.
     free = None if data is None else backend.free_space()
     rows = []
     records = {} if data is None else data["records"]
     attempts = {} if data is None else data.get("attempts", {})
+    policy = manager_policy(data)
     baselines = {}
     for record in records.values():
         if record["role"] == "baseline" and record["handback"] is not None:
@@ -2318,9 +2642,22 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
             if attempt is not None and record["id"] != own_attempt:
                 row["attempt"] = public_attempt(attempt)
                 if attempt["stage"] == "SUCCESS":
-                    verify_completed(backend, record, attempt)
-                    rows.append({**row, "status": "ABSENT", "reason": "APPLIED",
-                                 "attempt": public_attempt(attempt)})
+                    reason = "APPLIED_RECEIPT_UNAVAILABLE"
+                    try:
+                        verify_completed(backend, record, attempt, check_current=False)
+                        reason = "APPLIED_LATER_DRIFT"
+                        postcondition(backend, record, attempt["protection"],
+                                      attempt.get("manager_metadata"), replay=True)
+                        rows.append({**row, "status": "ABSENT", "reason": "APPLIED"})
+                    except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError) as error:
+                        if not managed:
+                            raise
+                        # Terminal journal success is immutable; separately
+                        # disclose missing receipts or drift. Neither is
+                        # authority to clean that scope a second time.
+                        rows.append({**row, "status": "COMPLETED", "reason": reason,
+                                     "observation": str(error) if isinstance(error, Hold) else
+                                                    "COMPLETION_CHECK_UNAVAILABLE"})
                 else:
                     rows.append({**row, "status": "HOLD", "reason": "APPLY_" + attempt["stage"],
                                  "attempt": public_attempt(attempt)})
@@ -2331,7 +2668,29 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
             need(record["lease"] == "handed-back", "ACTIVE_LEASE")
             need(record["seal"] is not None and record["seal"]["epoch"] == record["epoch"],
                  "UNSEALED_GENERATION")
-            if record["role"] == "baseline":
+            member = policy is not None and record["id"] in policy["members"]
+            if managed:
+                need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+                check_manager_host(backend, policy)
+                need(member, "NOT_MANAGED_NO_INSPECTION")
+                if keep_check is None:
+                    disposition = policy["members"][record["id"]]
+                    need(disposition != "pending", "MANAGER_TERMINAL_DISPOSITION_REQUIRED")
+                    need(disposition != "kept", "MANAGER_KEEP_SLOT")
+                    need(disposition != "retained-unqualified", "MANAGER_RETIRED_SLOT_UNQUALIFIED")
+                    need(disposition in ("retire", "baseline-replaced"), "INVALID_MANAGED_DISPOSITION")
+                    if record["role"] == "baseline":
+                        need(disposition == "baseline-replaced", "KEEP_MANAGED_BASELINE_UNTIL_REPLACED")
+                        replacement = qualify_keep(backend, data, policy["keep"].get("baseline"),
+                                                   "baseline", own_attempt=own_attempt)
+                        newer_baseline(backend, record, replacement)
+                else:
+                    need(keep_check == record["id"] == args.id and
+                         policy["members"][record["id"]] in ("pending", "kept"),
+                         "MANAGER_KEEP_SCOPE_MISMATCH")
+            else:
+                need(not member, "MANAGER_SWEEP_REQUIRED")
+            if not managed and record["role"] == "baseline":
                 latest = baselines.get(record["baseline_group"]) == (
                     record["handback"]["completed_at"], record["id"])
                 raise Hold("KEEP_LATEST_BASELINE" if latest else "KEEP_HISTORICAL_BASELINE")
@@ -2340,17 +2699,18 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
             if state is None:
                 rows.append({**row, "status": "ABSENT", "reason": "TARGET_OR_PROFILE_ABSENT"})
                 continue
-            check_seal(backend, record, state)
+            check_apply_seal(backend, record, state, observed_seal)
             # Native release executables can be exact historical/baseline
             # evidence, even if misclassified as build/control. Hold them all
             # pending a separately reviewed replacement/removal disposition.
             native = backend.root / record["target"] / "release/bdrpg-editor"
-            need(record["profile"] == "dev" or not os.path.lexists(native),
+            need(managed or record["profile"] == "dev" or not os.path.lexists(native),
                  "KEEP_NATIVE_RELEASE_EXECUTABLE")
             need(not any(r["lease"] == "active" for r in records.values()
                          if r["id"] != record["id"]), "OTHER_ACTIVE_LEASE")
             if process_review is None:
-                reason = backend.process_hold([worktree, backend.root / record["target"]])
+                scan = backend.manager_process_hold if managed else backend.process_hold
+                reason = scan([worktree, backend.root / record["target"]])
                 need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
             else:
                 need(args.id == record["id"] == process_review.record["id"], "PROCESS_REVIEW_BINDING_MISMATCH")
@@ -2368,10 +2728,11 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
             need(backend.ref("master") == master and
                  pr_facts(backend, record["pr"]) == pr, "LIVE_REFS_CHANGED_DURING_CHECK")
             check_source(backend, record)
-            check_seal(backend, record)
+            check_apply_seal(backend, record, None, observed_seal)
             if process_review is None:
-                reason = backend.process_hold([worktree, backend.root / record["target"]])
-                need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+                if not managed:
+                    reason = scan([worktree, backend.root / record["target"]])
+                    need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
             else:
                 process_review.scan()
             if process_review is None:
@@ -2381,6 +2742,10 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
                 free = backend.free_space()
                 conservative = free.get("conservative_available_bytes")
                 need(integer(conservative) and conservative >= FLOOR, "FREE_SPACE_GUARD_UNAVAILABLE")
+                if managed:
+                    # No remote/free-space query after this final observation.
+                    reason = scan([worktree, backend.root / record["target"]])
+                    need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
             else:
                 # The exact single-row reviewed report verified the full live
                 # context and final space inside its second pinned scan, then
@@ -2388,8 +2753,13 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
                 need(process_review.remaining == 0, "PROCESS_REVIEW_ATTEMPT_INCOMPLETE")
                 process_review.check_gate()
                 free = process_review.context["free"]
-            row.update(status="ELIGIBLE", reason="VERIFIED_REPORT_ONLY",
-                       **plan(backend, record, worktree, master, evidence_tip, receipt, pr))
+            if keep_check is not None:
+                row.update(status="QUALIFIED_KEEP", reason="VERIFIED_TERMINAL_KEEP",
+                           merge_commit=pr["merge_commit_sha"])
+            else:
+                row.update(status="ELIGIBLE", reason="VERIFIED_REPORT_ONLY",
+                           **plan(backend, record, worktree, master, evidence_tip, receipt, pr,
+                                  managed_policy=policy if managed else None))
             if process_review is not None:
                 row.update(reason="VERIFIED_REVIEWED_REPORT_ONLY",
                            process_review_sha256=process_review.grant["review_sha256"],
@@ -2404,7 +2774,8 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
     # candidate command plans if that bound is unavailable or unsafe.
     # Reviewed reports are exact-id only; the final sample was inside their
     # pinned process scan. Keep the normal aggregate guard on all ordinary reports.
-    if process_review is None and any(row["status"] == "ELIGIBLE" for row in rows):
+    if process_review is None and any(row["status"] in ("ELIGIBLE", "QUALIFIED_KEEP")
+                                      for row in rows):
         try:
             free = backend.free_space()
         except (Hold, OSError, ValueError, TypeError):
@@ -2412,11 +2783,12 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
         conservative = free.get("conservative_available_bytes") if isinstance(free, dict) else None
         if not integer(conservative) or conservative < FLOOR:
             for row in rows:
-                if row["status"] == "ELIGIBLE":
+                if row["status"] in ("ELIGIBLE", "QUALIFIED_KEEP"):
                     for key in ("master", "evidence_tip", "receipt_sha256", "evidence_pin",
                                 "pr_head", "merge_commit", "cwd", "dry_run_argv",
                                 "proposed_clean_argv", "source_head", "plan_sha256",
-                                "apply_protocol", "tool_sha256", "fixture_process_proofs_sha256"):
+                                "apply_protocol", "tool_sha256", "fixture_process_proofs_sha256",
+                                "manager_policy_sha256"):
                         row.pop(key, None)
                     row.update(status="HOLD", reason="FREE_SPACE_GUARD_UNAVAILABLE")
     if not rows and (args.id or args.target):
@@ -2424,6 +2796,107 @@ def report(backend, data, args, *, own_attempt=None, process_review=None):
                      "reason": "NOT_REGISTERED_NO_INSPECTION"})
     return {"status": "DISABLED" if data is None else "OK", "records": rows,
             "free_space": free, "report_only": True}
+
+def qualify_keep(backend, data, record_id, slot, *, own_attempt=None):
+    policy = manager_policy(data)
+    need(isinstance(record_id, str) and record_id in data["records"] and
+         policy["members"].get(record_id) in ("pending", "kept"), "UNKNOWN_MANAGED_KEEP")
+    record = data["records"][record_id]
+    need(record["profile"] == "release" and record["manifest"] == "desktop/Cargo.toml" and
+         record["role"] == ("baseline" if slot == "baseline" else "build"),
+         "MANAGER_KEEP_REQUIRES_NATIVE_RELEASE")
+    row = report(backend, data, argparse.Namespace(id=record_id, target=None),
+                 managed=True, keep_check=record_id, own_attempt=own_attempt)["records"][0]
+    need(row["status"] == "QUALIFIED_KEEP", row["reason"])
+    # report verified the entire sealed target, including every regular
+    # descendant. Require the actual native executable rather than an ID or
+    # role alone, and recheck the seal after inspecting it.
+    native = backend.root / record["target"] / "release/bdrpg-editor"
+    st = native.lstat()
+    need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and
+         st.st_mode & stat.S_IXUSR, "MANAGER_KEEP_REQUIRES_NATIVE_RELEASE")
+    check_seal(backend, record)
+    if slot == "baseline":
+        need(record["source"]["tree"] ==
+             backend.commit(backend.root / record["worktree"], row["merge_commit"])["tree"],
+             "MANAGER_BASELINE_NOT_INTEGRATED_SOURCE")
+    return record
+
+
+def integrated_baseline_merge(backend, record, worktree, master):
+    pr = pr_facts(backend, record["pr"])
+    need(pr["merged"] and pr["state"] == "closed" and
+         record["handback"]["pr_head"] == pr["head"]["sha"], "MANAGER_BASELINE_PR_CHANGED")
+    source_recoverable(backend, record, worktree, pr, master)
+    merge = pr["merge_commit_sha"]
+    need(record["source"]["tree"] == backend.commit(worktree, merge)["tree"],
+         "MANAGER_BASELINE_NOT_INTEGRATED_SOURCE")
+    return merge
+
+
+def newer_baseline(backend, old, new):
+    """Order integrated revisions, including exact squash-trial equivalents."""
+    need(old["baseline_group"] == new["baseline_group"] and
+         old["source"]["pin"] == new["source"]["pin"] and old["manifest"] == new["manifest"],
+         "MANAGER_BASELINE_NOT_NEWER_COMPATIBLE")
+    worktree = backend.root / new["worktree"]
+    master = backend.ref("master")
+    before = integrated_baseline_merge(backend, old, worktree, master)
+    after = integrated_baseline_merge(backend, new, worktree, master)
+    need(before != after and backend.ancestor(worktree, before, after) and
+         backend.ref("master") == master, "MANAGER_BASELINE_NOT_NEWER_COMPATIBLE")
+
+
+def retire_slot(backend, data, slot, previous):
+    """Free the slot, never turn a stale/missing former keep into a deletion."""
+    policy = manager_policy(data)
+    try:
+        qualify_keep(backend, data, previous, slot)
+    except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError):
+        policy["members"][previous] = "retained-unqualified"
+    else:
+        policy["members"][previous] = "baseline-replaced" if slot == "baseline" else "retire"
+
+
+def terminal_disposition(backend, data, record, args):
+    """Called under the registry and slot lock, before saving lease + disposition."""
+    policy = manager_policy(data)
+    disposition = args.manager_disposition
+    need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+    check_manager_host(backend, policy)
+    rid = record["id"]
+    need(policy["members"].get(rid) == "pending" and disposition is not None,
+         "MANAGER_TERMINAL_DISPOSITION_REQUIRED")
+    if disposition == "retire":
+        need(record["role"] != "baseline" and args.replace is None, "INVALID_MANAGED_BASELINE")
+        policy["members"][rid] = "retire"
+        return
+    previous = policy["keep"].get(disposition)
+    need(previous == args.replace, "MANAGER_KEEP_REPLACEMENT_REQUIRED")
+    new = qualify_keep(backend, data, rid, disposition)
+    if previous is not None:
+        if disposition == "baseline":
+            newer_baseline(backend, data["records"][previous], new)
+        retire_slot(backend, data, disposition, previous)
+    policy["members"][rid] = "kept"
+    policy["keep"][disposition] = rid
+
+
+def change_keep(backend, data, args, save, slot_guard):
+    policy = manager_policy(data)
+    need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+    check_manager_host(backend, policy)
+    need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
+         "UNRESOLVED_APPLY_ATTEMPT")
+    need(args.slot != "baseline" and policy["keep"].get(args.slot) == args.id,
+         "MANAGER_KEEP_SLOT_MISMATCH")
+    retire_slot(backend, data, args.slot, args.id)
+    del policy["keep"][args.slot]
+    slot_guard()
+    save()
+    return {"status": "OK", "keep": policy["keep"],
+            "disposition": policy["members"][args.id]}
+
 
 PLAN_FIELDS = ("record_sha256", "epoch", "master", "evidence_tip", "receipt_sha256",
                "evidence_pin", "pr_head", "merge_commit", "cwd", "dry_run_argv",
@@ -2464,10 +2937,10 @@ def parent_chain(backend, record):
     return sha(canonical([directory_chain(path) for path in paths]))
 
 
-def clean_scope_snapshot(backend, record):
+def clean_scope_snapshot(backend, record, *, observed_seal=None, manager_metadata=None):
     details = {}
     observed = target_state(backend, record, inspection=details)
-    check_seal(backend, record, observed)
+    check_apply_seal(backend, record, observed, observed_seal)
     need(details["files"] > 0, "NO_CLEAN_FILE_PROOF")
     protection = {
         "parent_chain_sha256": parent_chain(backend, record),
@@ -2479,16 +2952,49 @@ def clean_scope_snapshot(backend, record):
         "files": details["files"],
         "path_count": len(details["paths"]),
     }
+    if manager_metadata is not None:
+        mark = details["rustc_info_mark"]
+        manager_metadata.update(metadata_without_rustc_sha256=details["metadata_without_rustc_sha256"],
+                                complement_without_rustc_sha256=details["complement_without_rustc_sha256"],
+                                rustc_identity=mark[1:4] + [mark[-1]])
     return protection, details["paths"]
 
 
-def quick_apply_gate(backend, record, protection, save, expected_tool):
+def dryrun_metadata(backend, record, protection, metadata):
+    """Observe exactly the in-place Cargo-generated file refresh, if any.
+
+    Do not reseal or rewrite any original receipt. The entire selected and
+    unselected tree is still compared with the pre-dry-run snapshot except
+    size/timestamps/content of the one regular, validated Cargo metadata
+    file, whose inode, mode and link count must match.
+    """
+    details = {}
+    state = target_state(backend, record, inspection=details)
+    need(parent_chain(backend, record) == protection["parent_chain_sha256"] and
+         sha(canonical(directory_chain(selected_root(backend, record)))) ==
+         protection["selected_chain_sha256"] and
+         state["identity"] == record["seal"]["identity"] and
+         state["profile_identity"] == record["seal"]["profile_identity"] and
+         details["marker_sha256"] == protection["marker_sha256"] and
+         details["files"] == protection["files"] and
+         len(details["paths"]) == protection["path_count"] and
+         sha(canonical(details["paths"])) == protection["paths_sha256"] and
+         details["metadata_without_rustc_sha256"] == metadata["metadata_without_rustc_sha256"] and
+         details["complement_without_rustc_sha256"] == metadata["complement_without_rustc_sha256"] and
+         details["rustc_info_mark"][1:4] + [details["rustc_info_mark"][-1]] ==
+         metadata["rustc_identity"], "MANAGER_PROTECTED_OUTPUT_CHANGED")
+    metadata["after_dryrun_sha256"] = details["rustc_info_sha256"]
+    return state, {**protection, "complement_sha256": details["complement_sha256"],
+                   "rustc_info_sha256": details["rustc_info_sha256"]}
+
+
+def quick_apply_gate(backend, record, protection, save, expected_tool, observed_seal=None):
     # Full local validation after the live proof; no network from here.
     # Normal Cargo re-resolves paths: this is cooperative quiescence, not a
     # guarantee against an uncooperative same-UID rename after validation.
     save.lock_guard()
     check_source(backend, record)
-    current, _ = clean_scope_snapshot(backend, record)
+    current, _ = clean_scope_snapshot(backend, record, observed_seal=observed_seal)
     need(current == protection, "APPLY_SCOPE_CHANGED")
 
 
@@ -2568,7 +3074,7 @@ def validate_clean_output(raw, backend, record, count):
     clean_summary(lines[1], "Removed", count)
 
 
-def postcondition(backend, record, protection):
+def postcondition(backend, record, protection, manager_metadata=None, *, replay=False):
     check_source(backend, record)
     need(parent_chain(backend, record) == protection["parent_chain_sha256"], "APPLY_PARENT_CHAIN_CHANGED")
     target = backend.root / record["target"]
@@ -2577,9 +3083,25 @@ def postcondition(backend, record, protection):
     else:
         after = {}
         target_state(backend, record, inspection=after, after_clean=True)
-        need(after["complement_sha256"] == protection["complement_sha256"] and
-             after["marker_sha256"] == protection["marker_sha256"] and
-             after["rustc_info_sha256"] == protection["rustc_info_sha256"], "PROTECTED_OUTPUT_CHANGED")
+        if manager_metadata is None:
+            need(after["complement_sha256"] == protection["complement_sha256"] and
+                 after["marker_sha256"] == protection["marker_sha256"] and
+                 after["rustc_info_sha256"] == protection["rustc_info_sha256"],
+                 "PROTECTED_OUTPUT_CHANGED")
+        else:
+            mark = after["rustc_info_mark"]
+            need(after["complement_without_rustc_sha256"] ==
+                 manager_metadata["complement_without_rustc_sha256"] and
+                 after["marker_sha256"] == protection["marker_sha256"] and
+                 mark[1:4] + [mark[-1]] == manager_metadata["rustc_identity"],
+                 "MANAGER_PROTECTED_OUTPUT_CHANGED")
+            if replay:
+                need(after["rustc_info_sha256"] == manager_metadata["after_clean_sha256"] and
+                     after["complement_sha256"] == manager_metadata["after_clean_complement_sha256"],
+                     "MANAGER_CLEAN_METADATA_CHANGED")
+            else:
+                manager_metadata["after_clean_sha256"] = after["rustc_info_sha256"]
+                manager_metadata["after_clean_complement_sha256"] = after["complement_sha256"]
 
 
 def private_log_dir(backend, *, create=False):
@@ -2645,19 +3167,27 @@ def public_attempt(attempt):
                                      "before", "after", "dryrun", "clean")}
     if "fixture_process_proof_use" in attempt:
         public["fixture_process_proof_use"] = attempt["fixture_process_proof_use"]
+    if "manager_metadata" in attempt:
+        public["metadata_refresh"] = {
+            "before_sha256": attempt["protection"]["rustc_info_sha256"],
+            "after_dryrun_sha256": attempt["manager_metadata"]["after_dryrun_sha256"],
+            "after_clean_sha256": attempt["manager_metadata"]["after_clean_sha256"]}
     return public
 
 
-def verify_completed(backend, record, attempt):
+def verify_completed(backend, record, attempt, *, check_current=True):
     need(attempt["stage"] == "SUCCESS", "APPLY_NOT_COMPLETE")
     read_apply_log(backend, attempt, "dryrun")
     read_apply_log(backend, attempt, "clean")
-    postcondition(backend, record, attempt["protection"])
+    if check_current:
+        postcondition(backend, record, attempt["protection"], attempt.get("manager_metadata"), replay=True)
 
 
-def current_apply_plan(backend, data, record, expected, own_attempt=None):
+def current_apply_plan(backend, data, record, expected, own_attempt=None,
+                       *, managed=False, observed_seal=None):
     query = argparse.Namespace(id=record["id"], target=None)
-    current = report(backend, data, query, own_attempt=own_attempt)
+    current = report(backend, data, query, own_attempt=own_attempt, managed=managed,
+                     observed_seal=observed_seal)
     row = current["records"][0]
     need(row["status"] == "ELIGIBLE", row["reason"])
     need(row["plan_sha256"] == expected and row.get("apply_protocol") == APPLY_PROTOCOL and
@@ -2665,12 +3195,14 @@ def current_apply_plan(backend, data, record, expected, own_attempt=None):
          row.get("fixture_process_proofs_sha256") == backend.fixture_process_proofs_sha256,
          "APPLY_PLAN_CHANGED_OR_NOT_EXECUTABLE")
     fields = {k: row[k] for k in PLAN_FIELDS}
+    if managed:
+        fields["manager_policy_sha256"] = row["manager_policy_sha256"]
     need(valid_space(current["free_space"]) and
          integer(current["free_space"]["conservative_available_bytes"], FLOOR), "FREE_SPACE_GUARD_UNAVAILABLE")
     return fields, current["free_space"]
 
 
-def apply(backend, data, record, args, save):
+def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
     expected = args.plan_sha256
     attempts = data.get("attempts", {})
     old = attempts.get(record["id"])
@@ -2682,8 +3214,18 @@ def apply(backend, data, record, args, save):
         return {"status": "SUCCESS", "reason": "APPLIED_REPLAY", "attempt": public_attempt(old)}
     need(not any(a["stage"] in INTERLOCK_STAGES for a in attempts.values()),
          "UNRESOLVED_APPLY_ATTEMPT")
-    plan_data, free = current_apply_plan(backend, data, record, expected)
-    protection, expected_paths = clean_scope_snapshot(backend, record)
+    if managed:
+        need(slot_guard is not None and backend._manager_slot_fd is not None,
+             "MANAGER_SLOT_REQUIRED")
+        slot_guard()
+        need((backend.manager_execution_allowed() or backend.fixture_apply_allowed()) and
+             manager_enabled(manager_policy(data)), "MANAGER_POLICY_DISABLED")
+    plan_data, free = current_apply_plan(backend, data, record, expected, managed=managed)
+    metadata = ({"after_dryrun_sha256": None, "after_clean_sha256": None,
+                 "after_clean_complement_sha256": None} if managed else None)
+    protection, expected_paths = clean_scope_snapshot(backend, record, manager_metadata=metadata)
+    gate_protection = protection
+    observed_seal = None
     now = backend.now()
     attempt = {
         "id": record["id"], "attempt_id": uuid.uuid4().hex, "epoch": record["epoch"],
@@ -2692,6 +3234,8 @@ def apply(backend, data, record, args, save):
         "before": free, "after": None, "dryrun": None, "clean": None, "protection": protection,
         "fixture_process_proof_use": backend.fixture_process_proof_use(),
     }
+    if managed:
+        attempt["manager_metadata"] = metadata
     # v1 remains byte-for-byte read compatible. Migrate only on an explicit
     # eligible attempt. The existing registration, epoch and commitment stay.
     if data["version"] == 1:
@@ -2700,6 +3244,7 @@ def apply(backend, data, record, args, save):
     attempts[record["id"]] = attempt
     save()
     launched = False
+    dry_launched = False
 
     def record_process_proof_use():
         # The approved private manifest is bound to the plan. Only the
@@ -2710,9 +3255,28 @@ def apply(backend, data, record, args, save):
         attempt["fixture_process_proof_use"] = current
 
     def gate(before_clean=False):
-        quick_apply_gate(backend, record, protection, save, plan_data["tool_sha256"])
-        reason = backend.process_hold([backend.root / record["worktree"], backend.root / record["target"]])
-        need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+        replacement = None
+        if managed:
+            slot_guard()
+            need(manager_enabled(manager_policy(data)) and
+                 sha(canonical(manager_policy(data))) == plan_data["manager_policy_sha256"],
+                 "MANAGER_POLICY_CHANGED")
+            check_manager_host(backend, manager_policy(data))
+            if record["role"] == "baseline":
+                replacement_id = manager_policy(data)["keep"].get("baseline")
+                need(replacement_id is not None, "MANAGER_REPLACEMENT_MISSING")
+                replacement = qualify_keep(backend, data, replacement_id, "baseline",
+                                            own_attempt=record["id"])
+                newer_baseline(backend, record, replacement)
+        quick_apply_gate(backend, record, gate_protection, save, plan_data["tool_sha256"],
+                         observed_seal)
+        paths = [backend.root / record["worktree"], backend.root / record["target"]]
+        if replacement is not None:
+            paths.extend((backend.root / replacement["worktree"], backend.root / replacement["target"]))
+        scan = backend.manager_process_hold if managed else backend.process_hold
+        if not managed:
+            reason = scan(paths)
+            need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
         space = backend.free_space()
         need(valid_space(space) and integer(space["conservative_available_bytes"], FLOOR),
              "FREE_SPACE_GUARD_UNAVAILABLE")
@@ -2720,7 +3284,17 @@ def apply(backend, data, record, args, save):
         if before_clean:
             attempt["before"] = space
         save()
-        last_identity_gate(backend, record, protection, save, plan_data["tool_sha256"])
+        if replacement is not None:
+            check_source(backend, replacement)
+            check_seal(backend, replacement)
+        last_identity_gate(backend, record, gate_protection, save, plan_data["tool_sha256"])
+        if managed:
+            slot_guard()
+            reason = scan(paths)
+            need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+            check_manager_host(backend, manager_policy(data))
+            last_identity_gate(backend, record, gate_protection, save, plan_data["tool_sha256"])
+            slot_guard()
         need(backend.fixture_process_proofs_sha256 == plan_data["fixture_process_proofs_sha256"],
              "FIXTURE_PROCESS_PROOF_SET_CHANGED")
 
@@ -2732,11 +3306,23 @@ def apply(backend, data, record, args, save):
 
     try:
         # Re-evaluate complete live proof even after journalling the intent.
-        current_apply_plan(backend, data, record, expected, own_attempt=record["id"])
-        dry = run_logged(backend, attempt, "dryrun", plan_data, save, gate)
+        current_apply_plan(backend, data, record, expected, own_attempt=record["id"], managed=managed)
+        def dry_gate():
+            nonlocal dry_launched
+            gate()
+            dry_launched = True
+
+        dry = run_logged(backend, attempt, "dryrun", plan_data, save, dry_gate)
         validate_dryrun(dry, expected_paths, protection["files"], selected_root(backend, record))
+        if managed:
+            slot_guard()
+            check_source(backend, record)
+            observed_seal, gate_protection = dryrun_metadata(backend, record, protection, metadata)
+            slot_guard()
         transition("DRYRUN_OK", "EXACT_DRYRUN_VERIFIED")
-        current, free = current_apply_plan(backend, data, record, expected, own_attempt=record["id"])
+        current, free = current_apply_plan(backend, data, record, expected,
+                                           own_attempt=record["id"], managed=managed,
+                                           observed_seal=observed_seal)
         need(current == plan_data, "APPLY_PLAN_CHANGED")
         attempt["before"] = free
         transition("STARTED", "CLEAN_INTENT_PERSISTED")
@@ -2748,11 +3334,15 @@ def apply(backend, data, record, args, save):
 
         cleaned = run_logged(backend, attempt, "clean", plan_data, save, clean_gate)
         validate_clean_output(cleaned, backend, record, protection["files"])
-        postcondition(backend, record, protection)
+        if managed:
+            slot_guard()
+        postcondition(backend, record, protection, metadata)
         after = backend.free_space()
         need(valid_space(after) and integer(after["conservative_available_bytes"], FLOOR),
              "AFTER_SPACE_GUARD_UNAVAILABLE")
         attempt["after"] = after
+        if managed:
+            slot_guard()
         transition("SUCCESS", "APPLIED")
         return {"status": "SUCCESS", "reason": "APPLIED", "attempt": public_attempt(attempt)}
     except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError, KeyboardInterrupt) as error:
@@ -2768,8 +3358,62 @@ def apply(backend, data, record, args, save):
                 attempt["after"] = after
         except (Hold, OSError, ValueError, TypeError):
             pass
-        transition("FAILED_UNCERTAIN" if launched else "REFUSED_PRE_APPLY", reason)
+        dry_uncertain = managed and dry_launched and (
+            attempt["dryrun"] is None or attempt["dryrun"]["exit"] is None)
+        transition("FAILED_UNCERTAIN" if launched or dry_uncertain else "REFUSED_PRE_APPLY", reason)
         return {"status": "HOLD", "reason": reason, "attempt": public_attempt(attempt)}
+
+
+def manager_sweep(backend, data, args, save, slot_guard=None):
+    policy = manager_policy(data)
+    if not manager_enabled(policy):
+        need(not args.execute, "MANAGER_POLICY_DISABLED")
+        return {"status": "DISABLED", "records": [], "report_only": True}
+    check_manager_host(backend, policy)
+    if args.execute:
+        need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
+             "UNRESOLVED_APPLY_ATTEMPT")
+    # Only registrations explicitly enlisted before creation are managed.
+    # An old or unknown target has no authority merely because it looks like
+    # an eligible output. Never scan arbitrary cache paths.
+    records = sorted(policy["members"], key=lambda key: (data["records"][key]["created_at"], key))
+    rows = []
+    status = "OK"
+    applied = 0
+    for record_id in records:
+        if args.execute and applied >= args.limit:
+            break
+        if slot_guard is not None:
+            slot_guard()
+        query = argparse.Namespace(id=record_id, target=None)
+        row = report(backend, data, query, managed=True)["records"][0]
+        if not args.execute or row["status"] != "ELIGIBLE":
+            rows.append(row)
+            # Uncertain prior attempts interlock the whole invocation above;
+            # immutable completed or held rows are never retried here.
+            continue
+        # This digest was recomputed under both locks. It is not accepted
+        # from a report, argv, owner token or external service as authority.
+        try:
+            result = apply(backend, data, data["records"][record_id],
+                           argparse.Namespace(plan_sha256=row["plan_sha256"]), save,
+                           managed=True, slot_guard=slot_guard)
+        except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError):
+            # Never continue on a failed precondition or uncertain ledger
+            # save; reconcile the actual journal before another invocation.
+            rows.append({"id": record_id, "target": row["target"],
+                         "status": "HOLD", "reason": "MANAGER_APPLY_CHECK_FAILED"})
+            status = "HOLD"
+            break
+        rows.append({"id": record_id, "target": row["target"], **result})
+        if result["status"] != "SUCCESS":
+            status = "HOLD"
+            break
+        applied += 1
+    if args.execute and status == "OK" and applied == 0:
+        status = "HOLD" if any(row["status"] == "HOLD" for row in rows) else "NO_WORK"
+    return {"status": status, "records": rows, "report_only": not args.execute,
+            "applied": applied, "keep": policy["keep"]}
 
 
 def granted_operation(backend, data, args, grant, save):
@@ -2834,6 +3478,7 @@ def parser():
     r.add_argument("--role", choices=ROLES, required=True)
     r.add_argument("--pr", required=True, type=int)
     r.add_argument("--baseline-group")
+    r.add_argument("--managed", action="store_true", help="enlist a new ordinary profile in the enabled manager class")
     s = sub.add_parser("seal", help="record actual Cargo metadata after the normal build")
     s.add_argument("id")
     s.add_argument("--producer-sha", required=True)
@@ -2848,6 +3493,9 @@ def parser():
     h.add_argument("--pin", required=True)
     h.add_argument("--path", required=True)
     h.add_argument("--sha256", required=True)
+    h.add_argument("--manager-disposition", choices=("retire", *MANAGER_SLOTS),
+                   help="required for managed handback: retire or reserve a named keep")
+    h.add_argument("--replace", help="exact current keep ID when replacing a slot")
     h.add_argument("--process-review-sha256", help="one explicitly authorized exact private digest; default unchanged")
     h.add_argument("--process-review-token-stdin", action="store_true", help="read the private authorization success token from stdin")
     c = sub.add_parser("claim", help="renew lease before any reuse; invalidate previous receipt")
@@ -2876,6 +3524,19 @@ def parser():
     x.add_argument("id")
     x.add_argument("--sha256", required=True)
     x.add_argument("--confirm", action="store_true")
+    m = sub.add_parser("manager-policy", help="inspect, enable or disable the exact reviewed class policy")
+    m.add_argument("operation", choices=("status", "enable", "disable"))
+    m.add_argument("--tool-sha256", help="exact independently reviewed verifier bytes; enable only")
+    m.add_argument("--host-context-sha256", help="independently verified full-host binding; production enable only")
+    k = sub.add_parser("manager-release", help="release a completed candidate or owner-acceptance slot")
+    k.add_argument("slot", choices=("candidate", "owner-acceptance"))
+    k.add_argument("id")
+    w = sub.add_parser("sweep", help="report managed profiles; execute only with enabled exact class policy")
+    w.add_argument("--execute", action="store_true")
+    w.add_argument("--limit", type=int, default=MANAGER_BATCH_LIMIT,
+                   help="maximum successful retirements in one serial execution")
+    g = sub.add_parser("manager-slot", help="hold the cooperative slot around an ordinary guarded command")
+    g.add_argument("argv", nargs=argparse.REMAINDER)
     a = sub.add_parser("apply", help="disabled production draft; exact injected synthetic plan only")
     a.add_argument("id")
     a.add_argument("--plan-sha256", required=True)
@@ -2896,6 +3557,48 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
             need(args.confirm and valid_hex(args.plan_sha256, HEX64), "APPLY_CONFIRMATION_REQUIRED")
         if args.command == "report" and args.target:
             safe_rel(args.target)
+        if args.command == "manager-policy" and args.operation == "enable":
+            need(args.tool_sha256 == sha(Path(__file__).read_bytes()),
+                 "MANAGER_TOOL_REVISION_REQUIRED")
+            check_manager_host(backend, {"host_context_sha256": args.host_context_sha256})
+        if args.command == "manager-slot":
+            command = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
+            need(bool(command), "MANAGER_SLOT_COMMAND_REQUIRED")
+            with manager_slot(backend) as (guard, fd):
+                with registry(backend) as (data, _):
+                    need(data is not None and
+                         not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
+                         "UNRESOLVED_APPLY_ATTEMPT")
+                    if manager_enabled(manager_policy(data)):
+                        check_manager_host(backend, manager_policy(data))
+                guard()
+                # Keep the cooperative lock inherited by the direct child
+                # if this wrapper is interrupted. No shell or argv rewrite.
+                return subprocess.run(command, pass_fds=(fd,), check=False).returncode
+        if args.command == "sweep":
+            need(1 <= args.limit <= MANAGER_BATCH_LIMIT, "INVALID_MANAGER_BATCH_LIMIT")
+            if args.execute:
+                # Slot then registry is the only lock order for execution.
+                # A missing registry is disabled, not created by sweep.
+                with manager_slot(backend) as (guard, fd):
+                    with registry(backend) as (data, save):
+                        need(manager_enabled(manager_policy(data)), "MANAGER_POLICY_DISABLED")
+                        need(backend.fixture_apply_allowed() or
+                             (backend.root == Path.home() / ".cache/bdrpg" and
+                              backend.fixture_toolchain_root is None and
+                              backend._fixture_process_proofs is None),
+                             "MANAGER_EXECUTION_SCOPE_UNAVAILABLE")
+                        need(backend._fixture_process_proofs is None,
+                             "MANAGER_ORDINARY_PROCESS_REQUIRED")
+                        backend._manager_execution = True
+                        backend._manager_slot_fd = fd
+                        try:
+                            result = manager_sweep(backend, data, args, save, guard)
+                        finally:
+                            backend._manager_slot_fd = None
+                            backend._manager_execution = False
+                print(json.dumps(result, indent=2, sort_keys=True), file=stdout)
+                return 0 if result["status"] in ("OK", "NO_WORK") else 1
         if getattr(args, "id", None):
             need(valid_hex(args.id, ID), "INVALID_RECORD_ID")
         review_digest = getattr(args, "process_review_sha256", None)
@@ -2911,7 +3614,19 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
             need(not review_token_stdin, "PROCESS_REVIEW_EXACT_ID_AND_DIGEST_REQUIRED")
         if args.command in ("authorize-review", "revoke-review"):
             need(args.confirm and valid_hex(args.sha256, HEX64), "PROCESS_REVIEW_CONFIRMATION_REQUIRED")
-        with registry(backend, create=args.command == "register") as (data, save):
+        managed_handback = (args.command == "handback" and args.manager_disposition is not None)
+        slot = (manager_slot(backend) if managed_handback or args.command == "manager-release"
+                else nullcontext((None, None)))
+        with slot as (slot_guard, _), registry(
+                backend, create=args.command == "register" or
+                (args.command == "manager-policy" and args.operation == "enable")) as (data, save):
+            policy = manager_policy(data)
+            member = policy is not None and getattr(args, "id", None) in policy["members"]
+            if args.command in ("authorize-review", "process-review-context") or review_digest is not None:
+                need(not member, "MANAGER_ORDINARY_PROCESS_REQUIRED")
+            if args.command == "handback":
+                need(member == managed_handback and (managed_handback or args.replace is None),
+                     "MANAGER_TERMINAL_DISPOSITION_REQUIRED" if member else "NOT_MANAGED_NO_INSPECTION")
             if review_digest is not None:
                 # No other branch (including apply) receives a reviewed process
                 # grant. Consume before *any* record, source, clock or proof check.
@@ -2934,6 +3649,13 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                 result = public_process_grant(grant)
             elif args.command == "report":
                 result = report(backend, data, args)
+            elif args.command == "manager-policy":
+                result = set_manager_policy(backend, data, args, save)
+            elif args.command == "manager-release":
+                slot_guard()
+                result = change_keep(backend, data, args, save, slot_guard)
+            elif args.command == "sweep":
+                result = manager_sweep(backend, data, args, save)
             elif args.command == "register":
                 need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
                      "UNRESOLVED_APPLY_ATTEMPT")
@@ -2955,6 +3677,12 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                     need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
                          "UNRESOLVED_APPLY_ATTEMPT")
                     need(record["hold"] is None, "PERSISTENT_HOLD")
+                    if member:
+                        need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+                        check_manager_host(backend, policy)
+                        need(policy["members"][record["id"]] in ("pending", "retire"),
+                             "MANAGER_KEEP_OR_STALE_REQUIRES_NEW_REGISTRATION")
+                        policy["members"][record["id"]] = "pending"
                     check_source(backend, record)
                     # Once handed back, changes require a claim *before* use.
                     # Comparing the old complete seal prevents an after-the-fact
@@ -3001,10 +3729,27 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                         need(pr_facts(backend, record["pr"]) == pr, "PR_MOVED_DURING_HANDBACK")
                         check_source(backend, record)
                         check_seal(backend, record)
-                        reason = backend.process_hold([worktree, backend.root / record["target"]])
+                        if member:
+                            check_manager_host(backend, policy)
+                            need(pr["state"] == "closed" and pr["merged"], "PR_NOT_MERGED")
+                            source_recoverable(backend, record, worktree, pr, backend.ref("master"))
+                            scan = backend.manager_process_hold
+                        else:
+                            scan = backend.process_hold
+                        reason = scan([worktree, backend.root / record["target"]])
                         need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
                         record["lease"] = "handed-back"
                         record["handback"] = proof
+                        if member:
+                            terminal_disposition(backend, data, record, args)
+                            need(pr_facts(backend, record["pr"]) == pr, "PR_MOVED_DURING_HANDBACK")
+                            check_source(backend, record)
+                            check_seal(backend, record)
+                            slot_guard()
+                            reason = scan([worktree, backend.root / record["target"]])
+                            need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+                        # Lease release and explicit disposition/slot are one
+                        # atomic save. Any failed proof leaves the active lease.
                         save()
                         result = record
         print(json.dumps(result, indent=2, sort_keys=True), file=stdout)

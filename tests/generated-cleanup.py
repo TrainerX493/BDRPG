@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import selectors
 import subprocess
 import sys
 import tempfile
@@ -151,6 +152,7 @@ class RetirementTests(unittest.TestCase):
         self.receipt_path = "pr-42/artifacts/handback.json"
         self.evidence_pin = PIN
         self.registrations = {}
+        self.managed_ids = set()
         self.producers = {}
 
     def make_source(self, relative):
@@ -183,17 +185,21 @@ class RetirementTests(unittest.TestCase):
         self.assertNotEqual(rc, 0, f"{args!r}: {out}\n{err}")
         return out, err
 
-    def register(self, *, wt=None, target=None, role="build", profile="all", group=None):
+    def register(self, *, wt=None, target=None, role="build", profile="all", group=None, managed=False, pr=PR):
         args = ["register", "--worktree", wt or self.wt,
                 "--target", target or self.target, "--manifest", "desktop/Cargo.toml",
-                "--profile", profile, "--role", role, "--pr", str(PR)]
+                "--profile", profile, "--role", role, "--pr", str(pr)]
         if group:
             args += ["--baseline-group", group]
+        if managed:
+            args.append("--managed")
         record = self.succeed(*args)
         self.assertIsInstance(record, dict)
         self.assertIsInstance(record.get("id"), str)
         self.assertTrue(record["id"])
         self.registrations[record["id"]] = record
+        if managed:
+            self.managed_ids.add(record["id"])
         return record["id"]
 
     def marker(self, target=None, *, profile="dev", marker=MARKER, baseline=False):
@@ -211,7 +217,7 @@ class RetirementTests(unittest.TestCase):
         return path
 
     def producer_path(self, record_id):
-        return f"pr-42/artifacts/producer-{record_id}.json"
+        return f"pr-{self.registrations[record_id]['pr']}/artifacts/producer-{record_id}.json"
 
     def seal_existing(self, record_id, *, producer_overrides=None):
         record = self.registrations[record_id]
@@ -235,7 +241,8 @@ class RetirementTests(unittest.TestCase):
         return path
 
     def proposal(self, record_id, *, recoverability=2, path=None, recipe=RECIPE):
-        path = path or self.repo_path
+        pr = self.registrations[record_id]["pr"]
+        path = path or self.repo_path.replace("pr-42/", f"pr-{pr}/", 1)
         content = b'{"tests":"passed","scope":"synthetic fixture"}\n'
         self.fixture.files[(self.evidence_pin, path)] = content
         producer = self.producers[record_id]
@@ -252,7 +259,7 @@ class RetirementTests(unittest.TestCase):
         return ("--ref", "z-stack-evidence", "--pin", self.evidence_pin, "--path", path,
                 "--sha256", digest(receipt))
 
-    def handback(self, record_id, *, path=None):
+    def handback(self, record_id, *, path=None, disposition=None, replace=None):
         rc, receipt, err = self.proposal(record_id)
         self.assertEqual(rc, 0, err)
         # The published receipt cannot reveal a fixture's private root/path.
@@ -265,7 +272,12 @@ class RetirementTests(unittest.TestCase):
         private_fields = {"target", "worktree", "cache_identity", "parent_identity",
                           "worktree_identity", "seal"}
         self.assertTrue(private_fields.isdisjoint(proposal))
-        result = self.succeed("handback", record_id, *self.publish(receipt, path=path))
+        args = list(self.publish(receipt, path=path))
+        if record_id in self.managed_ids:
+            args += ["--manager-disposition", disposition or "retire"]
+        if replace is not None:
+            args += ["--replace", replace]
+        result = self.succeed("handback", record_id, *args)
         return receipt, result
 
     def report(self, record_id=None):
@@ -1097,6 +1109,12 @@ class ActualEntryPointTests(unittest.TestCase):
             self.assertEqual(report.returncode, 0, report.stderr)
             self.assertEqual(json.loads(report.stdout)["status"], "DISABLED")
             self.assertFalse((home / ".cache/bdrpg/generated-retirement").exists())
+            managed = run("sweep")
+            self.assertEqual(managed.returncode, 0, managed.stderr)
+            self.assertEqual(json.loads(managed.stdout)["status"], "DISABLED")
+            self.assertNotEqual(run("sweep", "--execute").returncode, 0)
+            self.assertEqual(json.loads(run("manager-policy", "status").stdout)["status"], "DISABLED")
+            self.assertFalse((home / ".cache/bdrpg/generated-retirement").exists())
             self.assertNotEqual(run("apply").returncode, 0)
             self.assertNotEqual(run("report", "--apply").returncode, 0)
             self.assertNotEqual(run("report", "--root", str(home)).returncode, 0)
@@ -1626,6 +1644,630 @@ class ApplyTests(unittest.TestCase):
                          ["PREPARED", "STARTED"])
         self.assertIn(self.attempt()["stage"], ("STARTED", "FAILED_UNCERTAIN"))
         self.assert_attempt_hold()
+
+
+class ManagedApplyFixtureBackend(ApplyFixtureBackend):
+    """Use only disposable generated stubs; check both execution locks."""
+
+    def __init__(self, root, home):
+        super().__init__(root, home)
+        self.targets = {}
+        self.source_overrides = {}
+        self.pull_overrides = {}
+
+    def source(self, worktree):
+        if worktree in self.source_overrides:
+            return copy.deepcopy(self.source_overrides[worktree])
+        return super().source(worktree)
+
+    def pr(self, number):
+        if number in self.pull_overrides:
+            return copy.deepcopy(self.pull_overrides[number])
+        return super().pr(number)
+
+    def manager_process_hold(self, paths):
+        # Separate state-machine simulation; the pinned ordinary reader has
+        # its own synthetic descriptor tests below.
+        return self.process_hold(paths)
+
+    def run_cleanup(self, argv, cwd, log):
+        if "--dry-run" in argv:
+            current = [r for r in self.ledger()["attempts"].values() if r["stage"] == "PREPARED"]
+            assert len(current) == 1, current
+            record_id = current[0]["id"]
+            self.prepare(record_id, *self.targets[record_id])
+        import fcntl
+        slot = self.root / "generated-retirement" / "manager-slot"
+        assert self._manager_slot_fd is not None
+        assert cleanup.identity(os.fstat(self._manager_slot_fd)) == cleanup.identity(slot.stat())
+        with slot.open("rb") as lock:
+            try:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                pass
+            else:
+                raise AssertionError("manager build slot was not exclusive")
+        return super().run_cleanup(argv, cwd, log)
+
+
+class ManagedSweepTests(unittest.TestCase):
+    def setUp(self):
+        self.case = RetirementTests("test_exact_handback_candidate_is_read_only_and_plan_is_guarded")
+        self.case.setUp()
+        self.addCleanup(self.case.doCleanups)
+        self.fixture = ManagedApplyFixtureBackend(self.case.root, self.case.home)
+        self.case.fixture = self.fixture
+        self.tool_sha = digest(TOOL.read_bytes())
+        self.registry = self.case.root / "generated-retirement" / "registry.json"
+        self.serial = 0
+
+    def enable(self):
+        result = self.case.succeed("manager-policy", "enable", "--tool-sha256", self.tool_sha)
+        self.assertEqual(result["status"], "ENABLED")
+        self.assertEqual(self.fixture.ledger()["version"], 4)
+
+    def complete(self, *, managed=True, role="build", profile="dev", native=False,
+                 handback=True, disposition=None, replace=None, source_head=None, pr=PR):
+        self.serial += 1
+        relative = f"review-managed-{self.serial}/target"
+        (self.case.root / relative).parent.mkdir()
+        wt = self.case.wt
+        if source_head is not None:
+            wt = f"worktrees/managed-{self.serial}"
+            worktree = self.case.make_source(wt)
+            self.fixture.source_overrides[worktree] = {
+                "head": source_head, "tree": self.fixture.commits[source_head]["tree"],
+                "parents": self.fixture.commits[source_head]["parents"],
+                "pin": "1.100.1", "reflog": [source_head],
+            }
+        rid = self.case.register(wt=wt, target=relative, role=role, profile=profile,
+                                 group="native" if role == "baseline" else None, managed=managed, pr=pr)
+        path = self.case.marker(relative, profile=profile, baseline=native)
+        if native:
+            (path / "release/bdrpg-editor").chmod(0o700)
+        self.case.seal_existing(rid)
+        if handback:
+            self.case.handback(rid, path=f"pr-{pr}/artifacts/{rid}.json",
+                               disposition=disposition or ("baseline" if role == "baseline" else "retire"),
+                               replace=replace)
+        return rid, path
+
+    def next_squash(self):
+        # The next PR's detached trial is equivalent to its squash merge,
+        # not its ancestor. Old PR source correspondence remains recoverable.
+        head, merge, trial = "9" * 40, "b" * 40, "c" * 40
+        tree = "d" * 40
+        self.fixture.commits.update({
+            head: {"tree": tree, "parents": [MASTER]},
+            merge: {"tree": tree, "parents": [MASTER]},
+            trial: {"tree": tree, "parents": [MASTER, head]},
+        })
+        pr = copy.deepcopy(self.fixture.pull)
+        pr.update(number=PR + 1, merge_commit_sha=merge)
+        pr["head"]["sha"] = head
+        pr["base"]["sha"] = MASTER
+        self.fixture.pull_overrides[PR + 1] = pr
+        self.fixture.refs["master"] = merge
+        return trial
+
+    def rows(self):
+        return {row["id"]: row for row in self.case.succeed("sweep")["records"]}
+
+    def prepare_execution(self, *targets):
+        rows = self.rows()
+        for rid, path in targets:
+            row = rows[rid]
+            self.assertEqual(row["status"], "ELIGIBLE", row)
+            self.fixture.targets[rid] = (path, row["profile"], row)
+        return rows
+
+    def execute(self, *args):
+        rc, out, err = self.case.invoke("sweep", "--execute", *args)
+        return rc, json.loads(out) if out else json.loads(err)
+
+    def test_disabled_old_records_and_stale_tool_never_enlist(self):
+        self.assertEqual(self.case.succeed("sweep")["status"], "DISABLED")
+        self.case.reject("manager-policy", "enable", "--tool-sha256", "0" * 64)
+        self.assertFalse(self.registry.exists())
+        old, path = self.complete(managed=False)
+        self.enable()
+        self.assertEqual(self.rows(), {})
+        self.assertEqual(self.case.row(old)["status"], "ELIGIBLE")
+        rid, new = self.complete()
+        self.assertEqual(self.case.row(rid)["reason"], "MANAGER_SWEEP_REQUIRED")
+        row = self.rows()[rid]
+        self.assertEqual(row["status"], "ELIGIBLE")
+        self.case.reject("apply", rid, "--confirm", "--plan-sha256", row["plan_sha256"])
+        self.case.succeed("manager-policy", "disable")
+        self.assertEqual(self.case.succeed("sweep")["status"], "DISABLED")
+        self.assertNotEqual(self.execute()[0], 0)
+        self.assertTrue(path.exists() and new.exists())
+        self.assertFalse(self.fixture.cleanup_calls)
+        self.enable()
+        with cleanup.registry(self.fixture) as (data, save):
+            data["manager_policy"]["enabled_tool_sha256"] = "0" * 64
+            save()
+        self.assertEqual(self.case.succeed("sweep")["status"], "DISABLED")
+        self.assertNotEqual(self.execute()[0], 0)
+        self.assertEqual(self.fixture.ledger()["attempts"], {})
+
+    def test_production_binding_missing_or_changed_never_runs(self):
+        # Model the production root with a disposable HOME and injected host
+        # facts. No actual host observation or command is used in this test.
+        host = {"boot_id": "0" * 8 + "-0000-0000-0000-" + "0" * 12,
+                "pid_namespace": "pid:[42]", "mount_namespace": "mnt:[43]",
+                "user_namespace": "user:[45]", "root_identity": [1, 1],
+                "uid": os.getuid(), "cache_identity": [1, 2]}
+        expected = digest(cleanup.canonical(host))
+        with mock.patch.object(Path, "home", return_value=self.case.home), \
+             mock.patch.object(self.fixture, "fixture_apply_allowed", return_value=False), \
+             mock.patch.object(self.fixture, "review_host", return_value=host):
+            _, err = self.case.reject("manager-policy", "enable", "--tool-sha256", self.tool_sha)
+            self.assertIn("MANAGER_HOST_CONTEXT_UNVERIFIED", err)
+            self.assertFalse(self.registry.exists())
+            _, err = self.case.reject("manager-policy", "enable", "--tool-sha256", self.tool_sha,
+                                      "--host-context-sha256", "0" * 64)
+            self.assertIn("MANAGER_HOST_CONTEXT_CHANGED", err)
+            self.assertFalse(self.registry.exists())
+            self.case.succeed("manager-policy", "enable", "--tool-sha256", self.tool_sha,
+                              "--host-context-sha256", expected)
+            rid, path = self.complete()
+            self.assertEqual(self.rows()[rid]["status"], "ELIGIBLE")
+            host["pid_namespace"] = "pid:[44]"
+            body = self.case.succeed("manager-policy", "status")
+            self.assertEqual(body["status"], "HOLD")
+            self.assertEqual(body["reason"], "MANAGER_HOST_CONTEXT_CHANGED")
+            self.case.reject("sweep")
+            rc, body = self.execute()
+            self.assertNotEqual(rc, 0, body)
+            self.assertEqual(body["reason"], "MANAGER_HOST_CONTEXT_CHANGED")
+            self.case.reject("manager-slot", "--", "fixture-command-must-not-launch")
+            self.assertTrue(path.exists())
+            self.assertFalse(self.fixture.cleanup_calls)
+            self.assertFalse(self.fixture.ledger()["attempts"])
+            host["pid_namespace"] = "pid:[42]"
+            self.prepare_execution((rid, path))
+            self.fixture.dry_hook = lambda: host.update(mount_namespace="mnt:[46]")
+            rc, body = self.execute()
+            self.assertNotEqual(rc, 0, body)
+            self.assertEqual(self.fixture.ledger()["attempts"][rid]["stage"], "REFUSED_PRE_APPLY")
+            self.assertEqual(len(self.fixture.cleanup_calls), 1)
+            self.assertTrue((path / "debug").exists())
+            self.case.succeed("manager-policy", "disable")
+
+    def test_manager_registration_does_not_adopt_or_allow_whole_targets(self):
+        self.enable()
+        legacy = self.case.marker()
+        self.case.reject("register", "--managed", "--worktree", self.case.wt,
+                         "--target", self.case.target, "--profile", "dev",
+                         "--role", "build", "--manifest", "desktop/Cargo.toml", "--pr", PR)
+        self.case.reject("register", "--managed", "--worktree", self.case.wt,
+                         "--target", self.case.wt + "/desktop/target-iteration",
+                         "--profile", "all", "--role", "build", "--manifest",
+                         "desktop/Cargo.toml", "--pr", PR)
+        self.assertTrue(legacy.exists())
+        self.assertEqual(self.rows(), {})
+        self.assertFalse(self.fixture.cleanup_calls)
+        with cleanup.registry(self.fixture) as (data, save):
+            # Older process-review commands must not downgrade the
+            # versioned policy ledger or erase its members.
+            cleanup.process_grants(data)
+            save()
+        self.assertEqual(self.fixture.ledger()["version"], 4)
+
+    def test_terminal_disposition_is_atomic_and_pending_cannot_sweep(self):
+        self.enable()
+        rid, path = self.complete(profile="release", native=True, handback=False)
+        rc, receipt, err = self.case.proposal(rid)
+        self.assertEqual(rc, 0, err)
+        published = self.case.publish(receipt, path=f"pr-42/artifacts/{rid}.json")
+        self.case.reject("handback", rid, *published)
+        self.assertEqual(self.fixture.ledger()["records"][rid]["lease"], "active")
+        self.assertEqual(self.fixture.ledger()["manager_policy"]["members"][rid], "pending")
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(body["applied"], 0)
+        self.assertTrue((path / "release/bdrpg-editor").exists())
+        self.case.succeed("handback", rid, *published, "--manager-disposition", "candidate")
+        data = self.fixture.ledger()
+        self.assertEqual(data["records"][rid]["lease"], "handed-back")
+        self.assertEqual(data["manager_policy"]["keep"], {"candidate": rid})
+        self.assertEqual(data["manager_policy"]["members"][rid], "kept")
+        self.assertEqual(self.rows()[rid]["reason"], "MANAGER_KEEP_SLOT")
+        self.case.reject("claim", rid)
+        self.case.succeed("manager-release", "candidate", rid)
+        self.assertEqual(self.rows()[rid]["status"], "ELIGIBLE")
+
+    def test_three_keep_slots_and_baseline_replacement_remains_live(self):
+        self.enable()
+        self.fixture.commits[TRIAL] = {"tree": TREE, "parents": [BASE, HEAD]}
+        old, old_path = self.complete(role="baseline", profile="release", native=True,
+                                      source_head=TRIAL)
+        self.assertEqual(self.rows()[old]["reason"], "MANAGER_KEEP_SLOT")
+        self.fixture.clock += 1
+        trial = self.next_squash()
+        self.assertFalse(self.fixture.ancestor(self.case.root, TRIAL, trial))
+        newer, new_path = self.complete(role="baseline", profile="release", native=True,
+                                        source_head=trial, handback=False, pr=PR + 1)
+        rc, receipt, err = self.case.proposal(newer)
+        self.assertEqual(rc, 0, err)
+        published = self.case.publish(receipt, path=f"pr-{PR + 1}/artifacts/{newer}.json")
+        self.case.reject("handback", newer, *published, "--manager-disposition", "baseline")
+        self.assertEqual(self.fixture.ledger()["records"][newer]["lease"], "active")
+        self.case.succeed("handback", newer, *published,
+                          "--manager-disposition", "baseline", "--replace", old)
+        candidate, _ = self.complete(profile="release", native=True, disposition="candidate")
+        owner, _ = self.complete(profile="release", native=True, disposition="owner-acceptance")
+        rows = self.rows()
+        self.assertEqual(rows[old]["status"], "ELIGIBLE", rows)
+        self.assertEqual({rows[rid]["reason"] for rid in (newer, candidate, owner)},
+                         {"MANAGER_KEEP_SLOT"})
+        self.assertEqual(len(self.fixture.ledger()["manager_policy"]["keep"]), 3)
+        self.case.succeed("manager-release", "candidate", candidate)
+        self.assertEqual(self.rows()[candidate]["status"], "ELIGIBLE")
+        # A missing/replaced current baseline revokes the old one's
+        # eligibility even though its own source/evidence stayed intact.
+        (new_path / "release/bdrpg-editor").rename(self.case.home / "missing-replacement")
+        self.assertEqual(self.rows()[old]["status"], "HOLD")
+        self.assertTrue(old_path.exists())
+        self.assertFalse(self.fixture.cleanup_calls)
+
+    def test_replace_missing_baseline_preserves_old_and_rejects_older_source(self):
+        self.enable()
+        old, old_path = self.complete(role="baseline", profile="release", native=True)
+        (old_path / "release").rename(self.case.home / "missing-old-baseline")
+        self.fixture.clock += 1
+        trial = self.next_squash()
+        new, _ = self.complete(role="baseline", profile="release", native=True,
+                               source_head=trial, replace=old, pr=PR + 1)
+        rows = self.rows()
+        self.assertEqual(rows[old]["reason"], "MANAGER_RETIRED_SLOT_UNQUALIFIED")
+        self.assertEqual(rows[new]["reason"], "MANAGER_KEEP_SLOT")
+        self.assertEqual(self.fixture.ledger()["manager_policy"]["keep"], {"baseline": new})
+        self.fixture.clock += 100
+        older, _ = self.complete(role="baseline", profile="release", native=True, handback=False)
+        rc, receipt, err = self.case.proposal(older)
+        self.assertEqual(rc, 0, err)
+        published = self.case.publish(receipt, path=f"pr-42/artifacts/{older}.json")
+        _, err = self.case.reject("handback", older, *published,
+                                  "--manager-disposition", "baseline", "--replace", new)
+        self.assertIn("MANAGER_BASELINE_NOT_NEWER_COMPATIBLE", err)
+        self.assertEqual(self.fixture.ledger()["records"][older]["lease"], "active")
+        self.assertEqual(self.fixture.ledger()["manager_policy"]["keep"], {"baseline": new})
+        self.assertFalse(self.fixture.cleanup_calls)
+
+    def test_recoverable_but_nonintegrated_tree_cannot_be_kept_as_baseline(self):
+        self.enable()
+        self.fixture.commits[MERGE]["tree"] = OTHER
+        rid, _ = self.complete(role="baseline", profile="release", native=True, handback=False)
+        rc, receipt, err = self.case.proposal(rid)
+        self.assertEqual(rc, 0, err)
+        published = self.case.publish(receipt, path=f"pr-42/artifacts/{rid}.json")
+        _, err = self.case.reject("handback", rid, *published, "--manager-disposition", "baseline")
+        self.assertIn("MANAGER_BASELINE_NOT_INTEGRATED_SOURCE", err)
+        self.assertEqual(self.fixture.ledger()["records"][rid]["lease"], "active")
+        self.assertEqual(self.fixture.ledger()["manager_policy"]["keep"], {})
+
+    def test_release_stale_candidate_frees_slot_without_deletion(self):
+        self.enable()
+        old, path = self.complete(profile="release", native=True, disposition="candidate")
+        (path / "release/bdrpg-editor").write_bytes(b"changed")
+        result = self.case.succeed("manager-release", "candidate", old)
+        self.assertEqual(result["disposition"], "retained-unqualified")
+        self.assertEqual(self.rows()[old]["reason"], "MANAGER_RETIRED_SLOT_UNQUALIFIED")
+        new, _ = self.complete(profile="release", native=True, disposition="candidate")
+        self.assertEqual(self.fixture.ledger()["manager_policy"]["keep"], {"candidate": new})
+        self.assertTrue(path.exists())
+        self.assertFalse(self.fixture.cleanup_calls)
+
+    def test_active_unknown_held_and_reopened_records_never_execute(self):
+        self.enable()
+        rid, path = self.complete()
+        other, _ = self.complete(handback=False)
+        self.assertEqual(self.rows()[rid]["reason"], "OTHER_ACTIVE_LEASE")
+        self.assertNotEqual(self.execute()[0], 0)
+        self.case.handback(other, path=f"pr-42/artifacts/{other}.json")
+        self.fixture.proc = "PROCESS_CHECK_UNAVAILABLE"
+        self.assertEqual(self.rows()[rid]["reason"], "PROCESS_CHECK_UNAVAILABLE")
+        self.assertNotEqual(self.execute()[0], 0)
+        self.fixture.proc = None
+        self.case.succeed("hold", other, "--reason", "prior-refusal")
+        self.fixture.pull["state"] = "open"
+        self.fixture.pull["merged"] = False
+        self.assertEqual(self.rows()[rid]["reason"], "PR_NOT_MERGED")
+        self.execute()
+        self.assertTrue(path.exists())
+        self.assertFalse(self.fixture.cleanup_calls)
+        self.assertEqual(self.fixture.ledger()["attempts"], {})
+
+    def test_slot_busy_and_success_receipt_only_with_metadata_refresh(self):
+        self.enable()
+        rid, path = self.complete()
+        protected = path / "release"
+        # Do not add the sibling after handback; first make another exact
+        # registered generation with a real protected fixture sibling.
+        self.case.succeed("claim", rid)
+        record = self.fixture.ledger()["records"][rid]
+        self.case.registrations[rid] = record
+        protected.mkdir()
+        witness = protected / "protected-fixture"
+        witness.write_bytes(b"retained")
+        self.case.seal_existing(rid)
+        self.case.handback(rid, path=f"pr-42/artifacts/{rid}-new.json")
+        self.prepare_execution((rid, path))
+        with cleanup.manager_slot(self.fixture):
+            rc, body = self.execute()
+            self.assertNotEqual(rc, 0)
+            self.assertEqual(body["reason"], "MANAGER_SLOT_BUSY")
+        self.assertFalse(self.fixture.cleanup_calls)
+        before = self.fixture.free_space()
+        marker = (path / "CACHEDIR.TAG").read_bytes()
+        rustc = path / ".rustc_info.json"
+        original_inode = rustc.stat().st_ino
+
+        def refresh(fingerprint):
+            rustc.write_text(json.dumps({"rustc_fingerprint": fingerprint,
+                                         "outputs": {"fixture": "changed"}, "successes": {}}))
+
+        self.fixture.dry_hook = lambda: refresh(42)
+        self.fixture.actual_hook = lambda: refresh(43)
+        rc, body = self.execute()
+        self.assertEqual(rc, 0, body)
+        self.assertEqual(body["applied"], 1, body)
+        self.assertFalse((path / "debug").exists())
+        self.assertEqual(witness.read_bytes(), b"retained")
+        self.assertEqual((path / "CACHEDIR.TAG").read_bytes(), marker)
+        self.assertEqual(rustc.stat().st_ino, original_inode)
+        attempt = self.fixture.ledger()["attempts"][rid]
+        self.assertEqual(attempt["stage"], "SUCCESS")
+        self.assertEqual(attempt["before"], before)
+        self.assertEqual(attempt["after"], self.fixture.free_space())
+        self.assertNotEqual(attempt["protection"]["rustc_info_sha256"],
+                            attempt["manager_metadata"]["after_dryrun_sha256"])
+        self.assertEqual(attempt["manager_metadata"]["after_clean_sha256"], digest(rustc.read_bytes()))
+        calls = len(self.fixture.cleanup_calls)
+        rc, replay = self.execute()
+        self.assertEqual(rc, 0, replay)
+        self.assertEqual(replay["applied"], 0, replay)
+        self.assertEqual(replay["records"][0]["reason"], "APPLIED")
+        self.assertEqual(len(self.fixture.cleanup_calls), calls)
+        refresh(44)
+        rc, body = self.execute()
+        self.assertEqual(rc, 0, body)
+        self.assertEqual(body["status"], "NO_WORK")
+        self.assertEqual(body["records"][0]["status"], "COMPLETED")
+        self.assertEqual(body["records"][0]["reason"], "APPLIED_LATER_DRIFT")
+        self.assertEqual(len(self.fixture.cleanup_calls), calls)
+        self.fixture.dry_hook = self.fixture.actual_hook = None
+        next_id, next_path = self.complete()
+        self.prepare_execution((next_id, next_path))
+        rc, body = self.execute()
+        self.assertEqual(rc, 0, body)
+        self.assertEqual(body["applied"], 1)
+        self.assertEqual(self.fixture.ledger()["attempts"][rid], attempt)
+        self.assertEqual(len(self.fixture.cleanup_calls), calls + 2)
+
+    def test_dryrun_protected_or_metadata_identity_changes_refuse_actual(self):
+        for kind in ("source-like-target-file", "metadata-inode"):
+            with self.subTest(kind=kind):
+                self.enable()
+                rid, path = self.complete()
+                self.prepare_execution((rid, path))
+                rustc = path / ".rustc_info.json"
+
+                def change():
+                    if kind == "source-like-target-file":
+                        (path / "debug/deps/fixture-bin").write_bytes(b"unexpected mutation")
+                    else:
+                        rustc.rename(self.case.home / ("old-metadata-" + rid))
+                        rustc.write_text(json.dumps({"rustc_fingerprint": 2, "outputs": {}, "successes": {}}))
+
+                start = len(self.fixture.cleanup_calls)
+                self.fixture.dry_hook = change
+                rc, body = self.execute()
+                self.assertNotEqual(rc, 0, body)
+                self.assertEqual(self.fixture.ledger()["attempts"][rid]["stage"], "REFUSED_PRE_APPLY")
+                self.assertEqual(len(self.fixture.cleanup_calls) - start, 1)
+                self.assertTrue((path / "debug").exists())
+                self.fixture.dry_hook = None
+                self.execute()
+                self.assertEqual(len(self.fixture.cleanup_calls) - start, 1)
+
+    def test_slot_identity_change_during_dryrun_refuses_actual(self):
+        self.enable()
+        rid, path = self.complete()
+        self.prepare_execution((rid, path))
+        slot = self.registry.parent / "manager-slot"
+
+        def replace_slot():
+            slot.rename(self.case.home / "old-slot")
+            slot.write_bytes(b"")
+            slot.chmod(0o600)
+
+        self.fixture.dry_hook = replace_slot
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(body["records"][-1]["reason"], "MANAGER_SLOT_CHANGED")
+        self.assertEqual(self.fixture.ledger()["attempts"][rid]["stage"], "REFUSED_PRE_APPLY")
+        self.assertEqual(len(self.fixture.cleanup_calls), 1)
+        self.assertTrue((path / "debug").exists())
+
+    def test_after_clean_unexpected_protected_change_is_uncertain(self):
+        self.enable()
+        relative = "review-managed-protected/target"
+        (self.case.root / relative).parent.mkdir()
+        rid = self.case.register(target=relative, profile="dev", managed=True)
+        path = self.case.marker(relative)
+        protected = path / "release"
+        protected.mkdir()
+        witness = protected / "retained-fixture"
+        witness.write_bytes(b"retained")
+        self.case.seal_existing(rid)
+        self.case.handback(rid, path=f"pr-42/artifacts/{rid}.json")
+        self.prepare_execution((rid, path))
+        self.fixture.actual_hook = lambda: witness.write_bytes(b"unexpected")
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(self.fixture.ledger()["attempts"][rid]["stage"], "FAILED_UNCERTAIN")
+        calls = len(self.fixture.cleanup_calls)
+        self.execute()
+        self.assertEqual(len(self.fixture.cleanup_calls), calls)
+
+    def test_batch_limit_and_uncertain_attempt_interlock(self):
+        self.enable()
+        self.fixture.clock += 1
+        first, first_path = self.complete()
+        self.fixture.clock += 1
+        second, second_path = self.complete()
+        self.fixture.clock += 1
+        third, third_path = self.complete()
+        self.prepare_execution((first, first_path), (second, second_path), (third, third_path))
+        rc, once = self.execute("--limit", "1")
+        self.assertEqual(rc, 0, once)
+        self.assertEqual(once["applied"], 1)
+        self.assertFalse((first_path / "debug").exists())
+        self.assertTrue((second_path / "debug").exists())
+        self.fixture.actual_exit = 1
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(self.fixture.ledger()["attempts"][second]["stage"], "FAILED_UNCERTAIN")
+        self.assertTrue((third_path / "debug").exists())
+        calls = len(self.fixture.cleanup_calls)
+        rc, again = self.execute()
+        self.assertNotEqual(rc, 0, again)
+        self.assertEqual(len(self.fixture.cleanup_calls), calls)
+        self.assertTrue((third_path / "debug").exists())
+
+    def test_interrupted_dryrun_interlocks_managed_build_and_cleanup(self):
+        self.enable()
+        rid, path = self.complete()
+        self.prepare_execution((rid, path))
+        self.fixture.dry_error = KeyboardInterrupt()
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(self.fixture.ledger()["attempts"][rid]["stage"], "FAILED_UNCERTAIN")
+        self.assertTrue((path / "debug").exists())
+        _, err = self.case.reject("manager-slot", "--", "fixture-command-must-not-launch")
+        self.assertIn("UNRESOLVED_APPLY_ATTEMPT", err)
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(body["reason"], "UNRESOLVED_APPLY_ATTEMPT")
+        self.assertEqual(len(self.fixture.cleanup_calls), 1)
+
+    def test_inherited_slot_survives_wrapper_close_until_child_exits(self):
+        self.enable()
+        # One harmless isolated Python child, never Cargo/systemd. It signals
+        # readiness after checking the inherited FD, then waits on a pipe.
+        child = None
+        try:
+            with cleanup.manager_slot(self.fixture) as (_, fd):
+                child = subprocess.Popen(
+                    [sys.executable, "-IB", "-c",
+                     "import os,sys; os.fstat(int(sys.argv[1])); print('ready', flush=True); sys.stdin.read()",
+                     str(fd)], pass_fds=(fd,), stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+                with selectors.DefaultSelector() as selector:
+                    selector.register(child.stdout, selectors.EVENT_READ)
+                    self.assertTrue(selector.select(5), "fixture child not ready")
+                    self.assertEqual(child.stdout.readline(), b"ready\n")
+            # Simulate wrapper's descriptor closing while the child survives.
+            with self.assertRaisesRegex(cleanup.Hold, "MANAGER_SLOT_BUSY"):
+                with cleanup.manager_slot(self.fixture):
+                    self.fail("running child lost its cooperative slot")
+            child.communicate(timeout=5)
+            self.assertEqual(child.returncode, 0)
+            with cleanup.manager_slot(self.fixture):
+                pass
+        finally:
+            if child is not None and child.poll() is None:
+                child.kill()
+                child.communicate()
+
+
+class ManagedOrdinaryProcessTests(unittest.TestCase):
+    """Pinned descriptor reader with synthetic PIDs only, no live proc or grants."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="generated-cleanup-fixture-ordinary-proc-")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.proc = self.root / "proc"
+        self.proc.mkdir()
+        self.target = self.root / "target"
+        self.target.mkdir()
+        self.unrelated = self.root / "unrelated"
+        self.unrelated.mkdir()
+        self.pid = os.getpid() + 10000
+        for pid in (os.getpid(), self.pid):
+            directory = self.proc / str(pid)
+            (directory / "ns").mkdir(parents=True)
+            (directory / "ns/mnt").symlink_to("mnt:[42]")
+            (directory / "root").symlink_to(self.root)
+        self.task = self.proc / str(self.pid)
+        (self.task / "stat").write_text(" ".join(
+            [str(self.pid), "(fixture-app)", "S", "1", *(["0"] * 17), "123", "0"]) + "\n")
+        (self.task / "comm").write_text("fixture-app\n")
+        (self.task / "status").write_text("Uid:\t" + "\t".join([str(os.getuid())] * 4) + "\n")
+        (self.task / "cwd").symlink_to(self.unrelated)
+        (self.task / "exe").symlink_to(self.unrelated / "helper")
+        (self.task / "fd").mkdir()
+        (self.task / "fd/3").symlink_to(self.unrelated / "open-file")
+        (self.task / "maps").write_text("00400000-00401000 r--p 00000000 00:00 1 " +
+                                        str(self.unrelated / "mapped-file") + "\n")
+        self.backend = cleanup.Backend(root=self.root)
+
+    def scan(self):
+        # The production entry uses a fixed verified /proc mount; inject
+        # only this descriptor fixture, not a process-proof manifest.
+        def synthetic(*, ordinary):
+            self.assertTrue(ordinary)
+            return cleanup.fixture_directory(self.root, "proc")
+        with mock.patch.object(cleanup, "live_proc_directory", side_effect=synthetic):
+            return self.backend.manager_process_hold([self.target])
+
+    def test_readable_unrelated_and_live_missing_or_inaccessible_hold(self):
+        self.assertIsNone(self.scan())
+        real_readlink = os.readlink
+
+        def denied(name, *args, **kwargs):
+            if name == "cwd":
+                raise PermissionError("fixture opaque task")
+            return real_readlink(name, *args, **kwargs)
+
+        with mock.patch.object(cleanup.os, "readlink", side_effect=denied):
+            self.assertEqual(self.scan(), "PROCESS_CHECK_UNAVAILABLE")
+        (self.task / "cwd").unlink()
+        self.assertEqual(self.scan(), "PROCESS_CHECK_UNAVAILABLE")
+        (self.task / "cwd").symlink_to(self.unrelated)
+        (self.task / "status").unlink()
+        self.assertEqual(self.scan(), "PROCESS_CHECK_UNAVAILABLE")
+        with mock.patch.object(cleanup, "live_proc_directory",
+                               side_effect=cleanup.Hold("PROCESS_CHECK_UNAVAILABLE")):
+            self.assertEqual(self.backend.manager_process_hold([self.target]),
+                             "PROCESS_CHECK_UNAVAILABLE")
+
+    def test_ordinary_mount_view_rejects_nested_mount(self):
+        base = "25 1 0:42 / /proc rw,nosuid,nodev,noexec - proc proc rw\n"
+        nested = "26 25 0:43 / /proc/sys rw - tmpfs tmpfs rw\n"
+        cleanup.verify_visible_proc_mount(base, "0:42", ordinary=True)
+        with self.assertRaisesRegex(cleanup.Hold, "PROCESS_CHECK_UNAVAILABLE"):
+            cleanup.verify_visible_proc_mount(base + nested, "0:42", ordinary=True)
+
+    def test_open_file_mapped_file_and_ambiguous_namespace_hold(self):
+        fd = self.task / "fd/3"
+        fd.unlink()
+        fd.symlink_to(self.target / "open-artifact")
+        self.assertEqual(self.scan(), "RELEVANT_PROCESS_ACTIVE")
+        fd.unlink()
+        fd.symlink_to(self.unrelated / "open-file")
+        (self.task / "maps").write_text("00400000-00401000 r--p 00000000 00:00 1 " +
+                                        str(self.target / "mapped-artifact") + " (deleted)\n")
+        self.assertEqual(self.scan(), "RELEVANT_PROCESS_ACTIVE")
+        (self.task / "maps").write_text("00400000-00401000 r--p 00000000 00:00 1 " +
+                                        str(self.unrelated / "mapped-file") + "\n")
+        namespace = self.task / "ns/mnt"
+        namespace.unlink()
+        namespace.symlink_to("mnt:[43]")
+        self.assertEqual(self.scan(), "PROCESS_CHECK_UNAVAILABLE")
 
 
 class ActualApplyEntryPointTests(unittest.TestCase):

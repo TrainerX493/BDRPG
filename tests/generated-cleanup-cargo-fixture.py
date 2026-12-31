@@ -8,6 +8,7 @@ Never point this harness at an existing target. Its scratch is kept for review.
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 import hashlib
 import importlib.util
 import io
@@ -15,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import re
+import selectors
 import stat
 import subprocess
 import sys
@@ -82,10 +84,12 @@ class SyntheticBackend(cleanup.Backend):
     """
     live_apply = True
 
-    def __init__(self, root, toolchain_root, worktree, proofs):
+    def __init__(self, root, toolchain_root, worktree, proofs, *, managed=False):
         super().__init__(root=root, fixture_toolchain_root=toolchain_root,
                          fixture_process_proofs=proofs)
         self.live_apply = True
+        self.managed = managed
+        need(not managed or proofs is None, "managed witness must use ordinary process visibility")
         self.worktree = worktree
         self.source_head = None
         self.evidence_pin = None
@@ -141,6 +145,11 @@ class SyntheticBackend(cleanup.Backend):
             expected.append("--dry-run")
         need(list(argv) == expected and Path(cwd) == desktop,
              "unexpected synthetic cleanup argv or cwd")
+        if self.managed:
+            need(self._manager_slot_fd is not None and
+                 cleanup.identity(os.fstat(self._manager_slot_fd)) ==
+                 cleanup.identity((self.root / cleanup.REGISTRY / "manager-slot").stat()),
+                 "ordinary managed runner did not inherit its slot")
         self.executions.append(list(argv))
         return super().run_cleanup(argv, cwd, log)
 
@@ -153,7 +162,8 @@ def invoke(backend, *args):
 
 
 def build(backend, scratch, worktree, real_cache, target, name, options):
-    reason = backend.process_hold([worktree, target])
+    scan = backend.manager_process_hold if backend.managed else backend.process_hold
+    reason = scan([worktree, target])
     need(reason is None, "process guard: " + str(reason))
     space = backend.free_space()
     need(space.get("conservative_available_bytes") is not None and
@@ -171,15 +181,20 @@ def build(backend, scratch, worktree, real_cache, target, name, options):
     ]
     log = scratch / f"{name}.log"
     started = time.time()
-    with log.open("xb") as handle:
+    slot = (cleanup.manager_slot(backend) if backend.managed and name != "lock"
+            else nullcontext((None, None)))
+    with slot as (guard, fd), log.open("xb") as handle:
         os.chmod(log, 0o600)
         env = {key: os.environ[key] for key in ("HOME", "USER", "LOGNAME",
                "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS") if key in os.environ}
         env.update(PATH="/usr/bin:/bin", LC_ALL="C", LANG="C",
                    CARGO_TERM_COLOR="never", CARGO_TERM_PROGRESS_WHEN="never")
+        if guard is not None:
+            guard()
         result = subprocess.run(argv, cwd=worktree / "desktop", env=env,
                                 stdin=subprocess.DEVNULL, stdout=handle,
-                                stderr=subprocess.STDOUT, check=False, timeout=120)
+                                stderr=subprocess.STDOUT, check=False, timeout=120,
+                                pass_fds=() if fd is None else (fd,))
     receipt = {"command": argv, "exit": result.returncode,
                "log_sha256": sha(log.read_bytes()), "started_at": started,
                "finished_at": time.time(), "free_before": space,
@@ -190,6 +205,47 @@ def build(backend, scratch, worktree, real_cache, target, name, options):
          and receipt["free_after"]["conservative_available_bytes"] >= cleanup.FLOOR,
          "fixture space guard after command")
     return receipt
+
+
+def verify_managed_scope_slot(backend, scratch, worktree):
+    """Harmless normal systemd scope: retain the slot after wrapper FD closes."""
+    proc = None
+    script = ("import os,sys; s=os.fstat(int(sys.argv[1])); "
+              "assert (s.st_dev,s.st_ino)==tuple(map(int,sys.argv[2:])); "
+              "print('scope-slot-ready',flush=True); sys.stdin.read()")
+    try:
+        with (scratch / "scope-slot.log").open("xb") as log:
+            os.fchmod(log.fileno(), 0o600)
+            with cleanup.manager_slot(backend) as (guard, fd):
+                guard()
+                identity = cleanup.identity(os.fstat(fd))
+                env = {k: os.environ[k] for k in ("HOME", "USER", "LOGNAME",
+                       "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS") if k in os.environ}
+                env.update(PATH="/usr/bin:/bin", LC_ALL="C", LANG="C")
+                proc = subprocess.Popen(
+                    ["systemd-run", "--user", "--scope", "-p", "MemoryMax=6G",
+                     "-p", "MemorySwapMax=0", "--", sys.executable, "-IB", "-c", script,
+                     str(fd), *map(str, identity)], cwd=worktree, env=env, pass_fds=(fd,),
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log)
+                with selectors.DefaultSelector() as selector:
+                    selector.register(proc.stdout, selectors.EVENT_READ)
+                    need(selector.select(10) and proc.stdout.readline() == b"scope-slot-ready\n",
+                         "actual scope did not retain the exact inherited slot")
+            # Close the wrapper's descriptor while the guarded child is still
+            # waiting. Its own retained lock must prohibit another launch.
+            try:
+                with cleanup.manager_slot(backend):
+                    raise RuntimeError("running guarded scope lost its slot")
+            except cleanup.Hold as error:
+                need(str(error) == "MANAGER_SLOT_BUSY", "unexpected scope guard failure")
+            proc.communicate(timeout=10)
+            need(proc.returncode == 0, "harmless guarded scope failed")
+            with cleanup.manager_slot(backend):
+                pass
+    finally:
+        if proc is not None and proc.poll() is None:
+            proc.kill()
+            proc.communicate()
 
 
 def load_reviewed_process_proofs(real_cache, path_text, expected_hash):
@@ -216,20 +272,24 @@ def load_reviewed_process_proofs(real_cache, path_text, expected_hash):
 
 def main():
     args = sys.argv[1:]
-    if (len(args) != 5 or args[0:2] != ["--run-new-synthetic-fixture", "--approved-processes"]
-            or args[3] != "--sha256"):
-        print("Not run. Explicit opt-in: python3 -IB tests/generated-cleanup-cargo-fixture.py "
-              "--run-new-synthetic-fixture --approved-processes PRIVATE_REVIEWED_FILE "
+    managed = args == ["--run-new-managed-synthetic-fixture"]
+    if not managed and (len(args) != 5 or args[0:2] != ["--run-new-synthetic-fixture", "--approved-processes"]
+                        or args[3] != "--sha256"):
+        print("Not run. For a fresh isolated managed witness: "
+              "python3 -IB tests/generated-cleanup-cargo-fixture.py --run-new-managed-synthetic-fixture\n"
+              "Legacy fixture: --run-new-synthetic-fixture --approved-processes PRIVATE_REVIEWED_FILE "
               "--sha256 EXACT_REVIEWED_SHA", file=sys.stderr)
         return 2
     real_cache = Path.home() / ".cache/bdrpg"
     need(real_cache.is_dir() and not real_cache.is_symlink(), "installed cache unavailable")
-    proofs, proof_bytes = load_reviewed_process_proofs(real_cache, args[2], args[4])
-    scratch = Path(tempfile.mkdtemp(prefix="review-i410-actual-fixture.", dir=real_cache))
-    proof_copy = scratch / "approved-processes.json"
-    with proof_copy.open("xb") as handle:
-        os.chmod(proof_copy, 0o600)
-        handle.write(proof_bytes)
+    proofs, proof_bytes = (None, None) if managed else load_reviewed_process_proofs(real_cache, args[2], args[4])
+    prefix = "generated-cleanup-fixture-managed." if managed else "review-i410-actual-fixture."
+    scratch = Path(tempfile.mkdtemp(prefix=prefix, dir=real_cache))
+    if not managed:
+        proof_copy = scratch / "approved-processes.json"
+        with proof_copy.open("xb") as handle:
+            os.chmod(proof_copy, 0o600)
+            handle.write(proof_bytes)
     print(f"New synthetic fixture: {scratch}", flush=True)
     root = scratch / "fixture-root"
     worktree = root / "worktrees/fixture"
@@ -240,7 +300,7 @@ def main():
         '[package]\nname = "generated_retirement_fixture"\nversion = "0.1.0"\nedition = "2024"\n')
     (worktree / "desktop/src/lib.rs").write_text("pub fn value() -> u32 { 42 }\n")
     target = worktree / "desktop/target"
-    backend = SyntheticBackend(root, real_cache, worktree, proofs)
+    backend = SyntheticBackend(root, real_cache, worktree, proofs, managed=managed)
 
     # Real fixture metadata. The remote configuration is an identity string only;
     # no remote is contacted. All Git writes and Cargo output are under scratch.
@@ -257,10 +317,19 @@ def main():
     backend.source_head = git(worktree, "rev-parse", "HEAD").decode().strip()
 
     need(not target.exists(), "target was not newly dedicated")
+    if managed:
+        # The only enabled policy in this witness is the newly created
+        # synthetic registry. No real production registry is opened.
+        activated = invoke(backend, "manager-policy", "enable",
+                           "--tool-sha256", sha(TOOL.read_bytes()))
+        need(activated["status"] == "ENABLED", "synthetic manager policy unavailable")
     record = invoke(backend, "register", "--worktree", "worktrees/fixture", "--target",
                     "worktrees/fixture/desktop/target", "--manifest", "desktop/Cargo.toml",
-                    "--profile", PROFILE, "--role", "build", "--pr", PR)
+                    "--profile", PROFILE, "--role", "build", "--pr", PR,
+                    *(["--managed"] if managed else []))
     record_id = record["id"]
+    if managed:
+        verify_managed_scope_slot(backend, scratch, worktree)
     dev = build(backend, scratch, worktree, real_cache, target, "dev",
                 ["build", "--locked", "--offline", "--jobs", "4", "--target-dir", str(target)])
     release = build(backend, scratch, worktree, real_cache, target, "release",
@@ -306,16 +375,23 @@ def main():
     backend.evidence_pin = git(worktree, "commit-tree", evidence, "-m",
                                "Synthetic evidence pin").decode().strip()
     invoke(backend, "handback", record_id, "--ref", "z-stack-evidence", "--pin",
-           backend.evidence_pin, "--path", "pr-42/handback.json", "--sha256", sha(handback))
-    report = invoke(backend, "report", "--id", record_id)
+           backend.evidence_pin, "--path", "pr-42/handback.json", "--sha256", sha(handback),
+           *(["--manager-disposition", "retire"] if managed else []))
+    report = invoke(backend, "sweep") if managed else invoke(backend, "report", "--id", record_id)
     (scratch / "eligible.json").write_bytes(json_bytes(report))
     row = report["records"][0]
     need(row["status"] == "ELIGIBLE", f"fixture not eligible: {row.get('reason')}")
-    result = invoke(backend, "apply", record_id, "--plan-sha256", row["plan_sha256"], "--confirm")
+    if managed:
+        result = invoke(backend, "sweep", "--execute", "--limit", 1)
+        need(result["status"] == "OK" and result["applied"] == 1, "managed retirement not successful")
+        applied = result["records"][0]
+    else:
+        result = invoke(backend, "apply", record_id, "--plan-sha256", row["plan_sha256"], "--confirm")
+        applied = result
     (scratch / "apply-result.json").write_bytes(json_bytes(result))
-    need(result["status"] == "SUCCESS" and result.get("reason") == "APPLIED",
+    need(applied["status"] == "SUCCESS" and applied.get("reason") == "APPLIED",
          "guarded fixture apply not successful")
-    attempt = result["attempt"]
+    attempt = applied["attempt"]
     need(attempt["stage"] == "SUCCESS" and attempt["plan_sha256"] == row["plan_sha256"],
          "wrong durable attempt identity")
     for kind in ("dryrun", "clean"):
@@ -327,33 +403,56 @@ def main():
          and "--dry-run" not in backend.executions[1], "expected exactly one dryrun and one apply")
     need(not (target / "debug").exists(), "selected profile remains")
     need(file_hashes(target / "release") == protected, "protected release changed")
-    need({k: sha((target / k).read_bytes()) for k in marker_before} == marker_before,
-         "protected normal marker or rustc info changed")
+    if managed:
+        need(sha((target / "CACHEDIR.TAG").read_bytes()) == marker_before["CACHEDIR.TAG"]
+             and attempt["metadata_refresh"]["before_sha256"] == marker_before[".rustc_info.json"]
+             and attempt["metadata_refresh"]["after_clean_sha256"] == sha((target / ".rustc_info.json").read_bytes()),
+             "managed metadata observation mismatch")
+    else:
+        need({k: sha((target / k).read_bytes()) for k in marker_before} == marker_before,
+             "protected normal marker or rustc info changed")
     need(not git(worktree, "status", "--porcelain"), "source changed")
     # A repeated call may only replay the verified receipt, not execute anything.
-    repeated = invoke(backend, "apply", record_id, "--plan-sha256", row["plan_sha256"], "--confirm")
+    if managed:
+        repeated = invoke(backend, "sweep", "--execute")
+        need(repeated["status"] == "NO_WORK" and repeated["applied"] == 0
+             and repeated["records"][0]["attempt"] == attempt and len(backend.executions) == 2,
+             "managed repeat invoked cleanup again or lost original receipt")
+        final = invoke(backend, "sweep")
+    else:
+        repeated = invoke(backend, "apply", record_id, "--plan-sha256", row["plan_sha256"], "--confirm")
+        need(repeated["status"] == "SUCCESS" and repeated.get("reason") == "APPLIED_REPLAY"
+             and repeated["attempt"] == attempt and len(backend.executions) == 2,
+             "idempotence invoked cleanup again or lost original receipt")
+        final = invoke(backend, "report", "--id", record_id)
     (scratch / "repeated-result.json").write_bytes(json_bytes(repeated))
-    need(repeated["status"] == "SUCCESS" and repeated.get("reason") == "APPLIED_REPLAY"
-         and repeated["attempt"] == attempt and len(backend.executions) == 2,
-         "idempotence invoked cleanup again or lost original receipt")
-    final = invoke(backend, "report", "--id", record_id)
     (scratch / "post-report.json").write_bytes(json_bytes(final))
     need(final["records"][0]["status"] == "ABSENT" and final["records"][0]["reason"] == "APPLIED",
          "expected recorded absence")
-    used = sorted(backend.fixture_process_proofs_used)
-    need(set(used) <= {proof["pid"] for proof in proofs}, "unreviewed process observed")
-    (scratch / "used-process-proofs.json").write_bytes(json_bytes(used))
-    os.chmod(scratch / "used-process-proofs.json", 0o600)
     summary = {"fixture_only": True, "no_live_github_or_registry": True,
+               "managed_ordinary_process_route": managed,
                "actual_cleanup_invocations": len(backend.executions),
-               "approved_process_proof_file_sha256": sha(proof_bytes),
-               "approved_process_proof_set_sha256": backend.fixture_process_proofs_sha256,
-               "approved_process_count": len(proofs), "used_process_count": len(used),
-               "used_process_ids_sha256": sha(json_bytes(used)),
                "plan_sha256": row["plan_sha256"], "selected_profile_absent": True,
                "protected_release_hashes_match": True, "marker_hashes_match": True,
                "source_clean": True, "idempotence_no_new_command": True,
-               "actual_free_before": report["free_space"], "actual_free_after": final["free_space"]}
+               "actual_free_before": attempt["before"], "actual_free_after": attempt["after"]}
+    if managed:
+        need(not backend.fixture_process_proofs_used and backend._fixture_process_proofs is None,
+             "manager witness used a forbidden process exception")
+        summary["metadata_refresh"] = attempt["metadata_refresh"]
+        summary["actual_scope_retained_slot"] = True
+        invoke(backend, "manager-policy", "disable")
+    else:
+        summary["actual_free_before"] = report["free_space"]
+        summary["actual_free_after"] = final["free_space"]
+        used = sorted(backend.fixture_process_proofs_used)
+        need(set(used) <= {proof["pid"] for proof in proofs}, "unreviewed process observed")
+        (scratch / "used-process-proofs.json").write_bytes(json_bytes(used))
+        os.chmod(scratch / "used-process-proofs.json", 0o600)
+        summary.update(approved_process_proof_file_sha256=sha(proof_bytes),
+                       approved_process_proof_set_sha256=backend.fixture_process_proofs_sha256,
+                       approved_process_count=len(proofs), used_process_count=len(used),
+                       used_process_ids_sha256=sha(json_bytes(used)))
     (scratch / "summary.json").write_bytes(json_bytes(summary))
     print(json.dumps(summary, indent=2, sort_keys=True))
     return 0
