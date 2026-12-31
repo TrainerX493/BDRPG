@@ -1,0 +1,112 @@
+## without the fix
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... FAILED
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test result: FAILED. 0 passed; 5 failed
+    panicked at src/workspace/tests/guards.rs:625:5: assertion failed: matches!(asks_about(&h), Some(After::Quit))
+    panicked at src/workspace/tests/guards.rs:604:9: assertion `left == right` failed: "" [Text("Garden")]
+    panicked at src/workspace/tests/guards.rs:542:9: Save: quit without a question
+    panicked at src/workspace/tests/guards.rs:575:9: assertion `left == right` failed: "  "
+    panicked at src/workspace/tests/guards.rs:643:9: assertion `left == right` failed
+## only the window's close enters the name
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... ok
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_with_no_new_name_typed_quits_at_once ... ok
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... ok
+test result: FAILED. 4 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:643:9: assertion `left == right` failed
+## New drops the name
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... ok
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_with_no_new_name_typed_quits_at_once ... ok
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... ok
+test result: FAILED. 4 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:643:9: assertion `left == right` failed
+## the close doesn't wait for the last keys
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... FAILED
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... FAILED
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_with_no_new_name_typed_quits_at_once ... ok
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test result: FAILED. 3 passed; 2 failed
+    panicked at src/workspace/tests/guards.rs:619:5: assertion failed: !h.state().quit && h.state().dialog.is_none()
+    panicked at src/workspace/tests/guards.rs:604:9: assertion `left == right` failed: "" [Text("Garden")]
+## the close waits until the name field is done
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... FAILED
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test result: FAILED. 1 passed; 4 failed
+    panicked at src/workspace/tests/guards.rs:571:9: "  "
+    panicked at src/workspace/tests/guards.rs:625:5: assertion failed: matches!(asks_about(&h), Some(After::Quit))
+    panicked at src/workspace/tests/guards.rs:604:9: assertion `left == right` failed: "" [Text("Garden")]
+    panicked at src/workspace/tests/guards.rs:543:9: Save
+## the close waits without asking for a frame
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... FAILED
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_with_no_new_name_typed_quits_at_once ... ok
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... ok
+test result: FAILED. 4 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:618:5: the next frame comes without input
+## the name is dropped, not entered
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... FAILED
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... FAILED
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test result: FAILED. 0 passed; 5 failed
+    panicked at src/workspace/tests/guards.rs:575:9: assertion `left == right` failed: "  "
+    panicked at src/workspace/tests/guards.rs:542:9: Save: quit without a question
+    panicked at src/workspace/tests/guards.rs:604:9: assertion `left == right` failed: "" [Text("Garden")]
+    panicked at src/workspace/tests/guards.rs:625:5: assertion failed: matches!(asks_about(&h), Some(After::Quit))
+    panicked at src/workspace/tests/guards.rs:643:9: assertion `left == right` failed
+## the name is entered after the question is decided
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... FAILED
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... FAILED
+test closing_the_window_with_no_new_name_typed_quits_at_once ... ok
+test result: FAILED. 1 passed; 4 failed
+    panicked at src/workspace/tests/guards.rs:606:9: assertion `left == right` failed: "" [Text("Garden")]
+    panicked at src/workspace/tests/guards.rs:542:9: Save: quit without a question
+    panicked at src/workspace/tests/guards.rs:625:5: assertion failed: matches!(asks_about(&h), Some(After::Quit))
+    panicked at src/workspace/tests/guards.rs:643:9: assertion `left == right` failed
+## a name being typed always counts as unsaved
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... ok
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... ok
+test result: FAILED. 4 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:571:9: "  "
+## an unchanged name counts as a change
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... ok
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... ok
+test result: FAILED. 4 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:571:9: "Map 1"
+## a blank name is accepted
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... ok
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... ok
+test result: FAILED. 4 passed; 1 failed
+    panicked at src/workspace/tests/guards.rs:571:9: "  "
+## Escape enters the name
+test closing_the_window_waits_one_frame_for_the_name_and_asks_once ... ok
+test opening_another_project_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_with_no_new_name_typed_quits_at_once ... FAILED
+test closing_the_window_while_naming_a_map_asks_about_the_typed_name ... ok
+test closing_the_window_in_the_same_frame_as_the_last_keys_keeps_them ... FAILED
+test result: FAILED. 3 passed; 2 failed
+    panicked at src/workspace/tests/guards.rs:571:9: "Garden"
+    panicked at src/workspace/tests/guards.rs:604:9: assertion `left == right` failed: "Gard" [Text("e"), Key { key: Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }]
