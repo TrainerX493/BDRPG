@@ -183,12 +183,14 @@ class RetirementTests(unittest.TestCase):
         self.assertNotEqual(rc, 0, f"{args!r}: {out}\n{err}")
         return out, err
 
-    def register(self, *, wt=None, target=None, role="build", profile="all", group=None):
+    def register(self, *, wt=None, target=None, role="build", profile="all", group=None, managed=False):
         args = ["register", "--worktree", wt or self.wt,
                 "--target", target or self.target, "--manifest", "desktop/Cargo.toml",
                 "--profile", profile, "--role", role, "--pr", str(PR)]
         if group:
             args += ["--baseline-group", group]
+        if managed:
+            args.append("--managed")
         record = self.succeed(*args)
         self.assertIsInstance(record, dict)
         self.assertIsInstance(record.get("id"), str)
@@ -1097,6 +1099,12 @@ class ActualEntryPointTests(unittest.TestCase):
             self.assertEqual(report.returncode, 0, report.stderr)
             self.assertEqual(json.loads(report.stdout)["status"], "DISABLED")
             self.assertFalse((home / ".cache/bdrpg/generated-retirement").exists())
+            managed = run("sweep")
+            self.assertEqual(managed.returncode, 0, managed.stderr)
+            self.assertEqual(json.loads(managed.stdout)["status"], "DISABLED")
+            self.assertNotEqual(run("sweep", "--execute").returncode, 0)
+            self.assertEqual(json.loads(run("manager-policy", "status").stdout)["status"], "DISABLED")
+            self.assertFalse((home / ".cache/bdrpg/generated-retirement").exists())
             self.assertNotEqual(run("apply").returncode, 0)
             self.assertNotEqual(run("report", "--apply").returncode, 0)
             self.assertNotEqual(run("report", "--root", str(home)).returncode, 0)
@@ -1626,6 +1634,299 @@ class ApplyTests(unittest.TestCase):
                          ["PREPARED", "STARTED"])
         self.assertIn(self.attempt()["stage"], ("STARTED", "FAILED_UNCERTAIN"))
         self.assert_attempt_hold()
+
+
+class ManagedApplyFixtureBackend(ApplyFixtureBackend):
+    """Use only disposable generated stubs; check both execution locks."""
+
+    def __init__(self, root, home):
+        super().__init__(root, home)
+        self.targets = {}
+
+    def run_cleanup(self, argv, cwd, log):
+        if "--dry-run" in argv:
+            current = [r for r in self.ledger()["attempts"].values() if r["stage"] == "PREPARED"]
+            assert len(current) == 1, current
+            record_id = current[0]["id"]
+            self.prepare(record_id, *self.targets[record_id])
+        import fcntl
+        with (self.root / "generated-retirement" / "manager-slot").open("rb") as lock:
+            try:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                pass
+            else:
+                raise AssertionError("manager build slot was not exclusive")
+        return super().run_cleanup(argv, cwd, log)
+
+
+class ManagedSweepTests(unittest.TestCase):
+    def setUp(self):
+        self.case = RetirementTests("test_exact_handback_candidate_is_read_only_and_plan_is_guarded")
+        self.case.setUp()
+        self.addCleanup(self.case.doCleanups)
+        self.fixture = ManagedApplyFixtureBackend(self.case.root, self.case.home)
+        self.case.fixture = self.fixture
+        self.tool_sha = digest(TOOL.read_bytes())
+        self.registry = self.case.root / "generated-retirement" / "registry.json"
+        self.serial = 0
+
+    def enable(self):
+        result = self.case.succeed("manager-policy", "enable", "--tool-sha256", self.tool_sha)
+        self.assertEqual(result["status"], "ENABLED")
+        self.assertEqual(self.fixture.ledger()["version"], 4)
+
+    def complete(self, *, managed=True, role="build", profile="dev", native=False, handback=True):
+        self.serial += 1
+        relative = f"review-managed-{self.serial}/target"
+        (self.case.root / relative).parent.mkdir()
+        rid = self.case.register(target=relative, role=role, profile=profile,
+                                 group="native" if role == "baseline" else None, managed=managed)
+        path = self.case.marker(relative, profile=profile, baseline=native)
+        if native:
+            (path / "release/bdrpg-editor").chmod(0o700)
+        self.case.seal_existing(rid)
+        if handback:
+            self.case.handback(rid, path=f"pr-42/artifacts/{rid}.json")
+        return rid, path
+
+    def rows(self):
+        return {row["id"]: row for row in self.case.succeed("sweep")["records"]}
+
+    def prepare_execution(self, *targets):
+        rows = self.rows()
+        for rid, path in targets:
+            row = rows[rid]
+            self.assertEqual(row["status"], "ELIGIBLE", row)
+            self.fixture.targets[rid] = (path, row["profile"], row)
+        return rows
+
+    def execute(self, *args):
+        rc, out, err = self.case.invoke("sweep", "--execute", *args)
+        return rc, json.loads(out) if out else json.loads(err)
+
+    def test_disabled_old_records_and_stale_tool_never_enlist(self):
+        self.assertEqual(self.case.succeed("sweep")["status"], "DISABLED")
+        self.case.reject("manager-policy", "enable", "--tool-sha256", "0" * 64)
+        self.assertFalse(self.registry.exists())
+        old, path = self.complete(managed=False)
+        self.enable()
+        self.assertEqual(self.rows(), {})
+        self.assertEqual(self.case.row(old)["status"], "ELIGIBLE")
+        rid, new = self.complete()
+        self.assertEqual(self.case.row(rid)["reason"], "MANAGER_SWEEP_REQUIRED")
+        row = self.rows()[rid]
+        self.assertEqual(row["status"], "ELIGIBLE")
+        self.case.reject("apply", rid, "--confirm", "--plan-sha256", row["plan_sha256"])
+        self.case.succeed("manager-policy", "disable")
+        self.assertEqual(self.case.succeed("sweep")["status"], "DISABLED")
+        self.assertNotEqual(self.execute()[0], 0)
+        self.assertTrue(path.exists() and new.exists())
+        self.assertFalse(self.fixture.cleanup_calls)
+        self.enable()
+        with cleanup.registry(self.fixture) as (data, save):
+            data["manager_policy"]["enabled_tool_sha256"] = "0" * 64
+            save()
+        self.assertEqual(self.case.succeed("sweep")["status"], "DISABLED")
+        self.assertNotEqual(self.execute()[0], 0)
+        self.assertEqual(self.fixture.ledger()["attempts"], {})
+
+    def test_manager_registration_does_not_adopt_or_allow_whole_targets(self):
+        self.enable()
+        legacy = self.case.marker()
+        self.case.reject("register", "--managed", "--worktree", self.case.wt,
+                         "--target", self.case.target, "--profile", "dev",
+                         "--role", "build", "--manifest", "desktop/Cargo.toml", "--pr", PR)
+        self.case.reject("register", "--managed", "--worktree", self.case.wt,
+                         "--target", self.case.wt + "/desktop/target-iteration",
+                         "--profile", "all", "--role", "build", "--manifest",
+                         "desktop/Cargo.toml", "--pr", PR)
+        self.assertTrue(legacy.exists())
+        self.assertEqual(self.rows(), {})
+        self.assertFalse(self.fixture.cleanup_calls)
+        with cleanup.registry(self.fixture) as (data, save):
+            # Older process-review commands must not downgrade the
+            # versioned policy ledger or erase its members.
+            cleanup.process_grants(data)
+            save()
+        self.assertEqual(self.fixture.ledger()["version"], 4)
+
+    def test_three_keep_slots_and_baseline_replacement_remains_live(self):
+        self.enable()
+        old, old_path = self.complete(role="baseline", profile="release", native=True)
+        self.assertEqual(self.rows()[old]["reason"], "KEEP_MANAGED_BASELINE_UNTIL_REPLACED")
+        self.case.succeed("manager-keep", "baseline", old)
+        self.fixture.clock += 1
+        newer, new_path = self.complete(role="baseline", profile="release", native=True)
+        self.case.reject("manager-keep", "baseline", newer)
+        self.case.succeed("manager-keep", "baseline", newer, "--replace", old)
+        candidate, _ = self.complete(profile="release", native=True)
+        owner, _ = self.complete(profile="release", native=True)
+        self.case.succeed("manager-keep", "candidate", candidate)
+        self.case.succeed("manager-keep", "owner-acceptance", owner)
+        self.case.reject("manager-keep", "candidate", owner, "--replace", candidate)
+        self.case.reject("manager-release", "baseline", newer)
+        rows = self.rows()
+        self.assertEqual(rows[old]["status"], "ELIGIBLE", rows)
+        self.assertEqual({rows[rid]["reason"] for rid in (newer, candidate, owner)},
+                         {"MANAGER_KEEP_SLOT"})
+        self.assertEqual(len(self.fixture.ledger()["manager_policy"]["keep"]), 3)
+        self.case.succeed("manager-release", "candidate", candidate)
+        self.assertEqual(self.rows()[candidate]["status"], "ELIGIBLE")
+        # A missing/replaced current baseline revokes the old one's
+        # eligibility even though its own source/evidence stayed intact.
+        (new_path / "release/bdrpg-editor").rename(self.case.home / "missing-replacement")
+        self.assertEqual(self.rows()[old]["status"], "HOLD")
+        self.assertTrue(old_path.exists())
+        self.assertFalse(self.fixture.cleanup_calls)
+
+    def test_active_unknown_held_and_reopened_records_never_execute(self):
+        self.enable()
+        rid, path = self.complete()
+        other, _ = self.complete(handback=False)
+        self.assertEqual(self.rows()[rid]["reason"], "OTHER_ACTIVE_LEASE")
+        self.assertEqual(self.execute()[0], 0)
+        self.case.handback(other, path=f"pr-42/artifacts/{other}.json")
+        self.fixture.proc = "PROCESS_CHECK_UNAVAILABLE"
+        self.assertEqual(self.rows()[rid]["reason"], "PROCESS_CHECK_UNAVAILABLE")
+        self.assertEqual(self.execute()[0], 0)
+        self.fixture.proc = None
+        self.case.succeed("hold", other, "--reason", "prior-refusal")
+        self.fixture.pull["state"] = "open"
+        self.fixture.pull["merged"] = False
+        self.assertEqual(self.rows()[rid]["reason"], "PR_NOT_MERGED")
+        self.execute()
+        self.assertTrue(path.exists())
+        self.assertFalse(self.fixture.cleanup_calls)
+        self.assertEqual(self.fixture.ledger()["attempts"], {})
+
+    def test_slot_busy_and_success_receipt_only_with_metadata_refresh(self):
+        self.enable()
+        rid, path = self.complete()
+        protected = path / "release"
+        # Do not add the sibling after handback; first make another exact
+        # registered generation with a real protected fixture sibling.
+        self.case.succeed("claim", rid)
+        record = self.fixture.ledger()["records"][rid]
+        self.case.registrations[rid] = record
+        protected.mkdir()
+        witness = protected / "protected-fixture"
+        witness.write_bytes(b"retained")
+        self.case.seal_existing(rid)
+        self.case.handback(rid, path=f"pr-42/artifacts/{rid}-new.json")
+        self.prepare_execution((rid, path))
+        with cleanup.manager_slot(self.fixture):
+            rc, body = self.execute()
+            self.assertNotEqual(rc, 0)
+            self.assertEqual(body["reason"], "MANAGER_SLOT_BUSY")
+        self.assertFalse(self.fixture.cleanup_calls)
+        before = self.fixture.free_space()
+        marker = (path / "CACHEDIR.TAG").read_bytes()
+        rustc = path / ".rustc_info.json"
+        original_inode = rustc.stat().st_ino
+
+        def refresh(fingerprint):
+            rustc.write_text(json.dumps({"rustc_fingerprint": fingerprint,
+                                         "outputs": {"fixture": "changed"}, "successes": {}}))
+
+        self.fixture.dry_hook = lambda: refresh(42)
+        self.fixture.actual_hook = lambda: refresh(43)
+        rc, body = self.execute()
+        self.assertEqual(rc, 0, body)
+        self.assertEqual(body["applied"], 1, body)
+        self.assertFalse((path / "debug").exists())
+        self.assertEqual(witness.read_bytes(), b"retained")
+        self.assertEqual((path / "CACHEDIR.TAG").read_bytes(), marker)
+        self.assertEqual(rustc.stat().st_ino, original_inode)
+        attempt = self.fixture.ledger()["attempts"][rid]
+        self.assertEqual(attempt["stage"], "SUCCESS")
+        self.assertEqual(attempt["before"], before)
+        self.assertEqual(attempt["after"], self.fixture.free_space())
+        self.assertNotEqual(attempt["protection"]["rustc_info_sha256"],
+                            attempt["manager_metadata"]["after_dryrun_sha256"])
+        self.assertEqual(attempt["manager_metadata"]["after_clean_sha256"], digest(rustc.read_bytes()))
+        calls = len(self.fixture.cleanup_calls)
+        rc, replay = self.execute()
+        self.assertEqual(rc, 0, replay)
+        self.assertEqual(replay["applied"], 0, replay)
+        self.assertEqual(replay["records"][0]["reason"], "APPLIED")
+        self.assertEqual(len(self.fixture.cleanup_calls), calls)
+        refresh(44)
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(len(self.fixture.cleanup_calls), calls)
+
+    def test_dryrun_protected_or_metadata_identity_changes_refuse_actual(self):
+        for kind in ("source-like-target-file", "metadata-inode"):
+            with self.subTest(kind=kind):
+                self.enable()
+                rid, path = self.complete()
+                self.prepare_execution((rid, path))
+                rustc = path / ".rustc_info.json"
+
+                def change():
+                    if kind == "source-like-target-file":
+                        (path / "debug/deps/fixture-bin").write_bytes(b"unexpected mutation")
+                    else:
+                        rustc.rename(self.case.home / ("old-metadata-" + rid))
+                        rustc.write_text(json.dumps({"rustc_fingerprint": 2, "outputs": {}, "successes": {}}))
+
+                start = len(self.fixture.cleanup_calls)
+                self.fixture.dry_hook = change
+                rc, body = self.execute()
+                self.assertNotEqual(rc, 0, body)
+                self.assertEqual(self.fixture.ledger()["attempts"][rid]["stage"], "REFUSED_PRE_APPLY")
+                self.assertEqual(len(self.fixture.cleanup_calls) - start, 1)
+                self.assertTrue((path / "debug").exists())
+                self.fixture.dry_hook = None
+                self.execute()
+                self.assertEqual(len(self.fixture.cleanup_calls) - start, 1)
+
+    def test_after_clean_unexpected_protected_change_is_uncertain(self):
+        self.enable()
+        relative = "review-managed-protected/target"
+        (self.case.root / relative).parent.mkdir()
+        rid = self.case.register(target=relative, profile="dev", managed=True)
+        path = self.case.marker(relative)
+        protected = path / "release"
+        protected.mkdir()
+        witness = protected / "retained-fixture"
+        witness.write_bytes(b"retained")
+        self.case.seal_existing(rid)
+        self.case.handback(rid, path=f"pr-42/artifacts/{rid}.json")
+        self.prepare_execution((rid, path))
+        self.fixture.actual_hook = lambda: witness.write_bytes(b"unexpected")
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(self.fixture.ledger()["attempts"][rid]["stage"], "FAILED_UNCERTAIN")
+        calls = len(self.fixture.cleanup_calls)
+        self.execute()
+        self.assertEqual(len(self.fixture.cleanup_calls), calls)
+
+    def test_batch_limit_and_uncertain_attempt_interlock(self):
+        self.enable()
+        self.fixture.clock += 1
+        first, first_path = self.complete()
+        self.fixture.clock += 1
+        second, second_path = self.complete()
+        self.fixture.clock += 1
+        third, third_path = self.complete()
+        self.prepare_execution((first, first_path), (second, second_path), (third, third_path))
+        rc, once = self.execute("--limit", "1")
+        self.assertEqual(rc, 0, once)
+        self.assertEqual(once["applied"], 1)
+        self.assertFalse((first_path / "debug").exists())
+        self.assertTrue((second_path / "debug").exists())
+        self.fixture.actual_exit = 1
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(self.fixture.ledger()["attempts"][second]["stage"], "FAILED_UNCERTAIN")
+        self.assertTrue((third_path / "debug").exists())
+        calls = len(self.fixture.cleanup_calls)
+        rc, again = self.execute()
+        self.assertNotEqual(rc, 0, again)
+        self.assertEqual(len(self.fixture.cleanup_calls), calls)
+        self.assertTrue((third_path / "debug").exists())
 
 
 class ActualApplyEntryPointTests(unittest.TestCase):
