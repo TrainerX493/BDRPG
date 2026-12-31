@@ -1,0 +1,26 @@
+trial 93236a64badb3c1f1d5b9bf92dc14c427b95985b
+rustc 1.100.1 (20ddd0171 2026-11-25), x86_64-unknown-linux-gnu, CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true RUSTFLAGS="-D warnings"
+systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p bdrpg --test edit_batches replay::shrink_reports_budget_nonreproduction_and_unclassified_or_unstable_probes -- --exact --nocapture
+exit 101
+patch SHA256 3165861bdf23eb02d9c4d72d383a394ececef162116a72c479b98356c265ae99
+patched source SHA256 61180b1c48f2e04b7e4f6375d8ae08cdc6b49d8134a9a41c74c240214ceb3aa3
+binary SHA256 ee116f5c9a98b86471bd5ece7a92c0269d3a9a6daa5e2e9a5a352e70ebe2c7b4
+raw log SHA256 75aa71ac38776d503ef8436e4f643b353a202bf38964941eebdfe38c854b1397
+
+running 1 test
+
+thread 'replay::shrink_reports_budget_nonreproduction_and_unclassified_or_unstable_probes' panicked at tests/edit_batches/replay.rs:1147:5:
+assertion `left == right` failed
+  left: 4
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test replay::shrink_reports_budget_nonreproduction_and_unclassified_or_unstable_probes ... FAILED
+
+failures:
+
+failures:
+    replay::shrink_reports_budget_nonreproduction_and_unclassified_or_unstable_probes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p bdrpg --test edit_batches`

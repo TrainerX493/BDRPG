@@ -1,0 +1,24 @@
+trial 93236a64badb3c1f1d5b9bf92dc14c427b95985b
+rustc 1.100.1 (20ddd0171 2026-11-25), x86_64-unknown-linux-gnu, CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true RUSTFLAGS="-D warnings"
+systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p bdrpg --test edit_batches replay::failure_matching_uses_property_reference_and_discrepancy -- --exact --nocapture
+exit 101
+patch SHA256 a75e94412ee596b58d0498b02055aa8fbe4b3a75284925ad2b01e925a080137b
+patched source SHA256 c24f65530707834e82cdaca3a72d17a7f2c55152cbe12bc8b19371c18b400e50
+binary SHA256 fc7488d0624f4d0efead39ae8787120eb7411299d5ae6bb1ddea9160ebadd9ac
+raw log SHA256 18a8266f92bd4e92f3d8d6a966ad996b7dacac49acadba6218cdaa7bbf833672
+
+running 1 test
+
+thread 'replay::failure_matching_uses_property_reference_and_discrepancy' panicked at tests/edit_batches/replay.rs:1067:5:
+assertion failed: matches!(classify(result(), Some(&other)), Probe::OtherFailure(_))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test replay::failure_matching_uses_property_reference_and_discrepancy ... FAILED
+
+failures:
+
+failures:
+    replay::failure_matching_uses_property_reference_and_discrepancy
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p bdrpg --test edit_batches`
