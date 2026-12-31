@@ -1,0 +1,726 @@
+{
+  "head": "7e2fa5d847eeaaaee16d1ebdd6a466170543a73a",
+  "master": "cfe7afe2adae59b6002df490201460a54f1be327",
+  "trial": "5e990cada353a56f17f64b745c025826b7dd7000",
+  "tree": "b392ee793a6d9ac4908feb9c43cbd1153d5a2fd7",
+  "guard": {
+    "rust": "1.100.1 (20ddd0171)",
+    "jobs": 4,
+    "offline": true,
+    "locked": true,
+    "memory_max": 6442450944,
+    "swap_max": 0,
+    "min_free_bytes": 18598617088,
+    "scope_limitation": "Explicit flags and exact systemd historical scope journals confirm actual scoped long checks, memory peaks 2.1/1.5/2.9/1.1 GiB; no retained separate live scope-property sample for those long checks or instantaneous test scopes. Direct live properties sampled for control compilations and native arms."
+  },
+  "binaries": {
+    "4692e6345a8d1c7cfc8279c9a53e0a244db2ccff": "a0def0fab2a5c64900483f814f8de95ba9de0cb9d3da6a0a7ff58d5ebe83537c",
+    "5e990cada353a56f17f64b745c025826b7dd7000": "ed2355d9be70723d7899e54d87513afcbe3fca455cef7045d6268c91f8cad687"
+  },
+  "hosted": [
+    {
+      "name": "checks and build",
+      "event": "push",
+      "job": "163555081590",
+      "checkout": "7e2fa5d847eeaaaee16d1ebdd6a466170543a73a",
+      "elapsed": "1m11s",
+      "named_surface_tests": [],
+      "counts": [],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835321435/job/163555081590"
+    },
+    {
+      "name": "checks and build",
+      "event": "pull_request",
+      "job": "163555098927",
+      "checkout": "5e990cada353a56f17f64b745c025826b7dd7000",
+      "elapsed": "1m13s",
+      "named_surface_tests": [],
+      "counts": [],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835327221/job/163555098927"
+    },
+    {
+      "name": "release build and native checks",
+      "event": "push",
+      "job": "163555081716",
+      "checkout": "7e2fa5d847eeaaaee16d1ebdd6a466170543a73a",
+      "elapsed": "3m16s",
+      "named_surface_tests": [
+        "test workspace::inventory::custom_surface_rows_and_find_keep_typed_same_number_ids_apart ... ok",
+        "test workspace::inventory::tests::custom_surface_only_maps_find_and_frame_without_retargeting_a_stale_id ... ok",
+        "test workspace::inventory::tests::custom_surface_outliner_find_select_and_frame_preserve_copy_and_history ... ok"
+      ],
+      "counts": [
+        "test result: ok. 696 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.74s"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835321435/job/163555081716"
+    },
+    {
+      "name": "release build and native checks",
+      "event": "pull_request",
+      "job": "163555099507",
+      "checkout": "5e990cada353a56f17f64b745c025826b7dd7000",
+      "elapsed": "3m42s",
+      "named_surface_tests": [
+        "test workspace::inventory::custom_surface_rows_and_find_keep_typed_same_number_ids_apart ... ok",
+        "test workspace::inventory::tests::custom_surface_only_maps_find_and_frame_without_retargeting_a_stale_id ... ok",
+        "test workspace::inventory::tests::custom_surface_outliner_find_select_and_frame_preserve_copy_and_history ... ok"
+      ],
+      "counts": [
+        "test result: ok. 696 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.37s"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835327221/job/163555099507"
+    },
+    {
+      "name": "release-tests",
+      "event": "push",
+      "job": "163555081351",
+      "checkout": "7e2fa5d847eeaaaee16d1ebdd6a466170543a73a",
+      "elapsed": "1m36s",
+      "named_surface_tests": [],
+      "counts": [
+        "verify: the release tests passed"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835321442/job/163555081351"
+    },
+    {
+      "name": "release-tests",
+      "event": "pull_request",
+      "job": "163555099692",
+      "checkout": "5e990cada353a56f17f64b745c025826b7dd7000",
+      "elapsed": "1m38s",
+      "named_surface_tests": [],
+      "counts": [
+        "verify: the release tests passed"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835327255/job/163555099692"
+    },
+    {
+      "name": "tests",
+      "event": "push",
+      "job": "163555081061",
+      "checkout": "7e2fa5d847eeaaaee16d1ebdd6a466170543a73a",
+      "elapsed": "2m0s",
+      "named_surface_tests": [
+        "test workspace::inventory::custom_surface_rows_and_find_keep_typed_same_number_ids_apart ... ok",
+        "test workspace::inventory::tests::custom_surface_only_maps_find_and_frame_without_retargeting_a_stale_id ... ok",
+        "test workspace::inventory::tests::custom_surface_outliner_find_select_and_frame_preserve_copy_and_history ... ok"
+      ],
+      "counts": [
+        "test result: ok. 696 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.04s"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835321435/job/163555081061"
+    },
+    {
+      "name": "tests",
+      "event": "pull_request",
+      "job": "163555099675",
+      "checkout": "5e990cada353a56f17f64b745c025826b7dd7000",
+      "elapsed": "1m55s",
+      "named_surface_tests": [
+        "test workspace::inventory::custom_surface_rows_and_find_keep_typed_same_number_ids_apart ... ok",
+        "test workspace::inventory::tests::custom_surface_only_maps_find_and_frame_without_retargeting_a_stale_id ... ok",
+        "test workspace::inventory::tests::custom_surface_outliner_find_select_and_frame_preserve_copy_and_history ... ok"
+      ],
+      "counts": [
+        "test result: ok. 696 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.77s"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835327221/job/163555099675"
+    },
+    {
+      "name": "tests with remote control",
+      "event": "push",
+      "job": "163555081681",
+      "checkout": "7e2fa5d847eeaaaee16d1ebdd6a466170543a73a",
+      "elapsed": "2m17s",
+      "named_surface_tests": [
+        "test workspace::inventory::custom_surface_rows_and_find_keep_typed_same_number_ids_apart ... ok",
+        "test workspace::inventory::tests::custom_surface_only_maps_find_and_frame_without_retargeting_a_stale_id ... ok",
+        "test workspace::inventory::tests::custom_surface_outliner_find_select_and_frame_preserve_copy_and_history ... ok"
+      ],
+      "counts": [
+        "test result: ok. 702 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 73.08s"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835321435/job/163555081681"
+    },
+    {
+      "name": "tests with remote control",
+      "event": "pull_request",
+      "job": "163555099512",
+      "checkout": "5e990cada353a56f17f64b745c025826b7dd7000",
+      "elapsed": "2m4s",
+      "named_surface_tests": [
+        "test workspace::inventory::custom_surface_rows_and_find_keep_typed_same_number_ids_apart ... ok",
+        "test workspace::inventory::tests::custom_surface_only_maps_find_and_frame_without_retargeting_a_stale_id ... ok",
+        "test workspace::inventory::tests::custom_surface_outliner_find_select_and_frame_preserve_copy_and_history ... ok"
+      ],
+      "counts": [
+        "test result: ok. 702 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 59.38s"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835327221/job/163555099512"
+    },
+    {
+      "name": "verify",
+      "event": "push",
+      "job": "163555081816",
+      "checkout": "7e2fa5d847eeaaaee16d1ebdd6a466170543a73a",
+      "elapsed": "2m43s",
+      "named_surface_tests": [],
+      "counts": [
+        "verify: all steps but the release tests passed",
+        "  3 passed (2.1s)"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835321442/job/163555081816"
+    },
+    {
+      "name": "verify",
+      "event": "pull_request",
+      "job": "163555100058",
+      "checkout": "5e990cada353a56f17f64b745c025826b7dd7000",
+      "elapsed": "2m3s",
+      "named_surface_tests": [],
+      "counts": [
+        "verify: all steps but the release tests passed",
+        "  3 passed (2.1s)"
+      ],
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/52835327255/job/163555100058"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "qualify",
+      "status": "pass",
+      "start": "2026-12-30T20:44:32.669426+00:00",
+      "end": "2026-12-30T20:44:36.187198+00:00",
+      "exit": 0,
+      "low": 20517171200,
+      "used_delta": 0,
+      "forecast": 7086696038,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d",
+        "err": "da5247d6f9600e68c31e0a0d5b3577be959ffec7bcde52e6294d24d5c0fec82a"
+      },
+      "receipt_sha256": "c92a968d6bc090eab34efb9985f96b3b1d1c43615c3e6b28bd6f914e210ad380"
+    },
+    {
+      "stage": "format",
+      "status": "pass",
+      "start": "2026-12-30T20:44:36.188760+00:00",
+      "end": "2026-12-30T20:44:39.465442+00:00",
+      "exit": 0,
+      "low": 20517171200,
+      "used_delta": 0,
+      "forecast": 10737418,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "err": "75a26ef8ea84a80ae54f938f9396a979d26490c9504fe79744218fbcb72b3b80"
+      },
+      "receipt_sha256": "e7564a1c7a1b130f1bf86d0261c71806b14b26cb8f0db2877c89e4dd82fe8604"
+    },
+    {
+      "stage": "default",
+      "status": "pass",
+      "start": "2026-12-30T20:44:39.467016+00:00",
+      "end": "2026-12-30T20:45:46.993866+00:00",
+      "exit": 0,
+      "low": 20126281728,
+      "used_delta": 400621568,
+      "forecast": 966367642,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "err": "80a18f1aebb9015382812c9593db57d300ec0de069c96fb8f7cb8dc04d381ef5"
+      },
+      "receipt_sha256": "f202f181c8500d77c11b06e577e43a986a63bfb0c2ad465369aeee2eb2f7d841"
+    },
+    {
+      "stage": "remote",
+      "status": "pass",
+      "start": "2026-12-30T20:45:46.995448+00:00",
+      "end": "2026-12-30T20:46:44.353270+00:00",
+      "exit": 0,
+      "low": 19857424384,
+      "used_delta": 273051648,
+      "forecast": 966367642,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "err": "2761dd085438f77b18c4147b169501d343e85b6d0101ca056c7c8c53272e1d86"
+      },
+      "receipt_sha256": "fb824e7ea71a36ba0bee8fe86ea97de4e96bcf09d3cfdbe58a95696a7915f48c"
+    },
+    {
+      "stage": "release",
+      "status": "pass",
+      "start": "2026-12-30T20:46:44.354963+00:00",
+      "end": "2026-12-30T20:53:18.342311+00:00",
+      "exit": 0,
+      "low": 19216945152,
+      "used_delta": 652013568,
+      "forecast": 1610612736,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+        "err": "4bf40e8cb6b05871bd27558d1d3380420615993e77ca3248b7f03ce3a8dc8a85"
+      },
+      "receipt_sha256": "fcc8355e41f64edc06dbfef5f849d705f765a7c27860eb99780fc831f62e1a46"
+    },
+    {
+      "stage": "verify",
+      "status": "pass",
+      "start": "2026-12-30T20:53:18.344078+00:00",
+      "end": "2026-12-30T20:54:47.845249+00:00",
+      "exit": 0,
+      "low": 19136270336,
+      "used_delta": 81133568,
+      "forecast": 858993459,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "73137377103489de3355b04c5eeafec5ebe41acac8c755bc3c0371092aac6125",
+        "err": "045278207dad08d812b3cf176430fafbaefb4b255cb68282c82c59283abdca5b"
+      },
+      "receipt_sha256": "9fbc594a6410eeca0e0f4b3e3ae108b7421f8770b080b3575ee2f2c0e6664d8a"
+    },
+    {
+      "stage": "collision-setup",
+      "status": "pass",
+      "start": "2026-12-30T20:54:50.903819+00:00",
+      "end": "2026-12-30T20:55:03.203513+00:00",
+      "exit": 0,
+      "low": 19052896256,
+      "used_delta": 103034880,
+      "forecast": 805306368,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "28d7b765de1ade5cec5c5033089c74006189700bc7166bfb5b5d3b64216715ba",
+        "err": "d2f8eb92cc9cf13f6cc49eb302c2e8819f737bfa31ad22dde8f233cfbd8ac566"
+      },
+      "receipt_sha256": "90b72c40b49172122356ce8d9d2e8b15e95aadb4700b829601a517b121c02b06"
+    },
+    {
+      "stage": "collision-compile",
+      "status": "pass",
+      "start": "2026-12-30T20:55:03.219152+00:00",
+      "end": "2026-12-30T20:56:02.152314+00:00",
+      "exit": 0,
+      "low": 19052896256,
+      "used_delta": 2109440,
+      "forecast": 805306368,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "err": "647aa86a8e0abaa66ccead8de7dee5d7fe83d2ec97dd747fc4ba111b4ccee34d"
+      },
+      "receipt_sha256": "0225d068d90393e1e3b4d6568e9331f54fe8a67201cd39f562ebbb0992aea65c"
+    },
+    {
+      "stage": "collision-test",
+      "status": "STOP",
+      "start": "2026-12-30T20:56:02.157278+00:00",
+      "end": "2026-12-30T20:56:05.506190+00:00",
+      "exit": 101,
+      "low": 19055079424,
+      "used_delta": 0,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "b042508469dbf15cb236289ca83de522094065f2dd74c45c05c870a7c8741fec",
+        "err": "870f4d7c5aad2b4e64723855a55b59fa048d7f1c63c8f92eb33b3dc8243bf7eb"
+      },
+      "receipt_sha256": "bb87f7b6dcaf163482f223433efb0c181da3ce2cbc2251f43437a7523678108d"
+    },
+    {
+      "stage": "frame-setup",
+      "status": "pass",
+      "start": "2026-12-30T20:56:31.004617+00:00",
+      "end": "2026-12-30T20:56:43.122021+00:00",
+      "exit": 0,
+      "low": 18943533056,
+      "used_delta": 113987584,
+      "forecast": 805306368,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "28d7b765de1ade5cec5c5033089c74006189700bc7166bfb5b5d3b64216715ba",
+        "err": "d2f8eb92cc9cf13f6cc49eb302c2e8819f737bfa31ad22dde8f233cfbd8ac566"
+      },
+      "receipt_sha256": "e0016b53b84f33fbd399634641d29faf148d275dc8c90c30609b3eaf55c82333"
+    },
+    {
+      "stage": "frame-compile",
+      "status": "pass",
+      "start": "2026-12-30T20:56:43.139103+00:00",
+      "end": "2026-12-30T20:57:40.335134+00:00",
+      "exit": 0,
+      "low": 18943037440,
+      "used_delta": -11472896,
+      "forecast": 805306368,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "err": "1196ed31527efb93bc5fe243f15326a385916513032ae6240b7baeae9bb64088"
+      },
+      "receipt_sha256": "a46d5d05e0e6c918b73545db6f62b3edfc7786af7efe2884dceaa233f2909adc"
+    },
+    {
+      "stage": "frame-test",
+      "status": "pass",
+      "start": "2026-12-30T20:57:40.341751+00:00",
+      "end": "2026-12-30T20:57:45.322034+00:00",
+      "exit": 101,
+      "low": 18948485120,
+      "used_delta": 0,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "c8323092b8a9872a211aa9da4a18568fa22b1d5a12a7dc2aec8a6aa8879c2d57",
+        "err": "9ca93ac697a1ced948c7f1bfcc62b6204b5ec2a16d70c14fdcdaeb0dfe0c2d4b"
+      },
+      "receipt_sha256": "2948b30b1eae8742c0b3f054c6492e7332a1a530dd6b2dca7a283cf1b670677f"
+    },
+    {
+      "stage": "only-setup",
+      "status": "pass",
+      "start": "2026-12-30T20:57:45.328418+00:00",
+      "end": "2026-12-30T20:57:57.410105+00:00",
+      "exit": 0,
+      "low": 18838827008,
+      "used_delta": 131088384,
+      "forecast": 805306368,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "28d7b765de1ade5cec5c5033089c74006189700bc7166bfb5b5d3b64216715ba",
+        "err": "d2f8eb92cc9cf13f6cc49eb302c2e8819f737bfa31ad22dde8f233cfbd8ac566"
+      },
+      "receipt_sha256": "c71bb9ccf9375d067dfa39280e49368965c6e304898726e86176a87efe9504fe"
+    },
+    {
+      "stage": "only-compile",
+      "status": "pass",
+      "start": "2026-12-30T20:57:57.418234+00:00",
+      "end": "2026-12-30T20:58:54.903113+00:00",
+      "exit": 0,
+      "low": 18802552832,
+      "used_delta": 39288832,
+      "forecast": 805306368,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "err": "d9dba2eb18cb9f39a5e24cd4f4c7efe2975cc019a5f67af13459059b7d9d0674"
+      },
+      "receipt_sha256": "f0e3fb3d05e333819aef0fc84ddd973903468505a91305ed394c5fb8951205a9"
+    },
+    {
+      "stage": "only-test",
+      "status": "pass",
+      "start": "2026-12-30T20:58:54.911535+00:00",
+      "end": "2026-12-30T20:58:59.935912+00:00",
+      "exit": 101,
+      "low": 18802552832,
+      "used_delta": 0,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "33da41cefd79aa8bcaec0fecc9afa916f88cbb18fca5f6e84066fdc07bb2aa95",
+        "err": "973d62a1a598b86792d6a178ac07463d7e57d355d63ae896451240c22242e156"
+      },
+      "receipt_sha256": "42068ac6a3621922ae422afc8f4d3e35bbdce47a7c06443cdfbd408eb86c466c"
+    },
+    {
+      "stage": "owner-setup",
+      "status": "pass",
+      "start": "2026-12-30T20:58:59.944019+00:00",
+      "end": "2026-12-30T20:59:12.434112+00:00",
+      "exit": 0,
+      "low": 18713579520,
+      "used_delta": 110469120,
+      "forecast": 805306368,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "28d7b765de1ade5cec5c5033089c74006189700bc7166bfb5b5d3b64216715ba",
+        "err": "d2f8eb92cc9cf13f6cc49eb302c2e8819f737bfa31ad22dde8f233cfbd8ac566"
+      },
+      "receipt_sha256": "ce8257a3cd6c3081db89b42dff3d562b3d350775c363e0fbf44f260c24cda050"
+    },
+    {
+      "stage": "owner-compile",
+      "status": "pass",
+      "start": "2026-12-30T20:59:12.446147+00:00",
+      "end": "2026-12-30T21:00:09.027677+00:00",
+      "exit": 0,
+      "low": 18702049280,
+      "used_delta": 14151680,
+      "forecast": 805306368,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "err": "4afb97361340bc67bef92167f359ac7bafe5e71c353bc73279976fee544a691a"
+      },
+      "receipt_sha256": "bd4f501f98e86f355c8ca37e2bda1e1198a73285a3ac9cf602aba63c49a44352"
+    },
+    {
+      "stage": "owner-test",
+      "status": "pass",
+      "start": "2026-12-30T21:00:09.038566+00:00",
+      "end": "2026-12-30T21:00:13.383579+00:00",
+      "exit": 101,
+      "low": 18702049280,
+      "used_delta": 0,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "71aca3c804b33fa1beb9e299f974aff34559a95196c1409aa5e1c72b44e44820",
+        "err": "95faa9e7eefc828a90fcd99bf58e7f6aa98054ed792761da69d2f851c9bc3244"
+      },
+      "receipt_sha256": "c2cb6d90d940b31877f03b9232a52eb2a7b64e8a84652a66de44f64fb43548e5"
+    },
+    {
+      "stage": "before-1280x720@1",
+      "status": "pass",
+      "start": "2026-12-30T21:00:15.761012+00:00",
+      "end": "2026-12-30T21:01:18.734389+00:00",
+      "exit": 0,
+      "low": 18649780224,
+      "used_delta": 52563968,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "f9e8602229aeb03fd9ba9da7b21aa23afc68b65e55f36307ad0603dd7def0968",
+        "err": "5b7308cde77befc8ddf56f5738ee215718a27f2f3540d720c60a4c231851cb0e"
+      },
+      "receipt_sha256": "58d3fc5fd5d00ca9317a17f05be1c745c64fccee1f76907ae46ff357bae8cc21"
+    },
+    {
+      "stage": "after-1280x720@1",
+      "status": "pass",
+      "start": "2026-12-30T21:01:29.157205+00:00",
+      "end": "2026-12-30T21:03:09.916934+00:00",
+      "exit": 0,
+      "low": 18643329024,
+      "used_delta": 5570560,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "0117b01b772f8e8b59827dea9442377a59e629636c9563af19f9b55134a3dc24",
+        "err": "be83577c4e6d4ed14b206202fcbb4c97769b543bdc5b77ee113286dc041a35b3"
+      },
+      "receipt_sha256": "d24c8e8cba22ad8951be8fa23469aa57e2b7982c5b712203710130228c6979f7"
+    },
+    {
+      "stage": "before-1280x720@1.5",
+      "status": "pass",
+      "start": "2026-12-30T21:03:14.314806+00:00",
+      "end": "2026-12-30T21:04:05.179211+00:00",
+      "exit": 0,
+      "low": 18632794112,
+      "used_delta": 10698752,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "f335981b4de5e26575b63bd103c1964519e6c3d38a4082c7ced6f280989903b1",
+        "err": "efa0a28945eacaeab6e074de4129217cd2ce6e2e3a9907045d789582d0edc8f9"
+      },
+      "receipt_sha256": "a777d9efd158b80f480ccca939cb7628dd4bb0af1bcd12b1a26d5360fc4f792e"
+    },
+    {
+      "stage": "after-1280x720@1.5",
+      "status": "pass",
+      "start": "2026-12-30T21:04:05.225824+00:00",
+      "end": "2026-12-30T21:05:46.037257+00:00",
+      "exit": 0,
+      "low": 18624499712,
+      "used_delta": 5525504,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "5285d28d1ad6e0ee1d16ff7aa0b3eeaf47adedd6050f90270aea349f6d436ca8",
+        "err": "cddf50e707bbe8b0ace52131744c87efedc46ca3b8dea1a6c8152eedbf631af8"
+      },
+      "receipt_sha256": "e955743a0b9c2359127aa7914654d0289924ff379dbca4136d381fe4ca8448dc"
+    },
+    {
+      "stage": "before-1366x768@1",
+      "status": "pass",
+      "start": "2026-12-30T21:05:46.086046+00:00",
+      "end": "2026-12-30T21:06:30.503918+00:00",
+      "exit": 0,
+      "low": 18627563520,
+      "used_delta": -1368064,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "e158f036ea21fcf079e665c6c7dbe17ea2bb2614a102629bb5dbe085a7d66936",
+        "err": "780c5f77846b119ce2d9f12f2d6b7a9d16c8afa4defeba84706f9bd1734b0f5e"
+      },
+      "receipt_sha256": "e330300c1d43462121f48ec157efe03001c1f8505a9861f393029422116e266d"
+    },
+    {
+      "stage": "after-1366x768@1",
+      "status": "pass",
+      "start": "2026-12-30T21:06:30.550256+00:00",
+      "end": "2026-12-30T21:07:39.254784+00:00",
+      "exit": 0,
+      "low": 18625462272,
+      "used_delta": 3862528,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "3286d98a5adbe3bbe30c15547fbedb5f76a0d942bac4fb2d8a7d5ac9a8065c4a",
+        "err": "8af8663764d1cef02c6ee3c81ad691997594835652bf60b7e45567fd1d006067"
+      },
+      "receipt_sha256": "1a72053cbc0e2256ba244686d6391ade12db75ba7d813399a2a2c42114cbeb99"
+    },
+    {
+      "stage": "before-1366x768@1.5",
+      "status": "pass",
+      "start": "2026-12-30T21:07:39.311754+00:00",
+      "end": "2026-12-30T21:08:22.003776+00:00",
+      "exit": 0,
+      "low": 18611642368,
+      "used_delta": 14049280,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "451c46a8c50d3d2289bb9dd97de15bd7b9eb18cf4819cd26558ba1ac6dba12cb",
+        "err": "4b5dd0df2c6a977daa64032e8d4b24b0d510e4ea271eae55a283973818b5db6f"
+      },
+      "receipt_sha256": "09c37507b4e9081214ccb1df65f9f3c032d03addbfa07c219ccf0a3e23b00bb7"
+    },
+    {
+      "stage": "after-1366x768@1.5",
+      "status": "pass",
+      "start": "2026-12-30T21:08:22.054618+00:00",
+      "end": "2026-12-30T21:09:41.040869+00:00",
+      "exit": 0,
+      "low": 18599968768,
+      "used_delta": 12001280,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "2ea1efdbbe01a3536968bfcb6538784722a4969432501a7bdd77b9e83ba53dd0",
+        "err": "3cdff60c45c4570cd1d9c55a25de76f1273b8ba00747bd4abd90f7eb5f0111ea"
+      },
+      "receipt_sha256": "69bad997f8020a06c6298dad44c221e90f157d4af574b185d8a42e51c3f06774"
+    },
+    {
+      "stage": "stock-1280x720@1",
+      "status": "pass",
+      "start": "2026-12-30T21:10:56.075247+00:00",
+      "end": "2026-12-30T21:11:08.691840+00:00",
+      "exit": 0,
+      "low": 18598617088,
+      "used_delta": 0,
+      "forecast": 53687091,
+      "floor": 6442450944,
+      "log_sha256": {
+        "out": "8c004b0a9b0bb474b3fc1ddda3913ae523898a8423d25574691bdb35b6ad5ef4",
+        "err": "d5a23b2029f2d64fa67ca398fb1880c9def7331ab5324ca8ca5b32149a166944"
+      },
+      "receipt_sha256": "eb4fe1b6ea931f048101cf9c2d7157b9a5e8cb34c5089f91a1dd379ebe14a8ea"
+    }
+  ],
+  "controls": [
+    {
+      "name": "collision",
+      "test": "workspace::inventory::custom_surface_rows_and_find_keep_typed_same_number_ids_apart",
+      "patch_sha256": "6278ecd5348b8c8cd285ff5ad33ec286961569fcbc8218a154def782724795bd",
+      "original_source_sha256": "5b3e9b801b797e0756836c06e97805508997a7261afd68e446a3c46f792e8134",
+      "mutant_source_sha256": "5ee7aa1177a0d78afde94377cd0a540db35772e09b324474d42180931d60aef8",
+      "clean_executable_sha256": "3c97d53983e2b1fac9587c29efe2e9fe5fc7d3038b01df4488181a5ab9d500b6",
+      "mutant_executable_sha256": "763a0043053def2df98b837d948bb322857e5a00e6d38a498110a8508c3193aa",
+      "compile_exit": 0,
+      "test_exit": 101,
+      "actual_assertion": "Typed row all-list: left Tile7, Wall7, Surface9; expected additionally Surface7.",
+      "raw_parser_status": "STOP",
+      "isolated_seed_manifest_sha256": "1bbb62db1945931bd7e156c42b64d542c71b2aaef760fd9c16f2dd9d703878e4",
+      "seed_files": 3849
+    },
+    {
+      "name": "frame",
+      "test": "workspace::inventory::tests::custom_surface_outliner_find_select_and_frame_preserve_copy_and_history",
+      "patch_sha256": "bb0b624ceabee531b4b847f3dd61b209b450885924987047f928ec9d43d3e00c",
+      "original_source_sha256": "5b3e9b801b797e0756836c06e97805508997a7261afd68e446a3c46f792e8134",
+      "mutant_source_sha256": "f9939657e4cfcebffcc2da1c3a3a0c99fe02456d893c83052a1be8d191a894c8",
+      "clean_executable_sha256": "3c97d53983e2b1fac9587c29efe2e9fe5fc7d3038b01df4488181a5ab9d500b6",
+      "mutant_executable_sha256": "4dc9098ff3fc88b76cb4ce0b1f30db52109d2855e0860ab1292964d6a19e226c",
+      "compile_exit": 0,
+      "test_exit": 101,
+      "actual_assertion": "Actual projected center [7.5, -1.2] instead of expected [6.5, -1.2] (offset by one cell).",
+      "raw_parser_status": "pass",
+      "isolated_seed_manifest_sha256": "cdf247a6fd42c2ad6298dca2ed0d0443ef9e25ca52633038d44ce55290f7e44e",
+      "seed_files": 3849
+    },
+    {
+      "name": "only",
+      "test": "workspace::inventory::tests::custom_surface_only_maps_find_and_frame_without_retargeting_a_stale_id",
+      "patch_sha256": "2b2e39af4c79ef5edec160422016cf7f195047fa2c2639cef4093e27a053cfde",
+      "original_source_sha256": "5b3e9b801b797e0756836c06e97805508997a7261afd68e446a3c46f792e8134",
+      "mutant_source_sha256": "ab005200ec4a515302f4da553cec0ba4d4e94374cd19ce0878b4ab7f4f79af07",
+      "clean_executable_sha256": "3c97d53983e2b1fac9587c29efe2e9fe5fc7d3038b01df4488181a5ab9d500b6",
+      "mutant_executable_sha256": "65aaa092273dc9d7a2c4848d597fa9da66fa007d31f70969f63b45689f8f1e3c",
+      "compile_exit": 0,
+      "test_exit": 101,
+      "actual_assertion": "Surface-only map should not show No Tile Spaces; floors-only mutant does.",
+      "raw_parser_status": "pass",
+      "isolated_seed_manifest_sha256": "3af83194ee0279df3857c1466f9c7ffd538db1e457835dc8c8e4fef0afcd2d5c",
+      "seed_files": 3849
+    },
+    {
+      "name": "owner",
+      "test": "workspace::inventory::tests::custom_surface_only_maps_find_and_frame_without_retargeting_a_stale_id",
+      "patch_sha256": "5d0412033af4e15627137a4555e8aa54a3766d51aee8177028f83adedd90e4d3",
+      "original_source_sha256": "5b3e9b801b797e0756836c06e97805508997a7261afd68e446a3c46f792e8134",
+      "mutant_source_sha256": "43ca3dd8b55f85ee665a8c653e6194ab5f8bdfc132b409c7aedb87635cfd12b7",
+      "clean_executable_sha256": "3c97d53983e2b1fac9587c29efe2e9fe5fc7d3038b01df4488181a5ab9d500b6",
+      "mutant_executable_sha256": "8b47d8bb1bfd51a5950b56e9d63370233551a1c59ffc4f339fbfbc9aa9459d19",
+      "compile_exit": 0,
+      "test_exit": 101,
+      "actual_assertion": "Foreign map action incorrectly moves camera [-2.2, 1.2] rather than retained [17, -12].",
+      "raw_parser_status": "pass",
+      "isolated_seed_manifest_sha256": "c55705be1ee852454d66284852302613619aa4132a4dc01f813a5d50f5e70841",
+      "seed_files": 3849
+    }
+  ],
+  "collision_parser": {
+    "original_receipt_sha256": "bb87f7b6dcaf163482f223433efb0c181da3ce2cbc2251f43437a7523678108d",
+    "audit_sha256": "ff8cb44d690cee7b53a4d3664cf98117ab178d71577410eb0214381066f4571f",
+    "disposition": "Preserve original STOP; parser exact substring did not accept Rust left==right equality text. Independent clean/mutant/source/guard/hash audit verified intended one-test exit101, no retry."
+  },
+  "native": {
+    "matched_pairs": 4,
+    "raw_feature_captures": 142,
+    "ack_count": 353,
+    "capture_model_audits": 134,
+    "final_model_hashes": 8,
+    "min_settle_ms": 707,
+    "max_projection_edge_error_px": 3.8,
+    "feature_fixture_sha256": "8b3bf7476bd7a5af9d00b72342bdb99b9d40a0c29b3fc9deb9d734237c6e2b4d",
+    "pin": "493bfbfdd0b8c9d8d49165d5105957196a1f4099",
+    "manifest": "https://github.com/TrainerX493/BDRPG/tree/493bfbfdd0b8c9d8d49165d5105957196a1f4099/pr-425",
+    "pair_audit_sha256": "2b8fe02abcd70998e8c7d7d46bf57a7773353f8839944784338bec0431662c02",
+    "original_derived_error_sha256": "fbd447c509260974811eb5c418c7c47bd594df24214f0268d859fa1e66a2879b",
+    "corrected_derived_sha256": "69c9ff24170c40207e41787e8081e5ef62e96619d4d1b23b23e0c8c99fbf59d2",
+    "native_limit": "Actual private Sway, default theme; no internal history claim, source-only coverage for exact stale action and undo/redo. On initial baseline List click+Enter did not open the intended map; double-click did. No claim of Map List keyboard focus from that setup; new Outliner keyboard activation explicitly verified."
+  },
+  "stock": {
+    "result": {
+      "status": "passed",
+      "step": "5-preview",
+      "reason": null,
+      "editor_sha256": "ed2355d9be70723d7899e54d87513afcbe3fca455cef7045d6268c91f8cad687",
+      "project_sha256": "f8aa8e4e5c056cafe0729a85f22027248f18f04deba51738f356746c4288bd5c",
+      "size": "1280x720",
+      "scale": 1.0,
+      "renderer": "gles2",
+      "editor_args": [],
+      "steps_sha256": null,
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+    },
+    "driver_sha256": "4da2aa29ec6baca60466f8bfc6b8cd12c8d3da5b88e55d88293b229c696800ed",
+    "saved_model_sha256": "155872e790f0e89f49589505daf0bc50febc871e6893f94a87e42f3b210e83a1",
+    "raw_actions_sha256": "ae75b9b80643f80d4cec746b2ab8979f917d7d58dad778d2b307573b250df2ae",
+    "asserted": "One Node82 added at (62,1) elevation0; 14\u219215 floors, allocator81\u219282, no unrelated structural record changed; 25\u219225\u219231 actual tile span; Preview Tile21 North to 22 North and 22 East, 38+38 samples zero blank."
+  },
+  "final_audit_sha256": "942881e2ab746b66ea042c4072a418832fa33e0a8474fb4b75fb2a14a89418a1",
+  "raw_reviewer_manifest_sha256": "3628738448e4d10a253749c46023a59e1dba45c36c3b8ea11ccd489e10637aac"
+}

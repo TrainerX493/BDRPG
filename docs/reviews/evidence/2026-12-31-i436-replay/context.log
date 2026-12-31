@@ -1,0 +1,26 @@
+trial 93236a64badb3c1f1d5b9bf92dc14c427b95985b
+rustc 1.100.1 (20ddd0171 2026-11-25), x86_64-unknown-linux-gnu, CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true RUSTFLAGS="-D warnings"
+systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p bdrpg --test edit_batches replay::replay_rejects_reallocated_or_retargeted_commands_but_keeps_independent_paints -- --exact --nocapture
+exit 101
+patch SHA256 2004c8d9d742dfaf9260abb8e13a7f24396199c5371125f545b6d1496c44853d
+patched source SHA256 7b69418be6a2bed2a2c165a5d0d86cfbd55fc986e1db9f8eb9a8248fc24fc259
+binary SHA256 f836bf421ec481c14e614d66e26f341b17ee6db68660e9726ba0bb52608806e0
+raw log SHA256 747260dafc58d0f0ad9ad430ca88c51b47f41480d29c7f536234b349912bf4e4
+
+running 1 test
+
+thread 'replay::replay_rejects_reallocated_or_retargeted_commands_but_keeps_independent_paints' panicked at tests/edit_batches/replay.rs:997:9:
+assertion `left == right` failed
+  left: NoRepro
+ right: Invalid("retained command target/effect changed")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test replay::replay_rejects_reallocated_or_retargeted_commands_but_keeps_independent_paints ... FAILED
+
+failures:
+
+failures:
+    replay::replay_rejects_reallocated_or_retargeted_commands_but_keeps_independent_paints
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p bdrpg --test edit_batches`

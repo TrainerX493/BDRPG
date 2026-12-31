@@ -1,6 +1,10 @@
 //! Read-only orthographic inspection of the active compiled revision, not a walk.
 use super::{owned_click, PausedPress};
-use crate::preview::scene::{render_orthographic, OrthographicCamera, OrthographicView};
+use crate::inspect::Target;
+use crate::preview::scene::{
+    frame_selected_camera, render_orthographic, OrthographicCamera, OrthographicView,
+};
+use bdrpg::dungeon::BoundaryKind;
 use bdrpg::project::MapId;
 use bevy_egui::egui::{self, Button, Event, Key, PointerButton, Pos2, Rect, Response, Ui};
 use editor_model::Session;
@@ -200,11 +204,101 @@ impl GeometryWheel {
     }
 }
 
+pub(super) struct GeometryInput {
+    pub(super) selection: Option<Target>,
+    pub(super) allowed: bool,
+    pub(super) cancelled_primary: bool,
+    pub(super) native_mouse_held: Option<bool>,
+}
+
 enum Action {
     Back,
     Cycle,
     Fit,
+    FrameSelected,
     Isometric,
+}
+
+fn frame_target(session: &Session, selection: Option<Target>) -> Result<Target, &'static str> {
+    let target = selection.ok_or("Select a Tile Space, Wall, Door or custom surface first.")?;
+    let map = session.map().dungeon();
+    match target {
+        Target::CustomSurface(id) if map.layout().custom_surfaces().contains_key(&id) => Ok(target),
+        Target::Tile(id) if map.floors().contains_key(&id) => {
+            if session.compiled().graded_floor_flats(id).is_some() {
+                Err("This Tile Space shares graded geometry; it cannot be framed by itself yet.")
+            } else {
+                Ok(target)
+            }
+        }
+        Target::Boundary(edge, id) => match map.boundaries().get(&edge).filter(|b| b.id == id) {
+            Some(b) if b.kind == BoundaryKind::Opening => {
+                Err("An Opening has no geometry to frame.")
+            }
+            Some(_) => Ok(target),
+            None => Err("This selected object is no longer on the current map."),
+        },
+        Target::Start(_) | Target::Link(_) => {
+            Err("Start and portal markers are not Geometry objects.")
+        }
+        _ => Err("This selected object is no longer on the current map."),
+    }
+}
+
+// A press that began for one object must not frame another on release.
+// Map, revision and direction already salt the surrounding control IDs.
+fn frame_button_key(target: Option<Target>) -> Option<(&'static str, u64)> {
+    match target? {
+        Target::Tile(id) => Some(("tile", id.0)),
+        Target::CustomSurface(id) => Some(("surface", id.0)),
+        Target::Boundary(_, id) => Some(("boundary", id.0)),
+        Target::Start(_) | Target::Link(_) => None,
+    }
+}
+
+fn selected_button(
+    ui: &mut Ui,
+    selected: Result<Target, &'static str>,
+    pictured: bool,
+    allowed: bool,
+) -> Response {
+    // Reserve one ordinary button-sized slot in the parent wrapped row:
+    // nesting an independently wrapping child inside that row can advance
+    // the parent to another row a second time, stealing image height.
+    let caption = egui::WidgetText::from("Frame").into_galley(
+        ui,
+        Some(egui::TextWrapMode::Extend),
+        f32::INFINITY,
+        egui::FontSelection::Style(egui::TextStyle::Button),
+    );
+    let size = (caption.size() + ui.spacing().button_padding * 2.)
+        .max(egui::vec2(0., ui.spacing().interact_size.y));
+    let (_, slot) = ui.allocate_space(size);
+    let mut child = ui.new_child(
+        egui::UiBuilder::new()
+            .id_salt(("frame_selected", frame_button_key(selected.ok())))
+            .max_rect(slot)
+            .layout(egui::Layout::centered_and_justified(
+                egui::Direction::TopDown,
+            )),
+    );
+    let frame = child.add_enabled(
+        allowed && pictured && selected.is_ok(),
+        Button::new(caption),
+    );
+    frame.widget_info(|| {
+        egui::WidgetInfo::labeled(egui::WidgetType::Button, frame.enabled(), "Frame selected")
+    });
+    match selected {
+        Ok(_) => frame
+            .on_hover_text("Frame the selected authored object in this Geometry view.")
+            .on_disabled_hover_text(if pictured {
+                "Finish the current input before framing."
+            } else {
+                "The current Geometry picture is unavailable."
+            }),
+        Err(reason) => frame.on_disabled_hover_text(reason),
+    }
 }
 
 impl Default for Geometry {
@@ -634,10 +728,14 @@ impl Geometry {
         ui: &mut Ui,
         session: &Session,
         held: &mut Option<PausedPress>,
-        allowed: bool,
-        cancelled_primary: bool,
-        native_mouse_held: Option<bool>,
+        input: GeometryInput,
     ) -> bool {
+        let GeometryInput {
+            selection,
+            allowed,
+            cancelled_primary,
+            native_mouse_held,
+        } = input;
         let direction = self.direction;
         let canvas_id = ui.make_persistent_id("geometry_navigation_canvas");
         if self.canvas_id != Some(canvas_id) {
@@ -650,6 +748,13 @@ impl Geometry {
             OrthographicView::Top => "Looking down; north is up and east is right.",
             OrthographicView::Isometric => "Looking northwest and down from above southeast.",
         };
+        let selected = frame_target(session, selection);
+        let pictured = self.image.as_ref().is_some_and(|(key, texture)| {
+            texture.is_some()
+                && key.map == session.map_id()
+                && key.revision == session.revision()
+                && key.direction == direction
+        });
         let action = ui
             .push_id(
                 (
@@ -672,6 +777,7 @@ impl Geometry {
                         let fit = ui
                             .add_enabled(allowed, Button::new("Fit"))
                             .on_hover_text("Fit the current map in this view.");
+                        let frame_selected = selected_button(ui, selected, pictured, allowed);
                         let iso = ui.add_enabled(
                             allowed,
                             Button::new("Iso").selected(direction == OrthographicView::Isometric),
@@ -691,13 +797,14 @@ impl Geometry {
                         if allowed && ui.is_enabled() {
                             match owned_click(
                                 held,
-                                &[&back, &cycle, &fit, &iso],
+                                &[&back, &cycle, &fit, &frame_selected, &iso],
                                 cancelled_primary,
                                 native_mouse_held,
                             ) {
                                 Some(id) if id == back.id => Some(Action::Back),
                                 Some(id) if id == cycle.id => Some(Action::Cycle),
                                 Some(id) if id == fit.id => Some(Action::Fit),
+                                Some(id) if id == frame_selected.id => Some(Action::FrameSelected),
                                 Some(id)
                                     if id == iso.id && direction != OrthographicView::Isometric =>
                                 {
@@ -715,22 +822,27 @@ impl Geometry {
                 },
             )
             .inner;
-        if let Some(action) = action {
-            match action {
-                Action::Back => {
-                    self.release_drag(ui.ctx());
-                    return true;
+        let frame_requested = match action {
+            Some(Action::FrameSelected) => true,
+            Some(action) => {
+                match action {
+                    Action::Back => {
+                        self.release_drag(ui.ctx());
+                        return true;
+                    }
+                    Action::Cycle => self.direction = direction.next(),
+                    Action::Fit => {}
+                    Action::Isometric => self.direction = OrthographicView::Isometric,
+                    Action::FrameSelected => unreachable!(),
                 }
-                Action::Cycle => self.direction = direction.next(),
-                Action::Fit => {}
-                Action::Isometric => self.direction = OrthographicView::Isometric,
+                self.release_drag(ui.ctx());
+                self.fit();
+                ui.ctx().request_repaint();
+                // The new direction/Fit controls and picture appear together on the next pass.
+                return false;
             }
-            self.release_drag(ui.ctx());
-            self.fit();
-            ui.ctx().request_repaint();
-            // The new direction/Fit controls and picture appear together on the next pass.
-            return false;
-        }
+            None => false,
+        };
 
         if session.compiled().floors().is_empty()
             && session
@@ -760,6 +872,24 @@ impl Geometry {
         let scale = (768. / pixels.x.max(pixels.y)).min(1.);
         let raster =
             [pixels.x, pixels.y].map(|extent| (extent * scale).round().clamp(1., 768.) as usize);
+        if frame_requested {
+            // Fit using the actual image size after the header (including
+            // wrapped controls), not a previous layout's cached raster.
+            if let Some(camera) = selected.ok().and_then(|target| {
+                frame_selected_camera(
+                    session.compiled(),
+                    session.map().dungeon().layout(),
+                    target,
+                    direction,
+                    raster,
+                )
+            }) {
+                self.release_drag(ui.ctx());
+                self.camera = Some(camera);
+                self.invalidate();
+                self.cancel_navigation();
+            }
+        }
         self.render(ui, session, raster);
         if self.effective.is_none() {
             self.release_drag(ui.ctx());
@@ -772,9 +902,22 @@ impl Geometry {
         // Keep the old hover-only widget for primary/secondary input. A
         // verified middle press alone claims egui's drag ID before layout.
         let response = ui.interact(rect, canvas_id, egui::Sense::hover());
-        self.navigate(ui, &response, rect, raster, allowed && ui.is_enabled());
+        // Do not replay any old-image gesture into a just-framed camera.
+        self.navigate(
+            ui,
+            &response,
+            rect,
+            raster,
+            allowed && ui.is_enabled() && !frame_requested,
+        );
         self.render(ui, session, raster);
         if let Some((_, Some(texture))) = &self.image {
+            if !pictured && selected.is_ok() {
+                // The header was drawn before the fresh picture. Repaint
+                // once so the newly available Frame action is enabled
+                // without waiting for another pointer/key event.
+                ui.ctx().request_repaint();
+            }
             egui::Image::new((texture.id(), size)).paint_at(ui, rect);
             if let Some((key, _)) = self.image.as_ref() {
                 let owner = WheelOwner {

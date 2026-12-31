@@ -19,6 +19,9 @@ const SELECTED_SIDE: Color32 = Color32::from_rgb(246, 152, 60);
 const PASTE: Color32 = Color32::from_rgb(110, 214, 120);
 const BLOCKED: Color32 = Color32::from_rgb(236, 88, 88);
 const LABEL_BACK: Color32 = Color32::from_rgb(24, 26, 31);
+/// A placement hint is live UI, not a persistent last-action notice.
+pub(crate) const PASTE_INSTRUCTIONS: &str =
+    "Click to place. Right-click or R turns it, H mirrors it, hold right-click 1.2 s, Ctrl+V or Esc stops pasting";
 /// Per-cell dashed outlines would cost too much past this many floors.
 const DASHED_CELLS: usize = 400;
 
@@ -616,10 +619,9 @@ pub fn paste(editor: &mut Editor) {
         .canvas
         .change_mode(&mut editor.session, crate::canvas::MapMode::Pencil);
     editor.canvas.selecting.start_pasting();
-    editor.message = Some(
-        "Click to place. Right-click or R turns it, H mirrors it, hold right-click 1.2 s, Ctrl+V or Esc stops pasting"
-            .into(),
-    );
+    // The status bar derives the placement hint from the active mode. Clear
+    // the previous notice so a fresh Paste shows it immediately.
+    editor.message = None;
 }
 
 /// Commit a paste where the preview shows it.

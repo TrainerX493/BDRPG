@@ -9,7 +9,8 @@ use bdrpg::dungeon::{
 };
 use bdrpg::layout::SurfaceRef;
 use bdrpg::navigation::{FollowError, LinkId, Obstruction, Traversal};
-use bdrpg::spatial::{Cell, Side};
+use bdrpg::reachability::analyze_cancellable;
+use bdrpg::spatial::{Cell, Elevation, Side};
 use reachability::{analyze, cardinal, door_and_shortcut, render, Report};
 use std::collections::BTreeSet;
 
@@ -351,6 +352,82 @@ fn a_missing_or_obstructed_start_is_an_error() {
         Err(FollowError::Blocked(Obstruction::Surface(
             SurfaceRef::Floor(roof)
         )))
+    );
+}
+
+#[test]
+fn cancellation_never_returns_a_partial_report() {
+    let map = rooms(&[portal(1, A, C), portal(2, E, A)]).compile();
+    let expected = Report {
+        start: A,
+        reachable: ids(&[A, B, C, D]),
+        unreachable: ids(&[E]),
+        no_way_back: ids(&[C, D]),
+    };
+    let mut checkpoints = 0;
+    assert_eq!(
+        analyze_cancellable(&map, || {
+            checkpoints += 1;
+            false
+        }),
+        Ok(Some(expected))
+    );
+    // More than a check at just the start and end: forward exploration, replay,
+    // backward traversal and report assembly must all be interruptible.
+    assert!(checkpoints > map.links().len());
+    for stop_at in 1..=checkpoints {
+        let mut calls = 0;
+        assert_eq!(
+            analyze_cancellable(&map, || {
+                calls += 1;
+                calls == stop_at
+            }),
+            Ok(None),
+            "cancel at checkpoint {stop_at}"
+        );
+        assert_eq!(calls, stop_at, "the cancellation ends this run");
+    }
+}
+
+#[test]
+fn stacked_fractional_spaces_keep_their_exact_ids_and_cells() {
+    let lower = Cell {
+        x: 5,
+        z: -1,
+        level: Elevation::from_tenths(-3).unwrap(),
+    };
+    let upper = Cell {
+        level: Elevation::from_tenths(81).unwrap(),
+        ..lower
+    };
+    let map = Dungeon::default()
+        .edited(&[
+            Edit::Paint(A, Cell::new(0, 0, 0)),
+            Edit::Paint(B, lower),
+            Edit::Paint(C, upper),
+            Edit::SetStart(Some(A)),
+            portal(1, A, C),
+        ])
+        .unwrap()
+        .compile();
+    let report = analyze_cancellable(&map, || false).unwrap().unwrap();
+    assert_eq!(
+        report,
+        Report {
+            start: A,
+            reachable: ids(&[A, C]),
+            unreachable: ids(&[B]),
+            no_way_back: ids(&[C]),
+        }
+    );
+    assert_eq!(
+        render(&map, &report),
+        "Start at 1 at (0, 0) elevation 0\n\
+         Reachable: 2 of 3 Tile Spaces\n\
+         Unreachable (1):\n  \
+         2 at (5, -1) elevation -0.3\n\
+         No way back (1):\n  \
+         3 at (5, -1) elevation 8.1\n"
     );
 }
 

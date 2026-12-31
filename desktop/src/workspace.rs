@@ -23,6 +23,7 @@ use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
 pub(super) use diagnostics::Diagnostics;
+pub(crate) use diagnostics::Reachability;
 use editor_model::{BrushShape, BrushSize, FillMode, Tool};
 pub(crate) use elevation::{
     claim_elevation_click_text, click_text_start, escape_press, keyboard_edit,
@@ -77,6 +78,7 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
     let ctx = root.ctx();
+    editor.reachability.refresh(ctx, &editor.session);
     let move_allowed = root.is_enabled()
         && inventory::allowed(ctx, editor)
         && !ctx.text_edit_focused()
@@ -136,6 +138,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             menu_bar(ui, editor)
         })
         .inner;
+    let pasting_at_status = editor.canvas.selecting.pasting();
     egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
 
     let mut open = editor.left_open;
@@ -267,8 +270,15 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             }
         });
     });
+    // The status bar was drawn before the controls and held-right timer.
+    // Refresh it when those controls start or stop placement, even if the
+    // editor receives no further input (for example, on a long right hold).
+    if editor.canvas.selecting.pasting() != pasting_at_status {
+        root.ctx().request_repaint();
+    }
     elevation::restore_opening_click_focus_policy(root.ctx());
     // Tab switches and canvas edits happen after the dock.
+    editor.reachability.refresh(root.ctx(), &editor.session);
     if editor.play.sync(&editor.session) {
         root.ctx().request_repaint();
     }
@@ -858,8 +868,8 @@ fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
 }
 
 /// Keep the name being typed, as when its field loses focus. Something that replaces
-/// the draft, such as adding a map, runs before the field can see that.
-fn finish_rename(editor: &mut Editor) -> bool {
+/// the draft, such as adding a map or closing the window, runs before the field can see that.
+pub(crate) fn finish_rename(editor: &mut Editor) -> bool {
     let Some(rename) = editor.renaming.take() else {
         return true;
     };
@@ -1658,8 +1668,14 @@ fn fill_options(ui: &mut egui::Ui, fill_mode: &mut FillMode) {
 
 fn status(ui: &mut egui::Ui, editor: &Editor) {
     let session = &editor.session;
+    // Explicit messages (including a refused placement or Stopped pasting)
+    // take priority. The instructions disappear as soon as pasting ends.
+    let notice = editor.message.as_deref().or_else(|| {
+        (editor.canvas.selecting.pasting() && session.clipboard().is_some())
+            .then_some(crate::selection::PASTE_INSTRUCTIONS)
+    });
     ui.horizontal(|ui| {
-        if !session.editable() && editor.message.is_some() {
+        if !session.editable() && notice.is_some() {
             ui.spacing_mut().item_spacing.x = 2.0;
         }
         // Lay out each label once. egui keeps the full text for hover and accessibility.
@@ -1697,7 +1713,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         // The refusal's own separator is left out here and taken from its share below, so the
         // other fields measure the same with or without a refused Reload.
         let gap = separator + 2.0 * ui.spacing().item_spacing.x;
-        let gaps = 3 + usize::from(warning.is_some()) + usize::from(editor.message.is_some());
+        let gaps = 3 + usize::from(warning.is_some()) + usize::from(notice.is_some());
         let fixed = width
             - gaps as f32 * gap
             - revision.size().x
@@ -1721,13 +1737,10 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         // width. When space is tight, the REFUSAL_MIN floor (subject to the caps below)
         // can take some of the verdict's room so part of the refusal remains visible.
         const REFUSAL_MIN: f32 = 40.0;
-        let message_min = if editor.message.is_some() { 40.0 } else { 0.0 };
+        let message_min = if notice.is_some() { 40.0 } else { 0.0 };
         let details = fixed - map_min;
         let message_room = (details - 160.0).max(details * 0.55);
-        let message_alone = editor
-            .message
-            .as_ref()
-            .map_or(0.0, |msg| label(msg.clone(), message_room).size().x);
+        let message_alone = notice.map_or(0.0, |msg| label(msg.to_owned(), message_room).size().x);
         let verdict_alone = label(verdict.clone(), fixed - message_alone - map_min)
             .size()
             .x;
@@ -1745,9 +1758,9 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
             )
         });
         let remaining = fixed - refusal.as_ref().map_or(0.0, |r| gap + r.size().x);
-        let message = editor.message.as_ref().map(|msg| {
+        let message = notice.map(|msg| {
             label(
-                msg.clone(),
+                msg.to_owned(),
                 message_room.min(remaining - map_min).max(message_min),
             )
         });
