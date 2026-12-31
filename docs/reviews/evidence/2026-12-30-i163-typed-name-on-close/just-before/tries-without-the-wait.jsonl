@@ -1,2 +1,3 @@
-{"ms": 2598995, "event": "LOST", "name": "mapa", "how": "last_letter", "ms_before": 0, "typed": "mapab"}
-{"ms": 2601552, "event": "LOST: quit without a question", "how": "last_letter", "ms_before": 0, "typed": "mapac"}
+{"ms": 7808856, "event": "LOST", "name": "mapa", "how": "last_letter", "ms_before": 0, "typed": "mapab"}
+{"ms": 7811363, "event": "LOST: quit without a question", "how": "last_letter", "ms_before": 0, "typed": "mapac"}
+{"ms": 7811363, "event": "total", "tries": 2, "kept": 0}
