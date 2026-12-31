@@ -7,6 +7,8 @@
 
 #[path = "common/bend_scene.rs"]
 mod bend_scene;
+#[path = "../fixtures/explicit_perimeter.rs"]
+mod explicit_perimeter;
 
 use bdrpg::dungeon::{
     Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, EditError, NodeId, Transition, TransitionId,
@@ -25,18 +27,32 @@ const MAPS: &str = include_str!("../verification/production-97/maps.txt");
 /// The signed plan model's answers for `plans`.
 const PLANS: &str = include_str!("../verification/production-97/plans.txt");
 
+/// The outer walls that Auto Wall paints have the numbers above this one.
+const OUTER: u64 = 1_000;
+
 /// Authored records. Horizontal positions are exact in units of 1/(2S) mm, where S is the
 /// layout's subdivisions, and heights in tenths of a millimeter.
 #[derive(Clone, Debug)]
 struct Map {
     dims: Dimensions,
     subdivisions: u16,
+    /// Auto Wall. Maps with it have the walls that it paints: see `with_outer_walls`.
     exterior_walls: bool,
     floors: BTreeMap<u64, Cell>,
     /// By ID: the floor, its side and the kind.
     boundaries: BTreeMap<u64, (u64, Side, BoundaryKind)>,
     surfaces: BTreeMap<u64, Surface>,
     portals: Vec<(u64, u64)>,
+}
+
+/// What a map compiles to. Auto Wall is only a setting for the brush: the walls that it painted
+/// count, and it never adds one here.
+fn compile_either_way(map: &Dungeon) -> CompiledMap {
+    let compiled = map.compile();
+    let switch = Edit::SetExteriorWalls(!map.exterior_walls());
+    let other = map.edited(&[switch]).unwrap();
+    assert!(other.compile() == compiled, "Auto Wall changes {map:?}");
+    compiled
 }
 
 fn step(side: Side) -> [i32; 2] {
@@ -90,7 +106,24 @@ impl Map {
                 kind: TransitionKind::Portal,
             })
         }));
-        Dungeon::default().edited(&edits).unwrap().compile()
+        compile_either_way(&Dungeon::default().edited(&edits).unwrap())
+    }
+
+    /// With a wall on every side that has no floor within reach and nothing on it yet.
+    fn with_outer_walls(mut self) -> Self {
+        let taken = self.walls();
+        let mut id = OUTER;
+        for (&floor, &cell) in &self.floors {
+            for side in Side::ALL {
+                let place = (line(cell, side), cell.level.tenths());
+                if self.next_to(cell, side).next().is_none() && !taken.contains_key(&place) {
+                    id += 1;
+                    let wall = (floor, side, BoundaryKind::Wall);
+                    self.boundaries.insert(id, wall);
+                }
+            }
+        }
+        self
     }
 
     /// The same map with this many times as many subdivisions, where the game's positions
@@ -216,8 +249,8 @@ impl Map {
     }
 
     /// Everything a body can meet, in the order that decides ties: walls and doors by
-    /// where they are, then exterior walls by floor and side, then floors, then other
-    /// surfaces. The names are in the order of their tags.
+    /// where they are, then floors, then other surfaces. The names are in the order of
+    /// their tags.
     fn solids(&self) -> (Vec<Solid>, Vec<Obstruction>) {
         let (mut solids, mut names) = (Vec::new(), Vec::new());
         let mut add = |name, blocks: Vec<[Place; 2]>| {
@@ -236,16 +269,6 @@ impl Map {
                 Obstruction::AuthoredBoundary(self.floors[&floor].edge(side), BoundaryId(*id));
             if kind != BoundaryKind::Opening {
                 add(name, self.blocks(place, kind == BoundaryKind::Door));
-            }
-        }
-        for &cell in self.floors.values().filter(|_| self.exterior_walls) {
-            for side in Side::ALL {
-                let place = (line(cell, side), cell.level.tenths());
-                let alone = self.next_to(cell, side).next().is_none();
-                if alone && !walls.contains_key(&place) {
-                    let name = Obstruction::GeneratedWall(cell.edge(side));
-                    add(name, self.blocks(place, false));
-                }
             }
         }
         for (&id, &cell) in &self.floors {
@@ -453,7 +476,7 @@ fn random_map(r: &mut Random) -> Map {
     let portals = (0..r.below(3))
         .map(|_| (r.pick(&all), r.pick(&all)))
         .collect();
-    Map {
+    let map = Map {
         dims,
         subdivisions,
         exterior_walls: r.below(3) == 0,
@@ -461,6 +484,10 @@ fn random_map(r: &mut Random) -> Map {
         floors,
         boundaries,
         surfaces,
+    };
+    match map.exterior_walls {
+        true => map.with_outer_walls(),
+        false => map,
     }
 }
 
@@ -677,14 +704,13 @@ fn check_map(map: &Map, compiled: &CompiledMap, answers: &str, seen: &mut Seen) 
         let obstructed = compiled.obstructed_floors().get(id);
         assert_eq!(obstructed, blocked.as_ref(), "{id:?} in {map:?}");
     }
-    let exterior = names
-        .iter()
-        .filter(|n| matches!(n, Obstruction::GeneratedWall(_)));
-    assert_eq!(
-        compiled.generated_walls().len(),
-        exterior.count(),
-        "{map:?}"
+    let sides = compiled.boundaries().iter().map(|b| b.boundary.id.0);
+    let sides: BTreeSet<_> = sides.collect();
+    assert!(
+        sides.iter().eq(map.boundaries.keys()),
+        "{sides:?} in {map:?}"
     );
+    assert_eq!(compiled.boundaries().len(), sides.len(), "{map:?}");
 
     let neighbors = map.neighbors();
     let on_foot = compiled.links().values().filter(|l| match l.travel {
@@ -729,8 +755,8 @@ fn check_map(map: &Map, compiled: &CompiledMap, answers: &str, seen: &mut Seen) 
     for (what, contact) in standing.chain(walks.iter().map(|c| ("walk", c))) {
         let cause = match contact {
             None => "clear",
+            Some(Obstruction::AuthoredBoundary(_, id)) if id.0 > OUTER => "exterior wall",
             Some(Obstruction::AuthoredBoundary(..)) => "wall or door",
-            Some(Obstruction::GeneratedWall(_)) => "exterior wall",
             Some(Obstruction::Surface(SurfaceRef::Floor(_))) => "floor",
             Some(Obstruction::Surface(SurfaceRef::Custom(_))) => "other surface",
         };
@@ -750,6 +776,9 @@ fn authored_maps_match_the_first_contact_model() {
     // The last line is for the known difference.
     assert_eq!(answers.count(), 1);
     println!("{seen:?}");
+    for what in ["standing", "walk"] {
+        assert!(seen[&(what, "exterior wall")] > 0, "{what}");
+    }
 }
 
 /// Finer subdivisions change only the unit of a question, so the model's answers to the
@@ -788,7 +817,8 @@ struct Plan {
     /// The model numbers them from 1, in this order.
     boundaries: Vec<(u64, Side, BoundaryKind)>,
     portals: Vec<(u64, u64)>,
-    /// Settings that must not matter.
+    /// Settings that must not matter, and the outer walls that come with the second one. Those
+    /// join nothing, so the model isn't asked about them.
     dims: Dimensions,
     exterior_walls: bool,
     smooth: Vec<u64>,
@@ -864,13 +894,17 @@ impl Plan {
                 .iter()
                 .map(|&id| Edit::SetSmoothUphill(NodeId(id), true)),
         );
-        Dungeon::default().edited(&edits)
+        let map = Dungeon::default().edited(&edits)?;
+        Ok(match self.exterior_walls {
+            true => explicit_perimeter::with_perimeter(&map, 70),
+            false => map,
+        })
     }
 
     /// The game's links in its own order, as the model writes them.
     fn links(&self) -> String {
         let map = match self.map() {
-            Ok(map) => map.compile(),
+            Ok(map) => compile_either_way(&map),
             // The four ways in which a plan is invalid.
             Err(
                 EditError::DuplicateNode(_)

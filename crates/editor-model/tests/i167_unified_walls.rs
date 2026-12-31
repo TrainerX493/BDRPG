@@ -1287,3 +1287,80 @@ fn mixed_exact_hits_use_the_same_normalized_click_preview_at_the_allocation_limi
         }
     }
 }
+
+/// A new floor and one that stays beside an erased one, with floors 0.70 and 0.71 up and down.
+#[test]
+fn a_side_gets_its_wall_from_seven_tenths_and_a_hundredth_on() {
+    let middle = cell(0, 0, 0);
+    for (apart, near) in [(70, true), (-70, true), (71, false), (-71, false)] {
+        for face in Side::ALL {
+            let beside = Cell {
+                level: level(apart),
+                ..middle.neighbor(face).unwrap()
+            };
+            let dir = TestDir::new();
+            let mut s = session(&dir, true, &[beside], &[]);
+            s.elevation = middle.level;
+            assert!(click(&mut s, Tool::Floor, at(0, 0)));
+            let sides = Side::ALL
+                .into_iter()
+                .filter(|&side| !(near && side == face));
+            let walls: BTreeSet<_> = sides.map(|side| middle.edge(side)).collect();
+            assert!(
+                boundaries(&s).keys().eq(&walls),
+                "{apart} {face:?}: {:?}",
+                boundaries(&s)
+            );
+
+            // Erased again, the floor that stays had it within reach or not.
+            assert!(click(&mut s, Tool::Erase, at(0, 0)));
+            let exposed = near.then(|| beside.edge(face.opposite()));
+            assert!(boundaries(&s).keys().eq(&exposed), "{apart} {face:?}");
+        }
+    }
+}
+
+/// Past the first and the last cell of the grid there is no floor either.
+#[test]
+fn a_floor_at_the_end_of_the_grid_gets_all_its_walls() {
+    for (x, z) in [i32::MIN, i32::MAX]
+        .into_iter()
+        .flat_map(|end| [(end, 0), (0, end)])
+    {
+        let dir = TestDir::new();
+        let mut s = session(&dir, true, &[], &[]);
+        assert!(click(&mut s, Tool::Floor, at(x, z)));
+        let floor = cell(x, z, 0);
+        assert_eq!(floors(&s), BTreeMap::from([(NodeId(1), floor)]));
+        let edges: BTreeSet<_> = Side::ALL.map(|side| floor.edge(side)).into();
+        let walls = (1..).map(|id| boundary(id, BoundaryKind::Wall));
+        assert_eq!(boundaries(&s), edges.into_iter().zip(walls).collect());
+    }
+}
+
+/// Erasing one floor can leave a wall to do for every floor above and below on each side.
+#[test]
+fn the_hint_counts_the_walls_of_every_floor_that_stays() {
+    let middle = cell(0, 0, 0);
+    let stacks = Side::ALL.into_iter().flat_map(|face| {
+        [-70, 70].map(|ticks| Cell {
+            level: level(ticks),
+            ..middle.neighbor(face).unwrap()
+        })
+    });
+    let cells: Vec<_> = [middle].into_iter().chain(stacks).collect();
+    for (left, refusal) in [(8, None), (7, Some(EditError::IdExhausted))] {
+        let used = [
+            side(1, Side::North, u64::MAX - left, BoundaryKind::Wall),
+            Edit::ClearBoundary(NodeId(1), Side::North),
+        ];
+        let dir = TestDir::new();
+        let mut s = session(&dir, true, &cells, &used);
+        s.tool = Tool::Erase;
+        assert_eq!(s.refusal_at(at(0, 0), level(0)), refusal, "{left} left");
+        s.begin_stroke(at(0, 0));
+        let refused = refusal.map(|error| Err(MapEditError::Edit(error)));
+        assert_eq!(s.finish_stroke(), refused.unwrap_or(Ok(true)));
+        assert_eq!(boundaries(&s).len(), if left == 8 { 8 } else { 0 });
+    }
+}
