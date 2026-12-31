@@ -2,14 +2,14 @@
 use crate::elevation::display_elevation;
 use crate::inspect::{representative, Target};
 use crate::Editor;
-use bdrpg::dungeon::{Dungeon, NodeId};
+use bdrpg::dungeon::{Dungeon, Finish, NodeId};
 use bdrpg::navigation::{LinkId, SmoothUphillStatus, Traversal};
 use bdrpg::project::MapId;
-use bdrpg::spatial::Side;
+use bdrpg::spatial::{Elevation, Side};
 use bevy_egui::egui::{
     self, Button, Label, Response, RichText, ScrollArea, TextEdit, Ui, UiBuilder,
 };
-use editor_model::{editable_elevation, Session};
+use editor_model::{editable_elevation, ConnectionFinishTarget, Session};
 use std::collections::BTreeMap;
 
 const QUERY_LIMIT: usize = 24;
@@ -398,6 +398,7 @@ enum Action {
     SetStart,
     StartFacing(Side),
     SmoothUphill(bool),
+    ConnectionFinish(ConnectionFinishTarget, Finish),
 }
 
 fn tile_blocker(session: &Session, target: Target) -> Option<&'static str> {
@@ -792,6 +793,29 @@ fn start_button(ui: &mut Ui, session: &Session, target: Target) -> bool {
 }
 
 fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target, action: Action) {
+    // Unlike row selection and the existing group control, editing a connection
+    // does not change Pencil/Pointer/Move or cancel a held map operation.
+    if let Action::ConnectionFinish(pair, finish) = action {
+        if !connection_input_allowed(ctx, editor)
+            || ctx.input(|input| input.pointer.primary_down())
+            || editor.inventory.is_none()
+            || editor.session.map_id() != owner
+            || target != Target::Tile(pair.from())
+            || editor.canvas.inspection.current(&editor.session) != Some(target)
+        {
+            return;
+        }
+        match editor.session.set_connection_finish(pair, finish) {
+            Ok(true) => {
+                editor.canvas.blocked_map_press_pass = Some(ctx.cumulative_pass_nr());
+                editor.message = None;
+                ctx.request_repaint();
+            }
+            Ok(false) => {}
+            Err(err) => editor.message = Some(format!("Could not edit connection: {err}")),
+        }
+        return;
+    }
     if !allowed(ctx, editor) || editor.inventory.is_none() || editor.session.map_id() != owner {
         return;
     }
@@ -849,6 +873,7 @@ fn apply(ctx: &egui::Context, editor: &mut Editor, owner: MapId, target: Target,
                     .map(|err| format!("Could not edit Tile Space #{}: {err}", id.0));
             }
         }
+        Action::ConnectionFinish(..) => unreachable!("handled before selection changes"),
     }
     ctx.request_repaint();
 }
@@ -1112,6 +1137,156 @@ fn tile_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
     action
 }
 
+#[derive(Clone, Default)]
+struct ConnectionWidgets {
+    source: Option<(u64, NodeId, Elevation, bool)>,
+    pass: u64,
+    serial: u64,
+}
+
+// Salt the real button IDs with the observed context. A disappearing row, a
+// change of selected floor/active elevation, or a lost owner invalidates its
+// held press and keyboard/AccessKit focus, even when a later view looks alike.
+fn connection_widget_scope(ui: &Ui, source: (u64, NodeId, Elevation, bool)) -> Option<u64> {
+    let pass = ui.ctx().cumulative_pass_nr();
+    ui.ctx().data_mut(|data| {
+        let state = data.get_temp_mut_or_default::<ConnectionWidgets>(egui::Id::new(
+            "inspector_connection_widgets",
+        ));
+        if state.source != Some(source) || pass > state.pass.saturating_add(1) {
+            state.serial = state.serial.checked_add(1)?;
+        }
+        state.source = Some(source);
+        state.pass = pass;
+        Some(state.serial)
+    })
+}
+
+// Read the previous layout's actual numeric/Find focus and pending field
+// hand-over before workspace clears number_fields and draws the Inspector.
+// Keep the whole pass conservative if a field has owned it.
+pub(super) fn bind_connection_input(ctx: &egui::Context, editor: &Editor) {
+    let blocked = editor.pressed_keys.is_some()
+        || editor.opening_keys.is_some()
+        || ctx.text_edit_focused()
+        || editor
+            .number_fields
+            .iter()
+            .copied()
+            .chain([find_id()])
+            .any(|id| ctx.memory(|m| m.has_focus(id) || m.had_focus_last_frame(id)));
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data_mut(|data| {
+        data.insert_temp(
+            egui::Id::new("inspector_connection_field_owner"),
+            (pass, blocked),
+        );
+    });
+}
+
+// A finish edit may not take the same pass as a held/fresh/releasing
+// middle pan. For this one authoring action, conservatively refuse a middle
+// button anywhere, including a batched press/release or an addressed click
+// while a map drag is held. No existing pan ownership is changed.
+fn connection_input_allowed(ctx: &egui::Context, editor: &Editor) -> bool {
+    let pass = ctx.cumulative_pass_nr();
+    let field_clear = ctx.data(|data| {
+        data.get_temp::<(u64, bool)>(egui::Id::new("inspector_connection_field_owner"))
+            == Some((pass, false))
+    });
+    field_clear
+        && editor.pressed_keys.is_none()
+        && editor.opening_keys.is_none()
+        && super::blocker_input_allowed(ctx, editor)
+        && ctx.input(|input| {
+            !input.pointer.middle_down()
+                && !input.raw.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        egui::Event::PointerButton {
+                            button: egui::PointerButton::Middle,
+                            ..
+                        }
+                    )
+                })
+        })
+}
+
+fn connection_actions(ui: &mut Ui, editor: &Editor, id: NodeId) -> Option<Action> {
+    let session = &editor.session;
+    let pairs: Vec<_> = Side::ALL
+        .into_iter()
+        .filter_map(|side| {
+            session
+                .connection_finish_target(id, side)
+                .map(|pair| (side, pair))
+        })
+        .collect();
+    let (_, first) = *pairs.first()?;
+    let allowed = ui.is_enabled() && connection_input_allowed(ui.ctx(), editor);
+    let serial = connection_widget_scope(ui, (first.view(), id, session.elevation, allowed))?;
+    let mut action = None;
+    ui.label("Connection finish");
+    for (side, pair) in pairs {
+        ui.push_id((first.view(), id.0, serial, side.heading().index()), |ui| {
+            let suffix = if pair.stored().is_none() {
+                " · Default"
+            } else {
+                ""
+            };
+            ui.label(format!("{side:?} to #{}{suffix}", pair.to().0));
+            ui.horizontal_wrapped(|ui| {
+                for (label, finish) in [("Step", Finish::Step), ("Ramp", Finish::Ramp)] {
+                    let selected = pair.stored() == Some(finish);
+                    let accessible = format!("Set {label} {side:?} to #{}", pair.to().0);
+                    let response =
+                        ui.add_enabled(allowed && !selected, Button::new(label).selected(selected));
+                    response.widget_info(|| {
+                        egui::WidgetInfo::selected(
+                            egui::WidgetType::Button,
+                            response.enabled(),
+                            selected,
+                            &accessible,
+                        )
+                    });
+                    #[cfg(test)]
+                    ui.ctx().data_mut(|data| {
+                        data.insert_temp(
+                            egui::Id::new(("connection_test_widget", &accessible)),
+                            response.id,
+                        );
+                    });
+                    let response = response.on_hover_text(format!(
+                        "Set {label} on this connection only. Walls and clearance still apply."
+                    ));
+                    // In contrast to read-only controls, an addressed click
+                    // cannot author during someone else's held/releasing
+                    // primary gesture. A real press/release here still works.
+                    let actual_click = response.clicked_by(egui::PointerButton::Primary);
+                    let primary_clear = ui.input(|input| {
+                        !input.pointer.primary_down()
+                            && primary_events_inside(&input.raw.events, response.interact_rect)
+                            && (actual_click
+                                || !input.raw.events.iter().any(|event| {
+                                    matches!(
+                                        event,
+                                        egui::Event::PointerButton {
+                                            button: egui::PointerButton::Primary,
+                                            ..
+                                        }
+                                    )
+                                }))
+                    });
+                    if allowed && !selected && primary_clear && clicked(&response) {
+                        action = Some(Action::ConnectionFinish(pair, finish));
+                    }
+                }
+            });
+        });
+    }
+    action
+}
+
 fn start_facing_actions(ui: &mut Ui, session: &Session, id: NodeId) -> Option<Action> {
     let facing = session.map().dungeon().start_facing();
     let reason = tile_blocker(session, Target::Tile(id));
@@ -1166,7 +1341,13 @@ pub(super) fn inspector(ui: &mut Ui, editor: &Editor, target: Target) -> Option<
                     ui.strong(&row.detail);
                 }
                 match target {
-                    Target::Tile(id) => action = tile_actions(ui, session, id),
+                    Target::Tile(id) => {
+                        action = tile_actions(ui, session, id);
+                        let connection = connection_actions(ui, editor, id);
+                        if action.is_none() {
+                            action = connection;
+                        }
+                    }
                     Target::Start(id) => action = start_facing_actions(ui, session, id),
                     _ => {}
                 }
@@ -2791,6 +2972,454 @@ mod tests {
             assert!(tile_actions(ui, &session, NodeId(1)).is_none());
         });
         h.get_by_label("Ramp East to #2");
+    }
+
+    fn connection_fixture() -> Dungeon {
+        Dungeon::default()
+            .edited(&[
+                Edit::Paint(NodeId(10), Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(20), Cell::new(-1, 0, 3)),
+                Edit::Paint(NodeId(30), Cell::new(1, 0, 3)),
+                Edit::SetFinish(NodeId(10), NodeId(20), Finish::Step),
+            ])
+            .unwrap()
+    }
+
+    fn visible_connection_button(h: &mut Harness<'_, Editor>, label: &str) -> egui::Pos2 {
+        h.get_by_label(label).scroll_to_me();
+        h.run_steps(3);
+        let button = h.get_by_label(label);
+        assert!(inspector_rect(h).contains_rect(button.rect()), "{label}");
+        button.rect().center()
+    }
+
+    fn connection_button_id(h: &Harness<'_, Editor>, label: &str) -> egui::Id {
+        let id = h
+            .ctx
+            .data(|data| {
+                data.get_temp::<egui::Id>(egui::Id::new(("connection_test_widget", label)))
+            })
+            .expect("real connection response recorded");
+        assert_eq!(
+            h.get_by_label(label).accesskit_node().locate().0,
+            id.accesskit_id()
+        );
+        id
+    }
+
+    fn assert_connection_press(h: &Harness<'_, Editor>, id: egui::Id) {
+        assert!(h.ctx.input(|input| input.pointer.primary_down()));
+        assert!(
+            h.ctx.read_response(id).unwrap().is_pointer_button_down_on(),
+            "the actual finish button must have captured the press"
+        );
+    }
+
+    #[test]
+    fn inspector_edits_only_one_connection_without_switching_brush_or_mode() {
+        use crate::canvas::MapMode;
+        for scale in [1., 1.5] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut project = Project::default();
+            project.add_map("Row".into(), connection_fixture()).unwrap();
+            project.save(dir.path()).unwrap();
+            let mut h = workspace(Session::open(dir.path(), None).unwrap(), scale);
+            h.get_by_label("Tile Space #10   (0, 0)").click();
+            h.run();
+            h.state_mut().canvas.inspection.set_mode(MapMode::Pencil);
+            h.state_mut().session.tool = Tool::Wall;
+            h.state_mut().session.elevation = Elevation::from_tenths(-6).unwrap();
+            h.run();
+            let label = "Set Ramp East to #30";
+            let button = visible_connection_button(&mut h, label);
+            click_at(&mut h, button);
+            h.run();
+            let editor = h.state();
+            let session = &editor.session;
+            assert_eq!(session.revision(), 1);
+            let map = session.map().dungeon();
+            assert_eq!(map.finish(NodeId(10), NodeId(30)), Some(Finish::Ramp));
+            assert_eq!(map.finish(NodeId(10), NodeId(20)), Some(Finish::Step));
+            assert_eq!(current(&h), Some(Target::Tile(NodeId(10))));
+            assert_eq!(editor.canvas.inspection.mode(), MapMode::Pencil);
+            assert_eq!(session.tool, Tool::Wall);
+            assert_eq!(session.elevation.tenths(), -6);
+            assert!(h.get_by_label(label).accesskit_node().is_disabled());
+            crate::shortcuts::Action::Undo.run(h.state_mut());
+            h.run();
+            assert_eq!(h.state().session.map().dungeon(), &connection_fixture());
+            assert_eq!(current(&h), Some(Target::Tile(NodeId(10))));
+            assert!(!h.state().session.can_undo());
+            assert!(h.state().session.can_redo());
+        }
+    }
+
+    #[test]
+    fn inspector_connection_keyboard_choice_from_the_upper_face_keeps_the_other_finish() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("Row".into(), connection_fixture()).unwrap();
+        project.save(dir.path()).unwrap();
+        let mut h = workspace(Session::open(dir.path(), None).unwrap(), 1.);
+        h.get_by_label("Tile Space #30   (1, 0)").click();
+        h.run();
+        for (label, key, finish) in [
+            ("Set Ramp West to #10", egui::Key::Space, Finish::Ramp),
+            ("Set Step West to #10", egui::Key::Enter, Finish::Step),
+        ] {
+            visible_connection_button(&mut h, label);
+            h.get_by_label(label).focus();
+            h.run();
+            h.key_press(key);
+            h.run_steps(2);
+            let session = &h.state().session;
+            assert_eq!(
+                session.map().dungeon().finish(NodeId(10), NodeId(30)),
+                Some(finish)
+            );
+            assert_eq!(
+                session.map().dungeon().finish(NodeId(10), NodeId(20)),
+                Some(Finish::Step)
+            );
+            assert_eq!(current(&h), Some(Target::Tile(NodeId(30))));
+        }
+        assert_eq!(h.state().session.revision(), 2);
+        assert!(h.state_mut().session.undo());
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .finish(NodeId(10), NodeId(30)),
+            Some(Finish::Ramp)
+        );
+    }
+
+    #[test]
+    fn connection_accesskit_activation_cannot_take_a_held_middle_pan() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("Row".into(), connection_fixture()).unwrap();
+        project.save(dir.path()).unwrap();
+        let mut h = workspace(Session::open(dir.path(), None).unwrap(), 1.);
+        h.get_by_label("Tile Space #10   (0, 0)").click();
+        h.run();
+        let label = "Set Ramp East to #30";
+        visible_connection_button(&mut h, label);
+        let (frame, before) = h.state().canvas.drawn.unwrap();
+        let start = frame.center();
+        let [moved, down, _] = click_events(start, egui::PointerButton::Middle);
+        h.event(moved);
+        h.event(down);
+        h.run();
+        h.event(egui::Event::PointerMoved(start + egui::vec2(40., 0.)));
+        h.run();
+        let panned = h.state().canvas.drawn.unwrap().1.center;
+        assert_ne!(
+            panned, before.center,
+            "middle gesture was not a real map pan"
+        );
+        let button = h.get_by_label(label);
+        let disabled = button.accesskit_node().is_disabled();
+        button.click_accesskit();
+        h.run();
+        assert_eq!(h.state().session.map().dungeon(), &connection_fixture());
+        assert!(disabled);
+        assert!(!h.state().session.can_undo());
+        let end = start + egui::vec2(60., 15.);
+        h.event(egui::Event::PointerMoved(end));
+        h.run();
+        assert_ne!(h.state().canvas.drawn.unwrap().1.center, panned);
+        h.event(egui::Event::PointerButton {
+            pos: end,
+            pressed: false,
+            button: egui::PointerButton::Middle,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.run_steps(2);
+        let pos = visible_connection_button(&mut h, label);
+        click_at(&mut h, pos);
+        assert_eq!(h.state().session.revision(), 1);
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .finish(NodeId(10), NodeId(30)),
+            Some(Finish::Ramp)
+        );
+    }
+
+    #[test]
+    fn held_elevation_field_refuses_addressed_connection_edit_and_fresh_click_recovers() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("Row".into(), connection_fixture()).unwrap();
+        project.save(dir.path()).unwrap();
+        let mut h = workspace(Session::open(dir.path(), None).unwrap(), 1.);
+        h.get_by_label("Tile Space #10   (0, 0)").click();
+        h.run();
+        let label = "Set Ramp East to #30";
+        visible_connection_button(&mut h, label);
+        let field = h.state().number_fields[0];
+        let pos = h.ctx.read_response(field).unwrap().interact_rect.center();
+        let [moved, down, up] = click_events(pos, egui::PointerButton::Primary);
+        h.event(moved);
+        h.event(down);
+        h.run();
+        assert!(h.ctx.input(|input| input.pointer.primary_down()));
+        assert!(
+            h.ctx
+                .read_response(field)
+                .unwrap()
+                .is_pointer_button_down_on()
+                || h.state()
+                    .pressed_keys
+                    .as_ref()
+                    .is_some_and(|(id, _)| *id == field),
+            "the real Elevation field must own the hold"
+        );
+        assert!(
+            !h.ctx.text_edit_focused(),
+            "exercise the pre-text-focus field gesture"
+        );
+        h.get_by_label(label).click_accesskit();
+        h.run();
+        assert_eq!(h.state().session.map().dungeon(), &connection_fixture());
+        assert!(!h.state().session.can_undo());
+        h.event(up);
+        h.run_steps(2);
+        h.key_press(egui::Key::Escape);
+        h.run_steps(3);
+        let button = visible_connection_button(&mut h, label);
+        click_at(&mut h, button);
+        assert_eq!(h.state().session.revision(), 1);
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .finish(NodeId(10), NodeId(30)),
+            Some(Finish::Ramp)
+        );
+    }
+
+    #[test]
+    fn unrelated_numeric_drag_release_cannot_supply_an_addressed_finish_click() {
+        use crate::canvas::MapMode;
+        let dir = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("Row".into(), connection_fixture()).unwrap();
+        project.save(dir.path()).unwrap();
+        let mut h = workspace(Session::open(dir.path(), None).unwrap(), 1.);
+        h.get_by_label("Tile Space #10   (0, 0)").click();
+        h.run();
+        h.state_mut().canvas.inspection.set_mode(MapMode::Pencil);
+        h.state_mut().session.tool = Tool::Select;
+        h.run();
+        h.get_by_label("Range").click();
+        h.run();
+        let label = "Set Ramp East to #30";
+        let finish_pos = visible_connection_button(&mut h, label);
+        let focused = connection_button_id(&h, label);
+        h.get_by_label(label).focus();
+        h.run();
+        assert!(h.ctx.memory(|m| m.has_focus(focused)));
+        let initial_elevation = h.state().session.elevation;
+        let field = h.state().number_fields[1]; // a Range endpoint, not the active Elevation
+        let field_pos = h.ctx.read_response(field).unwrap().interact_rect.center();
+        let [moved, down, _] = click_events(field_pos, egui::PointerButton::Primary);
+        h.event(moved);
+        h.event(down);
+        h.run();
+        h.event(egui::Event::PointerMoved(finish_pos));
+        h.run();
+        assert_eq!(
+            h.ctx.dragged_id(),
+            Some(field),
+            "the unrelated field owns the real drag"
+        );
+        assert!(h.ctx.memory(|m| m.has_focus(focused)));
+        assert_eq!(h.state().session.elevation, initial_elevation);
+        assert!(!h.ctx.text_edit_focused());
+        assert_eq!(connection_button_id(&h, label), focused);
+        assert!(!h.get_by_label(label).accesskit_node().is_disabled());
+        let release_pos = h.get_by_label(label).rect().center();
+        h.event(egui::Event::PointerButton {
+            pos: release_pos,
+            button: egui::PointerButton::Primary,
+            pressed: false,
+            modifiers: egui::Modifiers::NONE,
+        });
+        h.get_by_label(label).click_accesskit();
+        h.run_steps(2);
+        assert_eq!(h.state().session.map().dungeon(), &connection_fixture());
+        assert!(!h.state().session.can_undo());
+        // With the competing drag gone, addressed activation on its own is valid.
+        visible_connection_button(&mut h, label);
+        h.get_by_label(label).click_accesskit();
+        h.run_steps(2);
+        assert_eq!(h.state().session.revision(), 1);
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .finish(NodeId(10), NodeId(30)),
+            Some(Finish::Ramp)
+        );
+    }
+
+    #[test]
+    fn held_connection_press_cannot_author_after_undo_restores_the_same_revision() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("Row".into(), connection_fixture()).unwrap();
+        project.save(dir.path()).unwrap();
+        let mut h = workspace(Session::open(dir.path(), None).unwrap(), 1.);
+        h.get_by_label("Tile Space #10   (0, 0)").click();
+        h.run();
+        let label = "Set Ramp East to #30";
+        let pos = visible_connection_button(&mut h, label);
+        let original = connection_button_id(&h, label);
+        let [moved, down, up] = click_events(pos, egui::PointerButton::Primary);
+        h.event(moved);
+        h.event(down);
+        h.run();
+        assert_connection_press(&h, original);
+        assert_eq!(h.state().session.revision(), 0);
+        {
+            let session = &mut h.state_mut().session;
+            assert!(session.set_wall_height(session.map_id(), 3300).unwrap());
+            assert!(session.undo());
+            assert_eq!(session.revision(), 0);
+            assert!(session.can_redo());
+        }
+        h.run();
+        assert_ne!(connection_button_id(&h, label), original);
+        h.event(up);
+        h.run_steps(2);
+        assert_eq!(h.state().session.map().dungeon(), &connection_fixture());
+        assert!(!h.state().session.can_undo());
+        assert!(h.state().session.can_redo());
+        let pos = visible_connection_button(&mut h, label);
+        let fresh = connection_button_id(&h, label);
+        let [moved, down, up] = click_events(pos, egui::PointerButton::Primary);
+        h.event(moved);
+        h.event(down);
+        h.run();
+        assert_connection_press(&h, fresh);
+        assert_eq!(h.state().session.revision(), 0);
+        h.event(up);
+        h.run();
+        assert_eq!(h.state().session.revision(), 2);
+        assert_eq!(
+            h.state()
+                .session
+                .map()
+                .dungeon()
+                .finish(NodeId(10), NodeId(30)),
+            Some(Finish::Ramp)
+        );
+        assert!(!h.state().session.can_redo());
+    }
+
+    #[test]
+    fn held_connection_release_cannot_target_an_equal_revision_after_map_or_project_change() {
+        for replace_project in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut project = Project::default();
+            let first = project.add_map("Row".into(), connection_fixture()).unwrap();
+            let other = project
+                .add_map("Other".into(), connection_fixture())
+                .unwrap();
+            project.save(dir.path()).unwrap();
+            let mut h = workspace(Session::open(dir.path(), None).unwrap(), 1.);
+            h.get_by_label("Tile Space #10   (0, 0)").click();
+            h.run();
+            let label = "Set Ramp East to #30";
+            let pos = visible_connection_button(&mut h, label);
+            let original = connection_button_id(&h, label);
+            let [moved, down, up] = click_events(pos, egui::PointerButton::Primary);
+            h.event(moved);
+            h.event(down);
+            h.run();
+            assert_connection_press(&h, original);
+            if replace_project {
+                let opened = Session::open(dir.path(), Some(first)).unwrap();
+                let editor = h.state_mut();
+                editor.replace_session(opened);
+                editor.inventory.get_or_insert_default();
+                editor
+                    .canvas
+                    .inspection
+                    .select(first, Target::Tile(NodeId(10)));
+            } else {
+                let session = &mut h.state_mut().session;
+                assert!(session.open_map(other));
+                assert!(session.open_map(first));
+            }
+            h.run();
+            assert_ne!(connection_button_id(&h, label), original);
+            h.event(up);
+            h.run_steps(2);
+            assert_eq!(h.state().session.map().dungeon(), &connection_fixture());
+            assert!(!h.state().session.can_undo());
+            assert_eq!(h.state().session.revision(), 0);
+            // A genuinely fresh click in the current view remains usable.
+            let pos = visible_connection_button(&mut h, label);
+            click_at(&mut h, pos);
+            assert_eq!(h.state().session.revision(), 1);
+        }
+    }
+
+    #[test]
+    fn inspector_connection_action_refuses_wrong_inspected_floor_and_held_paint() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut project = Project::default();
+        project.add_map("Row".into(), connection_fixture()).unwrap();
+        project.save(dir.path()).unwrap();
+        let mut h = workspace(Session::open(dir.path(), None).unwrap(), 1.);
+        h.get_by_label("Tile Space #10   (0, 0)").click();
+        h.run();
+        let ctx = h.ctx.clone();
+        let owner = h.state().session.map_id();
+        let pair = h
+            .state()
+            .session
+            .connection_finish_target(NodeId(10), Side::East)
+            .unwrap();
+        // Even an action with a currently selected Tile target must name the
+        // same inspected endpoint as the actual model request.
+        h.state_mut()
+            .canvas
+            .inspection
+            .select(owner, Target::Tile(NodeId(20)));
+        bind_connection_input(&ctx, h.state());
+        apply(
+            &ctx,
+            h.state_mut(),
+            owner,
+            Target::Tile(NodeId(20)),
+            Action::ConnectionFinish(pair, Finish::Ramp),
+        );
+        assert_eq!(h.state().session.map().dungeon(), &connection_fixture());
+        h.state_mut()
+            .canvas
+            .inspection
+            .select(owner, Target::Tile(NodeId(10)));
+        h.state_mut().session.begin_stroke((5.5, 5.5));
+        bind_connection_input(&ctx, h.state());
+        apply(
+            &ctx,
+            h.state_mut(),
+            owner,
+            Target::Tile(NodeId(10)),
+            Action::ConnectionFinish(pair, Finish::Ramp),
+        );
+        assert!(h.state().session.stroke().is_some());
+        assert_eq!(h.state().session.map().dungeon(), &connection_fixture());
+        assert!(!h.state().session.can_undo());
     }
 
     #[test]

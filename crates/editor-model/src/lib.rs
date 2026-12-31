@@ -36,6 +36,7 @@ use std::fs;
 use std::io;
 use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Brushes edit only these levels for now (owner, 2026-12-11). Maps may hold floors outside
 /// them, which the editor still shows.
@@ -121,6 +122,47 @@ pub enum Diagnostic {
     ObstructedFloor(NodeId, Obstruction),
 }
 
+/// Exact request for editing one existing connection in the Inspector. The
+/// view number changes on every active-map/revision change, including undo,
+/// redo and a return to an earlier map. A fresh Session never shares it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ConnectionFinishTarget {
+    view: u64,
+    map: MapId,
+    revision: u64,
+    active_elevation: Elevation,
+    from: (NodeId, Cell),
+    to: (NodeId, Cell),
+    side: Side,
+    stored: Option<Finish>,
+}
+
+impl ConnectionFinishTarget {
+    pub fn view(self) -> u64 {
+        self.view
+    }
+
+    pub fn from(self) -> NodeId {
+        self.from.0
+    }
+
+    pub fn to(self) -> NodeId {
+        self.to.0
+    }
+
+    pub fn stored(self) -> Option<Finish> {
+        self.stored
+    }
+}
+
+// Transient identity, not an authored allocation or a persisted revision.
+// Exhaustion disables this action instead of allowing an old request to match.
+fn next_connection_view() -> Option<u64> {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    NEXT.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1))
+        .ok()
+}
+
 /// One open project, edited one map at a time.
 pub struct Session {
     project: Project,
@@ -143,6 +185,7 @@ pub struct Session {
     rejection: Option<Rejection>,
     revisions: BTreeMap<MapId, Revisions>,
     last_revision: u64,
+    connection_view: Option<u64>,
     stroke: Option<Stroke>,
     /// Shared by every map in the project. Not saved, and not part of undo.
     clipboard: Option<(Clipboard, Orientation)>,
@@ -234,6 +277,7 @@ impl Session {
             rejection: None,
             revisions: BTreeMap::new(),
             last_revision: 0,
+            connection_view: next_connection_view(),
             stroke: None,
             clipboard: None,
         };
@@ -635,6 +679,52 @@ impl Session {
         self.commit(&edits)
     }
 
+    /// A mutually unique existing rise, from either face. Like Finish only,
+    /// determine the pair before walls and clearance. The editable selected
+    /// endpoint can refer to an existing neighbor beyond the brush limit.
+    pub fn connection_finish_target(
+        &self,
+        from: NodeId,
+        side: Side,
+    ) -> Option<ConnectionFinishTarget> {
+        let map = self.map().dungeon();
+        let here = *map.floors().get(&from)?;
+        if !self.editable() || !editable_elevation(here.level) {
+            return None;
+        }
+        let to = map.finish_neighbor(from, side)?;
+        let there = *map.floors().get(&to)?;
+        if here.level == there.level || map.finish_neighbor(to, side.opposite()) != Some(from) {
+            return None;
+        }
+        Some(ConnectionFinishTarget {
+            view: self.connection_view?,
+            map: self.map,
+            revision: self.revision(),
+            active_elevation: self.elevation,
+            from: (from, here),
+            to: (to, there),
+            side,
+            stored: map.finish(from, to),
+        })
+    }
+
+    /// Author exactly the displayed pair, without touching the brush or
+    /// cancelling another gesture. Return false for a stale or repeated choice.
+    pub fn set_connection_finish(
+        &mut self,
+        target: ConnectionFinishTarget,
+        finish: Finish,
+    ) -> Result<bool, MapEditError> {
+        if self.stroke.is_some()
+            || self.connection_finish_target(target.from.0, target.side) != Some(target)
+            || target.stored == Some(finish)
+        {
+            return Ok(false);
+        }
+        self.commit(&[Edit::SetFinish(target.from.0, target.to.0, finish)])
+    }
+
     /// Set the active map's start floor. Returns whether it made a new revision.
     pub fn set_start(&mut self, id: NodeId) -> Result<bool, MapEditError> {
         if self.map().dungeon().start() == Some(id) {
@@ -875,6 +965,7 @@ impl Session {
     }
 
     fn refresh(&mut self) {
+        self.connection_view = next_connection_view();
         self.rejection = None;
         let dungeon = self.project.maps()[&self.map].dungeon();
         if self.saved.get(&self.map) == Some(dungeon) {

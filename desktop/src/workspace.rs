@@ -79,6 +79,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
     let ctx = root.ctx();
     editor.reachability.refresh(ctx, &editor.session);
+    inventory::bind_connection_input(ctx, editor);
     let move_allowed = root.is_enabled()
         && inventory::allowed(ctx, editor)
         && !ctx.text_edit_focused()
