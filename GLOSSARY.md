@@ -150,14 +150,8 @@ _Avoid_: Separate opposing walls.
 The visual or interaction-facing side of a **Canonical Boundary**. Opposing faces may have different appearances while belonging to the same boundary.
 
 **Unassigned Boundary**:
-A structural edge without an explicit boundary assignment, whose resulting treatment may depend on automatic generation rules.
+A structural edge without a saved boundary. It stays open until somebody paints it, or a floor edit with Auto Wall on gives it a **Wall**.
 _Avoid_: Explicit opening.
-
-**Generated Boundary**:
-A **Canonical Boundary** derived from authored construction and applicable generation rules rather than an explicit boundary assignment.
-
-**Boundary Override**:
-An authored assignment that replaces or suppresses a generated boundary treatment.
 
 **Explicit Opening**:
 A saved **Boundary** explicitly specifying an unobstructed structural Opening, preserving a deliberate gap against future automatic wall placement. Distinct from an absent Boundary.

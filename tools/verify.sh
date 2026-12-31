@@ -374,7 +374,7 @@ check_given_numbers() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 3a972da2cd9380dbb5ed4ab53616a6709012d29e5ad48292e962fc68333c9287  statements.bend
 47a1556946b2ce2bfa7ffac19f0a356992bd40b277377110a2515883a8de932c  subject.bend
-031a09189ab709e25778450957d1cc914b5089e450f849571e1592e18c470056  SOURCES.sha256
+a509d7935f87397264bc2d9e4bc072f26b46fbc24297fc11bec3dbd62449db45  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
