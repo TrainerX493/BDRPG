@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import re
+import selectors
 import stat
 import subprocess
 import sys
@@ -206,6 +207,47 @@ def build(backend, scratch, worktree, real_cache, target, name, options):
     return receipt
 
 
+def verify_managed_scope_slot(backend, scratch, worktree):
+    """Harmless normal systemd scope: retain the slot after wrapper FD closes."""
+    proc = None
+    script = ("import os,sys; s=os.fstat(int(sys.argv[1])); "
+              "assert (s.st_dev,s.st_ino)==tuple(map(int,sys.argv[2:])); "
+              "print('scope-slot-ready',flush=True); sys.stdin.read()")
+    try:
+        with (scratch / "scope-slot.log").open("xb") as log:
+            os.fchmod(log.fileno(), 0o600)
+            with cleanup.manager_slot(backend) as (guard, fd):
+                guard()
+                identity = cleanup.identity(os.fstat(fd))
+                env = {k: os.environ[k] for k in ("HOME", "USER", "LOGNAME",
+                       "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS") if k in os.environ}
+                env.update(PATH="/usr/bin:/bin", LC_ALL="C", LANG="C")
+                proc = subprocess.Popen(
+                    ["systemd-run", "--user", "--scope", "-p", "MemoryMax=6G",
+                     "-p", "MemorySwapMax=0", "--", sys.executable, "-IB", "-c", script,
+                     str(fd), *map(str, identity)], cwd=worktree, env=env, pass_fds=(fd,),
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log)
+                with selectors.DefaultSelector() as selector:
+                    selector.register(proc.stdout, selectors.EVENT_READ)
+                    need(selector.select(10) and proc.stdout.readline() == b"scope-slot-ready\n",
+                         "actual scope did not retain the exact inherited slot")
+            # Close the wrapper's descriptor while the guarded child is still
+            # waiting. Its own retained lock must prohibit another launch.
+            try:
+                with cleanup.manager_slot(backend):
+                    raise RuntimeError("running guarded scope lost its slot")
+            except cleanup.Hold as error:
+                need(str(error) == "MANAGER_SLOT_BUSY", "unexpected scope guard failure")
+            proc.communicate(timeout=10)
+            need(proc.returncode == 0, "harmless guarded scope failed")
+            with cleanup.manager_slot(backend):
+                pass
+    finally:
+        if proc is not None and proc.poll() is None:
+            proc.kill()
+            proc.communicate()
+
+
 def load_reviewed_process_proofs(real_cache, path_text, expected_hash):
     path = Path(path_text)
     need(re.fullmatch(r"[0-9a-f]{64}", expected_hash) is not None,
@@ -286,6 +328,8 @@ def main():
                     "--profile", PROFILE, "--role", "build", "--pr", PR,
                     *(["--managed"] if managed else []))
     record_id = record["id"]
+    if managed:
+        verify_managed_scope_slot(backend, scratch, worktree)
     dev = build(backend, scratch, worktree, real_cache, target, "dev",
                 ["build", "--locked", "--offline", "--jobs", "4", "--target-dir", str(target)])
     release = build(backend, scratch, worktree, real_cache, target, "release",
@@ -396,6 +440,7 @@ def main():
         need(not backend.fixture_process_proofs_used and backend._fixture_process_proofs is None,
              "manager witness used a forbidden process exception")
         summary["metadata_refresh"] = attempt["metadata_refresh"]
+        summary["actual_scope_retained_slot"] = True
         invoke(backend, "manager-policy", "disable")
     else:
         summary["actual_free_before"] = report["free_space"]
