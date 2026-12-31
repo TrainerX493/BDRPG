@@ -23,6 +23,8 @@ The last five lines of `faults.txt` are about the second test of that file. It f
 
 **Not shown:** that the test would catch every fault. A reader that always drops Custom Surfaces and anchors gives the same project each time. With it, all 80 histories agreed. The test only failed because its list of what has to come up lacked the anchors. `the_pinned_project_file_opens_as_written_and_saves_unchanged` in [tests/project.rs](../../../../tests/project.rs) catches it.
 
+Nor does the test notice a mark that ignores portals, anchors, Custom Surfaces and the old smooth flags (`smooth_uphill`). With all four ignored at once, all 80 histories agreed, and so did 2,400 others in [R1](https://github.com/TrainerX493/BDRPG/pull/430#issuecomment-8238550747). Today no tool changes one of these without adding or removing a floor too, so the mark still comes. Once there is a tool for portals or surfaces, the histories need it.
+
 ## A larger run
 
 3,000 histories, the 80 among them, with 235,500 states: the editor and the model agree on all. 55,331 of the states have no mark.
