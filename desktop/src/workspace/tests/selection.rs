@@ -288,15 +288,17 @@ fn right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step() {
     assert_eq!(h.state().session.revision(), revision + 1);
     assert_eq!(floors(&h), 12);
     assert!(h.state().canvas.selecting.pasting(), "pasting stays on");
+    h.run();
+    assert_paste_instructions(&h, true);
 
     // The same spot is taken now, so the second click is refused and changes nothing.
     click(&mut h, spot, PointerButton::Primary);
     assert_eq!(h.state().session.revision(), revision + 1);
-    assert!(h
-        .state()
-        .message
-        .as_deref()
-        .is_some_and(|m| m.starts_with("Can't paste there")));
+    let refused = h.state().message.as_deref().unwrap().to_owned();
+    assert!(refused.starts_with("Can't paste there"));
+    h.run();
+    assert_status_text(&h, &refused, true);
+    assert_paste_instructions(&h, false);
 
     let other = tile_center(&h, 10, 0);
     click(&mut h, other, PointerButton::Primary);
@@ -668,17 +670,36 @@ fn deleting_a_kept_floors_wall_on_the_selections_edge_asks_first() {
     assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
 }
 
+fn assert_status_text(h: &Harness<'_, Editor>, text: &str, visible: bool) {
+    assert_eq!(h.query_by_label(text).is_some(), visible, "{text}");
+    assert_eq!(
+        h.output().shapes.iter().any(|shape| matches!(
+            &shape.shape,
+            egui::Shape::Text(painted) if painted.galley.text() == text
+        )),
+        visible,
+        "painted status: {text}"
+    );
+}
+
+fn assert_paste_instructions(h: &Harness<'_, Editor>, visible: bool) {
+    assert_status_text(h, crate::selection::PASTE_INSTRUCTIONS, visible);
+}
+
 #[test]
 fn paste_again_stops_placing_and_right_click_inspects_without_rotating() {
     let root = tempfile::tempdir().unwrap();
-    let (mut h, _, _) = workspace(root.path());
+    let (mut h, hall, yard) = workspace(root.path());
     select_hall(&mut h);
     key(&mut h, Modifiers::COMMAND, egui::Key::C);
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     assert!(h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, true);
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     assert!(!h.state().canvas.selecting.pasting());
     assert_eq!(h.state().message.as_deref(), Some("Stopped pasting"));
+    assert_status_text(&h, "Stopped pasting", true);
+    assert_paste_instructions(&h, false);
     // The copy stays on the clipboard; a short right-click no longer rotates
     // or opens a palette. P still opens the marking menu, and dismissing it
     // with a click on the map places nothing.
@@ -695,9 +716,83 @@ fn paste_again_stops_placing_and_right_click_inspects_without_rotating() {
     click(&mut h, out, PointerButton::Primary);
     assert!(!h.state().canvas.palette_open());
     assert_eq!(h.state().session.revision(), revision);
-    // A third Ctrl+V places again.
+    // Fresh Paste brings back the hint. Plain Escape, which does not write
+    // a last-action notice, must retire it too.
+    let copy = h.state().session.clipboard().unwrap().clone();
+    let maps = |h: &Harness<'_, Editor>| {
+        let session = &h.state().session;
+        session
+            .project()
+            .maps()
+            .iter()
+            .map(|(&id, map)| {
+                (
+                    id,
+                    map.name.clone(),
+                    map.dungeon().clone(),
+                    session.map_revision(id),
+                    map.can_undo(),
+                    map.can_redo(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let project = maps(&h);
+    let active_height = h.state().session.elevation;
+    let selection = h.state().canvas.selecting.selection(hall);
+    let saved_path = h.state().session.directory().join("project.json");
+    let saved = std::fs::read(&saved_path).unwrap();
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     assert!(h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, true);
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, false);
+
+    // Subsequent normal map inspection and map changes cannot revive it.
+    let at = tile_center(&h, 0, 1);
+    short_right_at(&mut h, at);
+    assert_eq!(
+        h.state().inspected(),
+        Some(crate::inspect::Target::Tile(NodeId(4)))
+    );
+    assert_paste_instructions(&h, false);
+    h.state_mut().open_from_list(yard);
+    h.run();
+    assert_eq!(h.state().session.map_id(), yard);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, false);
+
+    // Starting again in the other map then choosing a brush or a mode are
+    // deliberate placement cancellations too, not reasons to keep the hint.
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert!(h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, true);
+    key(&mut h, Modifiers::COMMAND, egui::Key::W);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_eq!(h.state().session.tool, Tool::Wall);
+    assert_paste_instructions(&h, false);
+
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert!(h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, true);
+    h.get_by_role_and_label(Role::Button, "Pointer").click();
+    h.run();
+    assert_eq!(h.state().canvas.mode(), crate::canvas::MapMode::Pointer);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, false);
+
+    assert_eq!(h.state().session.tool, Tool::Wall);
+    assert_eq!(h.state().session.elevation, active_height);
+    assert_eq!(h.state().session.orientation(), before);
+    assert_eq!(h.state().session.clipboard(), Some(&copy));
+    assert_eq!(h.state().canvas.selecting.selection(hall), selection);
+    assert_eq!(maps(&h), project);
+    assert_eq!(h.state().session.revision(), revision);
+    assert!(!h.state().session.can_undo());
+    assert!(!h.state().session.can_redo());
+    assert!(!h.state().session.unsaved());
+    assert_eq!(std::fs::read(saved_path).unwrap(), saved);
 }
 
 #[test]
@@ -1732,6 +1827,7 @@ fn marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales() {
 fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste() {
     let root = tempfile::tempdir().unwrap();
     let mut h = pasting_hall(root.path());
+    assert_paste_instructions(&h, true);
     let copy = h.state().session.clipboard().unwrap().clone();
     let original = h.state().session.orientation();
     let rendered_readout = |h: &Harness<'_, Editor>| {
@@ -1777,7 +1873,11 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
     assert!(rendered_readout(&h).is_none());
     assert_eq!(h.state().session.orientation(), rotated);
     assert!(!h.state().canvas.palette_open());
+    radial_frame(&mut h, start + 1.201, vec![]);
+    assert_status_text(&h, "Stopped pasting", true);
+    assert_paste_instructions(&h, false);
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert_paste_instructions(&h, true);
     let start = next_radial_time(&h);
     radial_frame(&mut h, start, vec![right_event(at, true)]);
     // The timer also cancels while still held; its late release is inert.
@@ -1785,6 +1885,19 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
     assert!(!h.state().canvas.selecting.pasting());
     assert!(rendered_readout(&h).is_none());
     assert_eq!(h.state().session.orientation(), rotated);
+    // The status panel was drawn before the canvas timer. The workspace must
+    // request an immediate repaint and show cancellation before button release.
+    assert_eq!(
+        h.output()
+            .viewport_output
+            .get(&egui::ViewportId::ROOT)
+            .unwrap()
+            .repaint_delay,
+        std::time::Duration::ZERO,
+    );
+    radial_frame(&mut h, start + 1.2005, vec![]);
+    assert_status_text(&h, "Stopped pasting", true);
+    assert_paste_instructions(&h, false);
     radial_frame(&mut h, start + 1.201, vec![right_event(at, false)]);
     assert!(!h.state().canvas.palette_open());
     assert!(h.state().inspected().is_none());
@@ -1795,15 +1908,20 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
 
     // Esc during a held paste cancels now, and the stale release does nothing.
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert_paste_instructions(&h, true);
     let start = next_radial_time(&h);
     radial_frame(&mut h, start, vec![right_event(at, true)]);
     key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, false);
     radial_frame(&mut h, start + 1.500, vec![right_event(at, false)]);
     assert!(!h.state().canvas.selecting.pasting() && !h.state().canvas.palette_open());
+    assert_paste_instructions(&h, false);
     assert_eq!(h.state().session.orientation(), rotated);
     assert_eq!(h.state().session.clipboard(), Some(&rotated_copy));
     assert_eq!(h.state().session.revision(), revision);
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert_paste_instructions(&h, true);
     click(&mut h, at, PointerButton::Primary);
     assert_eq!(h.state().session.revision(), revision + 1);
     assert_eq!(floors(&h), 12);

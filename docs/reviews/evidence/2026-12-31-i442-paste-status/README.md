@@ -1,0 +1,12 @@
+# #442 / #443 verification receipt
+
+[Primary actual report](https://github.com/TrainerX493/BDRPG/pull/443#issuecomment-8265437652), [completed partial audit](https://github.com/TrainerX493/BDRPG/pull/443#issuecomment-8265437998), [actual supplemental checks](https://github.com/TrainerX493/BDRPG/pull/443#issuecomment-8265619396), [fresh final evidence audit PASS](https://github.com/TrainerX493/BDRPG/pull/443#issuecomment-8265619742).
+
+Exact tested product `411806c942a29213829868e590022bb17ce8af87`, base `12cba70c21ea6c937e620143b4632d33c01e7d6c`, clean actual merge trial `79b11c753f599f1da034a692a48023f7f5227cea`, tree `191ced9a7ef2cc1ea091c9b2bebaca7a03c0bc20`, release `e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2`.
+
+- [Compact pinned actual evidence](https://github.com/TrainerX493/BDRPG/tree/9a874494d18ca5dbfdf7eb1b91facb6de11e25d7/pr-443) and [manifest](https://github.com/TrainerX493/BDRPG/blob/9a874494d18ca5dbfdf7eb1b91facb6de11e25d7/pr-443/SHA256SUMS).
+- [12 actual exact hosted jobs](https://github.com/TrainerX493/BDRPG/blob/9a874494d18ca5dbfdf7eb1b91facb6de11e25d7/pr-443/hosted-checks.json), [local/clean artifact receipt](https://github.com/TrainerX493/BDRPG/blob/9a874494d18ca5dbfdf7eb1b91facb6de11e25d7/pr-443/execution-receipt.json), [two actual compile patches/three intended negative assertions](https://github.com/TrainerX493/BDRPG/tree/9a874494d18ca5dbfdf7eb1b91facb6de11e25d7/pr-443/controls).
+- [Actual narrow ordinary Escape interrupted receipt](https://github.com/TrainerX493/BDRPG/blob/9a874494d18ca5dbfdf7eb1b91facb6de11e25d7/pr-443/native/narrow-interruption.json), [original interruption distinctions](https://github.com/TrainerX493/BDRPG/blob/9a874494d18ca5dbfdf7eb1b91facb6de11e25d7/pr-443/native/primary-interruptions.json), [successful narrow extras only](https://github.com/TrainerX493/BDRPG/tree/9a874494d18ca5dbfdf7eb1b91facb6de11e25d7/pr-443/native/supplement-extra), [stock last](https://github.com/TrainerX493/BDRPG/tree/9a874494d18ca5dbfdf7eb1b91facb6de11e25d7/pr-443/native/supplement-stock).
+- Already-qualified previous actual #439 before image is reused from its pinned GitHub evidence, rather than duplicate bytes. Four representative current actual PNGs and exact per-layout input/capture hashes, actual local checks, control logs and distinct errors preserved. Raw original logs remain retained. No owner desktop or proof claim.
+
+Final reviewer PASS: all actual gates complete without treating interrupted originals as completed, no unresolved findings.
