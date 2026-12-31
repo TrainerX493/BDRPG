@@ -2,6 +2,7 @@ use crate::elevation::{display_elevation, view_band};
 use crate::inspect::{self, Target};
 use crate::palette::{self, Outcome, Ring};
 use bdrpg::dungeon::{BoundaryKind, Dungeon, EditError};
+use bdrpg::layout::SurfaceId;
 use bdrpg::project::{MapEditError, MapId};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bevy::color::Color as BevyColor;
@@ -9,6 +10,7 @@ use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
 use editor_model::{nearest_edge, BrushShape, BrushSize, FillError, Session, Tool};
 use std::collections::BTreeMap;
 
+mod custom_surfaces;
 mod floor_hover;
 
 pub const BACKGROUND_BEVY: BevyColor = BevyColor::srgb_u8(24, 26, 31);
@@ -32,7 +34,7 @@ const MIN_ZOOM: f32 = 2.0;
 const MAX_ZOOM: f32 = 160.0;
 
 /// Screen points per cell, centred on a point in cell units (x east, z south).
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct View {
     pub center: Vec2,
     pub zoom: f32,
@@ -414,6 +416,7 @@ struct RightPress {
     map: MapId,
     revision: u64,
     level: Elevation,
+    custom_picture: Option<custom_surfaces::PictureKey>,
     deadline: f64,
     moved: bool,
     ring: Option<Ring>,
@@ -446,12 +449,22 @@ pub(crate) enum MapMode {
     Move,
 }
 
+#[derive(PartialEq)]
+struct PickKey {
+    map: MapId,
+    revision: u64,
+    level: Elevation,
+    at: Pos2,
+    zoom: f32,
+    custom: Vec<SurfaceId>,
+}
+
 #[derive(Default)]
 pub struct Inspection {
     mode: MapMode,
     pub reveal: bool,
     targets: BTreeMap<MapId, Target>,
-    previous: Option<(MapId, u64, Elevation, Pos2, f32)>,
+    previous: Option<PickKey>,
 }
 
 impl Inspection {
@@ -461,8 +474,10 @@ impl Inspection {
     }
 
     pub fn refresh(&mut self, session: &Session) {
-        if self.previous.is_some_and(|(id, revision, level, ..)| {
-            id != session.map_id() || revision != session.revision() || level != session.elevation
+        if self.previous.as_ref().is_some_and(|key| {
+            key.map != session.map_id()
+                || key.revision != session.revision()
+                || key.level != session.elevation
         }) {
             self.previous = None;
         }
@@ -519,12 +534,29 @@ impl Inspection {
         self.targets.remove(&map);
     }
 
-    fn pick(&mut self, session: &Session, at: Pos2, zoom: f32) {
+    fn pick(&mut self, session: &Session, at: Pos2, zoom: f32, custom: Vec<SurfaceId>) {
         let id = session.map_id();
-        let key = (id, session.revision(), session.elevation, at, zoom);
-        let hits = inspect::hits(session.map().dungeon(), at, session.elevation, zoom);
+        let hits = inspect::hits(
+            session.map().dungeon(),
+            at,
+            session.elevation,
+            zoom,
+            &custom,
+        );
+        // Changes to the visible custom candidates must not advance an old
+        // overlap cycle. With no customs the ordinary cycle is unchanged.
+        let key = PickKey {
+            map: id,
+            revision: session.revision(),
+            level: session.elevation,
+            at,
+            zoom,
+            custom,
+        };
+        let repeated = self.previous.as_ref() == Some(&key);
+        self.previous = Some(key);
         let mut index = 0;
-        if self.previous.replace(key) == Some(key) {
+        if repeated {
             if let Some(i) = hits.iter().position(|t| Some(t) == self.targets.get(&id)) {
                 index = i + 1;
             }
@@ -546,9 +578,15 @@ struct PrimaryPress {
     /// Last ordered pointer position, never the aggregate cursor delta.
     at: Pos2,
     pass: u64,
+    custom_picture: Option<custom_surfaces::PictureKey>,
     /// Pointer can reserve picking while an independently established middle
     /// drag keeps the shared egui capture. Canceling Pointer is not revoking it.
     middle_first: bool,
+}
+
+struct InspectRelease {
+    pos: Pos2,
+    custom_picture: Option<custom_surfaces::PictureKey>,
 }
 
 /// egui shares a drag ID between pointer buttons. A canceled accepted map
@@ -573,6 +611,7 @@ pub struct Canvas {
     pub show_generated: bool,
     pub color_elevations: bool,
     pub drawn: Option<(Rect, View)>,
+    surface_picture: custom_surfaces::Picture,
     camera: Camera,
     plan: Plan,
     /// The pointer owns the session's stroke, so releasing the button commits it.
@@ -606,6 +645,7 @@ impl Canvas {
             show_generated: true,
             color_elevations: false,
             drawn: None,
+            surface_picture: Default::default(),
             camera: view.map_or(Camera::Initial, Camera::Manual),
             plan: Plan::default(),
             drawing: false,
@@ -801,6 +841,7 @@ impl Canvas {
         self.interrupt_primary();
         self.camera = view.map_or(Camera::Initial, Camera::Manual);
         self.drawn = None;
+        self.surface_picture = Default::default();
         self.plan = Plan::default();
         self.inspection.previous = None;
         self.inspection.reveal = true;
@@ -1229,8 +1270,9 @@ impl Canvas {
         response: &egui::Response,
         frame: Rect,
         view: &mut View,
+        surface_key: custom_surfaces::PictureKey,
         allowed: bool,
-    ) -> (bool, Option<Pos2>) {
+    ) -> (bool, Option<InspectRelease>) {
         use egui::{
             Event,
             PointerButton::{Middle, Primary},
@@ -1337,6 +1379,7 @@ impl Canvas {
                         frame,
                         at: pos,
                         pass: ctx.cumulative_pass_nr(),
+                        custom_picture: self.surface_picture.capture(surface_key),
                         middle_first,
                     });
                 }
@@ -1382,7 +1425,10 @@ impl Canvas {
                             && on_map(pos)
                             && response.clicked_by(Primary)
                         {
-                            picked = Some(pos);
+                            picked = Some(InspectRelease {
+                                pos,
+                                custom_picture: press.custom_picture,
+                            });
                         }
                     } else if !on_map(pos) {
                         break; // Earlier foreign release owns this pass.
@@ -1418,6 +1464,7 @@ impl Canvas {
         session: &mut Session,
         message: &mut Option<String>,
         keys: &crate::shortcuts::Keymap,
+        surface_key: custom_surfaces::PictureKey,
         allowed: bool,
         blocked: bool,
     ) -> Option<(MapInteraction, Option<Pos2>)> {
@@ -1530,6 +1577,7 @@ impl Canvas {
                         map: session.map_id(),
                         revision: session.revision(),
                         level: session.elevation,
+                        custom_picture: self.surface_picture.capture(surface_key),
                         deadline: now
                             + if paste {
                                 palette::CANCEL_PASTE_AFTER
@@ -1591,7 +1639,13 @@ impl Canvas {
                                     self.change_mode(session, MapMode::Pencil);
                                 }
                             } else if now < press.deadline && !press.moved && on_map(pos) {
-                                self.inspection.pick(session, press.world, press.zoom);
+                                let custom = self.surface_picture.hits(
+                                    surface_key,
+                                    press.custom_picture,
+                                    press.origin,
+                                );
+                                self.inspection
+                                    .pick(session, press.world, press.zoom, custom);
                                 result = MapInteraction::RightSelection;
                             }
                             // A delayed release at/after the deadline, before the
@@ -1672,9 +1726,16 @@ impl Canvas {
             .is_some_and(|map| map != session.map_id());
         self.plan
             .rebuild(session, level, self.color_elevations, self.show_generated);
+        let map_bounds = || {
+            custom_surfaces::frame_bounds(
+                session.map().dungeon(),
+                session.elevation,
+                self.plan.bounds,
+            )
+        };
         let mut view = match self.camera {
-            Camera::Initial => initial_view(frame, self.plan.bounds),
-            Camera::FrameMap => fit(frame, self.plan.bounds),
+            Camera::Initial => initial_view(frame, map_bounds()),
+            Camera::FrameMap => fit(frame, map_bounds()),
             Camera::FrameSelection(bounds) => fit(frame, Some(bounds)),
             Camera::Manual(view) => view,
         };
@@ -1682,6 +1743,14 @@ impl Canvas {
             self.set_view(view);
         }
 
+        let surface_key = custom_surfaces::PictureKey::new(
+            session,
+            frame,
+            view,
+            ui.clip_rect(),
+            level,
+            self.color_elevations,
+        );
         // Input in this pass still belongs to the map the user saw.
         if switched || !ui.is_enabled() {
             self.close_palette();
@@ -1726,6 +1795,7 @@ impl Canvas {
             session,
             message,
             keys,
+            surface_key,
             controls.secondary_enabled,
             blocked,
         ) {
@@ -1775,7 +1845,7 @@ impl Canvas {
                 && (mode != MapMode::Move
                     || controls.move_enabled
                         && self.refused_move_pass != Some(ui.ctx().cumulative_pass_nr()));
-            self.non_pencil_primary(&response, frame, &mut view, allowed)
+            self.non_pencil_primary(&response, frame, &mut view, surface_key, allowed)
         } else {
             (false, None)
         };
@@ -1825,14 +1895,27 @@ impl Canvas {
         }
         if self.inspection.picking() {
             let mut picked_marker = false;
-            if let Some(pos) = inspect_release {
+            if let Some(InspectRelease {
+                pos,
+                custom_picture: pressed_picture,
+            }) = inspect_release
+            {
                 if let Some(index) = self.diagnostics.marker_at(frame, view, pos) {
                     self.diagnostics
                         .select(index, None, session, &mut self.inspection);
                     picked_marker = true;
                 } else {
+                    let current = custom_surfaces::PictureKey::new(
+                        session,
+                        frame,
+                        view,
+                        ui.clip_rect(),
+                        level,
+                        self.color_elevations,
+                    );
+                    let custom = self.surface_picture.hits(current, pressed_picture, pos);
                     self.inspection
-                        .pick(session, view.to_world(frame, pos), view.zoom);
+                        .pick(session, view.to_world(frame, pos), view.zoom, custom);
                 }
                 ui.ctx().request_repaint();
             }
@@ -2068,6 +2151,16 @@ impl Canvas {
         // preview and marker.
         self.comparisons
             .paint_over(&mut mesh, session, frame, view, visible);
+        let surface_key = custom_surfaces::PictureKey::new(
+            session,
+            frame,
+            view,
+            ui.clip_rect(),
+            brush,
+            self.color_elevations,
+        );
+        self.surface_picture =
+            custom_surfaces::Picture::draw(&mut mesh, session.map().dungeon(), surface_key);
         if let Some(stroke) = session.stroke() {
             let color = match stroke.tool() {
                 Tool::Floor if self.color_elevations => Color32::from_rgb(192, 252, 160),

@@ -1,5 +1,6 @@
 //! Selection, copy, cut, delete and paste through the real workspace and shortcuts.
 
+mod custom_surfaces;
 mod modes;
 
 use super::*;
