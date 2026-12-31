@@ -3082,8 +3082,10 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
         dry = run_logged(backend, attempt, "dryrun", plan_data, save, gate)
         validate_dryrun(dry, expected_paths, protection["files"], selected_root(backend, record))
         if managed:
+            slot_guard()
             check_source(backend, record)
             observed_seal, gate_protection = dryrun_metadata(backend, record, protection, metadata)
+            slot_guard()
         transition("DRYRUN_OK", "EXACT_DRYRUN_VERIFIED")
         current, free = current_apply_plan(backend, data, record, expected,
                                            own_attempt=record["id"], managed=managed,
@@ -3099,11 +3101,15 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
 
         cleaned = run_logged(backend, attempt, "clean", plan_data, save, clean_gate)
         validate_clean_output(cleaned, backend, record, protection["files"])
+        if managed:
+            slot_guard()
         postcondition(backend, record, protection, metadata)
         after = backend.free_space()
         need(valid_space(after) and integer(after["conservative_available_bytes"], FLOOR),
              "AFTER_SPACE_GUARD_UNAVAILABLE")
         attempt["after"] = after
+        if managed:
+            slot_guard()
         transition("SUCCESS", "APPLIED")
         return {"status": "SUCCESS", "reason": "APPLIED", "attempt": public_attempt(attempt)}
     except (Hold, OSError, ValueError, UnicodeError, KeyError, TypeError, KeyboardInterrupt) as error:
