@@ -635,7 +635,7 @@ class Backend:
         """Ordinary, pinned live observation; no approved-process exceptions."""
         try:
             need(self._fixture_process_proofs is None, "MANAGER_ORDINARY_PROCESS_REQUIRED")
-            with live_proc_directory() as fd:
+            with live_proc_directory(ordinary=True) as fd:
                 reader = LiveProcReader(fd, ordinary=True)
                 # Two passes through the same pinned reader; a disappeared
                 # identity cannot silently reappear between observations.
@@ -658,17 +658,27 @@ class Backend:
         except (OSError, ValueError, TypeError, KeyError, UnicodeError):
             raise Hold("PROCESS_CHECK_UNAVAILABLE") from None
 
-    def review_host(self):
-        """Fixed machine/namespace facts for a scoped review, no process inventory."""
+    def review_host(self, *, ordinary=False):
+        """Machine/namespace facts, not proof of complete host visibility."""
         try:
-            with live_proc_directory() as fd:
+            with live_proc_directory(ordinary=ordinary) as fd:
                 with proc_subdirectory(fd, ("sys", "kernel", "random")) as boot_fd:
                     boot_id = read_proc_text(boot_fd, "boot_id").removesuffix("\n")
                 with proc_subdirectory(fd, (str(os.getpid()), "ns")) as ns_fd:
                     pid_namespace = os.readlink("pid", dir_fd=ns_fd)
+                    mount_namespace = os.readlink("mnt", dir_fd=ns_fd) if ordinary else None
+                    user_namespace = os.readlink("user", dir_fd=ns_fd) if ordinary else None
                 need(valid_hex(boot_id, BOOT_ID) and PID_NAMESPACE.fullmatch(pid_namespace) is not None,
                      "PROCESS_REVIEW_HOST_IDENTITY_UNAVAILABLE")
-            return {"boot_id": boot_id, "pid_namespace": pid_namespace, "uid": os.getuid()}
+                observed = {"boot_id": boot_id, "pid_namespace": pid_namespace, "uid": os.getuid()}
+                if ordinary:
+                    need(re.fullmatch(r"mnt:\[[0-9]+\]", mount_namespace) is not None and
+                         re.fullmatch(r"user:\[[0-9]+\]", user_namespace) is not None,
+                         "MANAGER_HOST_CONTEXT_UNAVAILABLE")
+                    observed.update(mount_namespace=mount_namespace, user_namespace=user_namespace,
+                                    root_identity=identity(Path("/").lstat()),
+                                    cache_identity=identity(own_dir(self.root)))
+            return observed
         except (OSError, ValueError, UnicodeError):
             raise Hold("PROCESS_REVIEW_HOST_IDENTITY_UNAVAILABLE") from None
 
@@ -1236,7 +1246,7 @@ def reviewed_relevant_path(paths, path):
     return False
 
 
-def verify_visible_proc_mount(mountinfo, device):
+def verify_visible_proc_mount(mountinfo, device, *, ordinary=False):
     """Reject restricted/ambiguous procfs views before an exact review scan."""
     mounts = []
     for line in mountinfo.splitlines():
@@ -1246,6 +1256,8 @@ def verify_visible_proc_mount(mountinfo, device):
         need(separator >= 6 and len(fields) == separator + 4, "PROCESS_CHECK_UNAVAILABLE")
         if fields[4] == "/proc":
             mounts.append((fields, separator))
+        elif ordinary:
+            need(not fields[4].startswith("/proc/"), "PROCESS_CHECK_UNAVAILABLE")
     need(len(mounts) == 1, "PROCESS_CHECK_UNAVAILABLE")
     fields, separator = mounts[0]
     need(fields[2] == device and fields[3] == "/" and fields[separator + 1] == "proc",
@@ -1256,7 +1268,7 @@ def verify_visible_proc_mount(mountinfo, device):
 
 
 @contextmanager
-def live_proc_directory():
+def live_proc_directory(*, ordinary=False):
     """Fixed actual procfs, pinned to the caller's PID namespace during a scan."""
     fd = os.open("/proc", FIXTURE_DIR_FLAGS)
     try:
@@ -1269,7 +1281,8 @@ def live_proc_directory():
             device = os.fstat(fd).st_dev
             with proc_subdirectory(fd, (str(os.getpid()),)) as self_fd:
                 verify_visible_proc_mount(read_proc_text(self_fd, "mountinfo"),
-                                          f"{os.major(device)}:{os.minor(device)}")
+                                          f"{os.major(device)}:{os.minor(device)}",
+                                          ordinary=ordinary)
 
         verify()
         yield fd
@@ -2068,9 +2081,10 @@ def consume_process_grant(backend, data, record_id, operation, digest, activatio
 
 
 def validate_manager_policy(policy, records):
-    need(isinstance(policy, dict) and set(policy) == {"enabled_tool_sha256", "members", "keep"}
-         and (policy["enabled_tool_sha256"] is None or
-              valid_hex(policy["enabled_tool_sha256"], HEX64))
+    need(isinstance(policy, dict) and set(policy) ==
+         {"enabled_tool_sha256", "host_context_sha256", "members", "keep"}
+         and all(policy[k] is None or valid_hex(policy[k], HEX64)
+                 for k in ("enabled_tool_sha256", "host_context_sha256"))
          and isinstance(policy["members"], dict) and isinstance(policy["keep"], dict),
          "INVALID_MANAGER_POLICY")
     members = policy["members"]
@@ -2108,26 +2122,56 @@ def manager_enabled(policy):
             policy["enabled_tool_sha256"] == sha(Path(__file__).read_bytes()))
 
 
-def set_manager_policy(data, args, save):
+def check_manager_host(backend, policy):
+    """Match an independently verified host binding; never certify it here."""
+    expected = policy["host_context_sha256"]
+    if backend.fixture_apply_allowed():
+        need(expected is None, "MANAGER_HOST_CONTEXT_MISMATCH")
+        return
+    need(backend.root == Path.home() / ".cache/bdrpg" and valid_hex(expected, HEX64),
+         "MANAGER_HOST_CONTEXT_UNVERIFIED")
+    try:
+        observed = sha(canonical(backend.review_host(ordinary=True)))
+    except (Hold, OSError, ValueError, UnicodeError):
+        raise Hold("MANAGER_HOST_CONTEXT_UNAVAILABLE") from None
+    need(observed == expected, "MANAGER_HOST_CONTEXT_CHANGED")
+
+
+def set_manager_policy(backend, data, args, save):
     if args.operation == "status":
-        need(args.tool_sha256 is None, "MANAGER_UNEXPECTED_TOOL_REVISION")
+        need(args.tool_sha256 is None and args.host_context_sha256 is None,
+             "MANAGER_UNEXPECTED_TOOL_REVISION")
         policy = manager_policy(data)
-        return {"status": "ENABLED" if manager_enabled(policy) else "DISABLED",
-                "policy": policy, "tool_sha256": sha(Path(__file__).read_bytes())}
+        result = {"status": "ENABLED" if manager_enabled(policy) else "DISABLED",
+                  "policy": policy, "tool_sha256": sha(Path(__file__).read_bytes())}
+        if manager_enabled(policy):
+            try:
+                check_manager_host(backend, policy)
+            except Hold as error:
+                result.update(status="HOLD", reason=str(error))
+        return result
     need(data is not None, "MANAGER_REGISTRY_UNAVAILABLE")
     if args.operation == "enable":
         expected = sha(Path(__file__).read_bytes())
         need(args.tool_sha256 == expected, "MANAGER_TOOL_REVISION_REQUIRED")
+        # The activating manager obtains this digest independently from the
+        # trusted full-host execution environment. This tool does not emit or
+        # attest its own proposed binding; absent/changed context cannot enable.
+        check_manager_host(backend, {"host_context_sha256": args.host_context_sha256})
         if data["version"] < 4:
             process_grants(data)
             data["version"] = 4
-            data["manager_policy"] = {"enabled_tool_sha256": None, "members": {}, "keep": {}}
-        data["manager_policy"]["enabled_tool_sha256"] = expected
+            data["manager_policy"] = {"enabled_tool_sha256": None, "host_context_sha256": None,
+                                      "members": {}, "keep": {}}
+        data["manager_policy"].update(enabled_tool_sha256=expected,
+                                      host_context_sha256=args.host_context_sha256)
     else:
-        need(args.tool_sha256 is None, "MANAGER_UNEXPECTED_TOOL_REVISION")
+        need(args.tool_sha256 is None and args.host_context_sha256 is None,
+             "MANAGER_UNEXPECTED_TOOL_REVISION")
         if manager_policy(data) is None:
             return {"status": "DISABLED", "policy": None}
         data["manager_policy"]["enabled_tool_sha256"] = None
+        data["manager_policy"]["host_context_sha256"] = None
     save()
     return {"status": "ENABLED" if manager_enabled(manager_policy(data)) else "DISABLED",
             "policy": manager_policy(data)}
@@ -2329,6 +2373,7 @@ def register(backend, args, data):
     if getattr(args, "managed", False):
         policy = manager_policy(data)
         need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+        check_manager_host(backend, policy)
         need(record["profile"] in ("dev", "release"), "MANAGER_PROFILE_REQUIRED")
         if record["role"] == "baseline":
             need(record["profile"] == "release" and record["manifest"] == "desktop/Cargo.toml",
@@ -2626,6 +2671,7 @@ def report(backend, data, args, *, own_attempt=None, process_review=None,
             member = policy is not None and record["id"] in policy["members"]
             if managed:
                 need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+                check_manager_host(backend, policy)
                 need(member, "NOT_MANAGED_NO_INSPECTION")
                 if keep_check is None:
                     disposition = policy["members"][record["id"]]
@@ -2708,7 +2754,8 @@ def report(backend, data, args, *, own_attempt=None, process_review=None,
                 process_review.check_gate()
                 free = process_review.context["free"]
             if keep_check is not None:
-                row.update(status="QUALIFIED_KEEP", reason="VERIFIED_TERMINAL_KEEP")
+                row.update(status="QUALIFIED_KEEP", reason="VERIFIED_TERMINAL_KEEP",
+                           merge_commit=pr["merge_commit_sha"])
             else:
                 row.update(status="ELIGIBLE", reason="VERIFIED_REPORT_ONLY",
                            **plan(backend, record, worktree, master, evidence_tip, receipt, pr,
@@ -2769,17 +2816,35 @@ def qualify_keep(backend, data, record_id, slot, *, own_attempt=None):
     need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and
          st.st_mode & stat.S_IXUSR, "MANAGER_KEEP_REQUIRES_NATIVE_RELEASE")
     check_seal(backend, record)
+    if slot == "baseline":
+        need(record["source"]["tree"] ==
+             backend.commit(backend.root / record["worktree"], row["merge_commit"])["tree"],
+             "MANAGER_BASELINE_NOT_INTEGRATED_SOURCE")
     return record
 
 
+def integrated_baseline_merge(backend, record, worktree, master):
+    pr = pr_facts(backend, record["pr"])
+    need(pr["merged"] and pr["state"] == "closed" and
+         record["handback"]["pr_head"] == pr["head"]["sha"], "MANAGER_BASELINE_PR_CHANGED")
+    source_recoverable(backend, record, worktree, pr, master)
+    merge = pr["merge_commit_sha"]
+    need(record["source"]["tree"] == backend.commit(worktree, merge)["tree"],
+         "MANAGER_BASELINE_NOT_INTEGRATED_SOURCE")
+    return merge
+
+
 def newer_baseline(backend, old, new):
-    """A newer handback timestamp cannot substitute for source ancestry."""
+    """Order integrated revisions, including exact squash-trial equivalents."""
     need(old["baseline_group"] == new["baseline_group"] and
-         old["source"]["pin"] == new["source"]["pin"] and
-         old["manifest"] == new["manifest"] and
-         old["source"]["head"] != new["source"]["head"] and
-         backend.ancestor(backend.root / new["worktree"], old["source"]["head"],
-                          new["source"]["head"]), "MANAGER_BASELINE_NOT_NEWER_COMPATIBLE")
+         old["source"]["pin"] == new["source"]["pin"] and old["manifest"] == new["manifest"],
+         "MANAGER_BASELINE_NOT_NEWER_COMPATIBLE")
+    worktree = backend.root / new["worktree"]
+    master = backend.ref("master")
+    before = integrated_baseline_merge(backend, old, worktree, master)
+    after = integrated_baseline_merge(backend, new, worktree, master)
+    need(before != after and backend.ancestor(worktree, before, after) and
+         backend.ref("master") == master, "MANAGER_BASELINE_NOT_NEWER_COMPATIBLE")
 
 
 def retire_slot(backend, data, slot, previous):
@@ -2798,6 +2863,7 @@ def terminal_disposition(backend, data, record, args):
     policy = manager_policy(data)
     disposition = args.manager_disposition
     need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+    check_manager_host(backend, policy)
     rid = record["id"]
     need(policy["members"].get(rid) == "pending" and disposition is not None,
          "MANAGER_TERMINAL_DISPOSITION_REQUIRED")
@@ -2819,6 +2885,7 @@ def terminal_disposition(backend, data, record, args):
 def change_keep(backend, data, args, save, slot_guard):
     policy = manager_policy(data)
     need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+    check_manager_host(backend, policy)
     need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
          "UNRESOLVED_APPLY_ATTEMPT")
     need(args.slot != "baseline" and policy["keep"].get(args.slot) == args.id,
@@ -3194,6 +3261,7 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
             need(manager_enabled(manager_policy(data)) and
                  sha(canonical(manager_policy(data))) == plan_data["manager_policy_sha256"],
                  "MANAGER_POLICY_CHANGED")
+            check_manager_host(backend, manager_policy(data))
             if record["role"] == "baseline":
                 replacement_id = manager_policy(data)["keep"].get("baseline")
                 need(replacement_id is not None, "MANAGER_REPLACEMENT_MISSING")
@@ -3224,6 +3292,7 @@ def apply(backend, data, record, args, save, *, managed=False, slot_guard=None):
             slot_guard()
             reason = scan(paths)
             need(reason is None, reason or "RELEVANT_PROCESS_ACTIVE")
+            check_manager_host(backend, manager_policy(data))
             last_identity_gate(backend, record, gate_protection, save, plan_data["tool_sha256"])
             slot_guard()
         need(backend.fixture_process_proofs_sha256 == plan_data["fixture_process_proofs_sha256"],
@@ -3300,6 +3369,7 @@ def manager_sweep(backend, data, args, save, slot_guard=None):
     if not manager_enabled(policy):
         need(not args.execute, "MANAGER_POLICY_DISABLED")
         return {"status": "DISABLED", "records": [], "report_only": True}
+    check_manager_host(backend, policy)
     if args.execute:
         need(not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
              "UNRESOLVED_APPLY_ATTEMPT")
@@ -3457,6 +3527,7 @@ def parser():
     m = sub.add_parser("manager-policy", help="inspect, enable or disable the exact reviewed class policy")
     m.add_argument("operation", choices=("status", "enable", "disable"))
     m.add_argument("--tool-sha256", help="exact independently reviewed verifier bytes; enable only")
+    m.add_argument("--host-context-sha256", help="independently verified full-host binding; production enable only")
     k = sub.add_parser("manager-release", help="release a completed candidate or owner-acceptance slot")
     k.add_argument("slot", choices=("candidate", "owner-acceptance"))
     k.add_argument("id")
@@ -3489,6 +3560,7 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
         if args.command == "manager-policy" and args.operation == "enable":
             need(args.tool_sha256 == sha(Path(__file__).read_bytes()),
                  "MANAGER_TOOL_REVISION_REQUIRED")
+            check_manager_host(backend, {"host_context_sha256": args.host_context_sha256})
         if args.command == "manager-slot":
             command = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
             need(bool(command), "MANAGER_SLOT_COMMAND_REQUIRED")
@@ -3497,6 +3569,8 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                     need(data is not None and
                          not any(a["stage"] in INTERLOCK_STAGES for a in data.get("attempts", {}).values()),
                          "UNRESOLVED_APPLY_ATTEMPT")
+                    if manager_enabled(manager_policy(data)):
+                        check_manager_host(backend, manager_policy(data))
                 guard()
                 # Keep the cooperative lock inherited by the direct child
                 # if this wrapper is interrupted. No shell or argv rewrite.
@@ -3576,7 +3650,7 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
             elif args.command == "report":
                 result = report(backend, data, args)
             elif args.command == "manager-policy":
-                result = set_manager_policy(data, args, save)
+                result = set_manager_policy(backend, data, args, save)
             elif args.command == "manager-release":
                 slot_guard()
                 result = change_keep(backend, data, args, save, slot_guard)
@@ -3605,6 +3679,7 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                     need(record["hold"] is None, "PERSISTENT_HOLD")
                     if member:
                         need(manager_enabled(policy), "MANAGER_POLICY_DISABLED")
+                        check_manager_host(backend, policy)
                         need(policy["members"][record["id"]] in ("pending", "retire"),
                              "MANAGER_KEEP_OR_STALE_REQUIRES_NEW_REGISTRATION")
                         policy["members"][record["id"]] = "pending"
@@ -3655,6 +3730,7 @@ def main(argv=None, backend=None, stdout=None, stderr=None, stdin=None):
                         check_source(backend, record)
                         check_seal(backend, record)
                         if member:
+                            check_manager_host(backend, policy)
                             need(pr["state"] == "closed" and pr["merged"], "PR_NOT_MERGED")
                             source_recoverable(backend, record, worktree, pr, backend.ref("master"))
                             scan = backend.manager_process_hold
