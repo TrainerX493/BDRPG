@@ -1882,6 +1882,25 @@ class ManagedSweepTests(unittest.TestCase):
                 self.execute()
                 self.assertEqual(len(self.fixture.cleanup_calls) - start, 1)
 
+    def test_slot_identity_change_during_dryrun_refuses_actual(self):
+        self.enable()
+        rid, path = self.complete()
+        self.prepare_execution((rid, path))
+        slot = self.registry.parent / "manager-slot"
+
+        def replace_slot():
+            slot.rename(self.case.home / "old-slot")
+            slot.write_bytes(b"")
+            slot.chmod(0o600)
+
+        self.fixture.dry_hook = replace_slot
+        rc, body = self.execute()
+        self.assertNotEqual(rc, 0, body)
+        self.assertEqual(body["records"][-1]["reason"], "MANAGER_SLOT_CHANGED")
+        self.assertEqual(self.fixture.ledger()["attempts"][rid]["stage"], "REFUSED_PRE_APPLY")
+        self.assertEqual(len(self.fixture.cleanup_calls), 1)
+        self.assertTrue((path / "debug").exists())
+
     def test_after_clean_unexpected_protected_change_is_uncertain(self):
         self.enable()
         relative = "review-managed-protected/target"
