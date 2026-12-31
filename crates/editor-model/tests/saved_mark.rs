@@ -832,7 +832,11 @@ fn the_mark_and_the_file_are_as_the_bend_model_says() {
         });
         match wrong {
             Some(wrong) => different.push(wrong),
-            None => assert_eq!(told.line, line, "histories.txt is out of date"),
+            None => {
+                assert_eq!(told.line, line, "histories.txt is out of date");
+                let answers = says.split(' ').count();
+                assert_eq!(told.real.len(), answers, "{name}: states and answers");
+            }
         }
         for (what, times) in &told.seen {
             *seen.entry(what.clone()).or_default() += times;

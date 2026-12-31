@@ -7,6 +7,7 @@
 | Round | Reviewed commit | Verdict |
 |---|---|---|
 | [R1](https://github.com/TrainerX493/BDRPG/pull/430#issuecomment-8238550747) | `3df206f9` | PASS WITH FOLLOW-UPS: four Low, three suggestions |
+| [SL1](https://github.com/TrainerX493/BDRPG/pull/430#issuecomment-8239564941), by Codex | `3bef7495`, source only | PASS WITH FOLLOW-UPS: two Low |
 
 **Fixed after R1:**
 
@@ -18,7 +19,12 @@
 - **S2, `a6a2699f`:** the [evidence](evidence/2026-12-30-i163-saved-mark-law/README.md) says that the test wouldn't notice a mark that ignores portals, anchors, Custom Surfaces and the old smooth flags. It matters once there is a tool for portals or surfaces.
 - **S3, `c7cbbec9`:** when only a fact told to the model differs, the test's message says that either `histories.txt` is out of date or the editor broke.
 
-R1 found only Low, so the fixes had no reinspection. Nothing is deferred.
+**Fixed after SL1:**
+
+- **L1:** the comparison didn't look at whether the model gave as many answers as there are states, so a last answer that was missing or one too many went unnoticed. Now it fails. All 80 pinned rows had the right number.
+- **L2:** `faults.py` only failed when a fault was missed with the pinned answers. Now it also fails when the model, asked anew about the broken editor, finds nothing. All 47 faults still pass both.
+
+Both rounds found only Low, so the fixes had no reinspection. Nothing is deferred.
 
 [#420](https://github.com/TrainerX493/BDRPG/pull/420) was merged first. The page says that closing the window, New and Open enter a map name that is still being typed, and that is true since then.
 

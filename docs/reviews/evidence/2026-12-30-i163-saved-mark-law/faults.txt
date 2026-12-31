@@ -140,8 +140,8 @@ a save writes what it wrote before
     histories.txt: 78 of 80 histories differ, such as 0a, move 2, S.1: the editor has S/0/=/=, and the model says S/0/0.1.0/=
     asked anew:    77 of 80 histories differ, such as 0a, move 2, S.1: the editor has S/0/=/=, and the model says S/0/0.1.0/=
 47 of 47 caught
-a new function: it stops at crates/editor-model/tests/saved_mark.rs:893: Session::anew isn't in the histories
-a new const function: it stops at crates/editor-model/tests/saved_mark.rs:893: Session::anew isn't in the histories
-one in another file: it stops at crates/editor-model/tests/saved_mark.rs:875: assertion `left == right` failed: another impl of Session
-one in a new folder: it stops at crates/editor-model/tests/saved_mark.rs:875: assertion `left == right` failed: another impl of Session
-one under another name of Session: it stops at crates/editor-model/tests/saved_mark.rs:875: assertion `left == right` failed: another impl of Session
+a new function: it stops at crates/editor-model/tests/saved_mark.rs:897: Session::anew isn't in the histories
+a new const function: it stops at crates/editor-model/tests/saved_mark.rs:897: Session::anew isn't in the histories
+one in another file: it stops at crates/editor-model/tests/saved_mark.rs:879: assertion `left == right` failed: another impl of Session
+one in a new folder: it stops at crates/editor-model/tests/saved_mark.rs:879: assertion `left == right` failed: another impl of Session
+one under another name of Session: it stops at crates/editor-model/tests/saved_mark.rs:879: assertion `left == right` failed: another impl of Session

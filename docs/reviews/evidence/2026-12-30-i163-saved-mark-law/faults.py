@@ -143,6 +143,9 @@ WAYS = {
     "one in a new folder": ("crates/editor-model/src/anew/mod.rs", NEW),
     "one under another name of Session": ("crates/editor-model/src/fill.rs", NEW.replace("Session", "crate::Session")),
 }
+# What the test says when the broken editor's own histories are asked about anew.
+DIFFER = r"\d+ of 80 histories differ, such as .*: the editor has .*, and the model says "
+OTHER = {"a save that sees the other program's file late replaces it, and then stops": "the save stopped, but replaced the file"}
 TEST = "cargo test --locked --offline -p editor-model --test saved_mark".split()
 PACKAGE = pathlib.Path("verification/saved-mark-163")
 TMP = pathlib.Path("target/tmp")
@@ -191,6 +194,8 @@ def main():
                 own = says(run("the_mark", SAVED_MARK_ANSWERS=str((TMP / "own.txt").resolve()))[1])
         finally:
             pathlib.Path(path).write_text(source)
+        if not re.search(OTHER.get(name, DIFFER), own or ""):
+            missed.append(name)
         print(f"{name}\n    histories.txt: {pinned}\n    asked anew:    {own or 'NOTHING DIFFERS'}", flush=True)
     count = sum(not words or any(word in name for word in words) for name in FAULTS)
     print(f"{count - len(missed)} of {count} caught" + (f", not: {missed}" if missed else ""))
