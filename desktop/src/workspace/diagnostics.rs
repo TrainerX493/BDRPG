@@ -233,21 +233,38 @@ pub(super) fn refresh(editor: &mut Editor) {
     );
 }
 
-// Keep both actions legible at the dock's minimum width. Only the heading
-// abbreviates; its accessible name and tooltip remain Diagnostics.
+// The dock's minimum *outer* size is 170 points, so reserve room for both
+// readable actions inside the panel and header margins. Only this narrow
+// header uses compact horizontal spacing; keep normal button height.
 fn diagnostic_header(ui: &mut Ui, right: impl FnOnce(&mut Ui)) {
-    let narrow = ui.available_width() < 212.;
-    super::header_row(
-        ui,
-        |ui| {
-            let heading = ui.strong(if narrow { "Diag." } else { "Diagnostics" });
-            heading.widget_info(|| {
-                egui::WidgetInfo::labeled(egui::WidgetType::Label, heading.enabled(), "Diagnostics")
+    if ui.available_width() >= 212. {
+        super::header(ui, "Diagnostics", right);
+        return;
+    }
+    egui::Frame::new()
+        .fill(if ui.visuals().dark_mode {
+            super::HEADER
+        } else {
+            egui::Color32::from_gray(222)
+        })
+        .inner_margin(egui::Margin::symmetric(2, 3))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.x = 2.;
+            ui.spacing_mut().button_padding.x = 2.;
+            ui.horizontal(|ui| {
+                let heading = ui.strong("Diag.");
+                heading.widget_info(|| {
+                    egui::WidgetInfo::labeled(
+                        egui::WidgetType::Label,
+                        heading.enabled(),
+                        "Diagnostics",
+                    )
+                });
+                heading.on_hover_text("Diagnostics");
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), right);
             });
-            heading.on_hover_text("Diagnostics");
-        },
-        right,
-    );
+        });
 }
 
 pub(super) fn describe(ui: &mut Ui, row: &Row) {
