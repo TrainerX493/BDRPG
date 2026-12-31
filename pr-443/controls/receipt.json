@@ -1,0 +1,61 @@
+[
+  {
+    "test": "workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating",
+    "compiled": {
+      "tests": [
+        "workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating",
+        "workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste"
+      ],
+      "patch": "c5208fae5a6dc1be7fa45c02e96ac450a1d3039002e32d3b441a71fca9538d71",
+      "source": "505fe5992372de54bcb2f61e2bcdb91b4b50d522f9b5475d29eb6fcc69b848f8",
+      "original": "4bf2efd74d89b4167780d573f39f5363111561b65cbb27e86f833b5b5e586fb8",
+      "clean": "29224002dbe1b863f7d213c5029d98f519f04b1bc986b1cf2c6fac809f07c7de",
+      "dirty": "ae91d6943713c1ac4b11c7aeaab8e567611d8638963338a65ec6fb1361a0ee4c",
+      "seed": "b9cfb39ba9f67920a7ce67278949e59ceb9dee6e6e15e0b964817f130a78fb4f",
+      "dirty_build": true,
+      "trial": "79b11c753f599f1da034a692a48023f7f5227cea"
+    },
+    "log": "76a5c2894427389ab585d9109d029360eccf1041f9b05b79637c1ac1e89227d3",
+    "assertion": "[guarded systemd scope]\n\nrunning 1 test\n\nthread 'workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating' (process redacted) panicked at src/workspace/tests/selection.rs:674:5:\nassertion `left == right` failed: Click to place. Right-click or R turns it, H mirrors it, hold right-click 1.2 s, Ctrl+V or Esc stops pasting\n  left: true\n right: false\n",
+    "test_exit": 101
+  },
+  {
+    "test": "workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste",
+    "compiled": {
+      "tests": [
+        "workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating",
+        "workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste"
+      ],
+      "patch": "c5208fae5a6dc1be7fa45c02e96ac450a1d3039002e32d3b441a71fca9538d71",
+      "source": "505fe5992372de54bcb2f61e2bcdb91b4b50d522f9b5475d29eb6fcc69b848f8",
+      "original": "4bf2efd74d89b4167780d573f39f5363111561b65cbb27e86f833b5b5e586fb8",
+      "clean": "29224002dbe1b863f7d213c5029d98f519f04b1bc986b1cf2c6fac809f07c7de",
+      "dirty": "ae91d6943713c1ac4b11c7aeaab8e567611d8638963338a65ec6fb1361a0ee4c",
+      "seed": "b9cfb39ba9f67920a7ce67278949e59ceb9dee6e6e15e0b964817f130a78fb4f",
+      "dirty_build": true,
+      "trial": "79b11c753f599f1da034a692a48023f7f5227cea"
+    },
+    "log": "0c54219eaa028061716733fc60076d9b2e4f8485bdc457fef908810838ea0f58",
+    "assertion": "[guarded systemd scope]\n\nrunning 1 test\n\nthread 'workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste' (process redacted) panicked at src/workspace/tests/selection.rs:674:5:\nassertion `left == right` failed: Click to place. Right-click or R turns it, H mirrors it, hold right-click 1.2 s, Ctrl+V or Esc stops pasting\n  left: true\n right: false\n",
+    "test_exit": 101
+  },
+  {
+    "test": "workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step",
+    "compiled": {
+      "tests": [
+        "workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step"
+      ],
+      "patch": "1e7e423eaf1c91642e587be8fa0a12f4872515ecacce97b067d80ecdf68fbb6e",
+      "source": "7320df27275e36591a5aa0f6ac23fb4d50d721913765829dc1bdb0b0e8b28bdf",
+      "original": "f1d7665657003e4f78d962e946f1b4fa89b3e99dd8e346f8506314cdb7d9a8ea",
+      "clean": "29224002dbe1b863f7d213c5029d98f519f04b1bc986b1cf2c6fac809f07c7de",
+      "dirty": "17b9c493a707ad22f7440509869df4ef695c19ff40740aed4d5af166f6007abb",
+      "seed": "83fc82ede06311cb3d67cd33ce2199c6624ca72f14e1d2615b746c8c27bd4572",
+      "dirty_build": true,
+      "trial": "79b11c753f599f1da034a692a48023f7f5227cea"
+    },
+    "log": "de801c985fccdf302345b67e322f6c96f884c86d1d0cfcc4d365d5334547525f",
+    "assertion": "[guarded systemd scope]\n\nrunning 1 test\n\nthread 'workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step' (process redacted) panicked at src/workspace/tests/selection.rs:674:5:\nassertion `left == right` failed: Can't paste there: a floor is already at 6, -1 elevation 0\n  left: false\n right: true\n",
+    "test_exit": 101
+  }
+]

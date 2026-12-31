@@ -1,0 +1,22 @@
+{
+  "status": "interrupted",
+  "step": "select area copied wall-brush pencil-right ghost rotated cancel ghost-again cancel-again",
+  "reason": "stopped by SIGTERM",
+  "editor_sha256": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+  "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+  "size": "1280x720",
+  "scale": 1.5,
+  "renderer": "gles2",
+  "editor_args": [
+    "--map",
+    "1",
+    "--elevation",
+    "0",
+    "--view",
+    "0,0,26",
+    "--grid",
+    "off"
+  ],
+  "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

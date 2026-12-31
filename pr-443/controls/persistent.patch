@@ -1,0 +1,13 @@
+diff --git i/desktop/src/selection.rs w/desktop/src/selection.rs
+index 86eda3e6..becb2a9c 100644
+--- i/desktop/src/selection.rs
++++ w/desktop/src/selection.rs
+@@ -601,7 +601,7 @@ pub fn paste(editor: &mut Editor) {
+     editor.canvas.selecting.start_pasting();
+     // The status bar derives the placement hint from the active mode. Clear
+     // the previous notice so a fresh Paste shows it immediately.
+-    editor.message = None;
++    editor.message = Some(PASTE_INSTRUCTIONS.into());
+ }
+ 
+ /// Commit a paste where the preview shows it.

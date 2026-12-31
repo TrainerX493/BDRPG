@@ -1,0 +1,255 @@
+{
+  "result": {
+    "status": "passed",
+    "step": "history",
+    "reason": null,
+    "editor_sha256": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+    "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+    "size": "1366x768",
+    "scale": 1.0,
+    "renderer": "gles2",
+    "editor_args": [
+      "--map",
+      "1",
+      "--elevation",
+      "0",
+      "--view",
+      "0,0,26",
+      "--grid",
+      "off"
+    ],
+    "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "shots": [
+    {
+      "ms": 482304182,
+      "event": "capture",
+      "name": "0-start",
+      "sha256": "679885814245305f784ebd149eceeb57b3121389a82f3653344b90f4869bbc10"
+    },
+    {
+      "ms": 482305092,
+      "event": "capture",
+      "name": "calibration",
+      "sha256": "3c79eb352b36096715f3f09c0187705269baf4b43f9e85b288655f8d0844d795"
+    },
+    {
+      "ms": 482306131,
+      "event": "capture",
+      "name": "select",
+      "sha256": "b86e22bb5163b6d79fffbaf5698a99e0b0462b8305af413c66fa9af0bfb4952d"
+    },
+    {
+      "ms": 482307960,
+      "event": "capture",
+      "name": "area",
+      "sha256": "c165043edc10f8c49b54c34713aae1e94e573a9c1d12d113a5e4b18880f05723"
+    },
+    {
+      "ms": 482308852,
+      "event": "capture",
+      "name": "copied",
+      "sha256": "b1e3bd5d473cc521f0df46c817357ff679a808b549b52d315c1c2b89f8779125"
+    },
+    {
+      "ms": 482309737,
+      "event": "capture",
+      "name": "wall-brush",
+      "sha256": "82839276d19982bb6fe3531201c0b5885143f173533b2745846494700fafc293"
+    },
+    {
+      "ms": 482310841,
+      "event": "capture",
+      "name": "pencil-right",
+      "sha256": "5fe0925a280eafbf815f2549bec01ccfb5c4e8ad5d0f633c591facbb7329f87d"
+    },
+    {
+      "ms": 482311876,
+      "event": "capture",
+      "name": "ghost",
+      "sha256": "c707f832d2034379fa644849ccf83c2ce62be0bb28ec17b2a13294bfd4ab7280"
+    },
+    {
+      "ms": 482312969,
+      "event": "capture",
+      "name": "rotated",
+      "sha256": "6eee27270ba830bf77ca8db3138d0d1787e06c334f290bafc2de242a9f234f66"
+    },
+    {
+      "ms": 482313854,
+      "event": "capture",
+      "name": "cancel",
+      "sha256": "f59691766e64baf1932ba0d9c67bfa6b6aef92e4b257d52d8fa0568de35cf238"
+    },
+    {
+      "ms": 482314880,
+      "event": "capture",
+      "name": "ghost-again",
+      "sha256": "6eee27270ba830bf77ca8db3138d0d1787e06c334f290bafc2de242a9f234f66"
+    },
+    {
+      "ms": 482315763,
+      "event": "capture",
+      "name": "cancel-again",
+      "sha256": "f59691766e64baf1932ba0d9c67bfa6b6aef92e4b257d52d8fa0568de35cf238"
+    },
+    {
+      "ms": 482317390,
+      "event": "capture",
+      "name": "history",
+      "sha256": "b3055a0059e332bb126deb88b09479907b785c0ea63b12a2e6ebd06f9cf82ca8"
+    }
+  ],
+  "model": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+  "actions": [
+    [
+      "calibrate",
+      {
+        "origin_px": [
+          607,
+          406
+        ],
+        "cell_px": 26.0,
+        "frame_px": [
+          210,
+          67,
+          1005,
+          745
+        ],
+        "source_capture": "calibration"
+      }
+    ],
+    [
+      "key",
+      "Ctrl+M"
+    ],
+    [
+      "shot",
+      "select"
+    ],
+    [
+      "world-drag",
+      -0.3,
+      -0.3,
+      1.2,
+      1.2,
+      "left"
+    ],
+    [
+      "shot",
+      "area"
+    ],
+    [
+      "key",
+      "Ctrl+C"
+    ],
+    [
+      "shot",
+      "copied"
+    ],
+    [
+      "key",
+      "Ctrl+W"
+    ],
+    [
+      "shot",
+      "wall-brush"
+    ],
+    [
+      "world",
+      -3.25,
+      -1.9,
+      "right"
+    ],
+    [
+      "shot",
+      "pencil-right"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      646,
+      341
+    ],
+    [
+      "shot",
+      "ghost"
+    ],
+    [
+      "world",
+      1.5,
+      -2.5,
+      "right"
+    ],
+    [
+      "shot",
+      "rotated"
+    ],
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "shot",
+      "cancel"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      646,
+      341
+    ],
+    [
+      "shot",
+      "ghost-again"
+    ],
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "shot",
+      "cancel-again"
+    ],
+    [
+      "click",
+      54,
+      11
+    ],
+    [
+      "shot",
+      "history"
+    ],
+    [
+      "key",
+      "Escape"
+    ]
+  ],
+  "short": [
+    {
+      "ms": 482309908,
+      "event": "short-right-up-ack",
+      "at": [
+        522,
+        357
+      ],
+      "elapsed_ms": 70.515678
+    },
+    {
+      "ms": 482312047,
+      "event": "short-right-up-ack",
+      "at": [
+        646,
+        341
+      ],
+      "elapsed_ms": 70.553847
+    }
+  ]
+}

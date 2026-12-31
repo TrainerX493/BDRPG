@@ -1,0 +1,102 @@
+{
+  "prior_input_sha256": "b56431084bd15fbb9cb1efda3badd7f8425e5b28cfa80b09b84ede0c602f04d2",
+  "setup": [
+    [
+      "calibrate",
+      {
+        "origin_px": [
+          527,
+          438
+        ],
+        "cell_px": 39.0,
+        "frame_px": [
+          316,
+          192,
+          738,
+          685
+        ],
+        "source_capture": "calibration"
+      }
+    ],
+    [
+      "key",
+      "Ctrl+M"
+    ],
+    [
+      "shot",
+      "select"
+    ],
+    [
+      "world-drag",
+      -0.3,
+      -0.3,
+      1.2,
+      1.2,
+      "left"
+    ],
+    [
+      "shot",
+      "area"
+    ],
+    [
+      "key",
+      "Ctrl+C"
+    ],
+    [
+      "shot",
+      "copied"
+    ],
+    [
+      "key",
+      "Ctrl+W"
+    ],
+    [
+      "shot",
+      "wall-brush"
+    ],
+    [
+      "world",
+      -3.25,
+      -1.9,
+      "right"
+    ],
+    [
+      "shot",
+      "pencil-right"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      586,
+      341
+    ],
+    [
+      "shot",
+      "ghost"
+    ],
+    [
+      "world",
+      1.5,
+      -2.5,
+      "right"
+    ],
+    [
+      "shot",
+      "rotated"
+    ]
+  ],
+  "expected_move_center": [
+    585.5,
+    340.5
+  ],
+  "actual_move": [
+    586,
+    341
+  ],
+  "old_script_sha256": "63cb7ad430f7db16f9b589bb6ea54e54490bde01e04087a48b7f457f4b877c97",
+  "corrected_script_sha256": "57ded5cffbf500e45641275e02daaf4522e1160b09a236091002f37092d1b7fa",
+  "validation": "exact retained action prefix, correct move and rotated capture, excludes previous ordinary Escape; Python AST parse only; no execution"
+}

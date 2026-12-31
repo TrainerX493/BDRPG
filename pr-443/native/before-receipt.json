@@ -1,0 +1,665 @@
+{
+  "prior": "72db635b9ccd094bdfdcac9ccc796e7d93f5f989",
+  "delta": [
+    "docs/reviews/I438-custom-surface-footprints.md",
+    "docs/reviews/evidence/2026-12-31-i438-surface-footprints/README.md"
+  ],
+  "hash": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+  "arms": {
+    "1280x720-1": {
+      "result": {
+        "status": "passed",
+        "step": "return-picked last edit-menu",
+        "reason": null,
+        "editor_sha256": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "0,0,26",
+          "--grid",
+          "off"
+        ],
+        "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "calibration": {
+        "ms": 479037520,
+        "event": "physical-calibration",
+        "origin_px": [
+          564,
+          382
+        ],
+        "cell_px": 26.0,
+        "frame_px": [
+          210,
+          67,
+          919,
+          697
+        ],
+        "source_capture": "calibration"
+      },
+      "packet": {
+        "step": "select area copied wall-brush pencil-right ghost rotated cancel ghost-again cancel-again",
+        "actions": [
+          [
+            "key",
+            "Ctrl+M"
+          ],
+          [
+            "shot",
+            "select"
+          ],
+          [
+            "world-drag",
+            -0.3,
+            -0.3,
+            1.2,
+            1.2,
+            "left"
+          ],
+          [
+            "shot",
+            "area"
+          ],
+          [
+            "key",
+            "Ctrl+C"
+          ],
+          [
+            "shot",
+            "copied"
+          ],
+          [
+            "key",
+            "Ctrl+W"
+          ],
+          [
+            "shot",
+            "wall-brush"
+          ],
+          [
+            "world",
+            -3.25,
+            -1.9,
+            "right"
+          ],
+          [
+            "shot",
+            "pencil-right"
+          ],
+          [
+            "key",
+            "Ctrl+V"
+          ],
+          [
+            "move",
+            603,
+            317
+          ],
+          [
+            "shot",
+            "ghost"
+          ],
+          [
+            "world",
+            1.5,
+            -2.5,
+            "right"
+          ],
+          [
+            "shot",
+            "rotated"
+          ],
+          [
+            "key",
+            "Escape"
+          ],
+          [
+            "shot",
+            "cancel"
+          ],
+          [
+            "key",
+            "Ctrl+V"
+          ],
+          [
+            "move",
+            603,
+            317
+          ],
+          [
+            "shot",
+            "ghost-again"
+          ],
+          [
+            "key",
+            "Escape"
+          ],
+          [
+            "shot",
+            "cancel-again"
+          ]
+        ]
+      },
+      "hashes": {
+        "actions.jsonl": "49685c384145577ec7952bc98a12db55ff37253f91c2d4db6b968dfb8c028147",
+        "project/project.json": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "result.json": "b5b0245da0a9f1a04e6966dfaa3ae0a0eef3324d5b8e6e19c2325b74de20e7d9",
+        "input-03.json": "d36a632e012cd2dbfb4c02c8d1c34b378fe10afe8e35d053242b5daeceee0c4a",
+        "editor.log": "bc46fdcb23ca2ec5d9916d6071f1df959690b37196fcc86167d9a60eec7c6c4f",
+        "sway.conf": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+        "calibration.png": "c8338eaf2ba77fe775cd8fb63229966519d71dd9c742329638893c71a7a9c24e",
+        "select.png": "b7dec8d77d01ef16cdb6c24ddf8791780c8ddbfa5e59c6f74efb458afca9dec7",
+        "area.png": "c876979759c63e0e823396bfeddb66acec2bcd90a2da97a3a095408a196da3c9",
+        "copied.png": "04b73e9037160a26fa9b11561cee6bd6fdb7002f0ad4f3a965e93af9bd2ad17f",
+        "wall-brush.png": "37e81e8dacad513dcfde9621c74a48f25210b2fb7b6a95cb3661388ab75777e5",
+        "pencil-right.png": "24be3c489b7e516fabe4fb37eed7127ba219db8c3f99778763c0131aef3fce24",
+        "ghost.png": "01f6c86fc234c2a14fc1262c369b23e15dfc712c871bc0512af2e72d5e5be5c5",
+        "rotated.png": "d2c824a52aa98bc386fcda6ba2071adc078a080f5a5b793dbe3e258a8b5e7e7c",
+        "cancel.png": "a3212bf6d07f4cacfc983f2cb20ac037b0584f90f327c63072a25dfbf79a4b59",
+        "ghost-again.png": "d2c824a52aa98bc386fcda6ba2071adc078a080f5a5b793dbe3e258a8b5e7e7c",
+        "cancel-again.png": "a3212bf6d07f4cacfc983f2cb20ac037b0584f90f327c63072a25dfbf79a4b59"
+      },
+      "raw": "5f009acdf7631683f294dce2ed6fb72b5ce3d98062cad11ea174f2ab8208263d"
+    },
+    "1280x720-1.5": {
+      "result": {
+        "status": "passed",
+        "step": "return-picked last edit-menu",
+        "reason": null,
+        "editor_sha256": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "0,0,26",
+          "--grid",
+          "off"
+        ],
+        "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "calibration": {
+        "ms": 479336885,
+        "event": "physical-calibration",
+        "origin_px": [
+          527,
+          438
+        ],
+        "cell_px": 39.0,
+        "frame_px": [
+          316,
+          191,
+          738,
+          686
+        ],
+        "source_capture": "calibration"
+      },
+      "packet": {
+        "step": "select area copied wall-brush pencil-right ghost rotated cancel ghost-again cancel-again",
+        "actions": [
+          [
+            "key",
+            "Ctrl+M"
+          ],
+          [
+            "shot",
+            "select"
+          ],
+          [
+            "world-drag",
+            -0.3,
+            -0.3,
+            1.2,
+            1.2,
+            "left"
+          ],
+          [
+            "shot",
+            "area"
+          ],
+          [
+            "key",
+            "Ctrl+C"
+          ],
+          [
+            "shot",
+            "copied"
+          ],
+          [
+            "key",
+            "Ctrl+W"
+          ],
+          [
+            "shot",
+            "wall-brush"
+          ],
+          [
+            "world",
+            -3.25,
+            -1.9,
+            "right"
+          ],
+          [
+            "shot",
+            "pencil-right"
+          ],
+          [
+            "key",
+            "Ctrl+V"
+          ],
+          [
+            "move",
+            586,
+            341
+          ],
+          [
+            "shot",
+            "ghost"
+          ],
+          [
+            "world",
+            1.5,
+            -2.5,
+            "right"
+          ],
+          [
+            "shot",
+            "rotated"
+          ],
+          [
+            "key",
+            "Escape"
+          ],
+          [
+            "shot",
+            "cancel"
+          ],
+          [
+            "key",
+            "Ctrl+V"
+          ],
+          [
+            "move",
+            586,
+            341
+          ],
+          [
+            "shot",
+            "ghost-again"
+          ],
+          [
+            "key",
+            "Escape"
+          ],
+          [
+            "shot",
+            "cancel-again"
+          ]
+        ]
+      },
+      "hashes": {
+        "actions.jsonl": "e33d54b1aa958b3d30a2d4b98082b43c5513a513ea3a317072b33b4bba61f809",
+        "project/project.json": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "result.json": "acc2f1e8af12737b5de4ec601d109246b8292f36a0267b82354c2b699d9ef49e",
+        "input-03.json": "90c31a42ff0ccd823630746047cc45b747f06f1141386d97bff1e7348818cbd8",
+        "editor.log": "f53ce9de5d6f1f36e5db9d32466a5e18342e39c69b3ab9d04829e0251df47eac",
+        "sway.conf": "9e661b08e539bd6ef9fcb5437787724242daf6be5cd3ddaca364372352352579",
+        "calibration.png": "4bfb6192ec17b250a73e3d5640c21a9c7cde9bb2b59633f34a073350a3330f1f",
+        "select.png": "e8454479540da0d2249b64661f67abe4cf2326f24f5664f1d4ac3bd394671b0e",
+        "area.png": "4673ebc0d6efc036d7c4e88c82e6669ac5ee067e192f4e46698aed54084d635d",
+        "copied.png": "94772326514b50c0edcc571e8937c8cc4266efdb1b751ae3d803f94d15b2e58b",
+        "wall-brush.png": "c72be57ea9aab25e3806eb5590862b3664178b0466db06b2864c72012b2293f5",
+        "pencil-right.png": "847dfe801c8971730860b449cc0aaa2f91fa90a9df58e92a79024f4aedb8797d",
+        "ghost.png": "0a0e312534f14703a7a822a2a859fe9ef84d5293663c6c8947d2ec469c12c495",
+        "rotated.png": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057",
+        "cancel.png": "8ebcd35e806226c0c8b1b19f8cb73896db2a25afad7a55f316d25a0489e12ded",
+        "ghost-again.png": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057",
+        "cancel-again.png": "816cf72be117b452fecd052c9110ac6af60743fc3eb484e219f7dc91bd5427fe"
+      },
+      "raw": "b7772640d4491494cb5c03a76567919e36d944db1593487a9d5abf41bcdbb1f9"
+    },
+    "1366x768-1": {
+      "result": {
+        "status": "passed",
+        "step": "return-picked last edit-menu",
+        "reason": null,
+        "editor_sha256": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "size": "1366x768",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "0,0,26",
+          "--grid",
+          "off"
+        ],
+        "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "calibration": {
+        "ms": 479503003,
+        "event": "physical-calibration",
+        "origin_px": [
+          607,
+          406
+        ],
+        "cell_px": 26.0,
+        "frame_px": [
+          210,
+          67,
+          1005,
+          745
+        ],
+        "source_capture": "calibration"
+      },
+      "packet": {
+        "step": "select area copied wall-brush pencil-right ghost rotated cancel ghost-again cancel-again",
+        "actions": [
+          [
+            "key",
+            "Ctrl+M"
+          ],
+          [
+            "shot",
+            "select"
+          ],
+          [
+            "world-drag",
+            -0.3,
+            -0.3,
+            1.2,
+            1.2,
+            "left"
+          ],
+          [
+            "shot",
+            "area"
+          ],
+          [
+            "key",
+            "Ctrl+C"
+          ],
+          [
+            "shot",
+            "copied"
+          ],
+          [
+            "key",
+            "Ctrl+W"
+          ],
+          [
+            "shot",
+            "wall-brush"
+          ],
+          [
+            "world",
+            -3.25,
+            -1.9,
+            "right"
+          ],
+          [
+            "shot",
+            "pencil-right"
+          ],
+          [
+            "key",
+            "Ctrl+V"
+          ],
+          [
+            "move",
+            646,
+            341
+          ],
+          [
+            "shot",
+            "ghost"
+          ],
+          [
+            "world",
+            1.5,
+            -2.5,
+            "right"
+          ],
+          [
+            "shot",
+            "rotated"
+          ],
+          [
+            "key",
+            "Escape"
+          ],
+          [
+            "shot",
+            "cancel"
+          ],
+          [
+            "key",
+            "Ctrl+V"
+          ],
+          [
+            "move",
+            646,
+            341
+          ],
+          [
+            "shot",
+            "ghost-again"
+          ],
+          [
+            "key",
+            "Escape"
+          ],
+          [
+            "shot",
+            "cancel-again"
+          ]
+        ]
+      },
+      "hashes": {
+        "actions.jsonl": "2ba0a577e3b9861194566e9fe02ec3d16ad96f2b04fd5e1d5df6b37706fe0b7c",
+        "project/project.json": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "result.json": "a59e86b1744598234a39fec483e405d8399737cefe1dbfd46f11ea89b5cadf0d",
+        "input-03.json": "6e6e834d6223dec26ce74db3d6c8e7814689a595783d124fdcac4ba35a390111",
+        "editor.log": "e870030b1d19828a93e2f580fdeac61aafbe5a6261f0975ec093c3fc037692a5",
+        "sway.conf": "02c4efaaa5f8e38da06b5dec0427596fc081f192abc39f509b3afaa9c8fec4b2",
+        "calibration.png": "3c79eb352b36096715f3f09c0187705269baf4b43f9e85b288655f8d0844d795",
+        "select.png": "992d8442e07ec8160a0744385ef9a76b90eec0ddc5d4f4763156e167efc2afb5",
+        "area.png": "2747496c283065e20f07f6c55e70fd71d4c62cd53cc831d089ca966364419d87",
+        "copied.png": "a5aae2bfcac0253342efa8793b59e3f0487ad2a203775c9c4604fae0c4da6b51",
+        "wall-brush.png": "49a77b40f9879627e277d8739fb1c04df6bda7975ad6ed47c87f1ede92e49802",
+        "pencil-right.png": "5fe0925a280eafbf815f2549bec01ccfb5c4e8ad5d0f633c591facbb7329f87d",
+        "ghost.png": "c707f832d2034379fa644849ccf83c2ce62be0bb28ec17b2a13294bfd4ab7280",
+        "rotated.png": "6eee27270ba830bf77ca8db3138d0d1787e06c334f290bafc2de242a9f234f66",
+        "cancel.png": "03010a106043906ce2072bbf956a5adb6b1aeca0c6b228961c56a1556ede4b29",
+        "ghost-again.png": "6eee27270ba830bf77ca8db3138d0d1787e06c334f290bafc2de242a9f234f66",
+        "cancel-again.png": "03010a106043906ce2072bbf956a5adb6b1aeca0c6b228961c56a1556ede4b29"
+      },
+      "raw": "a76ed603b8391eddf967debca4327d9edc26ab0637920abfca57c3f598af59f8"
+    },
+    "1366x768-1.5": {
+      "result": {
+        "status": "passed",
+        "step": "return-picked last edit-menu",
+        "reason": null,
+        "editor_sha256": "2c9e95037bb5a3659718bea99d0ed9d5beb8c84e841856d614b64f992397ebd0",
+        "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "size": "1366x768",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "0,0,26",
+          "--grid",
+          "off"
+        ],
+        "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "calibration": {
+        "ms": 479668911,
+        "event": "physical-calibration",
+        "origin_px": [
+          569,
+          448
+        ],
+        "cell_px": 39.0,
+        "frame_px": [
+          316,
+          164,
+          822,
+          735
+        ],
+        "source_capture": "calibration"
+      },
+      "packet": {
+        "step": "select area copied wall-brush pencil-right ghost rotated cancel ghost-again cancel-again",
+        "actions": [
+          [
+            "key",
+            "Ctrl+M"
+          ],
+          [
+            "shot",
+            "select"
+          ],
+          [
+            "world-drag",
+            -0.3,
+            -0.3,
+            1.2,
+            1.2,
+            "left"
+          ],
+          [
+            "shot",
+            "area"
+          ],
+          [
+            "key",
+            "Ctrl+C"
+          ],
+          [
+            "shot",
+            "copied"
+          ],
+          [
+            "key",
+            "Ctrl+W"
+          ],
+          [
+            "shot",
+            "wall-brush"
+          ],
+          [
+            "world",
+            -3.25,
+            -1.9,
+            "right"
+          ],
+          [
+            "shot",
+            "pencil-right"
+          ],
+          [
+            "key",
+            "Ctrl+V"
+          ],
+          [
+            "move",
+            628,
+            351
+          ],
+          [
+            "shot",
+            "ghost"
+          ],
+          [
+            "world",
+            1.5,
+            -2.5,
+            "right"
+          ],
+          [
+            "shot",
+            "rotated"
+          ],
+          [
+            "key",
+            "Escape"
+          ],
+          [
+            "shot",
+            "cancel"
+          ],
+          [
+            "key",
+            "Ctrl+V"
+          ],
+          [
+            "move",
+            628,
+            351
+          ],
+          [
+            "shot",
+            "ghost-again"
+          ],
+          [
+            "key",
+            "Escape"
+          ],
+          [
+            "shot",
+            "cancel-again"
+          ]
+        ]
+      },
+      "hashes": {
+        "actions.jsonl": "1af37ab8190d4aa7cc38c2277daed99c74885468c732a16333f6565a27d77e90",
+        "project/project.json": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+        "result.json": "5aea28bfa830a243c5c90aa18aa95cdf7a1425cb942847fa921343080f48b3fc",
+        "input-03.json": "b477c820fd3f8eeec8eec339394b8232340a9ba2b1e3c4d1f5d141b0b0bd0f4c",
+        "editor.log": "64a8bca10aaed8ea9321eae48ea78ddba7606d9565a6d402f44954c597815b69",
+        "sway.conf": "0bb7c00801a5347c557477368e74946ef5433d4ae2786733a2d1c598a2030941",
+        "calibration.png": "5c7f3b813cc9414c89ed8703e2eddad66e3689d68186bdedcc3cdecdbb8c8772",
+        "select.png": "c0094ad2caf2f579545e5781a1ece42f878ebe2ca63d928e2cdafc60178b620e",
+        "area.png": "a6df154c12c8656797786f900655b7830089e948df56582b9a7a665ec07ae308",
+        "copied.png": "73d25bbc8fb0df4a634b181bb96ff40ac7a358c193cde8669b698ce01ef7fc94",
+        "wall-brush.png": "0c71ee2a68f25db940eeecb0983379345156925508561dae9e00dcef6181546d",
+        "pencil-right.png": "fd359bfd004cbfb73f7b66d09a00c53b201e31454148993b68e832b12d41bf75",
+        "ghost.png": "245cc9cbf1fe5c4392817f232cffa428da8023aa40ca002268976ca7578f10a7",
+        "rotated.png": "5d5165eeaf9d6c9818c6e2db748cc651a5646439d4951a67f9d4ede9fe9af535",
+        "cancel.png": "83bc19df5e5ca89ef0824637cfce2a8056e2a94270ef7d788c059bab06a15b19",
+        "ghost-again.png": "5d5165eeaf9d6c9818c6e2db748cc651a5646439d4951a67f9d4ede9fe9af535",
+        "cancel-again.png": "76ad4045068033baa2d3e28313752d9fee3f9b303c5d271e3b2902ff026227d8"
+      },
+      "raw": "2a1fa2a13c1f0a85d43ca673c9eea651bdf38906ab662a4e6d08d6d07f47e4df"
+    }
+  },
+  "controller": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+  "fixture": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+  "harness": "4da2aa29ec6baca60466f8bfc6b8cd12c8d3da5b88e55d88293b229c696800ed"
+}

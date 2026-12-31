@@ -1,0 +1,76 @@
+{
+  "head": "411806c942a29213829868e590022bb17ce8af87",
+  "base": "12cba70c21ea6c937e620143b4632d33c01e7d6c",
+  "trial": "79b11c753f599f1da034a692a48023f7f5227cea",
+  "trial_tree": "191ced9a7ef2cc1ea091c9b2bebaca7a03c0bc20",
+  "artifacts": {
+    "binary": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+    "test": "29224002dbe1b863f7d213c5029d98f519f04b1bc986b1cf2c6fac809f07c7de",
+    "profile": "release",
+    "features": "default",
+    "target": "x86_64-unknown-linux-gnu",
+    "names": [
+      "workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating",
+      "workspace::tests::selection::right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste",
+      "workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step"
+    ],
+    "release": "e805d4cd8c70cdeb6622c1c841a7ff6287f0c0c3faf8e6ca775a3fbadfd3d941",
+    "writer": "dceeb8fc05c50b3b8ec525d56be3beadabb4867894c4ac099a5810f405af6894",
+    "embedded_commit": "79b11c753f599f1da034a692a48023f7f5227cea",
+    "dirty": false
+  },
+  "checks": [
+    {
+      "stage": "compiler",
+      "command": "rustup run 1.100.1 rustc -vV",
+      "exit": 0,
+      "raw_log_sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d",
+      "exact_revision": "79b11c753f599f1da034a692a48023f7f5227cea 191ced9a7ef2cc1ea091c9b2bebaca7a03c0bc20 12cba70c21ea6c937e620143b4632d33c01e7d6c 411806c942a29213829868e590022bb17ce8af87"
+    },
+    {
+      "stage": "cargo-version",
+      "command": "rustup run 1.100.1 cargo -vV",
+      "exit": 0,
+      "raw_log_sha256": "6ba138d7b34131e428ed84992c962523d1ca01edaebef2b9c1083ce5071fb1fb",
+      "exact_revision": "79b11c753f599f1da034a692a48023f7f5227cea 191ced9a7ef2cc1ea091c9b2bebaca7a03c0bc20 12cba70c21ea6c937e620143b4632d33c01e7d6c 411806c942a29213829868e590022bb17ce8af87"
+    },
+    {
+      "stage": "format",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo fmt -- --check",
+      "exit": 0,
+      "raw_log_sha256": "38bbc9d398da5ea2679a442d9e07ffebd45ff83df873263a7011c9f2b245d6ae",
+      "exact_revision": "79b11c753f599f1da034a692a48023f7f5227cea 191ced9a7ef2cc1ea091c9b2bebaca7a03c0bc20 12cba70c21ea6c937e620143b4632d33c01e7d6c 411806c942a29213829868e590022bb17ce8af87"
+    },
+    {
+      "stage": "default",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets",
+      "exit": 0,
+      "raw_log_sha256": "a751193040b75f07ea53cba2af9b2bf182ce3ff85fbcb52e6065af413b394b49",
+      "exact_revision": "79b11c753f599f1da034a692a48023f7f5227cea 191ced9a7ef2cc1ea091c9b2bebaca7a03c0bc20 12cba70c21ea6c937e620143b4632d33c01e7d6c 411806c942a29213829868e590022bb17ce8af87"
+    },
+    {
+      "stage": "remote",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo check --locked --offline --all-targets --features remote",
+      "exit": 0,
+      "raw_log_sha256": "55f8b8c7a582171de0d3bbc043e6001a99be7ab83a8a5039ad3d33d7f6af0dc2",
+      "exact_revision": "79b11c753f599f1da034a692a48023f7f5227cea 191ced9a7ef2cc1ea091c9b2bebaca7a03c0bc20 12cba70c21ea6c937e620143b4632d33c01e7d6c 411806c942a29213829868e590022bb17ce8af87"
+    },
+    {
+      "stage": "release",
+      "command": "tools/build-desktop.sh",
+      "exit": 0,
+      "raw_log_sha256": "e805d4cd8c70cdeb6622c1c841a7ff6287f0c0c3faf8e6ca775a3fbadfd3d941",
+      "exact_revision": "79b11c753f599f1da034a692a48023f7f5227cea 191ced9a7ef2cc1ea091c9b2bebaca7a03c0bc20 12cba70c21ea6c937e620143b4632d33c01e7d6c 411806c942a29213829868e590022bb17ce8af87"
+    },
+    {
+      "stage": "writer",
+      "command": "systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 bash tools/verify-desktop.sh",
+      "exit": 0,
+      "raw_log_sha256": "dceeb8fc05c50b3b8ec525d56be3beadabb4867894c4ac099a5810f405af6894",
+      "exact_revision": "79b11c753f599f1da034a692a48023f7f5227cea 191ced9a7ef2cc1ea091c9b2bebaca7a03c0bc20 12cba70c21ea6c937e620143b4632d33c01e7d6c 411806c942a29213829868e590022bb17ce8af87"
+    }
+  ],
+  "primary_handback_sha256": "afd39cc1465d392923602c18380531a0680c7a281151b9db011b86ffb08519db",
+  "supplement_receipts_sha256": "38cad0de6e2986a75e6c66733316e1356245f8e0c93ce38bf267d627de286193",
+  "primary_status": "REVIEW INCOMPLETE over distinct unattempted narrow extra routes + stock; completed ordinary Escape witnesses credited by independent audit; corrected supplement separately passed those remaining routes + stock."
+}

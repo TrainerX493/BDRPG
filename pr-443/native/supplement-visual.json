@@ -1,0 +1,93 @@
+{
+  "result": {
+    "status": "passed",
+    "step": "history",
+    "reason": null,
+    "editor_sha256": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+    "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+    "size": "1280x720",
+    "scale": 1.5,
+    "renderer": "gles2",
+    "editor_args": [
+      "--map",
+      "1",
+      "--elevation",
+      "0",
+      "--view",
+      "0,0,26",
+      "--grid",
+      "off"
+    ],
+    "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+  },
+  "visual": "passed",
+  "observations": {
+    "ghost": "Paste, 0° · elevation 0, orange top edge",
+    "rotated": "Paste, 90° · elevation 0, orange right edge",
+    "toggle": "Ctrl+V shows Stopped pasting, Wall and Freehand, no paste ghost",
+    "brush-start": "Paste reopens at 90° · elevation 0",
+    "brush": "Ctrl+W leaves Pencil, Wall and Freehand active, no Paste controls or ghost",
+    "mode-start": "Paste reopens at 90° · elevation 0",
+    "pointer": "Pointer highlighted, Click again to cycle. Choose Pencil to paint. No Paste controls or ghost",
+    "hold-start": "Paste reopens at 90° · elevation 0",
+    "pending": "Paste active, 90° · elevation 0 and right edge visible, side panels dimmed",
+    "deadline": "Stopped pasting, Wall and Freehand, ghost gone while held",
+    "held": "Stopped pasting, ghost still absent while held, panels dimmed",
+    "released": "Wall and Freehand, panels restored, no paste ghost or placement-only instructions; truthful Stopped pasting remains visible",
+    "hold-fresh": "Ctrl+V restores Paste, 90° · elevation 0 and orange right edge",
+    "end": "Stopped pasting, Wall and Freehand, no paste ghost",
+    "history": "Edit menu shows Undo and Redo disabled, Paste, Turn copy right and Mirror copy enabled. Revision 0, Saved."
+  },
+  "captures": {
+    "ghost": "0a0e312534f14703a7a822a2a859fe9ef84d5293663c6c8947d2ec469c12c495",
+    "rotated": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057",
+    "toggle": "a98a4f6ea3617808e86ae35b270c2473d02570c9cc93a01beb07563cd5bd00dc",
+    "brush-start": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057",
+    "brush": "56ab7bfb12babe9d82dcb2e6097e022de4bd5aa859daabd53158687606fb6acb",
+    "mode-start": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057",
+    "pointer": "56edde30a1d6279eadda1d4112812a9270dbf2c0884a05084a8ecd60b62a5b2d",
+    "hold-start": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057",
+    "pending": "d689944cb5c51c1fc1e1f9e0373fd1517a8d7d635113afd57ac4fb11412f09f7",
+    "deadline": "aed333cd13f21b3e1c87e68cb00dceb52d91753d81298e8ed39237f263f3cb53",
+    "held": "aed333cd13f21b3e1c87e68cb00dceb52d91753d81298e8ed39237f263f3cb53",
+    "released": "a98a4f6ea3617808e86ae35b270c2473d02570c9cc93a01beb07563cd5bd00dc",
+    "hold-fresh": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057",
+    "end": "b139d043f5864b0072fdb35c966a3981e065901d8380a7678039ccf6d791e5bb",
+    "history": "90951d8c1803ef26c28d7535085d86d5e31960b10726c9d3d90deb6f7feac147"
+  },
+  "timing_ms_from_world_down_ack": {
+    "pending": 822,
+    "deadline": 1598,
+    "held": 2400
+  },
+  "mouse_up_marker_ms": 2451,
+  "down": {
+    "ms": 482915666,
+    "event": "plan-ack",
+    "action": "world-down",
+    "args": [
+      1.5,
+      -2.5,
+      "right"
+    ]
+  },
+  "up": {
+    "ms": 482918117,
+    "event": "mouse-up",
+    "button": "right"
+  },
+  "model": {
+    "bytes": 4720,
+    "sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+    "exact_final_bytes_equal": true,
+    "verified_capture_count": 21,
+    "final_model": {
+      "ms": 482922854,
+      "event": "final-model",
+      "sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900"
+    }
+  },
+  "history": "Revision 0, Saved, Undo and Redo disabled",
+  "escape_repeated": false
+}

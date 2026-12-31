@@ -1,0 +1,36 @@
+{
+  "result": {
+    "status": "passed",
+    "step": "5-preview",
+    "reason": null,
+    "editor_sha256": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+    "project_sha256": "722ffa086456ba9bd1ab761a008116faf2a662124b02ab50d1ab48677de17a13",
+    "size": "1280x720",
+    "scale": 1,
+    "renderer": "gles2",
+    "editor_args": [],
+    "steps_sha256": null,
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+  },
+  "exit": 0,
+  "log": "c5cffef89fb9364ec6cf80b92798c80d6fd89096fb921a996de74362adebb2d5",
+  "script": "57ded5cffbf500e45641275e02daaf4522e1160b09a236091002f37092d1b7fa",
+  "project": "722ffa086456ba9bd1ab761a008116faf2a662124b02ab50d1ab48677de17a13",
+  "files": {
+    "sway.conf": "e97b1acbb9f439f4c20ec68c1a9e78efe328dd4bb2d997cf111bebf8dbfb54fd",
+    "sway.log": "c9df2f470c0c9edf68c53f6433e148677e47e96ea4a18911a4a8a87f9354ae80",
+    "editor.log": "60804697298b15bc1d79bcbb4365b3c429a7b30192066a98ea50172dde87d410",
+    "0-start.png": "665086598ef86dcdab1855bd634749a8310e3625479006394a389bf00154aa48",
+    "actions.jsonl": "db18a612f4fffb639385db8bb0cd6c28f9808e80a62e001d9887f748cc8163d9",
+    "1-empty.png": "665086598ef86dcdab1855bd634749a8310e3625479006394a389bf00154aa48",
+    "1-paint.png": "e25565fc49ec74e88723271c5a3266b24509f68ccf1a0ca52cbf57a49094c259",
+    "3-pan.png": "7181e251728d527008e7aabd8000a46ecf79278ca06c52e911de4ea2dae8b6d2",
+    "4-zoom.png": "d45ca237f3f2738a0cee32e211d7511cdd69bbfb7a29376d0647d19680065e14",
+    "5-play.png": "6d8df252268def1ccbec83cfdb99689d46cd2ff6cb0a9870d9be0573a51c0385",
+    "5-up.png": "fd74786a86b7b5ab2175a4d53dc872b68b555a765b8f198d68e998e9f07a3727",
+    "5-right.png": "a8e50421646b6ad9cfd001648be0bbc0e5927ea414355103abf8fa3dee047e78",
+    "result.json": "4f5620ab995dfa57e974375bbbb9532a80217878c20300601084b991cc11d146",
+    "project/project.json": "d31d2fbe1555c6d2ce99f5cb3c001fd7c6f78958ca7412746be6a1cfc69e8535"
+  },
+  "original_receipt_sha256": "c0cf12f418c483473c58078e0b5af722b5026df25d9310f4556b606e780ea024"
+}

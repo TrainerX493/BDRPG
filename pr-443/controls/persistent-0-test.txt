@@ -1,0 +1,24 @@
+[guarded systemd scope]
+
+running 1 test
+
+thread 'workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating' (process redacted) panicked at src/workspace/tests/selection.rs:674:5:
+assertion `left == right` failed: Click to place. Right-click or R turns it, H mirrors it, hold right-click 1.2 s, Ctrl+V or Esc stops pasting
+  left: true
+ right: false
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: core::panicking::assert_failed_inner
+   3: core::panicking::assert_failed::<bool, bool>
+   4: bdrpg_editor::workspace::tests::selection::assert_status_text
+   5: <bdrpg_editor::workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating ... FAILED
+
+failures:
+
+failures:
+    workspace::tests::selection::paste_again_stops_placing_and_right_click_inspects_without_rotating
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 720 filtered out; finished in 0.03s

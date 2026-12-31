@@ -1,0 +1,33 @@
+{
+  "step": "released hold-fresh end",
+  "actions": [
+    [
+      "mouse-up"
+    ],
+    [
+      "shot",
+      "released"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      603,
+      317
+    ],
+    [
+      "shot",
+      "hold-fresh"
+    ],
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "shot",
+      "end"
+    ]
+  ]
+}

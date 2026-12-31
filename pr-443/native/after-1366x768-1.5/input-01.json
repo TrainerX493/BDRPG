@@ -1,0 +1,21 @@
+{
+  "step": "history",
+  "actions": [
+    [
+      "click",
+      81,
+      16
+    ],
+    [
+      "shot",
+      "history"
+    ],
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "done"
+    ]
+  ]
+}

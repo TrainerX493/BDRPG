@@ -1,0 +1,23 @@
+{
+  "step": "pending deadline held",
+  "actions": [
+    [
+      "world-down",
+      1.5,
+      -2.5,
+      "right"
+    ],
+    [
+      "shot",
+      "pending"
+    ],
+    [
+      "shot",
+      "deadline"
+    ],
+    [
+      "shot",
+      "held"
+    ]
+  ]
+}

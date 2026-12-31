@@ -1,0 +1,11 @@
+{
+  "correction_sha256": "4a66baf84165c1eab1f66602176eb144d492a88e0522bc6b50415f110d167b7d",
+  "rounding_sha256": "9ddd9d3ac8c733285584a3df3561b73241bc76cbac665479bb9c904278940575",
+  "narrow_interruption_sha256": "e593e6d81e02d41414215e3a4f734e5110d9f09c595c07fca12e06f2297a1364",
+  "original_handback_sha256": "afd39cc1465d392923602c18380531a0680c7a281151b9db011b86ffb08519db",
+  "details": [
+    "Initial 1280@1 supervisor stopped on false assumption about message separator; one ordinary corrected arm passed.",
+    "Initial 1280@1.5 calibration rounding supervisor stopped before input; next ordinary narrow arm captured both matched Escape cancellations/fresh Paste and then false compared two different pointer positions; same 988 pixel delta old/new. Narrow original remains interrupted.",
+    "Supplement first launch stopped before input: retained packet included calibrate at index0; Ctrl+V at11 misread as move. Known supervisor script construction error, no product behavior attempted. Corrected literal 16-action setup independently validated, no repeat of ordinary Escape matrix."
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "result": {
+    "status": "interrupted",
+    "step": "select area copied wall-brush pencil-right ghost rotated cancel ghost-again cancel-again",
+    "reason": "stopped by SIGTERM",
+    "editor_sha256": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+    "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+    "size": "1280x720",
+    "scale": 1.5,
+    "renderer": "gles2",
+    "editor_args": [
+      "--map",
+      "1",
+      "--elevation",
+      "0",
+      "--view",
+      "0,0,26",
+      "--grid",
+      "off"
+    ],
+    "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+  },
+  "exit": 3,
+  "reason": "Reviewer full-frame equality across two different pointer locations. 988 changed pixels also present in historical images. Each current cancellation matches its own historical frame outside the status bar, and its own idle status.",
+  "delta": 988,
+  "shots": [
+    {
+      "ms": 482247053,
+      "event": "capture",
+      "name": "0-start",
+      "sha256": "c17afe02f5976aebaf04beae34986b933720f8be8e4157d057948238a527b848"
+    },
+    {
+      "ms": 482248005,
+      "event": "capture",
+      "name": "calibration",
+      "sha256": "4bfb6192ec17b250a73e3d5640c21a9c7cde9bb2b59633f34a073350a3330f1f"
+    },
+    {
+      "ms": 482249174,
+      "event": "capture",
+      "name": "select",
+      "sha256": "83d51ebe3f8b65529c1c9cebe80de94bf048a2b2e7c3125175229706129389d5"
+    },
+    {
+      "ms": 482251124,
+      "event": "capture",
+      "name": "area",
+      "sha256": "c28b8d86eca02a3a643118429a5c978f3d29e946e3c930dcf299cf890cce5220"
+    },
+    {
+      "ms": 482252118,
+      "event": "capture",
+      "name": "copied",
+      "sha256": "70cff3b0655b8815af11bacad36be4c191866eeca3a15cd69f53a1dedf556f61"
+    },
+    {
+      "ms": 482253109,
+      "event": "capture",
+      "name": "wall-brush",
+      "sha256": "499236fe89ab230d9041131bfe56c755e45c79bb8f23668f76f6d4292b156c23"
+    },
+    {
+      "ms": 482254342,
+      "event": "capture",
+      "name": "pencil-right",
+      "sha256": "847dfe801c8971730860b449cc0aaa2f91fa90a9df58e92a79024f4aedb8797d"
+    },
+    {
+      "ms": 482255524,
+      "event": "capture",
+      "name": "ghost",
+      "sha256": "0a0e312534f14703a7a822a2a859fe9ef84d5293663c6c8947d2ec469c12c495"
+    },
+    {
+      "ms": 482256742,
+      "event": "capture",
+      "name": "rotated",
+      "sha256": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057"
+    },
+    {
+      "ms": 482257733,
+      "event": "capture",
+      "name": "cancel",
+      "sha256": "040bf21547afa6d48e20dc9abbb5598c1ee4105611d6fcc543b1fc14ab3837c5"
+    },
+    {
+      "ms": 482258930,
+      "event": "capture",
+      "name": "ghost-again",
+      "sha256": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057"
+    },
+    {
+      "ms": 482259921,
+      "event": "capture",
+      "name": "cancel-again",
+      "sha256": "56ab7bfb12babe9d82dcb2e6097e022de4bd5aa859daabd53158687606fb6acb"
+    }
+  ],
+  "model": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+  "original": "b2fe7cf13b77287ecfe0103deb1efd43bcb60a76505ff477f09528f962641af8"
+}

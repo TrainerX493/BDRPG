@@ -1,0 +1,458 @@
+{
+  "result": {
+    "status": "passed",
+    "step": "history",
+    "reason": null,
+    "editor_sha256": "e9de7e4d15cad83145a894e06ed6b5aa6bf4e8880860836cc5b8fbca7f9ce4e2",
+    "project_sha256": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+    "size": "1280x720",
+    "scale": 1.0,
+    "renderer": "gles2",
+    "editor_args": [
+      "--map",
+      "1",
+      "--elevation",
+      "0",
+      "--view",
+      "0,0,26",
+      "--grid",
+      "off"
+    ],
+    "steps_sha256": "02a81308cc226e9801245aa999805304bda95168a7d0643b42f68d8cce98f051",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+  },
+  "shots": [
+    {
+      "ms": 482183987,
+      "event": "capture",
+      "name": "0-start",
+      "sha256": "6096f872540b37b30992a35d136ac96371267d6c65fa91823f5adb97be45ad8d"
+    },
+    {
+      "ms": 482184897,
+      "event": "capture",
+      "name": "calibration",
+      "sha256": "c8338eaf2ba77fe775cd8fb63229966519d71dd9c742329638893c71a7a9c24e"
+    },
+    {
+      "ms": 482185924,
+      "event": "capture",
+      "name": "select",
+      "sha256": "b2ec9a4877427ac23854792b37e858448bfd833537b83ad5615ed0d84b40c02a"
+    },
+    {
+      "ms": 482187805,
+      "event": "capture",
+      "name": "area",
+      "sha256": "526c7e46c9ecc28f743cc02698ef07ea5dc866649480e4e4b8ba6705c4997aa9"
+    },
+    {
+      "ms": 482188708,
+      "event": "capture",
+      "name": "copied",
+      "sha256": "79050eedd4aaec541abebc608f14e6c1cd5e64110a36402638335cf10a8b5937"
+    },
+    {
+      "ms": 482189599,
+      "event": "capture",
+      "name": "wall-brush",
+      "sha256": "ff7c6ac52ceb43410f38233855ed24dd24e4c504dbcdc40fd1de4772b02d8133"
+    },
+    {
+      "ms": 482190707,
+      "event": "capture",
+      "name": "pencil-right",
+      "sha256": "24be3c489b7e516fabe4fb37eed7127ba219db8c3f99778763c0131aef3fce24"
+    },
+    {
+      "ms": 482191727,
+      "event": "capture",
+      "name": "ghost",
+      "sha256": "01f6c86fc234c2a14fc1262c369b23e15dfc712c871bc0512af2e72d5e5be5c5"
+    },
+    {
+      "ms": 482192812,
+      "event": "capture",
+      "name": "rotated",
+      "sha256": "d2c824a52aa98bc386fcda6ba2071adc078a080f5a5b793dbe3e258a8b5e7e7c"
+    },
+    {
+      "ms": 482193687,
+      "event": "capture",
+      "name": "cancel",
+      "sha256": "53d375b15109cc648798bb985e2e5b7be3ca6a40e81d5e18937bbddd7ab0f71e"
+    },
+    {
+      "ms": 482194699,
+      "event": "capture",
+      "name": "ghost-again",
+      "sha256": "d2c824a52aa98bc386fcda6ba2071adc078a080f5a5b793dbe3e258a8b5e7e7c"
+    },
+    {
+      "ms": 482195574,
+      "event": "capture",
+      "name": "cancel-again",
+      "sha256": "53d375b15109cc648798bb985e2e5b7be3ca6a40e81d5e18937bbddd7ab0f71e"
+    },
+    {
+      "ms": 482196886,
+      "event": "capture",
+      "name": "toggle-start",
+      "sha256": "d2c824a52aa98bc386fcda6ba2071adc078a080f5a5b793dbe3e258a8b5e7e7c"
+    },
+    {
+      "ms": 482197761,
+      "event": "capture",
+      "name": "toggle",
+      "sha256": "89015bdcea71fe9fa9587838d16922c60bcaabd379bcb8135a636f8add8c221c"
+    },
+    {
+      "ms": 482198779,
+      "event": "capture",
+      "name": "brush-start",
+      "sha256": "d2c824a52aa98bc386fcda6ba2071adc078a080f5a5b793dbe3e258a8b5e7e7c"
+    },
+    {
+      "ms": 482199659,
+      "event": "capture",
+      "name": "brush",
+      "sha256": "53d375b15109cc648798bb985e2e5b7be3ca6a40e81d5e18937bbddd7ab0f71e"
+    },
+    {
+      "ms": 482200681,
+      "event": "capture",
+      "name": "mode-start",
+      "sha256": "d2c824a52aa98bc386fcda6ba2071adc078a080f5a5b793dbe3e258a8b5e7e7c"
+    },
+    {
+      "ms": 482201763,
+      "event": "capture",
+      "name": "pointer",
+      "sha256": "11cba0c884151cb745105ac793a51cf2bc7a30b66f50641efbe16146653d1fa7"
+    },
+    {
+      "ms": 482202799,
+      "event": "capture",
+      "name": "hold-start",
+      "sha256": "d2c824a52aa98bc386fcda6ba2071adc078a080f5a5b793dbe3e258a8b5e7e7c"
+    },
+    {
+      "ms": 482203780,
+      "event": "capture",
+      "name": "pending",
+      "sha256": "6f5796f49279d5a4a2be9b4fcdc72a2acab4304cb28258e3e69664c3ae2551ee"
+    },
+    {
+      "ms": 482204488,
+      "event": "capture",
+      "name": "deadline",
+      "sha256": "bc267d2b9984e23a38bed21f1df9a5954168e68a2ba17379e21df703de973fe9"
+    },
+    {
+      "ms": 482205195,
+      "event": "capture",
+      "name": "held",
+      "sha256": "bc267d2b9984e23a38bed21f1df9a5954168e68a2ba17379e21df703de973fe9"
+    },
+    {
+      "ms": 482206146,
+      "event": "capture",
+      "name": "released",
+      "sha256": "89015bdcea71fe9fa9587838d16922c60bcaabd379bcb8135a636f8add8c221c"
+    },
+    {
+      "ms": 482207156,
+      "event": "capture",
+      "name": "hold-fresh",
+      "sha256": "d2c824a52aa98bc386fcda6ba2071adc078a080f5a5b793dbe3e258a8b5e7e7c"
+    },
+    {
+      "ms": 482208032,
+      "event": "capture",
+      "name": "end",
+      "sha256": "53d375b15109cc648798bb985e2e5b7be3ca6a40e81d5e18937bbddd7ab0f71e"
+    },
+    {
+      "ms": 482209348,
+      "event": "capture",
+      "name": "history",
+      "sha256": "b63d6f2e8cf3e2477c2a553e840ec95f2e6ec70722f815c7779d7655c7590f16"
+    }
+  ],
+  "model": "e9671f3fa27414b1737f7e11b31890ec17870effb0a9d785f7961cbe24825900",
+  "actions": [
+    [
+      "calibrate",
+      {
+        "origin_px": [
+          564,
+          382
+        ],
+        "cell_px": 26.0,
+        "frame_px": [
+          210,
+          67,
+          919,
+          697
+        ],
+        "source_capture": "calibration"
+      }
+    ],
+    [
+      "key",
+      "Ctrl+M"
+    ],
+    [
+      "shot",
+      "select"
+    ],
+    [
+      "world-drag",
+      -0.3,
+      -0.3,
+      1.2,
+      1.2,
+      "left"
+    ],
+    [
+      "shot",
+      "area"
+    ],
+    [
+      "key",
+      "Ctrl+C"
+    ],
+    [
+      "shot",
+      "copied"
+    ],
+    [
+      "key",
+      "Ctrl+W"
+    ],
+    [
+      "shot",
+      "wall-brush"
+    ],
+    [
+      "world",
+      -3.25,
+      -1.9,
+      "right"
+    ],
+    [
+      "shot",
+      "pencil-right"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      603,
+      317
+    ],
+    [
+      "shot",
+      "ghost"
+    ],
+    [
+      "world",
+      1.5,
+      -2.5,
+      "right"
+    ],
+    [
+      "shot",
+      "rotated"
+    ],
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "shot",
+      "cancel"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      603,
+      317
+    ],
+    [
+      "shot",
+      "ghost-again"
+    ],
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "shot",
+      "cancel-again"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      603,
+      317
+    ],
+    [
+      "shot",
+      "toggle-start"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "shot",
+      "toggle"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      603,
+      317
+    ],
+    [
+      "shot",
+      "brush-start"
+    ],
+    [
+      "key",
+      "Ctrl+W"
+    ],
+    [
+      "shot",
+      "brush"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      603,
+      317
+    ],
+    [
+      "shot",
+      "mode-start"
+    ],
+    [
+      "click",
+      293,
+      34
+    ],
+    [
+      "shot",
+      "pointer"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      603,
+      317
+    ],
+    [
+      "shot",
+      "hold-start"
+    ],
+    [
+      "world-down",
+      1.5,
+      -2.5,
+      "right"
+    ],
+    [
+      "shot",
+      "pending"
+    ],
+    [
+      "shot",
+      "deadline"
+    ],
+    [
+      "shot",
+      "held"
+    ],
+    [
+      "mouse-up"
+    ],
+    [
+      "shot",
+      "released"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      603,
+      317
+    ],
+    [
+      "shot",
+      "hold-fresh"
+    ],
+    [
+      "key",
+      "Escape"
+    ],
+    [
+      "shot",
+      "end"
+    ],
+    [
+      "click",
+      54,
+      11
+    ],
+    [
+      "shot",
+      "history"
+    ],
+    [
+      "key",
+      "Escape"
+    ]
+  ],
+  "short": [
+    {
+      "ms": 482189770,
+      "event": "short-right-up-ack",
+      "at": [
+        480,
+        333
+      ],
+      "elapsed_ms": 70.624271
+    },
+    {
+      "ms": 482191898,
+      "event": "short-right-up-ack",
+      "at": [
+        603,
+        317
+      ],
+      "elapsed_ms": 70.539758
+    }
+  ],
+  "hold_ms": 2194,
+  "held_ms": 2144
+}

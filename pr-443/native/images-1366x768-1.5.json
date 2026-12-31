@@ -1,0 +1,47 @@
+{
+  "area": {
+    "different_pixels": 29740,
+    "outside_status": 29740,
+    "status_sha": "ca1e8922607d62be24a91b73ba350ce32a4be6ec32f38e070dd436c25ef1f458"
+  },
+  "copied": {
+    "different_pixels": 29740,
+    "outside_status": 29740,
+    "status_sha": "6a2bb300fa4481f75d71d689292fb45638fd73c9e0e62a6a766c0e655a0b1632"
+  },
+  "wall-brush": {
+    "different_pixels": 29740,
+    "outside_status": 29740,
+    "status_sha": "6a2bb300fa4481f75d71d689292fb45638fd73c9e0e62a6a766c0e655a0b1632"
+  },
+  "pencil-right": {
+    "different_pixels": 0,
+    "outside_status": 0,
+    "status_sha": "6a2bb300fa4481f75d71d689292fb45638fd73c9e0e62a6a766c0e655a0b1632"
+  },
+  "ghost": {
+    "different_pixels": 0,
+    "outside_status": 0,
+    "status_sha": "a17363fb16ac7d4b02364d1f5459f1991389315c5e3583728f894e1cf4630e6d"
+  },
+  "rotated": {
+    "different_pixels": 0,
+    "outside_status": 0,
+    "status_sha": "a17363fb16ac7d4b02364d1f5459f1991389315c5e3583728f894e1cf4630e6d"
+  },
+  "cancel": {
+    "different_pixels": 4167,
+    "outside_status": 0,
+    "status_sha": "ca1e8922607d62be24a91b73ba350ce32a4be6ec32f38e070dd436c25ef1f458"
+  },
+  "ghost-again": {
+    "different_pixels": 0,
+    "outside_status": 0,
+    "status_sha": "a17363fb16ac7d4b02364d1f5459f1991389315c5e3583728f894e1cf4630e6d"
+  },
+  "cancel-again": {
+    "different_pixels": 4167,
+    "outside_status": 0,
+    "status_sha": "ca1e8922607d62be24a91b73ba350ce32a4be6ec32f38e070dd436c25ef1f458"
+  }
+}

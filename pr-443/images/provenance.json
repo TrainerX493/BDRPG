@@ -1,0 +1,18 @@
+{
+  "after-cancel.png": {
+    "capture": "after-1280x720-1.5-complete/cancel-again.png",
+    "sha256": "56ab7bfb12babe9d82dcb2e6097e022de4bd5aa859daabd53158687606fb6acb"
+  },
+  "held-before-release.png": {
+    "capture": "supplement-corrected/extra/held.png",
+    "sha256": "aed333cd13f21b3e1c87e68cb00dceb52d91753d81298e8ed39237f263f3cb53"
+  },
+  "fresh-rotated-paste.png": {
+    "capture": "supplement-corrected/extra/hold-fresh.png",
+    "sha256": "965032af2b42bd6a791512405b031d41090a9c5a09982d5ee3c6bbdd3b0c8057"
+  },
+  "history-after-cancel.png": {
+    "capture": "supplement-corrected/extra/history.png",
+    "sha256": "90951d8c1803ef26c28d7535085d86d5e31960b10726c9d3d90deb6f7feac147"
+  }
+}

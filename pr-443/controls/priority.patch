@@ -1,0 +1,18 @@
+diff --git i/desktop/src/workspace.rs w/desktop/src/workspace.rs
+index 09d64312..f46636e6 100644
+--- i/desktop/src/workspace.rs
++++ w/desktop/src/workspace.rs
+@@ -1672,10 +1672,9 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
+     let session = &editor.session;
+     // Explicit messages (including a refused placement or Stopped pasting)
+     // take priority. The instructions disappear as soon as pasting ends.
+-    let notice = editor.message.as_deref().or_else(|| {
+-        (editor.canvas.selecting.pasting() && session.clipboard().is_some())
+-            .then_some(crate::selection::PASTE_INSTRUCTIONS)
+-    });
++    let notice = (editor.canvas.selecting.pasting() && session.clipboard().is_some())
++        .then_some(crate::selection::PASTE_INSTRUCTIONS)
++        .or_else(|| editor.message.as_deref());
+     ui.horizontal(|ui| {
+         if !session.editable() && notice.is_some() {
+             ui.spacing_mut().item_spacing.x = 2.0;

@@ -1,0 +1,91 @@
+{
+  "step": "select area copied wall-brush pencil-right ghost rotated",
+  "actions": [
+    [
+      "calibrate",
+      {
+        "origin_px": [
+          527,
+          438
+        ],
+        "cell_px": 39.0,
+        "frame_px": [
+          316,
+          192,
+          738,
+          685
+        ],
+        "source_capture": "calibration"
+      }
+    ],
+    [
+      "key",
+      "Ctrl+M"
+    ],
+    [
+      "shot",
+      "select"
+    ],
+    [
+      "world-drag",
+      -0.3,
+      -0.3,
+      1.2,
+      1.2,
+      "left"
+    ],
+    [
+      "shot",
+      "area"
+    ],
+    [
+      "key",
+      "Ctrl+C"
+    ],
+    [
+      "shot",
+      "copied"
+    ],
+    [
+      "key",
+      "Ctrl+W"
+    ],
+    [
+      "shot",
+      "wall-brush"
+    ],
+    [
+      "world",
+      -3.25,
+      -1.9,
+      "right"
+    ],
+    [
+      "shot",
+      "pencil-right"
+    ],
+    [
+      "key",
+      "Ctrl+V"
+    ],
+    [
+      "move",
+      586,
+      341
+    ],
+    [
+      "shot",
+      "ghost"
+    ],
+    [
+      "world",
+      1.5,
+      -2.5,
+      "right"
+    ],
+    [
+      "shot",
+      "rotated"
+    ]
+  ]
+}

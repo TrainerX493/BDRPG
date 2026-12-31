@@ -1,0 +1,24 @@
+[guarded systemd scope]
+
+running 1 test
+
+thread 'workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step' (process redacted) panicked at src/workspace/tests/selection.rs:674:5:
+assertion `left == right` failed: Can't paste there: a floor is already at 6, -1 elevation 0
+  left: false
+ right: true
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: core::panicking::assert_failed_inner
+   3: core::panicking::assert_failed::<bool, bool>
+   4: bdrpg_editor::workspace::tests::selection::assert_status_text
+   5: <bdrpg_editor::workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step ... FAILED
+
+failures:
+
+failures:
+    workspace::tests::selection::right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 720 filtered out; finished in 0.02s
