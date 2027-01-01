@@ -1,7 +1,7 @@
 use bdrpg::dungeon::{Boundary, BoundaryKind, NodeId};
 use bdrpg::layout::SurfaceRef;
 use bdrpg::navigation::{CompiledMap, FollowError, Link, LinkId, Obstruction, Traversal};
-use bdrpg::spatial::{Edge, Side};
+use bdrpg::spatial::{Edge, Elevation, Side};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum Control {
@@ -42,20 +42,71 @@ pub(super) enum Blocker {
     Floor(NodeId),
 }
 
+/// A candidate of the refused directional step, not a selectable target.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct RouteCandidate {
+    destination: NodeId,
+    elevation: Elevation,
+    physical: Option<Traversal>,
+}
+
+impl RouteCandidate {
+    fn description(self, map: &CompiledMap) -> String {
+        let status = match self.physical {
+            Some(Traversal::Walk) => "physically clear".into(),
+            Some(Traversal::Blocked(Obstruction::AuthoredBoundary(edge, id))) => {
+                authored_boundary(map, edge)
+                    .filter(|boundary| boundary.id == id && boundary.kind != BoundaryKind::Opening)
+                    .map_or_else(
+                        || format!("blocked by boundary #{}", id.0),
+                        |boundary| format!("blocked by {:?} #{}", boundary.kind, id.0),
+                    )
+            }
+            Some(Traversal::Blocked(Obstruction::Surface(SurfaceRef::Floor(id)))) => {
+                format!("blocked by Tile Space #{}", id.0)
+            }
+            Some(Traversal::Blocked(Obstruction::Surface(SurfaceRef::Custom(id)))) => {
+                format!("blocked by Custom Surface #{}", id.0)
+            }
+            Some(Traversal::Portal) | None => "physical status unknown".into(),
+        };
+        format!(
+            "Tile Space #{} at Elevation {:.2}: {status}",
+            self.destination.0,
+            crate::elevation::display_elevation(self.elevation)
+        )
+    }
+}
+
 #[derive(Debug, Eq, PartialEq)]
 pub(super) struct Refusal {
     pub(super) reason: String,
     // Where a blocked step was headed. None when no step was tried.
     pub(super) toward: Option<Side>,
     pub(super) blocker: Option<Blocker>,
+    routes: Vec<RouteCandidate>,
 }
 
 impl Refusal {
+    pub(super) fn route_count(&self) -> usize {
+        self.routes.len()
+    }
+
+    pub(super) fn route_details(&self, map: &CompiledMap) -> Option<Vec<String>> {
+        (!self.routes.is_empty()).then(|| {
+            self.routes
+                .iter()
+                .map(|route| route.description(map))
+                .collect()
+        })
+    }
+
     fn step(direction: Side, reason: &str) -> Self {
         Self {
             reason: format!("{direction:?}: {reason}"),
             toward: Some(direction),
             blocker: None,
+            routes: Vec::new(),
         }
     }
 
@@ -147,6 +198,7 @@ impl Player {
             reason: "Restart Preview".into(),
             toward: None,
             blocker: None,
+            routes: Vec::new(),
         })?;
         let direction = match control {
             Control::Forward | Control::Run => self.facing,
@@ -177,14 +229,15 @@ impl Player {
         Ok(Some(id))
     }
 
-    // Consider only ordinary links in the requested direction. The compiled physical
-    // verdict can distinguish a sole open route in a stack; a permission refusal
-    // on the selected route never redirects the step to another floor.
-    fn route(self, map: &CompiledMap, direction: Side) -> Result<LinkId, Refusal> {
+    fn directional_neighbors(
+        self,
+        map: &CompiledMap,
+        direction: Side,
+    ) -> impl Iterator<Item = LinkId> + '_ {
         let from = map.floors()[&self.node];
         let neighbor = |to| LinkId::Neighbor(self.node, NodeId(to));
         let neighbors = map.links().range(neighbor(0)..=neighbor(u64::MAX));
-        let mut choices = neighbors.filter_map(|(&id, link)| {
+        neighbors.filter_map(move |(&id, link)| {
             let to = map.floors()[&link.to];
             let straight = match direction {
                 Side::North => to.x == from.x && to.z < from.z,
@@ -193,7 +246,14 @@ impl Player {
                 Side::West => to.z == from.z && to.x < from.x,
             };
             straight.then_some(id)
-        });
+        })
+    }
+
+    // Consider only ordinary links in the requested direction. The compiled physical
+    // verdict can distinguish a sole open route in a stack; a permission refusal
+    // on the selected route never redirects the step to another floor.
+    fn route(self, map: &CompiledMap, direction: Side) -> Result<LinkId, Refusal> {
+        let mut choices = self.directional_neighbors(map, direction);
         let id = choices.next().ok_or_else(|| {
             explain_missing_route(map, self.node, direction)
                 .unwrap_or_else(|| Refusal::step(direction, "no path this way"))
@@ -208,7 +268,23 @@ impl Player {
             .filter(|&id| map.traversal(id) == Some(&Traversal::Walk));
         match (open.next(), open.next()) {
             (Some(only), None) => Ok(only),
-            _ => Err(Refusal::step(direction, "multiple routes this way")),
+            _ => Err(Refusal {
+                // Revisit the same read-only iterator only to explain an ambiguity.
+                // The complete list comes from this walk's snapshot, not an edit
+                // to the open map, and never invokes a permission callback.
+                routes: self
+                    .directional_neighbors(map, direction)
+                    .map(|id| {
+                        let destination = map.links()[&id].to;
+                        RouteCandidate {
+                            destination,
+                            elevation: map.floors()[&destination].level,
+                            physical: map.traversal(id).copied(),
+                        }
+                    })
+                    .collect(),
+                ..Refusal::step(direction, "multiple routes this way")
+            }),
         }
     }
 }
@@ -242,6 +318,7 @@ mod tests {
             reason: format!("{toward:?}: {reason}"),
             toward: Some(toward),
             blocker,
+            routes: Vec::new(),
         })
     }
 
@@ -253,6 +330,35 @@ mod tests {
             refused(if control == Back { South } else { North }, reason, blocker)
         );
         assert_eq!(player, start);
+    }
+
+    fn check_ambiguous(
+        map: &CompiledMap,
+        destinations: &[NodeId],
+        control: Control,
+        facing: Side,
+        rows: &[&str],
+    ) {
+        let mut player = Player {
+            facing,
+            ..Player::launch(map, Some(HOME)).unwrap()
+        };
+        let start = player;
+        let refusal = player.act(map, control, unexpected_permission).unwrap_err();
+        assert_eq!(refusal.reason, "North: multiple routes this way");
+        assert_eq!(refusal.toward, Some(North));
+        assert_eq!(refusal.blocker, None);
+        assert_eq!(player, start);
+        let expected: Vec<_> = destinations
+            .iter()
+            .map(|&destination| RouteCandidate {
+                destination,
+                elevation: map.floors()[&destination].level,
+                physical: map.traversal(LinkId::Neighbor(HOME, destination)).copied(),
+            })
+            .collect();
+        assert_eq!(refusal.routes, expected);
+        assert_eq!(refusal.route_details(map).unwrap(), rows);
     }
 
     #[test]
@@ -702,6 +808,13 @@ mod tests {
                 Edit::Paint(HOME, Cell::new(0, 0, 0)),
                 Edit::Paint(NodeId(100), Cell::new(0, -1, -4)),
                 Edit::Paint(NodeId(2), Cell::new(0, -1, 4)),
+                Edit::Paint(NodeId(50), Cell::new(1, 0, 0)),
+                Edit::AddTransition(Transition {
+                    id: TransitionId(1),
+                    from: HOME,
+                    to: NodeId(2),
+                    kind: TransitionKind::Portal,
+                }),
             ])
             .unwrap();
         let map = hall.compile();
@@ -711,7 +824,16 @@ mod tests {
                 Some(&Traversal::Walk)
             );
         }
-        check_contact(&map, Forward, "multiple routes this way", None);
+        check_ambiguous(
+            &map,
+            &[NodeId(2), NodeId(100)],
+            Forward,
+            North,
+            &[
+                "Tile Space #2 at Elevation 0.40: physically clear",
+                "Tile Space #100 at Elevation -0.40: physically clear",
+            ],
+        );
 
         // In ID order the upper route is clear, the lowest one becomes blocked,
         // and the third is clear. Looking only at the first two would invent a winner.
@@ -729,7 +851,28 @@ mod tests {
                 Some(&Traversal::Walk)
             );
         }
-        check_contact(&map, Forward, "multiple routes this way", None);
+        for (control, facing) in [
+            (Forward, North),
+            (Control::Run, North),
+            (Back, South),
+            (Control::RunBack, South),
+            (Control::StrafeLeft, East),
+            (Control::RunLeft, East),
+            (Control::StrafeRight, West),
+            (Control::RunRight, West),
+        ] {
+            check_ambiguous(
+                &map,
+                &[NodeId(2), NodeId(100), NodeId(101)],
+                control,
+                facing,
+                &[
+                    "Tile Space #2 at Elevation 0.40: physically clear",
+                    "Tile Space #100 at Elevation -0.40: blocked by Tile Space #101",
+                    "Tile Space #101 at Elevation -0.30: physically clear",
+                ],
+            );
+        }
     }
 
     #[test]
@@ -792,6 +935,59 @@ mod tests {
     }
 
     #[test]
+    fn candidate_details_use_display_elevation_and_typed_contact() {
+        let edge = Cell::new(0, 0, 0).edge(North);
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::Paint(HOME, Cell::new(0, 0, 0)),
+                Edit::SetBoundary(HOME, North, WALL),
+            ])
+            .unwrap()
+            .compile();
+        let candidate = RouteCandidate {
+            destination: NodeId(20),
+            elevation: Elevation::from_tenths(-35).unwrap(),
+            physical: None,
+        };
+        let describe = |physical| {
+            RouteCandidate {
+                physical,
+                ..candidate
+            }
+            .description(&map)
+        };
+        for (physical, expected) in [
+            (None, "physical status unknown"),
+            (Some(Traversal::Portal), "physical status unknown"),
+            (Some(Traversal::Walk), "physically clear"),
+            (
+                Some(Traversal::Blocked(Obstruction::AuthoredBoundary(
+                    edge, WALL.id,
+                ))),
+                "blocked by Wall #1",
+            ),
+            (
+                Some(Traversal::Blocked(Obstruction::AuthoredBoundary(
+                    edge,
+                    BoundaryId(999),
+                ))),
+                "blocked by boundary #999",
+            ),
+            (
+                Some(Traversal::Blocked(Obstruction::Surface(SurfaceRef::Floor(
+                    NodeId(4),
+                )))),
+                "blocked by Tile Space #4",
+            ),
+        ] {
+            assert_eq!(
+                describe(physical),
+                format!("Tile Space #20 at Elevation -0.35: {expected}")
+            );
+        }
+    }
+
+    #[test]
     fn multiple_blocked_neighbors_never_guess_a_blocker_or_ask_permission() {
         let map = Dungeon::default()
             .edited(&[
@@ -819,6 +1015,15 @@ mod tests {
                 Some(Traversal::Blocked(_))
             ));
         }
-        check_contact(&map, Forward, "multiple routes this way", None);
+        check_ambiguous(
+            &map,
+            &[NodeId(2), NodeId(3)],
+            Forward,
+            North,
+            &[
+                "Tile Space #2 at Elevation 0.00: blocked by Door #1",
+                "Tile Space #3 at Elevation 0.10: blocked by Door #1",
+            ],
+        );
     }
 }

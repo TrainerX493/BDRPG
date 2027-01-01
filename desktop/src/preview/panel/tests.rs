@@ -2255,6 +2255,516 @@ fn the_only_open_stacked_route_uses_the_walks_own_revision_until_reload() {
     assert_eq!((s.can_undo(), s.can_redo(), s.unsaved()), history);
 }
 
+fn ambiguous_routes_room() -> Dungeon {
+    use bdrpg::metrics::Dimensions;
+    let origin = NodeId(1);
+    Dungeon::default()
+        .edited(&[
+            Edit::SetDimensions(Dimensions {
+                body_height_mm: 500,
+                eye_mm: 400,
+                ..Dimensions::default()
+            }),
+            Edit::Paint(origin, Cell::new(0, 0, 0)),
+            Edit::Paint(NodeId(100), Cell::new(0, -1, -4)),
+            Edit::Paint(NodeId(2), Cell::new(0, -1, 4)),
+            Edit::SetExteriorWalls(false),
+            Edit::SetStart(Some(origin)),
+        ])
+        .unwrap()
+}
+
+#[test]
+fn ambiguous_route_hint_stays_on_the_walk_revision_without_offering_a_target() {
+    use bdrpg::spatial::Elevation;
+    use editor_model::Tool;
+
+    let root = tempfile::tempdir().unwrap();
+    let origin = NodeId(1);
+    let map = ambiguous_routes_room();
+    let mut h = harness(editor(root.path(), map.clone()));
+    let manifest = root.path().join("project.json");
+    let saved = std::fs::read(&manifest).unwrap();
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    let high = "Tile Space #2 at Elevation 0.40: physically clear";
+    let low = "Tile Space #100 at Elevation -0.40: physically clear";
+    let label = "Routes (2) · North: multiple routes this way";
+    h.get_by_label(label).focus();
+    h.run();
+    assert!(h.get_by_label(label).is_focused());
+    h.key_press(Key::Space);
+    h.run();
+    assert!(visible(&h, high));
+    assert!(visible(&h, low));
+    assert!(h
+        .query_by_label("Physical status on walking revision r0:")
+        .is_some());
+    assert_eq!(h.state().session.map().dungeon(), &map);
+    assert_eq!(h.state().play.walk.as_ref().unwrap().player.node, origin);
+
+    h.key_press(Key::Escape);
+    h.run();
+    h.get_by_label("Pause").click();
+    h.run();
+    assert!(h
+        .get_by_label("Show blocker")
+        .accesskit_node()
+        .is_disabled());
+    let paused_label = format!("{label} · Select a Tile Space in Outliner.");
+    let right = egui::Id::new("right");
+    let mut column = egui::containers::panel::PanelState::load(&h.ctx, right).unwrap();
+    column.outer_rect.min.x = column.outer_rect.max.x - 170.;
+    h.ctx.data_mut(|d| d.insert_persisted(right, column));
+    h.run();
+    let dock = egui::containers::panel::PanelState::load(&h.ctx, "preview_playing".into())
+        .unwrap()
+        .outer_rect;
+    assert!(dock.contains_rect(h.get_by_label(&paused_label).rect()));
+    h.get_by_label(&paused_label).click();
+    h.run();
+    assert!(visible(&h, high) && visible(&h, low));
+    h.key_press(Key::Escape);
+    h.run();
+    assert_eq!(
+        h.state().canvas.inspection.current(&h.state().session),
+        None
+    );
+
+    // Edit one candidate on the open map. The paused walk explains its own
+    // unchanged revision, not a different set borrowed from the open map.
+    let s = &mut h.state_mut().session;
+    s.elevation = Elevation::from_level(4);
+    stroke(s, Tool::Erase, (0, -1));
+    assert!(!s.map().dungeon().floors().contains_key(&NodeId(2)));
+    let updated = s.map().dungeon().clone();
+    let revision = s.revision();
+    let history = (s.can_undo(), s.can_redo(), s.unsaved());
+    h.run();
+    h.get_by_label(&paused_label);
+    assert_eq!(h.state().play.walk.as_ref().unwrap().revision, 0);
+    assert!(h
+        .get_by_label("Show blocker")
+        .accesskit_node()
+        .is_disabled());
+    h.get_by_label(&paused_label).click();
+    h.run();
+    assert!(visible(&h, high) && visible(&h, low));
+    h.key_press(Key::Escape);
+    h.run();
+
+    // Reload drops the old refusal instead of attaching it to a new revision.
+    h.get_by_label("Reload").click();
+    h.run();
+    assert!(h.query_by_label(label).is_none());
+    assert!(h.query_by_label(&paused_label).is_none());
+    assert!(h.state().play.walk.as_ref().unwrap().blocked.is_none());
+    assert_eq!(h.state().play.walk.as_ref().unwrap().revision, revision);
+    h.key_press(Key::ArrowUp);
+    h.run();
+    let e = h.state();
+    assert_eq!(e.play.walk.as_ref().unwrap().player.node, NodeId(100));
+    assert!(e.play.walk.as_ref().unwrap().blocked.is_none());
+    assert_eq!(e.canvas.inspection.current(&e.session), None);
+    assert_eq!(e.session.map().dungeon(), &updated);
+    assert_eq!(e.session.revision(), revision);
+    assert_eq!(
+        (
+            e.session.can_undo(),
+            e.session.can_redo(),
+            e.session.unsaved()
+        ),
+        history
+    );
+    assert_eq!(std::fs::read(&manifest).unwrap(), saved);
+}
+
+#[test]
+fn routes_popup_owns_split_and_batched_map_dismissal_and_recovers() {
+    use editor_model::Tool;
+    use egui::Event::{PointerMoved, WindowFocused};
+
+    let root = tempfile::tempdir().unwrap();
+    let dungeon = ambiguous_routes_room();
+    let mut e = editor(root.path(), dungeon.clone());
+    e.canvas.selecting.begin_marquee(e.session.map_id(), (0, 0));
+    let _ = e.canvas.selecting.finish_marquee(&e.session);
+    let selection = e.canvas.selecting.selection(e.session.map_id()).unwrap();
+    assert!(e.session.copy(&selection));
+    e.session.tool = Tool::Floor;
+    let before = e.session.clipboard().cloned();
+    let mut h = harness_at(e, 1.);
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    let label = "Routes (2) · North: multiple routes this way";
+    let open = |h: &mut Harness<'_, Editor>| {
+        h.get_by_label(label).click();
+        h.run();
+        assert!(super::Playback::routes_menu_open(&h.ctx));
+    };
+    let unchanged = |h: &Harness<'_, Editor>| {
+        let e = h.state();
+        assert_eq!(e.session.map().dungeon(), &dungeon);
+        assert_eq!(e.session.revision(), 0);
+        assert_eq!(e.session.clipboard(), before.as_ref());
+        assert_eq!(
+            e.canvas.selecting.selection(e.session.map_id()),
+            Some(selection)
+        );
+        assert!(!e.session.can_undo() && !e.session.can_redo() && !e.session.unsaved());
+        assert!(e.session.stroke().is_none());
+        assert_eq!(e.play.walk.as_ref().unwrap().player.node, NodeId(1));
+    };
+    let (frame, view) = h.state().canvas.drawn.unwrap();
+    let map_at = view.to_screen(frame, egui::pos2(0.5, 1.5));
+    assert!(frame.contains(map_at));
+    for split in [true, false] {
+        open(&mut h);
+        let area = h.ctx.read_response(super::routes_popup()).unwrap().rect;
+        assert!(!area.contains(map_at));
+        let events = [
+            PointerMoved(map_at),
+            native::primary(map_at, true),
+            native::primary(map_at, false),
+        ];
+        if split {
+            h.input_mut().events.extend_from_slice(&events[..2]);
+            h.run();
+            unchanged(&h);
+            h.input_mut().events.push(events[2].clone());
+        } else {
+            h.input_mut().events.extend(events);
+        }
+        h.run();
+        assert!(!super::Playback::routes_menu_open(&h.ctx));
+        unchanged(&h);
+        h.run(); // Retire the old popup area before the next deliberate action.
+    }
+
+    // A Routes press followed by a release over the map in one aggregate
+    // pass is not an activation or an authoring gesture.
+    let button_at = h.get_by_label(label).rect().center();
+    h.input_mut().events.extend([
+        PointerMoved(button_at),
+        native::primary(button_at, true),
+        PointerMoved(map_at),
+        native::primary(map_at, false),
+    ]);
+    h.run();
+    assert!(!super::Playback::routes_menu_open(&h.ctx));
+    unchanged(&h);
+
+    // Conversely, a press on an unrelated status label followed by a
+    // release or final pointer position on Routes is not its own click.
+    let status = h.get_by_label("Tile Space #1 · North · r0").rect().center();
+    assert_ne!(status, button_at);
+    for release_at in [button_at, status] {
+        h.input_mut().events.extend([
+            PointerMoved(status),
+            native::primary(status, true),
+            PointerMoved(release_at),
+            native::primary(release_at, false),
+            PointerMoved(button_at),
+        ]);
+        h.run();
+        assert!(!super::Playback::routes_menu_open(&h.ctx));
+        unchanged(&h);
+    }
+
+    open(&mut h);
+    h.input_mut().focused = false;
+    h.input_mut().events.push(WindowFocused(false));
+    h.run();
+    assert!(!super::Playback::routes_menu_open(&h.ctx));
+    h.input_mut().focused = true;
+    h.input_mut().events.push(WindowFocused(true));
+    h.run();
+    unchanged(&h);
+
+    // A deliberate non-Preview shortcut can ask for another modal. The
+    // read-only Routes popup must retire before the picker owns input.
+    open(&mut h);
+    h.key_press_modifiers(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, Key::S);
+    h.run();
+    assert!(matches!(
+        h.state().dialog,
+        Some(crate::dialogs::Dialog::ChooseFolder(
+            crate::dialogs::Purpose::SaveAs
+        ))
+    ));
+    assert!(!super::Playback::routes_menu_open(&h.ctx));
+    unchanged(&h);
+    h.state_mut().dialog = None;
+    h.run();
+
+    // A fresh valid map click after dismissal really can author one floor.
+    h.input_mut().events.extend([
+        PointerMoved(map_at),
+        native::primary(map_at, true),
+        native::primary(map_at, false),
+    ]);
+    h.run();
+    let e = h.state();
+    assert_eq!(e.session.revision(), 1);
+    assert!(e.session.can_undo());
+    assert_eq!(
+        e.session.map().dungeon().floors().len(),
+        dungeon.floors().len() + 1
+    );
+    assert_eq!(e.session.clipboard(), before.as_ref());
+    // The popup is still tied to the old walking snapshot until an actual
+    // map or project transition (even if IDs and revisions are reused).
+    open(&mut h);
+    assert!(h.state_mut().session.open_map(bdrpg::project::MapId(2)));
+    h.run();
+    assert!(!h.state().play.active());
+    assert!(!super::Playback::routes_menu_open(&h.ctx));
+    assert!(h.query_by_label(label).is_none());
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    open(&mut h);
+    let replacement = tempfile::tempdir().unwrap();
+    let e = editor(replacement.path(), dungeon);
+    h.state_mut().replace_session(e.session);
+    h.run();
+    assert!(!h.state().play.active());
+    assert!(!super::Playback::routes_menu_open(&h.ctx));
+    assert!(h.query_by_label(label).is_none());
+}
+
+#[test]
+fn routes_popup_displays_mixed_contacts_and_keyboard_scrolls_all_blocked_candidates() {
+    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
+    use bdrpg::layout::SurfaceRef;
+    use bdrpg::metrics::Dimensions;
+    use bdrpg::navigation::{LinkId, Obstruction, Traversal};
+    use bdrpg::spatial::Elevation;
+
+    let root = tempfile::tempdir().unwrap();
+    let map = ambiguous_routes_room()
+        .edited(&[Edit::Paint(NodeId(101), Cell::new(0, -1, -3))])
+        .unwrap();
+    let mut h = harness(editor(root.path(), map.clone()));
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    h.get_by_label("Routes (3) · North: multiple routes this way")
+        .click();
+    h.run();
+    for row in [
+        "Tile Space #2 at Elevation 0.40: physically clear",
+        "Tile Space #100 at Elevation -0.40: blocked by Tile Space #101",
+        "Tile Space #101 at Elevation -0.30: physically clear",
+    ] {
+        assert!(visible(&h, row), "{row}");
+    }
+    assert_eq!(h.state().session.map().dungeon(), &map);
+    assert_eq!(h.state().session.revision(), 0);
+
+    // All 25 exact ordinary Neighbor routes are blocked by the actual
+    // compiled contacts; this list cannot fit in a tooltip or narrow dock.
+    let origin = NodeId(1);
+    let mut edits = vec![
+        Edit::SetDimensions(Dimensions {
+            door_height_mm: 100,
+            ..Dimensions::default()
+        }),
+        Edit::Paint(origin, Cell::new(0, 0, 0)),
+    ];
+    for (i, level) in (-60..=60).step_by(5).enumerate() {
+        edits.push(Edit::Paint(
+            NodeId(i as u64 + 2),
+            Cell {
+                x: 0,
+                z: -1,
+                level: Elevation::from_tenths(level).unwrap(),
+            },
+        ));
+    }
+    edits.extend([
+        Edit::SetStart(Some(origin)),
+        Edit::SetBoundary(
+            origin,
+            Side::North,
+            Boundary {
+                id: BoundaryId(1),
+                kind: BoundaryKind::Door,
+            },
+        ),
+    ]);
+    let map = Dungeon::default().edited(&edits).unwrap();
+    let compiled = map.compile();
+    let expected: Vec<_> = (-60..=60)
+        .step_by(5)
+        .enumerate()
+        .map(|(i, level)| {
+            let id = i as u64 + 2;
+            let status = match compiled.traversal(LinkId::Neighbor(origin, NodeId(id))) {
+                Some(Traversal::Blocked(Obstruction::AuthoredBoundary(edge, boundary))) => {
+                    assert_eq!(*edge, Cell::new(0, 0, 0).edge(Side::North));
+                    assert_eq!(*boundary, BoundaryId(1));
+                    "Door #1".into()
+                }
+                Some(Traversal::Blocked(Obstruction::Surface(SurfaceRef::Floor(blocker)))) => {
+                    format!("Tile Space #{}", blocker.0)
+                }
+                other => panic!("candidate {id} must have a known compiled blocker, got {other:?}"),
+            };
+            format!(
+                "Tile Space #{id} at Elevation {:.2}: blocked by {status}",
+                f64::from(level) / 100.,
+            )
+        })
+        .collect();
+    let dir = tempfile::tempdir().unwrap();
+    let mut h = harness(editor(dir.path(), map.clone()));
+    h.get_by_label("Play").click();
+    h.run();
+    h.key_press(Key::ArrowUp);
+    h.run();
+    let label = "Routes (25) · North: multiple routes this way";
+    let rows = {
+        let walk = h.state().play.walk.as_ref().unwrap();
+        walk.blocked
+            .as_ref()
+            .unwrap()
+            .route_details(&walk.compiled)
+            .unwrap()
+    };
+    assert_eq!(rows.len(), 25);
+    assert_eq!(rows, expected);
+    h.get_by_label(label).focus();
+    h.run();
+    assert!(h.get_by_label(label).is_focused());
+    h.key_press(Key::Enter);
+    h.run();
+    assert!(visible(&h, &rows[0]));
+    assert!(!visible(&h, &rows[24]));
+    let scroll_state = |h: &Harness<'_, Editor>| {
+        h.ctx
+            .data(|d| {
+                d.get_temp::<(f32, f32, egui::Rect, egui::Rect)>(
+                    super::routes_popup().with("scroll-observation"),
+                )
+            })
+            .expect("actual Routes scroll area")
+    };
+    let row_shapes = |h: &Harness<'_, Editor>, row: &str| {
+        h.output()
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text() == row => {
+                    Some((t.galley.elided, s.clip_rect, t.visual_bounding_rect()))
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    let mut history = vec![scroll_state(&h)];
+    for _ in 0..20 {
+        seen.extend((0..rows.len()).filter(|&i| visible(&h, &rows[i])));
+        if visible(&h, &rows[24]) {
+            break;
+        }
+        let before = scroll_state(&h);
+        h.key_press(Key::PageDown);
+        h.run();
+        assert!(super::Playback::routes_menu_open(&h.ctx));
+        let next = scroll_state(&h);
+        history.push(next);
+        assert!(
+            next.0 > before.0 || visible(&h, &rows[24]),
+            "Page Down did not expose more routes: before {before:?}, after {next:?}; visible {seen:?}; states {history:?}; last row {:?}",
+            row_shapes(&h, &rows[24])
+        );
+    }
+    seen.extend((0..rows.len()).filter(|&i| visible(&h, &rows[i])));
+    assert!(
+        visible(&h, &rows[24]),
+        "last route clipped: visible {seen:?}; states {history:?}; last row {:?}",
+        row_shapes(&h, &rows[24])
+    );
+    assert_eq!(
+        seen,
+        (0..rows.len()).collect::<std::collections::BTreeSet<_>>()
+    );
+    assert!(!visible(&h, &rows[0]));
+    for _ in 0..20 {
+        if visible(&h, &rows[0]) {
+            break;
+        }
+        let before = scroll_state(&h);
+        h.key_press(Key::PageUp);
+        h.run();
+        let next = scroll_state(&h);
+        assert!(
+            next.0 < before.0 || visible(&h, &rows[0]),
+            "Page Up did not expose earlier routes: before {before:?}, after {next:?}"
+        );
+    }
+    assert!(visible(&h, &rows[0]));
+    let at = h.get_by_label(&rows[0]).rect().center();
+    for _ in 0..20 {
+        if visible(&h, &rows[24]) {
+            break;
+        }
+        h.input_mut().events.extend([
+            egui::Event::PointerMoved(at),
+            egui::Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Point,
+                delta: egui::vec2(0., -120.),
+                modifiers: egui::Modifiers::NONE,
+                phase: egui::TouchPhase::Move,
+            },
+        ]);
+        h.run();
+    }
+    assert!(visible(&h, &rows[24]));
+    h.key_press(Key::Escape);
+    h.run();
+    assert!(!super::Playback::routes_menu_open(&h.ctx));
+    h.run(); // Retire the closing pass's old Area before a fresh click.
+    h.get_by_label(label).click();
+    h.run();
+    assert!(
+        visible(&h, &rows[0]),
+        "a fresh disclosure starts at its first row"
+    );
+    // A quick page followed immediately by Escape does not carry any
+    // previous offset into the fresh disclosure. Advance only one frame.
+    h.key_press(Key::PageDown);
+    h.step();
+    h.key_press(Key::Escape);
+    h.step();
+    assert!(!super::Playback::routes_menu_open(&h.ctx));
+    h.step();
+    h.get_by_label(label).click();
+    h.run();
+    assert!(visible(&h, &rows[0]));
+    assert!(!visible(&h, &rows[24]));
+    h.key_press(Key::Escape);
+    h.run();
+    assert!(!super::Playback::routes_menu_open(&h.ctx));
+    h.key_press(Key::ArrowRight);
+    h.run();
+    let e = h.state();
+    assert_eq!(e.play.walk.as_ref().unwrap().player.facing, Side::East);
+    assert!(e.play.walk.as_ref().unwrap().blocked.is_none());
+    assert!(h.query_by_label(label).is_none());
+    assert_eq!(e.session.map().dungeon(), &map);
+    assert_eq!(e.session.revision(), 0);
+    assert!(!e.session.can_undo() && !e.session.can_redo() && !e.session.unsaved());
+}
+
 #[test]
 fn blocked_ambiguous_and_out_of_range_steps_repeat_their_nudge() {
     use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
