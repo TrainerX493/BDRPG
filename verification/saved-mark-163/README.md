@@ -172,7 +172,7 @@ Left out of the histories:
 - a project file that another program changes for good, a power cut, and other systems than Linux
 - a project whose map numbers are used up
 
-**The historical code changes:** the [47 faults in the real code](../../docs/reviews/evidence/2026-12-30-i163-saved-mark-law/README.md) were all caught on the original 80 histories, including the #167 rerun at master 785a6ef5. For 46 of them, the model also said no when it was asked anew about what the broken editor did. The other replaced another program's file and then said that it stopped; the test itself stopped because that program's text was no longer there. That campaign is a historical receipt, not a new execution on #434. The [appended history evidence](../../docs/reviews/evidence/2027-01-01-i434-connection-finish/README.md) records the new comparison.
+**The historical code changes:** the [47 faults in the real code](../../docs/reviews/evidence/2026-12-30-i163-saved-mark-law/README.md) were all caught on the original 80 histories, including the pre-merge #167 rerun (the historical data and replay script are preserved at merged master 785a6ef5). For 46 of them, the model also said no when it was asked anew about what the broken editor did. The other replaced another program's file and then said that it stopped; the test itself stopped because that program's text was no longer there. That campaign is a historical receipt, not a new execution on #434. The [appended history evidence](../../docs/reviews/evidence/2027-01-01-i434-connection-finish/README.md) records the new comparison.
 
 **The model changes:** the pinned hashes fail, and this test too, until `histories.txt` is made again.
 
