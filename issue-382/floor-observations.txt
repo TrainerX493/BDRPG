@@ -1,0 +1,53 @@
+test workspace::elevation::i382_mixed_owner_floor_opening_observation ... I382 floor SuffixOnly prior_find=false raw=false: focus_new=true focus_old=false draft=Some(("0.63", true)) find="" base_ticks=0 rev_delta=0
+I382 floor SuffixOnly prior_find=false raw=false: submitted_ticks=63 painted=true rev_delta=1
+I382 floor SuffixOnly prior_find=false raw=true: focus_new=true focus_old=false draft=Some(("0.63", true)) find="" base_ticks=0 rev_delta=0
+I382 floor SuffixOnly prior_find=false raw=true: submitted_ticks=63 painted=true rev_delta=1
+I382 floor PrefixOnly prior_find=false raw=false: focus_new=true focus_old=false draft=Some(("0.0", false)) find="" base_ticks=0 rev_delta=0
+I382 floor PrefixOnly prior_find=false raw=false: submitted_ticks=0 painted=true rev_delta=1
+I382 floor PrefixOnly prior_find=false raw=true: focus_new=true focus_old=false draft=Some(("0.0", false)) find="" base_ticks=0 rev_delta=0
+I382 floor PrefixOnly prior_find=false raw=true: submitted_ticks=0 painted=true rev_delta=1
+I382 floor Both prior_find=false raw=false: focus_new=true focus_old=false draft=Some(("0.0", false)) find="" base_ticks=0 rev_delta=0
+I382 floor Both prior_find=false raw=false: submitted_ticks=0 painted=true rev_delta=1
+I382 floor Both prior_find=false raw=true: focus_new=true focus_old=false draft=Some(("0.0", false)) find="" base_ticks=0 rev_delta=0
+I382 floor Both prior_find=false raw=true: submitted_ticks=0 painted=true rev_delta=1
+I382 floor Split prior_find=false raw=false: focus_new=true focus_old=false draft=Some(("0.63", true)) find="" base_ticks=0 rev_delta=0
+I382 floor Split prior_find=false raw=false: submitted_ticks=63 painted=true rev_delta=1
+I382 floor Split prior_find=false raw=true: focus_new=true focus_old=false draft=Some(("0.63", true)) find="" base_ticks=0 rev_delta=0
+I382 floor Split prior_find=false raw=true: submitted_ticks=63 painted=true rev_delta=1
+I382 floor SplitPrefix prior_find=false raw=false: focus_new=true focus_old=false draft=Some(("0.63", true)) find="" base_ticks=0 rev_delta=0
+I382 floor SplitPrefix prior_find=false raw=false: submitted_ticks=63 painted=true rev_delta=1
+I382 floor SplitPrefix prior_find=false raw=true: focus_new=true focus_old=false draft=Some(("0.63", true)) find="" base_ticks=0 rev_delta=0
+I382 floor SplitPrefix prior_find=false raw=true: submitted_ticks=63 painted=true rev_delta=1
+I382 floor Ambiguous prior_find=false raw=false: focus_new=true focus_old=false draft=Some(("0.0", false)) find="" base_ticks=0 rev_delta=0
+I382 floor Ambiguous prior_find=false raw=false: submitted_ticks=63 painted=true rev_delta=1
+I382 floor Ambiguous prior_find=false raw=true: focus_new=true focus_old=false draft=Some(("0.0", false)) find="" base_ticks=0 rev_delta=0
+I382 floor Ambiguous prior_find=false raw=true: submitted_ticks=63 painted=true rev_delta=1
+I382 floor SuffixOnly prior_find=true raw=false: focus_new=true focus_old=false draft=Some(("0.63", true)) find="" base_ticks=0 rev_delta=0
+I382 floor SuffixOnly prior_find=true raw=false: submitted_ticks=63 painted=true rev_delta=1
+I382 floor SuffixOnly prior_find=true raw=true: focus_new=true focus_old=false draft=Some(("0.63", true)) find="" base_ticks=0 rev_delta=0
+I382 floor SuffixOnly prior_find=true raw=true: submitted_ticks=63 painted=true rev_delta=1
+I382 floor PrefixOnly prior_find=true raw=false: focus_new=true focus_old=false draft=Some(("0.0", false)) find="9" base_ticks=0 rev_delta=0
+I382 floor PrefixOnly prior_find=true raw=false: submitted_ticks=0 painted=true rev_delta=1
+I382 floor PrefixOnly prior_find=true raw=true: focus_new=true focus_old=false draft=Some(("0.0", false)) find="9" base_ticks=0 rev_delta=0
+I382 floor PrefixOnly prior_find=true raw=true: submitted_ticks=0 painted=true rev_delta=1
+I382 floor Both prior_find=true raw=false: focus_new=true focus_old=false draft=Some(("0.0", false)) find="90.63" base_ticks=0 rev_delta=0
+I382 floor Both prior_find=true raw=false: submitted_ticks=0 painted=true rev_delta=1
+I382 floor Both prior_find=true raw=true: focus_new=true focus_old=false draft=Some(("0.0", false)) find="90.63" base_ticks=0 rev_delta=0
+I382 floor Both prior_find=true raw=true: submitted_ticks=0 painted=true rev_delta=1
+I382 floor Split prior_find=true raw=false: prefix_only_find="9"
+I382 floor Split prior_find=true raw=false: focus_new=true focus_old=false draft=Some(("0.63", true)) find="9" base_ticks=0 rev_delta=0
+I382 floor Split prior_find=true raw=false: submitted_ticks=63 painted=true rev_delta=1
+I382 floor Split prior_find=true raw=true: prefix_only_find="9"
+I382 floor Split prior_find=true raw=true: focus_new=true focus_old=false draft=Some(("0.63", true)) find="9" base_ticks=0 rev_delta=0
+I382 floor Split prior_find=true raw=true: submitted_ticks=63 painted=true rev_delta=1
+I382 floor SplitPrefix prior_find=true raw=false: prefix_only_find="9"
+I382 floor SplitPrefix prior_find=true raw=false: focus_new=true focus_old=false draft=Some(("0.63", true)) find="9" base_ticks=0 rev_delta=0
+I382 floor SplitPrefix prior_find=true raw=false: submitted_ticks=63 painted=true rev_delta=1
+I382 floor SplitPrefix prior_find=true raw=true: prefix_only_find="9"
+I382 floor SplitPrefix prior_find=true raw=true: focus_new=true focus_old=false draft=Some(("0.63", true)) find="9" base_ticks=0 rev_delta=0
+I382 floor SplitPrefix prior_find=true raw=true: submitted_ticks=63 painted=true rev_delta=1
+I382 floor Ambiguous prior_find=true raw=false: focus_new=true focus_old=false draft=Some(("0.0", false)) find="90.63" base_ticks=0 rev_delta=0
+I382 floor Ambiguous prior_find=true raw=false: submitted_ticks=63 painted=true rev_delta=1
+I382 floor Ambiguous prior_find=true raw=true: focus_new=true focus_old=false draft=Some(("0.0", false)) find="90.63" base_ticks=0 rev_delta=0
+I382 floor Ambiguous prior_find=true raw=true: submitted_ticks=63 painted=true rev_delta=1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 746 filtered out; finished in 0.33s

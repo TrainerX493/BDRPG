@@ -1,0 +1,116 @@
+{
+  "status": "investigation complete (no behavior change approved or implemented)",
+  "source_master": "061a103838f2ec7fe470fb7b27e3b6b3783a0945",
+  "original_private_manifest_sha256": "452217cbe92b09d5db7acdcfa44ecb07f8b4a7d3e4b9de221958696635be6223",
+  "floor_private_manifest_sha256": "2918d5759b9a4facf5257612bf339fe14927db16dd386f9891fbc7633b04035d",
+  "original": {
+    "scope": "original",
+    "base_commit": "061a103838f2ec7fe470fb7b27e3b6b3783a0945",
+    "source_patch_sha256": "d5554f2e45ec908e6b63cf9f3b842126289d683cefbbe62974268ce47354bcde",
+    "command": [
+      "systemd-run",
+      "--user",
+      "--scope",
+      "-p",
+      "MemoryMax=6G",
+      "-p",
+      "MemorySwapMax=0",
+      "--",
+      "rustup",
+      "run",
+      "1.100.1",
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "--release",
+      "--bin",
+      "bdrpg-editor",
+      "--message-format=json-render-diagnostics",
+      "i382_mixed_owner_",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "cargo_exit": 101,
+    "seconds": 426.3359704689992,
+    "start_utc": "2027-01-01T07:59:14.601911+00:00",
+    "terminal_utc": "2027-01-01T08:06:20.938178+00:00",
+    "before_conservative_free_bytes": 21003149312,
+    "minimum_conservative_free_bytes": 20396056576,
+    "floor_GiB": 6,
+    "stage_forecast_GiB": 2,
+    "sample_error": null,
+    "raw_cargo_log_sha256": "3fe71e2a795046883ef3166cf8e38851fd45708ebfdcc470d71b7c2ad4cdbb3c",
+    "normal_CACHEDIR_TAG_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+    "exact_dirty_build_stamp_sha256": [
+      "9589414ccf80b462693e269b5f9cbef85b78eb110361e559560d5e20d19b999f"
+    ],
+    "actual_test_artifacts": [
+      {
+        "sha256": "911cb08ea4eddf97ce8a1a23acbd5dfde694068aa25b4ed0296c0696984e0f75",
+        "bytes": 81566680,
+        "fresh": false
+      }
+    ],
+    "result": "1 passed (wall, all 12 arms), 1 failed (floor; missing literal accessible Floor before mixed-input fixture), 745 filtered, no floor evidence from this run"
+  },
+  "followup": {
+    "scope": "floor-only corrected fixture",
+    "base_commit": "061a103838f2ec7fe470fb7b27e3b6b3783a0945",
+    "source_patch_sha256": "09579b31df0eedc0907e76025c18ee47a6ef7f00f760809354eab0b52a534c9b",
+    "command": [
+      "systemd-run",
+      "--user",
+      "--scope",
+      "-p",
+      "MemoryMax=6G",
+      "-p",
+      "MemorySwapMax=0",
+      "--",
+      "rustup",
+      "run",
+      "1.100.1",
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "--release",
+      "--bin",
+      "bdrpg-editor",
+      "--message-format=json-render-diagnostics",
+      "i382_mixed_owner_floor_opening_observation",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "cargo_exit": 0,
+    "seconds": 44.351514236001094,
+    "start_utc": "2027-01-01T08:10:02.468161+00:00",
+    "terminal_utc": "2027-01-01T08:10:46.819873+00:00",
+    "before_conservative_free_bytes": 20369154048,
+    "minimum_conservative_free_bytes": 20369039360,
+    "floor_GiB": 6,
+    "stage_forecast_GiB": 1.5,
+    "sample_error": null,
+    "raw_cargo_log_sha256": "fd8b56538a159fcf909207a2fcf5939e43b0f01d6bb436a05b7d1b5530d5f7fe",
+    "normal_CACHEDIR_TAG_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+    "exact_dirty_build_stamp_sha256": [
+      "9589414ccf80b462693e269b5f9cbef85b78eb110361e559560d5e20d19b999f"
+    ],
+    "actual_test_artifacts": [
+      {
+        "sha256": "320e9975266a952b68770091589e91a1106f1b4b3a07379464d40896a0029f47",
+        "bytes": 81567816,
+        "fresh": false
+      }
+    ],
+    "result": "1 passed (floor, all 24 arms), 0 failed, 746 filtered; no wall rerun",
+    "preserved_original_artifact_sha256": "911cb08ea4eddf97ce8a1a23acbd5dfde694068aa25b4ed0296c0696984e0f75"
+  },
+  "actual_arms": {
+    "wall": 12,
+    "floor": 24,
+    "raw_and_ordered_agree": true
+  }
+}

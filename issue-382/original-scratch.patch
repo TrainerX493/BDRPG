@@ -1,0 +1,555 @@
+diff --git c/desktop/src/dialogs/wall_height.rs w/desktop/src/dialogs/wall_height.rs
+index 6aa0eceb..5e5c5e59 100644
+--- c/desktop/src/dialogs/wall_height.rs
++++ w/desktop/src/dialogs/wall_height.rs
+@@ -3891,3 +3891,139 @@ fn mismatched_stock_modal_release_preserves_draft_and_prompt() {
+         );
+     }
+ }
++
++#[test]
++fn i382_mixed_owner_wall_opening_observation() {
++    use crate::input::{EditorInputHarness, I382Case};
++
++    // The modal has one visible editable field. No artificial second focused
++    // owner is inserted under the modal; its prefix is genuinely unowned.
++    let mut discrepancies = Vec::new();
++    for case in I382Case::ALL {
++        let mut outcomes = Vec::new();
++        for raw in [false, true] {
++            let root = tempfile::tempdir().unwrap();
++            let mut editor = crate::shortcuts::tests::editor(root.path());
++            let map = editor.session.map_id();
++            super::ask_wall_height(&mut editor, map);
++            let mut h = EditorInputHarness::new(editor);
++            h.i382_settle(1.);
++            let pos = h.position(FIELD);
++            let field = h.i382_node_id(FIELD);
++            let ctx = h.i382_context();
++            let focused_field = |ctx: &Context| {
++                ctx.memory(|m| m.focused().is_some_and(|id| id.accesskit_id() == field))
++            };
++            assert!(!focused_field(&ctx), "{case:?}: already editing wall");
++            assert!(
++                !h.i382_context().text_edit_focused(),
++                "{case:?}: prior text owner"
++            );
++            let e = h.world().resource::<Editor>();
++            let before = e.session.map().dungeon().clone();
++            let prompt = e.prompt;
++            let rev = e.session.revision();
++            assert_eq!(before.dimensions().wall_height_mm, 3000);
++            let mut time = 2.;
++            for batch in case.batches(pos, "1.5") {
++                h.i382_batch(time, raw, &batch);
++                h.i382_settle(time + 0.01);
++                time += 1.;
++                let e = h.world().resource::<Editor>();
++                assert_eq!(e.session.map().dungeon(), &before);
++                assert_eq!(e.session.revision(), rev);
++                assert_eq!(e.prompt, prompt, "modal replaced before deliberate action");
++                assert!(matches!(e.dialog, Some(Dialog::WallHeight(_))));
++            }
++            let focused = focused_field(&h.i382_context());
++            let e = h.world().resource::<Editor>();
++            let Some(Dialog::WallHeight(draft)) = &e.dialog else {
++                panic!("wall prompt disappeared");
++            };
++            let text = draft.text.clone();
++            let entered_change = entered(before.dimensions(), &text)
++                .filter(|&mm| mm != before.dimensions().wall_height_mm);
++            let disabled = h.i382_disabled("Apply");
++            let would_apply = entered_change.filter(|_| disabled == Some(false));
++            println!(
++                "I382 wall {case:?} raw={raw}: focus={focused} draft={text:?} pre_mm={} rev_delta={} apply_candidate={entered_change:?} actual_apply_disabled={disabled:?}",
++                before.dimensions().wall_height_mm,
++                e.session.revision() - rev
++            );
++            assert_eq!(e.session.map().dungeon(), &before);
++            assert_eq!(e.session.revision(), rev);
++
++            // Apply only if the actually observed current draft differs and
++            // is valid. In an ambiguous gesture, use Cancel instead and
++            // demonstrate a genuinely fresh opening after the observation.
++            if case == I382Case::Ambiguous {
++                let cancel = h.position("Cancel");
++                h.i382_click(time + 1., cancel);
++                let e = h.world().resource::<Editor>();
++                assert!(e.dialog.is_none());
++                assert_eq!(e.session.map().dungeon(), &before);
++                assert_eq!(e.session.revision(), rev);
++                super::ask_wall_height(&mut h.world_mut().resource_mut::<Editor>(), map);
++                h.i382_settle(time + 2.);
++                let fresh = h.position(FIELD);
++                h.i382_batch(
++                    time + 3.,
++                    raw,
++                    &I382Case::SuffixOnly.batches(fresh, "1.5")[0],
++                );
++                h.i382_settle(time + 3.01);
++                let e = h.world().resource::<Editor>();
++                let Some(Dialog::WallHeight(draft)) = &e.dialog else {
++                    panic!("fresh wall prompt disappeared");
++                };
++                println!(
++                    "I382 wall Ambiguous recovery raw={raw}: fresh draft={:?}",
++                    draft.text
++                );
++                if draft.text == "1.5" && h.i382_disabled("Apply") == Some(false) {
++                    let apply = h.position("Apply");
++                    h.i382_click(time + 4., apply);
++                } else {
++                    discrepancies.push(format!("wall recovery raw={raw}: fresh Apply not ready"));
++                }
++            } else if would_apply.is_some() {
++                let apply = h.position("Apply");
++                h.i382_click(time + 1., apply);
++            }
++            let e = h.world().resource::<Editor>();
++            let actual = e.session.map().dungeon().dimensions().wall_height_mm;
++            let delta = e.session.revision() - rev;
++            let expected = if case == I382Case::Ambiguous {
++                Some(3750)
++            } else {
++                would_apply
++            };
++            if (actual, delta) != (expected.unwrap_or(3000), u64::from(expected.is_some())) {
++                discrepancies.push(format!("wall {case:?} raw={raw}: deliberate Apply/recovery disagrees with exact observed control"));
++            }
++            println!(
++                "I382 wall {case:?} raw={raw}: after_deliberate_mm={actual} rev_delta={delta}"
++            );
++            if matches!(
++                case,
++                I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
++            ) {
++                if (focused, text.as_str(), actual, delta) != (true, "1.5", 3750, 1) {
++                    discrepancies.push(format!(
++                        "wall {case:?} raw={raw}: positive split/suffix control did not reach 1.5"
++                    ));
++                }
++            }
++            outcomes.push((focused, text, disabled, actual, delta));
++        }
++        if outcomes[0] != outcomes[1] {
++            discrepancies.push(format!(
++                "wall {case:?}: exact ordered/raw disagreement: {outcomes:?}"
++            ));
++        }
++    }
++    assert!(
++        discrepancies.is_empty(),
++        "I382 wall observations: {discrepancies:#?}"
++    );
++}
+diff --git c/desktop/src/input.rs w/desktop/src/input.rs
+index 5ff4b26b..d44852fb 100644
+--- c/desktop/src/input.rs
++++ w/desktop/src/input.rs
+@@ -2573,3 +2573,176 @@ fn raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner() {
+     assert_eq!(e.session.map().dungeon(), &before);
+     assert_eq!(e.session.revision(), revision);
+ }
++
++// #382 isolated investigation instrumentation only. These named tests compare
++// actual WindowEvent/typed delivery with an independently constructed ordered
++// egui input sequence. No product behavior is altered.
++#[cfg(test)]
++#[derive(Clone, Copy, Debug)]
++pub(crate) enum I382Input {
++    Move(egui::Pos2),
++    Button(egui::Pos2, PointerButton, bool),
++    Commit(&'static str),
++}
++
++#[cfg(test)]
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(crate) enum I382Case {
++    SuffixOnly,
++    PrefixOnly,
++    Both,
++    Split,
++    SplitPrefix,
++    Ambiguous,
++}
++
++#[cfg(test)]
++impl I382Case {
++    pub(crate) const ALL: [Self; 6] = [
++        Self::SuffixOnly,
++        Self::PrefixOnly,
++        Self::Both,
++        Self::Split,
++        Self::SplitPrefix,
++        Self::Ambiguous,
++    ];
++
++    pub(crate) fn batches(self, pos: egui::Pos2, suffix: &'static str) -> Vec<Vec<I382Input>> {
++        use I382Input::*;
++        let prefix = Commit("9");
++        let click = vec![
++            Move(pos),
++            Button(pos, PointerButton::Primary, true),
++            Button(pos, PointerButton::Primary, false),
++        ];
++        let after = Commit(suffix);
++        match self {
++            Self::SuffixOnly => vec![[click, vec![after]].concat()],
++            Self::PrefixOnly => vec![[vec![prefix], click].concat()],
++            Self::Both => vec![[vec![prefix], click, vec![after]].concat()],
++            Self::Split => vec![vec![prefix], click, vec![after]],
++            Self::SplitPrefix => vec![vec![prefix], [click, vec![after]].concat()],
++            Self::Ambiguous => vec![[
++                vec![prefix],
++                click,
++                vec![
++                    Button(pos, PointerButton::Secondary, true),
++                    after,
++                    Button(pos, PointerButton::Secondary, false),
++                ],
++            ]
++            .concat()],
++        }
++    }
++}
++
++#[cfg(test)]
++impl EditorInputHarness {
++    pub(crate) fn i382_context(&mut self) -> egui::Context {
++        let entity = self.context();
++        self.world_mut()
++            .get_mut::<bevy_egui::EguiContext>(entity)
++            .unwrap()
++            .get_mut()
++            .clone()
++    }
++
++    pub(crate) fn i382_node_id(&self, label: &str) -> egui::accesskit::NodeId {
++        self.nodes
++            .iter()
++            .find(|(_, node)| node.label() == Some(label))
++            .map(|(id, _)| *id)
++            .unwrap_or_else(|| panic!("missing actual accessible widget {label:?}"))
++    }
++
++    pub(crate) fn i382_disabled(&self, label: &str) -> Option<bool> {
++        self.nodes
++            .iter()
++            .find(|(_, node)| node.label() == Some(label))
++            .map(|(_, node)| node.is_disabled())
++    }
++
++    pub(crate) fn i382_click(&mut self, time: f64, pos: egui::Pos2) {
++        let w = self.window();
++        self.step_at(
++            time,
++            vec![
++                raw_move(w, pos),
++                raw_primary(w, true),
++                raw_primary(w, false),
++            ],
++        );
++        self.step_at(time + 0.01, vec![]);
++    }
++
++    pub(crate) fn i382_settle(&mut self, time: f64) {
++        self.step_at(time, vec![]);
++        self.step_at(time + 0.01, vec![]);
++    }
++
++    pub(crate) fn i382_key(&mut self, time: f64, key_code: KeyCode, logical_key: Key) {
++        let w = self.window();
++        let press = raw_key(w, key_code, logical_key);
++        let mut release = press.clone();
++        let WindowEvent::KeyboardInput(input) = &mut release else {
++            unreachable!();
++        };
++        input.state = ButtonState::Released;
++        self.step_at(time, vec![press, release]);
++        self.i382_settle(time + 0.01);
++    }
++
++    pub(crate) fn i382_batch(&mut self, time: f64, raw: bool, batch: &[I382Input]) {
++        use I382Input::*;
++        let w = self.window();
++        // Explicit independent ordered oracle (not a copy of actual adapter
++        // output), including all pointer positions, buttons and IME commits.
++        let expected: Vec<Event> = batch
++            .iter()
++            .map(|e| match *e {
++                Move(pos) => Event::PointerMoved(pos),
++                Button(pos, button, pressed) => Event::PointerButton {
++                    pos,
++                    button,
++                    pressed,
++                    modifiers: Modifiers::NONE,
++                },
++                Commit(text) => Event::Ime(egui::ImeEvent::Commit(text.into())),
++            })
++            .collect();
++        let incoming: Vec<WindowEvent> = batch
++            .iter()
++            .map(|e| match *e {
++                Move(pos) => raw_move(w, pos),
++                Button(_, PointerButton::Primary, pressed) => raw_primary(w, pressed),
++                Button(_, PointerButton::Secondary, pressed) => raw_secondary(w, pressed),
++                Button(..) => panic!("unsupported investigation button"),
++                Commit(text) => raw_commit(w, text),
++            })
++            .collect();
++        let world = self.world();
++        let settings = world.resource::<EguiGlobalSettings>();
++        assert!(settings.enable_ime);
++        assert!(!settings.input_system_settings.run_write_ime_messages_system);
++        let local = world.get::<EguiContextSettings>(self.context()).unwrap();
++        assert!(local.enable_ime && local.input_system_settings.run_write_ime_messages_system);
++        self.produce(if raw { incoming } else { vec![] });
++        assert!(!self.interrupted(), "actual adapter interrupted");
++        let context = self.context();
++        let mut input = self.world_mut().get_mut::<EguiInput>(context).unwrap();
++        if raw {
++            assert_eq!(
++                input.events, expected,
++                "actual stock/ordered adapter output"
++            );
++        } else {
++            assert!(
++                input.events.is_empty(),
++                "ordered control had extra raw input"
++            );
++            input.events = expected;
++        }
++        input.time = Some(time);
++        self.finish();
++    }
++}
+diff --git c/desktop/src/workspace/elevation.rs w/desktop/src/workspace/elevation.rs
+index a31e3c35..ca0d27d7 100644
+--- c/desktop/src/workspace/elevation.rs
++++ w/desktop/src/workspace/elevation.rs
+@@ -913,3 +913,210 @@ mod tests {
+         }
+     }
+ }
++
++#[test]
++fn i382_mixed_owner_floor_opening_observation() {
++    use crate::input::{EditorInputHarness, I382Case};
++    use crate::{canvas::View, Editor};
++    use bdrpg::spatial::Cell;
++
++    let mut discrepancies = Vec::new();
++    for prior_find in [false, true] {
++        for case in I382Case::ALL {
++            let mut outcomes = Vec::new();
++            for raw in [false, true] {
++                let root = tempfile::tempdir().unwrap();
++                let mut editor = crate::shortcuts::tests::editor(root.path());
++                // A real authored Outliner row makes its Find field available.
++                editor.session.begin_stroke((0.5, 0.5));
++                editor.session.finish_stroke().unwrap();
++                editor.session.save().unwrap();
++                editor.canvas.set_view(View::new(egui::vec2(0.5, 0.5), 40.));
++                let mut h = EditorInputHarness::new(editor);
++                h.i382_settle(1.);
++                let outliner = h.position("Outliner");
++                h.i382_click(2., outliner);
++                let floor = h.position("Floor");
++                h.i382_click(3., floor);
++                h.i382_settle(3.1);
++                let e = h.world().resource::<Editor>();
++                assert_eq!(e.session.tool, editor_model::Tool::Floor);
++                assert_eq!(e.canvas.mode(), crate::canvas::MapMode::Pencil);
++                assert!(e.inventory.is_some());
++                let before = e.session.map().dungeon().clone();
++                let original = e.session.elevation;
++                let revision = e.session.revision();
++                let undo = e.session.can_undo();
++                let redo = e.session.can_redo();
++                let selected = e.inspected();
++                let field = e.number_fields[0];
++                let find = crate::workspace::find_id();
++                let ctx = h.i382_context();
++                assert!(!ctx.text_edit_focused());
++                assert!(!ctx.memory(|m| m.has_focus(field) || m.has_focus(find)));
++                let initial_pos = ctx.read_response(field).unwrap().interact_rect.center();
++                let prior = ctx.read_response(find).unwrap().interact_rect.center();
++                if prior_find {
++                    h.i382_click(4., prior);
++                    let ctx = h.i382_context();
++                    assert!(ctx.text_edit_focused());
++                    assert!(ctx.memory(|m| m.has_focus(find) && !m.has_focus(field)));
++                }
++                let ctx = h.i382_context();
++                let pos = ctx.read_response(field).unwrap().interact_rect.center();
++                assert_eq!(
++                    pos, initial_pos,
++                    "actual numeric hit rectangle remains stable"
++                );
++                assert_eq!(ctx.memory(|m| m.has_focus(find)), prior_find);
++                let e = h.world().resource::<Editor>();
++                assert_eq!(e.inventory.as_ref().unwrap().i382_query(), "");
++                assert_eq!(e.session.elevation, original);
++                let mut time = 5.;
++                for (index, batch) in case.batches(pos, "0.63").into_iter().enumerate() {
++                    h.i382_batch(time, raw, &batch);
++                    h.i382_settle(time + 0.01);
++                    time += 1.;
++                    let e = h.world().resource::<Editor>();
++                    assert_eq!(e.session.map().dungeon(), &before);
++                    assert_eq!(e.session.revision(), revision);
++                    assert_eq!((e.session.can_undo(), e.session.can_redo()), (undo, redo));
++                    assert!(e.session.clipboard().is_none());
++                    assert_eq!(e.session.tool, editor_model::Tool::Floor);
++                    assert_eq!(e.inspected(), selected);
++                    assert!(!e.canvas.right_active() && !e.canvas.palette_open());
++                    if prior_find
++                        && index == 0
++                        && matches!(case, I382Case::Split | I382Case::SplitPrefix)
++                    {
++                        let observed = e.inventory.as_ref().unwrap().i382_query();
++                        println!("I382 floor {case:?} prior_find={prior_find} raw={raw}: prefix_only_find={observed:?}");
++                        if observed != "9" {
++                            discrepancies.push(format!("floor {case:?} raw={raw}: independent split prior-owner control query={observed:?}"));
++                        }
++                    }
++                }
++                let ctx = h.i382_context();
++                let focused = ctx.memory(|m| m.has_focus(field));
++                let old_focused = ctx.memory(|m| m.has_focus(find));
++                let draft = ctx
++                    .data(|d| d.get_temp::<Draft>(field.with("elevation_draft")))
++                    .map(|d| (d.text, d.edited));
++                let e = h.world().resource::<Editor>();
++                let query = e.inventory.as_ref().unwrap().i382_query().to_owned();
++                let pre = e.session.elevation;
++                println!(
++                    "I382 floor {case:?} prior_find={prior_find} raw={raw}: focus_new={focused} focus_old={old_focused} draft={draft:?} find={query:?} base_ticks={} rev_delta={}",
++                    pre.tenths(), e.session.revision() - revision
++                );
++
++                // Deliberate fresh recovery from the ambiguous gesture,
++                // not a claim that its rejected input belongs to either.
++                if case == I382Case::Ambiguous {
++                    h.i382_key(
++                        time + 1.,
++                        bevy::input::keyboard::KeyCode::Escape,
++                        bevy::input::keyboard::Key::Escape,
++                    );
++                    let ctx = h.i382_context();
++                    let fresh = ctx.read_response(field).unwrap().interact_rect.center();
++                    h.i382_batch(
++                        time + 2.,
++                        raw,
++                        &I382Case::SuffixOnly.batches(fresh, "0.63")[0],
++                    );
++                    h.i382_settle(time + 2.01);
++                    time += 2.;
++                }
++                h.i382_key(
++                    time + 1.,
++                    bevy::input::keyboard::KeyCode::Enter,
++                    bevy::input::keyboard::Key::Enter,
++                );
++                let e = h.world().resource::<Editor>();
++                let level = e.session.elevation;
++                assert_eq!(e.session.map().dungeon(), &before);
++                assert_eq!(e.session.revision(), revision);
++                assert_eq!((e.session.can_undo(), e.session.can_redo()), (undo, redo));
++                let (frame, view) = e.canvas.drawn.unwrap();
++                let paint = view.to_screen(frame, egui::pos2(2.5, 0.5));
++                h.i382_click(time + 2., paint);
++                let e = h.world().resource::<Editor>();
++                let delta = e.session.revision() - revision;
++                let painted = e
++                    .session
++                    .map()
++                    .dungeon()
++                    .at(Cell { x: 2, z: 0, level })
++                    .is_some();
++                println!(
++                    "I382 floor {case:?} prior_find={prior_find} raw={raw}: submitted_ticks={} painted={painted} rev_delta={delta}",
++                    level.tenths()
++                );
++                assert!(
++                    delta <= 1,
++                    "no extra authoring transaction after deliberate submission"
++                );
++                if delta == 0 {
++                    assert_eq!(e.session.map().dungeon(), &before);
++                    assert!(!painted);
++                } else {
++                    assert!(painted, "exact submitted height is used by first paint");
++                    let after = e.session.map().dungeon();
++                    assert_eq!(after.floors().len(), before.floors().len() + 1);
++                    for (id, cell) in before.floors().iter() {
++                        assert_eq!(after.floors().get(id), Some(cell));
++                    }
++                    for (edge, boundary) in before.boundaries().iter() {
++                        assert_eq!(after.boundaries().get(edge), Some(boundary));
++                    }
++                    // Compare the entire resulting Dungeon with an independent
++                    // fresh fixture's single ordinary stroke at the submitted
++                    // level; don't infer model equivalence from one ID alone.
++                    let oracle_root = tempfile::tempdir().unwrap();
++                    let mut oracle = crate::shortcuts::tests::editor(oracle_root.path());
++                    oracle.session.begin_stroke((0.5, 0.5));
++                    oracle.session.finish_stroke().unwrap();
++                    assert_eq!(oracle.session.map().dungeon(), &before);
++                    oracle.session.elevation = level;
++                    oracle.session.begin_stroke((2.5, 0.5));
++                    oracle.session.finish_stroke().unwrap();
++                    assert_eq!(after, oracle.session.map().dungeon());
++                }
++                assert!(e.session.clipboard().is_none());
++                if case == I382Case::Ambiguous
++                    && (level, delta) != (Elevation::from_tenths(63).unwrap(), 1)
++                {
++                    discrepancies.push(format!("floor Ambiguous prior_find={prior_find} raw={raw}: fresh recovery did not paint .63"));
++                }
++                if matches!(
++                    case,
++                    I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
++                ) {
++                    if (focused, level, delta) != (true, Elevation::from_tenths(63).unwrap(), 1)
++                        || prior_find && case != I382Case::SuffixOnly && query != "9"
++                    {
++                        discrepancies.push(format!("floor {case:?} prior_find={prior_find} raw={raw}: positive split/suffix control disagrees"));
++                    }
++                }
++                outcomes.push((
++                    focused,
++                    old_focused,
++                    draft,
++                    query,
++                    pre,
++                    level,
++                    painted,
++                    delta,
++                ));
++            }
++            if outcomes[0] != outcomes[1] {
++                discrepancies.push(format!("floor prior_find={prior_find} {case:?}: exact ordered/raw disagreement: {outcomes:?}"));
++            }
++        }
++    }
++    assert!(
++        discrepancies.is_empty(),
++        "I382 floor observations: {discrepancies:#?}"
++    );
++}
+diff --git c/desktop/src/workspace/inventory.rs w/desktop/src/workspace/inventory.rs
+index 14c32aa3..dbd8f0c5 100644
+--- c/desktop/src/workspace/inventory.rs
++++ w/desktop/src/workspace/inventory.rs
+@@ -4027,3 +4027,10 @@ mod tests {
+         assert!(failures.is_empty(), "{failures:?}");
+     }
+ }
++
++#[cfg(test)]
++impl Inventory {
++    pub(super) fn i382_query(&self) -> &str {
++        &self.query
++    }
++}

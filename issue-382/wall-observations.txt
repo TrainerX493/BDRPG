@@ -1,0 +1,31 @@
+test dialogs::wall_height::i382_mixed_owner_wall_opening_observation ... I382 wall SuffixOnly raw=false: focus=true draft="1.5" pre_mm=3000 rev_delta=0 apply_candidate=Some(3750) actual_apply_disabled=Some(false)
+I382 wall SuffixOnly raw=false: after_deliberate_mm=3750 rev_delta=1
+I382 wall SuffixOnly raw=true: focus=true draft="1.5" pre_mm=3000 rev_delta=0 apply_candidate=Some(3750) actual_apply_disabled=Some(false)
+I382 wall SuffixOnly raw=true: after_deliberate_mm=3750 rev_delta=1
+I382 wall PrefixOnly raw=false: focus=true draft="1.2" pre_mm=3000 rev_delta=0 apply_candidate=None actual_apply_disabled=Some(true)
+I382 wall PrefixOnly raw=false: after_deliberate_mm=3000 rev_delta=0
+I382 wall PrefixOnly raw=true: focus=true draft="1.2" pre_mm=3000 rev_delta=0 apply_candidate=None actual_apply_disabled=Some(true)
+I382 wall PrefixOnly raw=true: after_deliberate_mm=3000 rev_delta=0
+I382 wall Both raw=false: focus=true draft="1.2" pre_mm=3000 rev_delta=0 apply_candidate=None actual_apply_disabled=Some(true)
+I382 wall Both raw=false: after_deliberate_mm=3000 rev_delta=0
+I382 wall Both raw=true: focus=true draft="1.2" pre_mm=3000 rev_delta=0 apply_candidate=None actual_apply_disabled=Some(true)
+I382 wall Both raw=true: after_deliberate_mm=3000 rev_delta=0
+I382 wall Split raw=false: focus=true draft="1.5" pre_mm=3000 rev_delta=0 apply_candidate=Some(3750) actual_apply_disabled=Some(false)
+I382 wall Split raw=false: after_deliberate_mm=3750 rev_delta=1
+I382 wall Split raw=true: focus=true draft="1.5" pre_mm=3000 rev_delta=0 apply_candidate=Some(3750) actual_apply_disabled=Some(false)
+I382 wall Split raw=true: after_deliberate_mm=3750 rev_delta=1
+I382 wall SplitPrefix raw=false: focus=true draft="1.5" pre_mm=3000 rev_delta=0 apply_candidate=Some(3750) actual_apply_disabled=Some(false)
+I382 wall SplitPrefix raw=false: after_deliberate_mm=3750 rev_delta=1
+I382 wall SplitPrefix raw=true: focus=true draft="1.5" pre_mm=3000 rev_delta=0 apply_candidate=Some(3750) actual_apply_disabled=Some(false)
+I382 wall SplitPrefix raw=true: after_deliberate_mm=3750 rev_delta=1
+I382 wall Ambiguous raw=false: focus=true draft="1.2" pre_mm=3000 rev_delta=0 apply_candidate=None actual_apply_disabled=Some(true)
+I382 wall Ambiguous recovery raw=false: fresh draft="1.5"
+I382 wall Ambiguous raw=false: after_deliberate_mm=3750 rev_delta=1
+I382 wall Ambiguous raw=true: focus=true draft="1.2" pre_mm=3000 rev_delta=0 apply_candidate=None actual_apply_disabled=Some(true)
+I382 wall Ambiguous recovery raw=true: fresh draft="1.5"
+I382 wall Ambiguous raw=true: after_deliberate_mm=3750 rev_delta=1
+test workspace::elevation::i382_mixed_owner_floor_opening_observation ... 
+thread 'workspace::elevation::i382_mixed_owner_floor_opening_observation' (149438) panicked at src/input.rs:1924:32:
+missing actual accessible widget "Floor"
+    workspace::elevation::i382_mixed_owner_floor_opening_observation
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 745 filtered out; finished in 0.14s
