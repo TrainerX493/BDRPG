@@ -298,6 +298,9 @@ struct Editor {
     /// The primary press that is still held.
     prompt_press: Option<dialogs::Press>,
     keymap: Keymap,
+    /// Keeps Map List accessibility widget identities disjoint across opened documents.
+    /// A successful Session replacement may reuse numeric MapIds, but never this generation.
+    map_list_document_generation: u64,
     /// Highlighted in Map List, independently of the open map or its inspected object.
     selected: MapId,
     inventory: Option<workspace::Inventory>,
@@ -337,6 +340,7 @@ impl Editor {
         let mut keymap = keymap;
         let message = keymap.notice.take();
         Self {
+            map_list_document_generation: 0,
             selected: session.map_id(),
             tabs: workspace::MapTabs::new(session.map_id()),
             inventory: None,
@@ -367,6 +371,10 @@ impl Editor {
     }
 
     fn replace_session(&mut self, session: Session) {
+        self.map_list_document_generation = self
+            .map_list_document_generation
+            .checked_add(1)
+            .expect("Map List document generation exhausted");
         self.selected = session.map_id();
         self.tabs = workspace::MapTabs::new(session.map_id());
         self.inventory = None;

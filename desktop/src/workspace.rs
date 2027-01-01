@@ -751,11 +751,23 @@ fn map_list(ui: &mut egui::Ui, editor: &mut Editor) {
         } else {
             label
         };
+        // A delivered accessibility Click names a widget ID, not a row position.
+        // Explicit child IDs omit the parent's positional auto salt, unlike push_id.
+        // Keep a map's address while other rows disappear or its name changes, but
+        // retire every old address when a different Session opens.
+        let row_id = egui::Id::new((
+            "bdrpg-map-list-row",
+            editor.map_list_document_generation,
+            id.0,
+        ));
         let row = ui
-            .add(
-                Button::selectable(editor.selected == id, label)
-                    .min_size(vec2(ui.available_width(), 0.0)),
-            )
+            .scope_builder(egui::UiBuilder::new().id(row_id), |ui| {
+                ui.add(
+                    Button::selectable(editor.selected == id, label)
+                        .min_size(vec2(ui.available_width(), 0.0)),
+                )
+            })
+            .inner
             .on_hover_text(if open {
                 "Open in the Map View"
             } else {
