@@ -1,6 +1,6 @@
 # Without the unsaved mark, everything is saved (#163)
 
-**Signed by the owner on 2026-12-31** ([comment](https://github.com/TrainerX493/BDRPG/pull/430#issuecomment-8239403473)). Two Bend laws about a model of how the editor knows when to show its unsaved mark, both proved for every history. [SM1](laws/SM1.md) has the exact laws, what they leave out, and where the model and the editor differ. They prove nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 80 generated histories instead. The laws say that without the mark the project's file has everything in the project, and that the mark goes away again when everything is as it was saved. After a map was renamed, the second one says nothing until the next save. Changing the laws, or a definition they use, needs a new signature.
+**Signed by the owner on 2026-12-31** ([comment](https://github.com/TrainerX493/BDRPG/pull/430#issuecomment-8239403473)). Two Bend laws about a model of how the editor knows when to show its unsaved mark, both proved for every history. [SM1](laws/SM1.md) has the exact laws, what they leave out, and where the model and the editor differ. They prove nothing about the Rust code, which is [compared with the model](#the-model-and-the-real-code) on 88 generated histories instead. The laws say that without the mark the project's file has everything in the project, and that the mark goes away again when everything is as it was saved. After a map was renamed, the second one says nothing until the next save. Changing the laws, or a definition they use, needs a new signature.
 
 | File | Holds |
 | --- | --- |
@@ -128,16 +128,16 @@ git ls-files -- . ':!README.md' ':!SOURCES.sha256' | LC_ALL=C sort | xargs sha25
 
 ## The model and the real code
 
-[A test](../../crates/editor-model/tests/saved_mark.rs) in the normal suite plays 80 histories in a real `Session` on real folders, on Linux. `answers.bend` runs this folder's own `subject.bend` on the same ones. The histories have 6,280 states: the beginning of each, and one after every move. In 1,423 of them there is no mark. 466 saves work and 159 fail. The test takes about a second.
+[A test](../../crates/editor-model/tests/saved_mark.rs) in the normal suite plays 88 histories in a real `Session` on real folders, on Linux. `answers.bend` runs this folder's own `subject.bend` on the same ones. The histories have 6,480 states: the beginning of each, and one after every move. In 1,530 of them there is no mark. 496 saves work and 167 fail. The test takes about two seconds.
 
-A new project begins 20 of them, and [a project with every kind of record](../../fixtures/project-v3.json) another 20. Each of these is then opened again in the folder where it ended, which begins one more. That fixture has a portal, a Custom Surface, two anchors, metadata, a map numbered 9 after eight that are gone, and one more number that is used up. A move is one of these:
+In the original 80 histories, a new project begins 20 sessions, and [a project with every kind of record](../../fixtures/project-v3.json) another 20. Each of these is then opened again in the folder where it ended, which begins one more. That fixture has a portal, a Custom Surface, two anchors, metadata, a map numbered 9 after eight that are gone, and one more number that is used up. A move is one of these:
 
 - **Edits:** strokes with Floor, Erase, Wall, Door, Opening and Clear, one or two tiles wide and in every shape, with Step, Ramp and "Finish only"; fills; Auto Wall, Wall Height, Smooth uphill, one connection's Step or Ramp, the Start and its facing; copy, turn, mirror, cut, delete and paste. Some are refused, some change nothing, and some strokes are given up. Portals are erased, cut and pasted, anchors go with their floor, and both come back with Undo.
 - **Undo and Redo,** in some histories after more edits than the 50 that Undo keeps.
 - **Maps:** new, renamed, renamed back, deleted and opened.
 - **Saves:** Save, and Save As to a new folder, an empty one, over a project, over a damaged file, and to the project's own folder, also by a link. About one in four fails. Then another program changes the file before the first look or before the second, or the system refuses the lock, the write, the sync or the rename, as in [failed_saves.rs](../../crates/editor-model/tests/failed_saves.rs). After a save that another program stopped, the test checks that the file still has what that program wrote. Then that program puts the old file back. When only the folder's sync fails, the save has worked.
 
-#434 adds a small cohort starting from the same rich fixture without replacing any of the original general histories. It chooses the finish between floors 22 and 23 from both faces, with a default or an explicit prior finish, repeated and stale requests (both no-ops), Undo, Redo, failing and successful saves, and reopening the saved project. Seeded choices also mix Step, Ramp, Undo, Redo and Save. An independent check of the map records requires just the one finish to change, with no new numbers. The model receives a Change for the accepted edits and a Refused step for each no-op; it checks the file, project and mark as before, not the geometric meaning of the finish.
+#434 appends eight histories of 24 moves (four pairs of sessions), starting from the same rich fixture; the original 80 question and answer rows are unchanged byte for byte. It chooses the finish between floors 22 and 23 from both faces, with a default or an explicit prior finish, repeated and stale requests (both no-ops), Undo, Redo, failing and successful saves, and reopening the saved project. Seeded choices also mix Step, Ramp, Undo, Redo and Save. An independent check of the map records requires just the one finish to change, with no new numbers. The model receives a Change for the accepted edits and a Refused step for each no-op; it checks the file, project and mark as before, not the geometric meaning of the finish.
 
 After every move the test compares four things with the model's answer:
 
@@ -163,7 +163,7 @@ A second test in that file looks for new ways to change a `Session`. It goes by 
 
 So it doesn't notice a field that becomes public, a function outside these blocks that is given a `&mut Session`, or a function that the test only names in a comment.
 
-A list of 73 things has to come up in the histories, such as each kind of save failing at each step, Undo ending and bringing the mark, and a mark only for a used number.
+A list of 87 things has to come up in the histories (the original 73 and 14 for one connection’s finish), such as each kind of save failing at each step, Undo ending and bringing the mark, and a mark only for a used number.
 
 Left out of the histories:
 
@@ -172,11 +172,11 @@ Left out of the histories:
 - a project file that another program changes for good, a power cut, and other systems than Linux
 - a project whose map numbers are used up
 
-**The code changes:** [47 faults in the real code](../../docs/reviews/evidence/2026-12-30-i163-saved-mark-law/README.md), each made alone, all fail it. For 46 of them, the model also says no when it is asked anew about what the broken editor did. The other one replaces another program's file and then says that it stopped. There the test itself stops, because that program's text is no longer there.
+**The historical code changes:** the [47 faults in the real code](../../docs/reviews/evidence/2026-12-30-i163-saved-mark-law/README.md) were all caught on the original 80 histories, including the #167 rerun at master 785a6ef5. For 46 of them, the model also said no when it was asked anew about what the broken editor did. The other replaced another program's file and then said that it stopped; the test itself stopped because that program's text was no longer there. That campaign is a historical receipt, not a new execution on #434. The [appended history evidence](../../docs/reviews/evidence/2027-01-01-i434-connection-finish/README.md) records the new comparison.
 
 **The model changes:** the pinned hashes fail, and this test too, until `histories.txt` is made again.
 
-They found no bug, also not in [2,920 more histories](../../docs/reviews/evidence/2026-12-30-i163-saved-mark-law/README.md#a-larger-run). This is agreement on those histories, not a proof about the Rust code.
+The original run found no bug, also not in [2,920 more histories](../../docs/reviews/evidence/2026-12-30-i163-saved-mark-law/README.md#a-larger-run) at #167. The 88 histories above agree on #434. This is agreement on those histories, not a proof about the Rust code.
 
 To make `histories.txt` again, with the pinned Bend, from the repository root (in parts, because Bend runs out of stack on all of them at once):
 

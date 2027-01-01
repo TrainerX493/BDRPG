@@ -1,6 +1,6 @@
 # #163: the comparison with SM1's Bend model catches faults in the editor
 
-[`the_mark_and_the_file_are_as_the_bend_model_says`](../../../../crates/editor-model/tests/saved_mark.rs) plays 80 generated histories in a real `Session` on real folders. After every move it compares the unsaved mark, the project's folder, the file there and the whole project with [SM1's Bend model](../../../../verification/saved-mark-163/README.md#the-model-and-the-real-code). It passes on the code of this branch, whose editor is that of master `b07e1284`. Made on 2026-12-30, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41 and Lean 4.34.0. The list and the larger run were made again on 2026-12-31, with the one wall type of [#167](https://github.com/TrainerX493/BDRPG/issues/167) and the histories that it changed.
+[`the_mark_and_the_file_are_as_the_bend_model_says`](../../../../crates/editor-model/tests/saved_mark.rs) plays 80 generated histories in a real `Session` on real folders. After every move it compares the unsaved mark, the project's folder, the file there and the whole project with [SM1's Bend model](../../../../verification/saved-mark-163/README.md#the-model-and-the-real-code). It passes on the code of this branch, whose editor is that of master `b07e1284`. Made on 2026-12-30, on a 4-core x86_64 Linux machine with Rust 1.100.1, Bend 2.0.41 and Lean 4.34.0. The list and the larger run were made again on 2026-12-31, with the one wall type of [#167](https://github.com/TrainerX493/BDRPG/issues/167) and the histories that it changed. That revision was integrated as [master 785a6ef5](https://github.com/TrainerX493/BDRPG/commit/785a6ef5c80fbb64cf0def7555966b02a1cdbbd0). This page and its script preserve that 80-history campaign. #434 later appends eight histories; see its separate receipt.
 
 | File | Holds |
 | --- | --- |
@@ -31,7 +31,7 @@ Nor does the test notice a mark that ignores portals, anchors, Custom Surfaces a
 
 ## Again
 
-From the root of a disposable clone, with the pinned `bend` and this folder in `$here`:
+To reproduce this historical campaign, from the root of a disposable clone checked out at `785a6ef5c80fbb64cf0def7555966b02a1cdbbd0`, with the pinned `bend` and this folder in `$here`:
 
 ```sh
 python3 -I $here/faults.py $(command -v bend)    # 5 minutes
