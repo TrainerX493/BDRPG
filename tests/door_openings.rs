@@ -10,6 +10,9 @@ use bdrpg::navigation::{Block, CompiledMap, FollowError, LinkId, Obstruction, Tr
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use std::collections::{BTreeMap, BTreeSet};
 
+#[path = "../fixtures/explicit_perimeter.rs"]
+mod explicit_perimeter;
+
 const LOW: NodeId = NodeId(4);
 const HIGH: NodeId = NodeId(9);
 /// Painted on the lower tile, and on the higher one.
@@ -348,18 +351,16 @@ impl Random {
 }
 
 /// Four by three columns with up to two floors each, many doors, and ramps, walls and
-/// openings.
+/// openings. Half of the maps also have walls on their outer sides.
 fn random_map(random: &mut Random) -> CompiledMap {
-    let mut edits = vec![
-        Edit::SetDimensions(Dimensions {
-            door_height_mm: random.pick(&[2200, 2200, 1800, 2000, 2560, 2900]),
-            wall_height_mm: random.pick(&[3000, 3000, 3550]),
-            body_width_mm: random.pick(&[500, 500, 1, 1200]),
-            elevation_mm: random.pick(&[250, 250, 251, 100]),
-            ..Dimensions::default()
-        }),
-        Edit::SetExteriorWalls(random.below(2) == 0),
-    ];
+    let mut edits = vec![Edit::SetDimensions(Dimensions {
+        door_height_mm: random.pick(&[2200, 2200, 1800, 2000, 2560, 2900]),
+        wall_height_mm: random.pick(&[3000, 3000, 3550]),
+        body_width_mm: random.pick(&[500, 500, 1, 1200]),
+        elevation_mm: random.pick(&[250, 250, 251, 100]),
+        ..Dimensions::default()
+    })];
+    let outer_walls = random.below(2) == 0;
     let mut sides = Vec::new();
     let mut edges = BTreeSet::new();
     let mut id = 0;
@@ -394,6 +395,11 @@ fn random_map(random: &mut Random) -> CompiledMap {
         if random.below(4) == 0 {
             map = map.edited(&[finish]).unwrap();
         }
+    }
+    if outer_walls {
+        let elevation_mm = map.dimensions().elevation_mm;
+        let reach = limit.map_or(70, |mm| mm * 10 / elevation_mm);
+        map = explicit_perimeter::with_perimeter(&map, reach);
     }
     match limit {
         Some(mm) => map.compile_with_ordinary_step_mm(mm),

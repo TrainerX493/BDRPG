@@ -5,6 +5,9 @@
 //! works out by itself which way a door shuts. Bounded generated evidence, not a proof.
 #![cfg(not(target_family = "wasm"))]
 
+#[path = "../fixtures/explicit_perimeter.rs"]
+mod explicit_perimeter;
+
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, Finish, NodeId};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{CompiledMap, LinkId, Obstruction, Travel, Traversal};
@@ -62,6 +65,8 @@ impl Random {
 #[derive(Clone, Debug)]
 struct Map {
     dims: Dimensions,
+    /// Auto Wall, and the walls that it paints on every side that joins nothing. No way goes there,
+    /// so the model isn't asked about them.
     exterior_walls: bool,
     /// Where column 0 and row 0 are.
     origin: Spot,
@@ -228,7 +233,11 @@ impl Map {
             let finish = if ramp { Finish::Ramp } else { Finish::Step };
             Edit::SetFinish(self.id(at.0), self.id(facing(at).0), finish)
         }));
-        Dungeon::default().edited(&edits).unwrap().compile()
+        let map = Dungeon::default().edited(&edits).unwrap();
+        match self.exterior_walls {
+            true => explicit_perimeter::with_perimeter(&map, REACH as u32).compile(),
+            false => map.compile(),
+        }
     }
 
     /// The route of a way, as height in meters over distance walked in tiles.

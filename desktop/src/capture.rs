@@ -288,6 +288,26 @@ fn save(
     }
 }
 
+fn overlay_metadata(
+    canvas: &crate::canvas::Canvas,
+    view: crate::canvas::View,
+    active: bdrpg::project::MapId,
+) -> Value {
+    let mut overlays = json!({
+        "grid": canvas.show_grid, "grid_visible": canvas.grid_visible(view),
+        "color_elevations": canvas.color_elevations,
+        "navigation": canvas.diagnostics.show_links,
+        "diagnostic_markers": canvas.diagnostics.show_markers,
+        "collision": null, "clearance": null,
+    });
+    add_comparison_overlay_metadata(
+        &mut overlays,
+        canvas.comparisons.get(active),
+        canvas.comparisons.shown.as_ref(),
+    );
+    overlays
+}
+
 fn save_image(
     image: &Image,
     job: &Job,
@@ -324,19 +344,7 @@ fn save_image(
         "center": [view.center.x, view.center.y], "zoom": view.zoom,
         "viewport_points": [rect.left(), rect.top(), rect.width(), rect.height()],
     });
-    meta["overlays"] = json!({
-        "grid": canvas.show_grid, "grid_visible": canvas.grid_visible(view),
-        "generated_walls": canvas.show_generated,
-        "color_elevations": canvas.color_elevations,
-        "navigation": canvas.diagnostics.show_links,
-        "diagnostic_markers": canvas.diagnostics.show_markers,
-        "collision": null, "clearance": null,
-    });
-    add_comparison_overlay_metadata(
-        &mut meta["overlays"],
-        canvas.comparisons.get(editor.session.map_id()),
-        canvas.comparisons.shown.as_ref(),
-    );
+    meta["overlays"] = overlay_metadata(canvas, view, editor.session.map_id());
     meta["renderer"] = json!({
         "backend": format!("{:?}", gpu.backend),
         "gpu": gpu.name, "driver": gpu.driver, "driver_info": gpu.driver_info,
@@ -454,11 +462,15 @@ fn capture_has_explicit_defaults_and_never_runs_the_benchmark() {
     let args = parse("fixture --capture out.png").unwrap();
     assert_eq!(args.size, (1280, 720));
     assert_eq!(args.scale, Some(1.));
-    assert!(args.grid && args.generated_walls && !args.color_elevations);
+    assert!(args.grid && !args.color_elevations);
     let colors = parse("fixture --color-elevations on --capture out.png").unwrap();
-    assert!(colors.color_elevations && colors.grid && colors.generated_walls);
-    let plain = parse("fixture --generated-walls off --color-elevations off").unwrap();
-    assert!(!plain.color_elevations && plain.grid && !plain.generated_walls);
+    assert!(colors.color_elevations && colors.grid);
+    let plain = parse("fixture --grid off --color-elevations off").unwrap();
+    assert!(!plain.color_elevations && !plain.grid);
+    // The removed placement-origin switch is no longer a capture option.
+    for setting in ["on", "off"] {
+        assert!(parse(&format!("fixture --generated-walls {setting}")).is_err());
+    }
     assert!(parse("fixture --color-elevations all").is_err());
     assert!(parse("fixture --color-elevations").is_err());
     assert!(parse("fixture").unwrap().scale.is_none());
@@ -487,7 +499,7 @@ fn capture_has_explicit_defaults_and_never_runs_the_benchmark() {
         parse("fixture --theme light --scale 1.5 --capture a.png --grid off --map 3").unwrap();
     assert_eq!(args.theme, Some(egui::Theme::Light));
     assert_eq!(args.scale, Some(1.5));
-    assert!(!args.grid && args.generated_walls);
+    assert!(!args.grid);
     assert_eq!(args.map.unwrap().0, 3);
 
     let staged = parse("fixture --capture a.png --select 0,0,4,-2 --paste 9.5,1,3,1").unwrap();
@@ -547,15 +559,17 @@ fn a_staged_capture_shows_the_selection_and_the_turned_preview() {
 }
 
 #[test]
-fn comparison_metadata_preserves_the_legacy_overlays_shape() {
-    let legacy = json!({
-        "grid": true, "grid_visible": true, "generated_walls": false,
+fn comparison_metadata_preserves_the_noncomparison_overlays_shape() {
+    let ordinary = json!({
+        "grid": true, "grid_visible": true,
         "color_elevations": false, "navigation": false, "diagnostic_markers": true,
         "collision": null, "clearance": null,
     });
-    let mut overlays = legacy.clone();
-    add_comparison_overlay_metadata(&mut overlays, None, None);
-    assert_eq!(overlays, legacy);
+    let canvas = crate::canvas::Canvas::new(None);
+    let view = crate::canvas::View::new(egui::Vec2::ZERO, 40.);
+    let mut overlays = overlay_metadata(&canvas, view, bdrpg::project::MapId(1));
+    // The actual capture writer omits any placement-origin visibility field.
+    assert_eq!(overlays, ordinary);
 
     let reference = bdrpg::project::MapId(2);
     let settings = crate::compare::Settings::new(reference);
@@ -574,7 +588,7 @@ fn comparison_metadata_preserves_the_legacy_overlays_shape() {
         .unwrap()
         .remove("comparison")
         .unwrap();
-    assert_eq!(overlays, legacy);
+    assert_eq!(overlays, ordinary);
     let mut expected = comparison_settings(&settings);
     expected["reference_label"] = json!("Upper");
     expected["drawn_heights"] = json!([0.0, 0.1]);

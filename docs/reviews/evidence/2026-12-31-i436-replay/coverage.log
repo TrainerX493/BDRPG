@@ -1,0 +1,67 @@
+rustc 1.100.1 (20ddd0171 2026-11-25), x86_64-unknown-linux-gnu, CARGO_BUILD_JOBS=4 CARGO_NET_OFFLINE=true RUSTFLAGS="-D warnings"
+systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -- rustup run 1.100.1 cargo test --locked --offline -p bdrpg --test edit_batches -- --nocapture
+2cd97bae54cdd2e1cafd86f1f070d4def3b61003 exit 0, raw log SHA256 8fb960836542ad7ef13cf6350415fe73cda198eef7968d9c4bbb95002695b4db
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+93236a64badb3c1f1d5b9bf92dc14c427b95985b exit 0, raw log SHA256 86b4370042e3519c3deeb857f09050cdcefea47300e04de528f6ea4a920eee1b
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.32s
+Identical counts for all 60 keys on both revisions and in the earlier clean trial log.
+AddAnchor 768
+AddSurface 824
+AddTransition 1702
+ClearBoundary 591
+DuplicateBoundary 110
+DuplicateNode 816
+DuplicateTransition 76
+EdgeOccupied 115
+Erase 1151
+InvalidDimensions 128
+InvalidFinish 197
+InvalidRectangle 285
+InvalidSubdivisions 49
+MissingAnchor 209
+MissingNode 837
+MissingSurface 594
+MissingTransition 372
+Move 492
+MoveFloorElevations 429
+NotStart 472
+Occupied 636
+Open 544
+OutsideOwner 198
+Paint 3922
+PaintFinish 1132
+RemoveAnchor 79
+RemoveSurface 108
+RemoveTransition 282
+RetiredBoundary 96
+RetiredNode 208
+RetiredTransition 66
+SetBoundary 2109
+SetDimensions 386
+SetExteriorWalls 517
+SetFinish 173
+SetSmoothUphill 510
+SetStart 513
+SetStartFacing 81
+SetSubdivisions 226
+UnavailableAnchorId 72
+UnavailableSurfaceId 72
+UnrepresentableRescale 14
+accepted 2378
+any-late 757
+late-a-again 16
+late-a-made 58
+late-a-refused 44
+late-b-again 43
+late-b-made 138
+late-b-refused 72
+late-n-again 51
+late-n-made 185
+late-n-refused 34
+late-s-again 23
+late-s-made 88
+late-s-refused 20
+late-t-again 45
+late-t-made 217
+late-t-refused 17
+refused 5622

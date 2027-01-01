@@ -36,7 +36,7 @@ pub fn node(upper: bool, x: usize, z: usize) -> NodeId {
     NodeId(u64::from(upper) * 100 + (z * 10 + x + 1) as u64)
 }
 
-/// Both levels with automatic walls, before the ramp joins them.
+/// Raw plan with both levels and explicit openings, before a fixture authors its perimeter and ramp.
 pub fn plan() -> Dungeon {
     let mut edits = vec![Edit::SetExteriorWalls(true)];
     for (upper, plan, level) in [(false, LOWER, 0), (true, UPPER, DECK_LEVEL)] {

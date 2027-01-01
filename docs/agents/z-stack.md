@@ -55,12 +55,12 @@ Record for every capture: the before and after commit SHAs and whether the tree 
   for shot in a b; do
     desktop/target/release/bdrpg-editor fixture --capture "$shot.png" \
       --size 1366x768 --scale 1 --map 1 --elevation 0 \
-      --view 11.5,6.5,28 --theme dark --grid on --generated-walls on || exit 1
+      --view 11.5,6.5,28 --theme dark --grid on || exit 1
   done
   cmp a.png b.png && cmp a.json b.json
   ```
 
-  The editor prints every flag when given a bad one. `--theme` works only with `--capture` or `--tour`. Omit `--view` for the opening camera. Defaults: 1280×720 physical pixels, scale 1, dark theme, grid and generated walls on, elevation colors off. Also check scale 1.5 and `--theme light`. The window must be at least 800×450 logical points (physical pixels divided by scale), at most 8192 pixels per side and 16,777,216 pixels in all; a forced resize is an error. The sidecar's `elevation` keeps the `--elevation` units, and `display_elevation` uses the editor's scale. A still has no 3D view, simulation, clearance or collision overlay, and null sidecar values mean unavailable, not simulated.
+  The editor prints every flag when given a bad one. `--theme` works only with `--capture` or `--tour`. Omit `--view` for the opening camera. Defaults: 1280×720 physical pixels, scale 1, dark theme, grid on, elevation colors off. Also check scale 1.5 and `--theme light`. The window must be at least 800×450 logical points (physical pixels divided by scale), at most 8192 pixels per side and 16,777,216 pixels in all; a forced resize is an error. The sidecar's `elevation` keeps the `--elevation` units, and `display_elevation` uses the editor's scale. A still has no 3D view, simulation, clearance or collision overlay, and null sidecar values mean unavailable, not simulated.
 
   Capture needs a real window on a working display, such as [private headless Sway](#choosing-a-native-editor-check). Keep the socket folder short (`mktemp -d /tmp/cap.XXXXXX` for `XDG_RUNTIME_DIR` in Sway or `TMPDIR` in Chromium): Linux limits socket paths to 107 bytes, and longer ones crash Sway or abort Chromium at startup.
 

@@ -42,6 +42,9 @@ fn freshly_generated_abbey_keeps_its_walls_and_walks_the_ramp_both_ways() {
     demo_project::create_abbey(&dir).unwrap();
     let path = dir.join("project.json");
     let bytes = fs::read(&path).unwrap();
+    let manifest: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(manifest["project_version"], 3);
+
     let (project, mut binding) = Project::open_bound(&dir).unwrap();
     assert_eq!(project.maps().len(), 1);
     let abbey = &project.maps()[&MapId(1)];

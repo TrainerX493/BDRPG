@@ -1,0 +1,70 @@
+5 | meet-highest-number-stays | 2 in i167_unified_walls.rs | ID1, mixed
+5 | meet-first-in-order-stays | 2 in i167_unified_walls.rs | ID1, mixed
+5 | meet-the-one-there-stays | 2 in i167_unified_walls.rs | ID1, mixed
+5 | meet-wall-before-door | 1 in i124_paint_replacement.rs, 3 in i167_unified_walls.rs | MH1, ID1, mixed
+5 | meet-lowest-number-of-any-kind | 2 in i167_unified_walls.rs | MH1, ID1, mixed
+5 | meet-two-doors-keep-the-first | 2 in i124_paint_replacement.rs, 3 in i167_unified_walls.rs | mixed, MH1, ID1
+5 | meet-two-of-one-kind-are-fine | 2 in i167_unified_walls.rs | mixed, MH1
+5 | meet-refuses-as-before | 1 in i124_paint_replacement.rs, 6 in i167_unified_walls.rs | MH1, ID1, mixed
+5 | meet-forgets-the-one-there | 1 in i124_paint_replacement.rs, 2 in i167_unified_walls.rs | MH1, ID1, mixed
+5 | moves-a-side-that-another-floor-holds | 3 in i124_paint_replacement.rs, 1 in i167_unified_walls.rs | mixed, MH1, ID1
+5 | raw-move-lets-walls-meet | 1 in i124_paint_replacement.rs, 2 in i167_unified_walls.rs | nothing
+5 | preview-forgets-that-walls-meet | 1 in i167_unified_walls.rs | nothing
+5 | hint-forgets-that-walls-meet | 1 in i124_paint_replacement.rs, 2 in i167_unified_walls.rs | nothing
+3 | opens-only-a-single-floor | 2 in i167_unified_walls.rs | mixed, MH1, ID1
+3 | opens-only-the-lowest-of-a-stack | 2 in i167_unified_walls.rs | MH1, ID1, mixed
+3 | opens-only-a-pair | 3 in i167_unified_walls.rs | mixed, ID1, MH1
+3 | opens-for-an-old-neighbor-too | 4 in i124_paint_replacement.rs, 3 in i167_unified_walls.rs | mixed, MH1, ID1
+3 | old-neighbor-only-if-a-pair | nothing | mixed, ID1, MH1
+3 | one-old-neighbor-keeps-the-side | 5 in i167_unified_walls.rs, 1 in session.rs | mixed, ID1, MH1
+3 | opens-only-with-auto-wall | 9 in i167_unified_walls.rs | mixed, ID1, MH1
+3 | opens-only-the-painted-floor | 6 in i167_unified_walls.rs | ID1, mixed, MH1
+3 | opens-only-the-other-floor | 3 in i167_unified_walls.rs | ID1, mixed
+3 | opens-doors | 2 in i124_paint_replacement.rs, 7 in i167_unified_walls.rs | MH1, mixed, ID1
+3 | opens-openings | 2 in i124_paint_replacement.rs, 6 in i167_unified_walls.rs | MH1, mixed, ID1
+3 | opens-nothing | 12 in i167_unified_walls.rs, 1 in session.rs | mixed, MH1, ID1
+3 | opens-within-0.69 | 2 in i167_unified_walls.rs | mixed, ID1, MH1
+3 | opens-within-0.71 | 1 in i167_unified_walls.rs | mixed, MH1, ID1
+3 | old-neighbor-within-0.69 | 1 in i167_unified_walls.rs | MH1, mixed, ID1
+3 | old-neighbor-within-0.71 | 1 in i167_unified_walls.rs | ID1, mixed
+3 | opens-to-an-opening-record | 12 in i167_unified_walls.rs, 1 in session.rs | mixed, ID1, MH1
+4 | no-floor-within-0.69 | 3 in i167_selection_wall_exposure.rs, 1 in i167_unified_walls.rs | mixed, MH1, ID1
+4 | no-floor-within-0.71 | 1 in i167_unified_walls.rs | mixed, MH1, ID1
+4 | no-floor-at-the-same-height | 3 in i124_paint_replacement.rs, 3 in i167_selection_wall_exposure.rs, 2 in i167_unified_walls.rs | mixed, ID1, MH1
+4 | fills-old-gaps | 4 in i124_paint_replacement.rs, 4 in i167_selection_wall_exposure.rs, 3 in i167_unified_walls.rs | mixed, ID1, MH1
+4 | fills-old-gaps-of-moved-floors-only-where-they-lost-one | 1 in i124_paint_replacement.rs, 3 in i167_unified_walls.rs | mixed, MH1, ID1
+4 | no-wall-for-a-floor-that-stays | 4 in i167_selection_wall_exposure.rs, 3 in i167_unified_walls.rs, 1 in session.rs | mixed, MH1, ID1
+4 | no-wall-for-a-new-floor | 2 in i124_paint_replacement.rs, 11 in i167_unified_walls.rs, 4 in session.rs | mixed, ID1, MH1
+4 | floor-that-stays-at-another-height-forgotten | 3 in i167_selection_wall_exposure.rs, 1 in i167_unified_walls.rs | mixed, MH1, ID1
+4 | walls-with-auto-wall-off | 1 in clipboard.rs, 4 in i167_selection_wall_exposure.rs, 15 in i167_unified_walls.rs, 3 in session.rs | MH1, mixed, ID1
+4 | walls-between-near-floors | 4 in i124_paint_replacement.rs, 1 in i167_selection_wall_exposure.rs, 5 in i167_unified_walls.rs | mixed, ID1, MH1
+4 | no-wall-at-the-end-of-the-grid | 1 in i167_unified_walls.rs | nothing
+4 | the-first-wall-is-forgotten | 2 in i124_paint_replacement.rs, 4 in i167_selection_wall_exposure.rs, 12 in i167_unified_walls.rs, 1 in session.rs | mixed, ID1, MH1
+4 | walls-are-doors | 2 in i124_paint_replacement.rs, 4 in i167_selection_wall_exposure.rs, 10 in i167_unified_walls.rs, 4 in session.rs | mixed, ID1, MH1
+4 | a-fill-has-no-walls | 1 in i167_unified_walls.rs, 1 in session.rs | ID1, mixed, MH1
+4 Cut | cut-and-delete-leave-the-side-open | 4 in i167_selection_wall_exposure.rs | mixed, MH1, ID1
+4 Cut | cut-leaves-the-side-open | 4 in i167_selection_wall_exposure.rs | mixed, MH1, ID1
+4 Cut | a-picked-side-gets-a-wall | 1 in i167_selection_wall_exposure.rs | ID1, mixed, MH1
+4 Cut | a-picked-side-keeps-the-whole-floor-open | nothing | nothing
+4 Cut | removing-a-side-walls-the-rest | 1 in i167_selection_wall_exposure.rs | mixed, ID1, MH1
+6 | a-refused-cut-still-copies | 1 in i167_selection_wall_exposure.rs | nothing
+2 Paste | paste-wall-at-a-door-refuses | 3 in clipboard.rs | MH1, mixed
+2 Paste | paste-wall-at-an-opening-refuses | 3 in clipboard.rs | MH1, ID1, mixed
+2 Paste | paste-any-kind-is-left-out | 3 in clipboard.rs | MH1, mixed
+2 Paste | paste-door-at-a-wall-is-left-out | 3 in clipboard.rs | MH1, mixed
+2 Paste | paste-left-out-uses-a-number | 1 in clipboard.rs | mixed, ID1, MH1
+2 Paste | paste-shows-the-copied-kind | 3 in clipboard.rs | MH1, ID1, mixed
+2 Paste | paste-runs-the-rule | 1 in clipboard.rs, 1 in i167_unified_walls.rs | ID1, MH1, mixed
+7 | numbers-backwards | 1 in i124_paint_replacement.rs, 1 in i167_selection_wall_exposure.rs, 8 in i167_unified_walls.rs | mixed, ID1, MH1
+7 | numbers-by-floor | 1 in i124_paint_replacement.rs, 8 in i167_unified_walls.rs | mixed, ID1, MH1
+7 | last-number-is-never-given | 1 in i167_selection_wall_exposure.rs, 2 in i167_unified_walls.rs | nothing
+7 | one-number-is-skipped | 1 in i124_paint_replacement.rs, 4 in i167_selection_wall_exposure.rs, 10 in i167_unified_walls.rs | mixed, ID1, MH1
+7 | out-of-numbers-leaves-walls-out | 1 in i167_selection_wall_exposure.rs, 4 in i167_unified_walls.rs | nothing
+7 | hint-never-looks-at-the-numbers | 1 in i167_selection_wall_exposure.rs, 3 in i167_unified_walls.rs | nothing
+7 | hint-looks-at-too-few-numbers | 1 in i167_unified_walls.rs | nothing
+8 | order-by-height-first | 1 in lib.rs, 2 in bend_models.rs, 1 in ordinary_default_topology_readback.rs, 1 in traversal.rs | MH1, mixed, ID1
+8 | order-by-the-other-end-first | 1 in lib.rs, 1 in ordinary_default_topology_readback.rs, 1 in traversal.rs | mixed, ID1, MH1
+6 | walls-are-a-second-step | 1 in i124_paint_replacement.rs, 2 in i167_selection_wall_exposure.rs, 6 in i167_unified_walls.rs, 2 in session.rs | mixed, ID1, MH1
+6 | walls-after-erase-are-a-second-step | 3 in i167_selection_wall_exposure.rs | mixed, MH1, ID1
+2 | the-setting-walls-the-map | 1 in i167_selection_wall_exposure.rs, 4 in i167_unified_walls.rs, 1 in session.rs | mixed, MH1, ID1
+2 | exact-hits-count-as-painted | 3 in i167_unified_walls.rs, 1 in session.rs | mixed, MH1, ID1

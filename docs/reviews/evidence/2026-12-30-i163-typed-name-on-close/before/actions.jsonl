@@ -1,0 +1,14 @@
+{"ms": 3673335, "event": "capture", "name": "0-start", "sha256": "63bea1fbbf492bf5b88dfddbc1eeb4af19fccb37c2e758d34c1a59f497f9f442"}
+{"ms": 3673343, "event": "start", "names_in_file": ["Lantern Abbey"]}
+{"ms": 3673344, "event": "click", "at": [55, 100], "button": "right"}
+{"ms": 3673957, "event": "capture", "name": "1-menu", "sha256": "128f63fd60159f6b5ca95eff6475a2768b99eece09aa5f656571c62d5440a9b4"}
+{"ms": 3673957, "event": "click", "at": [87, 160], "button": "left"}
+{"ms": 3674353, "event": "key", "key": "G"}
+{"ms": 3674604, "event": "key", "key": "A"}
+{"ms": 3674794, "event": "key", "key": "R"}
+{"ms": 3675045, "event": "key", "key": "D"}
+{"ms": 3675296, "event": "key", "key": "E"}
+{"ms": 3675546, "event": "key", "key": "N"}
+{"ms": 3675831, "event": "capture", "name": "2-typed", "sha256": "d909db716c275d757823dbd5b52db9043be75687d147910ff3b9036b24b07817"}
+{"ms": 3675832, "event": "close window"}
+{"ms": 3677335, "event": "editor quit", "code": 0, "names_in_file": ["Lantern Abbey"]}

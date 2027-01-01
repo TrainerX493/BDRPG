@@ -192,42 +192,24 @@ enum Line {
     Wall,
     Door,
     Opening,
-    Generated,
 }
 
 /// Draw data for one reference revision and filter, in the reference's own cell units. The X and
 /// Z offsets are applied while drawing, so moving the reference across never rebuilds it. A
 /// height change does when the filter follows the active band, because it changes which
-/// reference heights land there; so does a new reference revision or Generated walls setting.
+/// reference heights land there; so does a new reference revision.
 #[derive(Default)]
 struct Plan {
-    key: Option<(MapId, u64, Option<Filter>, bool)>,
+    key: Option<(MapId, u64, Option<Filter>)>,
     floors: Vec<[[i64; 2]; 2]>,
     /// Footprint sides with no drawn floor across them, merged into straight runs.
     outline: Vec<[[i64; 2]; 2]>,
     lines: Vec<(Edge, Line)>,
     exact: BTreeSet<i32>,
-    generated: Option<GeneratedWalls>,
-}
-
-/// Only the wall edges are retained. The reference's compiled map is not kept in the session.
-struct GeneratedWalls {
-    key: (MapId, u64),
-    edges: Vec<Edge>,
-}
-
-impl GeneratedWalls {
-    fn read(key: (MapId, u64), map: &Dungeon) -> Self {
-        let compiled = map.compile();
-        Self {
-            key,
-            edges: compiled.generated_walls().keys().copied().collect(),
-        }
-    }
 }
 
 impl Plan {
-    fn rebuild(&mut self, key: (MapId, u64, Option<Filter>, bool), map: &Dungeon) {
+    fn rebuild(&mut self, key: (MapId, u64, Option<Filter>), map: &Dungeon) {
         if self.key == Some(key) {
             return;
         }
@@ -236,7 +218,7 @@ impl Plan {
         self.outline.clear();
         self.lines.clear();
         self.exact.clear();
-        let (reference, revision, filter, show_generated) = key;
+        let (_, _, filter) = key;
         let Some(filter) = filter else {
             return;
         };
@@ -315,26 +297,9 @@ impl Plan {
                     (edge, line)
                 }),
         );
-        if show_generated && map.exterior_walls() && !self.exact.is_empty() {
-            let wall_key = (reference, revision);
-            let generated = self
-                .generated
-                .get_or_insert_with(|| GeneratedWalls::read(wall_key, map));
-            if generated.key != wall_key {
-                *generated = GeneratedWalls::read(wall_key, map);
-            }
-            self.lines.extend(
-                generated
-                    .edges
-                    .iter()
-                    .copied()
-                    .filter(|edge| filter.shows(edge.level()))
-                    .map(|edge| (edge, Line::Generated)),
-            );
-        }
-        // One line per drawn side: an authored boundary wins over a generated wall.
-        self.lines
-            .sort_by_key(|&(edge, line)| (edge.endpoints(), line == Line::Generated));
+        // One line per drawn side. Keep the prior canonical order of stored boundaries
+        // when multiple exact elevations in the reference project to the same edge.
+        self.lines.sort_by_key(|&(edge, _)| edge.endpoints());
         self.lines.dedup_by_key(|(edge, _)| edge.endpoints());
     }
 }
@@ -429,8 +394,7 @@ impl Comparisons {
         lost
     }
 
-    /// The draw plan and the generated edges may be from different references. A hidden
-    /// comparison still counts until its settings are actually removed or replaced.
+    /// A hidden comparison still counts until its settings are actually removed or replaced.
     fn release_unreferenced(&mut self) {
         let by_map = &self.by_map;
         let used = |reference| {
@@ -440,21 +404,10 @@ impl Comparisons {
         };
         if self
             .plan
-            .generated
-            .as_ref()
-            .is_some_and(|walls| !used(walls.key.0))
-        {
-            self.plan.generated = None;
-        }
-        if self
-            .plan
             .key
             .is_some_and(|(reference, ..)| !used(reference))
         {
-            self.plan = Plan {
-                generated: self.plan.generated.take(),
-                ..Plan::default()
-            };
+            self.plan = Plan::default();
         }
     }
 
@@ -470,13 +423,11 @@ impl Comparisons {
     /// Prepare this frame's overlay and draw the reference floors' fill and hatching into
     /// `mesh`. Call it after the neighbor bands and before the active floors, so the active
     /// map's floors cover it. `level` is the elevation the Map View shows.
-    #[allow(clippy::too_many_arguments)]
     pub fn paint_under(
         &mut self,
         mesh: &mut Mesh,
         session: &Session,
         level: Elevation,
-        show_generated: bool,
         frame: Rect,
         view: crate::canvas::View,
         visible: Rect,
@@ -504,7 +455,6 @@ impl Comparisons {
                 settings.reference,
                 session.map_revision(settings.reference),
                 Some(filter),
-                show_generated && settings.boundaries && settings.opacity > 0,
             );
             self.plan.rebuild(key, map);
         }
@@ -598,7 +548,6 @@ impl Comparisons {
             let (a, b) = (to_screen(a), to_screen(b));
             match line {
                 Line::Wall => solid(mesh, a, b, width * 1.6, ink),
-                Line::Generated => dashed(mesh, a, b, width * 1.3, ink, view.zoom),
                 Line::Opening => dashed(mesh, a, b, width * 0.8, ink.gamma_multiply(0.8), 0.),
                 Line::Door => {
                     solid(mesh, a, a.lerp(b, 0.2), width * 2.2, ink);

@@ -1,0 +1,13 @@
+diff --git i/tests/edit_batches/replay.rs w/tests/edit_batches/replay.rs
+index ee863e67..1769c94a 100644
+--- i/tests/edit_batches/replay.rs
++++ w/tests/edit_batches/replay.rs
+@@ -604,7 +604,7 @@ fn reduce<T: Clone>(
+     // When supplied, report_failure already verified the exact enriched original twice.
+     let mut replays = if verified_original.is_some() { 2 } else { 0 };
+     let mut twice = |candidate: &[T]| -> Result<Probe, Stop> {
+-        if limit.saturating_sub(replays) < 2 {
++        if limit.saturating_sub(replays) < 1 {
+             return Err(Stop::BudgetExhausted);
+         }
+         let first = evaluate(candidate);

@@ -23,6 +23,7 @@ use bevy_egui::egui::{
     self, text::CCursorRange, vec2, Align, Button, Color32, Key, Layout, RichText, TextEdit,
 };
 pub(super) use diagnostics::Diagnostics;
+pub(crate) use diagnostics::Reachability;
 use editor_model::{BrushShape, BrushSize, FillMode, Tool};
 pub(crate) use elevation::{
     claim_elevation_click_text, click_text_start, escape_press, keyboard_edit,
@@ -70,13 +71,14 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
         Tool::Select,
         Key::M,
         "Select",
-        "Drag a rectangle to select floors and painted sides to copy, cut or delete",
+        "Drag a rectangle to select floors and sides to copy, cut or delete",
     ),
 ];
 
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
     let ctx = root.ctx();
+    editor.reachability.refresh(ctx, &editor.session);
     let move_allowed = root.is_enabled()
         && inventory::allowed(ctx, editor)
         && !ctx.text_edit_focused()
@@ -136,6 +138,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             menu_bar(ui, editor)
         })
         .inner;
+    let pasting_at_status = editor.canvas.selecting.pasting();
     egui::Panel::bottom("status").show(root, |ui| status(ui, editor));
 
     let mut open = editor.left_open;
@@ -267,8 +270,15 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
             }
         });
     });
+    // The status bar was drawn before the controls and held-right timer.
+    // Refresh it when those controls start or stop placement, even if the
+    // editor receives no further input (for example, on a long right hold).
+    if editor.canvas.selecting.pasting() != pasting_at_status {
+        root.ctx().request_repaint();
+    }
     elevation::restore_opening_click_focus_policy(root.ctx());
     // Tab switches and canvas edits happen after the dock.
+    editor.reachability.refresh(root.ctx(), &editor.session);
     if editor.play.sync(&editor.session) {
         root.ctx().request_repaint();
     }
@@ -383,8 +393,6 @@ fn menu_bar(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
             ui.separator();
             ui.checkbox(&mut editor.canvas.show_grid, "Grid")
                 .on_hover_text("The grid hides at overview zoom");
-            ui.checkbox(&mut editor.canvas.show_generated, "Generated walls")
-                .on_hover_text("Display only. Painted walls and the map’s exterior-wall setting are unchanged.");
             ui.checkbox(&mut editor.canvas.color_elevations, "Color by elevation")
                 .on_hover_text("Show floors at every height. The active band stays brighter. This doesn’t change what your brush edits.");
             ui.separator();
@@ -860,8 +868,8 @@ fn rename_field(ui: &mut egui::Ui, editor: &mut Editor) -> bool {
 }
 
 /// Keep the name being typed, as when its field loses focus. Something that replaces
-/// the draft, such as adding a map, runs before the field can see that.
-fn finish_rename(editor: &mut Editor) -> bool {
+/// the draft, such as adding a map or closing the window, runs before the field can see that.
+pub(crate) fn finish_rename(editor: &mut Editor) -> bool {
     let Some(rename) = editor.renaming.take() else {
         return true;
     };
@@ -1600,7 +1608,7 @@ fn select_options(
 ) {
     ui.checkbox(&mut filter.floors, "Floors");
     ui.checkbox(&mut filter.boundaries, "Walls, doors, openings")
-        .on_hover_text("Painted sides only. Generated exterior walls are never selected.");
+        .on_hover_text("Select walls, doors and openings, including automatically placed walls.");
     ui.separator();
     let mut range = selected_range.is_some();
     ui.selectable_value(&mut range, false, "Active elevation")
@@ -1660,8 +1668,14 @@ fn fill_options(ui: &mut egui::Ui, fill_mode: &mut FillMode) {
 
 fn status(ui: &mut egui::Ui, editor: &Editor) {
     let session = &editor.session;
+    // Explicit messages (including a refused placement or Stopped pasting)
+    // take priority. The instructions disappear as soon as pasting ends.
+    let notice = editor.message.as_deref().or_else(|| {
+        (editor.canvas.selecting.pasting() && session.clipboard().is_some())
+            .then_some(crate::selection::PASTE_INSTRUCTIONS)
+    });
     ui.horizontal(|ui| {
-        if !session.editable() && editor.message.is_some() {
+        if !session.editable() && notice.is_some() {
             ui.spacing_mut().item_spacing.x = 2.0;
         }
         // Lay out each label once. egui keeps the full text for hover and accessibility.
@@ -1699,7 +1713,7 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         // The refusal's own separator is left out here and taken from its share below, so the
         // other fields measure the same with or without a refused Reload.
         let gap = separator + 2.0 * ui.spacing().item_spacing.x;
-        let gaps = 3 + usize::from(warning.is_some()) + usize::from(editor.message.is_some());
+        let gaps = 3 + usize::from(warning.is_some()) + usize::from(notice.is_some());
         let fixed = width
             - gaps as f32 * gap
             - revision.size().x
@@ -1723,13 +1737,10 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
         // width. When space is tight, the REFUSAL_MIN floor (subject to the caps below)
         // can take some of the verdict's room so part of the refusal remains visible.
         const REFUSAL_MIN: f32 = 40.0;
-        let message_min = if editor.message.is_some() { 40.0 } else { 0.0 };
+        let message_min = if notice.is_some() { 40.0 } else { 0.0 };
         let details = fixed - map_min;
         let message_room = (details - 160.0).max(details * 0.55);
-        let message_alone = editor
-            .message
-            .as_ref()
-            .map_or(0.0, |msg| label(msg.clone(), message_room).size().x);
+        let message_alone = notice.map_or(0.0, |msg| label(msg.to_owned(), message_room).size().x);
         let verdict_alone = label(verdict.clone(), fixed - message_alone - map_min)
             .size()
             .x;
@@ -1747,9 +1758,9 @@ fn status(ui: &mut egui::Ui, editor: &Editor) {
             )
         });
         let remaining = fixed - refusal.as_ref().map_or(0.0, |r| gap + r.size().x);
-        let message = editor.message.as_ref().map(|msg| {
+        let message = notice.map(|msg| {
             label(
-                msg.clone(),
+                msg.to_owned(),
                 message_room.min(remaining - map_min).max(message_min),
             )
         });
@@ -2198,9 +2209,13 @@ mod tests {
                 let mut h = elevation_harness(root.path(), scale);
                 h.set_size(vec2(1068., 720.));
                 let s = &mut h.state_mut().session;
+                // The manual side press must author a wall on a vacant side, not
+                // be a no-op on an already placed exterior wall.
+                assert!(s.set_exterior_walls(false).unwrap());
                 s.begin_stroke((0.5, 0.5));
                 s.extend_stroke((0.5, 1.5));
                 assert!(s.finish_stroke().unwrap());
+                let revision = s.revision();
                 s.elevation = "-11.7".parse().unwrap();
                 s.tool = tool;
                 h.run();
@@ -2209,12 +2224,15 @@ mod tests {
                 let s = &h.state().session;
                 let tile = Cell::new(0, 0, 0);
                 let map = s.map().dungeon();
-                assert_eq!(s.revision(), 2);
+                assert_eq!(s.revision(), revision + 1);
                 assert_eq!(s.elevation, tile.level);
                 assert!(map.at(Cell::new(0, 1, 0)).is_some());
                 assert_eq!(map.at(tile).is_some(), tool == Tool::Wall);
                 if tool == Tool::Wall {
-                    assert!(map.boundaries().contains_key(&tile.edge(Side::North)));
+                    assert_eq!(
+                        map.boundaries()[&tile.edge(Side::North)].kind,
+                        bdrpg::dungeon::BoundaryKind::Wall
+                    );
                 }
             }
         }
@@ -2805,10 +2823,10 @@ mod tests {
         session.begin_stroke((0.5, 0.5));
         assert!(session.finish_stroke().unwrap());
         crate::authored_fixture::add_exact_stack_floor(session, ordinary, upper);
-        session.elevation = old;
-        session.tool = Tool::Wall;
-        session.begin_stroke((0.9, 0.5));
-        assert!(session.finish_stroke().unwrap());
+        let wall = session.map().dungeon().boundaries()[&ordinary.edge(Side::East)];
+        assert_eq!(wall.kind, BoundaryKind::Wall);
+        // The lower wall was automatically placed, while the raised floor was
+        // pasted without new walls. A typed height selects only the raised side.
         h.run();
 
         for (tool, expected) in [
@@ -2833,10 +2851,7 @@ mod tests {
             assert_eq!(session.elevation, upper);
             assert!(dungeon.at(ordinary).is_some());
             assert_eq!(dungeon.at(raised).is_some(), tool != Tool::Erase);
-            assert_eq!(
-                dungeon.boundaries()[&ordinary.edge(Side::East)].kind,
-                BoundaryKind::Wall
-            );
+            assert_eq!(dungeon.boundaries()[&ordinary.edge(Side::East)], wall);
             assert_eq!(
                 dungeon
                     .boundaries()
@@ -5302,12 +5317,64 @@ mod tests {
         assert!(!harness.state().canvas.color_elevations);
         harness.get_by_label("View").click();
         harness.run();
+        assert!(harness.query_by_label("Generated walls").is_none());
         harness.get_by_label("Color by elevation").click();
         harness.run();
         let editor = harness.state();
         assert!(editor.canvas.color_elevations);
-        assert!(editor.canvas.show_grid && editor.canvas.show_generated);
+        assert!(editor.canvas.show_grid);
         assert!(!editor.session.unsaved() && !editor.session.can_undo());
+    }
+
+    #[test]
+    fn auto_wall_changes_future_paint_not_existing_stored_sides() {
+        use bdrpg::dungeon::BoundaryKind;
+        use bdrpg::spatial::{Cell, Side};
+        let root = tempfile::tempdir().unwrap();
+        let mut h = elevation_harness(root.path(), 1.);
+        let first = Cell::new(0, 0, 0);
+        let second = Cell::new(1, 0, 0);
+        let point = tile_center(&h, first.x, first.z);
+        elevation_button(&mut h, point, true);
+        elevation_button(&mut h, point, false);
+        h.run();
+        let session = &h.state().session;
+        let before = session.map().dungeon().boundaries().clone();
+        let revision = session.revision();
+        assert_eq!(before.len(), 4);
+        for side in Side::ALL {
+            assert_eq!(before[&first.edge(side)].kind, BoundaryKind::Wall);
+        }
+
+        h.get_by_label("Auto Wall").click();
+        h.run();
+        let session = &h.state().session;
+        assert!(!session.map().dungeon().exterior_walls());
+        assert_eq!(session.map().dungeon().boundaries(), &before);
+        assert_eq!(session.revision(), revision + 1);
+        // Even with Auto Wall off, painting the new adjacent floor joins the
+        // newly shared wall. It creates no missing exterior walls of its own.
+        let point = tile_center(&h, second.x, second.z);
+        elevation_button(&mut h, point, true);
+        elevation_button(&mut h, point, false);
+        h.run();
+        let session = &mut h.state_mut().session;
+        let map = session.map().dungeon();
+        assert!(map.at(second).is_some());
+        assert_eq!(map.boundaries().len(), 3);
+        let shared = first.edge(Side::East);
+        assert!(!map.boundaries().contains_key(&shared));
+        for (&edge, wall) in before.iter().filter(|(edge, _)| **edge != shared) {
+            assert_eq!(&map.boundaries()[&edge], wall);
+        }
+        assert_eq!(session.revision(), revision + 2);
+        assert!(session.undo());
+        assert_eq!(session.map().dungeon().boundaries(), &before);
+        assert!(!session.map().dungeon().exterior_walls());
+        assert!(session.map().dungeon().at(second).is_none());
+        assert!(session.undo());
+        assert_eq!(session.map().dungeon().boundaries(), &before);
+        assert!(session.map().dungeon().exterior_walls());
     }
 
     #[test]
@@ -5358,7 +5425,7 @@ mod tests {
             let name = harness.get_by_label(NAME);
             assert_eq!(name.rect().left_top(), short.left_top());
             assert_eq!(name.rect().height(), short.height());
-            for (key, value) in [("Map", "1"), ("Tile Spaces", "16"), ("Boundaries", "0")] {
+            for (key, value) in [("Map", "1"), ("Tile Spaces", "16"), ("Boundaries", "34")] {
                 let key = harness.get_by_label(key).rect();
                 let value = harness.get_by_role_and_label(Role::Label, value).rect();
                 assert!(key.right() < value.left() && value.right() <= size.x);

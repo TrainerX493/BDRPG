@@ -1,7 +1,7 @@
 //! Rectangle selection and the structural clipboard (S6, #46).
 //!
 //! A [`Clipboard`] holds floors and authored boundaries, and the directed portals whose two
-//! endpoint floors are both copied. Generated walls, portals with an endpoint outside the copy,
+//! endpoint floors are both copied. Portals with an endpoint outside the copy,
 //! custom layout surfaces, anchors and the map's Start are left out. Its coordinates are relative
 //! to the copied frame's north-west corner, and heights are relative to the lowest copied floor
 //! or side, so the same value can be placed on any map at any height.
@@ -109,7 +109,7 @@ impl Contents {
 
 impl Selection {
     /// Floors whose cell is inside the area, and painted sides inside it or on its perimeter,
-    /// at the selected heights. Generated walls are not records, so they are never selected.
+    /// at the selected heights. All saved boundaries use the same selection rule.
     pub fn contents(&self, map: &Dungeon, active: Elevation) -> Contents {
         let level = |level| self.levels.contains(active, level);
         let floors = if self.filter.floors {
@@ -524,7 +524,10 @@ impl Clipboard {
             let state = if !editable_elevation(edge.level()) {
                 problems.push(Problem::NotEditable(cells[0].0));
                 SideState::Blocked
-            } else if existing == Some(boundary.kind) {
+            } else if existing == Some(boundary.kind)
+                || (boundary.kind == BoundaryKind::Wall
+                    && matches!(existing, Some(BoundaryKind::Door | BoundaryKind::Opening)))
+            {
                 SideState::Kept
             } else if existing.is_some() {
                 problems.push(Problem::EdgeOccupied(edge));
@@ -535,7 +538,15 @@ impl Clipboard {
             } else {
                 SideState::New
             };
-            boundaries.push((edge, boundary.kind, state));
+            // A kept side is the existing authored object, not a ghost of the
+            // copied kind. In particular, a skipped Wall must show the Door or
+            // Opening which will remain on the map.
+            let kind = if state == SideState::Kept {
+                existing.expect("a kept side exists")
+            } else {
+                boundary.kind
+            };
+            boundaries.push((edge, kind, state));
             let (Some((node, side)), SideState::New) = (owner, state) else {
                 continue;
             };
@@ -623,7 +634,8 @@ fn boundary_at(
 pub enum SideState {
     /// A new painted side with a fresh ID.
     New,
-    /// The map already has the same kind of side there, so it stays as it is.
+    /// A matching side, or a Door or Opening protected from a copied Wall,
+    /// already exists and stays as it is.
     Kept,
     Blocked,
 }
@@ -669,6 +681,8 @@ pub struct Placement {
     pub level: Elevation,
     /// Each destination cell, and whether it is free.
     pub floors: Vec<(Cell, bool)>,
+    /// Destination sides and their preview kinds. For Kept, the kind is the
+    /// existing authored side's kind, which can differ from the copied Wall.
     pub boundaries: Vec<(Edge, BoundaryKind, SideState)>,
     pub problems: Vec<Problem>,
     edits: Vec<Edit>,

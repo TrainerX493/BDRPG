@@ -180,8 +180,10 @@ fn ask_path(editor: &mut Editor, purpose: Purpose, error: Option<String>) {
     });
 }
 
-/// Ask about unsaved changes first, when there are any.
+/// Ask about unsaved changes first, when there are any. A map name still being typed is one: the
+/// window can close without its field losing the focus.
 pub fn request(editor: &mut Editor, after: After) {
+    crate::workspace::finish_rename(editor);
     if editor.session.unsaved() {
         editor.ask(Dialog::Unsaved(after));
     } else {

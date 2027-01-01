@@ -59,10 +59,6 @@ impl Refusal {
         }
     }
 
-    fn exterior(direction: Side) -> Self {
-        Self::step(direction, "exterior wall")
-    }
-
     fn boundary(direction: Side, edge: Edge, boundary: Boundary) -> Self {
         let reason = format!("blocked by {:?} #{}", boundary.kind, boundary.id.0);
         Self {
@@ -101,9 +97,6 @@ fn explain_missing_route(map: &CompiledMap, node: NodeId, side: Side) -> Option<
             side,
             "elevation difference exceeds step limit",
         ));
-    }
-    if map.generated_walls().contains_key(&edge) {
-        return Some(Refusal::exterior(side));
     }
     let mut across = from.neighbor(side)?;
     let mut walls = map.boundaries().iter().filter(|p| {
@@ -175,7 +168,6 @@ impl Player {
                     .map(|b| Refusal::boundary(direction, edge, b))
                     .unwrap_or_else(|| refuse("wall or door blocks the way"))
             }
-            FollowError::Blocked(Obstruction::GeneratedWall(_)) => Refusal::exterior(direction),
             FollowError::Blocked(Obstruction::Surface(surface)) => {
                 Refusal::surface(direction, surface)
             }
@@ -270,7 +262,7 @@ mod tests {
             };
             let doorway = room.edited(&[Edit::SetBoundary(HOME, side, door)]).unwrap();
             for (dungeon, reason, blocker) in [
-                (&room, "exterior wall", None),
+                (&room, "no path this way", None),
                 (
                     &painted,
                     "blocked by Wall #1",
@@ -309,7 +301,7 @@ mod tests {
     }
 
     #[test]
-    fn ordinary_rise_refusal_outranks_a_generated_wall_and_accepts_equality() {
+    fn ordinary_rise_refusal_and_equality_ignore_auto_wall_preference() {
         for exterior in [false, true] {
             for ticks in [70, 71, -70, -71] {
                 let target = NodeId(2);
@@ -407,23 +399,25 @@ mod tests {
                 Edit::Paint(NodeId(3), Cell::new(0, 0, 0)),
             ])
             .unwrap();
-        for (edit, reason, blocker) in [
-            (Edit::SetExteriorWalls(true), "exterior wall", None),
-            (
-                Edit::SetBoundary(NodeId(3), North, WALL),
-                "blocked by Wall #1",
-                Some(Blocker::Boundary(Cell::new(0, 0, 0).edge(North), WALL)),
-            ),
-        ] {
+        for auto_wall in [false, true] {
             let map = hall
-                .edited(&[edit, Edit::SetBoundary(HOME, North, door)])
+                .edited(&[
+                    Edit::SetExteriorWalls(auto_wall),
+                    Edit::SetBoundary(NodeId(3), North, WALL),
+                    Edit::SetBoundary(HOME, North, door),
+                ])
                 .unwrap()
                 .compile_with_ordinary_step_mm(250);
             assert_eq!(
                 map.links()[&LinkId::Neighbor(HOME, NodeId(2))].travel,
                 Travel::Door(door.id)
             );
-            check_contact(&map, Forward, reason, blocker);
+            check_contact(
+                &map,
+                Forward,
+                "blocked by Wall #1",
+                Some(Blocker::Boundary(Cell::new(0, 0, 0).edge(North), WALL)),
+            );
         }
     }
 

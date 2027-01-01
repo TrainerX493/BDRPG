@@ -3,6 +3,7 @@ use crate::canvas::View;
 use crate::dialogs::Dialog;
 use crate::elevation::display_elevation;
 use crate::Editor;
+use bdrpg::dungeon::BoundaryKind;
 use bdrpg::project::MapId;
 use bdrpg::spatial::{Edge, Elevation};
 use bevy_egui::egui::{self, pos2, vec2, Align, Align2, Color32, FontId, Mesh, Rect, Stroke};
@@ -18,6 +19,9 @@ const SELECTED_SIDE: Color32 = Color32::from_rgb(246, 152, 60);
 const PASTE: Color32 = Color32::from_rgb(110, 214, 120);
 const BLOCKED: Color32 = Color32::from_rgb(236, 88, 88);
 const LABEL_BACK: Color32 = Color32::from_rgb(24, 26, 31);
+/// A placement hint is live UI, not a persistent last-action notice.
+pub(crate) const PASTE_INSTRUCTIONS: &str =
+    "Click to place. Right-click or R turns it, H mirrors it, hold right-click 1.2 s, Ctrl+V or Esc stops pasting";
 /// Per-cell dashed outlines would cost too much past this many floors.
 const DASHED_CELLS: usize = 400;
 
@@ -248,7 +252,7 @@ impl Selecting {
             view.to_world(frame, frame.max),
         );
         let thickness = (0.1 * view.zoom).max(2.0);
-        let side = |mesh: &mut Mesh, edge: Edge, color: Color32, width: f32| {
+        let side = |mesh: &mut Mesh, edge: Edge, color: Color32, width: f32, span: [f32; 2]| {
             let [[ax, az], [bx, bz]] = edge.endpoints();
             let (a, b) = (pos2(ax as f32, az as f32), pos2(bx as f32, bz as f32));
             if !Rect::from_two_pos(a, b).expand(1.).intersects(visible) {
@@ -260,7 +264,10 @@ impl Selecting {
             } else {
                 vec2(0., width / 2.)
             };
-            mesh.add_colored_rect(Rect::from_two_pos(a, b).expand2(half), color);
+            mesh.add_colored_rect(
+                Rect::from_two_pos(a.lerp(b, span[0]), a.lerp(b, span[1])).expand2(half),
+                color,
+            );
         };
         let mut mesh = Mesh::default();
         // Drawn after the dashed outlines, which would otherwise hide the pasted sides.
@@ -275,7 +282,7 @@ impl Selecting {
                 }
             }
             for &edge in &summary.contents.boundaries {
-                side(&mut mesh, edge, SELECTED_SIDE, thickness * 1.2);
+                side(&mut mesh, edge, SELECTED_SIDE, thickness * 1.2, [0., 1.]);
             }
             let area = area_rect(summary.selection.area);
             dashes.push((rect(area), MARQUEE));
@@ -319,7 +326,7 @@ impl Selecting {
                         dashes.push((rect(world).shrink(1.), color));
                     }
                 }
-                for &(edge, _, state) in &placement.boundaries {
+                for &(edge, kind, state) in &placement.boundaries {
                     // The copied sides keep the selection's orange so they read as walls and
                     // doors over the dashed floors. A side already in place is kept, not added.
                     let color = match state {
@@ -327,7 +334,23 @@ impl Selecting {
                         SideState::Kept => SELECTED_SIDE.gamma_multiply(0.45),
                         SideState::Blocked => BLOCKED,
                     };
-                    side(&mut sides, edge, color, thickness * 1.4);
+                    let width = thickness * 1.4;
+                    let thin = (width * 0.5).max(1.5);
+                    // A kept ghost follows the actual retained side's shape;
+                    // a copied Wall must not draw a solid bar over a Door or
+                    // Opening which will stay in place. The new/clash ghosts
+                    // keep their ordinary selection silhouette.
+                    match (state, kind) {
+                        (SideState::Kept, BoundaryKind::Door) => {
+                            side(&mut sides, edge, color, width, [0., 0.2]);
+                            side(&mut sides, edge, color, width, [0.8, 1.]);
+                            side(&mut sides, edge, color, thin, [0.2, 0.8]);
+                        }
+                        (SideState::Kept, BoundaryKind::Opening) => {
+                            side(&mut sides, edge, color, thin, [0., 1.]);
+                        }
+                        _ => side(&mut sides, edge, color, width, [0., 1.]),
+                    }
                     let [[ax, az], [bx, bz]] = edge.endpoints();
                     bounds = bounds.union(Rect::from_two_pos(
                         pos2(ax as f32, az as f32),
@@ -596,10 +619,9 @@ pub fn paste(editor: &mut Editor) {
         .canvas
         .change_mode(&mut editor.session, crate::canvas::MapMode::Pencil);
     editor.canvas.selecting.start_pasting();
-    editor.message = Some(
-        "Click to place. Right-click or R turns it, H mirrors it, hold right-click 1.2 s, Ctrl+V or Esc stops pasting"
-            .into(),
-    );
+    // The status bar derives the placement hint from the active mode. Clear
+    // the previous notice so a fresh Paste shows it immediately.
+    editor.message = None;
 }
 
 /// Commit a paste where the preview shows it.
@@ -612,9 +634,7 @@ pub fn place(
     selecting.placement = None;
     match session.paste(origin) {
         Ok(true) => None,
-        Ok(false) => {
-            Some("Nothing to add there: everything in the copy is already in place".into())
-        }
+        Ok(false) => Some("Nothing to add there: existing sides are kept".into()),
         Err(PasteError::Empty) => Some("Copy or cut a selection first".into()),
         Err(PasteError::Blocked(problem)) => {
             Some(format!("Can't paste there: {}", paste_problem(problem)))

@@ -116,7 +116,7 @@ fn invalid_second_map_future_schema_and_malformed_files_are_rejected() {
     let valid: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     for (pointer, value) in [
         ("/format", json!("workshop")),
-        ("/project_version", json!(3)),
+        ("/project_version", json!(4)),
         ("/last_map_id", json!(1)),
         ("/maps/1/id", json!(1)),
         ("/maps/1/id", json!(0)),
@@ -393,47 +393,54 @@ fn read_only_directory_refuses_save_and_keeps_the_manifest() {
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
 }
 
-/// `project_version` 1 held every map schema before this format.
+/// Both earlier native formats are refused before their map records are decoded.
 #[test]
 fn projects_from_earlier_versions_are_refused_and_left_alone() {
-    let sample: Value =
-        serde_json::from_slice(include_bytes!("../fixtures/earlier-project.json")).unwrap();
-    let mut broken = sample.clone();
-    broken["maps"][0]["records"] = json!("unreadable");
-    for (earlier, case) in [(sample, "whole"), (broken, "broken")] {
-        let bytes = serde_json::to_vec(&earlier).unwrap();
-        let dir = TestDir::new();
-        let manifest = dir.0.join("project.json");
-        fs::write(&manifest, &bytes).unwrap();
-        for opened in [
-            Project::open(&dir.0),
-            Project::open_bound(&dir.0).map(|(project, _)| project),
-        ] {
-            let err = opened.unwrap_err();
-            assert_eq!(err.kind(), ErrorKind::InvalidData);
-            assert_eq!(
-                err.to_string(),
-                "an earlier version of BDRPG saved this project (version 1); this build opens \
-                 only version 2",
-                "{case}"
-            );
+    let cases = [
+        (
+            1,
+            include_bytes!("../fixtures/earlier-project.json").as_slice(),
+        ),
+        (2, include_bytes!("../fixtures/project-v2.json").as_slice()),
+    ];
+    for (version, whole) in cases {
+        // Even a recognizable earlier header with unreadable records is not a recovery case.
+        let broken = format!(
+            r#"{{"format":"bendy-dungeon-project","project_version":{version},"maps":[{{"records":"unreadable"}}]}}"#
+        );
+        for (bytes, case) in [(whole, "whole"), (broken.as_bytes(), "broken")] {
+            let dir = TestDir::new();
+            let manifest = dir.0.join("project.json");
+            fs::write(&manifest, bytes).unwrap();
+            for opened in [
+                Project::open(&dir.0),
+                Project::open_bound(&dir.0).map(|(project, _)| project),
+            ] {
+                let err = opened.unwrap_err();
+                assert_eq!(err.kind(), ErrorKind::InvalidData);
+                assert_eq!(
+                    err.to_string(),
+                    format!("an earlier version of BDRPG saved this project (version {version}); this build opens only version 3"),
+                    "version {version}, {case}"
+                );
+            }
+            // Save As can keep a damaged file and take its place. It never takes this one's.
+            for refused in [
+                Found::look(&dir.0).map(drop),
+                full_sample().save(&dir.0).map(drop),
+            ] {
+                let Err(SaveError::BeforeReplace(err)) = refused else {
+                    panic!("version {version}, {case}: an earlier project can be replaced");
+                };
+                assert!(err.to_string().contains("choose another folder"), "{err}");
+            }
+            assert!(matches!(
+                full_sample().save_as(&dir.0, Found::Nothing),
+                Err(SaveError::Changed)
+            ));
+            assert_eq!(fs::read(&manifest).unwrap(), bytes);
+            assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
         }
-        // Save As can keep a damaged file and take its place. It never takes this one's.
-        for refused in [
-            Found::look(&dir.0).map(drop),
-            full_sample().save(&dir.0).map(drop),
-        ] {
-            let Err(SaveError::BeforeReplace(err)) = refused else {
-                panic!("{case}: an earlier project can be replaced");
-            };
-            assert!(err.to_string().contains("choose another folder"), "{err}");
-        }
-        assert!(matches!(
-            full_sample().save_as(&dir.0, Found::Nothing),
-            Err(SaveError::Changed)
-        ));
-        assert_eq!(fs::read(&manifest).unwrap(), bytes);
-        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
     }
 }
 
@@ -441,7 +448,7 @@ fn projects_from_earlier_versions_are_refused_and_left_alone() {
 #[test]
 fn the_pinned_project_file_opens_as_written_and_saves_unchanged() {
     use bdrpg::navigation::{LinkId, Travel};
-    let pinned = include_str!("../fixtures/project-v2.json");
+    let pinned = include_str!("../fixtures/project-v3.json");
     let dir = TestDir::new();
     let path = dir.0.join("project.json");
     fs::write(&path, pinned).unwrap();
@@ -470,7 +477,28 @@ fn the_pinned_project_file_opens_as_written_and_saves_unchanged() {
     assert_eq!(map.start_facing(), Some(Side::East));
     let surface = map.layout().custom_surfaces()[&SurfaceId(3)];
     assert_eq!(surface.level.tenths(), 15);
+    // All three record kinds keep their IDs. An intentionally unassigned west
+    // side remains absent on load even with the future Auto Wall preference on.
+    assert!(map.exterior_walls());
+    let first = map.floors()[&NodeId(21)];
+    for (side, id, kind) in [
+        (Side::North, 32, BoundaryKind::Wall),
+        (Side::East, 31, BoundaryKind::Door),
+        (Side::South, 33, BoundaryKind::Opening),
+    ] {
+        assert_eq!(
+            map.boundaries()[&first.edge(side)],
+            Boundary {
+                id: BoundaryId(id),
+                kind
+            }
+        );
+    }
+    assert_eq!(map.boundaries().len(), 3);
+    assert!(!map.boundaries().contains_key(&first.edge(Side::West)));
+    assert_eq!(map.next_boundary_id(), Some(BoundaryId(34)));
     let compiled = map.compile();
+    assert_eq!(compiled.boundaries().len(), 3);
     assert!(compiled.ramps().contains_key(&(NodeId(23), NodeId(22))));
     for (id, travel, to) in [
         (
@@ -488,6 +516,13 @@ fn the_pinned_project_file_opens_as_written_and_saves_unchanged() {
         assert_eq!(compiled.links()[&id].travel, travel);
         assert_eq!(compiled.links()[&id].to, NodeId(to));
     }
+    // A second open and Save must neither materialize a boundary nor erase the Opening.
+    let (reopened, mut rebound) = Project::open_bound(&dir.0).unwrap();
+    let repeated = reopened.maps()[&MapId(9)].dungeon();
+    assert_eq!(repeated.records(), map.records());
+    assert_eq!(repeated.compile(), compiled);
+    reopened.save_bound(&mut rebound).unwrap();
+    assert_eq!(fs::read_to_string(&path).unwrap(), pinned);
     // The file has used up map 10, tile 9007199254740993, surface 9 and anchor 4.
     assert_eq!(map.next_node_id(), Some(NodeId(9_007_199_254_740_994)));
     assert_eq!(map.layout().next_surface_id(), Some(SurfaceId(10)));
@@ -525,10 +560,10 @@ fn unreadable_manifests() -> [Vec<u8>; 3] {
     let dir = TestDir::new();
     sample().save(&dir.0).unwrap();
     let valid = fs::read(dir.0.join("project.json")).unwrap();
-    let newer = br#"{"format": "bendy-dungeon-project", "project_version": 3, "regions": []}"#;
+    let newer = br#"{"format": "bendy-dungeon-project", "project_version": 4, "regions": []}"#;
     [
         valid[..valid.len() / 2].to_vec(),
-        br#"{"format": "bendy-dungeon-project", "project_version": 2,,}"#.to_vec(),
+        br#"{"format": "bendy-dungeon-project", "project_version": 3,,}"#.to_vec(),
         newer.to_vec(),
     ]
 }
@@ -571,11 +606,11 @@ fn save_over_an_unreadable_manifest_names_the_file_and_the_problem() {
     );
     let (problem, message) = refusal(&newer);
     assert!(
-        matches!(problem, ManifestProblem::UnsupportedProjectVersion(3)),
+        matches!(problem, ManifestProblem::UnsupportedProjectVersion(4)),
         "{message}"
     );
     assert!(
-        message.contains(": project version 3 is not supported"),
+        message.contains(": project version 4 is not supported"),
         "{message}"
     );
     let mut data: Value = serde_json::from_slice(&valid_manifest()).unwrap();
@@ -793,16 +828,20 @@ fn a_path_that_fits_the_folder_but_not_its_file_leaves_no_folder() {
 
 #[test]
 fn an_earlier_project_with_broken_json_is_unreadable_and_kept() {
-    let root = TestDir::new();
-    let path = root.0.join("project.json");
-    let earlier = include_bytes!("../fixtures/earlier-project.json");
-    let damaged = &earlier[..earlier.len() / 2];
-    fs::write(&path, damaged).unwrap();
-    assert!(matches!(
-        sample().save(&root.0),
-        Err(SaveError::Unreadable(_))
-    ));
-    assert_eq!(fs::read(&path).unwrap(), damaged);
-    let kept = recover(&sample(), &root.0).unwrap().expect("a sidecar");
-    assert_eq!(fs::read(kept).unwrap(), damaged);
+    for earlier in [
+        include_bytes!("../fixtures/earlier-project.json").as_slice(),
+        include_bytes!("../fixtures/project-v2.json").as_slice(),
+    ] {
+        let root = TestDir::new();
+        let path = root.0.join("project.json");
+        let damaged = &earlier[..earlier.len() / 2];
+        fs::write(&path, damaged).unwrap();
+        assert!(matches!(
+            sample().save(&root.0),
+            Err(SaveError::Unreadable(_))
+        ));
+        assert_eq!(fs::read(&path).unwrap(), damaged);
+        let kept = recover(&sample(), &root.0).unwrap().expect("a sidecar");
+        assert_eq!(fs::read(kept).unwrap(), damaged);
+    }
 }

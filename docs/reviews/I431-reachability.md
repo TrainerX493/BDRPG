@@ -1,0 +1,28 @@
+# I431 · Native reachability in Diagnostics
+
+[Issue #431](https://github.com/TrainerX493/BDRPG/issues/431) / [PR #432](https://github.com/TrainerX493/BDRPG/pull/432), Master §11. Existing CLI replay algorithm reused; no route, navigation/collision, model/persistence or signed proof changes.
+
+## Review rounds
+
+| Round / reviewed product | Verdict and report |
+|---|---|
+| R1 core `ea98c05c` | [Scoped PASS](https://github.com/TrainerX493/BDRPG/pull/432#issuecomment-8246151049), zero findings, CLI compatibility and cancellation. |
+| R1 desktop `ea98c05c` | [CHANGES REQUIRED](https://github.com/TrainerX493/BDRPG/pull/432#issuecomment-8246154402): M1 stale header action identity; L1 narrow header. |
+| R1b `880074cc` | [CHANGES REQUIRED](https://github.com/TrainerX493/BDRPG/pull/432#issuecomment-8246210616): M1 resolved; L1 still clipped. All four hosted suites failed only the narrow regression (714/715 default, 720/721 remote). |
+| R1c `3a6cf22f` | [Scoped PASS](https://github.com/TrainerX493/BDRPG/pull/432#issuecomment-8246242809): compact horizontal margins/spacing/padding, same strict test. No remaining findings. |
+| R1c independent actual execution | [PASS](https://github.com/TrainerX493/BDRPG/pull/432#issuecomment-8246997420), exact trial below; actual required gates. |
+| R1c completed receipts | [PASS](https://github.com/TrainerX493/BDRPG/pull/432#issuecomment-8246563731), hosted and local preflight/release, identical narrow-test negative. |
+| R1c writer and controls | [PASS](https://github.com/TrainerX493/BDRPG/pull/432#issuecomment-8246861288), 34 sealed stages, 9 distinct actual compiled negative controls, exact positive counterparts and private same-trial seed provenance. |
+| R1c native receipts | [PASS](https://github.com/TrainerX493/BDRPG/pull/432#issuecomment-8246991578), 743 file hashes, 205 actual input/ACK pairs, 154 captures, long worker and last stock. |
+
+M1: distinct semantic buttons and observed map/revision/project/request epochs prevent old Cancel or Analyze releases/focus retargeting a new action; stale results and obsolete workers remain fail-closed. L1: min-width compact header budgets real outer panel margin; readable caption and typed compact problem labels retain full accessible descriptions. Both fixed and independently reinspected. No open Critical/High/Medium/Low finding or deferral.
+
+## Verified product and evidence
+
+Product `3a6cf22f90a126fbd357033bcba74a7cb3375d2a`, master `c7e08db03e83b23fba3eae8684d30a223bd1f993`, actual clean trial `90ef64cd68e352ac311372381f0d91d3cbaf9446`, tree `b6d4ead0cffecd7d9656bf6a27485f579b9fd8b8`. Candidate binary SHA-256 `01c7ebefba9359208242c303bd93b5b32e20d7b6f600c3fca098b9a288ce6735`, embedded exact trial. All 12 actual hosted push/trial jobs green: 412 root passed/13 ignored per profile, Chromium 3, Desktop 715 default/721 remote/715 release + standard native. [PR Verify](https://github.com/TrainerX493/BDRPG/actions/runs/52914603200), [PR Desktop](https://github.com/TrainerX493/BDRPG/actions/runs/52914603226), [push Verify](https://github.com/TrainerX493/BDRPG/actions/runs/52914594679), [push Desktop](https://github.com/TrainerX493/BDRPG/actions/runs/52914594651). Pinned local formatting and all five standalone types, normal cold release (6m31s compiler), actual manual 715 desktop tests + 12 input probes/isolated portal, 15/15 root reachability tests and CLI, 10/10 compiled intended failure controls (nine actual private mutants, one actual historical identical-test narrow failure against sole implementation reversal). No gate waiver or duplicate narrow mutation.
+
+[Compact pinned actual evidence, exact synthetic fixtures, selected PNGs, traces, control patches and raw receipt digests](https://github.com/TrainerX493/BDRPG/tree/e9d8f48497380e4fae0d310a273507635ae30aae/pr-432). Actual named report reachable 3/5, unreachable #3/#5, no return #4; typed stacked IDs #3/-0.03 and #4/0.81 with independent Inspector and frame. Four same-host actual Links-on before/after paired captures (1280×720 @1/@1.5 and 1366×768 @1/@1.5), changed pixels confined to header 2196/3571/2196/5148. Historical actual #427 binary qualified *only* for Diagnostics without rename/close, not rebuilt master. First 1280@1.5 overlay toggle missed; actual narrow-links pair credited. Histor. 1366@1.5 accidental calibration paint not credited; valid pre-drag pairs used. Candidate accidental wide-divider calibration paint undone, then valid full report. Original raw receipts retained; actual report/inspection witnesses valid.
+
+15,479-space winding route: actual worker active through pan +90/-60 px, Cancel then no workers/no rerun, explicit second worker invalidated by map switch and no stale return. Final unmodified stock last: direct exit0, passed at 5-preview, exactly one saved floor #4, paint/pan/zoom widths 27/27/33, Up and Right 38 samples each with zero blanks. Initial metadata-only synthetic fixture rejected correctly; corrected fixture map records identical. Stock postprocessor selected wrong trace event after successful driver; independently reconciled actual exit, hashes, model, samples without repeat. Native OS project reopen, paused actor/clipboard and detailed batched ownership distinguished from compiled routed tests; owner hardware not claimed.
+
+**Integration:** all product review findings and actual checks closed. Exact final docs-only checkout/merge trial CI must still be verified; this summary does not change tested runtime/test inputs. Managing agent integrates only on final applicable green checks and current master, then records checkpoint `checkpoint/i431-reachability` and closure.

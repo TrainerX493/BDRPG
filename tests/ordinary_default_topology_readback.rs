@@ -2,13 +2,15 @@
 #![cfg(not(target_family = "wasm"))]
 
 mod common;
+#[path = "../fixtures/explicit_perimeter.rs"]
+mod explicit_perimeter;
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::navigation::{CompiledMap, Link, LinkId, Travel};
 use bdrpg::project::Project;
 use bdrpg::spatial::{Cell, Elevation, Side};
 use common::TestDir;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 // Authored projections and independent checked expected records from
 // verification/ordinary-default-162/checks.bend. Coordinates are x=0;
@@ -22,8 +24,9 @@ const CHAIN_03: &[(u64, u64)] = &[(11, 37), (37, 11), (37, 92), (92, 37)];
 const CHAIN_07: &[(u64, u64)] = &[(211, 237), (237, 211), (237, 292), (292, 237)];
 const UNRELATED_PAIR: &[(u64, u64)] = &[(237, 292), (292, 237)];
 
+/// Above the numbers of the outer walls.
 const WALL: Boundary = Boundary {
-    id: BoundaryId(1),
+    id: BoundaryId(100),
     kind: BoundaryKind::Wall,
 };
 
@@ -35,20 +38,25 @@ fn site(z: i32, ticks: i32) -> Cell {
     }
 }
 
-/// A map of these floors with automatic walls, saved and opened again.
+/// A map of these floors with Auto Wall on and the outer walls that it paints, saved and opened
+/// again.
 fn saved(rows: &[(u64, i32, i32)]) -> Dungeon {
     let mut edits = vec![Edit::SetExteriorWalls(true)];
     edits.extend(
         rows.iter()
             .map(|&(id, z, ticks)| Edit::Paint(NodeId(id), site(z, ticks))),
     );
+    let map = walled(&Dungeon::default().edited(&edits).unwrap());
     let mut project = Project::default();
-    let id = project
-        .add_map("Steps".into(), Dungeon::default().edited(&edits).unwrap())
-        .unwrap();
+    let id = project.add_map("Steps".into(), map).unwrap();
     let dir = TestDir::new();
     project.save(&dir.0).unwrap();
     Project::open(&dir.0).unwrap().maps()[&id].dungeon().clone()
+}
+
+/// With a wall on every side that has no floor within 0.7.
+fn walled(map: &Dungeon) -> Dungeon {
+    explicit_perimeter::with_perimeter(map, 70)
 }
 
 fn authored(label: &str, dungeon: &Dungeon, rows: &[(u64, i32, i32)], wall: Option<(u64, Side)>) {
@@ -67,17 +75,32 @@ fn authored(label: &str, dungeon: &Dungeon, rows: &[(u64, i32, i32)], wall: Opti
     assert!(dungeon.transitions().is_empty(), "{label}");
     assert!(dungeon.smooth_uphill_tiles().next().is_none(), "{label}");
 
-    let expected_wall = wall.map(|(node, face)| (expected[&NodeId(node)].edge(face), WALL));
-    let actual_walls = dungeon
-        .boundaries()
-        .iter()
-        .map(|(&edge, &boundary)| (edge, boundary))
-        .collect::<Vec<_>>();
-    assert_eq!(
-        actual_walls,
-        expected_wall.into_iter().collect::<Vec<_>>(),
-        "{label}: authored boundary"
+    // East and west there is nothing. North and south there can be the next step.
+    let step = |z, ticks: i32| {
+        let mut rows = rows.iter();
+        rows.any(|&(_, at, other)| at == z && ticks.abs_diff(other) <= 70)
+    };
+    let mut expected_walls = BTreeSet::new();
+    for &(_, z, ticks) in rows {
+        let ends = [(Side::North, z - 1), (Side::South, z + 1)];
+        let ends = ends.into_iter().filter(|&(_, z)| !step(z, ticks));
+        let outer = [Side::East, Side::West].into_iter();
+        for face in outer.chain(ends.map(|(face, _)| face)) {
+            expected_walls.insert(site(z, ticks).edge(face));
+        }
+    }
+    let boundaries = dungeon.boundaries();
+    if let Some((node, face)) = wall {
+        let edge = expected[&NodeId(node)].edge(face);
+        assert_eq!(boundaries.get(&edge), Some(&WALL), "{label}: authored wall");
+        assert!(expected_walls.insert(edge), "{label}: an inner side");
+    }
+    assert!(
+        boundaries.iter().map(|(&edge, _)| edge).eq(expected_walls),
+        "{label}: authored sides"
     );
+    let mut kinds = boundaries.iter().map(|(_, side)| side.kind);
+    assert!(kinds.all(|kind| kind == BoundaryKind::Wall), "{label}");
 }
 
 fn graph(label: &str, compiled: &CompiledMap, predicted: &[(u64, u64)]) {
@@ -127,6 +150,7 @@ fn exact_ordinary_default_topology_matches_checked_bend_cases() {
             Edit::Move(NodeId(237), site(1, 71)),
         ])
         .unwrap();
+    let above = walled(&above);
     authored("ord_above_cap_refused", &above, ABOVE_CAP, None);
     graph("ord_above_cap_refused", &above.compile(), &[]);
 
@@ -136,19 +160,20 @@ fn exact_ordinary_default_topology_matches_checked_bend_cases() {
         ("ord_lower_wall", 211, Side::North),
         ("ord_upper_wall", 237, Side::South),
     ] {
-        let walled = steps07
+        let shut = steps07
             .edited(&[Edit::SetBoundary(NodeId(node), face, WALL)])
             .unwrap();
-        authored(label, &walled, STEPS_07, Some((node, face)));
-        graph(label, &walled.compile(), UNRELATED_PAIR);
+        authored(label, &shut, STEPS_07, Some((node, face)));
+        graph(label, &shut.compile(), UNRELATED_PAIR);
     }
 
     // An explicit 250 mm graph allowance is 10 exact ticks at this fixture's
     // 250 mm elevation increment. It is not the current default or a change
-    // to the stored step size.
-    graph(
-        "ord_explicit_lower",
-        &steps03.compile_with_ordinary_step_mm(250),
-        &[],
-    );
+    // to the stored step size. With and without walls on the steps that it refuses.
+    let lower = explicit_perimeter::with_perimeter(steps03, 10);
+    assert_eq!(lower.boundaries().len(), steps03.boundaries().len() + 4);
+    for map in [steps03, &lower] {
+        let compiled = map.compile_with_ordinary_step_mm(250);
+        graph("ord_explicit_lower", &compiled, &[]);
+    }
 }
