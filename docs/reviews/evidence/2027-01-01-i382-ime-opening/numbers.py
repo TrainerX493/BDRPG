@@ -1,5 +1,5 @@
 """#382 matched actual ordinary numeric control behavior, not OS IME/coalesced timing."""
-import copy,hashlib,io,json,re,subprocess,time
+import copy,hashlib,io,json,os,re,subprocess,time
 from PIL import Image,ImageOps
 
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -15,19 +15,21 @@ def doc(raw):
 def atomic(path,value):
     partial=path.with_suffix(path.suffix+'.partial');partial.write_text(json.dumps(value,indent=2)+'\n');partial.replace(path)
 
-def ocr(im,box,mode=7,upscale=4,numeric=False):
+def ocr(im,box,mode=7,upscale=4,numeric=False,chars=None):
     crop=im.crop(box).convert('RGB')
     if numeric:
         # Blank the blue text caret and focus frame (digits are gray), then dark on light with a margin.
         crop.putdata([(10,10,10) if b-r>25 else (r,g,b) for r,g,b in crop.getdata()])
     crop=ImageOps.autocontrast(crop.convert('L'));crop=crop.resize((crop.width*upscale,crop.height*upscale),Image.Resampling.LANCZOS)
-    if numeric:crop=ImageOps.expand(ImageOps.invert(crop),30,fill=255)
+    if numeric or chars:crop=ImageOps.expand(ImageOps.invert(crop),30,fill=255)
     buf=io.BytesIO();crop.save(buf,format='PNG');cmd=['tesseract','stdin','stdout','--psm',str(mode),'-l','eng']
     if numeric:cmd+=['-c','tessedit_char_whitelist=0123456789.-']
-    return subprocess.run(cmd,input=buf.getvalue(),capture_output=True,timeout=10,check=True).stdout.decode().strip()
+    if chars:cmd+=['-c','tessedit_char_whitelist='+chars]
+    return subprocess.run(cmd,input=buf.getvalue(),capture_output=True,timeout=10,check=True,env={**os.environ,'OMP_THREAD_LIMIT':'1'}).stdout.decode().strip()
 
 def objective_status(im,scale,revision,saved):
     w,h=im.size;t=ocr(im,(0,h-round(21*scale),round(280*scale),h))
+    t=re.sub(r'(Revision\s*)O\b',r'\g<1>0',t) # the font's 0 reads as the letter O
     assert re.match(rf'^Map\s+1:\s*Anchor\b.*\bRevision\s*{revision}\b',t,re.I),f'actual footer revision expected {revision}, OCR {t!r}'
     if saved:assert re.search(r'\bSaved\b',t,re.I) and 'unsaved' not in t.casefold(),f'expected Saved, OCR {t!r}'
     else:assert 'unsaved' in t.casefold(),f'expected Unsaved, OCR {t!r}'
@@ -44,7 +46,7 @@ def modal_draft(im,scale,meters,point=None):
     # context but misread the real decimal in 3.750 on the retained R2 image.
     x,y=point;linebox=(x-round(155*scale),y+round(12*scale),x-round(34*scale),y+round(30*scale))
     assert 0<=linebox[0]<linebox[2]<=w and 0<=linebox[1]<linebox[3]<=h
-    line=ocr(im,linebox,mode=7)
+    line=ocr(im,linebox,mode=7,chars='=.m0123456789 ') # without the set, this font's 7 reads as a slash
     # Do not infer or strip a decimal point: exact number, units, and whitespace only.
     assert re.fullmatch(rf'\s*=\s*{re.escape(meters)}\s*m\s*',line),f'actual modal meter line must show {meters} m, OCR {line!r}; broad {t!r}'
     return t+'\n[exact meter line] '+line
