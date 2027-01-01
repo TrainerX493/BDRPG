@@ -359,13 +359,28 @@ fn explicit_opening_overrides_regeneration_and_survives_undo_and_reopen() {
     project.edit_map(id, &[Edit::Erase(SECOND)]).unwrap();
     let open = project.maps()[&id].dungeon();
     assert_eq!(open.boundaries()[&edge], opening);
-    assert!(!open.compile().generated_walls().contains_key(&edge));
+    let opening_plan = open.compile();
+    let item = opening_plan
+        .boundaries()
+        .iter()
+        .find(|b| b.edge == edge)
+        .unwrap();
+    assert_eq!(item.boundary, opening);
+    assert!(item.blocks.is_empty());
     project
         .edit_map(id, &[Edit::ClearBoundary(FIRST, Side::East)])
         .unwrap();
     let cleared = project.maps()[&id].dungeon();
     assert!(!cleared.boundaries().contains_key(&edge));
-    assert!(cleared.compile().generated_walls().contains_key(&edge));
+    assert!(cleared
+        .compile()
+        .boundaries()
+        .iter()
+        .all(|b| b.edge != edge));
+    let absent = TestDir::new();
+    project.save(&absent.0).unwrap();
+    let reopened_absent = Project::open(&absent.0).unwrap();
+    assert_eq!(reopened_absent.maps()[&id].dungeon(), cleared);
     assert!(project.undo_map(id));
     let open = project.maps()[&id].dungeon();
     assert_eq!(open.boundaries()[&edge], opening);

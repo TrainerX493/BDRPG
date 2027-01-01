@@ -1,5 +1,8 @@
 use super::*;
-use bdrpg::{dungeon::NodeId, spatial::Cell};
+use bdrpg::{
+    dungeon::NodeId,
+    spatial::{Cell, Side},
+};
 
 fn physical_key(h: &mut Harness<'_, Editor>, key: Key, pressed: bool) {
     h.input_mut().events.push(egui::Event::Key {
@@ -1202,9 +1205,14 @@ fn side_preview_and_links_use_the_draft_and_revert_on_escape() {
         s.begin_stroke((0.5, 0.5));
         s.extend_stroke((1.5, 0.5));
         assert!(s.finish_stroke().unwrap());
-        s.tool = Tool::Wall;
-        s.begin_stroke((0.5, 0.05));
-        assert!(s.finish_stroke().unwrap());
+        let wall = s.map().dungeon().boundaries()[&Cell {
+            x: 0,
+            z: 0,
+            level: s.elevation,
+        }
+        .edge(Side::North)];
+        assert_eq!(wall.kind, bdrpg::dungeon::BoundaryKind::Wall);
+        let revision = s.revision();
         s.elevation = "0.5".parse().unwrap();
         s.tool = Tool::Clear;
         h.state_mut().canvas.diagnostics.show_links = true;
@@ -1246,10 +1254,13 @@ fn side_preview_and_links_use_the_draft_and_revert_on_escape() {
         h.key_press(Key::Escape);
         h.run();
         assert_eq!(h.state().session.elevation.tenths(), 5);
-        assert_eq!(h.state().session.revision(), 2);
+        assert_eq!(h.state().session.revision(), revision);
         assert_eq!(edge_color(&h), faint);
         assert!(!linked(&h));
-        assert!(caption(&h, "Wall #1 at 0.14 · Brush 0.05"));
+        assert!(caption(
+            &h,
+            &format!("Wall #{} at 0.14 · Brush 0.05", wall.id.0)
+        ));
     }
 }
 
@@ -1392,7 +1403,6 @@ fn whole_band_switching_and_exact_paint_fill_erase_save_reopen() {
                 .canvas
                 .set_view(crate::canvas::View::new(vec2(0.5, 0.5), 16.));
             h.state_mut().canvas.show_grid = false;
-            h.state_mut().canvas.show_generated = false;
             h.run();
             let view = h.state().canvas.drawn.unwrap().1;
             let revision = h.state().session.revision();

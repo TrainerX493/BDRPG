@@ -240,7 +240,7 @@ impl Desk {
         });
         let manifest = serde_json::json!({
             "format": "bendy-dungeon-project",
-            "project_version": 2,
+            "project_version": 3,
             "last_map_id": 16,
             "maps": maps.collect::<Vec<_>>(),
         });

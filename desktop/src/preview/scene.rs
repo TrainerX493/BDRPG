@@ -17,7 +17,6 @@ use std::ops::Range;
 
 const VOID: Color32 = Color32::from_rgb(28, 33, 43);
 const WALL: Color32 = Color32::from_rgb(166, 180, 200);
-const EXTERIOR: Color32 = Color32::from_rgb(143, 159, 178);
 const DOOR: Color32 = Color32::from_rgb(236, 185, 91);
 const RISER: Color32 = Color32::from_rgb(76, 164, 161);
 const FLOOR: [Color32; 2] = [
@@ -102,15 +101,6 @@ fn visit_scene(
         grade_walls::draw(map, &slopes, plan.edge, &plan.blocks, |block, profile| {
             project(block, material, profile);
         });
-    }
-    for (&edge, block) in map.generated_walls() {
-        grade_walls::draw(
-            map,
-            &slopes,
-            edge,
-            std::slice::from_ref(block),
-            |block, profile| project(block, Material::Wall(EXTERIOR), profile),
-        );
     }
     // Divide after multiplying, as for walls, so adjacent blocks share exact edges.
     let edge = |n: f64| n * f64::from(dims.cell_mm) / 1000.0;
@@ -635,6 +625,48 @@ fn courses(face: Color32, level: f64, levels_per_pixel: f64) -> Color32 {
     face.lerp_to_gamma(VOID, strength * coverage as f32)
 }
 
+/// Explicitly build an enclosed test fixture, without relying on the Auto Wall
+/// authoring preference. A face with an eligible adjoining floor is left to
+/// the fixture's own boundary edits; every other missing exterior face gets
+/// the same saved Wall record used throughout the map.
+#[cfg(test)]
+pub(super) fn enclosed_fixture(map: bdrpg::dungeon::Dungeon) -> bdrpg::dungeon::Dungeon {
+    use bdrpg::dungeon::{Boundary, BoundaryId, Edit};
+    use bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS;
+    use std::collections::BTreeMap;
+    let mut exposed = BTreeMap::new();
+    for (&id, &cell) in map.floors().iter() {
+        for side in Side::ALL {
+            let edge = cell.edge(side);
+            if !map.boundaries().contains_key(&edge)
+                && cell.neighbor(side).is_none_or(|next| {
+                    map.floors_within_ticks(next, DEFAULT_ORDINARY_STEP_TICKS)
+                        .next()
+                        .is_none()
+                })
+            {
+                exposed.insert(edge, (id, side));
+            }
+        }
+    }
+    let first = map.next_boundary_id().expect("fixture boundary IDs").0;
+    let edits: Vec<_> = exposed
+        .into_values()
+        .enumerate()
+        .map(|(i, (id, side))| {
+            Edit::SetBoundary(
+                id,
+                side,
+                Boundary {
+                    id: BoundaryId(first + i as u64),
+                    kind: BoundaryKind::Wall,
+                },
+            )
+        })
+        .collect();
+    map.edited(&edits).unwrap()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -875,23 +907,24 @@ mod tests {
     }
 
     #[test]
-    fn adjacent_authored_and_generated_walls_share_signed_guide_phase() {
+    fn adjacent_walls_share_signed_guide_phase() {
         let dims = Dimensions {
             elevation_mm: 300,
             ..Dimensions::default()
         };
         let x = i32::MAX - 1;
         let z = i32::MIN + 1;
-        let map = Dungeon::default()
-            .edited(&[
-                Edit::SetDimensions(dims),
-                Edit::SetExteriorWalls(true),
-                Edit::Paint(NodeId(1), at(x, z, -47)),
-                Edit::Paint(NodeId(2), at(x + 1, z, -43)),
-                wall(NodeId(1), Side::South, 1),
-            ])
-            .unwrap()
-            .compile();
+        let map = enclosed_fixture(
+            Dungeon::default()
+                .edited(&[
+                    Edit::SetDimensions(dims),
+                    Edit::Paint(NodeId(1), at(x, z, -47)),
+                    Edit::Paint(NodeId(2), at(x + 1, z, -43)),
+                    wall(NodeId(1), Side::South, 1),
+                ])
+                .unwrap(),
+        )
+        .compile();
         let seam = f64::from(x + 1) * 2.;
         let depth = 2.6;
         let eye = [seam, 0., f64::from(z + 1) * 2. + 0.1 + depth];
@@ -1029,7 +1062,7 @@ mod tests {
     }
 
     #[test]
-    fn generated_wall_contact_and_wall_above_use_the_same_guides() {
+    fn wall_contact_and_wall_above_use_the_same_guides() {
         let map = equal_rises(true, true).compile();
         for yaw in [-FRAC_PI_2, FRAC_PI_2] {
             let at = |y| horizon(&map, [1., y, -2.05], yaw);
@@ -1078,7 +1111,6 @@ mod tests {
             .edited(&[
                 Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
                 Edit::Paint(NodeId(2), Cell::new(1, 0, 0)),
-                Edit::SetExteriorWalls(true),
                 Edit::Open(NodeId(1), Side::North),
             ])
             .unwrap();
@@ -1093,16 +1125,14 @@ mod tests {
             )])
             .unwrap();
         let view = |d: &Dungeon, yaw| render(&d.compile(), [1.0, 1.65, 1.0], yaw, [101, 81]);
-        let turning = view(&doorway, FRAC_PI_4);
+        let enclosed_doorway = enclosed_fixture(doorway.clone());
+        let turning = view(&enclosed_doorway, FRAC_PI_4);
         assert_eq!(turning[(43, 40)], VOID);
         assert_ne!(turning[(57, 40)], VOID);
 
-        let east = view(&doorway, FRAC_PI_2);
-        let wall = view(&hall, FRAC_PI_2);
-        let frame = view(
-            &doorway.edited(&[Edit::SetExteriorWalls(false)]).unwrap(),
-            FRAC_PI_2,
-        );
+        let east = view(&enclosed_doorway, FRAC_PI_2);
+        let wall = view(&enclosed_fixture(hall), FRAC_PI_2);
+        let frame = view(&doorway, FRAC_PI_2);
         assert_ne!(wall[(50, 40)], VOID);
         assert_eq!(east[(50, 40)], wall[(50, 40)]);
         assert_eq!(frame[(50, 40)], VOID);
@@ -1119,7 +1149,6 @@ mod tests {
         let mut high = Cell::new(0, -2, 0);
         high.level = "1.2".parse().unwrap();
         let mut edits = vec![
-            Edit::SetExteriorWalls(walls),
             Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
             Edit::Paint(NodeId(2), middle),
             Edit::Paint(NodeId(3), high),
@@ -1132,7 +1161,12 @@ mod tests {
                 Edit::SetSmoothUphill(NodeId(2), true),
             ]);
         }
-        Dungeon::default().edited(&edits).unwrap()
+        let map = Dungeon::default().edited(&edits).unwrap();
+        if walls {
+            enclosed_fixture(map)
+        } else {
+            map
+        }
     }
 
     #[test]
@@ -1199,11 +1233,12 @@ mod tests {
     /// The parts Preview draws for one wall or door.
     fn drawn(map: &CompiledMap, edge: Edge) -> Vec<DrawnPart> {
         let slopes = slopes(map);
-        let plan = map.boundaries().iter().find(|plan| plan.edge == edge);
-        let blocks = plan.map_or_else(
-            || std::slice::from_ref(&map.generated_walls()[&edge]),
-            |plan| &plan.blocks,
-        );
+        let blocks = &map
+            .boundaries()
+            .iter()
+            .find(|plan| plan.edge == edge)
+            .expect("fixture boundary")
+            .blocks;
         let mut parts = Vec::new();
         grade_walls::draw(map, &slopes, edge, blocks, |block, profile| {
             parts.push((block, profile));
@@ -1262,16 +1297,16 @@ mod tests {
             } else {
                 [Side::West, Side::East]
             };
-            for authored in [false, true] {
+            for side_only in [false, true] {
                 // An equal climb, a steeper second rise, and a descent below zero.
                 for levels in [[0, 60, 120, 120], [0, 30, 100, 100], [-70, 0, 10, 10]] {
                     let mut cell = at(0, 0, 0);
-                    let mut edits = vec![Edit::SetExteriorWalls(!authored)];
+                    let mut edits = Vec::new();
                     for (i, tenths) in levels.into_iter().enumerate() {
                         let id = NodeId(i as u64 + 1);
                         cell.level = Elevation::from_tenths(tenths).unwrap();
                         edits.push(Edit::Paint(id, cell));
-                        if authored {
+                        if side_only {
                             for (j, side) in flanks.into_iter().enumerate() {
                                 edits.push(wall(id, side, (2 * i + j + 1) as u64));
                             }
@@ -1281,7 +1316,13 @@ mod tests {
                         }
                         cell = cell.neighbor(ascent).unwrap();
                     }
-                    let map = Dungeon::default().edited(&edits).unwrap().compile();
+                    let map = Dungeon::default().edited(&edits).unwrap();
+                    let map = if side_only {
+                        map
+                    } else {
+                        enclosed_fixture(map)
+                    }
+                    .compile();
                     assert_eq!(map.ramps().len(), 2);
                     for id in (1..=4).map(NodeId) {
                         for side in flanks {
@@ -1306,10 +1347,10 @@ mod tests {
         // 0, 0.2 and 0.4 with a ramp on one of the two rises. The step beside it is
         // 500 mm and open, so the tops are one slope over both.
         for smooth in [1, 2].map(NodeId) {
-            let mut edits = vec![Edit::SetExteriorWalls(true)];
+            let mut edits = Vec::new();
             edits.extend((0..3).map(|i| Edit::Paint(NodeId(i as u64 + 1), at(0, -i, 20 * i))));
             edits.push(Edit::SetSmoothUphill(smooth, true));
-            let map = Dungeon::default().edited(&edits).unwrap().compile();
+            let map = enclosed_fixture(Dungeon::default().edited(&edits).unwrap()).compile();
             assert_eq!(
                 map.ramps().keys().copied().collect::<Vec<_>>(),
                 [(smooth, NodeId(smooth.0 + 1))]
@@ -1470,7 +1511,6 @@ mod tests {
                 let a = at(0, 0, 0);
                 let map = Dungeon::default()
                     .edited(&[
-                        Edit::SetExteriorWalls(true),
                         Edit::Paint(NodeId(1), a),
                         Edit::Paint(NodeId(2), at(dx, 0, 70)),
                         Edit::Paint(NodeId(3), at(0, 0, center)),
@@ -1480,11 +1520,17 @@ mod tests {
                         Edit::SetFinish(NodeId(3), NodeId(4), Ramp),
                         Edit::SetFinish(NodeId(3), NodeId(5), Ramp),
                     ])
-                    .unwrap()
-                    .compile();
+                    .unwrap();
+                let map = enclosed_fixture(map).compile();
                 assert_eq!(map.ramps().len(), 3);
                 let edge = a.edge(Side::North);
-                assert_eq!(map.generated_walls()[&edge].max[1], 3.);
+                let physical = &map
+                    .boundaries()
+                    .iter()
+                    .find(|plan| plan.edge == edge)
+                    .unwrap()
+                    .blocks[0];
+                assert_eq!(physical.max[1], 3.);
                 let parts = drawn(&map, edge);
                 foot_and_top(&parts, 0, f64::from(1 + dx))[1]
             };
@@ -1788,7 +1834,12 @@ mod tests {
             for (side, x_span) in [(Side::West, [-0.1, 0.1]), (Side::East, [1.9, 2.1])] {
                 for node in [NodeId(1), NodeId(2), NodeId(3)] {
                     let edge = map.floors()[&node].edge(side);
-                    let physical = map.generated_walls()[&edge];
+                    let physical = map
+                        .boundaries()
+                        .iter()
+                        .find(|plan| plan.edge == edge)
+                        .unwrap()
+                        .blocks[0];
                     let parts = drawn(&map, edge);
                     assert_eq!(parts.len(), if node == NodeId(2) { 1 } else { 2 });
                     for (part, _) in &parts {
@@ -1814,10 +1865,12 @@ mod tests {
         use std::f64::consts::PI;
         let mut high_apron = Cell::new(0, -3, 0);
         high_apron.level = "1.2".parse().unwrap();
-        let map = equal_rises(true, true)
-            .edited(&[Edit::Paint(NodeId(6), high_apron)])
-            .unwrap()
-            .compile();
+        let map = enclosed_fixture(
+            equal_rises(true, false)
+                .edited(&[Edit::Paint(NodeId(6), high_apron)])
+                .unwrap(),
+        )
+        .compile();
         let focal = 400.5 / 40_f64.to_radians().tan();
         for (eye, yaw, direction) in [([1., 1.65, 5.], 0., 1.), ([1., 1.95, -5.], PI, -1.)] {
             let image = render(&map, eye, yaw, [801, 451]);
@@ -1845,7 +1898,7 @@ mod tests {
         let image = view(true);
         let floor = view(false);
         let focal = 384. / 40_f64.to_radians().tan();
-        let face = EXTERIOR.lerp_to_gamma(VOID, 0.2);
+        let face = WALL.lerp_to_gamma(VOID, 0.2);
         let mut leaks = Vec::new();
         // The 0.15 m join lands on pixel centers. The finish and wall must
         // show one guide pattern without losing the adjacent floor pixel.
@@ -1908,8 +1961,10 @@ mod tests {
                 [true, false],
             ),
             (
-                base.edited(&[Edit::Paint(NodeId(6), Cell::new(0, 1, -12))])
-                    .unwrap(),
+                enclosed_fixture(
+                    base.edited(&[Edit::Paint(NodeId(6), Cell::new(0, 1, -12))])
+                        .unwrap(),
+                ),
                 [true, true],
             ),
         ] {
@@ -2104,16 +2159,19 @@ mod tests {
     }
 
     #[test]
-    fn authored_flanks_and_local_stacks_keep_the_original_blocks() {
+    fn missing_or_nonwall_flanks_join_boundaries_and_local_stacks_keep_the_original_blocks() {
         let base = equal_rises(false, true);
         assert!(!slopes(&base.compile()).is_empty());
+        let east = base.floors()[&NodeId(2)].edge(Side::East);
         for edit in [
+            Edit::ClearBoundary(NodeId(2), Side::East),
             Edit::Open(NodeId(2), Side::East),
+            Edit::Open(NodeId(2), Side::North),
             Edit::SetBoundary(
                 NodeId(2),
                 Side::East,
                 Boundary {
-                    id: BoundaryId(1),
+                    id: base.boundaries()[&east].id,
                     kind: BoundaryKind::Door,
                 },
             ),
@@ -2132,15 +2190,16 @@ mod tests {
 
     #[test]
     fn whole_level_steps_keep_the_original_blocks() {
-        let whole = Dungeon::default()
-            .edited(&[
-                Edit::SetExteriorWalls(true),
-                Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
-                Edit::Paint(NodeId(2), Cell::new(0, -1, 1)),
-                Edit::Paint(NodeId(3), Cell::new(0, -2, 2)),
-            ])
-            .unwrap()
-            .compile();
+        let whole = enclosed_fixture(
+            Dungeon::default()
+                .edited(&[
+                    Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+                    Edit::Paint(NodeId(2), Cell::new(0, -1, 1)),
+                    Edit::Paint(NodeId(3), Cell::new(0, -2, 2)),
+                ])
+                .unwrap(),
+        )
+        .compile();
         assert!(slopes(&whole).is_empty());
     }
 
@@ -2219,22 +2278,23 @@ mod tests {
             ..Dimensions::default()
         };
         let cell = Cell::new(i32::MAX, i32::MIN, -5);
-        let map = Dungeon::default()
-            .edited(&[
-                Edit::SetDimensions(dims),
-                Edit::Paint(NodeId(1), cell),
-                Edit::SetExteriorWalls(true),
-                Edit::SetBoundary(
-                    NodeId(1),
-                    Side::West,
-                    Boundary {
-                        id: BoundaryId(1),
-                        kind: BoundaryKind::Wall,
-                    },
-                ),
-            ])
-            .unwrap()
-            .compile();
+        let map = enclosed_fixture(
+            Dungeon::default()
+                .edited(&[
+                    Edit::SetDimensions(dims),
+                    Edit::Paint(NodeId(1), cell),
+                    Edit::SetBoundary(
+                        NodeId(1),
+                        Side::West,
+                        Boundary {
+                            id: BoundaryId(1),
+                            kind: BoundaryKind::Wall,
+                        },
+                    ),
+                ])
+                .unwrap(),
+        )
+        .compile();
         let mut eye = dims.center(cell);
         eye[1] += 0.6;
         let front = render(&map, eye, 0.0, [101, 81]);

@@ -463,7 +463,7 @@ pub(super) fn show(
         ui.set_width((ctx.content_rect().width() - 64.0).clamp(240.0, 460.0));
         ui.heading("Wall height");
         ui.strong(format!("Map {} · {}", draft.map.0, name));
-        ui.label("Changes painted and generated walls on this map and can affect clearance.");
+        ui.label("Changes wall heights on this map and can affect clearance.");
         let range = limits(dims).map(|(low, high)| {
             format!("from {} to {}", format(low), format(high))
         });
@@ -876,7 +876,7 @@ fn wall_height_history(after_undo: AfterUndo) {
     let manifest = temp.path().join("project.json");
     let seed = serde_json::to_vec(&serde_json::json!({
         "format": "bendy-dungeon-project",
-        "project_version": 2,
+        "project_version": 3,
         "last_map_id": control.0,
         "maps": [
             { "id": target.0, "name": "Height Target", "records": target_before },

@@ -138,6 +138,62 @@ fn select_hall(h: &mut Harness<'_, Editor>) {
 }
 
 #[test]
+fn automatically_placed_walls_are_selectable_and_floor_only_paste_adds_no_walls() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = elevation_harness(root.path(), 1.);
+    let first = Cell::new(0, 0, 0);
+    let origin = tile_center(&h, first.x, first.z);
+    click(&mut h, origin, PointerButton::Primary);
+    let session = &h.state().session;
+    let before = session.map().dungeon().boundaries().clone();
+    let revision = session.revision();
+    assert_eq!(before.len(), 4);
+    assert!(before.values().all(|wall| wall.kind == BoundaryKind::Wall));
+
+    key(&mut h, Modifiers::COMMAND, egui::Key::M);
+    let at = tile_center(&h, first.x, first.z);
+    drag(&mut h, at, at);
+    let contents = selected(&h).unwrap();
+    assert_eq!(contents.floors.len(), 1);
+    assert_eq!(
+        contents.boundaries,
+        before.keys().copied().collect::<Vec<_>>(),
+    );
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    let session = &h.state().session;
+    let copy = session.clipboard().unwrap();
+    assert_eq!((copy.floors().len(), copy.boundaries().len()), (1, 4));
+    assert!(copy
+        .boundaries()
+        .iter()
+        .all(|side| side.kind == BoundaryKind::Wall));
+    assert_eq!(session.revision(), revision);
+
+    h.get_by_label("Walls, doors, openings").click();
+    h.run();
+    // The filter is captured when the rectangle is chosen.
+    let at = tile_center(&h, first.x, first.z);
+    drag(&mut h, at, at);
+    assert!(selected(&h).unwrap().boundaries.is_empty());
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    assert!(h
+        .state()
+        .session
+        .clipboard()
+        .unwrap()
+        .boundaries()
+        .is_empty());
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    let target = tile_center(&h, 3, 0);
+    click(&mut h, target, PointerButton::Primary);
+    let session = &h.state().session;
+    assert!(session.map().dungeon().exterior_walls());
+    assert!(session.map().dungeon().at(Cell::new(3, 0, 0)).is_some());
+    assert_eq!(session.map().dungeon().boundaries(), &before);
+    assert_eq!(session.revision(), revision + 1);
+}
+
+#[test]
 fn a_selection_drag_never_paints_and_escape_drops_only_the_drag() {
     let root = tempfile::tempdir().unwrap();
     let (mut h, _, _) = workspace(root.path());
@@ -552,15 +608,10 @@ fn no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo() {
 #[test]
 fn deleting_a_wall_that_a_kept_floor_shares_asks_first() {
     let root = tempfile::tempdir().unwrap();
-    let (mut h, _, _) = workspace(root.path());
-    // A floor east of the walled tile shares its wall.
-    {
-        let s = &mut h.state_mut().session;
-        s.tool = Tool::Floor;
-        s.begin_stroke((3.5, 0.5));
-        assert!(s.finish_stroke().unwrap());
-    }
-    h.run();
+    // Prepare the already-shared wall explicitly. Ordinary Floor paint of its new
+    // neighbour now auto-joins it, so that cannot prepare this removal fixture.
+    let extra = Edit::Paint(NodeId(7), Cell::new(3, 0, 0));
+    let (mut h, _, _) = workspace_with(root.path(), &[extra]);
     let revision = h.state().session.revision();
     key(&mut h, Modifiers::COMMAND, egui::Key::M);
     let (from, to) = (tile_center(&h, 2, 0), tile_center(&h, 2, 1));
@@ -609,10 +660,122 @@ fn a_paste_that_adds_nothing_says_so_and_changes_nothing() {
     );
     assert_eq!(
         message.as_deref(),
-        Some("Nothing to add there: everything in the copy is already in place")
+        Some("Nothing to add there: existing sides are kept")
     );
     assert_eq!(h.state().session.revision(), revision);
     assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
+}
+
+#[test]
+fn pasting_a_wall_over_door_or_opening_shows_the_retained_side_and_keeps_its_id() {
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let door = Boundary {
+            id: BoundaryId(2),
+            kind: BoundaryKind::Door,
+        };
+        let opening = Boundary {
+            id: BoundaryId(3),
+            kind: BoundaryKind::Opening,
+        };
+        let (mut h, _, _) = workspace_scaled(
+            root.path(),
+            &[
+                Edit::SetBoundary(NodeId(1), Side::East, door),
+                Edit::SetBoundary(NodeId(4), Side::East, opening),
+            ],
+            vec2(1366., 768.),
+            scale,
+        );
+        h.state_mut().canvas.selecting.filter.floors = false;
+        key(&mut h, Modifiers::COMMAND, egui::Key::M);
+        let source = tile_center(&h, 2, 0);
+        drag(&mut h, source, source);
+        let contents = selected(&h).unwrap();
+        assert!(contents.floors.is_empty());
+        assert_eq!(contents.boundaries, [Cell::new(2, 0, 0).edge(Side::East)]);
+        key(&mut h, Modifiers::COMMAND, egui::Key::C);
+        let copy = h.state().session.clipboard().unwrap().clone();
+        assert_eq!(copy.boundaries()[0].kind, BoundaryKind::Wall);
+        let before = h.state().session.map().dungeon().clone();
+        let compiled = h.state().session.compiled().clone();
+        let revision = h.state().session.revision();
+        key(&mut h, Modifiers::COMMAND, egui::Key::V);
+        assert!(h.state().canvas.selecting.pasting());
+
+        for (z, retained) in [(0, door), (1, opening)] {
+            let (frame, view) = h.state().canvas.drawn.unwrap();
+            let at = view.to_screen(frame, egui::pos2(1., z as f32 + 0.5));
+            h.input_mut().events.push(Event::PointerMoved(at));
+            h.run();
+            let (frame, view) = h.state().canvas.drawn.unwrap();
+            let a = view.to_screen(frame, egui::pos2(1., z as f32));
+            let b = view.to_screen(frame, egui::pos2(1., z as f32 + 1.));
+            let width = (0.1 * view.zoom).max(2.) * 1.4;
+            let thin = (width * 0.5).max(1.5);
+            let bar = |from: f32, to: f32, width: f32| {
+                egui::Rect::from_two_pos(a.lerp(b, from), a.lerp(b, to))
+                    .expand2(vec2(width / 2., 0.))
+            };
+            let expected = if retained.kind == BoundaryKind::Door {
+                vec![
+                    bar(0., 0.2, width),
+                    bar(0.2, 0.8, thin),
+                    bar(0.8, 1., width),
+                ]
+            } else {
+                vec![bar(0., 1., thin)]
+            };
+            // Witness the real Map View's kept preview mesh, not just the placement's
+            // model tuple. A copied solid Wall must not conceal a retained door or gap.
+            let kept_color = Color32::from_rgb(246, 152, 60).gamma_multiply(0.45);
+            let mut actual: Vec<_> = h
+                .output()
+                .shapes
+                .iter()
+                .flat_map(|s| match &s.shape {
+                    egui::Shape::Mesh(mesh) => mesh
+                        .vertices
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .filter(|quad| quad.iter().all(|v| v.color == kept_color))
+                        .map(|quad| {
+                            quad.iter().fold(egui::Rect::NOTHING, |mut r, v| {
+                                r.extend_with(v.pos);
+                                r
+                            })
+                        })
+                        .collect::<Vec<_>>(),
+                    _ => Vec::new(),
+                })
+                .collect();
+            actual.sort_by(|a, b| a.top().total_cmp(&b.top()));
+            assert_eq!(
+                actual, expected,
+                "{scale}× {:?} ghost must retain its shape",
+                retained.kind
+            );
+            assert!(h.output().shapes.iter().any(|s| matches!(&s.shape,
+                egui::Shape::Text(t) if t.galley.text() == "0° · elevation 0")));
+            click(&mut h, at, PointerButton::Primary);
+            assert_eq!(
+                h.state().message.as_deref(),
+                Some("Nothing to add there: existing sides are kept")
+            );
+            let session = &h.state().session;
+            assert_eq!(
+                session.map().dungeon().boundaries()[&Cell::new(0, z, 0).edge(Side::East)],
+                retained
+            );
+            assert_eq!(session.map().dungeon(), &before);
+            assert_eq!(session.compiled(), &compiled);
+            assert_eq!(session.revision(), revision);
+            assert!(!session.can_undo() && !session.can_redo() && !session.unsaved());
+            assert_eq!(session.clipboard(), Some(&copy));
+            assert!(h.state().canvas.selecting.pasting());
+        }
+    }
 }
 
 #[test]

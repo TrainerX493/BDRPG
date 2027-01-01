@@ -34,7 +34,7 @@ use std::{env, fs, thread};
 const MODEL: &str = include_str!("../../../verification/saved-mark-163/histories.txt");
 /// A project with every kind of record: a portal, a Custom Surface, anchors, numbers that are used up,
 /// maps that were deleted, metadata.
-const RICH: &str = include_str!("../../../fixtures/project-v2.json");
+const RICH: &str = include_str!("../../../fixtures/project-v3.json");
 /// Each has two parts: a session, and one that opens the folder where the first one ended.
 const HISTORIES: u64 = 40;
 

@@ -21,7 +21,6 @@ fn stroke(session: &mut Session, tool: Tool, at: (f32, f32)) -> bool {
 fn gap(session: &Session, edge: Edge) -> Boundary {
     let opening = session.map().dungeon().boundaries()[&edge];
     assert_eq!(opening.kind, BoundaryKind::Opening);
-    assert!(!session.compiled().generated_walls().contains_key(&edge));
     let planned = session
         .compiled()
         .boundaries()
@@ -34,7 +33,7 @@ fn gap(session: &Session, edge: Edge) -> Boundary {
 }
 
 #[test]
-fn clear_brush_keeps_a_generated_gap_through_history_and_reopen() {
+fn clear_brush_keeps_an_automatic_walls_id_and_gap_through_history_and_reopen() {
     let root = tempfile::tempdir().unwrap();
     let mut session = Session::create(root.path()).unwrap();
     let cell = Cell::new(0, 0, 0);
@@ -42,18 +41,20 @@ fn clear_brush_keeps_a_generated_gap_through_history_and_reopen() {
     let at = (0.5, 0.1);
     let clear = clear_tool();
     assert!(stroke(&mut session, Tool::Floor, (0.5, 0.5)));
-    assert!(session.compiled().generated_walls().contains_key(&edge));
+    let wall = session.map().dungeon().boundaries()[&edge];
+    assert_eq!(wall.kind, BoundaryKind::Wall);
     let before = session.revision();
 
     assert!(stroke(&mut session, clear, at));
     let opening = gap(&session, edge);
+    assert_eq!(opening.id, wall.id);
     let after = session.revision();
     assert_eq!(after, before + 1);
     assert!(!stroke(&mut session, clear, at));
     assert_eq!(session.revision(), after);
     assert!(session.undo());
     assert_eq!(session.revision(), before);
-    assert!(session.compiled().generated_walls().contains_key(&edge));
+    assert_eq!(session.map().dungeon().boundaries()[&edge], wall);
     assert!(session.redo());
     assert_eq!(session.revision(), after);
     assert_eq!(gap(&session, edge), opening);

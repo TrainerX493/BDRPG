@@ -5,6 +5,8 @@
 #[path = "../examples/bridge_project.rs"]
 mod bridge_project;
 mod common;
+#[path = "../fixtures/explicit_perimeter.rs"]
+mod explicit_perimeter;
 
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::layout::SurfaceRef;
@@ -121,7 +123,7 @@ fn the_sample_matches_its_reviewed_records_and_walks_its_tour_both_ways() {
     assert!(!compiled
         .links()
         .contains_key(&LinkId::Neighbor(OVER, UNDER)));
-    assert!(compiled.generated_walls().is_empty());
+    assert_eq!(compiled.boundaries().len(), map.boundaries().len());
     assert!(compiled.obstructed_floors().is_empty());
     assert_eq!(compiled.ramps().len(), 2);
     assert_eq!(compiled.ramps()[&(TOE, MIDDLE)].to, MIDDLE);
@@ -344,47 +346,67 @@ fn step_under_compiled(compiled: CompiledMap) -> (CompiledMap, Result<(), Follow
 
 #[test]
 fn a_bridge_lower_than_the_walker_blocks_the_culvert_before_permission() {
-    let low = |level| {
-        bridge::plan()
-            .edited(&[Edit::Move(OVER, Cell::new(4, 3, level))])
-            .unwrap()
+    let low = |level, reach| {
+        explicit_perimeter::with_perimeter(
+            &bridge::plan()
+                .edited(&[Edit::Move(OVER, Cell::new(4, 3, level))])
+                .unwrap(),
+            reach,
+        )
     };
-    // Under the original narrow admission limit, the lowered deck keeps its generated
-    // side walls. Its west wall is what the walker meets first when entering from the west,
-    // and its east wall from the east. The slab itself also leaves no room to stand under it.
-    let parapet = |level, side| Obstruction::GeneratedWall(Cell::new(4, 3, level).edge(side));
+    // Author the original narrow-admission perimeter explicitly for this fixture.
+    // The lowered deck's west/east Walls are the first contacts from either side;
+    // the slab itself also leaves no room to stand under it.
+    let parapet = |map: &Dungeon, level, side| {
+        let edge = Cell::new(4, 3, level).edge(side);
+        let record = map.boundaries()[&edge];
+        assert_eq!(record.kind, BoundaryKind::Wall);
+        Obstruction::AuthoredBoundary(edge, record.id)
+    };
     let slab = Obstruction::Surface(SurfaceRef::Floor(OVER));
     // 250 mm steps and an 1800 mm walker: 1750 mm of headroom is too low, 2000 mm is enough.
-    let (compiled, result) = step_under_compiled(low(7).compile_with_ordinary_step_mm(250));
-    assert_eq!(result, Err(FollowError::Blocked(parapet(7, Side::West))));
+    let narrow = low(7, 10);
+    let (compiled, result) = step_under_compiled(narrow.compile_with_ordinary_step_mm(250));
+    assert_eq!(
+        result,
+        Err(FollowError::Blocked(parapet(&narrow, 7, Side::West)))
+    );
     assert_eq!(compiled.obstructed_floors().get(&UNDER), Some(&slab));
     for (x, side) in [(3, Side::West), (5, Side::East)] {
         assert_eq!(
             compiled.traversal(LinkId::Neighbor(bridge::node(false, x, 3), UNDER)),
-            Some(&Traversal::Blocked(parapet(7, side)))
+            Some(&Traversal::Blocked(parapet(&narrow, 7, side)))
         );
     }
-    let (compiled, result) = step_under(&low(8));
+    let (compiled, result) = step_under(&low(8, 70));
     assert_eq!(result, Ok(()));
     assert!(compiled.obstructed_floors().is_empty());
 
     // The demo deck sits exactly 3000 mm up. A walker that tall fits; one millimetre more doesn't.
     let tall = |body_height_mm| {
-        bridge::plan()
-            .edited(&[Edit::SetDimensions(Dimensions {
-                body_height_mm,
-                ..Dimensions::default()
-            })])
-            .unwrap()
+        explicit_perimeter::with_perimeter(
+            &bridge::plan()
+                .edited(&[Edit::SetDimensions(Dimensions {
+                    body_height_mm,
+                    ..Dimensions::default()
+                })])
+                .unwrap(),
+            70,
+        )
     };
     let (compiled, result) = step_under(&tall(3000));
     assert_eq!(result, Ok(()));
     assert!(compiled.obstructed_floors().is_empty());
-    let (compiled, result) = step_under(&tall(3001));
+    let obstructed = tall(3001);
+    let (compiled, result) = step_under(&obstructed);
     let level = bridge::DECK_LEVEL;
     assert_eq!(
         result,
-        Err(FollowError::Blocked(parapet(level, Side::West)))
+        Err(FollowError::Blocked(parapet(
+            &obstructed,
+            level,
+            Side::West
+        )))
     );
     assert_eq!(compiled.obstructed_floors().get(&UNDER), Some(&slab));
 }
@@ -394,7 +416,10 @@ fn ordinary_admission_opens_eligible_deck_faces_but_does_not_clear_the_culvert()
     let slab = Obstruction::Surface(SurfaceRef::Floor(OVER));
     for level in [7, 8] {
         let deck = Cell::new(4, 3, level);
-        let lowered = bridge::plan().edited(&[Edit::Move(OVER, deck)]).unwrap();
+        let lowered = explicit_perimeter::with_perimeter(
+            &bridge::plan().edited(&[Edit::Move(OVER, deck)]).unwrap(),
+            70,
+        );
         let (compiled, result) = step_under(&lowered);
         let admitted = level == 7;
         assert_eq!(
@@ -412,7 +437,7 @@ fn ordinary_admission_opens_eligible_deck_faces_but_does_not_clear_the_culvert()
         for (x, side) in [(3, Side::West), (5, Side::East)] {
             let neighbor = bridge::node(false, x, 3);
             assert_eq!(
-                compiled.generated_walls().contains_key(&deck.edge(side)),
+                lowered.boundaries().contains_key(&deck.edge(side)),
                 !admitted
             );
             for link in [
@@ -436,7 +461,7 @@ fn ordinary_admission_opens_eligible_deck_faces_but_does_not_clear_the_culvert()
 
 #[test]
 fn without_side_walls_the_deck_slab_alone_blocks_a_walker_too_tall_for_it() {
-    // With generated walls off, nothing but the slab is overhead, so the verdict names it.
+    // This raw plan has no perimeter Walls, so only the slab is overhead and the verdict names it.
     let open = |edit| {
         bridge::plan()
             .edited(&[Edit::SetExteriorWalls(false), edit])

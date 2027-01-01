@@ -119,7 +119,6 @@ fn boundary_blocks(
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Obstruction {
     AuthoredBoundary(Edge, BoundaryId),
-    GeneratedWall(Edge),
     Surface(SurfaceRef),
 }
 
@@ -152,7 +151,6 @@ pub struct CompiledMap {
     step_risers: Vec<Block>,
     smooth_statuses: BTreeMap<NodeId, SmoothUphillStatus>,
     boundaries: Vec<PlanBoundary>,
-    generated_walls: BTreeMap<Edge, Block>,
     links: BTreeMap<LinkId, Link>,
     traversal: BTreeMap<LinkId, Traversal>,
     occupancy: BTreeMap<NodeId, Obstruction>,
@@ -179,8 +177,6 @@ impl Dungeon {
         let mut links = BTreeMap::new();
         let mut over_limit_steps = BTreeSet::new();
         let mut boundaries = Vec::new();
-        let mut generated_walls = BTreeMap::new();
-        let mut generated = Vec::new();
         let mut stepped_faces = Vec::new();
         // For each door that joins floors.
         let mut highest_joined = BTreeMap::new();
@@ -200,15 +196,12 @@ impl Dungeon {
                 {
                     over_limit_steps.insert((from, side.heading().index()));
                 }
-                let mut joined = false;
-                let mut authored = boundary.is_some();
                 for (next, to) in candidates {
                     if next.level > cell.level && self.closes_gap(cell, next, ordinary_step_mm) {
                         stepped_faces.push((from, to, side));
                     }
                     // Each face of a step keeps its own record; a level edge has one.
                     let other = self.boundaries().get(&next.edge(side.opposite()));
-                    authored |= other.is_some();
                     let faces = if cell.level <= next.level {
                         [boundary, other]
                     } else {
@@ -222,17 +215,10 @@ impl Dungeon {
                         .find(|b| b.kind == BoundaryKind::Door)
                         .map_or(Travel::Walk, |door| Travel::Door(door.id));
                     links.insert(LinkId::Neighbor(from, to), Link { from, to, travel });
-                    joined = true;
                     if boundary.is_some_and(|b| b.kind == BoundaryKind::Door) {
                         let highest = highest_joined.entry(edge).or_insert(cell.level);
                         *highest = next.level.max(*highest);
                     }
-                }
-                if self.exterior_walls() && !joined && !authored {
-                    let block =
-                        boundary_blocks(edge, BoundaryKind::Wall, dimensions, edge.level())[0];
-                    generated_walls.insert(edge, block.meters());
-                    generated.push((Obstruction::GeneratedWall(edge), block));
                 }
             }
         }
@@ -252,7 +238,8 @@ impl Dungeon {
             }
         };
         // The links decide how high each door opens, but the order here is the contract:
-        // authored boundaries, generated walls, surfaces, ramps.
+        // all boundaries in canonical edge order, then surfaces and ramps. Auto Wall
+        // is an editor placement preference; compilation uses only persisted records.
         for (&edge, &boundary) in self.boundaries().iter() {
             let highest = highest_joined.get(&edge).copied();
             let highest = highest.unwrap_or(edge.level());
@@ -265,9 +252,6 @@ impl Dungeon {
                 boundary,
                 blocks: blocks.into_iter().map(Block::meters).collect(),
             });
-        }
-        for (source, block) in generated {
-            insert(source, block);
         }
         let layout = self.layout();
         let scale = f64::from(dimensions.cell_mm) / f64::from(layout.subdivisions());
@@ -426,7 +410,6 @@ impl Dungeon {
             step_risers,
             smooth_statuses: grades.statuses,
             boundaries,
-            generated_walls,
             links,
             traversal,
             occupancy,
@@ -464,10 +447,6 @@ impl CompiledMap {
     /// jambs, then the lintel unless the doorway reaches the top of the frame.
     pub fn boundaries(&self) -> &[PlanBoundary] {
         &self.boundaries
-    }
-
-    pub fn generated_walls(&self) -> &BTreeMap<Edge, Block> {
-        &self.generated_walls
     }
 
     pub fn links(&self) -> &BTreeMap<LinkId, Link> {

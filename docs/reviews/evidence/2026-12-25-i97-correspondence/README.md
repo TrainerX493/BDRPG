@@ -6,12 +6,12 @@ Which revision each result is from:
 
 - **`177dec5`, which has the last scenes and maps:** the trials, the small check, the wrong models and the native build under [Results](#results). They gave the same as before.
 - **`4d13599`, which differs from `177dec5` in documents only:** the trial of [every hit](#every-hit).
-- **`445003e`:** 112 of the breaks. The other two were added in `1fd138f`. Both of those and the three that fail no test ran again at `177dec5`, with the same result.
+- **`c276e8ba`, with the tests of [#422](https://github.com/TrainerX493/BDRPG/pull/422):** all 114 breaks, made again on 2026-12-31 for [#167](https://github.com/TrainerX493/BDRPG/issues/167). [What is different](#the-breaks-again-after-167) from the first run, at `445003e` and `1fd138f`, is below.
 - **Before the reviews:** the timings of both searches and of the model.
 
 | File | Shows |
 | --- | --- |
-| [breaks.json](breaks.json), [breaks.py](breaks.py), [breaks.txt](breaks.txt) | 114 small changes to the game's code, each run alone against all Rust tests of the root workspace: the law it is about, how many tests fail and which. Three fail none: `workshop-reach-5`, `exact-bucket-floor` and `equal-height-not-caught`. By reading, none of the three changes an answer |
+| [breaks.json](breaks.json), [breaks.py](breaks.py), [breaks.txt](breaks.txt) | 114 small changes to the game's code, each run alone against all Rust tests of the root workspace: the law it is about, how many tests fail and which. [Made again after #167](#the-breaks-again-after-167). Three fail none: `workshop-reach-5`, `exact-bucket-floor` and `equal-height-not-caught`. By reading, none of the three changes an answer |
 | [wrong_models.py](wrong_models.py) | 17 changes to the signed models in a scratch copy, and how many of the models' answers each changes. It gives the numbers in the comparison's page. It doesn't run the game |
 | [wider-maps.patch](wider-maps.patch) | 12,443 maps, most with subdivisions that aren't a power of two |
 | [edges.patch](edges.patch) | The likely fix for a rounded edge of a Tile Space |
@@ -40,6 +40,17 @@ All 54,451 answers about standing agree in each. The nine tests are seven in `fl
 
 `small-check.patch` asks 435,456 questions about legs and points. The low side is always below the high side, and the leg is always looked at whole. It accepts the game's function and reaches every case that the experiment lists. With the changes of `breaks.json` it rejects `exact-touch-hits`, `exact-distance-zero`, `exact-entry-never-moves`, `exact-entry-from-wrong-end`, `exact-z-skipped`, `exact-denominator-lost` and `exact-never`. It accepts `exact-way-out-ignored`, `exact-graze-hits` and `exact-part-ignored`, which change nothing for a whole leg along one axis, and the three axes in another order. It also accepts `exact-rounded` and `exact-64-bit`, which need larger numbers. If the low side may also equal the high side along the leg (`(l..=4)` in place of `(l + 1..=4)`), it still accepts the game's function, but rejects `exact-way-out-ignored` and `exact-graze-hits`. That is why the plan states the assumption.
 
+## The breaks again, after #167
+
+As in the first run, 111 of the 114 fail at least one test, and the same three fail none. Since then other pull requests had moved the code of nine breaks, so their lines in `breaks.json` are new and what they change is the same. Two could not be made any more, and each has another in its place:
+
+| Before | Now | Why |
+| --- | --- | --- |
+| `exterior-ignores-faces`: an exterior wall also where there is a wall or door already. 8 tests failed | `auto-wall-adds-a-wall-on-compile`: a wall that nobody painted, on each outer side of a map with Auto Wall on. 4 tests fail: the maps, the same with finer subdivisions, the plans, and `unified_boundaries_are_the_only_wall_solids_in_canonical_edge_order` | Since #167, `compile` makes no walls |
+| `side-transfer-unlimited`: a side landing without a height limit. 5 tests failed | `side-transfer-limited`: one with the old limit. 15 tests fail | [#360](https://github.com/TrainerX493/BDRPG/pull/360) took the limit out, so that a ramp never closes a step |
+
+`blocked-still-moves` fails 30 tests and not 31. Three of the 31 were gone or had other names before #167, and others came. No other break fails fewer tests than in the first run. Together they fail 2,010 in place of 1,348.
+
 ## Every hit
 
 Later on 2026-12-25 both points below became [a test of the suite](../2026-12-25-i162-every-hit/README.md). This section is as it was before that, and its patch applies at `4d13599`.
@@ -65,7 +76,7 @@ This is a sample, without authored maps or ramps. It proves nothing about FC-SET
 From the root of a disposable copy, with this folder in `$here` and Bend's program in `$BEND`:
 
 ```sh
-python3 -I $here/breaks.py $here/breaks.json results.txt        # 30 minutes
+python3 -I $here/breaks.py $here/breaks.json results.txt        # an hour
 git apply $here/small-check.patch && cargo test --locked --lib dry_run
 git apply $here/timing.patch && cargo test --locked --release --lib -- --ignored --nocapture time_both
 

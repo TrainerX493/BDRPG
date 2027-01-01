@@ -455,29 +455,33 @@ fn a_busy_project_keeps_the_edits_and_does_not_quit() {
 
 #[test]
 fn a_project_from_an_earlier_version_is_neither_opened_nor_replaced() {
-    let earlier = include_bytes!("../../../fixtures/earlier-project.json");
-    let root = tempfile::tempdir().unwrap();
-    let old = root.path().join("old");
-    fs::create_dir(&old).unwrap();
-    fs::write(old.join("project.json"), earlier).unwrap();
-    let mut h = harness(editor(root.path()));
-    let folder = h.state().session.directory().to_path_buf();
-    perform(h.state_mut(), After::Open(old.clone()));
-    h.run();
-    assert!(h.query_by_label("Open project").is_some());
-    assert!(h
-        .query_by_label_contains("an earlier version of BDRPG saved this project")
-        .is_some());
-    click(&mut h, "Cancel");
-    submit_folder(h.state_mut(), Purpose::SaveAs, old.clone());
-    h.run();
-    assert!(h.query_by_label("Save project as").is_some());
-    assert!(h.query_by_label_contains("choose another folder").is_some());
-    click(&mut h, "Cancel");
-    assert_eq!(h.state().session.directory(), folder);
-    assert!(h.state().session.unsaved());
-    assert_eq!(fs::read(old.join("project.json")).unwrap(), earlier);
-    assert_eq!(fs::read_dir(&old).unwrap().count(), 1);
+    for earlier in [
+        include_bytes!("../../../fixtures/earlier-project.json").as_slice(),
+        include_bytes!("../../../fixtures/project-v2.json").as_slice(),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let old = root.path().join("old");
+        fs::create_dir(&old).unwrap();
+        fs::write(old.join("project.json"), earlier).unwrap();
+        let mut h = harness(editor(root.path()));
+        let folder = h.state().session.directory().to_path_buf();
+        perform(h.state_mut(), After::Open(old.clone()));
+        h.run();
+        assert!(h.query_by_label("Open project").is_some());
+        assert!(h
+            .query_by_label_contains("an earlier version of BDRPG saved this project")
+            .is_some());
+        click(&mut h, "Cancel");
+        submit_folder(h.state_mut(), Purpose::SaveAs, old.clone());
+        h.run();
+        assert!(h.query_by_label("Save project as").is_some());
+        assert!(h.query_by_label_contains("choose another folder").is_some());
+        click(&mut h, "Cancel");
+        assert_eq!(h.state().session.directory(), folder);
+        assert!(h.state().session.unsaved());
+        assert_eq!(fs::read(old.join("project.json")).unwrap(), earlier);
+        assert_eq!(fs::read_dir(&old).unwrap().count(), 1);
+    }
 }
 
 /// Another project, made in `folder`, and the bytes of its file.
@@ -687,23 +691,31 @@ fn save_as_asks_about_a_project_that_appeared_before_it_saved() {
 
 #[test]
 fn a_question_whose_folder_can_no_longer_be_saved_in_says_why() {
-    let earlier = include_bytes!("../../../fixtures/earlier-project.json");
     let root = tempfile::tempdir().unwrap();
     let mut h = harness(editor(root.path()));
-    for (case, reason) in [
-        ("earlier", "choose another folder"),
-        ("busy", "Another program is saving in that folder"),
+    for (case, reason, earlier) in [
+        (
+            "earlier v1",
+            "choose another folder",
+            Some(include_bytes!("../../../fixtures/earlier-project.json").as_slice()),
+        ),
+        (
+            "earlier v2",
+            "choose another folder",
+            Some(include_bytes!("../../../fixtures/project-v2.json").as_slice()),
+        ),
+        ("busy", "Another program is saving in that folder", None),
     ] {
         let target = root.path().join(case);
         let mut bytes = other_project(&target);
         choose_save_as(&mut h, &target);
         assert_asks(&h, REPLACE, false, &target, &[("project.json", &bytes)]);
         let folder = fs::File::open(&target).unwrap();
-        if case == "busy" {
-            folder.try_lock().unwrap();
-        } else {
+        if let Some(earlier) = earlier {
             bytes = earlier.to_vec();
             fs::write(target.join("project.json"), &bytes).unwrap();
+        } else {
+            folder.try_lock().unwrap();
         }
         click(&mut h, "Replace");
         assert!(h.query_by_label("Save project as").is_some(), "{case}");

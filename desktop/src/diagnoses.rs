@@ -1,5 +1,5 @@
 use crate::elevation::display_elevation;
-use crate::inspect::{representative, Target};
+use crate::inspect::Target;
 use bdrpg::dungeon::{Dungeon, EditError, NodeId};
 use bdrpg::layout::SurfaceRef;
 use bdrpg::navigation::{LinkId, Obstruction};
@@ -93,7 +93,6 @@ pub(crate) fn obstacle(map: &Dungeon, cause: Obstruction) -> String {
         Obstruction::AuthoredBoundary(edge, id) => {
             format!("{:?} #{}", map.boundaries()[&edge].kind, id.0)
         }
-        Obstruction::GeneratedWall(_) => "Generated wall".into(),
         Obstruction::Surface(SurfaceRef::Floor(id)) => format!("Tile Space #{}", id.0),
         Obstruction::Surface(SurfaceRef::Custom(id)) => format!("Custom surface #{}", id.0),
     }
@@ -125,13 +124,6 @@ impl Row {
             Obstruction::AuthoredBoundary(edge, id) => {
                 self.relate(Target::Boundary(edge, id));
                 edge_location(edge)
-            }
-            Obstruction::GeneratedWall(edge) => {
-                let (cell, side) =
-                    representative(map, edge).expect("a generated wall borders a floor");
-                let id = map.at(cell).expect("representative floor exists");
-                self.relate(Target::Tile(id));
-                format!("{side:?} side of {}", tile(map, id))
             }
             Obstruction::Surface(SurfaceRef::Floor(id)) => {
                 self.relate(Target::Tile(id));
@@ -481,32 +473,27 @@ mod tests {
                 Edit::SetExteriorWalls(true),
             ])
             .unwrap();
-        let generated = rows(&open(&dir, base.clone()));
-        assert_eq!(generated.len(), 2);
-        assert_eq!(
-            generated[0].related,
-            [Tile(NodeId(2)), Tile(NodeId(3)), gate]
-        );
-        assert!(generated[0]
-            .detail
-            .contains("Generated wall · East side of Tile Space #3"));
-        assert!(generated[0].context.contains("Via Door #71"));
         let wall = Boundary {
             id: BoundaryId(86),
             kind: BoundaryKind::Wall,
         };
-        let painted = base
-            .edited(&[Edit::SetBoundary(NodeId(3), Side::East, wall)])
-            .unwrap();
-        let authored = rows(&open(&dir, painted.clone()));
-        assert_eq!(
-            authored[0].related,
-            [Tile(NodeId(2)), Face(lower.edge(Side::East), wall.id), gate]
-        );
-        assert!(authored[0]
-            .detail
-            .contains("Blocked by Wall #86 · (1, 0) to (1, 1), elev. -0.8"));
-        for map in [base, painted] {
+        for auto_wall in [false, true] {
+            let map = base
+                .edited(&[
+                    Edit::SetBoundary(NodeId(3), Side::East, wall),
+                    Edit::SetExteriorWalls(auto_wall),
+                ])
+                .unwrap();
+            let problems = rows(&open(&dir, map.clone()));
+            assert_eq!(problems.len(), 2);
+            assert_eq!(
+                problems[0].related,
+                [Tile(NodeId(2)), Face(lower.edge(Side::East), wall.id), gate]
+            );
+            assert!(problems[0]
+                .detail
+                .contains("Blocked by Wall #86 · (1, 0) to (1, 1), elev. -0.8"));
+            assert!(problems[0].context.contains("Via Door #71"));
             let clear = map.edited(&[Edit::Open(NodeId(3), Side::East)]).unwrap();
             let session = open(&dir, clear);
             let mut player = session.compiled().try_preview().unwrap();

@@ -10,15 +10,34 @@ use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
 use std::path::Path;
 
-fn corridor(root: &Path, start: Option<NodeId>) -> Editor {
-    let dungeon = Dungeon::default()
+fn corridor_map(start: Option<NodeId>) -> Dungeon {
+    Dungeon::default()
         .edited(&[
             Edit::Paint(NodeId(8), Cell::new(3, 2, 0)),
             Edit::Paint(NodeId(10), Cell::new(3, 1, 0)),
             Edit::SetStart(start),
         ])
-        .unwrap();
-    editor(root, dungeon)
+        .unwrap()
+}
+
+fn corridor(root: &Path, start: Option<NodeId>) -> Editor {
+    editor(root, corridor_map(start))
+}
+
+fn enclosed_corridor(root: &Path, start: Option<NodeId>) -> Editor {
+    editor(
+        root,
+        crate::preview::scene::enclosed_fixture(corridor_map(start)),
+    )
+}
+
+/// Resolve the actual persistent Wall on the tested face, including walls
+/// placed by Auto Wall. A missing wall is not a wall refusal.
+fn wall_reason(session: &Session, node: NodeId, side: Side) -> String {
+    let map = session.map().dungeon();
+    let boundary = map.boundaries()[&map.floors()[&node].edge(side)];
+    assert_eq!(boundary.kind, bdrpg::dungeon::BoundaryKind::Wall);
+    format!("{side:?}: blocked by Wall #{}", boundary.id.0)
 }
 
 fn editor(root: &Path, dungeon: Dungeon) -> Editor {
@@ -140,9 +159,13 @@ fn teleport_needs_a_clear_inspected_tile_and_never_moves_start() {
             Edit::SetStart(Some(NodeId(8))),
         ])
         .unwrap();
-    let mut e = editor(root.path(), dungeon);
+    let mut e = editor(
+        root.path(),
+        crate::preview::scene::enclosed_fixture(dungeon),
+    );
     e.play.speed = 0.5;
     e.session.set_exterior_walls(true).unwrap();
+    let blocked_east = wall_reason(&e.session, NodeId(8), Side::East);
     e.session.set_start(NodeId(11)).unwrap();
     assert!(e.session.undo());
     e.session.save().unwrap();
@@ -155,7 +178,7 @@ fn teleport_needs_a_clear_inspected_tile_and_never_moves_start() {
     h.run();
     h.key_press(Key::ArrowUp);
     h.run();
-    h.get_by_label("East: exterior wall");
+    h.get_by_label(&blocked_east);
     assert!(h.query_by_label("Teleport").is_none());
     h.get_by_label("Pause").click();
     h.run();
@@ -188,7 +211,7 @@ fn teleport_needs_a_clear_inspected_tile_and_never_moves_start() {
     h.get_by_label("Tile Space #11 · East · r1");
     h.get_by_label("Resume").click();
     h.run();
-    assert!(h.query_by_label("East: exterior wall").is_none());
+    assert!(h.query_by_label(&blocked_east).is_none());
     h.key_press(Key::ArrowUp);
     h.run();
     h.get_by_label("Tile Space #12 · East · r1");
@@ -1147,11 +1170,10 @@ fn run_hall(root: &Path) -> Editor {
             Edit::Paint(NodeId(2), Cell::new(0, 2, 0)),
             Edit::Paint(NodeId(3), Cell::new(0, 1, 0)),
             Edit::Paint(NodeId(4), Cell::new(0, 0, 0)),
-            Edit::SetExteriorWalls(true),
             Edit::SetStart(Some(NodeId(1))),
         ])
         .unwrap();
-    editor(root, dungeon)
+    editor(root, crate::preview::scene::enclosed_fixture(dungeon))
 }
 
 #[test]
@@ -1624,7 +1646,7 @@ fn show_blocker_refuses_a_stale_revision_and_same_ids_in_another_map() {
 }
 
 #[test]
-fn generated_walls_and_missing_routes_never_offer_an_authored_target() {
+fn missing_routes_never_offer_a_wall_target_regardless_of_auto_wall_preference() {
     for exterior in [true, false] {
         let root = tempfile::tempdir().unwrap();
         let dungeon = Dungeon::default()
@@ -1655,6 +1677,38 @@ fn generated_walls_and_missing_routes_never_offer_an_authored_target() {
         h.run();
         assert!(h.query_by_label("Show blocker").is_none());
     }
+}
+
+#[test]
+fn auto_wall_blocker_is_located_by_its_persistent_boundary_id() {
+    use editor_model::Tool;
+    let root = tempfile::tempdir().unwrap();
+    let mut e = editor(root.path(), Dungeon::default());
+    assert!(e.session.set_exterior_walls(true).unwrap());
+    e.session.tool = Tool::Floor;
+    e.session.begin_stroke((0.5, 0.5));
+    assert!(e.session.finish_stroke().unwrap());
+    let map = e.session.map().dungeon();
+    let node = map.at(Cell::new(0, 0, 0)).unwrap();
+    let edge = map.floors()[&node].edge(Side::North);
+    let boundary = map.boundaries()[&edge];
+    assert_eq!(boundary.kind, bdrpg::dungeon::BoundaryKind::Wall);
+    assert!(e.session.set_start(node).unwrap());
+    let expected = Target::Boundary(edge, boundary.id);
+    let original = e.session.map().dungeon().clone();
+    let revision = e.session.revision();
+    let mut h = harness(e);
+    block_and_pause(&mut h, "Show wall");
+    assert_eq!(
+        h.state().play.blocking_target(&h.state().session),
+        Ok(expected)
+    );
+    h.get_by_label("Show wall").click();
+    h.run();
+    let e = h.state();
+    assert_eq!(e.canvas.inspection.current(&e.session), Some(expected));
+    assert_eq!(e.session.map().dungeon(), &original);
+    assert_eq!(e.session.revision(), revision);
 }
 
 #[test]
@@ -1923,13 +1977,13 @@ fn show_blocker_waits_for_held_map_gestures_and_the_view_menu() {
 #[test]
 fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
     let root = tempfile::tempdir().unwrap();
-    let mut s = corridor(root.path(), Some(NodeId(8))).session;
-    s.set_exterior_walls(true).unwrap();
+    let s = enclosed_corridor(root.path(), Some(NodeId(8))).session;
     let map = s.compiled();
-    for (at, control, speed, sign, reason) in [
-        (10, Control::Forward, 0.5, -1., "North: exterior wall"),
-        (8, Control::Back, 1.5, 1., "South: exterior wall"),
+    for (at, control, speed, sign, side) in [
+        (10, Control::Forward, 0.5, -1., Side::North),
+        (8, Control::Back, 1.5, 1., Side::South),
     ] {
+        let reason = wall_reason(&s, NodeId(at), side);
         let player = Player::launch(map, Some(NodeId(at))).unwrap();
         let mut play = playing(&s, player);
         play.speed = speed;
@@ -1951,7 +2005,7 @@ fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
         assert_eq!(walk.camera(length), anchor);
         assert_eq!(walk.camera(0.48), anchor);
         assert!(walk.bump.is_none());
-        assert_eq!(walk.blocked_reason(), Some(reason));
+        assert_eq!(walk.blocked_reason(), Some(reason.as_str()));
         assert_eq!(walk.player, player);
     }
 }
@@ -1959,9 +2013,9 @@ fn wall_contact_nudges_only_the_camera_then_returns_exactly() {
 #[test]
 fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
     let root = tempfile::tempdir().unwrap();
-    let mut s = corridor(root.path(), Some(NodeId(8))).session;
-    s.set_exterior_walls(true).unwrap();
+    let s = enclosed_corridor(root.path(), Some(NodeId(8))).session;
     let map = s.compiled();
+    let reason = wall_reason(&s, NodeId(10), Side::North);
     let mut play = playing(&s, Player::launch(map, None).unwrap());
     play.command(&s, Control::Forward);
     play.walk.as_mut().unwrap().advance(0.);
@@ -1979,7 +2033,7 @@ fn wall_feedback_waits_for_arrival_and_cancels_on_pause_or_a_new_step() {
     play.pause();
     play.command(&s, Control::Back);
     let walk = play.walk.as_mut().unwrap();
-    assert_eq!(walk.blocked_reason(), Some("North: exterior wall"));
+    assert_eq!(walk.blocked_reason(), Some(reason.as_str()));
     assert_eq!(walk.camera(0.31), landed);
     walk.set_paused(false);
     assert_eq!(walk.camera(0.32), landed);
@@ -2171,32 +2225,33 @@ fn holding_into_a_confirmed_wall_repeats_at_walk_or_run_cadence() {
     use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
 
     let root = tempfile::tempdir().unwrap();
-    for authored in [true, false] {
-        let mut edits = vec![
+    for interior in [true, false] {
+        let start = if interior { NodeId(8) } else { NodeId(10) };
+        let edits = [
             Edit::Paint(NodeId(8), Cell::new(3, 2, 0)),
             Edit::Paint(NodeId(10), Cell::new(3, 1, 0)),
-            Edit::SetExteriorWalls(!authored),
-            Edit::SetStart(Some(if authored { NodeId(8) } else { NodeId(10) })),
-        ];
-        if authored {
-            edits.push(Edit::SetBoundary(
-                NodeId(8),
+            Edit::SetExteriorWalls(!interior),
+            Edit::SetStart(Some(start)),
+            Edit::SetBoundary(
+                start,
                 Side::North,
                 Boundary {
                     id: BoundaryId(7),
                     kind: BoundaryKind::Wall,
                 },
-            ));
-        }
+            ),
+        ];
         let dir = tempfile::tempdir_in(root.path()).unwrap();
-        let e = editor(dir.path(), Dungeon::default().edited(&edits).unwrap());
+        let map = Dungeon::default().edited(&edits).unwrap();
+        let map = if interior {
+            map
+        } else {
+            crate::preview::scene::enclosed_fixture(map)
+        };
+        let e = editor(dir.path(), map);
         let session = &e.session;
         let player = Player::launch(session.compiled(), None).unwrap();
-        let reason = if authored {
-            "North: blocked by Wall #7"
-        } else {
-            "North: exterior wall"
-        };
+        let reason = "North: blocked by Wall #7";
         for (control, interval) in [(Control::Forward, 0.24), (Control::Run, 0.12)] {
             let mut play = playing(session, player);
             let anchor = play.walk.as_ref().unwrap().pose;
