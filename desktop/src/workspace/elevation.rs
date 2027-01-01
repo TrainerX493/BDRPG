@@ -1008,7 +1008,10 @@ fn i382_mixed_owner_floor_opening_suffix_and_prior_find_ownership() {
                     assert!(!e.canvas.right_active() && !e.canvas.palette_open());
                     if prior_find
                         && index == 0
-                        && matches!(case, I382Case::Split | I382Case::SplitPrefix)
+                        && matches!(
+                            case,
+                            I382Case::Split | I382Case::SplitPrefix | I382Case::PlatformSplit
+                        )
                     {
                         let observed = e.inventory.as_ref().unwrap().i382_query();
                         println!("I382 floor {case:?} prior_find={prior_find} raw={raw}: prefix_only_find={observed:?}");
@@ -1080,10 +1083,7 @@ fn i382_mixed_owner_floor_opening_suffix_and_prior_find_ownership() {
                     assert_eq!((e.session.can_undo(), e.session.can_redo()), (undo, redo));
                     continue;
                 }
-                let accepts_suffix = matches!(
-                    case,
-                    I382Case::Both | I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
-                );
+                let accepts_suffix = case.accepts_suffix();
                 assert!(focused && !old_focused, "{case:?} raw={raw}: numeric owner");
                 assert_eq!(
                     draft,

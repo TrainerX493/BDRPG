@@ -682,6 +682,15 @@ fn mixed_commit_edges(events: &[Event]) -> Option<(usize, usize)> {
                 && pos.y.is_finite()
                 && modifiers.is_none()
                 && ((at == press && *pressed) || (at == release && !*pressed)) => {}
+            // winit clears the composition with an empty Preedit right before every
+            // Commit, so a real standalone commit is that pair. Any other Preedit
+            // is a composition.
+            Event::Ime(egui::ImeEvent::Preedit { text, .. })
+                if text.is_empty()
+                    && matches!(
+                        events.get(at + 1),
+                        Some(Event::Ime(egui::ImeEvent::Commit(_)))
+                    ) => {}
             Event::Ime(egui::ImeEvent::Commit(text))
                 if !text.is_empty() && !text.contains(['\r', '\n']) =>
             {

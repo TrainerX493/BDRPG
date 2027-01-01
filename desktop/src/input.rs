@@ -2594,29 +2594,49 @@ pub(crate) enum I382Case {
     Both,
     Split,
     SplitPrefix,
+    /// `Both` and `Split` as winit sends them, with an empty Preedit before each Commit.
+    PlatformBoth,
+    PlatformSplit,
     Ambiguous,
     PriorPreedit,
     MixedPreedit,
     EmptyTerminal,
     Between,
+    LoneClear,
 }
 
 #[cfg(test)]
 impl I382Case {
-    pub(crate) const ALL: [Self; 6] = [
+    pub(crate) const ALL: [Self; 8] = [
         Self::SuffixOnly,
         Self::PrefixOnly,
         Self::Both,
         Self::Split,
         Self::SplitPrefix,
+        Self::PlatformBoth,
+        Self::PlatformSplit,
         Self::Ambiguous,
     ];
 
-    pub(crate) const FIND_NEGATIVES: [Self; 4] = [
+    /// The text after the click belongs to the newly opened field.
+    pub(crate) fn accepts_suffix(self) -> bool {
+        matches!(
+            self,
+            Self::SuffixOnly
+                | Self::Both
+                | Self::Split
+                | Self::SplitPrefix
+                | Self::PlatformBoth
+                | Self::PlatformSplit
+        )
+    }
+
+    pub(crate) const FIND_NEGATIVES: [Self; 5] = [
         Self::PriorPreedit,
         Self::MixedPreedit,
         Self::EmptyTerminal,
         Self::Between,
+        Self::LoneClear,
     ];
 
     pub(crate) fn batches(self, pos: egui::Pos2, suffix: &'static str) -> Vec<Vec<I382Input>> {
@@ -2634,6 +2654,12 @@ impl I382Case {
             Self::Both => vec![[vec![prefix], click, vec![after]].concat()],
             Self::Split => vec![vec![prefix], click, vec![after]],
             Self::SplitPrefix => vec![vec![prefix], [click, vec![after]].concat()],
+            Self::PlatformBoth => {
+                vec![[vec![Preedit(""), prefix], click, vec![Preedit(""), after]].concat()]
+            }
+            Self::PlatformSplit => vec![vec![Preedit(""), prefix], click, vec![Preedit(""), after]],
+            // A cleared composition with no commit is not a standalone commit.
+            Self::LoneClear => vec![[vec![prefix, Preedit("")], click, vec![after]].concat()],
             Self::PriorPreedit => vec![
                 vec![Preedit("7")],
                 [vec![prefix], click, vec![after]].concat(),

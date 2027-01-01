@@ -3993,10 +3993,7 @@ fn i382_mixed_owner_wall_opening_suffix_is_applied_only_deliberately() {
             let e = h.world().resource::<Editor>();
             let actual = e.session.map().dungeon().dimensions().wall_height_mm;
             let delta = e.session.revision() - rev;
-            let accepts_suffix = matches!(
-                case,
-                I382Case::Both | I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
-            );
+            let accepts_suffix = case.accepts_suffix();
             assert_eq!(
                 (focused, text.as_str(), disabled),
                 (
