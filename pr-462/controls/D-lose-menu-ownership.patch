@@ -1,0 +1,29 @@
+--- a/desktop/src/workspace.rs
++++ b/desktop/src/workspace.rs
+@@ -78,7 +78,7 @@
+ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
+     editor.sync_tabs();
+     let ctx = root.ctx();
+-    let routes_menu_was_open = crate::preview::Playback::routes_menu_open(ctx);
++    let _routes_menu_was_open = crate::preview::Playback::routes_menu_open(ctx);
+     if editor.dialog.is_some() || editor.renaming.is_some() || !root.is_enabled() {
+         crate::preview::Playback::close_routes_menu(ctx);
+     }
+@@ -189,7 +189,7 @@
+     let mut open = editor.right_open;
+     let mut toggle = false;
+     // Whether a menu that stays open over the map or the picture was open in this pass.
+-    let mut menu = look_menu || routes_menu_was_open;
++    let mut menu = look_menu;
+     let tile_edit = egui::Panel::show_switched(
+         root,
+         &mut open,
+@@ -1074,7 +1074,7 @@
+             allow_look,
+             allow_dock_action,
+         );
+-        *menu |= routes_menu;
++        let _ = routes_menu;
+         if let Some(target) = target {
+             if allow_blocker {
+                 show_blocker(ui.ctx(), editor, target);

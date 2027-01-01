@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/panel.rs
++++ b/desktop/src/preview/panel.rs
+@@ -966,7 +966,7 @@
+                 let _list = scroll.show_viewport(ui, |ui, viewport| {
+                     if pages != 0 {
+                         let page = viewport.height().min(ui.clip_rect().height()).max(0.) * 0.8;
+-                        ui.scroll_with_delta(egui::vec2(0., f32::from(pages) * page));
++                        ui.scroll_with_delta(egui::vec2(0., f32::from(pages) * page * 0.));
+                     }
+                     if let Some(routes) = refusal.route_details(&self.compiled) {
+                         for route in routes {

@@ -1,0 +1,24 @@
+--- a/desktop/src/preview/live.rs
++++ b/desktop/src/preview/live.rs
+@@ -59,7 +59,7 @@
+                     .filter(|boundary| boundary.id == id && boundary.kind != BoundaryKind::Opening)
+                     .map_or_else(
+                         || format!("blocked by boundary #{}", id.0),
+-                        |boundary| format!("blocked by {:?} #{}", boundary.kind, id.0),
++                        |_| format!("blocked by boundary #{}", id.0),
+                     )
+             }
+             Some(Traversal::Blocked(Obstruction::Surface(SurfaceRef::Floor(id)))) => {
+@@ -272,8 +272,10 @@
+                 // Revisit the same read-only iterator only to explain an ambiguity.
+                 // The complete list comes from this walk's snapshot, not an edit
+                 // to the open map, and never invokes a permission callback.
+-                routes: self
+-                    .directional_neighbors(map, direction)
++                routes: map
++                    .links()
++                    .iter()
++                    .filter_map(|(&id, link)| (link.from == self.node).then_some(id))
+                     .map(|id| {
+                         let destination = map.links()[&id].to;
+                         RouteCandidate {

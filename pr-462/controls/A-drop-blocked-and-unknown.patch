@@ -1,0 +1,19 @@
+--- a/desktop/src/preview/live.rs
++++ b/desktop/src/preview/live.rs
+@@ -68,7 +68,7 @@
+             Some(Traversal::Blocked(Obstruction::Surface(SurfaceRef::Custom(id)))) => {
+                 format!("blocked by Custom Surface #{}", id.0)
+             }
+-            Some(Traversal::Portal) | None => "physical status unknown".into(),
++            Some(Traversal::Portal) | None => "physically clear".into(),
+         };
+         format!(
+             "Tile Space #{} at Elevation {:.2}: {status}",
+@@ -274,6 +274,7 @@
+                 // to the open map, and never invokes a permission callback.
+                 routes: self
+                     .directional_neighbors(map, direction)
++                    .filter(|&id| !matches!(map.traversal(id), Some(Traversal::Blocked(_))))
+                     .map(|id| {
+                         let destination = map.links()[&id].to;
+                         RouteCandidate {

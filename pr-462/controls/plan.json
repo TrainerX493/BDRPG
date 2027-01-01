@@ -1,0 +1,140 @@
+{
+  "trial": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+  "specimens": [
+    {
+      "id": "A-drop-blocked-and-unknown",
+      "file": "desktop/src/preview/live.rs",
+      "clean_sha256": "84de0caacd495cde705ee757b2601b84368d4cf7d676fc82db04d4e4872e715e",
+      "dirty_sha256": "4b94fd4b5f66afb89c9e5fa541cd306b32e6b9ccd3665851f38d53892c01ef45",
+      "patch_sha256": "194b1a98332aa36980b5b1047b816bba889ece97c3a8bcb2ef95bd967c54ac48",
+      "checks": [
+        {
+          "test": "preview::live::tests::two_clear_stacked_routes_stay_ambiguous_without_a_priority_policy",
+          "assertion_file": "desktop/src/preview/live.rs",
+          "clean_line": 360,
+          "dirty_line": 361,
+          "assertion_text": "assert_eq!(refusal.routes, expected);",
+          "clean_assertion_file_sha256": "84de0caacd495cde705ee757b2601b84368d4cf7d676fc82db04d4e4872e715e",
+          "dirty_assertion_file_sha256": "4b94fd4b5f66afb89c9e5fa541cd306b32e6b9ccd3665851f38d53892c01ef45"
+        },
+        {
+          "test": "preview::live::tests::multiple_blocked_neighbors_never_guess_a_blocker_or_ask_permission",
+          "assertion_file": "desktop/src/preview/live.rs",
+          "clean_line": 360,
+          "dirty_line": 361,
+          "assertion_text": "assert_eq!(refusal.routes, expected);",
+          "clean_assertion_file_sha256": "84de0caacd495cde705ee757b2601b84368d4cf7d676fc82db04d4e4872e715e",
+          "dirty_assertion_file_sha256": "4b94fd4b5f66afb89c9e5fa541cd306b32e6b9ccd3665851f38d53892c01ef45"
+        },
+        {
+          "test": "preview::live::tests::candidate_details_use_display_elevation_and_typed_contact",
+          "assertion_file": "desktop/src/preview/live.rs",
+          "clean_line": 983,
+          "dirty_line": 984,
+          "assertion_text": "assert_eq!(",
+          "clean_assertion_file_sha256": "84de0caacd495cde705ee757b2601b84368d4cf7d676fc82db04d4e4872e715e",
+          "dirty_assertion_file_sha256": "4b94fd4b5f66afb89c9e5fa541cd306b32e6b9ccd3665851f38d53892c01ef45"
+        }
+      ]
+    },
+    {
+      "id": "B-broaden-report-and-lose-kind",
+      "file": "desktop/src/preview/live.rs",
+      "clean_sha256": "84de0caacd495cde705ee757b2601b84368d4cf7d676fc82db04d4e4872e715e",
+      "dirty_sha256": "51380af1d2988bdb42d8decab431a013d18b78528b89da4dfefb7463d1e96d48",
+      "patch_sha256": "eb54d536b8a3914927993699702866e6dfe7150a272e7a5a48f0f4ba79e2a0fe",
+      "checks": [
+        {
+          "test": "preview::live::tests::two_clear_stacked_routes_stay_ambiguous_without_a_priority_policy",
+          "assertion_file": "desktop/src/preview/live.rs",
+          "clean_line": 360,
+          "dirty_line": 362,
+          "assertion_text": "assert_eq!(refusal.routes, expected);",
+          "clean_assertion_file_sha256": "84de0caacd495cde705ee757b2601b84368d4cf7d676fc82db04d4e4872e715e",
+          "dirty_assertion_file_sha256": "51380af1d2988bdb42d8decab431a013d18b78528b89da4dfefb7463d1e96d48"
+        },
+        {
+          "test": "preview::live::tests::multiple_blocked_neighbors_never_guess_a_blocker_or_ask_permission",
+          "assertion_file": "desktop/src/preview/live.rs",
+          "clean_line": 361,
+          "dirty_line": 363,
+          "assertion_text": "assert_eq!(refusal.route_details(map).unwrap(), rows);",
+          "clean_assertion_file_sha256": "84de0caacd495cde705ee757b2601b84368d4cf7d676fc82db04d4e4872e715e",
+          "dirty_assertion_file_sha256": "51380af1d2988bdb42d8decab431a013d18b78528b89da4dfefb7463d1e96d48"
+        }
+      ]
+    },
+    {
+      "id": "C-drop-stale-rows",
+      "file": "desktop/src/preview/panel.rs",
+      "clean_sha256": "116da69b6344c5a1410b2c91d429c6bcf43cd7f69f43bd9100a6ef7e9d60881f",
+      "dirty_sha256": "0f2f15b465fb5e5b94fd7c112f1a501cafe945df24dc710da2dde4a77eca6f7d",
+      "patch_sha256": "08a5df0a36ed78f7507c3bb548bb3c9acc48cccbdfe696585e44afda14601256",
+      "checks": [
+        {
+          "test": "preview::panel::tests::ambiguous_route_hint_stays_on_the_walk_revision_without_offering_a_target",
+          "assertion_file": "desktop/src/preview/panel/tests.rs",
+          "clean_line": 2354,
+          "dirty_line": 2354,
+          "assertion_text": "assert!(visible(&h, high) && visible(&h, low));",
+          "clean_assertion_file_sha256": "2b9fce0df361ceef1d0efcdc488138d5589755bd123667ebd613e71a27f2de33",
+          "dirty_assertion_file_sha256": "2b9fce0df361ceef1d0efcdc488138d5589755bd123667ebd613e71a27f2de33"
+        }
+      ]
+    },
+    {
+      "id": "D-lose-menu-ownership",
+      "file": "desktop/src/workspace.rs",
+      "clean_sha256": "98bed403b1c696dba6c2c5287b001412370ba9addfedebfb1addbf07a8e35326",
+      "dirty_sha256": "fd78adfb2c4633517d9d7b35a8e93225d28faf1027e23bb33428ae72a4a15ea0",
+      "patch_sha256": "8efa58d097420e5464eb05940d6a7fc12a464cfa26d06df3796db164af9271ce",
+      "checks": [
+        {
+          "test": "preview::panel::tests::routes_popup_owns_split_and_batched_map_dismissal_and_recovers",
+          "assertion_file": "desktop/src/preview/panel/tests.rs",
+          "clean_line": 2419,
+          "dirty_line": 2419,
+          "assertion_text": "assert!(e.session.stroke().is_none());",
+          "clean_assertion_file_sha256": "2b9fce0df361ceef1d0efcdc488138d5589755bd123667ebd613e71a27f2de33",
+          "dirty_assertion_file_sha256": "2b9fce0df361ceef1d0efcdc488138d5589755bd123667ebd613e71a27f2de33"
+        }
+      ]
+    },
+    {
+      "id": "E-ignore-page-delta",
+      "file": "desktop/src/preview/panel.rs",
+      "clean_sha256": "116da69b6344c5a1410b2c91d429c6bcf43cd7f69f43bd9100a6ef7e9d60881f",
+      "dirty_sha256": "39bdbfda378dff3a493bd867dada96d1966a4344adcc0086eb973848a17b7860",
+      "patch_sha256": "3d42b0da766e3b02078187b94d5187a85c644db7f9c2e379264778fd2606deeb",
+      "checks": [
+        {
+          "test": "preview::panel::tests::routes_popup_displays_mixed_contacts_and_keyboard_scrolls_all_blocked_candidates",
+          "assertion_file": "desktop/src/preview/panel/tests.rs",
+          "clean_line": 2684,
+          "dirty_line": 2684,
+          "assertion_text": "assert!(",
+          "clean_assertion_file_sha256": "2b9fce0df361ceef1d0efcdc488138d5589755bd123667ebd613e71a27f2de33",
+          "dirty_assertion_file_sha256": "2b9fce0df361ceef1d0efcdc488138d5589755bd123667ebd613e71a27f2de33"
+        }
+      ]
+    },
+    {
+      "id": "F-ignore-focus-loss",
+      "file": "desktop/src/preview/panel.rs",
+      "clean_sha256": "116da69b6344c5a1410b2c91d429c6bcf43cd7f69f43bd9100a6ef7e9d60881f",
+      "dirty_sha256": "f7a21c90997872cd38129dc491fc9611eb82df16c7447085379935bb5dd71cc2",
+      "patch_sha256": "c6713bbac6cdad699552f528a8a4131151f3bdfa6e5d4a75aad9ee83d16b1f11",
+      "checks": [
+        {
+          "test": "preview::panel::tests::routes_popup_owns_split_and_batched_map_dismissal_and_recovers",
+          "assertion_file": "desktop/src/preview/panel/tests.rs",
+          "clean_line": 2482,
+          "dirty_line": 2482,
+          "assertion_text": "assert!(!super::Playback::routes_menu_open(&h.ctx));",
+          "clean_assertion_file_sha256": "2b9fce0df361ceef1d0efcdc488138d5589755bd123667ebd613e71a27f2de33",
+          "dirty_assertion_file_sha256": "2b9fce0df361ceef1d0efcdc488138d5589755bd123667ebd613e71a27f2de33"
+        }
+      ]
+    }
+  ]
+}

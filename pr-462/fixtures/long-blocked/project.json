@@ -1,0 +1,266 @@
+{
+  "format": "bendy-dungeon-project",
+  "project_version": 3,
+  "last_map_id": 1,
+  "maps": [
+    {
+      "id": 1,
+      "name": "25 blocked routes",
+      "records": {
+        "dimensions": {
+          "cell_mm": 2000,
+          "wall_height_mm": 3000,
+          "wall_thickness_mm": 200,
+          "elevation_mm": 250,
+          "door_width_mm": 1200,
+          "door_height_mm": 100,
+          "step_mm": 250,
+          "eye_mm": 1650,
+          "body_height_mm": 1800,
+          "body_width_mm": 500
+        },
+        "exterior_walls": false,
+        "allocations": {
+          "nodes": 26,
+          "boundaries": 1,
+          "transitions": null
+        },
+        "floors": [
+          [
+            1,
+            {
+              "x": 0,
+              "z": 0,
+              "level_tenths": 0
+            }
+          ],
+          [
+            2,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -60
+            }
+          ],
+          [
+            3,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -55
+            }
+          ],
+          [
+            4,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -50
+            }
+          ],
+          [
+            5,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -45
+            }
+          ],
+          [
+            6,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -40
+            }
+          ],
+          [
+            7,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -35
+            }
+          ],
+          [
+            8,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -30
+            }
+          ],
+          [
+            9,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -25
+            }
+          ],
+          [
+            10,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -20
+            }
+          ],
+          [
+            11,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -15
+            }
+          ],
+          [
+            12,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -10
+            }
+          ],
+          [
+            13,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": -5
+            }
+          ],
+          [
+            14,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 0
+            }
+          ],
+          [
+            15,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 5
+            }
+          ],
+          [
+            16,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 10
+            }
+          ],
+          [
+            17,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 15
+            }
+          ],
+          [
+            18,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 20
+            }
+          ],
+          [
+            19,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 25
+            }
+          ],
+          [
+            20,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 30
+            }
+          ],
+          [
+            21,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 35
+            }
+          ],
+          [
+            22,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 40
+            }
+          ],
+          [
+            23,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 45
+            }
+          ],
+          [
+            24,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 50
+            }
+          ],
+          [
+            25,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 55
+            }
+          ],
+          [
+            26,
+            {
+              "x": 0,
+              "z": -1,
+              "level_tenths": 60
+            }
+          ]
+        ],
+        "smooth_uphill": [],
+        "boundaries": [
+          {
+            "floor": 1,
+            "side": "north",
+            "boundary": {
+              "id": 1,
+              "kind": "door"
+            }
+          }
+        ],
+        "transitions": [],
+        "start": {
+          "floor": 1,
+          "facing": "north"
+        },
+        "layout": {
+          "subdivisions": 4,
+          "last_surface_id": 0,
+          "last_anchor_id": 0,
+          "surfaces": [],
+          "anchors": []
+        }
+      },
+      "metadata": {}
+    }
+  ],
+  "metadata": {}
+}

@@ -1,0 +1,215 @@
+[
+  {
+    "status": "actual-intended-failures-observed",
+    "trial": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "id": "A-drop-blocked-and-unknown",
+    "patch_sha256": "194b1a98332aa36980b5b1047b816bba889ece97c3a8bcb2ef95bd967c54ac48",
+    "dirty_sha256": "4b94fd4b5f66afb89c9e5fa541cd306b32e6b9ccd3665851f38d53892c01ef45",
+    "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+    "receipt_sha256": "3bca0f4c258179eb0dfcdd980ef3160d3cd4043b79a744ae7cb385aea35e3786",
+    "manifest_sha256": "cb6ae90f3ca50366ae1e326da3930e3c3b9905050ce9694b8f0fdaf136439015",
+    "artifact_sha256s": [
+      "e26befccf4cac895a95d43746e52103861db667b73056256a57b7bc75e5d9d56"
+    ],
+    "observed": [
+      {
+        "test": "preview::live::tests::two_clear_stacked_routes_stay_ambiguous_without_a_priority_policy",
+        "artifact_sha256": "e26befccf4cac895a95d43746e52103861db667b73056256a57b7bc75e5d9d56",
+        "exit": 101,
+        "assertion_file": "desktop/src/preview/live.rs",
+        "clean_assertion_line": 360,
+        "dirty_assertion_line": 361,
+        "assertion_text": "assert_eq!(refusal.routes, expected);",
+        "stdout_sha256": "a6bec9a6c1ae42f7c0ea6c8b95e4ac22b7515b2c188ec2a956924905b46dc490",
+        "stderr_sha256": "bbd96367b654e60e90048e791914c74d0dbd0a5235bd5345084ed31df709892e"
+      },
+      {
+        "test": "preview::live::tests::multiple_blocked_neighbors_never_guess_a_blocker_or_ask_permission",
+        "artifact_sha256": "e26befccf4cac895a95d43746e52103861db667b73056256a57b7bc75e5d9d56",
+        "exit": 101,
+        "assertion_file": "desktop/src/preview/live.rs",
+        "clean_assertion_line": 360,
+        "dirty_assertion_line": 361,
+        "assertion_text": "assert_eq!(refusal.routes, expected);",
+        "stdout_sha256": "21162fe0bb3aee83a7aa8b672f8e3e5f51e2287a13c2039015be656946fd8c32",
+        "stderr_sha256": "42cbb72755100ebdf68b12437f7ae864d8268e4b5821a0ce5bfcd1d37bfef63b"
+      },
+      {
+        "test": "preview::live::tests::candidate_details_use_display_elevation_and_typed_contact",
+        "artifact_sha256": "e26befccf4cac895a95d43746e52103861db667b73056256a57b7bc75e5d9d56",
+        "exit": 101,
+        "assertion_file": "desktop/src/preview/live.rs",
+        "clean_assertion_line": 983,
+        "dirty_assertion_line": 984,
+        "assertion_text": "assert_eq!(",
+        "stdout_sha256": "0c319efe4711cf95b62eae1bae3e9e98de463d5b404bedb5d99ee5b0f5ea259e",
+        "stderr_sha256": "974562c66bc171a42f9f3e93a0925fe5a09e3019493579bce73faf8c160c1cb0"
+      }
+    ],
+    "compile": {
+      "exit": 0,
+      "seconds": 413.4283080130008
+    }
+  },
+  {
+    "status": "actual-intended-failures-observed",
+    "trial": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "id": "B-broaden-report-and-lose-kind",
+    "patch_sha256": "eb54d536b8a3914927993699702866e6dfe7150a272e7a5a48f0f4ba79e2a0fe",
+    "dirty_sha256": "51380af1d2988bdb42d8decab431a013d18b78528b89da4dfefb7463d1e96d48",
+    "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+    "receipt_sha256": "6ae67ed58ec35019cbe407aca0547b1c26c0c2e55c58c5d1bf99d9a47d679664",
+    "manifest_sha256": "88708e73f8470cf421f9b34cb00de99372f188801484803792936979c146a5c5",
+    "artifact_sha256s": [
+      "9295590ee026a148af03626eff0748a7dda08e00b6e1e61f34d9925dd8a017dc"
+    ],
+    "observed": [
+      {
+        "test": "preview::live::tests::two_clear_stacked_routes_stay_ambiguous_without_a_priority_policy",
+        "artifact_sha256": "9295590ee026a148af03626eff0748a7dda08e00b6e1e61f34d9925dd8a017dc",
+        "exit": 101,
+        "assertion_file": "desktop/src/preview/live.rs",
+        "clean_assertion_line": 360,
+        "dirty_assertion_line": 362,
+        "assertion_text": "assert_eq!(refusal.routes, expected);",
+        "stdout_sha256": "a6bec9a6c1ae42f7c0ea6c8b95e4ac22b7515b2c188ec2a956924905b46dc490",
+        "stderr_sha256": "00485fbb37259f8f9c953612a793b21c38413931d182b4b1d9f4de11d06930a0"
+      },
+      {
+        "test": "preview::live::tests::multiple_blocked_neighbors_never_guess_a_blocker_or_ask_permission",
+        "artifact_sha256": "9295590ee026a148af03626eff0748a7dda08e00b6e1e61f34d9925dd8a017dc",
+        "exit": 101,
+        "assertion_file": "desktop/src/preview/live.rs",
+        "clean_assertion_line": 361,
+        "dirty_assertion_line": 363,
+        "assertion_text": "assert_eq!(refusal.route_details(map).unwrap(), rows);",
+        "stdout_sha256": "21162fe0bb3aee83a7aa8b672f8e3e5f51e2287a13c2039015be656946fd8c32",
+        "stderr_sha256": "c78faf64131c0b4143059e72648144e8f8d86b82a2dbc3fa8317db26b11d6205"
+      }
+    ],
+    "compile": {
+      "exit": 0,
+      "seconds": 422.4605988460007
+    }
+  },
+  {
+    "status": "actual-intended-failures-observed",
+    "trial": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "id": "C-drop-stale-rows",
+    "patch_sha256": "08a5df0a36ed78f7507c3bb548bb3c9acc48cccbdfe696585e44afda14601256",
+    "dirty_sha256": "0f2f15b465fb5e5b94fd7c112f1a501cafe945df24dc710da2dde4a77eca6f7d",
+    "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+    "receipt_sha256": "73ad64f7c26d29dc5380159788b949e74a9884095bfb9550dfcb4f8dfe3aac95",
+    "manifest_sha256": "2cdc28b32e677adcf9c8863fc0292890ab393b295c4159655dc8e0211305b2d3",
+    "artifact_sha256s": [
+      "211b751ec869d791845a90b95ff5cc844118a5a48bac67f70f8eff74baf90469"
+    ],
+    "observed": [
+      {
+        "test": "preview::panel::tests::ambiguous_route_hint_stays_on_the_walk_revision_without_offering_a_target",
+        "artifact_sha256": "211b751ec869d791845a90b95ff5cc844118a5a48bac67f70f8eff74baf90469",
+        "exit": 101,
+        "assertion_file": "desktop/src/preview/panel/tests.rs",
+        "clean_assertion_line": 2354,
+        "dirty_assertion_line": 2354,
+        "assertion_text": "assert!(visible(&h, high) && visible(&h, low));",
+        "stdout_sha256": "9364aca890cdc342f617c34e18b3424675f18233483a019ccb89ff0e40dadd42",
+        "stderr_sha256": "2bc9ead5a96d52c33fe9e64a152d86ac7e1cc00dc7d18358980058a5620b2101"
+      }
+    ],
+    "compile": {
+      "exit": 0,
+      "seconds": 421.3124168489994
+    }
+  },
+  {
+    "status": "actual-intended-failures-observed",
+    "trial": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "id": "D-lose-menu-ownership",
+    "patch_sha256": "8efa58d097420e5464eb05940d6a7fc12a464cfa26d06df3796db164af9271ce",
+    "dirty_sha256": "fd78adfb2c4633517d9d7b35a8e93225d28faf1027e23bb33428ae72a4a15ea0",
+    "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+    "receipt_sha256": "c7048acfa9c8e40fd9b2d5c7b9dda945292d3f959d020058658d932ccc574707",
+    "manifest_sha256": "dcb9b1d015a9a6383fbfa4322f99f62d2e0ac1381b675231987e9173eef65c35",
+    "artifact_sha256s": [
+      "64a573956146e7dc4a991e93bc44610de9da41551bf9b1960dcd3b5bd8da8465"
+    ],
+    "observed": [
+      {
+        "test": "preview::panel::tests::routes_popup_owns_split_and_batched_map_dismissal_and_recovers",
+        "artifact_sha256": "64a573956146e7dc4a991e93bc44610de9da41551bf9b1960dcd3b5bd8da8465",
+        "exit": 101,
+        "assertion_file": "desktop/src/preview/panel/tests.rs",
+        "clean_assertion_line": 2419,
+        "dirty_assertion_line": 2419,
+        "assertion_text": "assert!(e.session.stroke().is_none());",
+        "stdout_sha256": "4ea32b18219061a01f88888d37626f3b1104b8941136bf8c69d6518f1a71d58e",
+        "stderr_sha256": "1fe60b197c4df11170e30660107d4bfa178506aa5e97f8fa5fac7e1adc51afdd"
+      }
+    ],
+    "compile": {
+      "exit": 0,
+      "seconds": 419.5828386639987
+    }
+  },
+  {
+    "status": "actual-intended-failures-observed",
+    "trial": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "id": "E-ignore-page-delta",
+    "patch_sha256": "3d42b0da766e3b02078187b94d5187a85c644db7f9c2e379264778fd2606deeb",
+    "dirty_sha256": "39bdbfda378dff3a493bd867dada96d1966a4344adcc0086eb973848a17b7860",
+    "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+    "receipt_sha256": "3f1fc05cd8d18c2a94317e1261e078191f7620dd5b8f017c96b38cc6889a163c",
+    "manifest_sha256": "e87a4dfece420844821f7ad0387083acfdb469bacdadef7d9dc56193ca238123",
+    "artifact_sha256s": [
+      "2f2c79627bff01404d20468671c5ea9d7340c5a8d0acd56c6376967e62327647"
+    ],
+    "observed": [
+      {
+        "test": "preview::panel::tests::routes_popup_displays_mixed_contacts_and_keyboard_scrolls_all_blocked_candidates",
+        "artifact_sha256": "2f2c79627bff01404d20468671c5ea9d7340c5a8d0acd56c6376967e62327647",
+        "exit": 101,
+        "assertion_file": "desktop/src/preview/panel/tests.rs",
+        "clean_assertion_line": 2684,
+        "dirty_assertion_line": 2684,
+        "assertion_text": "assert!(",
+        "stdout_sha256": "4de41fc15cdaf9eb2e9a29812c0e71ce500fc0f487648d84c329585b64b35df0",
+        "stderr_sha256": "d828ab5d568c7be2151eadc3760b709640c4b709188d7923453e5873b8341107"
+      }
+    ],
+    "compile": {
+      "exit": 0,
+      "seconds": 417.3278638130014
+    }
+  },
+  {
+    "status": "actual-intended-failures-observed",
+    "trial": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "id": "F-ignore-focus-loss",
+    "patch_sha256": "c6713bbac6cdad699552f528a8a4131151f3bdfa6e5d4a75aad9ee83d16b1f11",
+    "dirty_sha256": "f7a21c90997872cd38129dc491fc9611eb82df16c7447085379935bb5dd71cc2",
+    "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+    "receipt_sha256": "ff3c45c3ea717e6c509745486322a720e7e2d74c2b032763511e052387c8352e",
+    "manifest_sha256": "94e4d19d2c527227330aa61ec922cd8db54f52c0281ced2b0a133234abd649c8",
+    "artifact_sha256s": [
+      "d8451cb4e8f34d310130e4c704f98a44f0890f6b0724d354deff730b5d3f07ca"
+    ],
+    "observed": [
+      {
+        "test": "preview::panel::tests::routes_popup_owns_split_and_batched_map_dismissal_and_recovers",
+        "artifact_sha256": "d8451cb4e8f34d310130e4c704f98a44f0890f6b0724d354deff730b5d3f07ca",
+        "exit": 101,
+        "assertion_file": "desktop/src/preview/panel/tests.rs",
+        "clean_assertion_line": 2482,
+        "dirty_assertion_line": 2482,
+        "assertion_text": "assert!(!super::Playback::routes_menu_open(&h.ctx));",
+        "stdout_sha256": "4ea32b18219061a01f88888d37626f3b1104b8941136bf8c69d6518f1a71d58e",
+        "stderr_sha256": "5e72c72d8d0ca6d348cd8d2bd64ad57a305f699e835b7d26755d8ae92a71c1ff"
+      }
+    ],
+    "compile": {
+      "exit": 0,
+      "seconds": 418.5307357670026
+    }
+  }
+]

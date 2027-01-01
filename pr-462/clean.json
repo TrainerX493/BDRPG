@@ -1,0 +1,75 @@
+{
+  "status": "pass",
+  "refs": {
+    "refs/heads/master": "18f6e139199a986cdbb2468876ed8d6df56ec699",
+    "refs/pull/462/head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "refs/pull/462/merge": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d"
+  },
+  "runtime": {
+    "kernel": "7.3.11-2-omarchy",
+    "glibc": "glibc 2.44+r95+ga19add984c22-1.1",
+    "renderer_packages": "mesa 1:26.3.1-3\nvulkan-intel 1:26.3.1-3\nsway 1:1.12-4\nwayland 1.26.0-1\nlibdrm 2.4.134-1"
+  },
+  "before_equivalence": "Only six documentation Markdown paths from 924d0bd0 to exact master18f6e139; prior exact clean release binary and normal marker retained, same current host runtime, new matched before captures still required (not rebuilt or current-stamped).",
+  "raw_final_sha256": "7e59e1c8becb205249f9a37cabb636512841f5bba352a94e5ba6d8052ccec673",
+  "candidate": {
+    "commit": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "tree": "87effac4ec8a396e807e7b12ed06801645073dfe",
+    "sha256": "d7d138956bc9a6911f312fff61addcede95be67b441342057b93cfd75d2c1d0c",
+    "bytes": 102183000,
+    "source_stamps": [
+      {
+        "path": "desktop/target/release/build/bdrpg-editor/7a9bfd6c136fa5c1/run/stdout",
+        "sha256": "a8aa8f376dc21c0358bf36660cd9228c5e53c1a324f6a03beebed722d9c7e212"
+      }
+    ],
+    "normal_CACHEDIR_TAG": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2"
+  },
+  "before": {
+    "commit": "924d0bd03ca18127a7b320a0e4eaf826f25164f6",
+    "tree": "2de68baa29d58bc79de592144311a0f9304bedf4",
+    "sha256": "1385ba58c1c6c5c544c3bf54cda4d3bcb80cc39f64cd9da751fa20a0c1abdb62",
+    "bytes": 102123272,
+    "source_stamps": [
+      {
+        "path": "desktop/target/release/build/bdrpg-editor/7a9bfd6c136fa5c1/run/stdout",
+        "sha256": "141fd1a2363a8dbbf346e4bdfb3d9f98089704e0051228b7e57b870f3d7b0c9c"
+      }
+    ],
+    "normal_CACHEDIR_TAG": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2"
+  },
+  "stages": [
+    {
+      "stage": "desktop-types",
+      "exit": 0,
+      "seconds": 66.06206915700022,
+      "sampled_min": 19596402688,
+      "log_sha256": "819532addfe573e24f4b7a15df42a94f21013972e022c2266699fa68b557162e",
+      "receipt_sha256": "4311779571168eb8a7af7307dec262ac019ae0a1c675117d1259228a32440cc2"
+    },
+    {
+      "stage": "desktop-types-remote",
+      "exit": 0,
+      "seconds": 54.85126268800013,
+      "sampled_min": 19349278720,
+      "log_sha256": "9e08be331f0c34b46c4cf015845d0a579ff64e3c087a064a28fe0c8dad26d45d",
+      "receipt_sha256": "664b10f14fd77ed502070fd8c370d0d43ca9e931b9dba3c775641d152dcb9d96"
+    },
+    {
+      "stage": "candidate-release",
+      "exit": 0,
+      "seconds": 391.1487009680004,
+      "sampled_min": 18712219648,
+      "log_sha256": "027034672f51670d1c6ef644733f3e09c064ddfe136b272db6f28927a6452d23",
+      "receipt_sha256": "d20fd46e73b6e0c447bce63dbdaf0521f8975ea89f40e3bdb49038927d3b30f5"
+    },
+    {
+      "stage": "writer",
+      "exit": 0,
+      "seconds": 89.32810362000055,
+      "sampled_min": 18624577536,
+      "log_sha256": "739ded1690c8ee394ab97a3ab7bafeb98240da6d0aa8299c46131b99b513b8b1",
+      "receipt_sha256": "a309d86e263f7d23b54a23a6b065924df6fe8a87fbaf12444bb0a5aff77de6a4"
+    }
+  ]
+}

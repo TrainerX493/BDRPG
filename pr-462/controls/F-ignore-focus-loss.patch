@@ -1,0 +1,13 @@
+--- a/desktop/src/preview/panel.rs
++++ b/desktop/src/preview/panel.rs
+@@ -878,9 +878,7 @@
+             return None;
+         };
+         let owner = (self.player.node, refusal.toward, self.paused);
+-        let focused =
+-            ui.input(|i| i.focused && !i.events.contains(&egui::Event::WindowFocused(false)));
+-        if was_open && (self.routes_opened_for != Some(owner) || !focused) {
++        if was_open && self.routes_opened_for != Some(owner) {
+             egui::Popup::close_id(ui.ctx(), popup);
+             self.routes_opened_for = None;
+             self.routes_press = None;

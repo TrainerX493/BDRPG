@@ -1,0 +1,37 @@
+[
+  {
+    "original_arm_capture": "mixed-before-1280x720-1.5/002-step.png",
+    "publication_path": "images/mixed-before.png",
+    "sha256": "ff6bb72c74f4ab87bb6a197643f3ce6897786bab558a782ffcb2cfb5e7fdddfa"
+  },
+  {
+    "original_arm_capture": "mixed-after-1280x720-1.5/003-routes-playing.png",
+    "publication_path": "images/mixed-after.png",
+    "sha256": "ba648fd86cd6af42e90fdb1414e56196ab06bd1c2dfba3427a10a8ac3b6b7711"
+  },
+  {
+    "original_arm_capture": "mixed-after-1280x720-1.5/007-dismiss-map.png",
+    "publication_path": "images/mixed-dismissed.png",
+    "sha256": "a86000bc65ebe1e2ffd68da0459ba0963d461ab4648d9822c997c938d64359fb"
+  },
+  {
+    "original_arm_capture": "long-blocked-after-1280x720-1.5/003-routes-long.png",
+    "publication_path": "images/long-top.png",
+    "sha256": "655412eb9e9049d26ab17e05524f899ff337db12d0eea983479e4d4d41e2debc"
+  },
+  {
+    "original_arm_capture": "long-blocked-after-1280x720-1.5/004-page-down-1.png",
+    "publication_path": "images/long-middle.png",
+    "sha256": "1868a65ab6de4cc0836952fdd1c205ec8122069fa6e7ed006dc9b38255b47c94"
+  },
+  {
+    "original_arm_capture": "long-blocked-after-1280x720-1.5/007-page-down-4.png",
+    "publication_path": "images/long-tail.png",
+    "sha256": "d3b8b4f0d0b451ae0dc560ce7e79494d3a54d8e3b58573a3c320a2e39a4b1e5b"
+  },
+  {
+    "original_arm_capture": "long-blocked-after-1280x720-1.5/011-page-up-4.png",
+    "publication_path": "images/long-return.png",
+    "sha256": "655412eb9e9049d26ab17e05524f899ff337db12d0eea983479e4d4d41e2debc"
+  }
+]

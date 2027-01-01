@@ -1,0 +1,348 @@
+[
+  {
+    "run_event": "desktop-push",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "tests with remote control",
+    "job_id": 164484845885,
+    "checkout": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install Bevy's Linux packages",
+      "Install the pinned Rust toolchain",
+      "Restore the Cargo cache",
+      "Run cargo test --locked --features remote",
+      "Show free disk space",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      755,
+      0,
+      0
+    ],
+    "log_sha256": "0ff2c49b28404240bb855e7752bb39dd57f1842b09d8ba7de67d5fa481288ecd",
+    "browser3": false,
+    "native_summary": []
+  },
+  {
+    "run_event": "desktop-push",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "release build and native checks",
+    "job_id": 164484846070,
+    "checkout": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install Bevy's Linux packages",
+      "Install the pinned Rust toolchain",
+      "Restore the Cargo cache",
+      "Run cargo fetch --locked",
+      "Run cargo build --release --locked",
+      "Run ../tools/verify-desktop.sh",
+      "Paint, save, pan and zoom in the release build",
+      "Keep the native check's pictures and logs",
+      "Show free disk space",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      749,
+      0,
+      0
+    ],
+    "log_sha256": "633268b465204d4e9cca8bb4be479d784a8ed8c8b9ff032d94ad861a07320f5d",
+    "browser3": false,
+    "native_summary": [
+      "release build and native checks\tRun ../tools/verify-desktop.sh\t2027-01-01T09:12:09.5239813Z test result: ok. 749 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.01s",
+      "release build and native checks\tPaint, save, pan and zoom in the release build\t2027-01-01T09:12:46.5400039Z passed",
+      "release build and native checks\tPaint, save, pan and zoom in the release build\t2027-01-01T09:12:46.5472090Z   \"status\": \"passed\","
+    ]
+  },
+  {
+    "run_event": "desktop-push",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "checks and build",
+    "job_id": 164484846124,
+    "checkout": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install Bevy's Linux packages",
+      "Install the pinned Rust toolchain",
+      "Restore the Cargo cache",
+      "Run cargo fmt --check",
+      "Run cargo clippy --locked --all-targets -- -D warnings",
+      "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+      "Run cargo build --locked",
+      "Show free disk space",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      0,
+      0,
+      0
+    ],
+    "log_sha256": "be61a75491b9d02ee0ab4dd7867465e9bb94349f4d677a498f3f1a74da417bb9",
+    "browser3": false,
+    "native_summary": []
+  },
+  {
+    "run_event": "desktop-push",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "tests",
+    "job_id": 164484846216,
+    "checkout": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install Bevy's Linux packages",
+      "Install the pinned Rust toolchain",
+      "Restore the Cargo cache",
+      "Run cargo test --locked",
+      "Show free disk space",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      749,
+      0,
+      0
+    ],
+    "log_sha256": "78e431388b25672bffa13aeef197373e76d4ae11f9ca5e7e0b137ac60c4249ab",
+    "browser3": false,
+    "native_summary": []
+  },
+  {
+    "run_event": "desktop-pr",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "tests with remote control",
+    "job_id": 164484859609,
+    "checkout": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install Bevy's Linux packages",
+      "Install the pinned Rust toolchain",
+      "Restore the Cargo cache",
+      "Run cargo test --locked --features remote",
+      "Show free disk space",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      755,
+      0,
+      0
+    ],
+    "log_sha256": "24f790ab081456636a0c770654afede58db4d1f1023dc4924cf81339b14de378",
+    "browser3": false,
+    "native_summary": []
+  },
+  {
+    "run_event": "desktop-pr",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "tests",
+    "job_id": 164484859893,
+    "checkout": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install Bevy's Linux packages",
+      "Install the pinned Rust toolchain",
+      "Restore the Cargo cache",
+      "Run cargo test --locked",
+      "Show free disk space",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      749,
+      0,
+      0
+    ],
+    "log_sha256": "702b8f81ffd5be93e5d0d0d9687771a0a90d12f2a9120291339ec61091281906",
+    "browser3": false,
+    "native_summary": []
+  },
+  {
+    "run_event": "desktop-pr",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "release build and native checks",
+    "job_id": 164484859903,
+    "checkout": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install Bevy's Linux packages",
+      "Install the pinned Rust toolchain",
+      "Restore the Cargo cache",
+      "Run cargo fetch --locked",
+      "Run cargo build --release --locked",
+      "Run ../tools/verify-desktop.sh",
+      "Paint, save, pan and zoom in the release build",
+      "Keep the native check's pictures and logs",
+      "Show free disk space",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      749,
+      0,
+      0
+    ],
+    "log_sha256": "7b42543dd8c174f5997350442cc9d7b9a7633211fc7e535b527e5bcd92f22353",
+    "browser3": false,
+    "native_summary": [
+      "release build and native checks\tRun ../tools/verify-desktop.sh\t2027-01-01T09:12:08.2360897Z test result: ok. 749 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.85s",
+      "release build and native checks\tPaint, save, pan and zoom in the release build\t2027-01-01T09:12:43.8132447Z passed",
+      "release build and native checks\tPaint, save, pan and zoom in the release build\t2027-01-01T09:12:43.8212387Z   \"status\": \"passed\","
+    ]
+  },
+  {
+    "run_event": "desktop-pr",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "checks and build",
+    "job_id": 164484860304,
+    "checkout": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install Bevy's Linux packages",
+      "Install the pinned Rust toolchain",
+      "Restore the Cargo cache",
+      "Run cargo fmt --check",
+      "Run cargo clippy --locked --all-targets -- -D warnings",
+      "Run cargo clippy --locked --all-targets --features remote -- -D warnings",
+      "Run cargo build --locked",
+      "Show free disk space",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      0,
+      0,
+      0
+    ],
+    "log_sha256": "befdaf52a47f0c3f351eda51bd25283ee8083abe2e1fef06799f0ff0bdaae049",
+    "browser3": false,
+    "native_summary": []
+  },
+  {
+    "run_event": "verify-push",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "release-tests",
+    "job_id": 164484846061,
+    "checkout": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install the pinned Rust toolchain",
+      "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "Run cargo fetch --locked",
+      "Run tools/verify.sh --release-tests",
+      "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      466,
+      0,
+      14
+    ],
+    "log_sha256": "ef7839b342fc8cfd0faf4dc1285e082f133cdeb5d148fa678f5f86a472d429cb",
+    "browser3": false,
+    "native_summary": []
+  },
+  {
+    "run_event": "verify-push",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "verify",
+    "job_id": 164484846338,
+    "checkout": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "Install the pinned Rust toolchain",
+      "Show Python and Node versions",
+      "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "Run cargo fetch --locked",
+      "Run tools/verify.sh --rest",
+      "Run npm ci",
+      "Run npx playwright install --with-deps --only-shell chromium",
+      "Run npx playwright test",
+      "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      466,
+      0,
+      14
+    ],
+    "log_sha256": "cbeb2b8cf1c0c9c18a0059cdc199429fe85f3d750e5bf16e4bc668429687603c",
+    "browser3": true,
+    "native_summary": []
+  },
+  {
+    "run_event": "verify-pr",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "release-tests",
+    "job_id": 164484859072,
+    "checkout": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Install the pinned Rust toolchain",
+      "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "Run cargo fetch --locked",
+      "Run tools/verify.sh --release-tests",
+      "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      466,
+      0,
+      14
+    ],
+    "log_sha256": "62456a20d3a9466e0351cc0f4b296dd9a9ea964dcdfc6c0c0e9b3f2764dcc452",
+    "browser3": false,
+    "native_summary": []
+  },
+  {
+    "run_event": "verify-pr",
+    "run_head": "5353e6b4ff8824b965fd6494933d4ec5538d033c",
+    "job": "verify",
+    "job_id": 164484859315,
+    "checkout": "1dd6dc8a27e9d600f1abf3f5ec5b59c64973e64d",
+    "successful_steps": [
+      "Set up job",
+      "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "Install the pinned Rust toolchain",
+      "Show Python and Node versions",
+      "Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "Run cargo fetch --locked",
+      "Run tools/verify.sh --rest",
+      "Run npm ci",
+      "Run npx playwright install --with-deps --only-shell chromium",
+      "Run npx playwright test",
+      "Post Run actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "Post Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "Complete job"
+    ],
+    "test_totals": [
+      466,
+      0,
+      14
+    ],
+    "log_sha256": "48e2fd146d9b2935ebbff69f610f92d4a95f363be60b624aada42e2cf915cc06",
+    "browser3": true,
+    "native_summary": []
+  }
+]
