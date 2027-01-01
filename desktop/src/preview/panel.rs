@@ -950,22 +950,39 @@ impl Walk {
                 });
                 let scroll = egui::ScrollArea::vertical()
                     .id_salt("routes-scroll")
-                    .max_height(height);
+                    .max_height(height)
+                    // A keyboard page is a discrete move, not an unfinished
+                    // animation target. Wheel and touch keep egui's scrolling.
+                    .animated(false);
                 // Reset the whole scroll state, including any outstanding
                 // animated target or touch momentum, for a fresh disclosure.
                 if accepted && !open {
                     let scroll_id = ui.make_persistent_id(egui::IdSalt::new("routes-scroll"));
                     egui::scroll_area::State::default().store(ui.ctx(), scroll_id);
                 }
-                scroll.show(ui, |ui| {
+                let _list = scroll.show_viewport(ui, |ui, viewport| {
                     if pages != 0 {
-                        ui.scroll_with_delta(egui::vec2(0., f32::from(pages) * height * 0.8));
+                        let page = viewport.height().min(ui.clip_rect().height()).max(0.) * 0.8;
+                        ui.scroll_with_delta(egui::vec2(0., f32::from(pages) * page));
                     }
                     if let Some(routes) = refusal.route_details(&self.compiled) {
                         for route in routes {
                             ui.label(route);
                         }
                     }
+                    ui.clip_rect()
+                });
+                #[cfg(test)]
+                ui.data_mut(|d| {
+                    d.insert_temp(
+                        popup.with("scroll-observation"),
+                        (
+                            _list.state.offset.y,
+                            _list.content_size.y,
+                            _list.inner_rect,
+                            _list.inner,
+                        ),
+                    );
                 });
                 if let Some(hint) = paused_hint {
                     ui.label(hint);

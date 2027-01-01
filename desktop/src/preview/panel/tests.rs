@@ -2647,16 +2647,52 @@ fn routes_popup_displays_mixed_contacts_and_keyboard_scrolls_all_blocked_candida
     h.run();
     assert!(visible(&h, &rows[0]));
     assert!(!visible(&h, &rows[24]));
+    let scroll_state = |h: &Harness<'_, Editor>| {
+        h.ctx
+            .data(|d| {
+                d.get_temp::<(f32, f32, egui::Rect, egui::Rect)>(
+                    super::routes_popup().with("scroll-observation"),
+                )
+            })
+            .expect("actual Routes scroll area")
+    };
+    let row_shapes = |h: &Harness<'_, Editor>, row: &str| {
+        h.output()
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text() == row => {
+                    Some((t.galley.elided, s.clip_rect, t.visual_bounding_rect()))
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
     let mut seen = std::collections::BTreeSet::new();
+    let mut history = vec![scroll_state(&h)];
     for _ in 0..20 {
         seen.extend((0..rows.len()).filter(|&i| visible(&h, &rows[i])));
         if visible(&h, &rows[24]) {
             break;
         }
+        let before = scroll_state(&h);
         h.key_press(Key::PageDown);
         h.run();
+        assert!(super::Playback::routes_menu_open(&h.ctx));
+        let next = scroll_state(&h);
+        history.push(next);
+        assert!(
+            next.0 > before.0 || visible(&h, &rows[24]),
+            "Page Down did not expose more routes: before {before:?}, after {next:?}; visible {seen:?}; states {history:?}; last row {:?}",
+            row_shapes(&h, &rows[24])
+        );
     }
-    assert!(visible(&h, &rows[24]));
+    seen.extend((0..rows.len()).filter(|&i| visible(&h, &rows[i])));
+    assert!(
+        visible(&h, &rows[24]),
+        "last route clipped: visible {seen:?}; states {history:?}; last row {:?}",
+        row_shapes(&h, &rows[24])
+    );
     assert_eq!(
         seen,
         (0..rows.len()).collect::<std::collections::BTreeSet<_>>()
@@ -2666,8 +2702,14 @@ fn routes_popup_displays_mixed_contacts_and_keyboard_scrolls_all_blocked_candida
         if visible(&h, &rows[0]) {
             break;
         }
+        let before = scroll_state(&h);
         h.key_press(Key::PageUp);
         h.run();
+        let next = scroll_state(&h);
+        assert!(
+            next.0 < before.0 || visible(&h, &rows[0]),
+            "Page Up did not expose earlier routes: before {before:?}, after {next:?}"
+        );
     }
     assert!(visible(&h, &rows[0]));
     let at = h.get_by_label(&rows[0]).rect().center();
@@ -2697,8 +2739,8 @@ fn routes_popup_displays_mixed_contacts_and_keyboard_scrolls_all_blocked_candida
         visible(&h, &rows[0]),
         "a fresh disclosure starts at its first row"
     );
-    // An unfinished animated page scroll must not resume after closing
-    // and opening a new disclosure. Advance only one frame before Esc.
+    // A quick page followed immediately by Escape does not carry any
+    // previous offset into the fresh disclosure. Advance only one frame.
     h.key_press(Key::PageDown);
     h.step();
     h.key_press(Key::Escape);
