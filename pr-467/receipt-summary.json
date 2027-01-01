@@ -1,0 +1,324 @@
+{
+  "state": "REVIEW INCOMPLETE / draft parked",
+  "head": "ceea10e1b4d41819a600d39f00af931988a96256",
+  "base": "b315a0818dd35748d9313a3210e6590c654d3f3a",
+  "actual_trial": "e115910e47d4dfdc27bf569d97a8e0c12a7ca3c0",
+  "tree": "9e15a2f242d9104993b73beb4ebb6d8301c5f1bd",
+  "clean_seal": "1c861eec997ebec490190e5415c47270a57bbaf962f8a9a73ba7fc32a7cacb23",
+  "candidate_sha256": "0d8bf151f8ac93ec543470456897d4a9f6ddb2e68cd5db7a30d93f6533a210d3",
+  "historical_before_sha256": "d7d138956bc9a6911f312fff61addcede95be67b441342057b93cfd75d2c1d0c",
+  "fixture_sha256": "57817c28a33e8f9459d5d4c018aeb3ac72689f42b63755c0eab48ddad2a520d2",
+  "controls": [
+    {
+      "control": "A-fallback",
+      "patch_sha256": "71ff51a73f7bd7e61e68bf7ae51a00e3f5f4aa1ffad6546c49a902aeeb811794",
+      "dirty_sha256": "5dca9b56ea696f0d76e63fa88c1db627cee58743c1eb01afb967f75567ceffa1",
+      "artifact_sha256": [
+        "57a8bff672dfc21592d9d9844fa9b7be58553bca3efcabf3b911f2c73ad68f6a"
+      ],
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "terminal_sha256": "4cc626599e46603d2828fe834ff1d832a34f23da380540632917de807d078720",
+      "seal_sha256": "edeb980a650e31586e9c56947c2a403906eac1577e0595903c20b2282ac2932c",
+      "observed": [
+        {
+          "test": "dialogs::wall_height::i382_mixed_owner_wall_opening_suffix_is_applied_only_deliberately",
+          "exit": 101,
+          "assertion_file": "desktop/src/dialogs/wall_height.rs",
+          "line": 4000,
+          "stdout_sha256": "72daf5aa7db31043a4d00996fda88d16c0a0cef690ff4b3084dff96daed17bf3",
+          "stderr_sha256": "102be46ecc5993167ea932feff959a570db6f20f6300f5917d95d3b41ebce551"
+        },
+        {
+          "test": "workspace::elevation::i382_mixed_owner_floor_opening_suffix_and_prior_find_ownership",
+          "exit": 101,
+          "assertion_file": "desktop/src/workspace/elevation.rs",
+          "line": 1088,
+          "stdout_sha256": "ea778920272a46cb3435207fa2b6a66658750238cea76eecec38a0d222c17c73",
+          "stderr_sha256": "4d251de5243cebc84233de54e4dd7d136cd225d12b437fe82bff0f1a3730c1d8"
+        }
+      ]
+    },
+    {
+      "control": "B-idle",
+      "patch_sha256": "c76dee4cf46b737e81652a36ea8427ed6acef0f14f3a3936b3347237c8a4dc33",
+      "dirty_sha256": "9e26b6fba26339b6be62a50f4ed5c371f6dde824338576ee0d5074b2994c55af",
+      "artifact_sha256": [
+        "51f540c3857df2bbba03f56a18d215d576aca90002d609d6049b5778e364e2c6"
+      ],
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "terminal_sha256": "03f7d7c2dce159942cbeae45628f49975be0ad6013367c50ed09f36294fa6e91",
+      "seal_sha256": "5cac08506a0f5cf04192b55ff36042f7fa3c8b4e4ef3b26d439fb88df8dd2227",
+      "observed": [
+        {
+          "test": "numeric_draft::i382_pending_numeric_markers_are_not_idle",
+          "exit": 101,
+          "assertion_file": "desktop/src/numeric_draft.rs",
+          "line": 2136,
+          "stdout_sha256": "cd19dff9481f8d69210a23ac4c0b310abab740121fc0f7d122f35bc8305ceedb",
+          "stderr_sha256": "232ee29289037c9b88a77097a18eb2b6e3946cd13c64f96d59653c9c7c6c83c5"
+        }
+      ]
+    },
+    {
+      "control": "C-settled",
+      "patch_sha256": "cb8c7c98c1f57c81ef03afdb50aa98574416b646392bd00080537846eb8a3762",
+      "dirty_sha256": "b4782cf4334f92b94635824cd0ee44a2514bad7b61973a139d3779e51015c6f4",
+      "artifact_sha256": [
+        "18dd552b2ac3c89a9f9160dea8ad2ba8295e9705cf4d580bc719e9276e7ad1c0"
+      ],
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "terminal_sha256": "80cf5d9f7556b520a73016db06a2652c74b93103d593b9d97db33ee36b3495a9",
+      "seal_sha256": "5b92b222fed801b692bbce3812806b17f484edf90b9d2a54a2b2636744cfc85f",
+      "observed": [
+        {
+          "test": "numeric_draft::i382_stale_origin_or_focus_certificate_refuses_and_fresh_open_recovers",
+          "exit": 101,
+          "assertion_file": "desktop/src/numeric_draft.rs",
+          "line": 2293,
+          "stdout_sha256": "a505ed9c234532d8e50054bad87056b0118fab89f85909eb616a84c2ce7210d7",
+          "stderr_sha256": "e6adbe9eb183b7d7c9abaf53dac60e2c1cbbf69b4c17e27d4643ee664488048c"
+        }
+      ]
+    },
+    {
+      "control": "D-document",
+      "patch_sha256": "aea747fb90f901b88ce6581b29e07cd6a3143431863b837c977ba2a153af891e",
+      "dirty_sha256": "bd9bfd5259f3a153acbc513bc72ed59ec41d439446e74e02d7724e9ff5b4b695",
+      "artifact_sha256": [
+        "a199779284f9814d8a6792e3da893cbb0721287b97ba485ca6f7aae82b27fc7f"
+      ],
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "terminal_sha256": "876ccd500bdea0324dfbe2be97c835a7d60c9adbf03a91094bd6f2eedd4f2455",
+      "seal_sha256": "30f758f7c42d43b67b0c3603996a96e94b3d41012038e40eb6f97521348dca04",
+      "observed": [
+        {
+          "test": "numeric_draft::i382_replacing_document_invalidates_actual_prior_certificate",
+          "exit": 101,
+          "assertion_file": "desktop/src/numeric_draft.rs",
+          "line": 2346,
+          "stdout_sha256": "eb7b602adf713fa1902361c97d555452f28cb62ddc4c43ee00b92093f827a844",
+          "stderr_sha256": "ef0da7a87048e130ce667a76a5bf54dd8b8656a9198b463234656bf1ee257dcf"
+        }
+      ]
+    },
+    {
+      "control": "E-between",
+      "patch_sha256": "f3f664b8ad682037213a54a35f626f14d82d657a6cc3259e2eccddf028f48b55",
+      "dirty_sha256": "8a3aac2d45d8cdb74d914b06965443e83c4580b40e16097282f776c88f8aa556",
+      "artifact_sha256": [
+        "683cd22aef66b8e81be4d92dcb35d84dc65e3089966d03726be483ecf2de3013"
+      ],
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "terminal_sha256": "90e066479ae75d274e36dde47d2e782eb5a91bfa364f742251d9f5f32fcb6b00",
+      "seal_sha256": "dcc274bf475c8f94cd6d66211a057ddc03c5db145dee6d8b2b75f6968d9ca867",
+      "observed": [
+        {
+          "test": "workspace::elevation::i382_mixed_owner_floor_opening_suffix_and_prior_find_ownership",
+          "exit": 101,
+          "assertion_file": "desktop/src/workspace/elevation.rs",
+          "line": 1044,
+          "stdout_sha256": "fe9f98a6675415ecbfc5ee546129b6ba0f5a7b5279dfc71644661539e8c102d5",
+          "stderr_sha256": "0fba3fcd8e710ee1d2bdf06e6db21cb04fd2cec072ef0ad6b43865e465d0d291"
+        }
+      ]
+    },
+    {
+      "control": "F-find-closed",
+      "patch_sha256": "00c4c12fff5203031d2108e5d2ea6a5d19e6ac64910f3daf282dd2abb61c80bb",
+      "dirty_sha256": "3c75feb58ca8c52eb779f24430554dcd76ca6e5886b42d887ba19cda6eead0af",
+      "artifact_sha256": [
+        "a839edd5818f5bdc3f9c8760c613851834c51f2a5f1615de9d07f6b81e44059d"
+      ],
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "terminal_sha256": "bd5dd49b9e74390741d2bc48dc1fb7005b4943a86a384f0311a019cee82058d4",
+      "seal_sha256": "bbc0cdbcf7c8db5fd7e656f526d76cde8811d7280f10c8413e24a15b8c7f7c24",
+      "observed": [
+        {
+          "test": "workspace::elevation::i382_mixed_owner_floor_opening_suffix_and_prior_find_ownership",
+          "exit": 101,
+          "assertion_file": "desktop/src/workspace/elevation.rs",
+          "line": 1044,
+          "stdout_sha256": "ec8e13399421a90a57ed6b9deb935f2a1aeefd8d9b230325c36a48ee6f81aaf5",
+          "stderr_sha256": "7e94ebd86f387904df3672781c12d630a9a6b7ee092ac4c187d221a195f03339"
+        }
+      ]
+    }
+  ],
+  "R1": {
+    "status": "failed normal operator timeout, no typing; actual selected TextEdit glyph focus not credited as full arm",
+    "result_sha256": "a3a5def0d90921609e30421125cd39070e8c62ef5aeeeec084380b7ab924df8e",
+    "focus_screenshot_sha256": "1366ae4fff81fbe38b530677f8a4c111ed1fc3b4ce1ecefee002b9d2276cee05",
+    "seal_sha256": "978e3447593de6373b33eb17ab682325c46d7fa7d3a98d5a50829f9c6e488304"
+  },
+  "R2": {
+    "status": "failed closed after real typed1.5 because broad OCR misread the visible 3.750m decimal as 3750m; no Enter/Apply, no full arm pass",
+    "result_sha256": "930df0b681f3010e35f91524294f6ef99cb2f5c74af7f7b5513e0bd554d1d8fb",
+    "type_wall_screenshot_sha256": "6a6902622e7637ca3acffdaf47f535b3c42ccebadc8c3936615f1f03cc1c65b5",
+    "seal_sha256": "3dc69729087e2558a1bc6ae6194d60b6d4c522e57889a80e5597535e6cc1213b"
+  },
+  "R3": {
+    "status": "failed normal operator timeout at await paint-floor; actual Pointer mode, approved sequence omitted existing Floor/Pencil selection, no packet15 or paint; not a full arm",
+    "result_sha256": "a8171ac49ade51e9ad39c6a615d133ececec7b653d428664ba0f9914ec6b29f8",
+    "trace_sha256": "6e6b2af1e0faaa9729624c5f9127bbfbda9650e75033a992406b9beee91fdc06",
+    "operator_observations_sha256": "ef60fc30aec24024bf7ad6fed82c2e022c576587317d14409e461b6b86b37422",
+    "numeric_evidence_sha256": "5952562556e4c269b17f35a8c52c44f2cf90dd2f02c9f2d170c65927cc0daa0b",
+    "seal_sha256": "1f0960d2032bfa80d2b9d5df71a27149fc341e0f01cc09e11db26cfbcf3ed8b0",
+    "actual_model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+    "wall_save_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+    "observations": [
+      {
+        "action": "start",
+        "capture": "0-start",
+        "sha256": "0b405c4a424e0a01fcd69837c78e36348a130b942319cadd905b2293ddf7c892",
+        "revision": 0,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "57817c28a33e8f9459d5d4c018aeb3ac72689f42b63755c0eab48ddad2a520d2",
+        "actual_meter_line": null
+      },
+      {
+        "action": "open-wall",
+        "capture": "001-open-wall",
+        "sha256": "224a4e51d80467efb23f90ce1422ef01db6f7e6fac9ce9c000a57392733a049d",
+        "revision": 0,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "57817c28a33e8f9459d5d4c018aeb3ac72689f42b63755c0eab48ddad2a520d2",
+        "actual_meter_line": null
+      },
+      {
+        "action": "focus-wall",
+        "capture": "002-focus-wall",
+        "sha256": "1366ae4fff81fbe38b530677f8a4c111ed1fc3b4ce1ecefee002b9d2276cee05",
+        "revision": 0,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "57817c28a33e8f9459d5d4c018aeb3ac72689f42b63755c0eab48ddad2a520d2",
+        "actual_meter_line": "=3.000 m"
+      },
+      {
+        "action": "type-wall",
+        "capture": "003-type-wall",
+        "sha256": "6a6902622e7637ca3acffdaf47f535b3c42ccebadc8c3936615f1f03cc1c65b5",
+        "revision": 0,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "57817c28a33e8f9459d5d4c018aeb3ac72689f42b63755c0eab48ddad2a520d2",
+        "actual_meter_line": "=3.750m"
+      },
+      {
+        "action": "enter-wall",
+        "capture": "004-enter-wall",
+        "sha256": "650c19884a2e679015cdf390bf3bf85d48303aff2920a9a466f862807f660ec5",
+        "revision": 0,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "57817c28a33e8f9459d5d4c018aeb3ac72689f42b63755c0eab48ddad2a520d2",
+        "actual_meter_line": "=3.750m"
+      },
+      {
+        "action": "apply-wall",
+        "capture": "005-apply-wall",
+        "sha256": "6c7d1a59d4cb8d7a1fdc50dae00978df99a6a4f8673a16fe6c5d03e72a4ab0bd",
+        "revision": 1,
+        "saved": false,
+        "numeric_ocr": null,
+        "model_sha256": "57817c28a33e8f9459d5d4c018aeb3ac72689f42b63755c0eab48ddad2a520d2",
+        "actual_meter_line": null
+      },
+      {
+        "action": "save-wall",
+        "capture": "006-save-wall",
+        "sha256": "42089b4ecbc81701d20f1138171565fd16b447a11c7caf8901ec532028a657d8",
+        "revision": 1,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+        "actual_meter_line": null
+      },
+      {
+        "action": "outliner",
+        "capture": "007-outliner",
+        "sha256": "0090163ff1e8f525b843456a540cd9436820b4740080e3a34e0c2b39281b100e",
+        "revision": 1,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+        "actual_meter_line": null
+      },
+      {
+        "action": "focus-find",
+        "capture": "008-focus-find",
+        "sha256": "1da93d3d8a26c3a46c258c1c1fb73f968a8ae5efe8b1b79f8e68eede19e2d5be",
+        "revision": 1,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+        "actual_meter_line": null
+      },
+      {
+        "action": "type-find",
+        "capture": "009-type-find",
+        "sha256": "efaa161e597539cc091373d5c901a72ad7606fadd39fbf19fda75b88502a8dbe",
+        "revision": 1,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+        "actual_meter_line": null
+      },
+      {
+        "action": "focus-floor-cancel",
+        "capture": "010-focus-floor-cancel",
+        "sha256": "64b2025c03e7e64986d499dbf4338252ba37b632238be14edc468c552b591c75",
+        "revision": 1,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+        "actual_meter_line": null
+      },
+      {
+        "action": "type-floor-cancel",
+        "capture": "011-type-floor-cancel",
+        "sha256": "394393b1cafac5c3d8770ab63043179f90b51d8bc6321c1255b4c5ccbf2c4333",
+        "revision": 1,
+        "saved": true,
+        "numeric_ocr": "0.63",
+        "model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+        "actual_meter_line": null
+      },
+      {
+        "action": "cancel-floor",
+        "capture": "012-cancel-floor",
+        "sha256": "81f90dcff54d1ff2e603dbb0d5cf02f328b8e9e52d7be11465e20b3bf35c6e07",
+        "revision": 1,
+        "saved": true,
+        "numeric_ocr": "0.0",
+        "model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+        "actual_meter_line": null
+      },
+      {
+        "action": "focus-floor",
+        "capture": "013-focus-floor",
+        "sha256": "11a9edce5a53e9cb73047ce853ca8c4e7297a52d5aa550c19f97be1147923cdd",
+        "revision": 1,
+        "saved": true,
+        "numeric_ocr": null,
+        "model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+        "actual_meter_line": null
+      },
+      {
+        "action": "type-floor",
+        "capture": "014-type-floor",
+        "sha256": "e7eb06b6ec073fa2e42fafd0d4598240bfb197efe4276d0094692ba3a2b48b57",
+        "revision": 1,
+        "saved": true,
+        "numeric_ocr": "0.63",
+        "model_sha256": "9e1b3af4a621abd6ea8eaf61d62a39cd549a42f1fe1a768020f6ce9fac56153b",
+        "actual_meter_line": null
+      }
+    ]
+  },
+  "native_complete_arms": 0,
+  "native_candidate_arms": 0,
+  "stock_last": "not run"
+}
