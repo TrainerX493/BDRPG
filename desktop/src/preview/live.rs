@@ -1,6 +1,6 @@
 use bdrpg::dungeon::{Boundary, BoundaryKind, NodeId};
 use bdrpg::layout::SurfaceRef;
-use bdrpg::navigation::{CompiledMap, FollowError, Link, LinkId, Obstruction};
+use bdrpg::navigation::{CompiledMap, FollowError, Link, LinkId, Obstruction, Traversal};
 use bdrpg::spatial::{Edge, Side};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -177,7 +177,9 @@ impl Player {
         Ok(Some(id))
     }
 
-    // Choose by direction alone; portals have none. A blocked route never redirects a step to another floor.
+    // Consider only ordinary links in the requested direction. The compiled physical
+    // verdict can distinguish a sole open route in a stack; a permission refusal
+    // on the selected route never redirects the step to another floor.
     fn route(self, map: &CompiledMap, direction: Side) -> Result<LinkId, Refusal> {
         let from = map.floors()[&self.node];
         let neighbor = |to| LinkId::Neighbor(self.node, NodeId(to));
@@ -196,10 +198,18 @@ impl Player {
             explain_missing_route(map, self.node, direction)
                 .unwrap_or_else(|| Refusal::step(direction, "no path this way"))
         })?;
-        if choices.next().is_some() {
-            return Err(Refusal::step(direction, "multiple routes this way"));
+        let Some(second) = choices.next() else {
+            // Keep a lone blocked link so try_follow can report its exact obstruction.
+            return Ok(id);
+        };
+        let mut open = std::iter::once(id)
+            .chain(std::iter::once(second))
+            .chain(choices)
+            .filter(|&id| map.traversal(id) == Some(&Traversal::Walk));
+        match (open.next(), open.next()) {
+            (Some(only), None) => Ok(only),
+            _ => Err(Refusal::step(direction, "multiple routes this way")),
         }
-        Ok(id)
     }
 }
 
@@ -530,7 +540,6 @@ mod tests {
     #[test]
     fn a_custom_surface_refusal_does_not_invent_an_authored_tile() {
         use bdrpg::layout::{LayoutEdit, Surface, SurfaceId};
-        use bdrpg::navigation::Traversal;
 
         let map = Dungeon::default()
             .edited(&[
@@ -588,44 +597,228 @@ mod tests {
     }
 
     #[test]
-    fn stacked_routes_are_ambiguous_even_if_only_the_upper_one_is_clear() {
+    fn stacked_routes_take_the_only_clear_neighbor_not_an_earlier_blocked_one() {
+        for (lower, upper) in [(NodeId(2), NodeId(3)), (NodeId(3), NodeId(2))] {
+            let hall = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(HOME, Cell::new(0, 0, 0)),
+                    Edit::Paint(lower, Cell::new(0, -1, 0)),
+                    Edit::Paint(upper, Cell::new(0, -1, 1)),
+                    Edit::AddTransition(Transition {
+                        id: TransitionId(1),
+                        from: HOME,
+                        to: upper,
+                        kind: TransitionKind::Portal,
+                    }),
+                    Edit::SetStart(Some(HOME)),
+                ])
+                .unwrap();
+            let map = hall.compile();
+            let blocked = LinkId::Neighbor(HOME, lower);
+            let clear = LinkId::Neighbor(HOME, upper);
+            assert!(matches!(
+                map.traversal(blocked),
+                Some(Traversal::Blocked(_))
+            ));
+            assert_eq!(map.traversal(clear), Some(&Traversal::Walk));
+            assert_eq!(Player::launch(&map, Some(lower)), Err("No room to stand"));
+            assert_eq!(
+                Player::launch(&map, Some(NodeId(4))),
+                Err("Tile Space not found")
+            );
+            let start = Player::launch(&map, None).unwrap();
+            for (control, facing) in [
+                (Forward, North),
+                (Control::Run, North),
+                (Back, South),
+                (Control::RunBack, South),
+                (Control::StrafeLeft, East),
+                (Control::RunLeft, East),
+                (Control::StrafeRight, West),
+                (Control::RunRight, West),
+            ] {
+                let start = Player { facing, ..start };
+                for allowed in [false, true] {
+                    let mut player = start;
+                    let mut asked = None;
+                    let result = player.act(&map, control, |link| {
+                        asked = Some((link.from, link.to, link.travel));
+                        allowed
+                    });
+                    assert_eq!(asked, Some((HOME, upper, Travel::Walk)));
+                    if allowed {
+                        assert_eq!(result, Ok(Some(clear)));
+                        assert_eq!(
+                            player,
+                            Player {
+                                node: upper,
+                                ..start
+                            }
+                        );
+                    } else {
+                        assert_eq!(result, refused(North, "access denied", None));
+                        assert_eq!(player, start);
+                    }
+                }
+            }
+
+            let moved = hall
+                .edited(&[Edit::Move(upper, Cell::new(0, -1, 4))])
+                .unwrap();
+            let map = moved.compile();
+            assert!(matches!(
+                map.traversal(blocked),
+                Some(Traversal::Blocked(_))
+            ));
+            assert_eq!(map.traversal(clear), Some(&Traversal::Walk));
+            let mut player = Player::launch(&map, None).unwrap();
+            assert_eq!(player.act(&map, Forward, |_| true), Ok(Some(clear)));
+
+            // The old exact reduced-admission witness remains: only the lower blocked
+            // neighbor is now admitted, so its actual upper-floor obstruction is reported.
+            let one_route = moved.compile_with_ordinary_step_mm(250);
+            assert!(!one_route.links().contains_key(&clear));
+            check_contact(
+                &one_route,
+                Forward,
+                "no clearance",
+                Some(Blocker::Floor(upper)),
+            );
+        }
+    }
+
+    #[test]
+    fn two_clear_stacked_routes_stay_ambiguous_without_a_priority_policy() {
+        let dimensions = Dimensions {
+            body_height_mm: 500,
+            eye_mm: 400,
+            ..Dimensions::default()
+        };
+        // Both floor paths have room for this supported shorter body; verify the
+        // compiled physical verdicts independently of the Preview picker.
         let hall = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(dimensions),
+                Edit::Paint(HOME, Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(100), Cell::new(0, -1, -4)),
+                Edit::Paint(NodeId(2), Cell::new(0, -1, 4)),
+            ])
+            .unwrap();
+        let map = hall.compile();
+        for target in [NodeId(100), NodeId(2)] {
+            assert_eq!(
+                map.traversal(LinkId::Neighbor(HOME, target)),
+                Some(&Traversal::Walk)
+            );
+        }
+        check_contact(&map, Forward, "multiple routes this way", None);
+
+        // In ID order the upper route is clear, the lowest one becomes blocked,
+        // and the third is clear. Looking only at the first two would invent a winner.
+        let map = hall
+            .edited(&[Edit::Paint(NodeId(101), Cell::new(0, -1, -3))])
+            .unwrap()
+            .compile();
+        assert!(matches!(
+            map.traversal(LinkId::Neighbor(HOME, NodeId(100))),
+            Some(Traversal::Blocked(_))
+        ));
+        for target in [NodeId(2), NodeId(101)] {
+            assert_eq!(
+                map.traversal(LinkId::Neighbor(HOME, target)),
+                Some(&Traversal::Walk)
+            );
+        }
+        check_contact(&map, Forward, "multiple routes this way", None);
+    }
+
+    #[test]
+    fn the_third_neighbor_can_be_the_only_clear_door() {
+        let map = Dungeon::default()
             .edited(&[
                 Edit::Paint(HOME, Cell::new(0, 0, 0)),
                 Edit::Paint(NodeId(2), Cell::new(0, -1, 0)),
                 Edit::Paint(NodeId(3), Cell::new(0, -1, 1)),
-                Edit::SetStart(Some(HOME)),
+                Edit::Paint(NodeId(4), Cell::new(0, -1, 2)),
+                Edit::SetBoundary(
+                    HOME,
+                    North,
+                    Boundary {
+                        kind: BoundaryKind::Door,
+                        ..WALL
+                    },
+                ),
             ])
-            .unwrap();
-        let map = hall.compile();
-        assert_eq!(
-            Player::launch(&map, Some(NodeId(2))),
-            Err("No room to stand")
-        );
-        assert_eq!(
-            Player::launch(&map, Some(NodeId(4))),
-            Err("Tile Space not found")
-        );
-        let mut player = Player::launch(&map, None).unwrap();
-        let start = player;
-        assert_eq!(
-            player.act(&map, Forward, unexpected_permission),
-            refused(North, "multiple routes this way", None)
-        );
-        assert_eq!(player, start);
+            .unwrap()
+            .compile();
+        for target in [NodeId(2), NodeId(3)] {
+            assert!(matches!(
+                map.traversal(LinkId::Neighbor(HOME, target)),
+                Some(Traversal::Blocked(_))
+            ));
+        }
+        let clear = LinkId::Neighbor(HOME, NodeId(4));
+        assert_eq!(map.traversal(clear), Some(&Traversal::Walk));
+        let start = Player::launch(&map, Some(HOME)).unwrap();
+        for allowed in [false, true] {
+            let mut player = start;
+            let mut asked = None;
+            let result = player.act(&map, Forward, |link| {
+                asked = Some(*link);
+                allowed
+            });
+            assert_eq!(
+                asked,
+                Some(Link {
+                    from: HOME,
+                    to: NodeId(4),
+                    travel: Travel::Door(WALL.id),
+                })
+            );
+            if allowed {
+                assert_eq!(result, Ok(Some(clear)));
+                assert_eq!(
+                    player,
+                    Player {
+                        node: NodeId(4),
+                        ..start
+                    }
+                );
+            } else {
+                assert_eq!(result, refused(North, "access denied", None));
+                assert_eq!(player, start);
+            }
+        }
+    }
 
-        let moved = hall
-            .edited(&[Edit::Move(NodeId(3), Cell::new(0, -1, 4))])
-            .unwrap();
-        // The 0.4-high alternative is now admitted by the ordinary default,
-        // even though the lower route is still physically blocked.
-        check_contact(&moved.compile(), Forward, "multiple routes this way", None);
-        let one_route = moved.compile_with_ordinary_step_mm(250);
-        check_contact(
-            &one_route,
-            Forward,
-            "no clearance",
-            Some(Blocker::Floor(NodeId(3))),
-        );
+    #[test]
+    fn multiple_blocked_neighbors_never_guess_a_blocker_or_ask_permission() {
+        let map = Dungeon::default()
+            .edited(&[
+                Edit::SetDimensions(Dimensions {
+                    door_height_mm: 100,
+                    ..Dimensions::default()
+                }),
+                Edit::Paint(HOME, Cell::new(0, 0, 0)),
+                Edit::Paint(NodeId(2), Cell::new(0, -1, 0)),
+                Edit::Paint(NodeId(3), Cell::new(0, -1, 1)),
+                Edit::SetBoundary(
+                    HOME,
+                    North,
+                    Boundary {
+                        kind: BoundaryKind::Door,
+                        ..WALL
+                    },
+                ),
+            ])
+            .unwrap()
+            .compile();
+        for target in [NodeId(2), NodeId(3)] {
+            assert!(matches!(
+                map.traversal(LinkId::Neighbor(HOME, target)),
+                Some(Traversal::Blocked(_))
+            ));
+        }
+        check_contact(&map, Forward, "multiple routes this way", None);
     }
 }
