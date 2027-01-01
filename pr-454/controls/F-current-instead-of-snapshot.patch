@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/panel.rs
++++ b/desktop/src/preview/panel.rs
+@@ -1128,7 +1128,7 @@
+             }
+         }
+         // A new press starts at the last committed anchor; no pending action survives Pause.
+-        match walk.player.act(&walk.compiled, control, |_| true) {
++        match walk.player.act(session.compiled(), control, |_| true) {
+             Ok(link) => {
+                 // A quick press can come while the view is still on its way back. The new move
+                 // starts at the last one's heading, so the view goes on from where it is drawn.

@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/live.rs
++++ b/desktop/src/preview/live.rs
+@@ -205,7 +205,7 @@
+         let mut open = std::iter::once(id)
+             .chain(std::iter::once(second))
+             .chain(choices)
+-            .filter(|&id| map.traversal(id) == Some(&Traversal::Walk));
++            .filter(|_| false);
+         match (open.next(), open.next()) {
+             (Some(only), None) => Ok(only),
+             _ => Err(Refusal::step(direction, "multiple routes this way")),

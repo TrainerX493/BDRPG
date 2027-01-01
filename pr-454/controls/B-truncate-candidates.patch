@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/live.rs
++++ b/desktop/src/preview/live.rs
+@@ -204,7 +204,7 @@
+         };
+         let mut open = std::iter::once(id)
+             .chain(std::iter::once(second))
+-            .chain(choices)
++            .chain(choices.take(0))
+             .filter(|&id| map.traversal(id) == Some(&Traversal::Walk));
+         match (open.next(), open.next()) {
+             (Some(only), None) => Ok(only),

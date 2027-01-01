@@ -1,0 +1,11 @@
+--- a/desktop/src/preview/live.rs
++++ b/desktop/src/preview/live.rs
+@@ -207,7 +207,7 @@
+             .chain(choices)
+             .filter(|&id| map.traversal(id) == Some(&Traversal::Walk));
+         match (open.next(), open.next()) {
+-            (Some(only), None) => Ok(only),
++            (Some(only), _) => Ok(only),
+             _ => Err(Refusal::step(direction, "multiple routes this way")),
+         }
+     }
