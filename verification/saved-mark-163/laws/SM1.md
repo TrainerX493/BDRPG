@@ -78,7 +78,7 @@ The signature covers exactly these files:
 
 ## What the comparison looks at
 
-[A test](../README.md#the-model-and-the-real-code) plays 80 generated histories in the real editor's `Session`, on real folders. After every move it compares the mark, the project's folder, what a fresh reader finds in the file, and the whole project. It has no dialogs and no screen. That is a sample, not a proof.
+[A test](../README.md#the-model-and-the-real-code) plays 88 generated histories in the real editor's `Session`, on real folders. After every move it compares the mark, the project's folder, what a fresh reader finds in the file, and the whole project. It has no dialogs and no screen. That is a sample, not a proof.
 
 ## What it would catch
 

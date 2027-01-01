@@ -1,0 +1,12 @@
+# Preview route candidate disclosure · #458
+
+| Review | Revision | Verdict |
+| --- | --- | --- |
+| [Independent source R1–R1d](https://github.com/TrainerX493/BDRPG/pull/462#issuecomment-8277500736) | `d08cfa06` | Source PASS after menu ownership, focus, stale snapshot and scrolling corrections |
+| [R2 reviewed viewport paging correction](https://github.com/TrainerX493/BDRPG/pull/462#issuecomment-8277585623) | `de279d4e` | Source PASS; actual hosted final row still clipped |
+| [R3 reviewed genuine vertical content margin](https://github.com/TrainerX493/BDRPG/pull/462#issuecomment-8277664487) | `5353e6b4` | PASS; no change to the strict visibility oracle |
+| [Actual exact hosted](https://github.com/TrainerX493/BDRPG/pull/462#issuecomment-8277807646), [clean writer](https://github.com/TrainerX493/BDRPG/pull/462#issuecomment-8277930189), [compiled controls](https://github.com/TrainerX493/BDRPG/pull/462#issuecomment-8278656013), [matched native, independent audit and stock LAST](https://github.com/TrainerX493/BDRPG/pull/462#issuecomment-8278916218) | `1dd6dc8a` actual trial | PASS |
+
+R1/R2 actual hosted failures at the strict 25-row visibility endpoint are retained as distinct historical failures; R2 actual maximum offset proved remaining bottom clipping, not stalled page input. R3 adds actual 4pt top/bottom content margin. All six named direct regressions pass; nine precise intended failures over six independent freshly compiled controls. Existing sole-clear Preview movement and permission unchanged; the new typed read-only Routes panel describes actual walking snapshot and preserves stale rows until explicit Reload. Four fresh size/scale matched native configurations plus two representative pairs, 104 observed packets and 16 verified full saved project JSONs, actual 25-row PageDown/PageUp, safe outside dismissal, explicit stale/reload and unchanged sole-door behavior. The exterior-facing sole-door image is not stock no-blank evidence. Actual final unchanged standard playable stock independently passed movement, paint/save/pan/zoom.
+
+No unresolved findings or deferrals within #458; multiple-open policy is still separately undecided. No kernel, model, persistence or signed-law change. Final integration requires current exact evidence-only applicable hosted CI. [Compact actual evidence](evidence/2027-01-01-i458-route-candidates/README.md). Checkpoint on verified integration: `checkpoint/i458-route-candidates`.

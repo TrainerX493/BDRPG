@@ -1,0 +1,155 @@
+{
+  "trial": "d1b0b5c3deb951b79a618c1bc0ad03c0a2013910",
+  "specimens": [
+    {
+      "id": "A-pair",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "a4a09ab9b5cc98a9763a359e3cd380a8856cbc913a8f8953378ef83d205ab2b7",
+      "patch_sha256": "d02389f83d96f606c49d9ffa750df236e46c3f4f3d4ec99ce269367a6fb894e0",
+      "root_inspector": [
+        "one_connection_changes_only_one_stored_finish_and_survives_history_and_save"
+      ],
+      "root_saved_mark": [],
+      "desktop": [
+        "workspace::inventory::tests::inspector_edits_only_one_connection_without_switching_brush_or_mode"
+      ],
+      "expected_behavior": "group finish instead of one pair; West changes incorrectly"
+    },
+    {
+      "id": "B-kind",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "b89fc9344c76417b7b5662689978f810a14ccc22baacea19a3507bc5af29b509",
+      "patch_sha256": "26569018b63b6286d52544aaa62318b011ba36855db84255d690c0bf0805a28b",
+      "root_inspector": [
+        "reverse_face_changes_ramp_back_to_step_and_group_still_sets_all_uphill_pairs"
+      ],
+      "root_saved_mark": [],
+      "desktop": [
+        "workspace::inventory::tests::inspector_connection_keyboard_choice_from_the_upper_face_keeps_the_other_finish"
+      ],
+      "expected_behavior": "requested Step incorrectly remains Ramp"
+    },
+    {
+      "id": "C-view",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "937181d53e4d3fefeec1a892626187fd8d857d0ad2c5501528c5dd73589fa4d8",
+      "patch_sha256": "4067c9dfc2277b9ef602bc9df3028343a0b53411b56e2cc4a3a2699b1555c4d6",
+      "root_inspector": [
+        "exact_target_cannot_be_reused_after_map_revision_or_session_changes"
+      ],
+      "root_saved_mark": [],
+      "desktop": [
+        "workspace::inventory::tests::held_connection_press_cannot_author_after_undo_restores_the_same_revision",
+        "workspace::inventory::tests::held_connection_release_cannot_target_an_equal_revision_after_map_or_project_change"
+      ],
+      "expected_behavior": "stable view instead of fresh transient identity; ABA accepts old request or reuses widget ID"
+    },
+    {
+      "id": "D-stroke",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "04588f5efa3b67ae04ac58d4a217db306963582f1c87aa48f4bfc0c42109ebf8",
+      "patch_sha256": "72e5b0671e6295b6d672810fd5b62bc0baa110d1449492beee42220c839ea0b1",
+      "root_inspector": [
+        "refusal_preserves_held_stroke_and_requires_the_editable_selected_endpoint"
+      ],
+      "root_saved_mark": [],
+      "desktop": [],
+      "expected_behavior": "held brush incorrectly accepts connection change"
+    },
+    {
+      "id": "E-flat",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "fb70c0abf6ec5ab6b3590bab19c452f99b641a8e6859964533c91b5549547c64",
+      "patch_sha256": "5ba6dfd6f51921f2996127ef461f646203f3500a188b32b3d30d02bb8c7f73c1",
+      "root_inspector": [
+        "exact_mutual_rise_rule_refuses_stacks_and_flat_pairs_but_retains_wall_blocked_intent"
+      ],
+      "root_saved_mark": [],
+      "desktop": [],
+      "expected_behavior": "flat pair offered despite only rises being editable"
+    },
+    {
+      "id": "F-middle",
+      "file": "desktop/src/workspace/inventory.rs",
+      "clean_sha256": "c0046b9cb4aac47a4c3a82c278bfbe7fa523de0eaaf4097f4e7e3ab69d4cc6c1",
+      "dirty_sha256": "c64e03c4281e65cfdc7cab5b09c33271dcb8ed8741ad552d3b522cca99e2b18d",
+      "patch_sha256": "4dcc1931c7c2b1d3760e2c4ffdc073f466d0101c1369022c2ee9d715ef42f7e1",
+      "root_inspector": [],
+      "root_saved_mark": [],
+      "desktop": [
+        "workspace::inventory::tests::connection_accesskit_activation_cannot_take_a_held_middle_pan"
+      ],
+      "expected_behavior": "held middle pan receives actionable Inspector control"
+    },
+    {
+      "id": "G-field",
+      "file": "desktop/src/workspace/inventory.rs",
+      "clean_sha256": "c0046b9cb4aac47a4c3a82c278bfbe7fa523de0eaaf4097f4e7e3ab69d4cc6c1",
+      "dirty_sha256": "342287760b4f1b2fb4fba64b47ff27d63fe025f5651c1dbe455775c35da062c1",
+      "patch_sha256": "1700c080576a93ebd906af6c15a303ac19df0d17068eab0f6e714479c998f515",
+      "root_inspector": [],
+      "root_saved_mark": [],
+      "desktop": [
+        "workspace::inventory::tests::held_elevation_field_refuses_addressed_connection_edit_and_fresh_click_recovers"
+      ],
+      "expected_behavior": "coherent foreign held primary/field arbitration defect; field still owns real hold"
+    },
+    {
+      "id": "H-raw-release",
+      "file": "desktop/src/workspace/inventory.rs",
+      "clean_sha256": "c0046b9cb4aac47a4c3a82c278bfbe7fa523de0eaaf4097f4e7e3ab69d4cc6c1",
+      "dirty_sha256": "ab509c74542114419a54f13e157d23b20a9694d8756246bb461e84f638589fd9",
+      "patch_sha256": "81c72b2fb9e0286a3290426e13206354d4c69abdb995f02c3cfd3c6acad15468",
+      "root_inspector": [],
+      "root_saved_mark": [],
+      "desktop": [
+        "workspace::inventory::tests::unrelated_numeric_drag_release_cannot_supply_an_addressed_finish_click"
+      ],
+      "expected_behavior": "foreign release+addressed activation incorrectly authoring"
+    },
+    {
+      "id": "I-selection",
+      "file": "desktop/src/workspace/inventory.rs",
+      "clean_sha256": "c0046b9cb4aac47a4c3a82c278bfbe7fa523de0eaaf4097f4e7e3ab69d4cc6c1",
+      "dirty_sha256": "e50a7e7655d62ce6554bdb4bc3f63b7b51004767923cb2c31626f6dbfdcea825",
+      "patch_sha256": "a09f0589024d5f316bf9f5beaa14b22080083fdaa31f26464b746d4d8592a2f1",
+      "root_inspector": [],
+      "root_saved_mark": [],
+      "desktop": [
+        "workspace::inventory::tests::inspector_connection_action_refuses_wrong_inspected_floor_and_held_paint"
+      ],
+      "expected_behavior": "mismatched currently inspected tile incorrectly authoring"
+    },
+    {
+      "id": "J-mark",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "8a3a24563570c01eccf06e8f946673a7656648bdc57cf5dafba4d09a90fda3eb",
+      "patch_sha256": "86989b8cc9b5a0b49a875cb6dcb411fea7edf19e7ea71c06fc7491a78697ff56",
+      "root_inspector": [],
+      "root_saved_mark": [
+        "the_mark_and_the_file_are_as_the_bend_model_says"
+      ],
+      "desktop": [],
+      "expected_behavior": "valid finish edit incorrectly clears its unsaved mark"
+    },
+    {
+      "id": "K-stale",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "972dfc9956944a0e2bfbdff40acf97d661638a99847284a2141769d396c0a285",
+      "patch_sha256": "2285a6d0188e124b5b2c826b85a5610c6c00f3295614d43c33edb4eb240919cd",
+      "root_inspector": [],
+      "root_saved_mark": [
+        "the_mark_and_the_file_are_as_the_bend_model_says"
+      ],
+      "desktop": [],
+      "expected_behavior": "valid current endpoint permits stale request despite changed generation/intent"
+    }
+  ]
+}

@@ -77,6 +77,8 @@ struct Walk {
     paused: bool,
     held: Option<Control>,
     paused_press: Option<PausedPress>,
+    routes_press: Option<PausedPress>,
+    routes_opened_for: Option<(NodeId, Option<Side>, bool)>,
     blocked: Option<Refusal>,
     motion: Option<Motion>,
     bump: Option<Bump>,
@@ -268,6 +270,13 @@ fn beside(picture: &egui::Response, text: &str) {
 // The paused picture resumes the walk on a click. It takes no keyboard focus: Resume does.
 fn paused_view() -> egui::Id {
     egui::Id::new("preview_paused_view")
+}
+
+// There is only one live Walk and one Routes disclosure in the workspace.
+// A fixed popup identity lets the workspace spend the closing input even
+// when that walk or the entire dock disappears during layout.
+fn routes_popup() -> egui::Id {
+    egui::Id::new("preview_ambiguous_routes")
 }
 
 fn ctrl_click(input: &egui::InputState) -> bool {
@@ -462,6 +471,8 @@ impl Walk {
             paused: false,
             held: None,
             paused_press: None,
+            routes_press: None,
+            routes_opened_for: None,
             blocked: None,
             motion: None,
             bump: None,
@@ -482,6 +493,8 @@ impl Walk {
     // Let go of every held input and its cue without pausing. A step or turn under way finishes.
     fn release_inputs(&mut self) {
         self.paused_press = None;
+        self.routes_press = None;
+        self.routes_opened_for = None;
         self.look.release();
         self.held = None;
         self.bump = None;
@@ -791,9 +804,9 @@ impl Walk {
         ui: &mut Ui,
         keys: &Keymap,
         options: CameraOptions,
-        allow_look: bool,
+        pointer: PointerFacts,
         paused_hint: Option<&str>,
-    ) {
+    ) -> bool {
         let now = ui.input(|i| i.time);
         self.advance(now);
         let dimensions = self.compiled.dimensions();
@@ -805,7 +818,7 @@ impl Walk {
         let w = ui
             .available_width()
             .min((ui.available_height() - 44.) * 16. / 9.);
-        let allow_look = allow_look
+        let allow_look = pointer.allowed
             && options.look.mode != LookMode::Off
             && !self.paused
             && ui.is_enabled()
@@ -835,18 +848,177 @@ impl Walk {
         );
         camera_height::status_line(ui, &status, camera.eye[1], feet, dimensions);
         if self.paused {
-            ui.add(Label::new(paused_hint.unwrap_or("Paused")).truncate());
+            let hint = paused_hint.unwrap_or("Paused");
+            self.ambiguity_hint(ui, pointer, Some(hint), |_| {})
+                .unwrap_or_else(|| {
+                    ui.add(Label::new(hint).truncate());
+                    false
+                })
         } else {
-            self.controls_hint(ui, keys, self.look.turned(options.look));
+            self.controls_hint(ui, pointer, keys, self.look.turned(options.look))
         }
     }
 
-    fn controls_hint(&self, ui: &mut Ui, keys: &Keymap, turned: bool) {
+    // Use the same one-line hint area while playing or paused. The disclosure
+    // only reads the old compiled revision. A scrollable list works even for
+    // a densely stacked column, which an unscrollable tooltip could clip.
+    fn ambiguity_hint(
+        &mut self,
+        ui: &mut Ui,
+        pointer: PointerFacts,
+        paused_hint: Option<&str>,
+        help: impl FnOnce(&mut Ui),
+    ) -> Option<bool> {
+        let popup = routes_popup();
+        let was_open = egui::Popup::is_id_open(ui.ctx(), popup);
+        let Some(refusal) = self.blocked.as_ref().filter(|r| r.route_count() != 0) else {
+            self.routes_press = None;
+            self.routes_opened_for = None;
+            egui::Popup::close_id(ui.ctx(), popup);
+            return None;
+        };
+        let owner = (self.player.node, refusal.toward, self.paused);
+        let focused =
+            ui.input(|i| i.focused && !i.events.contains(&egui::Event::WindowFocused(false)));
+        if was_open && (self.routes_opened_for != Some(owner) || !focused) {
+            egui::Popup::close_id(ui.ctx(), popup);
+            self.routes_opened_for = None;
+            self.routes_press = None;
+        }
+        let open = egui::Popup::is_id_open(ui.ctx(), popup);
+        let count = refusal.route_count();
+        let title = format!("{} ({count})", refusal.reason);
+        let mut label = format!("Routes ({count}) · {}", refusal.reason);
+        if let Some(hint) = paused_hint {
+            label.push_str(" · ");
+            label.push_str(hint);
+        }
+        let label = egui::RichText::new(label).color(ui.visuals().warn_fg_color);
+        let key = (
+            "ambiguous-routes",
+            self.map.0,
+            self.revision,
+            self.player.node.0,
+            refusal.toward.map(|side| side.heading().index()),
+            self.paused,
+        );
+        let detail = ui
+            .push_id(key, |ui| {
+                ui.add_enabled(
+                    open || pointer.allow_blocker,
+                    Button::new(label).small().truncate(),
+                )
+            })
+            .inner
+            .on_hover_text("Open the actual candidate list for this refused step.");
+        // A real, owned click or keyboard activation may open the popup; a
+        // mixed/retargeted gesture must not. The existing menu may be dismissed.
+        let accepted = if open || pointer.allow_blocker {
+            owned_click(
+                &mut self.routes_press,
+                &[&detail],
+                pointer.cancelled_primary,
+                pointer.native_mouse_held,
+            )
+            .is_some()
+        } else {
+            self.routes_press = None;
+            false
+        };
+        if accepted && !open {
+            self.routes_opened_for = Some(owner);
+        }
+        let shown = egui::Popup::menu(&detail)
+            .id(popup)
+            .open_memory(accepted.then_some(egui::SetOpenCommand::Toggle))
+            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+            .show(|ui| {
+                ui.set_max_width(ui.spacing().tooltip_width);
+                ui.label(title);
+                ui.label(format!(
+                    "Physical status on walking revision r{}:",
+                    self.revision
+                ));
+                let height = (ui.ctx().content_rect().height() * 0.45).max(80.);
+                ui.weak("Scroll or use Page Up / Page Down for more routes.");
+                // This disclosure has no editable or selectable row. Page
+                // keys belong only to the live popup and cannot move the
+                // player or select an object in the underlying map.
+                let pages = ui.input_mut(|i| {
+                    i8::from(i.consume_key(egui::Modifiers::NONE, egui::Key::PageUp))
+                        - i8::from(i.consume_key(egui::Modifiers::NONE, egui::Key::PageDown))
+                });
+                let scroll = egui::ScrollArea::vertical()
+                    .id_salt("routes-scroll")
+                    .max_height(height)
+                    // Give the first and last glyphs real space from the
+                    // scroll clip, including fractional-scale pixel rounding.
+                    .content_margin(egui::Margin::symmetric(0, 4))
+                    // A keyboard page is a discrete move, not an unfinished
+                    // animation target. Wheel and touch keep egui's scrolling.
+                    .animated(false);
+                // Reset the whole scroll state, including any outstanding
+                // animated target or touch momentum, for a fresh disclosure.
+                if accepted && !open {
+                    let scroll_id = ui.make_persistent_id(egui::IdSalt::new("routes-scroll"));
+                    egui::scroll_area::State::default().store(ui.ctx(), scroll_id);
+                }
+                let _list = scroll.show_viewport(ui, |ui, viewport| {
+                    if pages != 0 {
+                        let page = viewport.height().min(ui.clip_rect().height()).max(0.) * 0.8;
+                        ui.scroll_with_delta(egui::vec2(0., f32::from(pages) * page));
+                    }
+                    if let Some(routes) = refusal.route_details(&self.compiled) {
+                        for route in routes {
+                            ui.label(route);
+                        }
+                    }
+                    ui.clip_rect()
+                });
+                #[cfg(test)]
+                ui.data_mut(|d| {
+                    d.insert_temp(
+                        popup.with("scroll-observation"),
+                        (
+                            _list.state.offset.y,
+                            _list.content_size.y,
+                            _list.inner_rect,
+                            _list.inner,
+                        ),
+                    );
+                });
+                if let Some(hint) = paused_hint {
+                    ui.label(hint);
+                }
+                help(ui);
+            })
+            .is_some();
+        if !egui::Popup::is_id_open(ui.ctx(), popup) {
+            self.routes_opened_for = None;
+        }
+        // The workspace spends even the click that closes a menu on that
+        // menu, never on painting or selecting in the underlying Map View.
+        Some(was_open || shown)
+    }
+
+    fn controls_hint(
+        &mut self,
+        ui: &mut Ui,
+        pointer: PointerFacts,
+        keys: &Keymap,
+        turned: bool,
+    ) -> bool {
         let controls = keys.movement_hint();
         let controls = match keys.control_hint(Command::FaceForward) {
             Some(key) if turned => format!("{key} faces forward · {controls}"),
             _ => controls,
         };
+        if let Some(menu) = self.ambiguity_hint(ui, pointer, None, |ui| {
+            ui.label(&controls);
+            ui.label(keys.movement_help());
+        }) {
+            return menu;
+        }
         let label = match self.blocked_reason() {
             Some(reason) => egui::RichText::new(reason).color(ui.visuals().warn_fg_color),
             None => egui::RichText::new(&controls),
@@ -855,10 +1027,19 @@ impl Walk {
             ui.label(controls);
             ui.label(keys.movement_help());
         });
+        false
     }
 }
 
 impl Playback {
+    pub(crate) fn routes_menu_open(ctx: &egui::Context) -> bool {
+        egui::Popup::is_id_open(ctx, routes_popup())
+    }
+
+    pub(crate) fn close_routes_menu(ctx: &egui::Context) {
+        egui::Popup::close_id(ctx, routes_popup());
+    }
+
     /// Why the last Reload refused the open map, while that still holds.
     pub(crate) fn refusal(&self, session: &Session) -> Option<&str> {
         self.walk.as_ref()?.refusal(session)
@@ -971,6 +1152,7 @@ impl Playback {
         } else if walk.seen != session.revision() {
             walk.seen = session.revision();
             walk.paused_press = None;
+            walk.routes_press = None;
         }
         false
     }
@@ -1205,7 +1387,7 @@ impl Playback {
         keys: &Keymap,
         allow_input: bool,
         allow_blocker: bool,
-    ) -> Option<Target> {
+    ) -> (Option<Target>, bool) {
         let frame = ui.ctx().cumulative_frame_nr();
         let native_mouse_held = self.native_mouse_held;
         let cancelled_primary = ui.input(|i| self.pointer.cancelled_primary(frame, i));
@@ -1224,7 +1406,7 @@ impl Playback {
                 self.geometry = None;
                 ui.ctx().request_repaint();
             }
-            return None;
+            return (None, false);
         }
         let Some(walk) = &mut self.walk else {
             if let Some(player) = launch(ui, session, selection, keys) {
@@ -1232,7 +1414,7 @@ impl Playback {
                 self.walk = Some(Walk::start(session, player));
                 ui.ctx().request_repaint();
             }
-            return None;
+            return (None, false);
         };
         let paused = walk.paused;
         let reload = walk
@@ -1280,8 +1462,9 @@ impl Playback {
         };
         if stop {
             self.walk = None;
+            Self::close_routes_menu(ui.ctx());
             ui.ctx().request_repaint();
-            return None;
+            return (None, false);
         }
         if reloaded {
             walk.reload(session);
@@ -1289,17 +1472,22 @@ impl Playback {
         } else if toggle {
             walk.set_paused(!paused);
         }
-        walk.draw(
+        let menu = walk.draw(
             ui,
             keys,
             CameraOptions {
                 look: self.look_preferences.settings,
                 height: self.camera_height,
             },
-            allow_input,
+            PointerFacts {
+                allowed: allow_input,
+                allow_blocker,
+                cancelled_primary,
+                native_mouse_held,
+            },
             paused_hint.as_deref(),
         );
-        show_blocker
+        (show_blocker, menu)
     }
 }
 

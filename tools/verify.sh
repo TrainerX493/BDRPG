@@ -351,7 +351,7 @@ check_map_work() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 2c96175b7c0722455efd7e63633719bfa8a0086d16e97ab3b21e68df21196680  statements.bend
 e5b5bfb9c86391bd782014ef772f57b36b8a356bc39e2fda8b2f6336ccbe16ce  subject.bend
-1e0de0ff10543d47a2e4a63f992d912a3989346740d471d5f519d4e5a914b9ad  SOURCES.sha256
+4055cacefebfd7047cdb933a52b339d8dcad9bcaf2594ad508f8f2aaf76107e9  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
@@ -397,7 +397,7 @@ check_saved_mark() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 2ddab6de280a312711d127eb60fffe8ad4ff103012704b215fd1479cccb78d8d  statements.bend
 7795a5c426093fd88e390c5d4abf4dc6cfe1c0162b9de432a24637b52f0529e4  subject.bend
-b2b4304abe9b033ca4129c5434da6b7513a7b2b11e17d8835721b68a2918a172  SOURCES.sha256
+452cde880bcd52ae087f5f0b3ea494a3872bc59d8b9f806432da19a99b5246aa  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

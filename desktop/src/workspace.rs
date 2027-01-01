@@ -78,7 +78,12 @@ pub const BRUSHES: [(Tool, Key, &str, &str); 7] = [
 pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.sync_tabs();
     let ctx = root.ctx();
+    let routes_menu_was_open = crate::preview::Playback::routes_menu_open(ctx);
+    if editor.dialog.is_some() || editor.renaming.is_some() || !root.is_enabled() {
+        crate::preview::Playback::close_routes_menu(ctx);
+    }
     editor.reachability.refresh(ctx, &editor.session);
+    inventory::bind_connection_input(ctx, editor);
     let move_allowed = root.is_enabled()
         && inventory::allowed(ctx, editor)
         && !ctx.text_edit_focused()
@@ -184,7 +189,7 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     let mut open = editor.right_open;
     let mut toggle = false;
     // Whether a menu that stays open over the map or the picture was open in this pass.
-    let mut menu = look_menu;
+    let mut menu = look_menu || routes_menu_was_open;
     let tile_edit = egui::Panel::show_switched(
         root,
         &mut open,
@@ -281,6 +286,15 @@ pub fn show(root: &mut egui::Ui, editor: &mut Editor) {
     editor.reachability.refresh(root.ctx(), &editor.session);
     if editor.play.sync(&editor.session) {
         root.ctx().request_repaint();
+    }
+    if !editor.right_open
+        || !editor.play.active()
+        || editor.tour.is_some()
+        || editor.dialog.is_some()
+        || editor.renaming.is_some()
+        || !root.is_enabled()
+    {
+        crate::preview::Playback::close_routes_menu(root.ctx());
     }
     editor
         .play
@@ -1052,14 +1066,16 @@ fn right_column(
             }
         }
         let allow_dock_action = allow_blocker && (!geometry || !*collapse);
-        if let Some(target) = editor.play.show(
+        let (target, routes_menu) = editor.play.show(
             ui,
             &editor.session,
             selection,
             &editor.keymap,
             allow_look,
             allow_dock_action,
-        ) {
+        );
+        *menu |= routes_menu;
+        if let Some(target) = target {
             if allow_blocker {
                 show_blocker(ui.ctx(), editor, target);
             }

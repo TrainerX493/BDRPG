@@ -449,6 +449,7 @@ fn a_copy_leaves_out_portals_surfaces_anchors_and_the_start() {
             surfaces: 1,
             anchors: 1,
             start: true,
+            ..LeftOut::default()
         }
     );
     assert_eq!(
@@ -1214,6 +1215,310 @@ fn copying_or_cutting_one_end_never_attaches_its_finish_to_a_new_neighbor() {
         }
         assert!(editor.map().dungeon().finishes().eq(original.finishes()));
     }
+}
+
+// The center floor has two Steps and two Ramps. Another pair, on a different
+// stack, is stored even though its two endpoints are at the same height.
+fn finish_loss_session(dir: &TestDir) -> Session {
+    session(
+        dir,
+        &[
+            cell(-1, 0, -10),
+            cell(0, 0, 0),
+            cell(1, 0, 10),
+            cell(0, -1, -10),
+            cell(0, 1, 10),
+            cell(0, 0, 30),
+            cell(1, 0, 30),
+            cell(4, 0, 0),
+            cell(4, 1, 10),
+        ],
+        &[
+            Edit::SetFinish(NodeId(2), NodeId(1), Finish::Step),
+            Edit::SetFinish(NodeId(2), NodeId(3), Finish::Ramp),
+            Edit::SetFinish(NodeId(4), NodeId(2), Finish::Step),
+            Edit::SetFinish(NodeId(5), NodeId(2), Finish::Ramp),
+            Edit::SetFinish(NodeId(7), NodeId(6), Finish::Ramp),
+            Edit::SetBoundary(NodeId(2), Side::East, side(1, BoundaryKind::Wall)),
+            Edit::SetSmoothUphill(NodeId(2), true),
+        ],
+    )
+}
+
+#[test]
+fn finish_losses_follow_exact_selected_ids_and_only_crossing_pairs() {
+    let dir = TestDir::new();
+    let mut editor = finish_loss_session(&dir);
+    let before = editor.map().dungeon().clone();
+    let revision = editor.revision();
+    let center = active((0, 0), (0, 0));
+    let pair = Selection {
+        // Reversed range: take the low center and its east neighbor, not the upper stack.
+        levels: Levels::Range(tenths(10), tenths(0)),
+        ..active((0, 0), (1, 0))
+    };
+    let sides = Selection {
+        filter: Filter {
+            floors: false,
+            boundaries: true,
+        },
+        ..center
+    };
+    for (selection, level, ids, steps, ramps, text) in [
+        (center, 0, &[2][..], 2, 2, Some("2 Steps and 2 Ramps")),
+        (
+            active((-1, 0), (-1, 0)),
+            -10,
+            &[1][..],
+            1,
+            0,
+            Some("1 Step"),
+        ),
+        (active((1, 0), (1, 0)), 10, &[3][..], 0, 1, Some("1 Ramp")),
+        (pair, 0, &[2, 3][..], 2, 1, Some("2 Steps and 1 Ramp")),
+        (
+            everything((0, 0), (1, 0)),
+            0,
+            &[2, 3, 6, 7][..],
+            2,
+            1,
+            Some("2 Steps and 1 Ramp"),
+        ),
+        // Equal-height stored Ramp on the upper stack, not inferred from the lower floor.
+        (center, 30, &[6][..], 0, 1, Some("1 Ramp")),
+        // Adjacent unpainted floors are not stored finish records.
+        (active((4, 0), (4, 0)), 0, &[8][..], 0, 0, None),
+        (sides, 0, &[][..], 0, 0, None),
+        (
+            everything((-1, -1), (4, 1)),
+            0,
+            &[1, 2, 3, 4, 5, 6, 7, 8, 9][..],
+            0,
+            0,
+            None,
+        ),
+    ] {
+        editor.elevation = tenths(level);
+        let selected = editor.selected(&selection);
+        assert_eq!(
+            selected.floors,
+            ids.iter().copied().map(NodeId).collect::<Vec<_>>()
+        );
+        let plan = editor.removal(&selection).unwrap();
+        let expected = Dependents {
+            steps,
+            ramps,
+            ..Dependents::default()
+        };
+        // A connection with both ends picked is internal to the selection for either
+        // operation. For Cut it is also carried in the clipboard.
+        assert_eq!(plan.dependents, expected);
+        for cut in [false, true] {
+            assert_eq!(plan.losses(cut), expected);
+            assert_eq!(plan.losses(cut).any(), text.is_some());
+            assert_eq!(plan.losses(cut).describe().as_deref(), text);
+        }
+
+        assert!(editor.copy(&selection));
+        let copy = editor.clipboard().unwrap();
+        let omitted = copy.left_out();
+        assert_eq!(copy.rotated_clockwise().left_out(), omitted);
+        assert_eq!(copy.mirrored().left_out(), omitted);
+        assert_eq!(
+            omitted,
+            LeftOut {
+                steps,
+                ramps,
+                ..LeftOut::default()
+            }
+        );
+        assert_eq!(omitted.any(), text.is_some());
+        assert_eq!(omitted.describe().as_deref(), text);
+        assert_eq!(editor.map().dungeon(), &before);
+        assert_eq!(editor.revision(), revision);
+        assert!(!editor.unsaved() && !editor.can_undo() && !editor.can_redo());
+    }
+}
+
+#[test]
+fn cutting_or_deleting_mixed_finishes_is_one_history_step() {
+    for cut in [false, true] {
+        let dir = TestDir::new();
+        let mut editor = finish_loss_session(&dir);
+        // Session starts at the first floor's elevation (-.10), not the center.
+        editor.elevation = tenths(0);
+        let before = editor.map().dungeon().clone();
+        let revision = editor.revision();
+        let one = active((0, 0), (0, 0));
+        let copied = Clipboard::copy(&before, &one, tenths(0)).unwrap();
+        assert!(editor.copy(&active((4, 0), (4, 0))));
+        assert!(editor.rotate_clipboard());
+        let old_copy = editor.clipboard().cloned();
+        let old_orientation = editor.orientation();
+
+        let plan = editor.removal(&one).unwrap();
+        assert_eq!((plan.losses(cut).steps, plan.losses(cut).ramps), (2, 2));
+        let expected = before.edited(&[Edit::Erase(NodeId(2))]).unwrap();
+        if cut {
+            assert_eq!(editor.cut(&one, &plan), Ok(true));
+            assert_eq!(editor.clipboard(), Some(&copied));
+            assert_eq!(editor.orientation(), Orientation::default());
+            assert_eq!(
+                copied.left_out().describe().as_deref(),
+                Some("2 Steps and 2 Ramps")
+            );
+        } else {
+            assert_eq!(editor.remove(&plan), Ok(true));
+            assert_eq!(editor.clipboard().cloned(), old_copy);
+            assert_eq!(editor.orientation(), old_orientation);
+        }
+        assert_eq!(editor.map().dungeon(), &expected);
+        assert_eq!(
+            editor.map().dungeon().finishes().collect::<Vec<_>>(),
+            [(NodeId(6), NodeId(7), Finish::Ramp)]
+        );
+        assert_eq!(editor.revision(), revision + 1);
+        assert!(editor.unsaved() && editor.can_undo() && !editor.can_redo());
+
+        let after_copy = editor.clipboard().cloned();
+        let after_orientation = editor.orientation();
+        assert!(editor.undo());
+        assert_eq!(editor.map().dungeon(), &before);
+        assert_eq!(editor.revision(), revision);
+        assert!(!editor.unsaved() && !editor.can_undo() && editor.can_redo());
+        assert!(!editor.undo());
+        assert!(editor.redo());
+        assert_eq!(editor.map().dungeon(), &expected);
+        assert_eq!(editor.revision(), revision + 1);
+        assert!(!editor.can_redo());
+        // History belongs to the map, not the clipboard.
+        assert_eq!(editor.clipboard().cloned(), after_copy);
+        assert_eq!(editor.orientation(), after_orientation);
+    }
+}
+
+#[test]
+fn fully_selected_steps_and_ramps_are_internal_and_cut_pastes_them() {
+    for cut in [false, true] {
+        let dir = TestDir::new();
+        let mut editor = session(
+            &dir,
+            &[
+                cell(0, 0, 0),
+                cell(1, 0, 10),
+                cell(0, 1, 0),
+                cell(1, 1, 10),
+                cell(5, 0, 0),
+                cell(6, 0, 0),
+            ],
+            &[
+                Edit::SetFinish(NodeId(2), NodeId(1), Finish::Step),
+                Edit::SetFinish(NodeId(3), NodeId(4), Finish::Ramp),
+                Edit::SetFinish(NodeId(5), NodeId(6), Finish::Step),
+            ],
+        );
+        let before = editor.map().dungeon().clone();
+        let revision = editor.revision();
+        let room = everything((0, 0), (1, 1));
+        let plan = editor.removal(&room).unwrap();
+        assert_eq!(plan.losses(cut), Dependents::default());
+
+        if cut {
+            assert_eq!(editor.cut(&room, &plan), Ok(true));
+            assert_eq!(editor.clipboard().unwrap().left_out(), LeftOut::default());
+        } else {
+            assert_eq!(editor.remove(&plan), Ok(true));
+            assert!(editor.clipboard().is_none());
+        }
+        assert_eq!(
+            editor.map().dungeon().finishes().collect::<Vec<_>>(),
+            [(NodeId(5), NodeId(6), Finish::Step)]
+        );
+        assert_eq!(editor.revision(), revision + 1);
+        assert!(editor.undo());
+        assert_eq!(editor.map().dungeon(), &before);
+        assert_eq!(editor.revision(), revision);
+        assert!(!editor.can_undo());
+        assert!(editor.redo());
+        assert_eq!(editor.revision(), revision + 1);
+
+        if cut {
+            assert_eq!(editor.paste((10, 0)), Ok(true));
+            let map = editor.map().dungeon();
+            for (a, b, finish) in [
+                (cell(10, 0, 0), cell(11, 0, 10), Finish::Step),
+                (cell(10, 1, 0), cell(11, 1, 10), Finish::Ramp),
+            ] {
+                let (a, b) = (map.at(a).unwrap(), map.at(b).unwrap());
+                assert!(a.0 > 6 && b.0 > 6);
+                assert_eq!(map.finish(a, b), Some(finish));
+            }
+            assert_eq!(map.finish(NodeId(5), NodeId(6)), Some(Finish::Step));
+            assert_eq!(map.finishes().count(), 3);
+        }
+    }
+}
+
+#[test]
+fn a_stale_or_uneditable_finish_loss_plan_preserves_map_and_old_clipboard() {
+    let dir = TestDir::new();
+    let mut editor = session(
+        &dir,
+        &[
+            cell(0, 0, 0),
+            cell(1, 0, 10),
+            cell(0, 0, 130),
+            cell(1, 0, 120),
+            cell(4, 0, 0),
+        ],
+        &[
+            Edit::SetFinish(NodeId(1), NodeId(2), Finish::Step),
+            Edit::SetFinish(NodeId(3), NodeId(4), Finish::Ramp),
+        ],
+    );
+    let one = active((0, 0), (0, 0));
+    assert!(editor.copy(&active((4, 0), (4, 0))));
+    assert!(editor.rotate_clipboard() && editor.mirror_clipboard());
+    let copy = editor.clipboard().cloned();
+    let orientation = editor.orientation();
+    let stale = editor.removal(&one).unwrap();
+    assert_eq!(stale.losses(true).describe().as_deref(), Some("1 Step"));
+
+    assert_eq!(editor.paste((8, 0)), Ok(true));
+    let before = editor.map().dungeon().clone();
+    let state = (
+        editor.revision(),
+        editor.unsaved(),
+        editor.can_undo(),
+        editor.can_redo(),
+    );
+    let unchanged = |editor: &Session| {
+        assert_eq!(editor.map().dungeon(), &before);
+        assert_eq!(editor.clipboard().cloned(), copy);
+        assert_eq!(editor.orientation(), orientation);
+        assert_eq!(
+            (
+                editor.revision(),
+                editor.unsaved(),
+                editor.can_undo(),
+                editor.can_redo()
+            ),
+            state
+        );
+    };
+    assert_eq!(editor.cut(&one, &stale), Err(RemoveError::Stale));
+    unchanged(&editor);
+    assert_eq!(editor.remove(&stale), Err(RemoveError::Stale));
+    unchanged(&editor);
+
+    editor.elevation = tenths(130);
+    let high = editor.removal(&one).unwrap();
+    assert!(!high.editable());
+    assert_eq!(high.losses(false).describe().as_deref(), Some("1 Ramp"));
+    assert_eq!(editor.cut(&one, &high), Err(RemoveError::NotEditable));
+    unchanged(&editor);
+    assert_eq!(editor.remove(&high), Err(RemoveError::NotEditable));
+    unchanged(&editor);
 }
 
 #[test]

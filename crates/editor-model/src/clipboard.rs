@@ -1,7 +1,7 @@
 //! Rectangle selection and the structural clipboard (S6, #46).
 //!
-//! A [`Clipboard`] holds floors and authored boundaries, and the directed portals whose two
-//! endpoint floors are both copied. Portals with an endpoint outside the copy,
+//! A [`Clipboard`] holds floors and authored boundaries, and the directed portals and painted
+//! finishes whose two endpoint floors are both copied. Connections with an endpoint outside the copy,
 //! custom layout surfaces, anchors and the map's Start are left out. Its coordinates are relative
 //! to the copied frame's north-west corner, and heights are relative to the lowest copied floor
 //! or side, so the same value can be placed on any map at any height.
@@ -137,6 +137,9 @@ impl Selection {
 /// Records a copy did not take with it. The editor names them.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct LeftOut {
+    /// Painted finishes with exactly one endpoint in the copy.
+    pub steps: usize,
+    pub ramps: usize,
     pub portals: usize,
     pub surfaces: usize,
     pub anchors: usize,
@@ -156,6 +159,8 @@ impl LeftOut {
                 parts.push(format!("{n} {}", if n == 1 { one } else { many }));
             }
         };
+        count(self.steps, "Step", "Steps");
+        count(self.ramps, "Ramp", "Ramps");
         count(self.portals, "portal", "portals");
         count(self.surfaces, "custom surface", "custom surfaces");
         count(self.anchors, "anchor", "anchors");
@@ -698,6 +703,24 @@ impl Placement {
     }
 }
 
+/// Only stored finishes across the selection's boundary are omitted or lost.
+/// A pair wholly inside or wholly outside is not a dependent loss.
+fn crossing_finishes(map: &Dungeon, floors: &BTreeSet<NodeId>) -> (usize, usize) {
+    let (mut steps, mut ramps) = (0, 0);
+    if !floors.is_empty() {
+        for (a, b, finish) in map.finishes() {
+            if floors.contains(&a) == floors.contains(&b) {
+                continue;
+            }
+            match finish {
+                Finish::Step => steps += 1,
+                Finish::Ramp => ramps += 1,
+            }
+        }
+    }
+    (steps, ramps)
+}
+
 fn left_out(map: &Dungeon, selection: &Selection, active: Elevation, floors: &[NodeId]) -> LeftOut {
     let floors: BTreeSet<NodeId> = floors.iter().copied().collect();
     let mut out = LeftOut {
@@ -707,6 +730,7 @@ fn left_out(map: &Dungeon, selection: &Selection, active: Elevation, floors: &[N
     if floors.is_empty() {
         return out;
     }
+    (out.steps, out.ramps) = crossing_finishes(map, &floors);
     for t in map.transitions().values() {
         if floors.contains(&t.from) || floors.contains(&t.to) {
             match t.kind {
@@ -756,6 +780,9 @@ pub struct Dependents {
     /// Selected walls, doors and openings beside a floor that stays, when floors were selected
     /// too: they belong to a floor the person didn't pick.
     pub kept_floor_sides: usize,
+    /// Painted finishes with one erased floor and one floor that stays.
+    pub steps: usize,
+    pub ramps: usize,
     pub portals: usize,
     pub anchors: usize,
     pub start: bool,
@@ -783,6 +810,8 @@ impl Dependents {
             "wall, door or opening of a floor you keep",
             "walls, doors or openings of floors you keep",
         );
+        count(self.steps, "Step", "Steps");
+        count(self.ramps, "Ramp", "Ramps");
         count(self.portals, "portal", "portals");
         count(self.anchors, "anchor", "anchors");
         if self.start {
@@ -850,7 +879,10 @@ impl Removal {
             .expect("erasing and clearing existing records is always valid");
         let selected: BTreeSet<_> = contents.boundaries.iter().copied().collect();
         let erased: BTreeSet<_> = contents.floors.iter().copied().collect();
+        let (steps, ramps) = crossing_finishes(map, &erased);
         let mut dependents = Dependents {
+            steps,
+            ramps,
             boundaries: map
                 .boundaries()
                 .keys()
@@ -904,7 +936,7 @@ impl Removal {
     }
 
     /// What a cut or a delete loses beyond the selection. A cut keeps the portals its copy
-    /// carries.
+    /// carries. A finish between two selected floors is already part of the selection.
     pub fn losses(&self, cut: bool) -> Dependents {
         let kept = if cut { self.inner_portals } else { 0 };
         Dependents {

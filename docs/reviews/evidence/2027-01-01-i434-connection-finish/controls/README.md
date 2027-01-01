@@ -1,0 +1,13 @@
+# #434 compiled intended-failure controls
+
+PASS: independent receipt/source audit, all 11 separate specimens, 14 actual freshly compiled test artifacts, 15 individual exact named tests failed at the intended behavior (exit 101). All corresponding 5 Inspector model tests, both active SM1 tests and 8 routed desktop tests passed on clean source. See [observed.json](observed.json) for each specimen's actual source, patch, compiler log, executable and test hashes, assertion lines, and observed wrong behavior.
+
+Reproduce against the exact clean merge trial `d1b0b5c3deb951b79a618c1bc0ad03c0a2013910`, parents `785a6ef5c80fbb64cf0def7555966b02a1cdbbd0` and `31274923aa3fd4f884909a9491ac0a1602512e87`. The [patch list](patches/controls.json) describes the 11 exact patch files in [patches.tar](patches.tar); unpack to a disposable folder. Each specimen is independent: apply only that single-file patch in its own disposable trial worktree; verify the clean and dirty file hashes. With ordinary fresh Cargo targets and the repository workflow resource guard (Rust 1.100.1, locked offline, four jobs, 6 GiB memory/no swap, one slot), compile:
+
+- Inspector model: `cargo test --release --locked --offline -p editor-model --test inspector_finish --no-run --message-format=json` from repository root.
+- SM1: same command with `--test saved_mark`. Keep the actual pinned answer dataset unchanged.
+- Routed UI: `cargo test --release --locked --offline --bin bdrpg-editor --no-run --message-format=json` from desktop, using that specimen's private target.
+
+Select each exact freshly compiled executable reported by Cargo, then execute the listed named test alone with `--exact --nocapture`; require the intended assertion rather than an arbitrary nonzero result. No production change or mutation was committed. Every compiled artifact and raw receipt was independently hashed and the exact dirty source/release test profile checked. Minimum observed physical free space: 32,764,784,640 bytes (30.52 GiB). These are scoped controls, not an exhaustive proof or a rerun of the historical 47 SM1 mutations.
+
+F's original run actually compiled and failed the intended held-middle behavior. The receipt runner stopped because it expected clean assertion line 3131 instead of the byte-identical dirty assertion at 3119. The original [stop](https://github.com/TrainerX493/BDRPG/pull/435#issuecomment-8270276547) was retained, independently requalified without execution, and only G–K ran in the continuation. The same clean/dirty correspondence was checked for the shifted G/H/I assertions. No failed compile, generic panic or unrelated test counts as an intended observation.

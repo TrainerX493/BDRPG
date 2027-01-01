@@ -60,7 +60,7 @@ Initial configurable defaults:
 - Walls: 3 meters tall and 0.2 meters thick.
 - Walls centered on canonical shared boundaries.
 - Elevation increment: 0.25 meters.
-- Automatic step allowance: 0.25 meters.
+- Ordinary native neighboring-floor links: admit a height difference of up to 0.70 inclusive on the Elevation toolbar (70 exact ticks, 1.75 meters at the default scale), replacing the original 0.25-meter allowance ([owner decisions, #126](DESIGN-DECISIONS.md)). This is only graph admission: boundaries, support and clearance still govern traversal; the stored `step_mm` has no effect on ordinary walking. See [elevation units](DATA-MODEL.md#cardinal-kernel-implementation).
 - Player eye height: 1.65 meters.
 - Right-handed coordinates, Y-up, north negative Z.
 - Logical positions and discrete elevation represented exactly where practical.

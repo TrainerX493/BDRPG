@@ -1,0 +1,470 @@
+{
+  "head": "31274923aa3fd4f884909a9491ac0a1602512e87",
+  "base": "785a6ef5c80fbb64cf0def7555966b02a1cdbbd0",
+  "trial": "d1b0b5c3deb951b79a618c1bc0a2013910",
+  "result": "PASS — independent exact receipt/source audit; all 15 intended behavioral failures",
+  "specimens": [
+    {
+      "id": "A-pair",
+      "patch_sha256": "d02389f83d96f606c49d9ffa750df236e46c3f4f3d4ec99ce269367a6fb894e0",
+      "dirty_sha256": "a4a09ab9b5cc98a9763a359e3cd380a8856cbc913a8f8953378ef83d205ab2b7",
+      "receipt_manifest_sha256": "bbb45827571c6ea30106cdbbd934f197c61855bae3de25a826a1b30d771a2651",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-desktop",
+          "exit": 0,
+          "seconds": 415.79,
+          "stdout_sha256": "e421b0c21f965a04163d10ccc9d3175ff11fe6b6b88afec93512ce6717895d03",
+          "stderr_sha256": "3adac4c30a9c7bf2a1d0964de1bb80ab72d63238167eb4c77432558c079e870c",
+          "physical_floor_observed": true
+        },
+        {
+          "stage": "compile-inspector_finish",
+          "exit": 0,
+          "seconds": 13.6,
+          "stdout_sha256": "534ae66150a4e51deee20e1f9b360809854bf01c35369b473cd0150d964f74f9",
+          "stderr_sha256": "b932a62fd5d95938b249a91064b59e0f2ebfe2cfa4228c81ceb97249faad9e37",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "one_connection_changes_only_one_stored_finish_and_survives_history_and_save",
+          "artifact_sha256": "2d697ece522d17181f186ff534c19d8dfffb14e85994c8fe5676d6deeb94f47c",
+          "exit": 101,
+          "assertion_file": "inspector_finish.rs",
+          "assertion_lines": [
+            64
+          ],
+          "stdout_sha256": "a4d71cb8b5dc73fd7a127816d738ebc7fa330efdc1164371eb25ce74083cefc4",
+          "stderr_sha256": "7fb13647ba6c4879825163fcba633bbed622543d85436eaddbe0e3c7a3f700b7",
+          "clean_assertion_lines": [
+            64
+          ],
+          "observed_behavior": "Both West and East turned Ramp; original expected West Step and East Ramp."
+        },
+        {
+          "test": "workspace::inventory::tests::inspector_edits_only_one_connection_without_switching_brush_or_mode",
+          "artifact_sha256": "af88e1e7b555d9b3c219376630da691ecdd38e0b6a66ecc562278e357f1d062e",
+          "exit": 101,
+          "assertion_file": "workspace/inventory.rs",
+          "assertion_lines": [
+            3047
+          ],
+          "stdout_sha256": "5b3654871738972ce006565cd7df4ca2f138cc31726b9b31cf994989ce70ad06",
+          "stderr_sha256": "fabe66ef1659e994192f1dc7c4be4285aa7aebe990249e9c3b63adc485d59101",
+          "clean_assertion_lines": [
+            3047
+          ],
+          "observed_behavior": "Unselected West wrongly became Ramp instead of Step."
+        }
+      ]
+    },
+    {
+      "id": "B-kind",
+      "patch_sha256": "26569018b63b6286d52544aaa62318b011ba36855db84255d690c0bf0805a28b",
+      "dirty_sha256": "b89fc9344c76417b7b5662689978f810a14ccc22baacea19a3507bc5af29b509",
+      "receipt_manifest_sha256": "37cbb1534120eae3c87bd3d52e011be6d4409e211e5baebe341ef38562950588",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-desktop",
+          "exit": 0,
+          "seconds": 419.59,
+          "stdout_sha256": "d6311168dde86825bd54fc5d1a41e0aaace32e6dfb61eefc607239d0427e3f2f",
+          "stderr_sha256": "006b81ea747c10343961195655c20cef4b22796cb16d9d79af73d8ce319ea7b1",
+          "physical_floor_observed": true
+        },
+        {
+          "stage": "compile-inspector_finish",
+          "exit": 0,
+          "seconds": 14.0,
+          "stdout_sha256": "8cc1433ecd6d481922b042936d560063b7edcb06578d805b26fd920592751af2",
+          "stderr_sha256": "83e0de2d31b8674d9b72dcad2f9b0975c7974053b11936fac015340f88dfc7b2",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "reverse_face_changes_ramp_back_to_step_and_group_still_sets_all_uphill_pairs",
+          "artifact_sha256": "15292ed43bf18d3e35d08071cb078295bcde72a1826c63475eb9761ce89ba8d9",
+          "exit": 101,
+          "assertion_file": "inspector_finish.rs",
+          "assertion_lines": [
+            115
+          ],
+          "stdout_sha256": "444b2d5fd15625bd8da089c1a88f5d25fefb08a837e29e063ed9db4a6b14ddac",
+          "stderr_sha256": "bd768d4e42429f3fb0051bab33b3194da4fd00d79ffab600395090eb8399e785",
+          "clean_assertion_lines": [
+            115
+          ],
+          "observed_behavior": "Upper-face Step after Ramp failed to change the connection."
+        },
+        {
+          "test": "workspace::inventory::tests::inspector_connection_keyboard_choice_from_the_upper_face_keeps_the_other_finish",
+          "artifact_sha256": "e021d2d60731b3ebd69c18cf2dd720f9a1744d6ed14fadfd1b65eaa9c50d3e4a",
+          "exit": 101,
+          "assertion_file": "workspace/inventory.rs",
+          "assertion_lines": [
+            3081
+          ],
+          "stdout_sha256": "4eb60a9fa636d4420666c37aded04763693b4f8558bce959aeaa8073bb318d04",
+          "stderr_sha256": "64dae00a0b170536273988c48eff31b4f3ed4df187908b587cc723ddccd36033",
+          "clean_assertion_lines": [
+            3081
+          ],
+          "observed_behavior": "Keyboard Step left actual Ramp rather than Step."
+        }
+      ]
+    },
+    {
+      "id": "C-view",
+      "patch_sha256": "4067c9dfc2277b9ef602bc9df3028343a0b53411b56e2cc4a3a2699b1555c4d6",
+      "dirty_sha256": "937181d53e4d3fefeec1a892626187fd8d857d0ad2c5501528c5dd73589fa4d8",
+      "receipt_manifest_sha256": "ff4d86cd71d9827f32fd9297c9bc78bec01c11af5370bf1f01d69eb13d9c6706",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-desktop",
+          "exit": 0,
+          "seconds": 419.64,
+          "stdout_sha256": "cb6e09923536681020c5d642379228a303e4231b2d2d1048ac33caa0f4b18e0f",
+          "stderr_sha256": "691a5242e04fb09bed5868578041263cffaf785cd819eb8888a6e9bbd2295eef",
+          "physical_floor_observed": true
+        },
+        {
+          "stage": "compile-inspector_finish",
+          "exit": 0,
+          "seconds": 14.05,
+          "stdout_sha256": "0dd16999cc007af629156b5bdd1b8957688fff275fe8e6e2afb14b8f5b88bbe4",
+          "stderr_sha256": "d3b2239afd0ac896ef78d47cb777f51f5544ae5223731d630042fd559c862d15",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "exact_target_cannot_be_reused_after_map_revision_or_session_changes",
+          "artifact_sha256": "b7cbafdcf7d8be8372be5fe7c75a4da4d1dd81b08eba85340bfa92f6a3564414",
+          "exit": 101,
+          "assertion_file": "inspector_finish.rs",
+          "assertion_lines": [
+            164
+          ],
+          "stdout_sha256": "45e8fb82433e2f883bc8bca5aabe84a5820ccfb0d9962aaef8704e4618a93313",
+          "stderr_sha256": "ec3793f0d66484c405513067382a5e374de41dc3bb3d0bcf357da07fae03a048",
+          "clean_assertion_lines": [
+            164
+          ],
+          "observed_behavior": "Old request accepted when returning to same map/revision."
+        },
+        {
+          "test": "workspace::inventory::tests::held_connection_press_cannot_author_after_undo_restores_the_same_revision",
+          "artifact_sha256": "e86de082a4df6396c7910a39af20ffef05e79601bae774111595545a25befd77",
+          "exit": 101,
+          "assertion_file": "workspace/inventory.rs",
+          "assertion_lines": [
+            3317
+          ],
+          "stdout_sha256": "b1e91289a09506ae045ff3d1a67748cbd47ef97e03aec0fb0aee2c272f68f69f",
+          "stderr_sha256": "82960a8cae0ef8a9918d54a014faf7a358c9bc83d0925ae6baaa4236bf801d3b",
+          "clean_assertion_lines": [
+            3317
+          ],
+          "observed_behavior": "Real held press after Undo reused the same widget id instead of a fresh id."
+        },
+        {
+          "test": "workspace::inventory::tests::held_connection_release_cannot_target_an_equal_revision_after_map_or_project_change",
+          "artifact_sha256": "e86de082a4df6396c7910a39af20ffef05e79601bae774111595545a25befd77",
+          "exit": 101,
+          "assertion_file": "workspace/inventory.rs",
+          "assertion_lines": [
+            3381
+          ],
+          "stdout_sha256": "bb8bbd25134a3c0a9237566cbcc5d14f2414f892199a8ad23816cd071091e5cc",
+          "stderr_sha256": "b2558f7872fc7a25426b286c116aaab243c94a9fcc99dceaf7cb3f08aabb62a3",
+          "clean_assertion_lines": [
+            3381
+          ],
+          "observed_behavior": "Held release across map/project change reused same widget id."
+        }
+      ]
+    },
+    {
+      "id": "D-stroke",
+      "patch_sha256": "72e5b0671e6295b6d672810fd5b62bc0baa110d1449492beee42220c839ea0b1",
+      "dirty_sha256": "04588f5efa3b67ae04ac58d4a217db306963582f1c87aa48f4bfc0c42109ebf8",
+      "receipt_manifest_sha256": "dba14637072f85de7fb899fd4617aa5e80ec9b5c1b34ff02bedfa5c51518c1b1",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-inspector_finish",
+          "exit": 0,
+          "seconds": 14.75,
+          "stdout_sha256": "de86731540ca65b3905155107555a280842305537c8f3297bc954ee1f728cf4c",
+          "stderr_sha256": "3c45c69ecee7d326d4bf0c19b436cbda084dea923dc86b1459ae64a591c4f707",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "refusal_preserves_held_stroke_and_requires_the_editable_selected_endpoint",
+          "artifact_sha256": "74b099193feebf54136747fad4dadc1621de8d6f28532e624dc8482c5f7b78a0",
+          "exit": 101,
+          "assertion_file": "inspector_finish.rs",
+          "assertion_lines": [
+            201
+          ],
+          "stdout_sha256": "6c454989a7aab6e798426db744ebc6ac330527ce0e68ff8aafefd83559308fa6",
+          "stderr_sha256": "a0621bd1e1ca606874262d33ad34c762ab19edb70989dbdf0e2accd5450436e6",
+          "clean_assertion_lines": [
+            201
+          ],
+          "observed_behavior": "Connection edit accepted during real unfinished stroke instead of refusing."
+        }
+      ]
+    },
+    {
+      "id": "E-flat",
+      "patch_sha256": "5ba6dfd6f51921f2996127ef461f646203f3500a188b32b3d30d02bb8c7f73c1",
+      "dirty_sha256": "fb70c0abf6ec5ab6b3590bab19c452f99b641a8e6859964533c91b5549547c64",
+      "receipt_manifest_sha256": "05df25578f57771167b4909dfca4f46298a41025c77b64a56c393b48ba97419f",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-inspector_finish",
+          "exit": 0,
+          "seconds": 14.1,
+          "stdout_sha256": "78d3fe471e8dfbff8b271ff1d9a0037dbfe986f5e2c77dffb0c85d8b5639b457",
+          "stderr_sha256": "1d62f9d803f68f543f8c81dacb877750e2508eaae1a5e2239c3a5d4e4a8981cc",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "exact_mutual_rise_rule_refuses_stacks_and_flat_pairs_but_retains_wall_blocked_intent",
+          "artifact_sha256": "bf67909ae831c0e5d1564de187c26d97ac547ac7dbc8a18c34697464023c2bc8",
+          "exit": 101,
+          "assertion_file": "inspector_finish.rs",
+          "assertion_lines": [
+            266
+          ],
+          "stdout_sha256": "0bfd7717c76a5973b0c85a2ecd4ad0944b6dd2f8c435c3e3c60b1112c9c6dddf",
+          "stderr_sha256": "63d0c3db4ea9c908950b461a3e120eb5dad4664db11ca95498940de1ff1ba09b",
+          "clean_assertion_lines": [
+            266
+          ],
+          "observed_behavior": "Flat connection incorrectly offered rather than absent."
+        }
+      ]
+    },
+    {
+      "id": "F-middle",
+      "patch_sha256": "4dcc1931c7c2b1d3760e2c4ffdc073f466d0101c1369022c2ee9d715ef42f7e1",
+      "dirty_sha256": "c64e03c4281e65cfdc7cab5b09c33271dcb8ed8741ad552d3b522cca99e2b18d",
+      "receipt_manifest_sha256": "7c01a5f4c36b6d4556637fedd909688b80e108adea8a130f58bb84be9517f00f",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-desktop",
+          "exit": 0,
+          "seconds": 413.67,
+          "stdout_sha256": "6848b1b037a23adcf9d41701dcaa06348b1588a0d833c32dfd41df9826e7ce71",
+          "stderr_sha256": "645e37690189cda9b31b460b6e7f385c15664fb501d2ba0fbd8f3c966a53ea61",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "workspace::inventory::tests::connection_accesskit_activation_cannot_take_a_held_middle_pan",
+          "artifact_sha256": "d3e975d3a2f95cdc5d2d1e2f579fafff4e2f286def6dfe5917f41907e92174f0",
+          "exit": 101,
+          "assertion_file": "workspace/inventory.rs",
+          "assertion_lines": [
+            3119
+          ],
+          "stdout_sha256": "1fbe139eb212e184d2703e7009a86e7eda827fbe3a803ca9811d5e35dfada551",
+          "stderr_sha256": "2d73e23216c484ee4bbcef338983d8492d1ca4235e8284aa50d835e5203049b5",
+          "clean_assertion_lines": [
+            3131
+          ],
+          "observed_behavior": "Addressed click during established middle pan added East Ramp instead of preserving the original map; independently requalified exact dirty assertion."
+        }
+      ],
+      "independently_requalified": true,
+      "receipt_sha256": "f6d0184102545ffdadaf03a445de5aa1284ceacd03bfa711414f3a91cf7411be",
+      "original_stop": "Runner compared clean assertion 3131 instead of dirty 3119 after mutation removed twelve preceding lines. Actual intended failure already complete; no rerun.",
+      "mapped_line": "3131 -> 3119"
+    },
+    {
+      "id": "G-field",
+      "patch_sha256": "1700c080576a93ebd906af6c15a303ac19df0d17068eab0f6e714479c998f515",
+      "dirty_sha256": "342287760b4f1b2fb4fba64b47ff27d63fe025f5651c1dbe455775c35da062c1",
+      "receipt_manifest_sha256": "a2138a888dc257e6ff739ea2c3a21546ac278c4f5893d4a4569c82d0bf1786e1",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-desktop",
+          "exit": 0,
+          "seconds": 414.8,
+          "stdout_sha256": "ae374f644813e992fd51ab97d795da5dc81d954027fd81eddd01573327208e01",
+          "stderr_sha256": "765fda90594ea818cde0e1cbdc649c544d96704d792bf440315e8a742c51d72a",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "workspace::inventory::tests::held_elevation_field_refuses_addressed_connection_edit_and_fresh_click_recovers",
+          "artifact_sha256": "2aaaa0e842a4447ded08025100a95384c26dda6bc801c4cf6face6184a84a161",
+          "exit": 101,
+          "assertion_file": "workspace/inventory.rs",
+          "assertion_lines": [
+            3183
+          ],
+          "stdout_sha256": "8ea4ef882fb53774f14e331a87e392522cdc1270ed9b6584695135e29d6b7b5d",
+          "stderr_sha256": "7d04f92af837f7c6619ed96708e712dbecb01bd167e20ce686fd76b073d86f7e",
+          "clean_assertion_lines": [
+            3193
+          ],
+          "observed_behavior": "Addressed click during actual Elevation field hold added East Ramp instead of preserving map."
+        }
+      ]
+    },
+    {
+      "id": "H-raw-release",
+      "patch_sha256": "81c72b2fb9e0286a3290426e13206354d4c69abdb995f02c3cfd3c6acad15468",
+      "dirty_sha256": "ab509c74542114419a54f13e157d23b20a9694d8756246bb461e84f638589fd9",
+      "receipt_manifest_sha256": "157f9194a36552fcd0557f0c590a9fd79be57a2d2f661242039a4912d72f8c48",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-desktop",
+          "exit": 0,
+          "seconds": 416.28,
+          "stdout_sha256": "1c2aa622bafb161a84eb40c996929c4464a57ad45efb1ca38dedcc7ffaca7e70",
+          "stderr_sha256": "e86bd11f3406c8aa2cb2808f4700ca9b11fe1909928eee1a3d168d99cb50b747",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "workspace::inventory::tests::unrelated_numeric_drag_release_cannot_supply_an_addressed_finish_click",
+          "artifact_sha256": "317d269fd80864c4cc7795091fb030740e08e1780ac5ee7c4d0453ff5eb39ab8",
+          "exit": 101,
+          "assertion_file": "workspace/inventory.rs",
+          "assertion_lines": [
+            3263
+          ],
+          "stdout_sha256": "aa956523eb2fd4624d3112b5143dc17d8237fb4020683346d01c7e1ddc3578b0",
+          "stderr_sha256": "27b9d1fb57540c09e24cba6fc58671666c317814ed2d2a10a66943738cc508c1",
+          "clean_assertion_lines": [
+            3274
+          ],
+          "observed_behavior": "Actual foreign primary release plus addressed click added East Ramp instead of preserving map."
+        }
+      ]
+    },
+    {
+      "id": "I-selection",
+      "patch_sha256": "a09f0589024d5f316bf9f5beaa14b22080083fdaa31f26464b746d4d8592a2f1",
+      "dirty_sha256": "e50a7e7655d62ce6554bdb4bc3f63b7b51004767923cb2c31626f6dbfdcea825",
+      "receipt_manifest_sha256": "8b879160b7009d879f374d23ba9da80392474d65ea26b1273e786695962013d5",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-desktop",
+          "exit": 0,
+          "seconds": 418.39,
+          "stdout_sha256": "ca790a09b57cad1131c1010b3d95f505ecc0c5d07ccedc55f3f848f0e6c751ad",
+          "stderr_sha256": "ec5d6b94cce964212b660d43df2adc2a0a24d610eade14cdf76c38cb9d8cca05",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "workspace::inventory::tests::inspector_connection_action_refuses_wrong_inspected_floor_and_held_paint",
+          "artifact_sha256": "a3ec9627b01be3a18c031b0f311ade1cdc940793abb7bb646cbd8c3a79cc5857",
+          "exit": 101,
+          "assertion_file": "workspace/inventory.rs",
+          "assertion_lines": [
+            3423
+          ],
+          "stdout_sha256": "b65b990f0c19be877caeca32e9c49db278963ea6d2dad5805a3cb216b2b0cbd8",
+          "stderr_sha256": "6dbd5837c061f9c472d0f727165d682ce39e588fa07e17513abf269ae044858c",
+          "clean_assertion_lines": [
+            3424
+          ],
+          "observed_behavior": "Wrong currently inspected Tile permitted the pair edit; expected whole map unchanged."
+        }
+      ]
+    },
+    {
+      "id": "J-mark",
+      "patch_sha256": "86989b8cc9b5a0b49a875cb6dcb411fea7edf19e7ea71c06fc7491a78697ff56",
+      "dirty_sha256": "8a3a24563570c01eccf06e8f946673a7656648bdc57cf5dafba4d09a90fda3eb",
+      "receipt_manifest_sha256": "e378af318579046744f56fba1482232214d580149ceab534026447bcc837dd09",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-saved_mark",
+          "exit": 0,
+          "seconds": 15.17,
+          "stdout_sha256": "21cda5e71895dd85f5bdcbfb8517e4912421ff3a766ae4467489395f32905322",
+          "stderr_sha256": "504b31ac4e8e30f2e989952776ec51b31427a51674991085d711ccc3dd96dad2",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "the_mark_and_the_file_are_as_the_bend_model_says",
+          "artifact_sha256": "64ac4bb61ee1c1a1d3131cfe1402eb3cef83e144e131ee2a530894daa0ab3dff",
+          "exit": 101,
+          "assertion_file": "saved_mark.rs",
+          "assertion_lines": [
+            1052
+          ],
+          "stdout_sha256": "db55f1ec8cb08a9b4100849f39daa93576c50abac8d6d335a934b353e02dd2c6",
+          "stderr_sha256": "31712db8ad8f3e939bded3266399629ffdb8a78c3ac7ef3b3867f97b017253df",
+          "clean_assertion_lines": [
+            1052
+          ],
+          "observed_behavior": "40a, move 1, C.8.2.0: real editor S/0 while unchanged model says U/0, with matching remaining state."
+        }
+      ]
+    },
+    {
+      "id": "K-stale",
+      "patch_sha256": "2285a6d0188e124b5b2c826b85a5610c6c00f3295614d43c33edb4eb240919cd",
+      "dirty_sha256": "972dfc9956944a0e2bfbdff40acf97d661638a99847284a2141769d396c0a285",
+      "receipt_manifest_sha256": "bdc62f1104f1827d7bc2fa33137e26b562d752ed3b271ed26ab09ceb0a6c4df5",
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "actual_compile_stages": [
+        {
+          "stage": "compile-saved_mark",
+          "exit": 0,
+          "seconds": 15.37,
+          "stdout_sha256": "729331830a26db611f7f708fa3a434ec9386c434dcfa3e41b341122fcd6e7e25",
+          "stderr_sha256": "56d69ed088f8ca22145645713253e44a6a98d6bb44e1de5a2d86a0f583c436a9",
+          "physical_floor_observed": true
+        }
+      ],
+      "observations": [
+        {
+          "test": "the_mark_and_the_file_are_as_the_bend_model_says",
+          "artifact_sha256": "2a9ec37f0166a572a05fef230d4ef5868a37bed6dc2fe6aaae125a4db5ddbc56",
+          "exit": 101,
+          "assertion_file": "saved_mark.rs",
+          "assertion_lines": [
+            394
+          ],
+          "stdout_sha256": "831ccb01dabb18df5b0fe8cfe513b256eb89ea2a583d8e070c4a698205a09fe5",
+          "stderr_sha256": "4804199fe076911a7df4f79b981b256291d2573fdddd1145be531e5047a9042d",
+          "clean_assertion_lines": [
+            394
+          ],
+          "observed_behavior": "Actual worker assertion at saved_mark.rs:394 left Some(true) vs right Some(false); not the later secondary join panic."
+        }
+      ]
+    }
+  ]
+}

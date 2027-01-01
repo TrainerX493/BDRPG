@@ -125,7 +125,15 @@ Three kinds of statement above are out of date:
   compares every hit of both searches with whole-number arithmetic, and the solids that are left with the scene's own
   list without later copies. None differs, up to the rounding of doubles. For authored maps, ramps and the game in general both stay open.
 
-This is agreement on those inputs. It isn't a proof about Rust, and ramps stay with their own checks above.
+At the December 25 checkpoint this was agreement on those inputs, not a proof about Rust.
+
+**Subsequent coverage at master [`66fd6f01`](https://github.com/TrainerX493/BDRPG/commit/66fd6f011ffc6efc69628b485c4cd560b69f8f79) (2027-01-01; no new replay).**
+
+- [Signed PM1 (#356)](https://github.com/TrainerX493/BDRPG/pull/356) extends the highest-support, open-way and lift bounds to the model of unstacked painted maps with Step/Ramp finishes and no doors, roofs, custom surfaces or portals, under its stated body-size premises. Its [normal comparison](https://github.com/TrainerX493/BDRPG/blob/66fd6f011ffc6efc69628b485c4cd560b69f8f79/verification/painted-map-162/README.md#the-model-and-the-game) samples 303 maps. A separate check adds doors to 61 of them and compares heights/lifts, not whether doors permit passage.
+- [#401](https://github.com/TrainerX493/BDRPG/pull/401) moved a door's opening to count from the highest floor joined through it while keeping the frame on the painted floor. [Signed PD1 (#412)](https://github.com/TrainerX493/BDRPG/pull/412) covers fitting through doors in PM1's model; [347 maps](https://github.com/TrainerX493/BDRPG/blob/66fd6f011ffc6efc69628b485c4cd560b69f8f79/verification/painted-doors-162/README.md#the-model-and-the-game) compare the game with its answers. Neither signed model proves the Rust contact check; PD1 excludes stacked floors, custom surfaces, portals, headroom under other floors, unjoined doors, bodies that do not fit between their walls, and runtime door permission. The package notes that the model can differ from Rust over a very low frame; those maps did not hit that case, which cannot arise at the default sizes.
+- The [current whole-map correspondence inventory](https://github.com/TrainerX493/BDRPG/blob/66fd6f011ffc6efc69628b485c4cd560b69f8f79/verification/production-97/README.md#what-is-compared) has 2,003 authored maps (the 2,001 above is historical). #401 re-asked 330 map questions. [#422](https://github.com/TrainerX493/BDRPG/pull/422) made walls saved records; compile adds none, and canonical saved wall/door order precedes floors in ties. It re-asked 506 map questions: 286 answers changed only in reported solid identity, not leg or distance. The whole-map Rust API comparison sees the obstruction identity, not its leg/distance. The separate complete-hit scene sample still does not cover authored maps or ramps.
+
+General stacked-floor/roof support and swept clearance, authored-map candidate-set completeness, runtime permission/effect ordering, and the [known distant-roof rounding difference](https://github.com/TrainerX493/BDRPG/blob/66fd6f011ffc6efc69628b485c4cd560b69f8f79/verification/production-97/README.md#known-difference) remain open. [#162][issue] is not complete; no scope, signed source or proof verdict is changed.
 
 ## 1. Topology and committed steps
 

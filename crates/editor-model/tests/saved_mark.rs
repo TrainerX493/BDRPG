@@ -14,13 +14,15 @@
 mod common;
 mod refuse;
 
-use bdrpg::dungeon::NodeId;
+use bdrpg::dungeon::{Finish, NodeId};
 use bdrpg::project::{Found, MapId, Project, ProjectMap};
 use bdrpg::records::MapRecords;
 use bdrpg::spatial::{Elevation, Side};
 use bdrpg::storage::save_steps::{before_steps, SaveStep};
 use common::TestDir;
-use editor_model::{BrushShape, BrushSize, CellRect, FillMode, Filter, Levels};
+use editor_model::{
+    BrushShape, BrushSize, CellRect, ConnectionFinishTarget, FillMode, Filter, Levels,
+};
 use editor_model::{Selection, Session, Tool};
 use refuse::refuse;
 use std::collections::BTreeMap;
@@ -36,7 +38,11 @@ const MODEL: &str = include_str!("../../../verification/saved-mark-163/histories
 /// maps that were deleted, metadata.
 const RICH: &str = include_str!("../../../fixtures/project-v3.json");
 /// Each has two parts: a session, and one that opens the folder where the first one ended.
-const HISTORIES: u64 = 40;
+const GENERAL_HISTORIES: u64 = 40;
+/// Append four pairs of connection-finish histories, without changing any of the original seeds.
+const HISTORIES: u64 = GENERAL_HISTORIES + 4;
+const CONNECTION_MOVES: usize = 24;
+const CONNECTION: (NodeId, NodeId) = (NodeId(22), NodeId(23));
 
 /// What a history has most of.
 #[derive(Clone, Copy, PartialEq)]
@@ -63,7 +69,12 @@ const EVERY: &str =
     As to its own folder by a link; Save As: Changed; Save As: ChangedLate; Save As: Lock; Save \
     As: Write; Save As: Sync; Save As: Rename; Save As: SyncFolder; no mark; a mark; a mark for \
     another map than the open one; a mark only for used numbers; a mark only for the number of a \
-    deleted map; a mark, and nothing to save";
+    deleted map; a mark, and nothing to save; Connection finish; Connection finish: default; \
+    Connection finish: explicit; Connection finish: Step east; Connection finish: Step west; \
+    Connection finish: Ramp east; Connection finish: Ramp west; Connection finish: repeated; \
+    Connection finish: stale; Connection finish: Undo clears \
+    mark; Connection finish: Redo brings mark; Connection finish: failed save keeps mark; \
+    Connection finish: saved; Connection finish: reopened";
 
 /// Where a save fails. After the last one, the new file is already in place: that save works.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -334,6 +345,168 @@ impl<'a> Play<'a> {
         let now = self.on_the_screen();
         let used = (now.2 - before.2).max(0);
         format!("C.{}.{}.{used}", self.open_map(), now.1)
+    }
+
+    /// The rich fixture has one unique rise between #22 and #23, independent of the other records.
+    fn connection_target(&self, east: bool) -> ConnectionFinishTarget {
+        let (left, right) = CONNECTION;
+        let (from, to, side) = if east {
+            (left, right, Side::East)
+        } else {
+            (right, left, Side::West)
+        };
+        let target = self.session.connection_finish_target(from, side).unwrap();
+        assert_eq!((target.from(), target.to()), (from, to));
+        target
+    }
+
+    fn connection_edit(
+        &mut self,
+        target: ConnectionFinishTarget,
+        finish: Finish,
+        stale: bool,
+    ) -> String {
+        let mut expected = self.session.map().dungeon().records();
+        let (a, b) = CONNECTION;
+        let stored = expected
+            .finishes
+            .iter()
+            .find(|(from, to, _)| (*from, *to) == (a, b))
+            .map(|(_, _, finish)| *finish);
+        if !stale {
+            assert_eq!(target.stored(), stored);
+        }
+        let change = !stale && stored != Some(finish);
+        if change {
+            expected
+                .finishes
+                .retain(|&(from, to, _)| (from, to) != (a, b));
+            expected.finishes.push((a, b, finish));
+            expected.finishes.sort_by_key(|&(from, to, _)| (from, to));
+        }
+        let history = (
+            self.session.revision(),
+            self.session.map().retained_undo_depth(),
+            self.session.can_redo(),
+        );
+        let command = self.edit("Connection finish", |session| {
+            let result = session.set_connection_finish(target, finish);
+            assert_eq!(result.as_ref().ok().copied(), Some(change));
+            // The selected finish is the only record that may change, including no new IDs.
+            assert_eq!(session.map().dungeon().records(), expected);
+            if !change {
+                assert_eq!(
+                    (
+                        session.revision(),
+                        session.map().retained_undo_depth(),
+                        session.can_redo(),
+                    ),
+                    history
+                );
+            }
+            result
+        });
+        if change {
+            self.see(if stored.is_none() {
+                "Connection finish: default"
+            } else {
+                "Connection finish: explicit"
+            });
+            self.see(match (finish, target.from() == a) {
+                (Finish::Step, true) => "Connection finish: Step east",
+                (Finish::Step, false) => "Connection finish: Step west",
+                (Finish::Ramp, true) => "Connection finish: Ramp east",
+                (Finish::Ramp, false) => "Connection finish: Ramp west",
+            });
+            command
+        } else {
+            self.see(if stale {
+                "Connection finish: stale"
+            } else {
+                "Connection finish: repeated"
+            });
+            // The independent model sees a genuine no-op, rather than a change to equal content.
+            "F".into()
+        }
+    }
+
+    /// Keep the rich fixture's pair in place across two sessions. Force important transitions
+    /// first, then mix independent seeded choices, Undo, Redo and Save; finish with a saved choice.
+    fn connection_turn(
+        &mut self,
+        random: &mut Random,
+        at: usize,
+        east: bool,
+        first_finish: Finish,
+        stale: &mut Option<ConnectionFinishTarget>,
+    ) -> String {
+        let other = |finish| match finish {
+            Finish::Step => Finish::Ramp,
+            Finish::Ramp => Finish::Step,
+        };
+        match at {
+            0 => {
+                let target = self.connection_target(east);
+                *stale = Some(target);
+                let finish = target.stored().map(other).unwrap_or(first_finish);
+                self.connection_edit(target, finish, false)
+            }
+            1 | 7 => {
+                let target = self.connection_target(!east);
+                self.connection_edit(target, target.stored().unwrap(), false)
+            }
+            2 | 8 => {
+                let target = stale.unwrap();
+                let current = self.connection_target(east);
+                self.connection_edit(target, other(current.stored().unwrap()), true)
+            }
+            3 => {
+                let marked = self.session.unsaved();
+                let step = self.undo_or_redo("Undo", Session::undo);
+                if marked && !self.session.unsaved() && step != "F" {
+                    self.see("Connection finish: Undo clears mark");
+                }
+                step
+            }
+            4 => {
+                let marked = self.session.unsaved();
+                let step = self.undo_or_redo("Redo", Session::redo);
+                if !marked && self.session.unsaved() && step != "F" {
+                    self.see("Connection finish: Redo brings mark");
+                }
+                step
+            }
+            5 => {
+                // SyncFolder is after replacement, where a save counts as worked.
+                let fail = random.pick(&FAILS[..FAILS.len() - 1]);
+                let step = self.save(None, false, Some(fail));
+                if step == "S.0" && self.session.unsaved() {
+                    self.see("Connection finish: failed save keeps mark");
+                }
+                step
+            }
+            6 | 23 => {
+                let step = self.save(None, false, None);
+                if step == "S.1" && !self.session.unsaved() {
+                    self.see("Connection finish: saved");
+                }
+                step
+            }
+            9 | 22 => {
+                let target = self.connection_target(!east);
+                let finish = target.stored().map(other).unwrap_or(first_finish);
+                self.connection_edit(target, finish, false)
+            }
+            _ => match random.below(7) {
+                0..=3 => {
+                    let target = self.connection_target(random.one_in(2));
+                    self.connection_edit(target, random.pick(&[Finish::Step, Finish::Ramp]), false)
+                }
+                4 => self.undo_or_redo("Undo", Session::undo),
+                5 => self.undo_or_redo("Redo", Session::redo),
+                _ => self.save(None, false, None),
+            },
+        }
     }
 
     fn undo_or_redo(&mut self, what: &str, step: impl FnOnce(&mut Session) -> bool) -> String {
@@ -710,22 +883,25 @@ fn folder() -> TestDir {
 }
 
 /// Two sessions, a and b. The second one opens the folder where the first one ended. Odd histories
-/// begin with the fixture, and the others with a new project.
+/// begin with the fixture, and the others with a new project. The four extra seeds begin with the
+/// rich fixture and exercise just its connection finish.
 fn play(seed: u64) -> [Told; 2] {
+    let connections = (GENERAL_HISTORIES..HISTORIES).contains(&seed);
     let mut random = Random(seed);
     let dir = folder();
     let mut folders: Vec<PathBuf> = (0..6).map(|n| dir.0.join(n.to_string())).collect();
     // The project's own folder, an empty one, another project, a damaged one. Two aren't there.
     for (at, holds) in [(0, RICH), (2, ""), (3, RICH), (4, "{")] {
-        if at > 0 || seed % 2 == 1 {
+        if at > 0 || seed % 2 == 1 || connections {
             fs::create_dir(&folders[at]).unwrap();
             if !holds.is_empty() {
                 fs::write(folders[at].join("project.json"), holds).unwrap();
             }
         }
     }
+    let mut saved_finish = None;
     ["a", "b"].map(|part| {
-        let new = part == "a" && seed.is_multiple_of(2);
+        let new = part == "a" && seed.is_multiple_of(2) && !connections;
         let session = if new {
             Session::create(&folders[0])
         } else {
@@ -748,9 +924,38 @@ fn play(seed: u64) -> [Told; 2] {
             (3, "a") => (Mostly::Undo, 200),
             _ => (Mostly::Anything, 60),
         };
+        let east = seed.is_multiple_of(2) != (part == "b");
+        let first_finish = if seed % 4 < 2 {
+            Finish::Step
+        } else {
+            Finish::Ramp
+        };
+        let mut stale = None;
+        if connections
+            && part == "b"
+            && saved_finish.is_some()
+            && play.connection_target(east).stored() == saved_finish
+            && !play.session.unsaved()
+        {
+            play.see("Connection finish: reopened");
+        }
+        let moves = if connections { CONNECTION_MOVES } else { moves };
         for at in 0..moves {
-            line = line + " " + &play.turn(&mut random, at, mostly);
+            let step = if connections {
+                play.connection_turn(&mut random, at, east, first_finish, &mut stale)
+            } else {
+                play.turn(&mut random, at, mostly)
+            };
+            line = line + " " + &step;
             real.push(play.look());
+            if connections
+                && part == "a"
+                && at == moves - 1
+                && step == "S.1"
+                && !play.session.unsaved()
+            {
+                saved_finish = play.connection_target(east).stored();
+            }
         }
         let ended = play.session.directory().to_path_buf();
         let seen = play.seen;
@@ -854,6 +1059,13 @@ fn the_mark_and_the_file_are_as_the_bend_model_says() {
     let every = EVERY.split("; ");
     let missing: Vec<_> = every.filter(|what| !seen.contains_key(*what)).collect();
     assert!(missing.is_empty(), "never came up: {missing:?}");
+    // Every dedicated pair must reopen the exact finish saved by its first session, unmarked.
+    assert_eq!(
+        seen.get("Connection finish: reopened")
+            .copied()
+            .unwrap_or(0),
+        (HISTORIES - GENERAL_HISTORIES) as usize
+    );
 }
 
 /// Writes the questions for the Bend model; its answers are histories.txt.
