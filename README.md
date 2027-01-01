@@ -1,44 +1,191 @@
-# BDRPG Systems Editor
+# BendyDungeonMaker (BDRPG)
 
-## Run the Rust spatial kernel
+BendyDungeonMaker is a standalone dungeon and world-layout editor for first-person exploration games and dungeon RPGs. Draw rooms and passages, connect floors at different heights, inspect the resulting 3D architecture and walk through your dungeon without leaving the editor.
 
-The native library can author sparse cardinal maps, compile shared boundaries and walk directed links. The two fixtures run headlessly. The native project codec uses the serde dependencies pinned in Cargo.lock. After fetching those dependencies, run:
+It takes inspiration from the exploration of **Etrian Odyssey** and **Wizardry: Tale of the Forsaken Land**, and the editing workflows of **Legend of Grimrock 2**, **Porymap** and **TrenchBroom**. It is intended to be reusable across games, independent of combat and other game-specific systems.
+
+**Early alpha:** the native editor is available as a source build on Linux. Cardinal dungeon construction, generated geometry and playable first-person exploration work today. Angled architecture, asset authoring and advanced world tools are still in development. The current native build reads project format v3 only; older native versions are refused, not migrated. Keep important projects backed up as the format evolves. The earlier browser Workshop is a separate prototype.
+
+[Try it](#try-it) · [Feature overview](#feature-overview) · [Editor controls](docs/UI.md#native-editor) · [Roadmap](docs/ROADMAP.md)
+
+## Try it
+
+Clone the repository with Git. The [pinned toolchain and setup guide](docs/development/TOOLCHAIN-SETUP.md) explains the Rust/Cargo installation, C linker and other prerequisites.
 
 ```sh
-cargo test --workspace --locked --offline
-cargo run --example walk -- cardinal 20 30 40
-cargo run --example walk -- archive 2 4 5 1
+git clone https://github.com/TrainerX493/BDRPG.git
+cd BDRPG
 ```
 
-The archive starts at node 1. Its door leads to 2 and its return shortcut leads from 5 to 1. Asking for `archive 5` at the start reports a blocked route and exits with status 1. The fixture definitions are in [fixtures](fixtures). To save both fixtures together and reopen the archive in a fresh process, choose a new directory name and run:
+### Explore Lantern Abbey in the native editor
 
-```sh
-mkdir -p target && cargo run --example walk -- create target/sample-dungeon
-cargo run --example walk -- project target/sample-dungeon 2 2 4 5 1
-```
-
-The first command creates a directory containing `project.json`. The second selects map 2 and walks nodes 2, 4, 5 and 1. An existing directory is preserved. The native editor lets you build a cardinal map and [walk it in Preview](docs/UI.md#walk-the-map). See the [implementation sequence and status](docs/ROADMAP.md).
-
-## Explore Lantern Abbey in the native editor
-
-From the repository root on Linux, run these lines together. The generator creates a new project, and the [native editor](docs/UI.md#native-editor) opens only if creation succeeds. An existing `target/lantern-abbey` is left untouched; choose a new folder name in both Cargo commands.
+Use a Linux graphical session (Wayland or X11) with Bevy's Linux system dependencies installed as described in the setup guide. From the repository root:
 
 ```sh
 mkdir -p target &&
-cargo run --example demo_project -- target/lantern-abbey &&
-cargo run --release --manifest-path desktop/Cargo.toml -- target/lantern-abbey
+cargo run --locked --example demo_project -- target/lantern-abbey &&
+cargo run --release --locked --manifest-path desktop/Cargo.toml -- target/lantern-abbey
 ```
 
-Take a look around without editing the map:
+Choose a different folder in both Cargo commands if the sample already exists; the generator will not overwrite an existing project. The first release build takes time. See [developer setup](docs/development/WORKFLOW.md#developer-setup) for the guarded build command used in development.
 
-1. Choose **View → Frame map**. At elevation **0**, look for the passage at the bottom centre. It leads through a door to the square gap in the middle of the abbey.
-2. Hold right-click in **Map View** for a quarter second, drag to **Door** in the radial marking menu and release (or press **P** and click **Door**). Then hover over a floor edge without a door. A yellow outline shows where the door would go. Don’t left-click the map.
-3. Above the map, set **Elevation** to **0.4** (1 m). The raised 3×3 chamber sits over the gap. Set **Elevation** back to **0** to see the two wings again.
-4. In **Preview**, choose **Play**. Press **Up** five times, one step at a time. Watch the gold marker pass through the door and walk up the painted ramp to Tile Space #173. Turn **Left**, **Pause**, then **Resume**. Choose **Stop** to clear the marker.
+In the editor, choose **View → Frame map**. Set paint Elevation to **0.4** (1 m) to target the raised central chamber; return to **0** for its lower floors. The visible band can include both heights. Choose **Play** in Preview and walk up the ramp toward the middle of the abbey. To try authoring, stop the walk and choose a brush in **Pencil** mode.
 
-## Record a first-person walk
+### Play the browser workshop
 
-On Linux, use a clean checkout, Python 3.9+, FFmpeg with libx264 and a graphical session. From the repository root:
+**Earlier prototype:** you can also try the original, standalone Passage Workshop. With Python 3 and the pinned Rust toolchain including its Wasm target:
+
+```sh
+python3 editor/build.py
+```
+
+Open `target/Passage Workshop.html` in a browser. It works offline and offers its own room and diagonal brushes, playtest and exports. Its files and movement conventions are separate from the native editor; diagonal painting in this prototype does not mean native directional construction is available. [More on the browser Workshop](#browser-workshop-details).
+
+## Feature overview
+
+These categories follow the ten development phases. **Available** means usable today, **In development** means some capabilities have shipped, and **Planned** identifies future work. These labels describe feature availability rather than formal milestone acceptance.
+
+| Category | Phase | Status | What you can do |
+| --- | --- | --- | --- |
+| [Dungeon editing](#dungeon-editing) | P2 | Available | Paint rooms, walls and doors; select, transform and organize maps. |
+| [3D geometry and exploration](#3d-geometry-and-exploration) | P3 | In development | Walk the dungeon in the docked Preview, inspect geometry and check routes. |
+| [Directional architecture and elevation](#directional-architecture-and-elevation) | P4 | In development | Build at different heights, connect steps and ramps, compare maps and inspect overlapping surfaces. |
+| [Assets and structural modules](#assets-and-structural-modules) | P5 | Planned | Import assets, build reusable modules, create prefabs and apply themes. |
+| [Environmental interactions](#environmental-interactions) | P6 | Planned | Author environmental states, events and interactions. |
+| [Camera and presentation](#camera-and-presentation) | P7 | Planned | Author camera regions, viewpoints and perspective transitions. |
+| [Project libraries and runtime export](#project-libraries-and-runtime-export) | P8 | Planned | Reuse project content, manage variants and export to a runtime or SDK. |
+| [Advanced modules and distribution](#advanced-modules-and-distribution) | P9 | Planned | Expand construction modules, optimize and package the editor and runtime. |
+| [Technical feasibility](#technical-feasibility) | P0 | Complete | Established the prototype and toolchain; Bend research continues. |
+| [Spatial kernel and persistence](#spatial-kernel-and-persistence) | P1 | Complete | Authoritative spatial model, transactional edits and native storage. |
+
+## Dungeon editing
+
+*P2 · Available*
+
+Build a dungeon on a top-down construction grid. The workspace has a Map List and Outliner, Brushes, a canvas, and docked Preview, Inspector and Diagnostics panels.
+
+- **Pencil** paints floors, walls and individually placed doors, with freehand, line, rectangle and fill tools as appropriate. **Pointer** inspects objects and cycles through overlapping targets. **Move** pans without editing the map.
+- Hold the right mouse button for the radial marking menu, drag toward a brush and release to select it. A short right-click inspects the target. With **Auto Wall**, newly exposed eligible sides receive ordinary saved Walls which can be edited like hand-painted Walls.
+- Select a rectangular region, copy or cut it, then place a transformed copy in the same or another map. Short right-click during paste placement rotates it; mirroring is also available.
+- Switch between maps, undo and redo structural changes, inspect authored objects and save or reopen a native project. Customize shortcuts and resize or collapse panels.
+
+![Seven-sector native marking menu with the Pencil, Pointer and Move modes visible](docs/showcase/radial-marking-menu.png)
+
+*Development capture: the radial marking menu and diagnostics in a test map; the workspace continues to evolve.*
+
+[Editor controls](docs/UI.md#native-editor) · [Shortcuts](docs/UI.md#shortcuts) · [Selection and clipboard](docs/UI.md#select-copy-and-paste)
+
+## 3D geometry and exploration
+
+*P3 · In development; playable Preview and read-only Geometry available*
+
+Walk through generated dungeon geometry in the editor. Preview uses the compiled map to check navigation, surface support and collision.
+
+- Choose **Play** at Start or **Play here** from an inspected Tile Space. Use W/S or Up/Down to move, A/D or Left/Right to turn, Q/E to strafe, and hold Shift to run. Pause, resume and stop without leaving the editor.
+- Drag in the picture to look around, adjust camera height, and inspect the objects that block movement.
+- Edit a map while walking. **Reload** validates the player's position against the new revision rather than mixing revisions.
+- With Preview stopped, open **Geometry** for Front, Side, Top and fixed isometric inspection. Pan, zoom, fit the map or frame supported selected objects.
+- Use Diagnostics to inspect spatial problems and analyze reachability and return routes from Start under the supported route assumptions.
+
+![Lantern Abbey's map with the player's position and the docked first-person view of its raised chamber](docs/showcase/lantern-abbey-preview.png)
+
+*Development capture: Lantern Abbey during a scripted native tour. The interface and rendering have changed since this recording.*
+
+**Not yet supported:** Preview follows ordinary unambiguous cardinal connections and does not follow portals or play maps containing independent custom surfaces. Geometry is a read-only inspection view, not a general-purpose 3D modeler. Broader 3D inspection and ceiling construction remain planned.
+
+[Walk the map](docs/UI.md#walk-the-map) · [Inspect the geometry](docs/UI.md#inspect-the-geometry) · [Find a map problem](docs/UI.md#find-a-map-problem)
+
+## Directional architecture and elevation
+
+*P4 · In development; elevation and comparison tools available*
+
+Build beyond a single flat level. Authored elevations remain exact; whole-number visibility bands organize Map View without rounding the stored heights.
+
+- Paint exact floor elevations and connect adjacent floors with steps or ramps, subject to traversal constraints. Paint just the connection with **Finish only**, or edit one existing connection in the Inspector.
+- Inspect separate Tile Spaces occupying the same horizontal cell at different heights. [Culvert Crossing](#walk-under-a-bridge-and-back-over-it) demonstrates walking beneath a bridge and returning over its deck.
+- Compare another map as a read-only overlay, with adjustable opacity, X/Z offsets, vertical alignment and elevation filtering. To try it, generate the Strata sample with `cargo run --locked --example strata_project -- target/strata` (using a new directory), open it in the native editor and follow the [comparison guide](docs/UI.md#compare-two-maps).
+- Inspect independent custom surface footprints and their exact identities in Map View, Outliner and Geometry. General custom surface authoring remains unfinished.
+
+![Shaded blue comparison overlay aligning a second dungeon floor with the active Strata map](docs/showcase/strata-comparison.png)
+
+*Development capture: the read-only Strata reference, in an earlier interface and elevation display. Reference geometry is not part of the active map.*
+
+![Isometric Geometry showing an inspected independent custom surface highlighted in amber](docs/showcase/selected-custom-surface-iso.png)
+
+*Development capture: selecting the exact authored surface in an inspection fixture; no playable traversal is implied.*
+
+**Still planned:** native integer-subgrid directional construction, exact angled endpoints, loop alignment, angled geometry and playable directional movement. The provisional direction palette has been tested, but native angled corridor authoring and traversal are not yet a supported workflow.
+
+[Compare two maps](docs/UI.md#compare-two-maps) · [Long-term direction](docs/MASTER-DEVELOPMENT-DIRECTIVE.md#18-implementation-roadmap)
+
+## Assets and structural modules
+
+*P5 · Planned*
+
+Create reusable construction kits and turn blockout architecture into themed environments.
+
+- Import compatible 3D assets through the planned Blender/glTF workflow.
+- Configure connector-aware walls, corners, doors and other modules in the Asset Workshop.
+- Apply materials and themes independently of spatial layout, create prefabs and brush patterns, sample cells or regions, and place decoration without making presentation geometry authoritative for movement.
+
+## Environmental interactions
+
+*P6 · Planned; basic structural doors already exist*
+
+- Configure environmental states, doors, portals, triggers and event relationships.
+- Add text markers and interaction-driven environmental storytelling.
+- Create forces and movement effects such as ice, wind and flowing water; inspect state changes and traversal consequences.
+
+## Camera and presentation
+
+*P7 · Planned; basic exploration camera already exists*
+
+- Author camera regions, viewpoints, free-look limits and terrain-aware pitch.
+- Configure reversible position-driven camera transitions, including first-person exploration and third-person interaction framing.
+- Preview and capture the resulting camera behavior in the editor.
+
+## Project libraries and runtime export
+
+*P8 · Planned; native project saving already exists*
+
+- Organize shared project libraries, presentation variants and authored state variants.
+- Expand recovery and content-management workflows.
+- Export engine-independent geometry and companion spatial data, and support a reusable runtime/SDK.
+
+## Advanced modules and distribution
+
+*P9 · Planned*
+
+Expand the construction library with specialized curved or spiral architecture modules and improve performance and distribution as the editor matures. Additional engine adapters and packaging are later goals.
+
+## Technical foundations
+
+### Technical feasibility
+
+*P0 · Complete; Bend research continues*
+
+The project uses Rust and a native Bevy/egui desktop application. Bend 2 is used to develop independent mathematical specifications and checked laws for important spatial and editor behaviors. Built-in Bend integration is deferred.
+
+[Formal verification](docs/FORMAL-VERIFICATION.md) · [Verification strategy](docs/VERIFICATION-STRATEGY.md)
+
+### Spatial kernel and persistence
+
+*P1 · Complete; additional verification and deferred work continue*
+
+Authored spatial records, stable identities and transactions are the source of truth. Geometry and navigation are derived from those records, and camera presentation does not determine spatial validity.
+
+The native project codec stores authored maps. Independent Bend model proofs and Rust correspondence tests cover selected authoring, traversal and persistence contracts. They do **not** establish a universal proof of the production Rust application.
+
+[Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA-MODEL.md) · [Glossary](GLOSSARY.md) · [Production correspondence](docs/reviews/I97-PRODUCTION-CORRESPONDENCE.md)
+
+## Samples and development tools
+
+### Record a first-person walk
+
+<details>
+<summary>Lantern Abbey: scripted native tour</summary>
+
+Use a Linux graphical session, Python 3.9+ and FFmpeg with libx264. From the repository root, use new sample and output directories:
 
 ```sh
 mkdir -p .evidence &&
@@ -47,20 +194,25 @@ cargo build --release --locked --manifest-path desktop/Cargo.toml &&
 python3 tools/record-tour.py .evidence/abbey fixtures/abbey-tour.json .evidence/take-a
 ```
 
-Open `.evidence/take-a/tour.mp4`. Watch the gold marker pause at a locked door, pass through on the second attempt, walk up the ramp and stop where there is no link. The editor records the actual compiled map and its first-person dock without changing the project. This is a scripted run, not interactive Play. The [capture guide](docs/agents/z-stack.md#scripted-motion) explains the script, per-frame trace and repeatability check. Use fresh output and sample directories, not an existing map.
+Open `.evidence/take-a/tour.mp4`. The gold marker pauses at a closed game door, passes through on the second attempt, walks up the ramp and stops where there is no link. This is a scripted recording of the compiled map and first-person dock, not interactive Play. See the [capture guide](docs/agents/z-stack.md#scripted-motion).
 
-## Walk under a bridge and back over it
+</details>
 
-Culvert Crossing is a small walled culvert with a footbridge across it. The culvert floor under the bridge (#35) and the deck above it (#135) are separate Tile Spaces in the same cell. The deck reads **1.2** in the editor (3 m above the culvert floor). On Linux, from the repository root, use a new folder name:
+### Walk under a bridge and back over it
+
+<details>
+<summary>Culvert Crossing: route, clearance and recording</summary>
+
+The culvert floor (#35) and bridge deck (#135) occupy one horizontal cell at different heights. The deck reads 1.2 in the editor (3 m above the culvert floor).
 
 ```sh
-mkdir -p target && cargo run --example bridge_project -- target/culvert-crossing
-cargo run --example walk -- project target/culvert-crossing 1 32 33 34 35 36 37 38 39 157 119 118 117 116 115 125 135 145 155
+mkdir -p target && cargo run --locked --example bridge_project -- target/culvert-crossing
+cargo run --locked --example walk -- project target/culvert-crossing 1 32 33 34 35 36 37 38 39 157 119 118 117 116 115 125 135 145 155
 ```
 
-The walk passes under the bridge at #35, climbs a ramp from #39 through #157 to #119 (two 0.6 Elevation rises), and crosses back over the same cell at #135. The generator needs an unused folder name; it will not replace an existing directory.
+The route passes beneath the bridge, climbs two 0.6 Elevation ramp sections and crosses back over the same cell. Use a new folder if the project already exists.
 
-To [record the walk](#record-a-first-person-walk), use the **Culvert Crossing project** you just made, not Lantern Abbey:
+To [record the route](#record-a-first-person-walk), use the generated Culvert Crossing project and a new output directory:
 
 ```sh
 mkdir -p .evidence &&
@@ -68,54 +220,68 @@ cargo build --release --locked --manifest-path desktop/Cargo.toml &&
 python3 tools/record-tour.py target/culvert-crossing fixtures/bridge-tour.json .evidence/bridge-take
 ```
 
-Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. `tests/bridge_route.rs` checks the generated map, the route both ways, side transfer, headroom and a save round trip.
+Open `.evidence/bridge-take/tour.mp4`. The walk starts at #31 and ends at #155. [The bridge route tests](tests/bridge_route.rs) check route, clearance and persistence.
 
-## Play the browser workshop
+</details>
 
-Open **target/Passage Workshop.html** in your browser. On the painted sheet, drag the floor brush to make a passage. Paint adjacent rows for a room. Choose **Wall** to draw boundaries and **Marker** to leave a note. Undo removes one stroke. Export the active map to keep it after closing the page.
+### Run the Rust spatial kernel
 
-**Smart Draw** fills a rectangular room. Drag between opposite floor squares to preview it, then release to place its outer walls. Press **G** before dragging for a diagonal room. Extending a room opens shared automatic walls and preserves hand-drawn partitions. **Esc** cancels the preview, and **Undo** removes one completed stroke.
+<details>
+<summary>Headless fixtures and project round trip</summary>
 
-Painting starts in four cardinal directions. Press **G** or choose **Diagonal brush** between strokes to rotate the four directions by 45°. Press again to return to cardinal painting. In **Playtest**, W/S moves forward or back and A/D turns 90° in place. G switches facing between the cardinal and diagonal sets. Forward follows an open, unambiguous shallow bend. At a wall or a square corner, the player stops facing ahead.
+After fetching the pinned Cargo dependencies:
 
-### 3D preview and mesh export
+```sh
+cargo test --workspace --locked --offline
+cargo run --locked --example walk -- cardinal 20 30 40
+cargo run --locked --example walk -- archive 2 4 5 1
+mkdir -p target && cargo run --locked --example walk -- create target/sample-dungeon
+cargo run --locked --example walk -- project target/sample-dungeon 2 2 4 5 1
+```
 
-Open **3D preview** below the painted map. Drag **View angle** to inspect the floors and walls. **Export 3D mesh (.obj)** produces separate floor and wall objects for a 3D editor such as Blender. Use **Export map** to keep an editable workshop copy, including markers. This first mesh uses one floor level, one world unit per grid square, and walls 1.5 units high.
+Archive starts at node 1. Its door leads to 2 and its one-way shortcut leads from 5 to 1. Asking for `archive 5` at the start reports a blocked route. The create command requires an unused directory and writes `project.json` with both fixtures. See [fixtures](fixtures).
 
-New diagonal strokes step between the centers of neighboring grid squares. Earlier painted maps retain their authored positions when imported.
+</details>
 
-### Passage construction
+### Browser Workshop details
 
-Select **Lantern Galleries** in the map selector to edit the original passage layout or try elevation changes. Choose **Playtest** and press **W** or **↑** to walk from the entry hall to the lookout. Forward follows the angled passage and crosses the steps. **S** or **↓** retraces the route. At the far end, read the inscription.
+<details>
+<summary>Earlier prototype: painting, passage construction and mesh export</summary>
 
-In **Edit map**, select Lantern walk. Set its elevation to **0** for a level entry, **1** for steps, or **2** to block the entry. The prototype uses one elevation level as its provisional step limit. Set width and length in tiles. Cardinal walls follow grid lines. Changing a heading or length moves the connected run beyond the exit with it. Select a free exit to extend the passage. Undo and Redo let you compare layouts. Export your map before closing the page to keep your edits. Import the JSON file to resume.
+Open `target/Passage Workshop.html` after [building the browser Workshop](#play-the-browser-workshop). This section describes its historical controls, not the native editor.
+
+Use Floor to paint a passage, Wall to draw boundaries, Marker to leave a note and **Smart Draw** to fill a rectangular room. Press G between strokes to choose diagonal or cardinal painting. In Playtest, W/S moves forward or back, A/D turns 90° and G changes the facing set. Forward follows an open, unambiguous shallow bend. The original Workshop files keep their authored positions when imported.
+
+#### 3D preview and mesh export
+
+Open **3D preview** below the painted map, drag View angle, and choose **Export 3D mesh (.obj)** to export separate floor and wall objects. This mesh uses one floor level, one world unit per square and walls 1.5 units high.
+
+#### Passage construction
+
+Select **Lantern Galleries**, choose Playtest and walk from the entry hall to the lookout. In Edit map, select Lantern walk and set its elevation to 0 for a level entry, 1 for steps or 2 to block the entry under the prototype's step limit. Set width and length in tiles, change heading, extend from a free exit or undo a layout change. Export the active map before closing; import its JSON file to resume editing in the Workshop.
+
+</details>
 
 ## Build from source
 
-Rust, Cargo and Python 3 build the standalone offline HTML file. The Node tests exercise its Wasm and the bundled editor event handlers. The repository pins its Rust toolchain, so rustup installs the right version and targets; [developer setup](docs/development/WORKFLOW.md#developer-setup) covers a user-local install and launching the desktop editor. Build only the workshop, or run the full verification suite:
+Rust, Cargo and Python 3 build the offline Workshop; its automated browser tests also use Node.js. The native editor requires the additional Linux system packages described in the [setup guide](docs/development/TOOLCHAIN-SETUP.md). For contributing, read [AGENTS.md](AGENTS.md) and [the development workflow](docs/development/WORKFLOW.md), fetch the pinned dependencies, then run:
 
 ```sh
-python3 editor/build.py    # writes target/Passage Workshop.html
 tools/verify.sh
 ```
 
+The [workflow](docs/development/WORKFLOW.md#full-verification-suite) describes the desktop checks and the verification requirements. See [formal verification](docs/FORMAL-VERIFICATION.md) for the Bend checker and its limitations.
+
 ## Start here
 
-1. Read [AGENTS.md](AGENTS.md) and the [specification](docs/SPECIFICATION.md).
-2. See the [Bend feasibility results](docs/FORMAL-VERIFICATION.md) and the conditions for running the checker.
-3. Build the original test map and follow the first prototype sequence in the [roadmap](docs/ROADMAP.md).
-4. Use the [test plan](docs/TEST-PLAN.md) to record results and open issues.
+| Document | Purpose |
+| --- | --- |
+| [Master Development Directive](docs/MASTER-DEVELOPMENT-DIRECTIVE.md) · [Roadmap](docs/ROADMAP.md) | Overall direction, milestones and remaining scope |
+| [Specification](docs/SPECIFICATION.md) · [Editor UI](docs/UI.md) | Functional requirements and current controls |
+| [Architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA-MODEL.md) · [Glossary](GLOSSARY.md) | Ownership, compilation and authored records |
+| [Formal verification](docs/FORMAL-VERIFICATION.md) · [Test plan](docs/TEST-PLAN.md) | Checked laws, test coverage and limitations |
+| [Decision records](docs/adr/) · [Design decisions](docs/DESIGN-DECISIONS.md) | Settled and open engineering decisions |
+| [Research](docs/RESEARCH.md) · [Visual references](docs/bdrpg-visual-references/README.md) | Game and editor inspirations |
+| [Changelog](CHANGELOG.md) | Development and documentation history |
 
-| Document | Use |
-|---|---|
-| [Architecture](docs/ARCHITECTURE.md) | Ownership, compilation and runtime boundaries |
-| [Data model](docs/DATA-MODEL.md) | Authored records, logical heading and elevation |
-| [Glossary](GLOSSARY.md) | Canonical domain terms |
-| [Architecture decision records](docs/adr/) | Settled decisions, rationale and superseded options |
-| [Development workflow](docs/development/WORKFLOW.md) | Requirement to integration, independent review, verification suite |
-| [Design decisions](docs/DESIGN-DECISIONS.md) | Accepted direction, proposals and open questions |
-| [UI](docs/UI.md) | Authoring and playtest workflow |
-| [Research](docs/RESEARCH.md) | Games, visual references and deferred ideas |
-| [Changelog](CHANGELOG.md) | Documentation and development history |
-
-Source: [DRPG Systems Editor Planning](chatgpt-conversation://6b0f63b6-0be0-83e8-aa83-315920126940). The available history contained five turns, with several long assistant replies truncated. The initial numbered specification was visible through the user's revisions and the assistant's recap. Treat unrecovered details as open. The prototype fixture and acceptance checks are new planning proposals.
+[Showcase screenshot provenance](docs/showcase/README.md).
