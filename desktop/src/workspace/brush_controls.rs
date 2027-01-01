@@ -56,7 +56,7 @@ impl BrushControls {
     /// Draws Auto Wall, the shared finish for Floor and Fill, and the brush's own options.
     pub fn show(&mut self, ui: &mut Ui, number_fields: &mut Vec<egui::Id>) {
         ui.checkbox(&mut self.exterior, "Auto Wall").on_hover_text(
-            "Automatically wall exposed floor edges. Joined floors leave their shared side open; painted sides take precedence.",
+            "Place walls on newly exposed edges when you paint or erase floors. Changing this setting keeps existing walls. New adjoining floors auto-join eligible walls, preserving doors and openings.",
         );
         if matches!(self.tool, Tool::Floor | Tool::Fill) {
             let finish = paint_finish(self.smooth);

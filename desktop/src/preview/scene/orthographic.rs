@@ -3,7 +3,7 @@
 use super::{grade_walls, visit_scene, FloorColors, Material, Plane, Profile, VOID};
 use crate::inspect::Target;
 use bdrpg::dungeon::BoundaryKind;
-use bdrpg::layout::{Layout, Surface};
+use bdrpg::layout::{Layout, Surface, SurfaceId};
 use bdrpg::metrics::Dimensions;
 use bdrpg::navigation::{Block, CompiledMap};
 use bevy_egui::egui::{Color32, ColorImage};
@@ -154,7 +154,18 @@ pub(in crate::preview) fn render_orthographic(
     size: [usize; 2],
     camera: Option<OrthographicCamera>,
 ) -> Option<(ColorImage, OrthographicCamera)> {
-    let raster = rasterize_camera(map, layout, view, size, camera)?;
+    render_orthographic_highlighted(map, layout, view, size, camera, None)
+}
+
+pub(in crate::preview) fn render_orthographic_highlighted(
+    map: &CompiledMap,
+    layout: &Layout,
+    view: OrthographicView,
+    size: [usize; 2],
+    camera: Option<OrthographicCamera>,
+    highlighted: Option<SurfaceId>,
+) -> Option<(ColorImage, OrthographicCamera)> {
+    let raster = rasterize_camera_highlighted(map, layout, view, size, camera, highlighted)?;
     let camera = camera.or_else(|| raster.fit.fitted_camera(map.dimensions().cell_meters()))?;
     Some((raster.image, camera))
 }
@@ -231,8 +242,8 @@ pub(in crate::preview) fn frame_selected_camera(
             );
         }
         Target::Boundary(edge, id) => {
-            // Never retarget a stale edge or ID to another authored wall,
-            // and never substitute a generated wall for an opening.
+            // Never retarget a stale edge or ID to another wall, and never
+            // stand in for an opening.
             let plan = map
                 .boundaries()
                 .iter()
@@ -280,18 +291,33 @@ fn custom_rectangle(surface: Surface, subdivisions: u16, dims: Dimensions) -> Bl
 
 // Same authored-purple palette as the Diagnostics overlay.
 const CUSTOM_SURFACE: Color32 = Color32::from_rgb(193, 161, 255);
+// Same amber as Map View's inspected-side accent, distinct from the ordinary
+// purple surface and door material.
+const HIGHLIGHTED_SURFACE: Color32 = Color32::from_rgb(250, 222, 120);
 
 #[cfg(test)]
 fn rasterize(map: &CompiledMap, view: OrthographicView, size: [usize; 2]) -> Option<Raster> {
     rasterize_camera(map, &Layout::default(), view, size, None)
 }
 
+#[cfg(test)]
 fn rasterize_camera(
     map: &CompiledMap,
     layout: &Layout,
     view: OrthographicView,
     size: [usize; 2],
     camera: Option<OrthographicCamera>,
+) -> Option<Raster> {
+    rasterize_camera_highlighted(map, layout, view, size, camera, None)
+}
+
+fn rasterize_camera_highlighted(
+    map: &CompiledMap,
+    layout: &Layout,
+    view: OrthographicView,
+    size: [usize; 2],
+    camera: Option<OrthographicCamera>,
+    highlighted: Option<SurfaceId>,
 ) -> Option<Raster> {
     // The dock has a capped texture budget. Never allocate an arbitrary image
     // or loop over its pixels until the request and scene bounds are checked.
@@ -339,10 +365,18 @@ fn rasterize_camera(
     visit_scene(map, [0.; 3], f64::INFINITY, &mut include_part);
     // The first-person visitor deliberately remains ordinary-only. Include
     // independent authored rectangles for Geometry, not walkable floor IDs.
-    for &surface in layout.custom_surfaces().values() {
+    for (&id, &surface) in layout.custom_surfaces() {
+        // Only the actual identified authored part changes its pigment.
+        // The ordinary depth test, clipping and equal-depth order decide
+        // whether that pigment is visible, just as for every other part.
+        let color = if highlighted == Some(id) {
+            HIGHLIGHTED_SURFACE
+        } else {
+            CUSTOM_SURFACE
+        };
         include_part(
             custom_rectangle(surface, layout.subdivisions(), map.dimensions()),
-            Material::Other(CUSTOM_SURFACE),
+            Material::Other(color),
             None,
         );
     }
@@ -809,8 +843,11 @@ impl Raster {
 }
 
 #[cfg(test)]
+mod highlight_tests;
+
+#[cfg(test)]
 mod tests {
-    use super::super::{DOOR, EXTERIOR, FLOOR, RISER, WALL};
+    use super::super::{enclosed_fixture, DOOR, FLOOR, RISER, WALL};
     use super::*;
     use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, Finish, NodeId};
     use bdrpg::spatial::{Cell, Elevation, Side};
@@ -1360,10 +1397,9 @@ mod tests {
     #[test]
     fn orthographic_real_runs_facets_steps_walls_and_door_openings() {
         // The isolated graded east-west run and the known four-way junction
-        // occupy distinct regions. A plain step and door plus authored and
-        // generated walls make Front/Top visibility independently observable.
+        // occupy distinct regions. A plain step, door and explicit walls
+        // make Front/Top visibility independently observable.
         let edits = [
-            Edit::SetExteriorWalls(true),
             tile(1, 0, 0, 0),
             tile(2, 1, 0, 30),
             tile(3, 2, 0, 60),
@@ -1383,7 +1419,7 @@ mod tests {
             side(13, Side::North, BoundaryKind::Wall, 3),
             tile(14, 11, 2, 0),
         ];
-        let map = Dungeon::default().edited(&edits).unwrap().compile();
+        let map = enclosed_fixture(Dungeon::default().edited(&edits).unwrap()).compile();
         assert_eq!(map.ramps().len(), 6);
         assert!(!map.smooth_runs().is_empty());
         assert_eq!(
@@ -1394,7 +1430,11 @@ mod tests {
             8
         );
         assert!(!map.step_risers().is_empty());
-        assert!(!map.generated_walls().is_empty());
+        assert!(map
+            .boundaries()
+            .iter()
+            .any(|plan| plan.edge == Cell::new(11, 2, 0).edge(Side::South)
+                && plan.boundary.kind == BoundaryKind::Wall));
 
         let top = rasterize(&map, OrthographicView::Top, SIZE).unwrap();
         // The smooth ramp is 1.5 m high over four meters between the end
@@ -1430,11 +1470,11 @@ mod tests {
         assert_eq!(color, WALL);
         close(depth, 0.1);
         let (color, depth) = sample(&front, [23., 1.2, 6.]);
-        assert_eq!(color, EXTERIOR);
+        assert_eq!(color, WALL);
         close(depth, 6.1);
-        // The actual skewed generated crest over the isolated ramp is higher
+        // The actual skewed Wall crest over the isolated ramp is higher
         // at x=3.5 than x=1.5. This rejects drawing its entire bounding box.
-        assert_eq!(sample(&front, [3.5, 3.7, 2.]).0, EXTERIOR);
+        assert_eq!(sample(&front, [3.5, 3.7, 2.]).0, WALL);
         assert_eq!(sample(&front, [1.5, 3.7, 2.]).0, VOID);
         assert_eq!(sample(&front, [3.5, 4.1, 2.]).0, VOID);
 
@@ -1462,9 +1502,9 @@ mod tests {
             ),
             other => other,
         });
-        let rotated = Dungeon::default().edited(&rotated).unwrap().compile();
+        let rotated = enclosed_fixture(Dungeon::default().edited(&rotated).unwrap()).compile();
         let side = rasterize(&rotated, OrthographicView::Side, SIZE).unwrap();
-        // Same literal step, jamb, lintel, gap, generated wall, and sloped wall silhouette
+        // Same literal step, jamb, lintel, gap, Wall, and sloped Wall silhouette
         // from the east-facing Side, not a flat top-down floor or a box approximation.
         for (at, color, depth) in [
             ([13., 0.5, 2.], RISER, 2.),
@@ -1472,14 +1512,14 @@ mod tests {
             ([19.8, 1.2, 2.], DOOR, 2.1),
             ([19., 2.6, 2.], DOOR, 2.1),
             ([19., 1.2, 0.], WALL, 0.1),
-            ([23., 1.2, 6.], EXTERIOR, 6.1),
+            ([23., 1.2, 6.], WALL, 6.1),
         ] {
             let [x, y, z] = at;
             let (actual, measured) = sample(&side, [-z, y, x]);
             assert_eq!(actual, color, "{at:?}");
             close(measured, depth);
         }
-        assert_eq!(sample(&side, [-2., 3.7, 3.5]).0, EXTERIOR);
+        assert_eq!(sample(&side, [-2., 3.7, 3.5]).0, WALL);
         assert_eq!(sample(&side, [-2., 3.7, 1.5]).0, VOID);
         assert_eq!(sample(&side, [-2., 4.1, 3.5]).0, VOID);
     }
@@ -1538,30 +1578,25 @@ mod tests {
 
     #[test]
     fn orthographic_near_faces_win_independent_of_scene_part_order() {
-        // Authored walls are traversed before generated walls. Check both a
-        // nearer authored wall and a nearer generated wall, never just the
-        // case where the nearest face happens to be the last one drawn.
-        for (north, east, expected) in [
-            (Side::North, Side::East, EXTERIOR),
-            (Side::South, Side::West, WALL),
-        ] {
-            let map = Dungeon::default()
-                .edited(&[
-                    Edit::SetExteriorWalls(true),
-                    tile(1, 0, 0, 0),
-                    side(1, north, BoundaryKind::Wall, 1),
-                    side(1, east, BoundaryKind::Wall, 2),
-                ])
-                .unwrap()
-                .compile();
-            let front = rasterize(&map, OrthographicView::Front, SIZE).unwrap();
-            let side = rasterize(&map, OrthographicView::Side, SIZE).unwrap();
-            for (raster, at, nearer) in [(&front, [1., 1.5, 1.], 2.1), (&side, [1., 1.5, 1.], 0.1)]
-            {
-                let (color, depth) = sample(raster, at);
-                assert_eq!(color, expected);
-                close(depth, nearer);
-            }
+        // Canonical edges put the near South wall *after* North, but West
+        // *before* East. With one Wall material the physical depth, rather
+        // than a placement-origin color, identifies the visible wall.
+        let map = Dungeon::default()
+            .edited(&[
+                tile(1, 0, 0, 0),
+                side(1, Side::South, BoundaryKind::Wall, 1),
+                side(1, Side::West, BoundaryKind::Wall, 2),
+                side(1, Side::North, BoundaryKind::Wall, 3),
+                side(1, Side::East, BoundaryKind::Wall, 4),
+            ])
+            .unwrap()
+            .compile();
+        let front = rasterize(&map, OrthographicView::Front, SIZE).unwrap();
+        let side = rasterize(&map, OrthographicView::Side, SIZE).unwrap();
+        for (raster, at, nearer) in [(&front, [1., 1.5, 1.], 2.1), (&side, [1., 1.5, 1.], 0.1)] {
+            let (color, depth) = sample(raster, at);
+            assert_eq!(color, WALL);
+            close(depth, nearer);
         }
     }
 

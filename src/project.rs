@@ -15,7 +15,10 @@ use std::sync::Arc;
 
 const MANIFEST: &str = "project.json";
 const FORMAT: &str = "bendy-dungeon-project";
-const PROJECT_VERSION: u32 = 2;
+// Version 3 makes the boundary records authoritative even when Auto Wall is on.
+// A missing record in version 2 could have implied a derived wall; relabeling it
+// would silently change the map. Earlier projects are refused, not migrated.
+const PROJECT_VERSION: u32 = 3;
 
 // An optional payload is opaque to the editor. Preserve even numbers outside Rust's numeric range.
 type Metadata = Box<RawValue>;

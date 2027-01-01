@@ -2,6 +2,9 @@
 //! These use the default map, not a changed step allowance.
 #![cfg(not(target_family = "wasm"))]
 
+#[path = "../fixtures/explicit_perimeter.rs"]
+mod explicit_perimeter;
+
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::navigation::{Block, FollowError, LinkId, Obstruction, Travel, Traversal};
@@ -38,12 +41,15 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
         [(30, 0.75, 0.09375, 0.96875), (70, 1.75, 0.21875, 1.84375)]
     {
         for smooth in [false, true] {
-            let dungeon = painted_pair(middle, smooth)
-                .edited(&[
-                    Edit::Paint(C, cell(2, 100)),
-                    Edit::SetSmoothUphill(B, smooth),
-                ])
-                .unwrap();
+            let dungeon = explicit_perimeter::with_perimeter(
+                &painted_pair(middle, smooth)
+                    .edited(&[
+                        Edit::Paint(C, cell(2, 100)),
+                        Edit::SetSmoothUphill(B, smooth),
+                    ])
+                    .unwrap(),
+                70,
+            );
             assert!(dungeon.transitions().is_empty());
             let map = dungeon.compile();
             // Ordinary adjacency changed, not the stored step size.
@@ -54,6 +60,8 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
             assert!(lower.links().is_empty());
             assert!(lower.ramps().is_empty());
             assert!(lower.step_risers().is_empty());
+            // The changed graph limit does not rewrite any authored perimeter.
+            assert_eq!(lower.boundaries(), map.boundaries());
             for (from, to, edge_from, edge_to) in [
                 (
                     A,
@@ -68,8 +76,8 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
                     cell(2, 100).edge(Side::West),
                 ),
             ] {
-                assert!(lower.generated_walls().contains_key(&edge_from));
-                assert!(lower.generated_walls().contains_key(&edge_to));
+                assert!(!dungeon.boundaries().contains_key(&edge_from));
+                assert!(!dungeon.boundaries().contains_key(&edge_to));
                 for (from, to) in [(from, to), (to, from)] {
                     let link = LinkId::Neighbor(from, to);
                     let mut player = lower.try_preview_at(from).unwrap();
@@ -82,7 +90,11 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
             }
             assert_eq!(map.floors().len(), 3);
             assert_eq!(map.links().len(), 4, "{middle}, smooth={smooth}");
-            assert!(map.boundaries().is_empty());
+            assert_eq!(map.boundaries().len(), 8);
+            assert!(map
+                .boundaries()
+                .iter()
+                .all(|b| b.boundary.kind == BoundaryKind::Wall));
             assert!(map.obstructed_floors().is_empty());
             assert_eq!(map.dimensions().center(cell(1, middle))[1], middle_y);
             assert_eq!(map.dimensions().center(cell(2, 100))[1], 2.5);
@@ -116,8 +128,8 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
             .into_iter()
             .enumerate()
             {
-                assert!(!map.generated_walls().contains_key(&low.edge(Side::East)));
-                assert!(!map.generated_walls().contains_key(&high.edge(Side::West)));
+                assert!(!dungeon.boundaries().contains_key(&low.edge(Side::East)));
+                assert!(!dungeon.boundaries().contains_key(&high.edge(Side::West)));
                 let up = map.walk_route(LinkId::Neighbor(from, to)).unwrap();
                 let down = map.walk_route(LinkId::Neighbor(to, from)).unwrap();
                 // Independent authored geometry: centers x=1,3,5; shared faces x=2,4;
@@ -144,7 +156,7 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
                 assert!(down.points().iter().eq(expected.iter().rev()));
             }
             for edge in [cell(0, 0).edge(Side::West), cell(2, 100).edge(Side::East)] {
-                assert!(map.generated_walls().contains_key(&edge));
+                assert_eq!(dungeon.boundaries()[&edge].kind, BoundaryKind::Wall);
             }
 
             let mut player = map.try_preview_at(A).unwrap();
@@ -171,15 +183,17 @@ fn ordinary_painted_steps_and_ramps_walk_each_neighbor_both_ways() {
 }
 
 #[test]
-fn direct_one_unit_and_first_hundredth_above_limit_keep_their_auto_walls() {
+fn direct_one_unit_and_first_hundredth_above_limit_keep_their_explicit_walls() {
     for ticks in [71, 100] {
         for smooth in [false, true] {
-            let map = painted_pair(ticks, smooth).compile();
+            let dungeon = explicit_perimeter::with_perimeter(&painted_pair(ticks, smooth), 70);
+            let map = dungeon.compile();
+            assert_eq!(map.boundaries().len(), 8);
             assert!(map.links().is_empty());
             assert!(map.ramps().is_empty());
             assert!(map.step_risers().is_empty());
             for edge in [cell(0, 0).edge(Side::East), cell(1, ticks).edge(Side::West)] {
-                assert!(map.generated_walls().contains_key(&edge));
+                assert_eq!(dungeon.boundaries()[&edge].kind, BoundaryKind::Wall);
             }
             for (from, to) in [(A, B), (B, A)] {
                 let mut player = map.try_preview_at(from).unwrap();
@@ -221,10 +235,13 @@ fn authored_wall_on_either_face_is_preserved_and_removes_the_ordinary_link() {
                 panic!("one front");
             };
             assert_eq!((front.min, front.max), ([2., 0., 0.], [2., 1.75, 2.]));
-            // One authored wall suppresses a duplicate Auto Wall on either face.
-            for edge in [cell(0, 0).edge(Side::East), cell(1, 70).edge(Side::West)] {
-                assert!(!map.generated_walls().contains_key(&edge));
-            }
+            // An ordinary compile never creates another record on the opposite face.
+            let other_edge = if node == A {
+                cell(1, 70).edge(Side::West)
+            } else {
+                cell(0, 0).edge(Side::East)
+            };
+            assert!(!dungeon.boundaries().contains_key(&other_edge));
             for (from, to) in [(A, B), (B, A)] {
                 let mut player = map.try_preview_at(from).unwrap();
                 let link = LinkId::Neighbor(from, to);
@@ -283,7 +300,7 @@ fn subdivisions_do_not_move_the_front_or_the_route_of_a_step() {
 fn admitted_step_or_ramp_can_still_be_blocked_by_a_roof_between_clear_centers() {
     let roof = SurfaceId(1);
     for smooth in [false, true] {
-        let dungeon = painted_pair(70, smooth);
+        let dungeon = explicit_perimeter::with_perimeter(&painted_pair(70, smooth), 70);
         let clear = dungeon.compile();
         let sheltered = dungeon
             .edited(&[
@@ -301,7 +318,7 @@ fn admitted_step_or_ramp_can_still_be_blocked_by_a_roof_between_clear_centers() 
             .compile();
         for edge in [cell(0, 0).edge(Side::East), cell(1, 70).edge(Side::West)] {
             // The graph admits the edge even though the physical sweep hits a roof.
-            assert!(!sheltered.generated_walls().contains_key(&edge));
+            assert!(sheltered.boundaries().iter().all(|b| b.edge != edge));
         }
         let cause = Obstruction::Surface(SurfaceRef::Custom(roof));
         for (from, to) in [(A, B), (B, A)] {

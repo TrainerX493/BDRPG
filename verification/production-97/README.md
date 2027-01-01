@@ -33,9 +33,11 @@ The signed law [FC-SET1](../first-contact-visit-order-162/laws/FC-SET1.md) says 
 
 **Whole maps.** [`authored_maps_match_the_first_contact_model`](../../tests/bend_models.rs) works out every solid, its order and every route from the authored records, and compares what the compiled map says: which floors can't be stood on and why, which neighbors are linked, each walk's verdict and route, each Portal's verdict, and one Preview step for each link between neighbors. Of a contact it compares only which solid is in the way, because the public API doesn't say on which leg or how far along. No Portal is followed here: [other](../../tests/portal_then_walk.rs) [tests](../../tests/portal_link_identity.rs) do that for single maps. The maps have walls, doors, openings, exterior walls, steps, stacked floors, bodies that just fit, and other surfaces with corners off the grid. On one, surfaces half a millimeter deep touch a body on all four sides. 443 of the maps are [from 2026-12-14](../../docs/reviews/evidence/2026-12-14-i95-contact/kernel/). In 56 of those a body meets a wall and a roof at the same place. Then, the game named the roof in 8 of the 56. Today it names the wall in all of them. #273 fixed that. The test works out for itself that a door's opening [counts from the highest floor joined through it](../../docs/DESIGN-DECISIONS.md). That rule, from 2026-12-28, changed the question for 330 of the 2,003 maps, and the model answered those again.
 
+Since [#167](https://github.com/TrainerX493/BDRPG/issues/167) every wall is a saved record, and `compile` adds none. So the maps that have Auto Wall on have the walls that it paints: one on every side with no floor within reach and nothing on it yet. The test works them out for itself, and checks that the compiled map has the sides that were painted and no others. It also compiles each map and each valid plan again with the setting changed, and nothing else may change. In a tie, all walls and doors now come in the order of where they are, before the floors. That changed the question for 506 maps on 2026-12-31. The model answered them again: 286 answers read differently, only in the solid that they name, and no leg and no distance changed.
+
 **The same maps with finer subdivisions.** A map's subdivisions say how finely surfaces can be placed inside a Tile Space. [`finer_subdivisions_change_no_answer`](../../tests/bend_models.rs) compiles these maps again with 15 and 19 times as many, 2,531 maps in all, without those that are too far out for it or would need more subdivisions than a map can have. Nothing moves, only the unit of the question changes. So the model's answers stay the same, but for the distances, which this test doesn't read. The generated maps themselves leave out some numbers of subdivisions, such as 30 with 2,000 mm. The game [used to round](#known-difference) with those. The maps still leave them out, so that no pinned answer changes.
 
-**Links.** [`compiled_links_match_the_plan_model`](../../tests/bend_models.rs) compares the editor's own `Dungeon::compile()` with the model at a reach of 70: the default limit of 0.7 Elevation, with heights in ticks. The older comparison has whole levels and sets the limit itself. The list has to match in order, with each door's ID and each repeated Portal. The size of a level, the stored step size, exterior walls and Smooth uphill vary, and must not matter. Some plans are at the ends of the grid and of the Elevation range, and 157 are invalid. The first 70 are the two floors and five walls of the signed [reciprocity law](../ordinary-reciprocity-162/laws/SPEC.md), at 14 rises.
+**Links.** [`compiled_links_match_the_plan_model`](../../tests/bend_models.rs) compares the editor's own `Dungeon::compile()` with the model at a reach of 70: the default limit of 0.7 Elevation, with heights in ticks. The older comparison has whole levels and sets the limit itself. The list has to match in order, with each door's ID and each repeated Portal. The size of a level, the stored step size, Auto Wall with its exterior walls, and Smooth uphill vary, and must not matter. Some plans are at the ends of the grid and of the Elevation range, and 157 are invalid. The first 70 are the two floors and five walls of the signed [reciprocity law](../ordinary-reciprocity-162/laws/SPEC.md), at 14 rises.
 
 **Headings.** [`every_painted_continuation_matches_the_heading_model`](../../src/workshop_abi.rs) asks all 1,048,576 questions: 16 headings and 65,536 sets of exits. This check is complete, not a sample. The Node tests already compare the half without an exit straight ahead with the Workshop's old rule, in the browser build. The model says that only the five exits up to two places away matter, and `headings.bend` checked that on every set too. Only the Browser Workshop uses this rule. The editor and its Preview don't.
 
@@ -81,7 +83,7 @@ Each of these changes to the Rust code, made alone, fails the new check named. "
 | Entry distances rounded to fewer digits | scenes, and maps for the coarser rounding |
 | Floors before walls, or other surfaces before floors | maps |
 | No lintel over a door, one that starts at the floor, a wall off its line or too low, or some walls missing | maps |
-| Exterior walls where there is a wall or door already | maps |
+| A wall that nobody painted, on an outer side of a map with Auto Wall on, as before #167 | maps |
 | Corners on half millimeters rounded, as before #273 | maps |
 | The edges of Tile Spaces rounded, [as before the fix](../../docs/reviews/evidence/2026-12-25-i97-tile-edges/README.md): of floors and surfaces, or where a step rises | maps |
 | A Custom Surface less than 1 mm deep becomes 1 mm deep | maps, only |
@@ -102,18 +104,18 @@ No test notices three of the changes. By reading the code, they change no answer
 
 Each of these changes to a signed model, made alone in a copy, changes that many lines of the model's answers. The numbers don't say how often the game was seen to disagree. For each of the 17, the changed answers took the place of the pinned ones once, and every test that reads them failed at the first line that it noticed.
 
-On a route, the scenes test notices a change to any part of a contact. For a standing body it notices only another source or rank, or no contact. The maps test notices only another solid, or none. With the distance always 0, 561 of the 1,255 changed maps name another solid, and that test can't see the change in the others. The numbers of maps were counted again on 2026-12-28, when 330 maps got new answers.
+On a route, the scenes test notices a change to any part of a contact. For a standing body it notices only another source or rank, or no contact. The maps test notices only another solid, or none. With the distance always 0, 561 of the 1,256 changed maps name another solid, and that test can't see the change in the others. The numbers of maps were counted again on 2026-12-28, when 330 maps got new answers, and on 2026-12-31, when 506 got new questions.
 
 | Change | Lines that change |
 | --- | --- |
 | Of two equal contacts, the later solid wins | 1,327 of 3,002 scenes, 775 of 2,003 maps |
-| Touching a solid's low side counts | 1,961 scenes, 847 maps |
-| Touching its high side counts | 2,190 scenes, 1,795 maps |
-| The distance is always 0 | 1,498 scenes, 1,255 maps |
+| Touching a solid's low side counts | 1,961 scenes, 826 maps |
+| Touching its high side counts | 2,190 scenes, 1,780 maps |
+| The distance is always 0 | 1,498 scenes, 1,256 maps |
 | The body has no width | 1,872 scenes, 1,520 maps |
-| The body has no height | 1,734 scenes, 1,395 maps |
-| Contacts on different legs are compared by distance only | 909 scenes, 793 maps |
-| Only the first solid counts | 1,959 scenes, 1,595 maps |
+| The body has no height | 1,734 scenes, 1,366 maps |
+| Contacts on different legs are compared by distance only | 909 scenes, 805 maps |
+| Only the first solid counts | 1,959 scenes, 1,598 maps |
 | The reach leaves out its limit | 309 of 2,000 plans |
 | Only the lower side's wall counts | 160 plans |
 | The upper side's door wins | 59 plans |
@@ -122,7 +124,7 @@ On a route, the scenes test notices a change to any part of a contact. For a sta
 | The turn limit is left out, the first of two near exits wins, or a wanted exit isn't preferred | all 16 headings |
 | Turns don't wrap past north | 4 headings |
 
-The same programs built as native code with `bend -o` and clang 18 gave the same four files, byte for byte. That was at `177dec5`. `maps.txt` has 330 new answers since then, from `bend` itself and not from native code. The other files are as they were.
+The same programs built as native code with `bend -o` and clang 18 gave the same four files, byte for byte. That was at `177dec5`. `maps.txt` has new answers since then, for 330 maps on 2026-12-28 and for 506 on 2026-12-31, from `bend` itself and not from native code. The other files are as they were.
 
 ### Pinned files
 

@@ -82,7 +82,6 @@ fn check_directional_walk(
     assert_eq!(map.dimensions(), dims);
     assert_eq!(map.floors(), authored.floors());
     assert_eq!(map.floors().len(), 3);
-    assert!(map.generated_walls().is_empty());
     assert_eq!(map.boundaries().len(), usize::from(has_wall));
     if has_wall {
         let actual = &map.boundaries()[0];

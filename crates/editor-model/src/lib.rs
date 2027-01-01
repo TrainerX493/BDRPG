@@ -1,6 +1,7 @@
 //! Editing decisions for the native editor, kept free of rendering and windowing.
 #![cfg(not(target_family = "wasm"))]
 
+mod auto_walls;
 mod clipboard;
 mod fill;
 mod stroke;
@@ -31,6 +32,7 @@ use bdrpg::navigation::{CompiledMap, FollowError, LinkId, Obstruction, Travel, T
 use bdrpg::project::{Binding, Found, MapEditError, MapId, Project, ProjectMap};
 use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use bdrpg::storage::{SaveError, SaveReport};
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
@@ -510,13 +512,22 @@ impl Session {
         if stroke.exhausted_at.is_some() {
             return Some(EditError::IdExhausted);
         }
-        // Only a move can still be refused, by the side it would land on.
-        let edits = stroke.edits();
+        let map = self.map().dungeon();
+        let edits = match auto_walls::normalize_floor_moves(map, stroke.edits()) {
+            Ok(edits) => edits,
+            Err(error) => return Some(error),
+        };
+        // A floor edit can also run out of automatic Wall IDs. Avoid staging
+        // a map on ordinary hover when there are certainly enough free IDs.
+        if auto_walls::may_exhaust(map, &edits) {
+            return auto_walls::edits(map, &edits).err();
+        }
+        // Otherwise only a move can still be refused, by the side it would land on.
         let moves = |edit: &Edit| matches!(edit, Edit::MoveFloorElevations(..));
         if !edits.iter().any(moves) {
             return None;
         }
-        self.map().dungeon().edited(edits).err()
+        map.edited(&edits).err()
     }
 
     pub fn preview_stroke(&self, at: Point) -> Option<Stroke> {
@@ -631,10 +642,28 @@ impl Session {
             }
         }
         edits.extend(painted.into_iter().map(|id| Edit::PaintFinish(id, finish)));
+        let map = self.map().dungeon();
+        let target = RejectionTarget::for_batch(map, &edits);
+        let plan = auto_walls::normalize_floor_moves(map, &edits).and_then(|normalized| {
+            let boundaries = auto_walls::edits(map, &normalized)?;
+            Ok((normalized, boundaries))
+        });
+        match plan {
+            Ok((Cow::Owned(normalized), boundaries)) => {
+                edits = normalized;
+                edits.extend(boundaries);
+            }
+            Ok((Cow::Borrowed(_), boundaries)) => edits.extend(boundaries),
+            Err(error) => {
+                let error = MapEditError::Edit(error);
+                self.rejection = Some(Rejection { error, target });
+                return Err(error);
+            }
+        }
         self.commit(&edits)
     }
 
-    /// Turn the map's generated exterior walls on or off. Returns whether it made a new revision.
+    /// Set Auto Wall for future floor edits; existing boundaries do not change.
     pub fn set_exterior_walls(&mut self, enabled: bool) -> Result<bool, MapEditError> {
         if self.map().dungeon().exterior_walls() == enabled {
             return Ok(false);
@@ -826,7 +855,22 @@ impl Session {
     pub fn remove(&mut self, removal: &Removal) -> Result<bool, RemoveError> {
         self.check_removal(removal)?;
         self.cancel_stroke();
-        self.commit(removal.edits()).map_err(RemoveError::Edit)
+        // Selection removal uses the same exposed-side rule as Erase. The
+        // confirmation still describes the exact selected records and losses;
+        // the additional walls are derived only on the confirmed revision.
+        let mut edits = removal.edits().to_vec();
+        match auto_walls::removal_edits(self.map().dungeon(), &edits) {
+            Ok(boundaries) => edits.extend(boundaries),
+            Err(error) => {
+                let error = MapEditError::Edit(error);
+                self.rejection = Some(Rejection {
+                    error,
+                    target: RejectionTarget::for_batch(self.map().dungeon(), &edits),
+                });
+                return Err(RemoveError::Edit(error));
+            }
+        }
+        self.commit(&edits).map_err(RemoveError::Edit)
     }
 
     /// Copy the selection, then remove it as one transaction. Nothing is copied when the

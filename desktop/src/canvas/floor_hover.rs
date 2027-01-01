@@ -350,7 +350,7 @@ mod tests {
     fn label(session: &Session, at: (f32, f32), ticks: i32) -> Option<String> {
         let brush = Elevation::from_tenths(ticks).unwrap();
         let mut plan = Plan::default();
-        plan.rebuild(session, brush, true, false);
+        plan.rebuild(session, brush, true);
         plan.hover_label(session, at, brush)
     }
 

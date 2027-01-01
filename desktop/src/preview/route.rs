@@ -105,9 +105,6 @@ fn obstruction(cause: Obstruction) -> Value {
         Obstruction::AuthoredBoundary(edge, id) => json!({
             "kind": "boundary", "id": id, "endpoints": edge.endpoints(), "level": crate::capture::elevation(edge.level())
         }),
-        Obstruction::GeneratedWall(edge) => json!({
-            "kind": "generated_wall", "endpoints": edge.endpoints(), "level": crate::capture::elevation(edge.level())
-        }),
         Obstruction::Surface(owner) => json!({"kind": "surface", "owner": owner}),
     }
 }

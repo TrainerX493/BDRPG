@@ -23,11 +23,11 @@ use bdrpg::dungeon::{
 use bdrpg::layout::{Anchor, AnchorId, LayoutEdit, LayoutRecords, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
 use bdrpg::project::{MapEditError, MapId, Project};
-use bdrpg::spatial::{Cell, Elevation, Side};
+use bdrpg::spatial::{Cell, Edge, Elevation, Side};
 use common::TestDir;
 use editor_model::{
     BrushShape, CellRect, Dependents, FillError, FillMode, Filter, Levels, PasteError, Removal,
-    RemoveError, Selection, Session, Tool,
+    RemoveError, Selection, Session, SideState, Tool,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -153,6 +153,11 @@ impl Line {
         [(x, z), if west { (x, z + 1) } else { (x + 1, z) }]
     }
 
+    fn read(edge: Edge) -> Self {
+        let ends = edge.endpoints().map(|[x, z]| (x as i32, z as i32));
+        Self::between(ends, edge.level().tenths())
+    }
+
     fn between([a, b]: [(i32, i32); 2], level: i32) -> Self {
         let (x, z) = a.min(b);
         let west = a.0 == b.0;
@@ -165,6 +170,16 @@ enum Kind {
     Wall,
     Door,
     Opening,
+}
+
+impl Kind {
+    fn read(kind: BoundaryKind) -> Self {
+        match kind {
+            BoundaryKind::Wall => Self::Wall,
+            BoundaryKind::Door => Self::Door,
+            BoundaryKind::Opening => Self::Opening,
+        }
+    }
 }
 
 /// A new record, until the reference has seen which ID the editor gave it.
@@ -203,13 +218,27 @@ struct Moved {
     apart: usize,
     /// Sides of a painted floor with more than one way to pair up.
     choices: usize,
+    /// Walls that went because they met a door or an opening, or a wall with a lower number.
+    gave_way: [usize; 2],
+    walls: Walls,
+}
+
+/// What a change of floors did to the walls around them.
+#[derive(Default)]
+struct Walls {
+    /// Those that went, and how many of them stood towards more than one near floor.
+    opened: usize,
+    stacked: usize,
+    new: usize,
+    /// Sides that would have got one, but were picked to be removed.
+    left_open: usize,
 }
 
 /// Why a Floor stroke is refused.
 #[derive(Debug)]
 enum Refusal {
     Ambiguous(Place),
-    /// The places where two sides would meet.
+    /// The places where two doors or openings would meet.
     SideTaken(Vec<Line>),
 }
 
@@ -237,16 +266,7 @@ impl Authored {
             sides: map
                 .boundaries()
                 .iter()
-                .map(|(edge, side)| {
-                    let ends = edge.endpoints().map(|[x, z]| (x as i32, z as i32));
-                    let kind = match side.kind {
-                        BoundaryKind::Wall => Kind::Wall,
-                        BoundaryKind::Door => Kind::Door,
-                        BoundaryKind::Opening => Kind::Opening,
-                    };
-                    let line = Line::between(ends, edge.level().tenths());
-                    (line, (side.id.0, kind))
-                })
+                .map(|(&edge, side)| (Line::read(edge), (side.id.0, Kind::read(side.kind))))
                 .collect(),
             portals: map
                 .transitions()
@@ -294,9 +314,89 @@ impl Authored {
             });
     }
 
+    /// Without the walls that this leaves room for: see [`Self::clear_away`].
     fn erase(&mut self, gone: impl Fn(Place) -> bool) {
         self.floors.retain(|&at, _| !gone(at));
         self.drop_orphans();
+    }
+
+    /// Erase floors and the sides that were picked with them. With Auto Wall on, what stays gets a
+    /// wall where it had a floor within reach and now has none, but not on a picked side.
+    fn clear_away(&mut self, gone: impl Fn(Place) -> bool, picked: &BTreeSet<Line>) -> Walls {
+        let before = self.clone();
+        self.sides.retain(|line, _| !picked.contains(line));
+        self.erase(gone);
+        self.walls(&before, |at| at, &BTreeSet::new(), picked)
+    }
+
+    /// The floors in the next cell on a side that are within reach of this one.
+    fn near(&self, at: Place, side: Side) -> Vec<Place> {
+        let (x, z, level) = step(at, side);
+        let floors = self.floors.keys().copied();
+        let near = floors.filter(|to| (to.0, to.1) == (x, z) && (to.2 - level).abs() <= REACH);
+        near.collect()
+    }
+
+    /// The walls after floors came, went or moved. `now` says where a floor of `before` is, and
+    /// `changed` holds the places of the new and the moved ones.
+    ///
+    /// Wherever one of these is newly within reach of a floor beside it, the wall on either side
+    /// goes, also with several floors above each other there. Doors and openings stay. With Auto
+    /// Wall on, a side with no floor within reach and nothing on it gets a wall, if its floor is new
+    /// or moved, or had a floor within reach there before.
+    fn walls(
+        &mut self,
+        before: &Self,
+        now: impl Fn(Place) -> Place,
+        changed: &BTreeSet<Place>,
+        picked: &BTreeSet<Line>,
+    ) -> Walls {
+        let was: BTreeMap<_, _> = before.floors.keys().map(|&at| (now(at), at)).collect();
+        let mut open = BTreeMap::new();
+        for &at in changed {
+            for side in Side::ALL {
+                let near = self.near(at, side);
+                for &to in &near {
+                    // Floors only move up or down, so two that were side by side still are.
+                    let old = was.get(&at).zip(was.get(&to));
+                    if old.is_some_and(|(a, b)| (a.2 - b.2).abs() <= REACH) {
+                        continue;
+                    }
+                    let lines = [Line::beside(at, side), Line::beside(to, side.opposite())];
+                    for line in lines {
+                        *open.entry(line).or_insert(false) |= near.len() > 1;
+                    }
+                }
+            }
+        }
+        let mut new = BTreeSet::new();
+        for &at in self.floors.keys().filter(|_| self.outer_walls) {
+            for side in Side::ALL {
+                let line = Line::beside(at, side);
+                let ours = changed.contains(&at) || !before.near(at, side).is_empty();
+                if ours && self.near(at, side).is_empty() && !self.sides.contains_key(&line) {
+                    new.insert(line);
+                }
+            }
+        }
+        let mut walls = Walls::default();
+        self.sides.retain(|line, side| {
+            let Some(&stack) = open.get(line).filter(|_| side.1 == Kind::Wall) else {
+                return true;
+            };
+            walls.opened += 1;
+            walls.stacked += usize::from(stack);
+            false
+        });
+        for line in new {
+            if picked.contains(&line) {
+                walls.left_open += 1;
+            } else {
+                self.sides.insert(line, (NEW, Kind::Wall));
+                walls.new += 1;
+            }
+        }
+        walls
     }
 
     /// The floors that one here can share a finish with, whatever wall is between them: on each
@@ -331,7 +431,9 @@ impl Authored {
 
     /// Paint Floor over an area. A floor that is the only one near enough to its cell's new
     /// height moves there, with the sides that no other floor holds. Its finishes stay with it.
-    /// Then every floor in the area gets the brush's finish, also one that was there already.
+    /// Where two sides meet, a door or an opening stays before a wall, and of two walls the one with
+    /// the lower number. Then every floor in the area gets the brush's finish, also one that was
+    /// there already.
     fn paint(&mut self, area: Area, level: i32, finish: Finish) -> Result<Moved, Refusal> {
         let before = self.clone();
         let mut moves = BTreeMap::new();
@@ -376,24 +478,40 @@ impl Authored {
             });
             choices += near.count() - self.neighbors(at).count();
         }
-        let (mut taken, mut sides, mut left) = (Vec::new(), 0, 0);
+        let (mut sides, mut left) = (0, 0);
+        // What each side ends up with, before one of them stays.
+        let mut meet: BTreeMap<_, Vec<_>> = BTreeMap::new();
         for (&line, &side) in &before.sides {
             let holders = line.places();
             let holders = holders.iter().filter(|at| before.floors.contains_key(at));
             let going = holders.clone().filter(|at| moves.contains_key(at)).count();
             if going == holders.count() {
-                let to = Line { level, ..line };
-                self.sides.remove(&line);
-                if before.sides.contains_key(&to) || self.sides.insert(to, side).is_some() {
-                    taken.push(to);
-                }
+                meet.entry(Line { level, ..line }).or_default().push(side);
                 sides += 1;
             } else {
+                meet.entry(line).or_default().push(side);
                 left += going;
             }
         }
+        let (mut taken, mut gave_way) = (Vec::new(), [0, 0]);
+        self.sides.clear();
+        for (line, mut there) in meet {
+            there.sort_by_key(|&(number, kind)| (kind == Kind::Wall, number));
+            let walls = there.iter().filter(|side| side.1 == Kind::Wall).count();
+            if there.len() - walls > 1 {
+                taken.push(line);
+            }
+            gave_way[usize::from(walls == there.len())] += there.len() - 1;
+            self.sides.insert(line, there[0]);
+        }
         if taken.is_empty() {
+            let painted = area.cells().map(|(x, z)| (x, z, level));
+            let changed = painted.filter(|at| !before.floors.contains_key(at));
+            let changed = changed.collect();
+            let walls = self.walls(&before, now, &changed, &BTreeSet::new());
             Ok(Moved {
+                gave_way,
+                walls,
                 floors: moves.len(),
                 sides,
                 left,
@@ -435,7 +553,9 @@ impl Authored {
         }
         match drag.brush {
             Tool::Floor => return self.paint(area, level, drag.finish).map(Some),
-            Tool::Erase => self.erase(|at| at.2 == level && area.holds(at)),
+            Tool::Erase => {
+                self.clear_away(|at| at.2 == level && area.holds(at), &BTreeSet::new());
+            }
             Tool::Wall => self.outline(lines, Some(Kind::Wall)),
             Tool::Opening => self.outline(lines, Some(Kind::Opening)),
             Tool::Clear => self.outline(lines, None),
@@ -451,7 +571,7 @@ impl Authored {
 
     /// Fill from a cell: erase what is joined to its floor, or paint the empty pocket that it
     /// is in. None where that reaches outside.
-    fn fill(&mut self, seed: Place, mode: FillMode, finish: Finish) -> Option<()> {
+    fn fill(&mut self, seed: Place, mode: FillMode, finish: Finish) -> Option<Walls> {
         let level = seed.2;
         let floors: BTreeSet<_> = self.floors.keys().filter(|at| at.2 == level).collect();
         if floors.contains(&seed) {
@@ -460,11 +580,11 @@ impl Authored {
                 let shut = wall.is_some_and(|wall| wall.1 != Kind::Opening);
                 floors.contains(&step(at, side)) && !(shut && mode == FillMode::BoundaryAware)
             });
-            self.erase(|at| match mode {
+            let gone = |at: Place| match mode {
                 FillMode::AllMatching => at.2 == level,
                 _ => joined.contains(&at),
-            });
-            return Some(());
+            };
+            return Some(self.clear_away(gone, &BTreeSet::new()));
         }
         // Every floor is well inside this, even one from a copy laid down at the far corner of the
         // widest place for a paste.
@@ -488,12 +608,13 @@ impl Authored {
         } else {
             flood(seed, |at, side| empty(step(at, side)))
         };
+        let before = self.clone();
         let new = pocket.iter().map(|&at| (at, (NEW, false)));
         self.floors.extend(new);
-        for at in pocket {
+        for &at in &pocket {
             self.finish(at, finish);
         }
-        Some(())
+        Some(self.walls(&before, |at| at, &pocket, &BTreeSet::new()))
     }
 
     fn found(&self, picked: Picked, active: i32) -> Found {
@@ -513,15 +634,15 @@ impl Authored {
         }
     }
 
-    fn remove(&mut self, found: &Found) {
-        self.sides.retain(|line, _| !found.sides.contains(line));
-        self.erase(|at| found.floors.contains(&at));
+    fn remove(&mut self, found: &Found) -> Walls {
+        self.clear_away(|at| found.floors.contains(&at), &found.sides)
     }
 
     /// What goes beyond what was picked when it is removed. A cut keeps some portals.
     fn losses(&self, found: &Found, picked: Picked, cut: bool) -> Dependents {
         let mut after = self.clone();
-        after.remove(found);
+        after.sides.retain(|line, _| !found.sides.contains(line));
+        after.erase(|at| found.floors.contains(&at));
         let gone = |id| found.floors.iter().any(|at| self.floors[at].0 == id);
         let stays = |line: &&Line| line.places().iter().any(|at| after.floors.contains_key(at));
         Dependents {
@@ -542,7 +663,8 @@ impl Authored {
         }
     }
 
-    /// Lay a copy down. None when any part of it can't go there.
+    /// Lay a copy down. None when any part of it can't go there. A side that is there already
+    /// stays, if it is the same or if only a wall was copied.
     fn paste(&mut self, clip: &Clip, (x, z): (i32, i32), level: i32) -> Option<()> {
         let place = |(dx, dz, rise): Place| (x + dx, z + dz, level + rise);
         for &(at, smooth) in &clip.floors {
@@ -564,7 +686,8 @@ impl Authored {
             };
             let held = line.places().iter().any(|at| self.floors.contains_key(at));
             let there = self.sides.entry(line).or_insert((NEW, kind)).1;
-            if !editable(line.level) || !held || there != kind {
+            let stays = there == kind || kind == Kind::Wall;
+            if !editable(line.level) || !held || !stays {
                 return None;
             }
         }
@@ -1328,6 +1451,18 @@ impl Editor {
         Outcome::Changed
     }
 
+    /// The walls that a change of floors brought have their numbers in the order of where they
+    /// are, not of how the drag went: west to east, then north to south, then a west side before a
+    /// north side, then upwards.
+    fn walls_in_order(&mut self, used: u64, note: &'static str) {
+        let sides = self.map().sides.iter().filter(|(_, side)| side.0 > used);
+        let new = sides.map(|(line, side)| ((line.x, line.z, !line.west, line.level), side.0));
+        let new: BTreeMap<_, _> = new.collect();
+        let numbers = new.values().copied();
+        assert!(numbers.eq(used + 1..=used + new.len() as u64), "{new:?}");
+        self.note(note, new.len());
+    }
+
     fn go_to(&mut self, level: i32) {
         self.level = level;
         self.session.elevation = elevation(level);
@@ -1447,15 +1582,19 @@ impl Editor {
                     assert!(matches!(said, Err(FillError::Elevation)), "{said:?}");
                     return Refused("read-only elevation");
                 }
-                if next.fill(seed, mode, finish).is_none() {
+                let Some(walls) = next.fill(seed, mode, finish) else {
                     assert!(matches!(said, Err(FillError::Unenclosed)), "{said:?}");
                     return Refused("no pocket");
-                }
+                };
                 let grew = next.floors.len() > self.map().floors.len();
                 self.note("pockets filled", usize::from(grew));
                 let painted = grew && next.finishes != self.map().finishes;
                 self.note("finishes filled", usize::from(painted));
-                self.edit(next, &[], Ok(said.unwrap()))
+                self.note("walls opened to a pocket", walls.opened);
+                let used = self.here().used[1];
+                let outcome = self.edit(next, &[], Ok(said.unwrap()));
+                self.walls_in_order(used, "walls after a Fill that erases");
+                outcome
             }
             Command::WallHeight(id, mm) => {
                 let said = self.session.set_wall_height(id, mm);
@@ -1544,6 +1683,7 @@ impl Editor {
                 Unchanged
             }
             Command::Paste((x, z)) => {
+                let shown = self.session.placement((x.into(), z.into()));
                 let said = self.session.paste((x.into(), z.into()));
                 self.drag = None;
                 let Some(clip) = self.clip.clone() else {
@@ -1554,7 +1694,8 @@ impl Editor {
                     assert!(matches!(said, Err(PasteError::Blocked(_))), "{said:?}");
                     return Refused("no room");
                 }
-                let place = |at: Place| (x + at.0, z + at.1, self.level + at.2);
+                let level = self.level;
+                let place = |at: Place| (x + at.0, z + at.1, level + at.2);
                 let portals = clip.portals.iter().map(|&(a, b)| (place(a), place(b)));
                 let portals: Vec<_> = portals.collect();
                 self.note("portals pasted", portals.len());
@@ -1566,6 +1707,31 @@ impl Editor {
                 self.note("finishes pasted", clip.finishes.len());
                 let requests = clip.floors.iter().filter(|(_, smooth)| *smooth);
                 self.note("older ramp requests pasted", requests.count());
+                let placed = |line: Line| {
+                    let (x, z, level) = place((line.x, line.z, line.level));
+                    Line {
+                        x,
+                        z,
+                        level,
+                        ..line
+                    }
+                };
+                let sides = clip.sides.iter().map(|&(line, kind)| (placed(line), kind));
+                let left_out = sides
+                    .clone()
+                    .filter(|(line, kind)| next.sides[line].1 != *kind);
+                self.note("walls left out at a door or an opening", left_out.count());
+                // The preview shows what will be there, and whether it's there already.
+                let expected = sides.map(|(line, _)| {
+                    let there = self.map().sides.contains_key(&line);
+                    let state = [SideState::New, SideState::Kept][usize::from(there)];
+                    (line, (next.sides[&line].1, state))
+                });
+                let shown = shown.unwrap().boundaries.into_iter();
+                let shown =
+                    shown.map(|(edge, kind, state)| (Line::read(edge), (Kind::read(kind), state)));
+                let expected: BTreeMap<_, _> = expected.collect();
+                assert_eq!(shown.collect::<BTreeMap<_, _>>(), expected);
                 self.edit(next, &portals, Ok(said.unwrap()))
             }
             Command::Ask(picked) => {
@@ -1626,8 +1792,15 @@ impl Editor {
                     self.note("portals cut", portals);
                     self.note("finishes cut", finishes);
                 }
-                next.remove(&asked.found);
-                self.edit(next, &[], Ok(said.unwrap()))
+                let walls = next.remove(&asked.found);
+                self.note("picked sides left open", walls.left_open);
+                let used = self.here().used[1];
+                let outcome = self.edit(next, &[], Ok(said.unwrap()));
+                self.walls_in_order(
+                    used,
+                    ["walls after Delete", "walls after Cut"][usize::from(cut)],
+                );
+                outcome
             }
             Command::Undo | Command::Redo => self.travel(matches!(command, Command::Undo)),
             Command::Save => {
@@ -1654,6 +1827,10 @@ impl Editor {
                 self.note("floors moved", moved.floors);
                 self.note("sides moved", moved.sides);
                 self.note("sides left", moved.left);
+                self.note("walls that met a door or an opening", moved.gave_way[0]);
+                self.note("walls that met a lower number", moved.gave_way[1]);
+                self.note("walls opened", moved.walls.opened);
+                self.note("walls opened to a stack", moved.walls.stacked);
             }
             Err(Refusal::Ambiguous((x, z, _))) => {
                 let level = elevation(drag.level);
@@ -1665,13 +1842,19 @@ impl Editor {
                 let Err(MapEditError::Edit(EditError::EdgeOccupied(edge))) = said else {
                     panic!("{said:?}, not one of {lines:?} taken");
                 };
-                let ends = edge.endpoints().map(|[x, z]| (x as i32, z as i32));
-                let named = Line::between(ends, edge.level().tenths());
+                let named = Line::read(edge);
                 assert!(lines.contains(&named), "{named:?} is free");
                 return self.refuse("side taken");
             }
         }
-        self.edit(next, &[], said)
+        let used = self.here().used[1];
+        let outcome = self.edit(next, &[], said);
+        match drag.brush {
+            Tool::Floor => self.walls_in_order(used, "walls around a painted floor"),
+            Tool::Erase => self.walls_in_order(used, "walls after Erase"),
+            _ => {}
+        }
+        outcome
     }
 
     fn travel(&mut self, undo: bool) -> Outcome {
@@ -1941,6 +2124,18 @@ fn everything_came_up(seen: &Seen) {
         "finishes undone",
         "finishes redone",
         "finishes kept on a read-only floor",
+        "walls that met a door or an opening",
+        "walls that met a lower number",
+        "walls opened",
+        "walls opened to a stack",
+        "walls around a painted floor",
+        "walls after Erase",
+        "walls after a Fill that erases",
+        "walls opened to a pocket",
+        "walls after Delete",
+        "walls after Cut",
+        "picked sides left open",
+        "walls left out at a door or an opening",
     ] {
         assert!(seen.notes[rare] > 0, "{rare}");
     }
@@ -1948,7 +2143,7 @@ fn everything_came_up(seen: &Seen) {
 
 #[test]
 fn mixed_edits_on_several_maps_follow_the_rules_at_every_step() {
-    everything_came_up(&replay_all(161..191, 300, |seed| seed == 161));
+    everything_came_up(&replay_all(161..251, 300, |seed| seed == 161));
 }
 
 #[test]

@@ -1,0 +1,13 @@
+diff --git i/tests/edit_batches/replay.rs w/tests/edit_batches/replay.rs
+index ee863e67..1e86adfa 100644
+--- i/tests/edit_batches/replay.rs
++++ w/tests/edit_batches/replay.rs
+@@ -567,7 +567,7 @@ fn classify(result: Result<(), CaseFailure>, expected: Option<&FailureIdentity>)
+         Err(failure) if failure.identity.discrepancy == Discrepancy::HiddenState => {
+             Probe::UnclassifiedState
+         }
+-        Err(failure) if expected == Some(failure.identity.as_ref()) => {
++        Err(failure) if expected.is_some_and(|expected| expected.property == failure.identity.property) => {
+             Probe::SameFailure(failure.observation)
+         }
+         Err(failure) => Probe::OtherFailure(failure.identity),

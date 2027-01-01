@@ -4,6 +4,9 @@
 //! ramp is, both ways. Only real contact closes a way.
 #![cfg(not(target_family = "wasm"))]
 
+#[path = "../fixtures/explicit_perimeter.rs"]
+mod explicit_perimeter;
+
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::layout::{LayoutEdit, Surface, SurfaceId, SurfaceRef};
 use bdrpg::metrics::Dimensions;
@@ -214,7 +217,12 @@ fn random_map(random: &mut Random) -> Dungeon {
         }
     }
     edits.extend(walls);
-    Dungeon::default().edited(&edits).unwrap()
+    let map = Dungeon::default().edited(&edits).unwrap();
+    if map.exterior_walls() {
+        explicit_perimeter::with_perimeter(&map, 70)
+    } else {
+        map
+    }
 }
 
 #[test]
@@ -224,7 +232,7 @@ fn every_link_on_random_maps_with_ramps_and_walls_is_walked_both_ways() {
     for round in 0..1_000 {
         let map = random_map(&mut random).compile();
         assert!(map.obstructed_floors().is_empty(), "{round}");
-        walled += map.boundaries().len() + map.generated_walls().len();
+        walled += map.boundaries().len();
         let sloped: BTreeSet<_> = map.ramps().values().flat_map(|r| [r.from, r.to]).collect();
         for (&id, link) in map.links() {
             assert!(map

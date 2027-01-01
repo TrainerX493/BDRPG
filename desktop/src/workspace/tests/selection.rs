@@ -1,5 +1,6 @@
 //! Selection, copy, cut, delete and paste through the real workspace and shortcuts.
 
+mod custom_surfaces;
 mod modes;
 
 use super::*;
@@ -134,6 +135,62 @@ fn select_hall(h: &mut Harness<'_, Editor>) {
     assert_eq!(h.state().session.tool, Tool::Select);
     let (from, to) = (tile_center(h, 0, 0), tile_center(h, 2, 1));
     drag(h, from, to);
+}
+
+#[test]
+fn automatically_placed_walls_are_selectable_and_floor_only_paste_adds_no_walls() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = elevation_harness(root.path(), 1.);
+    let first = Cell::new(0, 0, 0);
+    let origin = tile_center(&h, first.x, first.z);
+    click(&mut h, origin, PointerButton::Primary);
+    let session = &h.state().session;
+    let before = session.map().dungeon().boundaries().clone();
+    let revision = session.revision();
+    assert_eq!(before.len(), 4);
+    assert!(before.values().all(|wall| wall.kind == BoundaryKind::Wall));
+
+    key(&mut h, Modifiers::COMMAND, egui::Key::M);
+    let at = tile_center(&h, first.x, first.z);
+    drag(&mut h, at, at);
+    let contents = selected(&h).unwrap();
+    assert_eq!(contents.floors.len(), 1);
+    assert_eq!(
+        contents.boundaries,
+        before.keys().copied().collect::<Vec<_>>(),
+    );
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    let session = &h.state().session;
+    let copy = session.clipboard().unwrap();
+    assert_eq!((copy.floors().len(), copy.boundaries().len()), (1, 4));
+    assert!(copy
+        .boundaries()
+        .iter()
+        .all(|side| side.kind == BoundaryKind::Wall));
+    assert_eq!(session.revision(), revision);
+
+    h.get_by_label("Walls, doors, openings").click();
+    h.run();
+    // The filter is captured when the rectangle is chosen.
+    let at = tile_center(&h, first.x, first.z);
+    drag(&mut h, at, at);
+    assert!(selected(&h).unwrap().boundaries.is_empty());
+    key(&mut h, Modifiers::COMMAND, egui::Key::C);
+    assert!(h
+        .state()
+        .session
+        .clipboard()
+        .unwrap()
+        .boundaries()
+        .is_empty());
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    let target = tile_center(&h, 3, 0);
+    click(&mut h, target, PointerButton::Primary);
+    let session = &h.state().session;
+    assert!(session.map().dungeon().exterior_walls());
+    assert!(session.map().dungeon().at(Cell::new(3, 0, 0)).is_some());
+    assert_eq!(session.map().dungeon().boundaries(), &before);
+    assert_eq!(session.revision(), revision + 1);
 }
 
 #[test]
@@ -287,15 +344,17 @@ fn right_click_turns_the_copy_only_while_pasting_and_each_click_is_one_step() {
     assert_eq!(h.state().session.revision(), revision + 1);
     assert_eq!(floors(&h), 12);
     assert!(h.state().canvas.selecting.pasting(), "pasting stays on");
+    h.run();
+    assert_paste_instructions(&h, true);
 
     // The same spot is taken now, so the second click is refused and changes nothing.
     click(&mut h, spot, PointerButton::Primary);
     assert_eq!(h.state().session.revision(), revision + 1);
-    assert!(h
-        .state()
-        .message
-        .as_deref()
-        .is_some_and(|m| m.starts_with("Can't paste there")));
+    let refused = h.state().message.as_deref().unwrap().to_owned();
+    assert!(refused.starts_with("Can't paste there"));
+    h.run();
+    assert_status_text(&h, &refused, true);
+    assert_paste_instructions(&h, false);
 
     let other = tile_center(&h, 10, 0);
     click(&mut h, other, PointerButton::Primary);
@@ -549,15 +608,10 @@ fn no_escape_and_a_click_outside_a_removal_question_keep_every_map_and_redo() {
 #[test]
 fn deleting_a_wall_that_a_kept_floor_shares_asks_first() {
     let root = tempfile::tempdir().unwrap();
-    let (mut h, _, _) = workspace(root.path());
-    // A floor east of the walled tile shares its wall.
-    {
-        let s = &mut h.state_mut().session;
-        s.tool = Tool::Floor;
-        s.begin_stroke((3.5, 0.5));
-        assert!(s.finish_stroke().unwrap());
-    }
-    h.run();
+    // Prepare the already-shared wall explicitly. Ordinary Floor paint of its new
+    // neighbour now auto-joins it, so that cannot prepare this removal fixture.
+    let extra = Edit::Paint(NodeId(7), Cell::new(3, 0, 0));
+    let (mut h, _, _) = workspace_with(root.path(), &[extra]);
     let revision = h.state().session.revision();
     key(&mut h, Modifiers::COMMAND, egui::Key::M);
     let (from, to) = (tile_center(&h, 2, 0), tile_center(&h, 2, 1));
@@ -606,10 +660,122 @@ fn a_paste_that_adds_nothing_says_so_and_changes_nothing() {
     );
     assert_eq!(
         message.as_deref(),
-        Some("Nothing to add there: everything in the copy is already in place")
+        Some("Nothing to add there: existing sides are kept")
     );
     assert_eq!(h.state().session.revision(), revision);
     assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
+}
+
+#[test]
+fn pasting_a_wall_over_door_or_opening_shows_the_retained_side_and_keeps_its_id() {
+    for scale in [1., 1.5] {
+        let root = tempfile::tempdir().unwrap();
+        let door = Boundary {
+            id: BoundaryId(2),
+            kind: BoundaryKind::Door,
+        };
+        let opening = Boundary {
+            id: BoundaryId(3),
+            kind: BoundaryKind::Opening,
+        };
+        let (mut h, _, _) = workspace_scaled(
+            root.path(),
+            &[
+                Edit::SetBoundary(NodeId(1), Side::East, door),
+                Edit::SetBoundary(NodeId(4), Side::East, opening),
+            ],
+            vec2(1366., 768.),
+            scale,
+        );
+        h.state_mut().canvas.selecting.filter.floors = false;
+        key(&mut h, Modifiers::COMMAND, egui::Key::M);
+        let source = tile_center(&h, 2, 0);
+        drag(&mut h, source, source);
+        let contents = selected(&h).unwrap();
+        assert!(contents.floors.is_empty());
+        assert_eq!(contents.boundaries, [Cell::new(2, 0, 0).edge(Side::East)]);
+        key(&mut h, Modifiers::COMMAND, egui::Key::C);
+        let copy = h.state().session.clipboard().unwrap().clone();
+        assert_eq!(copy.boundaries()[0].kind, BoundaryKind::Wall);
+        let before = h.state().session.map().dungeon().clone();
+        let compiled = h.state().session.compiled().clone();
+        let revision = h.state().session.revision();
+        key(&mut h, Modifiers::COMMAND, egui::Key::V);
+        assert!(h.state().canvas.selecting.pasting());
+
+        for (z, retained) in [(0, door), (1, opening)] {
+            let (frame, view) = h.state().canvas.drawn.unwrap();
+            let at = view.to_screen(frame, egui::pos2(1., z as f32 + 0.5));
+            h.input_mut().events.push(Event::PointerMoved(at));
+            h.run();
+            let (frame, view) = h.state().canvas.drawn.unwrap();
+            let a = view.to_screen(frame, egui::pos2(1., z as f32));
+            let b = view.to_screen(frame, egui::pos2(1., z as f32 + 1.));
+            let width = (0.1 * view.zoom).max(2.) * 1.4;
+            let thin = (width * 0.5).max(1.5);
+            let bar = |from: f32, to: f32, width: f32| {
+                egui::Rect::from_two_pos(a.lerp(b, from), a.lerp(b, to))
+                    .expand2(vec2(width / 2., 0.))
+            };
+            let expected = if retained.kind == BoundaryKind::Door {
+                vec![
+                    bar(0., 0.2, width),
+                    bar(0.2, 0.8, thin),
+                    bar(0.8, 1., width),
+                ]
+            } else {
+                vec![bar(0., 1., thin)]
+            };
+            // Witness the real Map View's kept preview mesh, not just the placement's
+            // model tuple. A copied solid Wall must not conceal a retained door or gap.
+            let kept_color = Color32::from_rgb(246, 152, 60).gamma_multiply(0.45);
+            let mut actual: Vec<_> = h
+                .output()
+                .shapes
+                .iter()
+                .flat_map(|s| match &s.shape {
+                    egui::Shape::Mesh(mesh) => mesh
+                        .vertices
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .filter(|quad| quad.iter().all(|v| v.color == kept_color))
+                        .map(|quad| {
+                            quad.iter().fold(egui::Rect::NOTHING, |mut r, v| {
+                                r.extend_with(v.pos);
+                                r
+                            })
+                        })
+                        .collect::<Vec<_>>(),
+                    _ => Vec::new(),
+                })
+                .collect();
+            actual.sort_by(|a, b| a.top().total_cmp(&b.top()));
+            assert_eq!(
+                actual, expected,
+                "{scale}× {:?} ghost must retain its shape",
+                retained.kind
+            );
+            assert!(h.output().shapes.iter().any(|s| matches!(&s.shape,
+                egui::Shape::Text(t) if t.galley.text() == "0° · elevation 0")));
+            click(&mut h, at, PointerButton::Primary);
+            assert_eq!(
+                h.state().message.as_deref(),
+                Some("Nothing to add there: existing sides are kept")
+            );
+            let session = &h.state().session;
+            assert_eq!(
+                session.map().dungeon().boundaries()[&Cell::new(0, z, 0).edge(Side::East)],
+                retained
+            );
+            assert_eq!(session.map().dungeon(), &before);
+            assert_eq!(session.compiled(), &compiled);
+            assert_eq!(session.revision(), revision);
+            assert!(!session.can_undo() && !session.can_redo() && !session.unsaved());
+            assert_eq!(session.clipboard(), Some(&copy));
+            assert!(h.state().canvas.selecting.pasting());
+        }
+    }
 }
 
 #[test]
@@ -667,17 +833,36 @@ fn deleting_a_kept_floors_wall_on_the_selections_edge_asks_first() {
     assert_eq!(h.state().session.map().dungeon().boundaries().len(), 1);
 }
 
+fn assert_status_text(h: &Harness<'_, Editor>, text: &str, visible: bool) {
+    assert_eq!(h.query_by_label(text).is_some(), visible, "{text}");
+    assert_eq!(
+        h.output().shapes.iter().any(|shape| matches!(
+            &shape.shape,
+            egui::Shape::Text(painted) if painted.galley.text() == text
+        )),
+        visible,
+        "painted status: {text}"
+    );
+}
+
+fn assert_paste_instructions(h: &Harness<'_, Editor>, visible: bool) {
+    assert_status_text(h, crate::selection::PASTE_INSTRUCTIONS, visible);
+}
+
 #[test]
 fn paste_again_stops_placing_and_right_click_inspects_without_rotating() {
     let root = tempfile::tempdir().unwrap();
-    let (mut h, _, _) = workspace(root.path());
+    let (mut h, hall, yard) = workspace(root.path());
     select_hall(&mut h);
     key(&mut h, Modifiers::COMMAND, egui::Key::C);
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     assert!(h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, true);
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     assert!(!h.state().canvas.selecting.pasting());
     assert_eq!(h.state().message.as_deref(), Some("Stopped pasting"));
+    assert_status_text(&h, "Stopped pasting", true);
+    assert_paste_instructions(&h, false);
     // The copy stays on the clipboard; a short right-click no longer rotates
     // or opens a palette. P still opens the marking menu, and dismissing it
     // with a click on the map places nothing.
@@ -694,9 +879,83 @@ fn paste_again_stops_placing_and_right_click_inspects_without_rotating() {
     click(&mut h, out, PointerButton::Primary);
     assert!(!h.state().canvas.palette_open());
     assert_eq!(h.state().session.revision(), revision);
-    // A third Ctrl+V places again.
+    // Fresh Paste brings back the hint. Plain Escape, which does not write
+    // a last-action notice, must retire it too.
+    let copy = h.state().session.clipboard().unwrap().clone();
+    let maps = |h: &Harness<'_, Editor>| {
+        let session = &h.state().session;
+        session
+            .project()
+            .maps()
+            .iter()
+            .map(|(&id, map)| {
+                (
+                    id,
+                    map.name.clone(),
+                    map.dungeon().clone(),
+                    session.map_revision(id),
+                    map.can_undo(),
+                    map.can_redo(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let project = maps(&h);
+    let active_height = h.state().session.elevation;
+    let selection = h.state().canvas.selecting.selection(hall);
+    let saved_path = h.state().session.directory().join("project.json");
+    let saved = std::fs::read(&saved_path).unwrap();
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
     assert!(h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, true);
+    key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, false);
+
+    // Subsequent normal map inspection and map changes cannot revive it.
+    let at = tile_center(&h, 0, 1);
+    short_right_at(&mut h, at);
+    assert_eq!(
+        h.state().inspected(),
+        Some(crate::inspect::Target::Tile(NodeId(4)))
+    );
+    assert_paste_instructions(&h, false);
+    h.state_mut().open_from_list(yard);
+    h.run();
+    assert_eq!(h.state().session.map_id(), yard);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, false);
+
+    // Starting again in the other map then choosing a brush or a mode are
+    // deliberate placement cancellations too, not reasons to keep the hint.
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert!(h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, true);
+    key(&mut h, Modifiers::COMMAND, egui::Key::W);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_eq!(h.state().session.tool, Tool::Wall);
+    assert_paste_instructions(&h, false);
+
+    key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert!(h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, true);
+    h.get_by_role_and_label(Role::Button, "Pointer").click();
+    h.run();
+    assert_eq!(h.state().canvas.mode(), crate::canvas::MapMode::Pointer);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, false);
+
+    assert_eq!(h.state().session.tool, Tool::Wall);
+    assert_eq!(h.state().session.elevation, active_height);
+    assert_eq!(h.state().session.orientation(), before);
+    assert_eq!(h.state().session.clipboard(), Some(&copy));
+    assert_eq!(h.state().canvas.selecting.selection(hall), selection);
+    assert_eq!(maps(&h), project);
+    assert_eq!(h.state().session.revision(), revision);
+    assert!(!h.state().session.can_undo());
+    assert!(!h.state().session.can_redo());
+    assert!(!h.state().session.unsaved());
+    assert_eq!(std::fs::read(saved_path).unwrap(), saved);
 }
 
 #[test]
@@ -1731,6 +1990,7 @@ fn marking_menu_every_sector_center_and_edge_at_both_sizes_and_scales() {
 fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste() {
     let root = tempfile::tempdir().unwrap();
     let mut h = pasting_hall(root.path());
+    assert_paste_instructions(&h, true);
     let copy = h.state().session.clipboard().unwrap().clone();
     let original = h.state().session.orientation();
     let rendered_readout = |h: &Harness<'_, Editor>| {
@@ -1776,7 +2036,11 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
     assert!(rendered_readout(&h).is_none());
     assert_eq!(h.state().session.orientation(), rotated);
     assert!(!h.state().canvas.palette_open());
+    radial_frame(&mut h, start + 1.201, vec![]);
+    assert_status_text(&h, "Stopped pasting", true);
+    assert_paste_instructions(&h, false);
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert_paste_instructions(&h, true);
     let start = next_radial_time(&h);
     radial_frame(&mut h, start, vec![right_event(at, true)]);
     // The timer also cancels while still held; its late release is inert.
@@ -1784,6 +2048,19 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
     assert!(!h.state().canvas.selecting.pasting());
     assert!(rendered_readout(&h).is_none());
     assert_eq!(h.state().session.orientation(), rotated);
+    // The status panel was drawn before the canvas timer. The workspace must
+    // request an immediate repaint and show cancellation before button release.
+    assert_eq!(
+        h.output()
+            .viewport_output
+            .get(&egui::ViewportId::ROOT)
+            .unwrap()
+            .repaint_delay,
+        std::time::Duration::ZERO,
+    );
+    radial_frame(&mut h, start + 1.2005, vec![]);
+    assert_status_text(&h, "Stopped pasting", true);
+    assert_paste_instructions(&h, false);
     radial_frame(&mut h, start + 1.201, vec![right_event(at, false)]);
     assert!(!h.state().canvas.palette_open());
     assert!(h.state().inspected().is_none());
@@ -1794,15 +2071,20 @@ fn right_paste_deadlines_cancel_without_rotating_and_keep_copy_for_a_fresh_paste
 
     // Esc during a held paste cancels now, and the stale release does nothing.
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert_paste_instructions(&h, true);
     let start = next_radial_time(&h);
     radial_frame(&mut h, start, vec![right_event(at, true)]);
     key(&mut h, Modifiers::NONE, egui::Key::Escape);
+    assert!(!h.state().canvas.selecting.pasting());
+    assert_paste_instructions(&h, false);
     radial_frame(&mut h, start + 1.500, vec![right_event(at, false)]);
     assert!(!h.state().canvas.selecting.pasting() && !h.state().canvas.palette_open());
+    assert_paste_instructions(&h, false);
     assert_eq!(h.state().session.orientation(), rotated);
     assert_eq!(h.state().session.clipboard(), Some(&rotated_copy));
     assert_eq!(h.state().session.revision(), revision);
     key(&mut h, Modifiers::COMMAND, egui::Key::V);
+    assert_paste_instructions(&h, true);
     click(&mut h, at, PointerButton::Primary);
     assert_eq!(h.state().session.revision(), revision + 1);
     assert_eq!(floors(&h), 12);

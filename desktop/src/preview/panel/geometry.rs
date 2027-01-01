@@ -2,9 +2,11 @@
 use super::{owned_click, PausedPress};
 use crate::inspect::Target;
 use crate::preview::scene::{
-    frame_selected_camera, render_orthographic, OrthographicCamera, OrthographicView,
+    frame_selected_camera, render_orthographic, render_orthographic_highlighted,
+    OrthographicCamera, OrthographicView,
 };
 use bdrpg::dungeon::BoundaryKind;
+use bdrpg::layout::SurfaceId;
 use bdrpg::project::MapId;
 use bevy_egui::egui::{self, Button, Event, Key, PointerButton, Pos2, Rect, Response, Ui};
 use editor_model::Session;
@@ -23,6 +25,9 @@ pub(super) struct Geometry {
     pub(super) direction: OrthographicView,
     // Only the current active map and projection are retained, including a failed render.
     pub(super) image: Option<(ImageKey, Option<egui::TextureHandle>)>,
+    // Pigment changes invalidate the texture, not the geometric ownership
+    // key used by an already accepted middle drag or wheel.
+    highlighted: Option<SurfaceId>,
     camera: Option<OrthographicCamera>,
     effective: Option<OrthographicCamera>,
     navigation: Navigation,
@@ -306,6 +311,7 @@ impl Default for Geometry {
         Self {
             direction: OrthographicView::Front,
             image: None,
+            highlighted: None,
             camera: None,
             effective: None,
             navigation: Navigation::default(),
@@ -486,6 +492,7 @@ impl Geometry {
 
     pub(super) fn invalidate(&mut self) {
         self.image = None;
+        self.highlighted = None;
         self.effective = None;
     }
 
@@ -511,7 +518,13 @@ impl Geometry {
         self.cancel_navigation();
     }
 
-    fn render(&mut self, ui: &Ui, session: &Session, raster: [usize; 2]) {
+    fn render(
+        &mut self,
+        ui: &Ui,
+        session: &Session,
+        raster: [usize; 2],
+        highlighted: Option<SurfaceId>,
+    ) {
         let key = ImageKey {
             map: session.map_id(),
             revision: session.revision(),
@@ -519,20 +532,29 @@ impl Geometry {
             raster,
             camera: self.camera,
         };
-        if self.image.as_ref().map(|(previous, _)| *previous) != Some(key) {
-            let rendered = render_orthographic(
-                session.compiled(),
-                session.map().dungeon().layout(),
-                self.direction,
-                raster,
-                self.camera,
-            );
+        if self.image.as_ref().map(|(previous, _)| *previous) != Some(key)
+            || self.highlighted != highlighted
+        {
+            let map = session.compiled();
+            let layout = session.map().dungeon().layout();
+            let rendered = match highlighted {
+                Some(id) => render_orthographic_highlighted(
+                    map,
+                    layout,
+                    self.direction,
+                    raster,
+                    self.camera,
+                    Some(id),
+                ),
+                None => render_orthographic(map, layout, self.direction, raster, self.camera),
+            };
             self.effective = rendered.as_ref().map(|(_, camera)| *camera);
             let texture = rendered.map(|(image, _)| {
                 ui.ctx()
                     .load_texture("geometry", image, egui::TextureOptions::LINEAR)
             });
             self.image = Some((key, texture));
+            self.highlighted = highlighted;
         }
     }
 
@@ -749,6 +771,10 @@ impl Geometry {
             OrthographicView::Isometric => "Looking northwest and down from above southeast.",
         };
         let selected = frame_target(session, selection);
+        let highlighted = match selected {
+            Ok(Target::CustomSurface(id)) => Some(id),
+            _ => None,
+        };
         let pictured = self.image.as_ref().is_some_and(|(key, texture)| {
             texture.is_some()
                 && key.map == session.map_id()
@@ -890,7 +916,7 @@ impl Geometry {
                 self.cancel_navigation();
             }
         }
-        self.render(ui, session, raster);
+        self.render(ui, session, raster, highlighted);
         if self.effective.is_none() {
             self.release_drag(ui.ctx());
             self.cancel_navigation();
@@ -910,7 +936,7 @@ impl Geometry {
             raster,
             allowed && ui.is_enabled() && !frame_requested,
         );
-        self.render(ui, session, raster);
+        self.render(ui, session, raster, highlighted);
         if let Some((_, Some(texture))) = &self.image {
             if !pictured && selected.is_ok() {
                 // The header was drawn before the fresh picture. Repaint

@@ -36,6 +36,7 @@ fn editor(root: &Path) -> Editor {
         );
     }
     paint(s, Tool::Wall, (0.5, 0.05), (3.5, 0.05));
+    paint(s, Tool::Wall, (2.95, 0.5), (2.95, 0.5));
     paint(s, Tool::Door, (6.95, 1.5), (6.95, 1.5));
     assert!(s.open_map(ACTIVE));
     s.elevation = Elevation::from_level(0);
@@ -241,9 +242,10 @@ fn script(compare: Option<crate::compare::Settings>) -> (Outcome, Color32, Color
     h.state_mut().session.tool = Tool::Fill;
     let a = tile(&h, 6, 1);
     press(&mut h, a, a);
-    // The north side of (2, 0), where the reference already has a wall.
+    // The east side of (2, 0), a shared edge just joined by the new floor
+    // paint. The reference already has a manually placed wall there.
     h.state_mut().session.tool = Tool::Wall;
-    let side = tile(&h, 2, 0) - vec2(0., 18.);
+    let side = tile(&h, 2, 0) + vec2(18., 0.);
     press(&mut h, side, side);
     h.state_mut().session.tool = Tool::Floor;
     h.hover_at(lone);
@@ -811,8 +813,8 @@ fn the_reference_draws_where_its_offset_puts_it() {
         (drawn, empty)
     };
     let ink = crate::compare::INK.gamma_multiply((0.45f32 * 1.5).min(1.));
-    // The authored wall at (1.5, 0) and the west edge's first dash at (-4, -2.9), as in
-    // the_layers_choose_fill_outline_and_walls, move with the floors.
+    // The manually placed wall at (1.5, 0) and an automatically placed wall on
+    // the west edge at (-4, -2.9) move with the floors.
     let edges = |x: i32, z: i32| {
         [
             (1.5 + x as f32, z as f32),
@@ -894,8 +896,10 @@ fn show_and_opacity_set_how_strongly_the_reference_draws() {
 
 #[test]
 fn the_layers_choose_fill_outline_and_walls() {
-    // Inside the reference, on its west edge's first dash, and on its authored wall.
-    let points = [(-2.8, -1.8), (-4., -2.9), (1.5, 0.)];
+    // Inside the reference, on its west floor-outline dash, midway through the
+    // next outline gap and on its manually placed internal wall. The west
+    // wall was automatically placed and is always solid in the walls layer.
+    let points = [(-2.8, -1.8), (-4., -2.9), (-4., -2.65), (1.5, 0.)];
     let empty = pixels(None, false, (0.5, 0.5), &points);
     let alpha = 45f32 / 100.;
     let ink = crate::compare::INK.gamma_multiply((alpha * 1.5).min(1.));
@@ -908,18 +912,30 @@ fn the_layers_choose_fill_outline_and_walls() {
     };
     let all = drawn(true, false, true);
     assert_ne!(all[0], empty[0], "fill");
-    assert_eq!(all[2], ink, "wall");
+    assert_eq!(
+        [all[1], all[2], all[3]],
+        [ink; 3],
+        "both placement routes create solid walls"
+    );
 
     let outline = drawn(true, true, false);
     assert_eq!(outline[0], empty[0], "outline only still fills");
     assert_eq!(outline[1], ink, "outline only should keep the edge dash");
-    assert_ne!(outline[2], ink, "walls layer off still draws the wall");
+    assert_eq!(
+        outline[2], empty[2],
+        "floor outline leaves a gap when walls are off"
+    );
+    assert_ne!(outline[3], ink, "walls layer off still draws the wall");
 
     let none = drawn(false, false, false);
     assert_eq!(none, empty, "floors and walls off should draw nothing");
     let walls = drawn(false, false, true);
     assert_eq!(walls[0], empty[0], "floors off still fills");
-    assert_eq!(walls[2], ink, "walls on without floors");
+    assert_eq!(
+        [walls[1], walls[2], walls[3]],
+        [ink; 3],
+        "walls on without floors"
+    );
 }
 
 #[test]

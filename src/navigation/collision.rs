@@ -9,8 +9,8 @@
 //! contact in an earlier segment precedes every contact in a later one. Within a
 //! segment, the earliest entry fraction wins.
 //!
-//! Insertion order is part of this interface. `compile` inserts authored
-//! boundaries, then generated walls, then surfaces, and that order breaks ties
+//! Insertion order is part of this interface. `compile` inserts boundaries in
+//! canonical edge order, then surfaces and ramps, and that order breaks ties
 //! among equally early contacts. Ties are the norm for `at` and for segments that
 //! start inside or against a solid, where contacts are at 0.
 //!

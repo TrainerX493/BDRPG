@@ -1,0 +1,13 @@
+diff --git i/tests/edit_batches/replay.rs w/tests/edit_batches/replay.rs
+index ee863e67..08fa238d 100644
+--- i/tests/edit_batches/replay.rs
++++ w/tests/edit_batches/replay.rs
+@@ -630,7 +630,7 @@ fn reduce<T: Clone>(
+             }
+         }
+         'restart: loop {
+-            for count in (1..=steps.len()).rev() {
++            for count in (1..=steps.len().min(1)).rev() {
+                 for begin in 0..=steps.len() - count {
+                     let candidate: Vec<_> = steps[..begin]
+                         .iter()

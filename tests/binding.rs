@@ -178,6 +178,26 @@ fn a_stale_cooperative_editor_cannot_save_over_a_newer_revision() {
 }
 
 #[test]
+fn a_bound_current_project_never_overwrites_an_earlier_version_that_appears() {
+    for earlier in [
+        include_bytes!("../fixtures/earlier-project.json").as_slice(),
+        include_bytes!("../fixtures/project-v2.json").as_slice(),
+    ] {
+        let root = TestDir::new();
+        let (mut editor, directory, mut binding) = saved(&root.0, "Current");
+        assert!(editor.rename_map(MapId(1), "Edited".into()));
+        fs::write(directory.join("project.json"), earlier).unwrap();
+        let before = manifest_stamp(&directory);
+        assert!(matches!(
+            editor.save_bound(&mut binding),
+            Err(SaveError::Changed)
+        ));
+        assert_eq!(manifest_stamp(&directory), before);
+        assert_eq!(fs::read_dir(&directory).unwrap().count(), 1);
+    }
+}
+
+#[test]
 fn an_overlapping_cooperative_save_never_enters_the_write_phase() {
     let root = TestDir::new();
     let (mut project, directory, mut binding) = saved(&root.0, "Garden");
@@ -355,9 +375,10 @@ fn save_as_replaces_only_what_was_found() {
             "newer" => fs::write(file, &newer).unwrap(),
             "damaged" => fs::write(file, damaged).unwrap(),
             "damaged again" => fs::write(file, b"{").unwrap(),
-            "earlier" => {
+            "earlier v1" => {
                 fs::write(file, include_bytes!("../fixtures/earlier-project.json")).unwrap()
             }
+            "earlier v2" => fs::write(file, include_bytes!("../fixtures/project-v2.json")).unwrap(),
             "link" => symlink(&elsewhere, file).unwrap(),
             "dead link" => symlink("nowhere", file).unwrap(),
             "folder" => fs::create_dir(file).unwrap(),
@@ -371,7 +392,8 @@ fn save_as_replaces_only_what_was_found() {
         "newer",
         "damaged",
         "damaged again",
-        "earlier",
+        "earlier v1",
+        "earlier v2",
         "link",
         "dead link",
         "folder",
@@ -414,7 +436,7 @@ fn save_as_replaces_only_what_was_found() {
             assert_eq!(files, usize::from(untouched.is_some()), "{case}");
         }
     }
-    assert_eq!(tried, 40);
+    assert_eq!(tried, 44);
     assert_eq!(fs::read(elsewhere).unwrap(), theirs);
 }
 

@@ -3,8 +3,12 @@
 // starts at level 0, so a height offset of +4 levels puts its floor on that landing. The
 // landings line up at the shared origin; B1F's east room was drawn one cell east of the hall
 // it should sit over. Survey Annex has 3 m cells and can't be drawn over either.
+#[path = "explicit_perimeter.rs"]
+mod explicit_perimeter;
+
 use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind, Dungeon, Edit, NodeId};
 use bdrpg::metrics::Dimensions;
+use bdrpg::navigation::DEFAULT_ORDINARY_STEP_TICKS;
 use bdrpg::spatial::{Cell, Side};
 
 /// B2F: `.` at [`B2F_BASE`], `^` at [`B2F_LANDING`].
@@ -95,7 +99,10 @@ pub fn b2f() -> Dungeon {
         Edit::SetSmoothUphill(middle, true),
     ]);
     edits.push(Edit::SetStart(Some(node(0, 3, 4))));
-    Dungeon::default().edited(&edits).expect("valid B2F")
+    explicit_perimeter::with_perimeter(
+        &Dungeon::default().edited(&edits).expect("valid B2F"),
+        DEFAULT_ORDINARY_STEP_TICKS,
+    )
 }
 
 pub fn b1f() -> Dungeon {
@@ -109,7 +116,10 @@ pub fn b1f() -> Dungeon {
         boundary(1000, 5, (13, 9), Side::South, Opening),
     ]);
     edits.push(Edit::SetStart(Some(node(1000, 4, 2))));
-    Dungeon::default().edited(&edits).expect("valid B1F")
+    explicit_perimeter::with_perimeter(
+        &Dungeon::default().edited(&edits).expect("valid B1F"),
+        DEFAULT_ORDINARY_STEP_TICKS,
+    )
 }
 
 /// A small room surveyed on 3 m cells.

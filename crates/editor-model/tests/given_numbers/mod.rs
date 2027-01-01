@@ -752,16 +752,16 @@ impl Tie {
 /// Everything that has to come up in the editor, by what the model says of the open map. "Rest" is
 /// what has no number.
 const EVERY: &str = "
-Floor: floor new | floor changed | side changed | portal changed | rest changed | nothing | refused
-Erase: floor gone | side gone | portal gone | anchor gone | rest changed | nothing
+Floor: floor new | floor changed | side new | side changed | side gone | portal changed | rest changed | nothing | refused
+Erase: floor gone | side new | side gone | portal gone | anchor gone | rest changed | nothing
 Wall: side new | side changed | nothing
 Door: side new | side changed | nothing
 Opening: side new | side changed | nothing
 Clear: side gone | nothing
-Fill: floor new | floor gone | side gone | portal gone | anchor gone | rest changed | refused
+Fill: floor new | floor gone | side new | side gone | portal gone | anchor gone | rest changed | refused
 Paste: floor new | side new | portal new | rest changed | nothing | refused
-Delete: floor gone | side gone | portal gone | anchor gone | rest changed | refused
-Cut: floor gone | side gone | portal gone | anchor gone | rest changed | refused
+Delete: floor gone | side new | side gone | portal gone | anchor gone | rest changed | refused
+Cut: floor gone | side new | side gone | portal gone | anchor gone | rest changed | refused
 WallHeight: rest changed | nothing | refused
 OuterWalls: rest changed | nothing
 Start: rest changed | nothing | refused

@@ -351,7 +351,7 @@ check_map_work() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 2c96175b7c0722455efd7e63633719bfa8a0086d16e97ab3b21e68df21196680  statements.bend
 e5b5bfb9c86391bd782014ef772f57b36b8a356bc39e2fda8b2f6336ccbe16ce  subject.bend
-b31f4cfca81d26d84bf3188ecd58bfd225293a0a6bca2684954e77fc05e0af4c  SOURCES.sha256
+1e0de0ff10543d47a2e4a63f992d912a3989346740d471d5f519d4e5a914b9ad  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
@@ -374,7 +374,7 @@ check_given_numbers() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 3a972da2cd9380dbb5ed4ab53616a6709012d29e5ad48292e962fc68333c9287  statements.bend
 47a1556946b2ce2bfa7ffac19f0a356992bd40b277377110a2515883a8de932c  subject.bend
-808d88bcfd978f0e60b78c2d7517f876c57acbcc1dc69be0ec4679d2e606e175  SOURCES.sha256
+a509d7935f87397264bc2d9e4bc072f26b46fbc24297fc11bec3dbd62449db45  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
@@ -397,7 +397,7 @@ check_saved_mark() (
     sha256sum --strict --check - <<'ROOTS' || exit 1
 2ddab6de280a312711d127eb60fffe8ad4ff103012704b215fd1479cccb78d8d  statements.bend
 7795a5c426093fd88e390c5d4abf4dc6cfe1c0162b9de432a24637b52f0529e4  subject.bend
-b4a8f38b601d31710dba8a060f64c53af1d15a98488e899484bc188ac1d216c7  SOURCES.sha256
+b2b4304abe9b033ca4129c5434da6b7513a7b2b11e17d8835721b68a2918a172  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \
@@ -419,7 +419,7 @@ check_production_answers() (
     cd verification/production-97 || exit 1
     sha256sum --strict --check - <<'ROOTS' || exit 1
 257d4186e5e0aefa11db6615072d8c213da07754e2acd36d95ed8235930d62d5  ../wall-grazing-162/model/approved_contact/contact.bend
-9f46bf4c7dc0a733c3b9da6bad6adaf6e7733b4ad7be92e325a371f4a05f9bd6  SOURCES.sha256
+c5b38da4e70f9e497ede4033fc104e30fb73a11a24ba29c8e13e97df410f74b6  SOURCES.sha256
 ROOTS
     # Exactly these regular files, no links.
     diff <(sed 's/^.\{66\}/f /' SOURCES.sha256 | sort) \

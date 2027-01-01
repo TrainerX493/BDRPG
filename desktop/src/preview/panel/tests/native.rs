@@ -785,9 +785,9 @@ fn teleport_checks_graded_headroom_and_draws_the_standing_pose_on_release() {
                 Edit::SetSmoothUphill(NodeId(1), smooth),
                 Edit::SetSmoothUphill(NodeId(2), smooth),
                 Edit::SetStart(Some(NodeId(1))),
-                Edit::SetExteriorWalls(true),
             ])
             .unwrap();
+        let dungeon = crate::preview::scene::enclosed_fixture(dungeon);
         let mut project = Project::default();
         project.add_map("Grade".into(), dungeon.clone()).unwrap();
         project.create_new(&copy).unwrap();
@@ -962,7 +962,8 @@ fn a_native_hold_steps_to_the_wall_then_nudges_at_the_same_pace() {
             );
         }
         assert_eq!(p.walk().held, Some(control));
-        assert_eq!(p.walk().blocked_reason(), Some("North: exterior wall"));
+        let reason = super::wall_reason(&p.editor().session, super::NodeId(4), super::Side::North);
+        assert_eq!(p.walk().blocked_reason(), Some(reason.as_str()));
 
         p.step([p.up(Released)]);
         assert!(paces(&mut p, KeyCode::ArrowUp, &Key::ArrowUp, 60).is_empty());
@@ -987,7 +988,8 @@ fn a_native_back_hold_changes_nudge_pace_with_shift() {
             assert!((pair[1].0 - pair[0].0).abs_diff(16) <= 1, "{begun:?}");
         }
         assert_eq!(p.walk().held, Some(Control::Back));
-        assert_eq!(p.walk().blocked_reason(), Some("South: exterior wall"));
+        let reason = super::wall_reason(&p.editor().session, super::NodeId(1), super::Side::South);
+        assert_eq!(p.walk().blocked_reason(), Some(reason.as_str()));
 
         p.step([if end == "release" {
             down(&p, Released)
