@@ -1534,6 +1534,13 @@ fn start_facing_controls_follow_the_editable_elevations() {
 }
 
 #[cfg(test)]
+impl Inventory {
+    pub(super) fn i382_query(&self) -> &str {
+        &self.query
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::{Editor, Keymap};
@@ -4092,12 +4099,5 @@ mod tests {
         }
         assert_eq!(std::fs::read(file).unwrap(), before);
         assert!(failures.is_empty(), "{failures:?}");
-    }
-}
-
-#[cfg(test)]
-impl Inventory {
-    pub(super) fn i382_query(&self) -> &str {
-        &self.query
     }
 }
