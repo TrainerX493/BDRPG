@@ -1,0 +1,52 @@
+{"ms": 511024664, "event": "capture", "name": "0-start", "sha256": "078bab0b0673039bf919fe5253f26dae95736abeaf5fe741641b9d2fc3514686"}
+{"ms": 511024668, "event": "saved-model-asserted", "capture": "0-start", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511034206, "event": "operator-packet", "sequence": 1, "action": "select-tool", "source": "0-start", "seen": "Finishes 1 Pencil 0.0 Auto Wall off Revision 0 Saved six floors", "packet_sha256": "e0eb8239d281e9f92ec62f4d7b3f1c84bfc0d8886c9436c084229b5c1c372a5e"}
+{"ms": 511034207, "event": "key", "key": "Ctrl+M"}
+{"ms": 511035088, "event": "capture", "name": "001-select-tool", "sha256": "f22e6f07f988967d7fb4618c7f87e86207d0b986445c5dce4bf046b821c1fc07"}
+{"ms": 511035089, "event": "saved-model-asserted", "capture": "001-select-tool", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511037550, "event": "operator-packet", "sequence": 2, "action": "floors-only", "source": "001-select-tool", "seen": "Select Active elevation Floors checked Walls doors openings checked Revision 0 Saved", "packet_sha256": "caacb2f2bea40e2bcf558b0d73d0c49a66b465b067f8209b0fe2b077172d936f"}
+{"ms": 511037550, "event": "click", "at": [225, 55], "button": "left"}
+{"ms": 511038628, "event": "capture", "name": "002-floors-only", "sha256": "ab9b7821f49a9f83f531aeedff8cf4f4c46dd8377257edd3270ed91be7fe8580"}
+{"ms": 511038628, "event": "saved-model-asserted", "capture": "002-floors-only", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511041138, "event": "operator-packet", "sequence": 3, "action": "select-one", "source": "002-floors-only", "seen": "Floors checked walls off Active elevation central cell x505-534 y368-397", "packet_sha256": "04273028eee2569b2dbb162ff5a6738917e055f86e66daea7d84167850125b56"}
+{"ms": 511041139, "event": "drag", "at": [512, 375], "by": [15, 15], "button": "left"}
+{"ms": 511042959, "event": "capture", "name": "003-select-one", "sha256": "dca21b2e8d04fd363ecf51c57a98ab767fc489e57113daa720c31fa798f3120d"}
+{"ms": 511042959, "event": "saved-model-asserted", "capture": "003-select-one", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511045520, "event": "operator-packet", "sequence": 4, "action": "copy", "source": "003-select-one", "seen": "Cyan 1 x 1 1 floor 0 sides center Revision 0 Saved", "packet_sha256": "1e32f428c8993840ccb2ab2ecc931879a7d20d303db54e8060a4a0f2148c6e48"}
+{"ms": 511045520, "event": "key", "key": "Ctrl+C"}
+{"ms": 511046397, "event": "capture", "name": "004-copy", "sha256": "650192b16c98b18e005a084dccc915a9d0a45416070434217e6568b9630b645b"}
+{"ms": 511046398, "event": "saved-model-asserted", "capture": "004-copy", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511048506, "event": "operator-packet", "sequence": 5, "action": "status-copy", "source": "004-copy", "seen": "Copied 1 floor and 0 sides Rev0 Saved cyan center", "packet_sha256": "66bf21f075133f23ed983acde37c4e2992f44ca279fc4328acdcfbbe7e2d64ff"}
+{"ms": 511048507, "event": "move", "at": [412, 710]}
+{"ms": 511050165, "event": "capture", "name": "005-status-copy", "sha256": "393fd481fb90c75e07c645a491ad8c3e704cb7313f7d7957ee93ebf8a5a55914"}
+{"ms": 511050166, "event": "saved-model-asserted", "capture": "005-status-copy", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511052476, "event": "operator-packet", "sequence": 6, "action": "first-removal", "source": "005-status-copy", "seen": "Full Copied 1 floor and 0 sides only. Cyan center Rev0 Saved", "packet_sha256": "bad74167b094c0b0b5089cd172f19d37215d36ad88dfc03c881fc6dde320b46a"}
+{"ms": 511052476, "event": "key", "key": "Delete"}
+{"ms": 511053351, "event": "capture", "name": "006-first-removal", "sha256": "33ef487933b31a20c3480844e3603a754c27b416e08cb830cabc3cf83e5db0d5"}
+{"ms": 511053351, "event": "saved-model-asserted", "capture": "006-first-removal", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511055863, "event": "operator-packet", "sequence": 7, "action": "status-removal", "source": "006-first-removal", "seen": "No modal center absent selection gone 5 floors Revision 1 Unsaved Deleted 1 floor and 0 sides", "packet_sha256": "f96603b87610bcef3cac361c8ae0a561f8466c8d282db1547e96f513b0b3c40b"}
+{"ms": 511055863, "event": "move", "at": [435, 710]}
+{"ms": 511057520, "event": "capture", "name": "007-status-removal", "sha256": "33ef487933b31a20c3480844e3603a754c27b416e08cb830cabc3cf83e5db0d5"}
+{"ms": 511057520, "event": "saved-model-asserted", "capture": "007-status-removal", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511059730, "event": "operator-packet", "sequence": 8, "action": "save-removed", "source": "007-status-removal", "seen": "Deleted 1 floor and 0 sides full Rev1 Unsaved five floors", "packet_sha256": "593cbd25f7bb69360ed84329a39cd27671ceb7222e435bf89dc18254975a8a89"}
+{"ms": 511059730, "event": "key", "key": "Ctrl+S"}
+{"ms": 511060609, "event": "capture", "name": "008-save-removed", "sha256": "3e5efc7a841f46a3ada7ffcff11dfcac496ca26dc1bbda91c6e6cc2268c86f5d"}
+{"ms": 511060609, "event": "saved-model-asserted", "capture": "008-save-removed", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 511062818, "event": "operator-packet", "sequence": 9, "action": "undo", "source": "008-save-removed", "seen": "Revision 1 Saved 5 floors center absent", "packet_sha256": "c42adb137655fd864c0debc07a4af031b0dec6f802d2d7af9403f6a75f55a3cf"}
+{"ms": 511062818, "event": "key", "key": "Ctrl+Z"}
+{"ms": 511063698, "event": "capture", "name": "009-undo", "sha256": "83a06020b5ec25bfc7ecb1dfb85d61edc490825acfa34f1057bd2b0b374016b9"}
+{"ms": 511063698, "event": "saved-model-asserted", "capture": "009-undo", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 511065758, "event": "operator-packet", "sequence": 10, "action": "save-undo", "source": "009-undo", "seen": "Undo Revision 0 Unsaved center restored six floors", "packet_sha256": "7ba3a31d7ceab28da46c732b807f07b6b3644469fb1ddc574aefc65978407b38"}
+{"ms": 511065758, "event": "key", "key": "Ctrl+S"}
+{"ms": 511066638, "event": "capture", "name": "010-save-undo", "sha256": "e56c99942f51f45752266b1db76bb3b1449bae83f873f1ad94a56c4b5c7b551a"}
+{"ms": 511066639, "event": "saved-model-asserted", "capture": "010-save-undo", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511068697, "event": "operator-packet", "sequence": 11, "action": "redo", "source": "010-save-undo", "seen": "Revision 0 Saved six floors restored", "packet_sha256": "2c220af9f4c8b128cd5ec145e79c108b43ce884e587e157f276d9290c885f205"}
+{"ms": 511068697, "event": "key", "key": "Ctrl+Y"}
+{"ms": 511069573, "event": "capture", "name": "011-redo", "sha256": "a3ec5f54a6eadccbc27b722a382210a323e0f8c21caae79423d4cac7891a0316"}
+{"ms": 511069573, "event": "saved-model-asserted", "capture": "011-redo", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 511071683, "event": "operator-packet", "sequence": 12, "action": "save-redo", "source": "011-redo", "seen": "Redo Revision 1 Unsaved 5 floors center absent", "packet_sha256": "d5de10edda07d7cc19abcdee8c904d008813b530f780a302b74f604e61baa9c2"}
+{"ms": 511071683, "event": "key", "key": "Ctrl+S"}
+{"ms": 511072567, "event": "capture", "name": "012-save-redo", "sha256": "3e5efc7a841f46a3ada7ffcff11dfcac496ca26dc1bbda91c6e6cc2268c86f5d"}
+{"ms": 511072568, "event": "saved-model-asserted", "capture": "012-save-redo", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 511074577, "event": "operator-packet", "sequence": 13, "action": "finish", "source": "012-save-redo", "seen": "Revision 1 Saved 5 floors no center no selection", "packet_sha256": "c80be9e0229b60101878e9d142d84dd44daaa3b566567cf5d2d8c2670ed165cf"}
+{"ms": 511074577, "event": "saved-model-asserted", "capture": "012-save-redo", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}

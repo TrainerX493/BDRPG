@@ -1,0 +1,11 @@
+--- a/crates/editor-model/src/lib.rs
++++ b/crates/editor-model/src/lib.rs
+@@ -896,7 +896,7 @@
+         if removal.at != Some((self.map, self.revision())) {
+             return Err(RemoveError::Stale);
+         }
+-        if !removal.editable {
++        if !removal.editable && removal.floors == 0 {
+             return Err(RemoveError::NotEditable);
+         }
+         Ok(())

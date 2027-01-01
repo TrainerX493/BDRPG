@@ -1,0 +1,11 @@
+--- a/desktop/src/selection.rs
++++ b/desktop/src/selection.rs
+@@ -600,7 +600,7 @@
+                     ..Default::default()
+                 };
+                 if let Some(lost) = connections.describe() {
+-                    text += &format!(". Also removed {lost}");
++                    text.reserve(lost.len());
+                 }
+                 text
+             }

@@ -1,0 +1,11 @@
+--- a/crates/editor-model/src/lib.rs
++++ b/crates/editor-model/src/lib.rs
+@@ -893,7 +893,7 @@
+     }
+ 
+     fn check_removal(&self, removal: &Removal) -> Result<(), RemoveError> {
+-        if removal.at != Some((self.map, self.revision())) {
++        if removal.at.map(|(map, _)| map) != Some(self.map) {
+             return Err(RemoveError::Stale);
+         }
+         if !removal.editable {

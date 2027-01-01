@@ -1,0 +1,817 @@
+{
+  "status": "REVIEW INCOMPLETE \u2014 parked; external native interruptions, no merge",
+  "head": "155d00bd772cc7137f91adb44f6af9e2f8710ac8",
+  "base": "59299367b39b1088c43d369907ebbbd2f2ea42f1",
+  "trial": "f6cd7a92a9575c494e61c10716211f545bce633d",
+  "tree": "98a0cbd8f05f4e6a048cb8496b9db6c6f97d4f4b",
+  "actual_binaries": {
+    "before": "6fa722b182e077f7237d080cb09f0d23e066ca5fd77f897119fb92d4afb3112e",
+    "candidate": "e647a5f8afd3b5a241cc2b683d1120b84a9e269fb0eb2b90899ba80b688f41f8"
+  },
+  "clean": [
+    {
+      "stage": "root-types",
+      "exit": 0,
+      "seconds": 4.526021885976661,
+      "min_free_bytes": 37334646784,
+      "log_sha256": "2521c318aad4b2ba5f4b422d126664ddeb0a0f6a65c339a5363c89253db20ace"
+    },
+    {
+      "stage": "desktop-types",
+      "exit": 0,
+      "seconds": 71.66639205696993,
+      "min_free_bytes": 36889567232,
+      "log_sha256": "0720531a81fceea79b2ac0c1c58d7a4b954429b0fb725e0e6756cf2de9d449a1"
+    },
+    {
+      "stage": "desktop-types-remote",
+      "exit": 0,
+      "seconds": 55.91151099203853,
+      "min_free_bytes": 36658335744,
+      "log_sha256": "3c2e22c8fceb6e367f09e6320b36d693f3d7ce9be5c764861a0a876e7e36e2b2"
+    },
+    {
+      "stage": "candidate-release",
+      "exit": 0,
+      "seconds": 395.41421244700905,
+      "min_free_bytes": 35968053248,
+      "log_sha256": "bbd9d92bae89df1c79d8715cba34e4850b884fe99888a182049133a27f74274b"
+    },
+    {
+      "stage": "writer",
+      "exit": 0,
+      "seconds": 90.04980767896632,
+      "min_free_bytes": 35902668800,
+      "log_sha256": "4d7c866d33d251a40fec6ea60a83485d9218b52f061c6ece1d904d6db13ea2c8"
+    },
+    {
+      "stage": "before-release",
+      "exit": 0,
+      "seconds": 391.8908322919742,
+      "min_free_bytes": 35297337344,
+      "log_sha256": "99d1e13bd7467f8d6d56c3578fa6f10972c81c6d0df836662b74bccfaba4bfc1"
+    }
+  ],
+  "clean_manifest_sha256": "429f72e6356a0b15d819f42ea8a85b80301e33e326f948cddeae60f7b7cc5fd5",
+  "writer_desktop_tests": 741,
+  "hosted": {
+    "push_verify": 53085656406,
+    "push_desktop": 53085656477,
+    "pr_verify": 53085680667,
+    "pr_desktop": 53085680656,
+    "jobs_passed": 12,
+    "root_passed_per_suite": 466,
+    "root_intentionally_ignored": 14,
+    "desktop_default_release": 741,
+    "desktop_remote": 747,
+    "chromium": 3,
+    "active_MH1_24x250_90_required_outcomes": "passed"
+  },
+  "correspondence": {
+    "unchanged_master_proof_verdict": "ALL PROOFS CHECK, exact unchanged master, pinned tool; 2 intended wrong proofs rejected",
+    "proof_defs": 253,
+    "old_proof_receipt_manifest_sha256": "e5052c24f7f33683a25408bebaef80ca2344b53fb698aa7c9095360280c59e77",
+    "new_questions_sha256": "c64e165db4148def01f772bb35a7b8f54a90c550a38e3488d24c711e00992be6",
+    "changed_seeds": [
+      1614,
+      1619,
+      1623,
+      1625,
+      1626,
+      1629
+    ],
+    "unchanged_full_rows": 18,
+    "new_corpus_sha256": "434811433b6b8996272392c34ac2b1836a0a9db4932e2a682496138fbebdee87",
+    "new_package_manifest_sha256": "4055cacefebfd7047cdb933a52b339d8dcad9bcaf2594ad508f8f2aaf76107e9",
+    "signed_files_unchanged": true,
+    "generator_test_passed": 1,
+    "clipboard_tests_passed": 30
+  },
+  "controls": [
+    {
+      "id": "A-crossing",
+      "status": "actual-intended-failures-observed",
+      "patch_sha256": "9b113419a11e260139522be89a4191322dd02a2aa3765f47bcdc2170c57f331f",
+      "dirty_sha256": "0714680964dc7ca5d28a13fbbd5bfdc556eadd3e3517339fdaa6efc7edf645f7",
+      "source": "crates/editor-model/src/clipboard.rs",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "manifest_sha256": "56ed6086d33257fb49053004835ca7c18e070abb50acc74fb66ce7830e5082c5",
+      "artifact_sha256": [
+        "17f738e1c566161832c341790ee1cbff9654ab90caa6ac1d8b35b84afa4bdada"
+      ],
+      "observations": [
+        {
+          "test": "finish_losses_follow_exact_selected_ids_and_only_crossing_pairs",
+          "artifact_sha256": "17f738e1c566161832c341790ee1cbff9654ab90caa6ac1d8b35b84afa4bdada",
+          "exit": 101,
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_lines": [
+            1315
+          ],
+          "stdout_sha256": "207db05111bc89ae7ed01269dfa2cf10a709c90992592f6d70d8977778c6726a",
+          "stderr_sha256": "81331907a4f19aaf99a8fe76bde6bfa73f32eb6efb40cd75e340b237ad8a4e9d"
+        },
+        {
+          "test": "fully_selected_steps_and_ramps_are_internal_and_cut_pastes_them",
+          "artifact_sha256": "17f738e1c566161832c341790ee1cbff9654ab90caa6ac1d8b35b84afa4bdada",
+          "exit": 101,
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_lines": [
+            1424
+          ],
+          "stdout_sha256": "36fb971021cdc900e4675ea95ab12f8ab029fe21a635c58b3a08269598255734",
+          "stderr_sha256": "9d1ba868939c9669203fff43de737f8421fb9dfc6d514e08342ea76aab0942f2"
+        }
+      ]
+    },
+    {
+      "id": "B-transaction",
+      "status": "actual-intended-failures-observed",
+      "patch_sha256": "fa054caf3b17f75fc5cb745ff73ddc10a8a81089b49141d4d75b4b5364de4912",
+      "dirty_sha256": "3ac32b8ca92c1e312e2b89c889fdf17e77d918407162e89937de8f6d97143392",
+      "source": "crates/editor-model/src/lib.rs",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "manifest_sha256": "b9db779469d0c280b2f7bf4e7a862b1b61febd843429ce1a17294ddfa8ea0d28",
+      "artifact_sha256": [
+        "8a40f19c105c6d56e620f4e7819127225e5b75495a5f4ffc4efb9bbc9b184de7"
+      ],
+      "observations": [
+        {
+          "test": "cutting_or_deleting_mixed_finishes_is_one_history_step",
+          "artifact_sha256": "8a40f19c105c6d56e620f4e7819127225e5b75495a5f4ffc4efb9bbc9b184de7",
+          "exit": 101,
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_lines": [
+            1380
+          ],
+          "stdout_sha256": "db223312155316aff6ca3a9e4fb2ddafe24fbe1e920a831dff7e753e3139f4c4",
+          "stderr_sha256": "e8e1a5a3492cb8057ec2ec31f35b5473ec96534d7df078244ab79dd9910aa102"
+        }
+      ]
+    },
+    {
+      "id": "C-stale",
+      "status": "actual-intended-failures-observed",
+      "patch_sha256": "245e10f9afb0e508a115fb057338409e4c9556c9f85def749fba674e9d6c4e64",
+      "dirty_sha256": "29e713324aff4d9549d8c8cfa7c9e215d5e42f7224499ccc6fb627bc533cedf9",
+      "source": "crates/editor-model/src/lib.rs",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "manifest_sha256": "d3fec01bde4a5abb0c24beae9a6b786c3171af828edc5957c89208380dbffb92",
+      "artifact_sha256": [
+        "e41431098c9879a5d62775ed2c84ef8dceb64fcb5e7f647492507aef720bb112"
+      ],
+      "observations": [
+        {
+          "test": "a_stale_or_uneditable_finish_loss_plan_preserves_map_and_old_clipboard",
+          "artifact_sha256": "e41431098c9879a5d62775ed2c84ef8dceb64fcb5e7f647492507aef720bb112",
+          "exit": 101,
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_lines": [
+            1509
+          ],
+          "stdout_sha256": "1a3aa56d72dc76172dbb5fb16c719cd36feab8e63ff89762a72abea9c6008f11",
+          "stderr_sha256": "e1ec8bc12ccc102d45f099c6cf8b2c25fcac8695267dbb82574f043c15bf94e7"
+        }
+      ]
+    },
+    {
+      "id": "D-uneditable",
+      "status": "actual-intended-failures-observed",
+      "patch_sha256": "a2d27b68d6d1c81045510c4eb2c7fd5868d68017735f73a3b6d96a10ed85290b",
+      "dirty_sha256": "864721c0454d5c936f80d129545145b6fc49b8e6fceaf218c7af53b5d987d413",
+      "source": "crates/editor-model/src/lib.rs",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "manifest_sha256": "25fa141bd6b587dca6807c44722708054e7635ec326f0e39b4debb8dcb53d694",
+      "artifact_sha256": [
+        "5492d0766eefc27cf7463c9ac133eedcf429d2bb06f12ffa0e21f8cb405d539e"
+      ],
+      "observations": [
+        {
+          "test": "a_stale_or_uneditable_finish_loss_plan_preserves_map_and_old_clipboard",
+          "artifact_sha256": "5492d0766eefc27cf7463c9ac133eedcf429d2bb06f12ffa0e21f8cb405d539e",
+          "exit": 101,
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_lines": [
+            1518
+          ],
+          "stdout_sha256": "1a3aa56d72dc76172dbb5fb16c719cd36feab8e63ff89762a72abea9c6008f11",
+          "stderr_sha256": "f258498e8660086b5fc68be28ae505074cda90b0b787cd394445dc8838a3c995"
+        }
+      ]
+    },
+    {
+      "id": "E-carried-finish",
+      "status": "actual-intended-failures-observed",
+      "patch_sha256": "9bd0c4d49d8fcb1d8201bfb876de3bedbb2d9175c2c4da36f7b2d4c1ad6bd43d",
+      "dirty_sha256": "dd039aab5c65ac452825a2d0b0b143abaf8059a78f3c0d7d806a93332debd7ee",
+      "source": "crates/editor-model/src/clipboard.rs",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "manifest_sha256": "8c9cb73b48f8f2e86ee7afe8e76124af7645019f077626ddf146656afa424da8",
+      "artifact_sha256": [
+        "35931bd3849e39cf6263f5e63d6e56bc5a99a3be8b7935441c1d1d3086771543",
+        "e7551cd0107e2ea8e01d1fa6cfba3e65d0252a2f09a6640fa02c0d30565689d8"
+      ],
+      "observations": [
+        {
+          "test": "fully_selected_steps_and_ramps_are_internal_and_cut_pastes_them",
+          "artifact_sha256": "35931bd3849e39cf6263f5e63d6e56bc5a99a3be8b7935441c1d1d3086771543",
+          "exit": 101,
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_lines": [
+            1454
+          ],
+          "stdout_sha256": "36fb971021cdc900e4675ea95ab12f8ab029fe21a635c58b3a08269598255734",
+          "stderr_sha256": "b83264cf548bf03ff8863532d18bf21b71726a5fdbe89556ec8b15a53e7ceb53"
+        },
+        {
+          "test": "workspace::tests::selection::finish_losses::single_finish_needs_a_question_only_with_one_endpoint_selected",
+          "artifact_sha256": "e7551cd0107e2ea8e01d1fa6cfba3e65d0252a2f09a6640fa02c0d30565689d8",
+          "exit": 101,
+          "assertion_file": "desktop/src/workspace/tests/selection/finish_losses.rs",
+          "assertion_lines": [
+            355
+          ],
+          "stdout_sha256": "d29c58be0a8b6d71f392b1f5b0f259f5d01c660d76cb77ebbb45a15034aaeaab",
+          "stderr_sha256": "f2a236b3c47d5b6ad06d3624acd9ec051643f5ea2f0f0e22808a40c63e634ccd"
+        }
+      ]
+    },
+    {
+      "id": "F-copy-omission",
+      "status": "actual-intended-failures-observed",
+      "patch_sha256": "2482c579557c8758fac744d03594532d3e03e2bd413247d176d3ce81198acc80",
+      "dirty_sha256": "33c39e6ab8b7e43a9614c82641d4d33b3f048ddc222e4d9246a2a2c4044a197f",
+      "source": "crates/editor-model/src/clipboard.rs",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "manifest_sha256": "a1daf352ec12ddf1783d7e533e3c33a02a74dd7e14edf6f4b509c4d65cac16e8",
+      "artifact_sha256": [
+        "c03456f896d451b0aa4691e715cd2f375d59469d519eed7a486543f9d2f742c9"
+      ],
+      "observations": [
+        {
+          "test": "workspace::tests::selection::finish_losses::copied_crossing_finishes_are_counted_without_erasing_anything",
+          "artifact_sha256": "c03456f896d451b0aa4691e715cd2f375d59469d519eed7a486543f9d2f742c9",
+          "exit": 101,
+          "assertion_file": "desktop/src/workspace/tests/selection/finish_losses.rs",
+          "assertion_lines": [
+            72
+          ],
+          "stdout_sha256": "dd146364e7ee0a24c53d33a50c545717916d70bd90493362665a736d347f9ec3",
+          "stderr_sha256": "b4c01949b0cef244a5e80f43defc4bcf3e53e86c4f5a7eca44999f2eb66cf1a3"
+        }
+      ]
+    },
+    {
+      "id": "G-removal-warning",
+      "status": "actual-intended-failures-observed",
+      "patch_sha256": "961f726c6f13b62dd3c180722cc038476c1748a89e678df05d91c16e38842cab",
+      "dirty_sha256": "484e5a5a583ede4df699626f29a14715a54dba6426712ecfce9c1649791cc667",
+      "source": "crates/editor-model/src/clipboard.rs",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "manifest_sha256": "45142115f33a3ce8c888e5d2174a56cc01e59facd0b36ef0ab3b30fb59785d59",
+      "artifact_sha256": [
+        "61fd9e33dd94a7dd802910d6c3ff6846fca7a340143b29c19e65e833d720d76e"
+      ],
+      "observations": [
+        {
+          "test": "workspace::tests::selection::finish_losses::cutting_and_deleting_mixed_crossing_finishes_are_confirmed_and_undo_together",
+          "artifact_sha256": "61fd9e33dd94a7dd802910d6c3ff6846fca7a340143b29c19e65e833d720d76e",
+          "exit": 101,
+          "assertion_file": "desktop/src/workspace/tests/selection/finish_losses.rs",
+          "assertion_lines": [
+            41
+          ],
+          "stdout_sha256": "2022772d395f5fa5e4a5ef0afd80fd303946d663ce2650e7fbafabcbfec1744b",
+          "stderr_sha256": "a217367bcc149645e993a0ceccecd6de4ed5622be37a0d874596f419f3f345a2"
+        }
+      ]
+    },
+    {
+      "id": "H-delete-status",
+      "status": "actual-intended-failures-observed",
+      "patch_sha256": "9c554448fe21944b2e80d7c34c645f3ef3388aa1abcae454387dbefb828caa3f",
+      "dirty_sha256": "44c6452cb3cdaf542281090a3327f53e9529ee7454e1bf59d29984021c97bfb7",
+      "source": "desktop/src/selection.rs",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "manifest_sha256": "e1f4d3e3f016f895e04a14adb8dcd68bf70f69ffbb9866771b780e72210d2b18",
+      "artifact_sha256": [
+        "d301f898f5c88fab797cb7d69989b2af1605ff93d1b1797b6b723bd85330ba39"
+      ],
+      "observations": [
+        {
+          "test": "workspace::tests::selection::finish_losses::cutting_and_deleting_mixed_crossing_finishes_are_confirmed_and_undo_together",
+          "artifact_sha256": "d301f898f5c88fab797cb7d69989b2af1605ff93d1b1797b6b723bd85330ba39",
+          "exit": 101,
+          "assertion_file": "desktop/src/workspace/tests/selection/finish_losses.rs",
+          "assertion_lines": [
+            72
+          ],
+          "stdout_sha256": "e711f043404985b50b562413ddffbc3fd10adebd0716e66ab10d6823f8629570",
+          "stderr_sha256": "087adee831c8cae74478f02ffaf22fb6b8f6fd532e6f30692f07705c0eff5ad6"
+        }
+      ]
+    }
+  ],
+  "control_observations": 10,
+  "low_sampled_control_free_bytes": 31932481536,
+  "native": [
+    {
+      "case": "before-1280x720-1",
+      "credit": "complete matched baseline",
+      "result": {
+        "status": "passed",
+        "step": "await finish",
+        "reason": null,
+        "editor_sha256": "6fa722b182e077f7237d080cb09f0d23e066ca5fd77f897119fb92d4afb3112e",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "result_sha256": "bde616ca55a0b378cc16740046e6d66911c3e00604574eace9cc9dcb79233935",
+      "trace_sha256": "fa4a22690faf8d04f1016360edb7781bcf2a232f3b303425e88269ef92d61ebd",
+      "model_trace_sha256": "48cf0c7742350f8d50ce1ecc3578018cd5d05aa92c92f747d6cdee0314b8362f",
+      "saved_witnesses": [
+        {
+          "name": "save-removed",
+          "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+          "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535",
+          "finish_rows": [
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        },
+        {
+          "name": "save-undo",
+          "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+          "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9",
+          "finish_rows": [
+            [
+              1,
+              2,
+              "step"
+            ],
+            [
+              1,
+              3,
+              "step"
+            ],
+            [
+              1,
+              4,
+              "ramp"
+            ],
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        },
+        {
+          "name": "save-redo",
+          "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+          "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535",
+          "finish_rows": [
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        }
+      ],
+      "last_action": "finish",
+      "stage": "await finish"
+    },
+    {
+      "case": "after-1280x720-1-original-partial",
+      "credit": "interrupted, uncredited",
+      "result": {
+        "status": "interrupted",
+        "step": "await undo",
+        "reason": "no reason recorded: still running, or killed before it could finish",
+        "editor_sha256": "e647a5f8afd3b5a241cc2b683d1120b84a9e269fb0eb2b90899ba80b688f41f8",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "result_sha256": "208aeb347039d101bbb46825be0684213e0b5a5976a6c06778661d61f738e011",
+      "trace_sha256": "28afe46249b2a6329bd95c64c1365d1d162f65b484534e911de448f0edae7357",
+      "model_trace_sha256": "b43c12620c1f3aa7d97a7cf8739947901099a5da05fd262081245c459f0c99c3",
+      "saved_witnesses": [
+        {
+          "name": "save-cancel",
+          "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+          "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9",
+          "finish_rows": [
+            [
+              1,
+              2,
+              "step"
+            ],
+            [
+              1,
+              3,
+              "step"
+            ],
+            [
+              1,
+              4,
+              "ramp"
+            ],
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        },
+        {
+          "name": "save-removed",
+          "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+          "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535",
+          "finish_rows": [
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        }
+      ],
+      "last_action": "save-removed",
+      "stage": "await undo"
+    },
+    {
+      "case": "after-1280x720-1-approved-retry",
+      "credit": "complete matched candidate",
+      "result": {
+        "status": "passed",
+        "step": "await finish",
+        "reason": null,
+        "editor_sha256": "e647a5f8afd3b5a241cc2b683d1120b84a9e269fb0eb2b90899ba80b688f41f8",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1280x720",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "result_sha256": "88eecc960cca055add51cc5faf47a121e3e017ff77c3d01d5bf69fd48d3cc5d9",
+      "trace_sha256": "4a2734b63e491ff8e850fcf4600aee0d8dd71fe0a36100190d61c48ba406ad26",
+      "model_trace_sha256": "092f5b35baf2fafb0be4aabcd62746b89e768df36c8d13ab0c775588d97941b8",
+      "saved_witnesses": [
+        {
+          "name": "save-cancel",
+          "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+          "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9",
+          "finish_rows": [
+            [
+              1,
+              2,
+              "step"
+            ],
+            [
+              1,
+              3,
+              "step"
+            ],
+            [
+              1,
+              4,
+              "ramp"
+            ],
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        },
+        {
+          "name": "save-removed",
+          "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+          "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535",
+          "finish_rows": [
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        },
+        {
+          "name": "save-undo",
+          "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+          "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9",
+          "finish_rows": [
+            [
+              1,
+              2,
+              "step"
+            ],
+            [
+              1,
+              3,
+              "step"
+            ],
+            [
+              1,
+              4,
+              "ramp"
+            ],
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        },
+        {
+          "name": "save-redo",
+          "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+          "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535",
+          "finish_rows": [
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        }
+      ],
+      "last_action": "finish",
+      "stage": "await finish"
+    },
+    {
+      "case": "before-1280x720-1.5-partial",
+      "credit": "interrupted, uncredited as full arm",
+      "result": {
+        "status": "interrupted",
+        "step": "await place-paste",
+        "reason": "no reason recorded: still running, or killed before it could finish",
+        "editor_sha256": "6fa722b182e077f7237d080cb09f0d23e066ca5fd77f897119fb92d4afb3112e",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+      },
+      "result_sha256": "1a6344a667020aec0b2f744b3ae93d00800c666d0785acbbf54dd3afea932d22",
+      "trace_sha256": "c266f68db553dab5767f764958282946f4bea6f311dd45b54c634e47aa7e7470",
+      "model_trace_sha256": "8f09827bc0e9ebb1a32d9962601615129d908daafc439f290812e8ee1bd8c483",
+      "saved_witnesses": [
+        {
+          "name": "save-removed",
+          "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+          "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535",
+          "finish_rows": [
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        },
+        {
+          "name": "save-undo",
+          "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+          "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9",
+          "finish_rows": [
+            [
+              1,
+              2,
+              "step"
+            ],
+            [
+              1,
+              3,
+              "step"
+            ],
+            [
+              1,
+              4,
+              "ramp"
+            ],
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        },
+        {
+          "name": "save-redo",
+          "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+          "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535",
+          "finish_rows": [
+            [
+              5,
+              6,
+              "ramp"
+            ]
+          ],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        },
+        {
+          "name": "save-internal",
+          "file_sha256": "aaa4e7189d1f6ef6576a909461fcf9701c85fe1aec5c93db4944fa857f93d6c4",
+          "canonical_sha256": "385090552451bbecb7db79dbddf9a1a4451244700363c5238dd579357b0eb283",
+          "finish_rows": [],
+          "allocations": {
+            "boundaries": null,
+            "nodes": 6,
+            "transitions": null
+          }
+        }
+      ],
+      "last_action": "move-paste",
+      "stage": "await place-paste"
+    }
+  ],
+  "native_completed_pairs": 1,
+  "native_remaining_full_arms": [
+    "before-1280x720-1.5 (partial)",
+    "after-1280x720-1.5",
+    "before-1366x768-1",
+    "after-1366x768-1",
+    "before-1366x768-1.5",
+    "after-1366x768-1.5"
+  ],
+  "stock": "not run",
+  "native_interruptions": [
+    {
+      "case": "after-1280x720-1-original-partial",
+      "child_exit": 143,
+      "scope_wall_seconds": 69.085,
+      "scope_peak_mib": 401.1,
+      "scope_runtime_max": "infinity",
+      "last_ack": 12,
+      "next": "undo",
+      "cause": "unknown external interruption; tool image processing omission cooccurred, causality not established; no product assertion or permission/resource/time denial observed",
+      "credit": "none as whole arm; authorized isolated retry passed"
+    },
+    {
+      "case": "before-1280x720-1.5-partial",
+      "child_exit": 143,
+      "scope_wall_seconds": 113.68,
+      "scope_peak_mib": 415.1,
+      "scope_runtime_max": "infinity",
+      "last_ack": 22,
+      "next": "place-paste",
+      "cause": "unknown external interruption; operator misread preview, did not click, no product assertion or permission/resource/time denial observed",
+      "actual_grid_x": [
+        572,
+        617,
+        662
+      ],
+      "actual_green_outline_bounds": [
+        572,
+        416,
+        660,
+        459
+      ],
+      "pointer_physical": [
+        617,
+        438
+      ],
+      "place_packet_present": false,
+      "credit": "partial observed state only, not whole arm"
+    }
+  ],
+  "published_capture_hashes": {
+    "before-delete.png": "33ef487933b31a20c3480844e3603a754c27b416e08cb830cabc3cf83e5db0d5",
+    "after-confirm.png": "b48244ea744d4aee49799513342b3a2f9a0b9555b2062db88cdc41686b56fed2",
+    "after-cancel.png": "165c2565de5e5a1aa996c061a86a6ac07285a4b1e25a66c12b2cc071da477b73",
+    "after-delete-status.png": "c5d9ede2440ce36ca2173a4d6bbbd71de6c9be5a52743989244487d29bbfb3c2",
+    "compact-before-selected-pair.png": "41a94fded240c2b43ed338949606c9a2375051eb1a950eda6116707237047204",
+    "compact-before-paste-preview.png": "2f9ed63f5992c7c392f48e9d7ab28445c8cbe380b814d85ca33ecbe384add7e6"
+  },
+  "original_local_manifests_sha256": {
+    "after-1280x720-1-preserved-SHA256SUMS": "af645622c8a947cfbe6503f6b12b1c8e38b5da2945732782614b16a525c96a7c",
+    "after-1280x720-1-retry-preserved-SHA256SUMS": "449fb922e2e7384db7da72578aa4a40850b33c22587fab65793db58f53256ff6",
+    "before-1280x720-1-preserved-SHA256SUMS": "43308d62fa0202ccbddf12245f166b04b4de4d9c6d1163729c16daec181ab81d",
+    "before-1280x720-1.5-preserved-SHA256SUMS": "678d5e48f0a89062ce01c12b56bbd659f708abd06b3880e445d04bccc9b98cc7"
+  },
+  "representative_pair_pixel_measurement": {
+    "before": "images/before-delete.png",
+    "after": "images/after-confirm.png",
+    "size": [
+      1280,
+      720
+    ],
+    "different_rgb_pixels": 921528,
+    "total_pixels": 921600,
+    "note": "same first Delete action; baseline commits immediately, candidate shows modal before committing; pixel change is visual indication, not geometry change measure"
+  },
+  "evidence_scope": "Historical pre-reboot receipts; exact tested old trial, not a claim about a later host/runtime or current merge trial. Complete native acceptance remains unverified at this pin."
+}

@@ -1,0 +1,15 @@
+--- a/crates/editor-model/src/lib.rs
++++ b/crates/editor-model/src/lib.rs
+@@ -870,7 +870,11 @@
+                 return Err(RemoveError::Edit(error));
+             }
+         }
+-        self.commit(&edits).map_err(RemoveError::Edit)
++        let mut changed = false;
++        for edit in &edits {
++            changed |= self.commit(std::slice::from_ref(edit)).map_err(RemoveError::Edit)?;
++        }
++        Ok(changed)
+     }
+ 
+     /// Copy the selection, then remove it as one transaction. Nothing is copied when the

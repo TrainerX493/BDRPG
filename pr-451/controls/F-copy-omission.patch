@@ -1,0 +1,11 @@
+--- a/crates/editor-model/src/clipboard.rs
++++ b/crates/editor-model/src/clipboard.rs
+@@ -730,7 +730,7 @@
+     if floors.is_empty() {
+         return out;
+     }
+-    (out.steps, out.ramps) = crossing_finishes(map, &floors);
++    (out.steps, out.ramps) = (0, 0);
+     for t in map.transitions().values() {
+         if floors.contains(&t.from) || floors.contains(&t.to) {
+             match t.kind {

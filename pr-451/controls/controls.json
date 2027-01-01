@@ -1,0 +1,162 @@
+{
+  "trial": "f6cd7a92a9575c494e61c10716211f545bce633d",
+  "specimens": [
+    {
+      "id": "A-crossing",
+      "file": "crates/editor-model/src/clipboard.rs",
+      "clean_sha256": "4b9582db918b5e396e8de9e9e8e712253a989d6ec43031bf265c487942c33497",
+      "dirty_sha256": "0714680964dc7ca5d28a13fbbd5bfdc556eadd3e3517339fdaa6efc7edf645f7",
+      "patch_sha256": "9b113419a11e260139522be89a4191322dd02a2aa3765f47bcdc2170c57f331f",
+      "root_clipboard": [
+        "finish_losses_follow_exact_selected_ids_and_only_crossing_pairs",
+        "fully_selected_steps_and_ramps_are_internal_and_cut_pastes_them"
+      ],
+      "desktop": [],
+      "checks": {
+        "finish_losses_follow_exact_selected_ids_and_only_crossing_pairs": {
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_line": 1315,
+          "assertion_text": "assert_eq!(plan.dependents, expected);"
+        },
+        "fully_selected_steps_and_ramps_are_internal_and_cut_pastes_them": {
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_line": 1424,
+          "assertion_text": "assert_eq!(plan.losses(cut), Dependents::default());"
+        }
+      }
+    },
+    {
+      "id": "B-transaction",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "3ac32b8ca92c1e312e2b89c889fdf17e77d918407162e89937de8f6d97143392",
+      "patch_sha256": "fa054caf3b17f75fc5cb745ff73ddc10a8a81089b49141d4d75b4b5364de4912",
+      "root_clipboard": [
+        "cutting_or_deleting_mixed_finishes_is_one_history_step"
+      ],
+      "desktop": [],
+      "checks": {
+        "cutting_or_deleting_mixed_finishes_is_one_history_step": {
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_line": 1380,
+          "assertion_text": "assert_eq!(editor.revision(), revision + 1);"
+        }
+      }
+    },
+    {
+      "id": "C-stale",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "29e713324aff4d9549d8c8cfa7c9e215d5e42f7224499ccc6fb627bc533cedf9",
+      "patch_sha256": "245e10f9afb0e508a115fb057338409e4c9556c9f85def749fba674e9d6c4e64",
+      "root_clipboard": [
+        "a_stale_or_uneditable_finish_loss_plan_preserves_map_and_old_clipboard"
+      ],
+      "desktop": [],
+      "checks": {
+        "a_stale_or_uneditable_finish_loss_plan_preserves_map_and_old_clipboard": {
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_line": 1509,
+          "assertion_text": "assert_eq!(editor.cut(&one, &stale), Err(RemoveError::Stale));"
+        }
+      }
+    },
+    {
+      "id": "D-uneditable",
+      "file": "crates/editor-model/src/lib.rs",
+      "clean_sha256": "79dacd153b3e52e69fb986ccf9d0972e74317f29910c61a3962245719b793a6e",
+      "dirty_sha256": "864721c0454d5c936f80d129545145b6fc49b8e6fceaf218c7af53b5d987d413",
+      "patch_sha256": "a2d27b68d6d1c81045510c4eb2c7fd5868d68017735f73a3b6d96a10ed85290b",
+      "root_clipboard": [
+        "a_stale_or_uneditable_finish_loss_plan_preserves_map_and_old_clipboard"
+      ],
+      "desktop": [],
+      "checks": {
+        "a_stale_or_uneditable_finish_loss_plan_preserves_map_and_old_clipboard": {
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_line": 1518,
+          "assertion_text": "assert_eq!(editor.cut(&one, &high), Err(RemoveError::NotEditable));"
+        }
+      }
+    },
+    {
+      "id": "E-carried-finish",
+      "file": "crates/editor-model/src/clipboard.rs",
+      "clean_sha256": "4b9582db918b5e396e8de9e9e8e712253a989d6ec43031bf265c487942c33497",
+      "dirty_sha256": "dd039aab5c65ac452825a2d0b0b143abaf8059a78f3c0d7d806a93332debd7ee",
+      "patch_sha256": "9bd0c4d49d8fcb1d8201bfb876de3bedbb2d9175c2c4da36f7b2d4c1ad6bd43d",
+      "root_clipboard": [
+        "fully_selected_steps_and_ramps_are_internal_and_cut_pastes_them"
+      ],
+      "desktop": [
+        "workspace::tests::selection::finish_losses::single_finish_needs_a_question_only_with_one_endpoint_selected"
+      ],
+      "checks": {
+        "fully_selected_steps_and_ramps_are_internal_and_cut_pastes_them": {
+          "assertion_file": "crates/editor-model/tests/clipboard.rs",
+          "assertion_line": 1454,
+          "assertion_text": "assert_eq!(map.finish(a, b), Some(finish));"
+        },
+        "workspace::tests::selection::finish_losses::single_finish_needs_a_question_only_with_one_endpoint_selected": {
+          "assertion_file": "desktop/src/workspace/tests/selection/finish_losses.rs",
+          "assertion_line": 355,
+          "assertion_text": "assert_eq!(pasted.finish(a, b), Some(finish));"
+        }
+      }
+    },
+    {
+      "id": "F-copy-omission",
+      "file": "crates/editor-model/src/clipboard.rs",
+      "clean_sha256": "4b9582db918b5e396e8de9e9e8e712253a989d6ec43031bf265c487942c33497",
+      "dirty_sha256": "33c39e6ab8b7e43a9614c82641d4d33b3f048ddc222e4d9246a2a2c4044a197f",
+      "patch_sha256": "2482c579557c8758fac744d03594532d3e03e2bd413247d176d3ce81198acc80",
+      "root_clipboard": [],
+      "desktop": [
+        "workspace::tests::selection::finish_losses::copied_crossing_finishes_are_counted_without_erasing_anything"
+      ],
+      "checks": {
+        "workspace::tests::selection::finish_losses::copied_crossing_finishes_are_counted_without_erasing_anything": {
+          "assertion_file": "desktop/src/workspace/tests/selection/finish_losses.rs",
+          "assertion_line": 72,
+          "assertion_text": "assert_eq!(h.state().message.as_deref(), Some(expected));"
+        }
+      }
+    },
+    {
+      "id": "G-removal-warning",
+      "file": "crates/editor-model/src/clipboard.rs",
+      "clean_sha256": "4b9582db918b5e396e8de9e9e8e712253a989d6ec43031bf265c487942c33497",
+      "dirty_sha256": "484e5a5a583ede4df699626f29a14715a54dba6426712ecfce9c1649791cc667",
+      "patch_sha256": "961f726c6f13b62dd3c180722cc038476c1748a89e678df05d91c16e38842cab",
+      "root_clipboard": [],
+      "desktop": [
+        "workspace::tests::selection::finish_losses::cutting_and_deleting_mixed_crossing_finishes_are_confirmed_and_undo_together"
+      ],
+      "checks": {
+        "workspace::tests::selection::finish_losses::cutting_and_deleting_mixed_crossing_finishes_are_confirmed_and_undo_together": {
+          "assertion_file": "desktop/src/workspace/tests/selection/finish_losses.rs",
+          "assertion_line": 41,
+          "assertion_text": "assert!(matches!("
+        }
+      }
+    },
+    {
+      "id": "H-delete-status",
+      "file": "desktop/src/selection.rs",
+      "clean_sha256": "d6a0579da265b10f9557c0a2b85a4d743acaf03e40b99b53f3fb54812f98cab0",
+      "dirty_sha256": "44c6452cb3cdaf542281090a3327f53e9529ee7454e1bf59d29984021c97bfb7",
+      "patch_sha256": "9c554448fe21944b2e80d7c34c645f3ef3388aa1abcae454387dbefb828caa3f",
+      "root_clipboard": [],
+      "desktop": [
+        "workspace::tests::selection::finish_losses::cutting_and_deleting_mixed_crossing_finishes_are_confirmed_and_undo_together"
+      ],
+      "checks": {
+        "workspace::tests::selection::finish_losses::cutting_and_deleting_mixed_crossing_finishes_are_confirmed_and_undo_together": {
+          "assertion_file": "desktop/src/workspace/tests/selection/finish_losses.rs",
+          "assertion_line": 72,
+          "assertion_text": "assert_eq!(h.state().message.as_deref(), Some(expected));"
+        }
+      }
+    }
+  ]
+}

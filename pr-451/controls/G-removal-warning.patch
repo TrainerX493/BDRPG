@@ -1,0 +1,11 @@
+--- a/crates/editor-model/src/clipboard.rs
++++ b/crates/editor-model/src/clipboard.rs
+@@ -879,7 +879,7 @@
+             .expect("erasing and clearing existing records is always valid");
+         let selected: BTreeSet<_> = contents.boundaries.iter().copied().collect();
+         let erased: BTreeSet<_> = contents.floors.iter().copied().collect();
+-        let (steps, ramps) = crossing_finishes(map, &erased);
++        let (steps, ramps) = (0, 0);
+         let mut dependents = Dependents {
+             steps,
+             ramps,

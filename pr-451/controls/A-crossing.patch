@@ -1,0 +1,11 @@
+--- a/crates/editor-model/src/clipboard.rs
++++ b/crates/editor-model/src/clipboard.rs
+@@ -709,7 +709,7 @@
+     let (mut steps, mut ramps) = (0, 0);
+     if !floors.is_empty() {
+         for (a, b, finish) in map.finishes() {
+-            if floors.contains(&a) == floors.contains(&b) {
++            if !floors.contains(&a) && !floors.contains(&b) {
+                 continue;
+             }
+             match finish {

@@ -1,0 +1,10 @@
+--- a/crates/editor-model/src/clipboard.rs
++++ b/crates/editor-model/src/clipboard.rs
+@@ -309,6 +309,7 @@
+             .collect();
+         let finishes = map
+             .finishes()
++            .take(0)
+             .filter_map(|(a, b, f)| Some(([*endpoints.get(&a)?, *endpoints.get(&b)?], f)))
+             .collect();
+         let portals: Vec<_> = map
