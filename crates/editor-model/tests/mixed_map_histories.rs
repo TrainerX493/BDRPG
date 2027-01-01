@@ -645,7 +645,22 @@ impl Authored {
         after.erase(|at| found.floors.contains(&at));
         let gone = |id| found.floors.iter().any(|at| self.floors[at].0 == id);
         let stays = |line: &&Line| line.places().iter().any(|at| after.floors.contains_key(at));
+        // A stored pair with exactly one floor left after the removal crosses the
+        // selection. Finishes wholly erased were part of what was picked.
+        let mut steps = 0;
+        let mut ramps = 0;
+        for (&(a, b), &finish) in &self.finishes {
+            let ends = [after.floors.get(&a), after.floors.get(&b)];
+            if matches!(ends, [Some(_), None] | [None, Some(_)]) {
+                match finish {
+                    Finish::Step => steps += 1,
+                    Finish::Ramp => ramps += 1,
+                }
+            }
+        }
         Dependents {
+            steps,
+            ramps,
             boundaries: self.sides.len() - after.sides.len() - found.sides.len(),
             kept_floor_sides: if picked.floors {
                 found.sides.iter().filter(stays).count()

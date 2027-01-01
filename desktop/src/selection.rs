@@ -588,11 +588,21 @@ pub fn finish_removal(editor: &mut Editor, selection: Selection, removal: &Remov
                 editor.canvas.selecting.copied();
                 copied_message(&editor.session, "Cut", "The copy left out")
             } else {
-                format!(
+                let mut text = format!(
                     "Deleted {} and {}",
                     plural(removal.floors, "floor", "floors"),
                     plural(removal.boundaries, "side", "sides")
-                )
+                );
+                let losses = removal.losses(false);
+                let connections = editor_model::Dependents {
+                    steps: losses.steps,
+                    ramps: losses.ramps,
+                    ..Default::default()
+                };
+                if let Some(lost) = connections.describe() {
+                    text += &format!(". Also removed {lost}");
+                }
+                text
             }
         }
         Err(RemoveError::Stale) => "The map changed, so nothing was removed. Try again".into(),
