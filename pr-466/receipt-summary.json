@@ -1,0 +1,238 @@
+{
+  "state": "REVIEW INCOMPLETE / draft parked",
+  "head": "a3b17129ae1490dba55f6f0d94459a93c1a5c04f",
+  "base": "b315a0818dd35748d9313a3210e6590c654d3f3a",
+  "actual_trial": "e18b285e2e17f04442a4cb4acd78a98c63f1661c",
+  "tree": "81438a347bb71cbf3df3a83576fb997ca7971678",
+  "clean_seal": "702a1ca9f862dc2cb7fd61b49c02a2ce3ef3388c573bd7213a3c3dcfc190d1f6",
+  "candidate_sha256": "a9222f19756256ebb1f6c18de4e2186ea202b72258c17cdce738e3a0f5576925",
+  "historical_before_sha256": "d7d138956bc9a6911f312fff61addcede95be67b441342057b93cfd75d2c1d0c",
+  "controls": [
+    {
+      "control": "A-ordinal",
+      "patch": "5abf7caa4e4b323bebea165deef78f4e274ff36b63e85c04913259386ca32b74",
+      "dirty": "74f57a0a5334615931bf07acb4e8e5de1698913be9d2460ebcd7bacb05b4325d",
+      "artifact_sha256": [
+        "8c9e9c776aa6681e98fc8c14d98f917b0c30322c15995b4d9659071e66a30b29"
+      ],
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "terminal_sha256": "422ab4388a7c8ba845984968dd62732d8d553900915e495118847222b1e78c1a",
+      "seal_sha256": "453540ce97986987bfa98d537baee90cf6f617d3c0a367bc9885914904a9b0a2",
+      "observed": [
+        {
+          "test": "input::map_list_delayed_address::delayed_map_list_address_after_deleting_earlier_row",
+          "exit": 101,
+          "assertion_file": "desktop/src/input.rs",
+          "line": 2884,
+          "stdout_sha256": "9ed9933a691b4770d1c8ca375345d7df3570b8db5377e5b88f6d24ddf37aa3d1",
+          "stderr_sha256": "911e5acf54d4daf3c10d0d2d38ae67bd9e7097db46c6ad03a83597d17ef18089"
+        }
+      ]
+    },
+    {
+      "control": "B-generation",
+      "patch": "577349effff42bfb8c34a8cafb213117a0219eaab387401e9792c4fe3ea64ce2",
+      "dirty": "ff270906c5167738806292ef36fece0a0c97999f762ccfe2a646f806a3b51cab",
+      "artifact_sha256": [
+        "f67f20acba52c328d13934a8d2ba9bb95e0d79149fcd1f1b28793f7cff03d1f1"
+      ],
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "terminal_sha256": "22158869274c75148a9c4c5316f38074c786282ca60ea5a9e479d5ec52378829",
+      "seal_sha256": "2703094512800a4ff14dac5e92066107f2f638dd2e0bdb27616ab49791855daf",
+      "observed": [
+        {
+          "test": "input::map_list_delayed_address::delayed_map_list_address_after_opening_same_numbered_project",
+          "exit": 101,
+          "assertion_file": "desktop/src/input.rs",
+          "line": 2943,
+          "stdout_sha256": "822d3130de04723cf9f1560f8690089131f4070119088f78d29dcd79de705dbe",
+          "stderr_sha256": "a1b4891b073cebd45dbad90d80803438c85a630c10dc131ab5cd47408efddc40"
+        },
+        {
+          "test": "input::map_list_delayed_address::delayed_map_list_address_after_reopening_same_path",
+          "exit": 101,
+          "assertion_file": "desktop/src/input.rs",
+          "line": 2992,
+          "stdout_sha256": "de7def29183c757bf2ecc716c66b660a91d76baf14a8e4677ae12100a5baaf2e",
+          "stderr_sha256": "54808a4ec7d68ea07c9f71c6a1a19eaa2bf9353ab31a8a82e6f367548a7d0145"
+        }
+      ]
+    },
+    {
+      "control": "C-name",
+      "patch": "4ad0c947614d148215aef1d87e1fad1762216e8024df25fed9c6a6010f09bd65",
+      "dirty": "d8cbeb9bbf199f21c8219690d9704892ac65c1b1fe6e6937d0646d7d1d88ac0d",
+      "artifact_sha256": [
+        "c0ad7217bd72eb163d07b335ab8c1d27a9a714170c408f7e152b6ee840354039"
+      ],
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "terminal_sha256": "3b8503af4c48c7bd9b44bf3d011ec350db979dbef02991e53237934cb119ca21",
+      "seal_sha256": "d5bc816456770c0ad54054fa6ba9b2c3b0e3e638f062949453b5cd66b84c8bfa",
+      "observed": [
+        {
+          "test": "input::map_list_delayed_address::map_list_address_survives_committed_rename",
+          "exit": 101,
+          "assertion_file": "desktop/src/input.rs",
+          "line": 3093,
+          "stdout_sha256": "b979830160ab96bca6eabfef7d1d663085b26e87e783bf56f9dfe3753387d319",
+          "stderr_sha256": "f85964dde581a7d9ed36e4dcbceb907028f3d915a74c192bcddf136bcb6e337c"
+        }
+      ]
+    }
+  ],
+  "arms": [
+    {
+      "arm": "map-list-after-1280x720-1",
+      "driver_terminal": "passed",
+      "credited_scope": "complete ordinary navigation and other operations",
+      "steps_sha256": "042e130c9098bcc8d49ad147ddc59badda6bccf70af28ca17f93c6a1aa5296a2",
+      "result_sha256": "b246b17c1a0dbf538b29b243e694214ee29d45d93f54456a0bc33ce94e06ab67",
+      "trace_sha256": "17f987b11111c936bad9fcdca07a95223c8a04a1a48b84406d2f2c43501ed9bd",
+      "packets_sha256": "2d5d714bc8527d0435ac019ac5b1b1a925c1d321c164b0ad7270e63c91c9efa7",
+      "model_sha256": "63276c86852bb3fd485180c65ea9a2b474b453fe946f29a8d4b42046cad72e84",
+      "enter_screenshot_sha256": "5fcc46576ea8771fe6fca1690dd7abb9a06eee21737264f9a255e0ee950e77ff",
+      "double_anchor_screenshot_sha256": "89cf817863239a30b5e5e756152c3b5fdc361ae00d7e6a9995692e48764cf041",
+      "actual_enter_active": 3,
+      "actual_enter_geometry_delta": 9146,
+      "packets": 27,
+      "model_observations": 28,
+      "final_project_sha256": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88"
+    },
+    {
+      "arm": "map-list-after-1280x720-1.5",
+      "driver_terminal": "passed",
+      "credited_scope": "rename/delete/save/survivor/Undo and tight scroll/Garden only; navigation false-positive, not full arm pass",
+      "steps_sha256": "fd99229802ecb5ee8d95c0435baa3146765b4f0f41a5f3521b3f09a3c29930d9",
+      "result_sha256": "372a1371ab71cfca2fcd51d8192a4f6168405e480cd7ab1281d414e27ab07180",
+      "trace_sha256": "b4540bae8975f29d1974e3abdb52ef02bb2ac4484ab4c3c4157acb71f372b8bb",
+      "packets_sha256": "390e6afe578c3fd13b08f310e8f8834e7c6bd60280a5305e29dd50b31e7c2c25",
+      "model_sha256": "f37dc24ce5ef522ff91d7c4a88016c349ae7d57a0058d0412e9de03ce645d14c",
+      "enter_screenshot_sha256": "a84ebc0af8ad3f4e155c40db00be95b03227d591b74c88879b239dc7d83b0894",
+      "double_anchor_screenshot_sha256": "d667903b4a012e54a023ce675296b28caf007cf4e98b788d006881cf66c81a1a",
+      "actual_enter_active": 1,
+      "actual_enter_geometry_delta": 0,
+      "packets": 21,
+      "model_observations": 22,
+      "final_project_sha256": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88"
+    },
+    {
+      "arm": "map-list-after-1366x768-1",
+      "driver_terminal": "passed",
+      "credited_scope": "rename/delete/save/survivor/Undo and tight scroll/Garden only; navigation false-positive, not full arm pass",
+      "steps_sha256": "fd99229802ecb5ee8d95c0435baa3146765b4f0f41a5f3521b3f09a3c29930d9",
+      "result_sha256": "41542a502bc910e89502c8e040d10a382ffa7992382df66944c01efe16cfcc25",
+      "trace_sha256": "c02db6997127ca79067bc05bdc4d62bfacafc4367ca581cb4ab789dd03650f81",
+      "packets_sha256": "b1e2d7730bff909117f62ce352a4b0c86df9b6e74f960696635bad6921718b4b",
+      "model_sha256": "2e32ee7ce8c81ce09388ecbfc0dbf27e67399a782e6c659872ec3d64c02eecc3",
+      "enter_screenshot_sha256": "9d7f71bc0f13ff249df335592f2d816c5a5d86ffa5932a58cf89557a7700d165",
+      "double_anchor_screenshot_sha256": "bf27080cfede43876c35432952afcb4b752d7d408813a183a7151af2993ad49e",
+      "actual_enter_active": 1,
+      "actual_enter_geometry_delta": 0,
+      "packets": 17,
+      "model_observations": 18,
+      "final_project_sha256": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88"
+    },
+    {
+      "arm": "map-list-after-1366x768-1.5",
+      "driver_terminal": "passed",
+      "credited_scope": "rename/delete/save/survivor/Undo and tight scroll/Garden only; navigation false-positive, not full arm pass",
+      "steps_sha256": "fd99229802ecb5ee8d95c0435baa3146765b4f0f41a5f3521b3f09a3c29930d9",
+      "result_sha256": "3876d01f51051bb0041a39c16bd436e690cc05f20b5fbb9fd0a4a7cd0397757f",
+      "trace_sha256": "a8a2a78b4453637cdc65fa7f3060ace5cb11d79e75f060a4e1e5dfa9c645479e",
+      "packets_sha256": "2b1742857ce0b5f9f06405af21775911086a6c105bc87ae09d116d8cc4d99d8f",
+      "model_sha256": "2e32ee7ce8c81ce09388ecbfc0dbf27e67399a782e6c659872ec3d64c02eecc3",
+      "enter_screenshot_sha256": "c47cafb5ce5980352aa9344342411482b9e18993364eb5f4006c0c42fd9bf536",
+      "double_anchor_screenshot_sha256": "7dbd74a2cbbe8008092fca4e0b2ef2b46ac2b406f00f9de4a33fe718f9f1ffd3",
+      "actual_enter_active": 1,
+      "actual_enter_geometry_delta": 0,
+      "packets": 17,
+      "model_observations": 18,
+      "final_project_sha256": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88"
+    },
+    {
+      "arm": "map-list-before-1280x720-1",
+      "driver_terminal": "passed",
+      "credited_scope": "complete ordinary navigation and other operations",
+      "steps_sha256": "042e130c9098bcc8d49ad147ddc59badda6bccf70af28ca17f93c6a1aa5296a2",
+      "result_sha256": "a8ec905df66601b340c82613ae6c391483d091098b493e9e3f18830acb44b2b2",
+      "trace_sha256": "6313fe8508ff56008e60f72189b13e8e69c4bf49f256b7cb88e3492e2f17ed45",
+      "packets_sha256": "7718e5965f361f95c29a0906c3c3769263047e45f66719005bf87d746c373ab7",
+      "model_sha256": "63276c86852bb3fd485180c65ea9a2b474b453fe946f29a8d4b42046cad72e84",
+      "enter_screenshot_sha256": "5fcc46576ea8771fe6fca1690dd7abb9a06eee21737264f9a255e0ee950e77ff",
+      "double_anchor_screenshot_sha256": "89cf817863239a30b5e5e756152c3b5fdc361ae00d7e6a9995692e48764cf041",
+      "actual_enter_active": 3,
+      "actual_enter_geometry_delta": 9146,
+      "packets": 27,
+      "model_observations": 28,
+      "final_project_sha256": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88"
+    },
+    {
+      "arm": "map-list-before-1280x720-1.5",
+      "driver_terminal": "passed",
+      "credited_scope": "rename/delete/save/survivor/Undo and tight scroll/Garden only; navigation false-positive, not full arm pass",
+      "steps_sha256": "fd99229802ecb5ee8d95c0435baa3146765b4f0f41a5f3521b3f09a3c29930d9",
+      "result_sha256": "a0c750509ce10bb0ccc8d065a94d2273cb94913dba2e065c2825cd87cdd6ef2b",
+      "trace_sha256": "418a394b91497b0d72f9b6547233c1bd1df4457867959361ea71fc70b43655da",
+      "packets_sha256": "028982fe15b78a70401990877389da2fce0007aa380678111096e3cd69548631",
+      "model_sha256": "f37dc24ce5ef522ff91d7c4a88016c349ae7d57a0058d0412e9de03ce645d14c",
+      "enter_screenshot_sha256": "a84ebc0af8ad3f4e155c40db00be95b03227d591b74c88879b239dc7d83b0894",
+      "double_anchor_screenshot_sha256": "d667903b4a012e54a023ce675296b28caf007cf4e98b788d006881cf66c81a1a",
+      "actual_enter_active": 1,
+      "actual_enter_geometry_delta": 0,
+      "packets": 21,
+      "model_observations": 22,
+      "final_project_sha256": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88"
+    },
+    {
+      "arm": "map-list-before-1366x768-1",
+      "driver_terminal": "passed",
+      "credited_scope": "rename/delete/save/survivor/Undo and tight scroll/Garden only; navigation false-positive, not full arm pass",
+      "steps_sha256": "fd99229802ecb5ee8d95c0435baa3146765b4f0f41a5f3521b3f09a3c29930d9",
+      "result_sha256": "a6b83a3e08d85be73af11fbe98ca14092106ac845d1d64d7370f1585a1c7e0f6",
+      "trace_sha256": "d1b74ce08c29b29ea032d91e25c8027fc2cef19e2af75c10bcb4ee364266f421",
+      "packets_sha256": "c7923767a17fff27ef5220a3f0a098ba567065dd5ca564b50bd32830fa6f5966",
+      "model_sha256": "2e32ee7ce8c81ce09388ecbfc0dbf27e67399a782e6c659872ec3d64c02eecc3",
+      "enter_screenshot_sha256": "9d7f71bc0f13ff249df335592f2d816c5a5d86ffa5932a58cf89557a7700d165",
+      "double_anchor_screenshot_sha256": "bf27080cfede43876c35432952afcb4b752d7d408813a183a7151af2993ad49e",
+      "actual_enter_active": 1,
+      "actual_enter_geometry_delta": 0,
+      "packets": 17,
+      "model_observations": 18,
+      "final_project_sha256": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88"
+    },
+    {
+      "arm": "map-list-before-1366x768-1.5",
+      "driver_terminal": "passed",
+      "credited_scope": "rename/delete/save/survivor/Undo and tight scroll/Garden only; navigation false-positive, not full arm pass",
+      "steps_sha256": "fd99229802ecb5ee8d95c0435baa3146765b4f0f41a5f3521b3f09a3c29930d9",
+      "result_sha256": "713d9924aa456cb3a63a306b161b518673350a3cab2b4ebef02fa79e7b844056",
+      "trace_sha256": "387a2640d59021c5fa81738be31e501d9b91706a78ae0efaf92a961a68837093",
+      "packets_sha256": "e5ae1b764a634a40ca34b9f6855800cb2f9a1b07fcb89dd99fd3a0c09c1228bb",
+      "model_sha256": "2e32ee7ce8c81ce09388ecbfc0dbf27e67399a782e6c659872ec3d64c02eecc3",
+      "enter_screenshot_sha256": "c47cafb5ce5980352aa9344342411482b9e18993364eb5f4006c0c42fd9bf536",
+      "double_anchor_screenshot_sha256": "7dbd74a2cbbe8008092fca4e0b2ef2b46ac2b406f00f9de4a33fe718f9f1ffd3",
+      "actual_enter_active": 1,
+      "actual_enter_geometry_delta": 0,
+      "packets": 17,
+      "model_observations": 18,
+      "final_project_sha256": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88"
+    }
+  ],
+  "first_direct_enter_stop_seal": "f3cfbe64c9166d2322c8dc7b16788853ca6b87c540eee00e852fe7f58ddf20a1",
+  "tight_before_partial_seal": "87e4a966aa8c2440301cc6ca4ee25ac1fcf00c41976c8965f71d542b5a0701ed",
+  "tight_before_navigation_subset": "independently exact actual OCR Map3:Walk then Map1:Anchor, 13893/13962 central pixel change; 15 packet ACKs and 16 immutable project observations in scoped subset; no full-arm credit; later exit143 signal unknown",
+  "objective_retry_interruption": {
+    "unit": "terminal, outer report success but child exit143",
+    "actual_step": "await focus-next/focus-from-pier (before keyboard)",
+    "result_sha256": "436eb2a85bc0894b0dfb9ebf8df5937e6c8b1e95297bf8fde1955e1257e7196c",
+    "stage_sha256": "cda0221e2b9fee893545704677959b72eaad5fce6dd58e14dd8613ae4621aaed",
+    "trace_sha256": "0237ddccee830272ad95bfaf692b130afdb5a38ceb2c7228d9ef80462a29f973",
+    "navigation_evidence_sha256": "8ad6e0622d7317f6ec6f69c7e5de625ff3d1f5d680015bff41eabc647dad7de3",
+    "archive_seal": "ba6020e62aa3fb7d930b44b5c42eed19bb285ebd995a65b1b20df063a3fc6c6c",
+    "actual_project_sha256": "2c2aafd3aeaca5649bb7da49ccd428d2cc312d1df3ca2d5cfa0c9f59c08cf6f0",
+    "observed": "one pointer packet and ACK, exact OCR Map1:Anchor Revision0 Saved, no packet2 or keyboard; other four unstarted; signal origin unknown"
+  },
+  "final_stock": "not run; missing navigation verification",
+  "crop_original_sha256": "cb552a871cfcd0ab35e774c5fc7143a9fa319c46cb84df08a7f4ac45f0165bfc",
+  "crop_redaction": "only private right status footer rectangle x591\u20131279,y687\u2013719 obscured; original retained"
+}
