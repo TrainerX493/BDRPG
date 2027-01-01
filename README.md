@@ -101,7 +101,7 @@ Walk through generated dungeon geometry in the editor. Preview uses the compiled
 
 Build beyond a single flat level. Authored elevations remain exact; whole-number visibility bands organize Map View without rounding the stored heights.
 
-- Paint exact floor elevations and connect adjacent floors with steps or ramps, subject to traversal constraints. Paint just the connection with **Finish only**, or edit one existing connection in the Inspector.
+- Paint exact floor elevations and connect adjacent floors with steps or ramps, subject to traversal constraints. Paint just the connection with **Finish only**, or edit one existing rise in the Inspector when the connection is unambiguous and the selected and active elevations are editable.
 - Inspect separate Tile Spaces occupying the same horizontal cell at different heights. [Culvert Crossing](#walk-under-a-bridge-and-back-over-it) demonstrates walking beneath a bridge and returning over its deck.
 - Compare another map as a read-only overlay, with adjustable opacity, X/Z offsets, vertical alignment and elevation filtering. To try it, generate the Strata sample with `cargo run --locked --example strata_project -- target/strata` (using a new directory), open it in the native editor and follow the [comparison guide](docs/UI.md#compare-two-maps).
 - Inspect independent custom surface footprints and their exact identities in Map View, Outliner and Geometry. General custom surface authoring remains unfinished.
