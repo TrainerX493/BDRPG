@@ -1,0 +1,72 @@
+{"ms": 501559014, "event": "capture", "name": "0-start", "sha256": "111cc691adaed1947e460ae255ad0f75fa9c629f52400b3846725fe886f811c0"}
+{"ms": 501559018, "event": "saved-model-asserted", "capture": "0-start", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501561328, "event": "operator-packet", "sequence": 1, "action": "brush", "source": "0-start", "seen": "Map 1 Three tiles Revision 0 Saved Pencil Door Ctrl+Shift+D", "packet_sha256": "3082caaecd4e10bb2ceaf72a665797617247e3f7261ade6fa86bddf50da48aea"}
+{"ms": 501561328, "event": "key", "key": "Ctrl+Shift+D"}
+{"ms": 501562320, "event": "capture", "name": "001-brush", "sha256": "98210e47f8f27572f70257cb0512d5c1317124f4f2d1b875af6b95ffdabfe616"}
+{"ms": 501562321, "event": "saved-model-asserted", "capture": "001-brush", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501564833, "event": "operator-packet", "sequence": 2, "action": "outliner", "source": "001-brush", "seen": "Door highlighted Pencil -0.06 Outliner beside Map List", "packet_sha256": "92a4474a13ab87eaf479456db9163d7a6ffbfd4505c6ee33525cfa5f19433b78"}
+{"ms": 501564833, "event": "click", "at": [153, 91], "button": "left"}
+{"ms": 501565280, "event": "move", "at": [242, 643]}
+{"ms": 501566321, "event": "capture", "name": "002-outliner", "sha256": "4cfe054fc9b4f3bd8e28471e66707d9e6c4efc3e75926ede55af0b2d48dda022"}
+{"ms": 501566322, "event": "saved-model-asserted", "capture": "002-outliner", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501569083, "event": "operator-packet", "sequence": 3, "action": "upper", "source": "002-outliner", "seen": "Open map 1 Three tiles Pointer Tile Space #30 (1,0) Elev 0.3", "packet_sha256": "20431da5777f15c87a4605f476696c7f0f52b67dd135b5b56b909ce3487ea15c"}
+{"ms": 501569083, "event": "click", "at": [105, 308], "button": "left"}
+{"ms": 501569530, "event": "move", "at": [245, 644]}
+{"ms": 501570736, "event": "capture", "name": "003-upper", "sha256": "202a8b5fd8ed58759f23f8a40d81009f5f6089df2dd58b55c9c33661d79ca161"}
+{"ms": 501570736, "event": "saved-model-asserted", "capture": "003-upper", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501573398, "event": "operator-packet", "sequence": 4, "action": "map-list", "source": "003-upper", "seen": "Tile Space #30 Step West to #10 selected elevation 0.3 Map List", "packet_sha256": "e0431ba3e5aa4c51262544ee5b1e6a6085cf592b7d31df9a4cea69a1dc1c2159"}
+{"ms": 501573398, "event": "click", "at": [48, 92], "button": "left"}
+{"ms": 501573824, "event": "move", "at": [242, 644]}
+{"ms": 501574794, "event": "capture", "name": "004-map-list", "sha256": "71aab845efe3358d44e8c411c533412eda5ee903fdf4b8eda156b1ca79245ee0"}
+{"ms": 501574794, "event": "saved-model-asserted", "capture": "004-map-list", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501577304, "event": "operator-packet", "sequence": 5, "action": "select-map2", "source": "004-map-list", "seen": "Pencil Door highlighted Map 1 amber Map 2 Blocked rise", "packet_sha256": "c782d49fd1aa034ec91a456d861edc2202b14ed7ad658c178ca26ebb92a650fe"}
+{"ms": 501577304, "event": "click", "at": [91, 181], "button": "left"}
+{"ms": 501577737, "event": "move", "at": [242, 644]}
+{"ms": 501578727, "event": "capture", "name": "005-select-map2", "sha256": "d421b3b924d8561caf14230b0eb03c6651e5592602b06024db0cf43c1f917bbe"}
+{"ms": 501578727, "event": "saved-model-asserted", "capture": "005-select-map2", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501581237, "event": "operator-packet", "sequence": 6, "action": "shift-tab", "source": "005-select-map2", "seen": "Map 2 selected blue Inspector 2 Map 1 amber footer Rev0 Saved no white ring", "packet_sha256": "4f7bfa95eb20bb3ed0f423ea90568d8879e3cebdca1ccb7cbc3e7dd3960b75a8"}
+{"ms": 501581237, "event": "key", "key": "Shift+Tab"}
+{"ms": 501582243, "event": "capture", "name": "006-shift-tab", "sha256": "d421b3b924d8561caf14230b0eb03c6651e5592602b06024db0cf43c1f917bbe"}
+{"ms": 501582244, "event": "saved-model-asserted", "capture": "006-shift-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501587665, "event": "operator-packet", "sequence": 7, "action": "tab", "source": "006-shift-tab", "seen": "Map List Map 2 selected Map 1 active no visible ring after ShiftTab", "packet_sha256": "eae1a17f841a76798a265fbb8bb784733e74f6041cdd263ce1fbf222da08daf4"}
+{"ms": 501587665, "event": "key", "key": "Tab"}
+{"ms": 501588659, "event": "capture", "name": "007-tab", "sha256": "5ecffc497baa59c2cfc6b9560749e4ae8b783f82b5aecff11a246d775494d9ff"}
+{"ms": 501588659, "event": "saved-model-asserted", "capture": "007-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501588860, "event": "operator-packet", "sequence": 8, "action": "tab", "source": "007-tab", "seen": "File highlighted after Tab Map 2 selected Map 1 active", "packet_sha256": "d773ee7362fb7ab4e214ea6c75905af695951dd95e19dbfa5cb3197f82860ce6"}
+{"ms": 501588861, "event": "key", "key": "Tab"}
+{"ms": 501589851, "event": "capture", "name": "008-tab", "sha256": "38fd027ae1af542fa4d229b7bb1a5073a2f9235bafe80eb5499e24ea8e2b30e0"}
+{"ms": 501589851, "event": "saved-model-asserted", "capture": "008-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501590053, "event": "operator-packet", "sequence": 9, "action": "tab", "source": "008-tab", "seen": "Edit highlighted Map 2 selected", "packet_sha256": "f0d399b1d359a7bcda73fb34c239ffd123ec0bbd2fac773b42dc738ff12543f8"}
+{"ms": 501590053, "event": "key", "key": "Tab"}
+{"ms": 501591045, "event": "capture", "name": "009-tab", "sha256": "8353d6cc4c98b35bdaa2bb1063f3b7e18ddb68d913e064fa29b64ec58294050d"}
+{"ms": 501591045, "event": "saved-model-asserted", "capture": "009-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501591247, "event": "operator-packet", "sequence": 10, "action": "tab", "source": "009-tab", "seen": "View highlighted Map 2 selected", "packet_sha256": "e30dde69a3e50bc81978c76b4c7764b8e1143b776e39bb3b468fe9665f285adb"}
+{"ms": 501591247, "event": "key", "key": "Tab"}
+{"ms": 501592237, "event": "capture", "name": "010-tab", "sha256": "232e08e4346c08b437796885829737bedce4153119ed461a893264fe5ff9dad2"}
+{"ms": 501592237, "event": "saved-model-asserted", "capture": "010-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501592389, "event": "operator-packet", "sequence": 11, "action": "tab", "source": "010-tab", "seen": "Project collapse arrow white ring", "packet_sha256": "3dde2e8ab54f06c552b562416a8aadc529a94bcc7fd33c90a494b1dcdf8234ef"}
+{"ms": 501592389, "event": "key", "key": "Tab"}
+{"ms": 501593381, "event": "capture", "name": "011-tab", "sha256": "67e0d6014b767691ef7769c1f2a95fd44e313e10fe6a6322c89b8c99794894ef"}
+{"ms": 501593381, "event": "saved-model-asserted", "capture": "011-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501593483, "event": "operator-packet", "sequence": 12, "action": "tab", "source": "011-tab", "seen": "Map List tab white ring", "packet_sha256": "6ad612fd86ea84bc1a086aff398e57ab513c7d3f38cab0a4bd8c40da466d19b3"}
+{"ms": 501593483, "event": "key", "key": "Tab"}
+{"ms": 501594477, "event": "capture", "name": "012-tab", "sha256": "683995a9202829c1fb9eb24ae3a8f6cc255181eb3e786e62cd0c2d228138e413"}
+{"ms": 501594477, "event": "saved-model-asserted", "capture": "012-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501594628, "event": "operator-packet", "sequence": 13, "action": "tab", "source": "012-tab", "seen": "Outliner tab white ring", "packet_sha256": "c8a7233ee65856326d4f9e5fdd1f16c12bcfa5c621bd3cf873d991caf6c32c81"}
+{"ms": 501594629, "event": "key", "key": "Tab"}
+{"ms": 501595626, "event": "capture", "name": "013-tab", "sha256": "6bc89212e2fc5733dc61ff77b11aec3a7aea745b3211eb0e2d9ce2e61da21e36"}
+{"ms": 501595626, "event": "saved-model-asserted", "capture": "013-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501595828, "event": "operator-packet", "sequence": 14, "action": "tab", "source": "013-tab", "seen": "Plus white ring to right of Outliner", "packet_sha256": "079bbb83ab70b64c962ccfcaed6b8cad6d9d8f97dd5bec75b44222f24060512c"}
+{"ms": 501595828, "event": "key", "key": "Tab"}
+{"ms": 501596822, "event": "capture", "name": "014-tab", "sha256": "b11411b4ee3e55290349073741df7953768094f2017c33651995ec69195064c4"}
+{"ms": 501596822, "event": "saved-model-asserted", "capture": "014-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501596973, "event": "operator-packet", "sequence": 15, "action": "tab", "source": "014-tab", "seen": "White ring Map 1 Three tiles, Map 2 blue", "packet_sha256": "daae688ea901ebc8fe7ae5f0f1d4fc9fc51c5a483399596ab2a3f2946b7ca7a3"}
+{"ms": 501596973, "event": "key", "key": "Tab"}
+{"ms": 501597967, "event": "capture", "name": "015-tab", "sha256": "f7e1a8d604249e943cd20bb0842b02df0b1f3a476ac67453712eaef8345e4dc1"}
+{"ms": 501597967, "event": "saved-model-asserted", "capture": "015-tab", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501601731, "event": "operator-packet", "sequence": 16, "action": "enter-map2", "source": "015-tab", "seen": "focus: Map 2 Blocked rise white ring, amber Map 1, Inspector Map 2, footer Map 1 Revision 0 Saved", "packet_sha256": "bf6a688655307a452e326b060318e2f848e6440bccc798c56e40ac04bdc47413"}
+{"ms": 501601731, "event": "key", "key": "Enter"}
+{"ms": 501602886, "event": "capture", "name": "016-enter-map2", "sha256": "ebfaa87ab6c03d0bc2cdbf4840975e2fed76f6389cefe634590deec02266cc96"}
+{"ms": 501602887, "event": "saved-model-asserted", "capture": "016-enter-map2", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501609565, "event": "saved-model-asserted", "capture": "016-enter-map2", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501609566, "event": "operator-packet", "sequence": 17, "action": "finish", "source": "016-enter-map2", "seen": "Map 2 Blocked rise amber active blue tab footer Revision 0 Saved Inspector 2 Boundaries 1 Pencil Door 0.0", "packet_sha256": "c6b9d7e03206767d8dcb2924e314d2f4f77e7f8198edef806be45ce0273a2ed6"}

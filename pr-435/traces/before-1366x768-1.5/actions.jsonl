@@ -1,0 +1,19 @@
+{"ms": 501818414, "event": "capture", "name": "0-start", "sha256": "4aab45bc40cc600f5003c56299b555afccfc69754bb0ceee23a1596b5d2ac38f"}
+{"ms": 501818419, "event": "saved-model-asserted", "capture": "0-start", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 501823239, "event": "operator-packet", "sequence": 1, "action": "brush", "source": "0-start", "seen": "Map 1 Three tiles Revision 0 Saved Pencil -0.06 Door Ctrl+Shift+D", "packet_sha256": "40945f465911c44dd67f7ae61045f4ee757abac2edfd495d9b9b18dffa7ee7fa"}
+{"ms": 501823240, "event": "key", "key": "Ctrl+Shift+D"}
+{"ms": 501823459, "event": "move", "at": [242, 646]}
+{"ms": 501824464, "event": "capture", "name": "001-brush", "sha256": "9ada6c172f48a0ee1ab33b763401b8720564520a67ff649685ae2eb8e4af7d05"}
+{"ms": 501824464, "event": "saved-model-asserted", "capture": "001-brush", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 501824615, "event": "operator-packet", "sequence": 2, "action": "outliner", "source": "001-brush", "seen": "Door highlighted Pencil -0.06 Outliner", "packet_sha256": "d4f928af8b01b0d4efbc18a49f1d8e2431618cc3a82847e5e3db486c379b7527"}
+{"ms": 501824615, "event": "click", "at": [150, 92], "button": "left"}
+{"ms": 501825065, "event": "move", "at": [242, 646]}
+{"ms": 501826130, "event": "capture", "name": "002-outliner", "sha256": "574be22da2f415b7b55a50062e7031f7cf3e6261c9b10a6f24949d4c14b87849"}
+{"ms": 501826130, "event": "saved-model-asserted", "capture": "002-outliner", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 501826281, "event": "operator-packet", "sequence": 3, "action": "center", "source": "002-outliner", "seen": "Open map 1 Three tiles Tile Space #10 (0,0) Pointer -0.06", "packet_sha256": "5d7230c0c708b70bbb4119f4ae24780d1bc408e28a3abee829f5a1e9daa3ce26"}
+{"ms": 501826281, "event": "click", "at": [98, 213], "button": "left"}
+{"ms": 501826720, "event": "move", "at": [242, 646]}
+{"ms": 501827965, "event": "capture", "name": "003-center", "sha256": "fb94c45762afb2b6f462c4dc1fe5b4ac541def956c4d29fbf4890512aefe651c"}
+{"ms": 501827966, "event": "saved-model-asserted", "capture": "003-center", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 501831832, "event": "saved-model-asserted", "capture": "003-center", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 501831832, "event": "operator-packet", "sequence": 4, "action": "finish", "source": "003-center", "seen": "Map 1 #10 Revision 0 Saved Pointer -0.06 full Inspector Smooth uphill Step East to #30 Step West to #20 no connection finish rows", "packet_sha256": "d6ace10edd5251b6295e735f6291dcec48d5ffdcb16e1dc753a355ac17a54327"}

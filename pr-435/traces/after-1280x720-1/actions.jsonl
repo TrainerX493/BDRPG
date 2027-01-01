@@ -1,0 +1,145 @@
+{"ms": 500742906, "event": "capture", "name": "0-start", "sha256": "f5702b389eed105d5124479e7e6c235d0e804c842667c2d5571f2218608da5f4"}
+{"ms": 500742914, "event": "saved-model-asserted", "capture": "0-start", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500747436, "event": "operator-packet", "sequence": 1, "action": "brush", "source": "0-start", "seen": "Map 1 Three tiles Revision 0 Saved Pencil Floor elevation -0.06", "packet_sha256": "ca2ae0361149f0ac70758c4015dcaf744b8e3b721f197c2256deaf3a361175d6"}
+{"ms": 500747436, "event": "key", "key": "Ctrl+Shift+D"}
+{"ms": 500748312, "event": "capture", "name": "001-brush", "sha256": "00dc991268228e9ccae3fd61c211cb1f4eeb8582f3eb3dab9e8d45889f168f45"}
+{"ms": 500748312, "event": "saved-model-asserted", "capture": "001-brush", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500750421, "event": "operator-packet", "sequence": 2, "action": "outliner", "source": "001-brush", "seen": "Door highlighted Pencil Map 1 Revision 0 Saved Outliner beside Map List", "packet_sha256": "6d3568f0ad40b4a65fcc43186d95e81cdcd425babe623b0a76636d4afee89eee"}
+{"ms": 500750421, "event": "click", "at": [104, 61], "button": "left"}
+{"ms": 500751512, "event": "capture", "name": "002-outliner", "sha256": "7b593c669c27c226d7d5e47f0b2bbb6155a7f38c7129280335e83740ba2d1f8c"}
+{"ms": 500751512, "event": "saved-model-asserted", "capture": "002-outliner", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500753923, "event": "operator-packet", "sequence": 3, "action": "center", "source": "002-outliner", "seen": "Pointer Paint elevation -0.06 Tile Space #10 (0,0) under Elev. 0 Door unhighlighted", "packet_sha256": "22c1a75636a41b6d3c68e7128705e9176061c128e5a6cb48db4b32a1af11117a"}
+{"ms": 500753923, "event": "click", "at": [65, 143], "button": "left"}
+{"ms": 500754306, "event": "move", "at": [832, 652]}
+{"ms": 500755409, "event": "capture", "name": "003-center", "sha256": "79ab8f9bedd7614730c53ae1115b0c796ff3d54304a61cae36eaf119db3553eb"}
+{"ms": 500755409, "event": "saved-model-asserted", "capture": "003-center", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500759073, "event": "operator-packet", "sequence": 4, "action": "reveal", "source": "003-center", "seen": "Pointer #10 -0.06 Saved Rev 0 Smooth uphill Step East #30 West #20 East Default clipped above Diagnostics", "packet_sha256": "4b31d59870f146baef2408d6bfce1569a450181789350d5e90766aaa0a57dc45"}
+{"ms": 500759073, "event": "wheel", "at": [1150, 192], "steps": -2, "modifier": null}
+{"ms": 500760132, "event": "capture", "name": "004-reveal", "sha256": "79ab8f9bedd7614730c53ae1115b0c796ff3d54304a61cae36eaf119db3553eb"}
+{"ms": 500760132, "event": "saved-model-asserted", "capture": "004-reveal", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500762291, "event": "operator-packet", "sequence": 5, "action": "reveal", "source": "004-reveal", "seen": "East Default still clipped at Diagnostics divider, Inspector text area above", "packet_sha256": "76dcf8979f69481f7746ff5135a9fdaa800381ae68cf3df8e029942c74a41fb2"}
+{"ms": 500762291, "event": "wheel", "at": [1045, 235], "steps": -5, "modifier": null}
+{"ms": 500763350, "event": "capture", "name": "005-reveal", "sha256": "f68d9b75876440a9365943c1a4f4aa984627bd4ce669c5f96c82fb58bdad2cde"}
+{"ms": 500763351, "event": "saved-model-asserted", "capture": "005-reveal", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500769677, "event": "operator-packet", "sequence": 6, "action": "reveal", "source": "005-reveal", "seen": "Inspector scrollbar at top East Default clipped above Diagnostics", "packet_sha256": "36c84d4efc4a0392de8f57445578c6cfbeaffebdad1ce4b2eb5489de989e347f"}
+{"ms": 500769677, "event": "wheel", "at": [1030, 235], "steps": 3, "modifier": null}
+{"ms": 500770735, "event": "capture", "name": "006-reveal", "sha256": "ad8dad7a63785015641585f53d1a22775c4c14e2e5be39370264f550b33306db"}
+{"ms": 500770735, "event": "saved-model-asserted", "capture": "006-reveal", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500773044, "event": "operator-packet", "sequence": 7, "action": "reveal", "source": "006-reveal", "seen": "Inspector moved slightly East to #30 Default still clips buttons", "packet_sha256": "7df1a34882e209ebac974560f7862f4bcad729a6f0dde95f1fd4c2a213b61c54"}
+{"ms": 500773044, "event": "wheel", "at": [1010, 230], "steps": 8, "modifier": null}
+{"ms": 500774102, "event": "capture", "name": "007-reveal", "sha256": "a56d8b0aa6fe5a91e18e95c26d68472f2abe12dc2241f3973aa690d49bc73ec5"}
+{"ms": 500774103, "event": "saved-model-asserted", "capture": "007-reveal", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500777969, "event": "operator-packet", "sequence": 8, "action": "reveal", "source": "007-reveal", "seen": "East Default at bottom still clips controls, Inspector #10", "packet_sha256": "a82018358731e6cece32cbcc1524c5a1f3516e8a86ea3cd908c655129a83d1f5"}
+{"ms": 500777970, "event": "wheel", "at": [1000, 223], "steps": 8, "modifier": null}
+{"ms": 500779029, "event": "capture", "name": "008-reveal", "sha256": "341b4ee6357aa06495ab5a4b8926a3ec570c155f923236eb41897c34a1d5628a"}
+{"ms": 500779029, "event": "saved-model-asserted", "capture": "008-reveal", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500781841, "event": "operator-packet", "sequence": 9, "action": "reveal", "source": "008-reveal", "seen": "East Default Step and Ramp partly cut at bottom of pane", "packet_sha256": "0698f2e827d0d6561becdee1206922d3ff66eb69147f78e80ccb2dc061804b09"}
+{"ms": 500781841, "event": "wheel", "at": [1010, 221], "steps": 8, "modifier": null}
+{"ms": 500782899, "event": "capture", "name": "009-reveal", "sha256": "f393d32256ae10f786ddb1d2781589e465bf9766584a5ed4b7d11ea22b690382"}
+{"ms": 500782899, "event": "saved-model-asserted", "capture": "009-reveal", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500785962, "event": "operator-packet", "sequence": 10, "action": "ramp-east", "source": "009-reveal", "seen": "Map1 #10 Pointer -0.06 Rev0 Saved Step East #30 Step West #20 East to #30 Default Ramp beside Step", "packet_sha256": "f31de7b8b1c14e10bb568e176a50f7457aadcd056810b2538ef69da960b70ebb"}
+{"ms": 500785962, "event": "click", "at": [991, 263], "button": "left"}
+{"ms": 500787041, "event": "capture", "name": "010-ramp-east", "sha256": "c47efa5ac93682f866f9724800b2320c1093baa093d48d8933ccab4c1f0163e6"}
+{"ms": 500787041, "event": "saved-model-asserted", "capture": "010-ramp-east", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500789601, "event": "operator-packet", "sequence": 11, "action": "repeat-ramp", "source": "010-ramp-east", "seen": "Rev1 Unsaved #10 Pointer -0.06 Ramp East to #30 Step West #20 East Ramp selected dimmed", "packet_sha256": "2b9c261fbff2bfe7fd46ca67208af1791323fae88928d37f85ad92e4b4842133"}
+{"ms": 500789601, "event": "click", "at": [991, 263], "button": "left"}
+{"ms": 500790615, "event": "capture", "name": "011-repeat-ramp", "sha256": "c47efa5ac93682f866f9724800b2320c1093baa093d48d8933ccab4c1f0163e6"}
+{"ms": 500790616, "event": "saved-model-asserted", "capture": "011-repeat-ramp", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500795287, "event": "operator-packet", "sequence": 12, "action": "undo", "source": "011-repeat-ramp", "seen": "Repeat left Rev1 Unsaved Map1 #10 Pointer -0.06 Ramp East #30 Step West #20", "packet_sha256": "e250656cfacbb9afe0d552bf806caccc7b11b85d968795671bc5417d74b47c32"}
+{"ms": 500795287, "event": "key", "key": "Ctrl+Z"}
+{"ms": 500796163, "event": "capture", "name": "012-undo", "sha256": "4eff94ac13343d3ebff078925dcf41034c1d031b1682262fb8d0d427024f38a4"}
+{"ms": 500796163, "event": "saved-model-asserted", "capture": "012-undo", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500798372, "event": "operator-packet", "sequence": 13, "action": "redo", "source": "012-undo", "seen": "Undo Rev0 Saved Map1 #10 Pointer -0.06 Step East #30 Default Step West #20", "packet_sha256": "95b8fc3681dcd4ec01420d64654384f221ffd691d1a1641589fe4337bb79c9df"}
+{"ms": 500798372, "event": "key", "key": "Ctrl+Y"}
+{"ms": 500799248, "event": "capture", "name": "013-redo", "sha256": "c47efa5ac93682f866f9724800b2320c1093baa093d48d8933ccab4c1f0163e6"}
+{"ms": 500799248, "event": "saved-model-asserted", "capture": "013-redo", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500801305, "event": "operator-packet", "sequence": 14, "action": "save-ramp", "source": "013-redo", "seen": "Redo Rev1 Unsaved Map1 #10 Pointer -0.06 Ramp East #30 Step West #20", "packet_sha256": "591315aaf154a1f00d8a5a3bde92ea8294ff9915e7c53f0250d2165dec01d6d1"}
+{"ms": 500801305, "event": "key", "key": "Ctrl+S"}
+{"ms": 500802197, "event": "capture", "name": "014-save-ramp", "sha256": "38f5fb14458d8afbf110fdcb286c21fa094f0288d17a4adff9b1498130e85e3c"}
+{"ms": 500802197, "event": "saved-model-asserted", "capture": "014-save-ramp", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500805611, "event": "operator-packet", "sequence": 15, "action": "upper", "source": "014-save-ramp", "seen": "Rev1 Saved #10 Pointer -0.06 Ramp East #30 Step West #20 Outliner Tile Space #30 (1,0) Elev. 0.3", "packet_sha256": "370b3090458223f37ff24bd6eb30014ce03a512a2d06c1a3c7eb020aba848918"}
+{"ms": 500805612, "event": "click", "at": [62, 207], "button": "left"}
+{"ms": 500806703, "event": "capture", "name": "015-upper", "sha256": "4c3f130789b8771d31509e2b14260c8c7052c6e92c8d769161f18cba2451d39a"}
+{"ms": 500806703, "event": "saved-model-asserted", "capture": "015-upper", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500809716, "event": "operator-packet", "sequence": 16, "action": "tab", "source": "015-upper", "seen": "Rev1 Saved #30 Pointer -0.06 elevation 0.3 Ramp West to #10 West controls clipped focus #30 row", "packet_sha256": "8d4ea954a28bf59d5215b7d91ef6674cb8689bab79f46b31863fab46b2aa8c13"}
+{"ms": 500809717, "event": "key", "key": "Tab"}
+{"ms": 500810593, "event": "capture", "name": "016-tab", "sha256": "83498248f6c7ee080aa05d6b7fed3d3e76768f73e1afff55fed0679815490999"}
+{"ms": 500810594, "event": "saved-model-asserted", "capture": "016-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500813103, "event": "operator-packet", "sequence": 17, "action": "reveal", "source": "016-tab", "seen": "West to #10 controls below visible Inspector #30 Ramp West", "packet_sha256": "d6044065e23a68a82380c022da81883885f17e3ea42db6fb1e2649683e8f8d98"}
+{"ms": 500813103, "event": "wheel", "at": [1030, 222], "steps": 8, "modifier": null}
+{"ms": 500814162, "event": "capture", "name": "017-reveal", "sha256": "4bc0359973d73e46fe9721308619ebdb9f9dba29dc311452a5bae983d000dfa4"}
+{"ms": 500814163, "event": "saved-model-asserted", "capture": "017-reveal", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500817628, "event": "operator-packet", "sequence": 18, "action": "reveal", "source": "017-reveal", "seen": "West #10 row at bottom controls clipped #30", "packet_sha256": "b61f391d9b3794e9bb0cb9980b3b0b62c1c84989fb0d4c9974cdfab1c4a675c1"}
+{"ms": 500817628, "event": "wheel", "at": [1010, 227], "steps": 8, "modifier": null}
+{"ms": 500818687, "event": "capture", "name": "018-reveal", "sha256": "5250bc3c897b63a8574da06a906269dd084b40e4cdd262b01a63d2b687a8250d"}
+{"ms": 500818688, "event": "saved-model-asserted", "capture": "018-reveal", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500821802, "event": "operator-packet", "sequence": 19, "action": "reveal", "source": "018-reveal", "seen": "West #10 Step and Ramp clipped at Diagnostics divider", "packet_sha256": "72dbdd8f9979dd61b5e3e88520ae4103ecf0c12613baf3c41ca4db49711bf9ca"}
+{"ms": 500821802, "event": "wheel", "at": [1020, 220], "steps": 8, "modifier": null}
+{"ms": 500822928, "event": "capture", "name": "019-reveal", "sha256": "363890296080c1c2e91004208450aaa596ea3a835738bca26b5ceed06769641b"}
+{"ms": 500822928, "event": "saved-model-asserted", "capture": "019-reveal", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500826644, "event": "operator-packet", "sequence": 20, "action": "shift-tab", "source": "019-reveal", "seen": "File focus, West #10 Step visible, Ramp selected, #30 Rev1 Saved", "packet_sha256": "d011b96440651e9b923de6d0800387191b5a268ce1c6c8dcb0019538bfc9331c"}
+{"ms": 500826644, "event": "key", "key": "Shift+Tab"}
+{"ms": 500827520, "event": "capture", "name": "020-shift-tab", "sha256": "ec30b8568f0f5f4b650a1dbb78e9c6edf3b16e1555d1784636004eddf7852c9b"}
+{"ms": 500827520, "event": "saved-model-asserted", "capture": "020-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500829880, "event": "operator-packet", "sequence": 21, "action": "shift-tab", "source": "020-shift-tab", "seen": "File focus cleared West to #10 Step still unfocused", "packet_sha256": "4c9ecbf58978a6645527f7c5d6744f9c0e1597cff0e8df71e36fc6ced22e0f23"}
+{"ms": 500829880, "event": "key", "key": "Shift+Tab"}
+{"ms": 500830922, "event": "capture", "name": "021-shift-tab", "sha256": "500987e801b2ce84908a819593058f3c03e386d57bb55610bb72580308a33ca6"}
+{"ms": 500830922, "event": "saved-model-asserted", "capture": "021-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500833531, "event": "operator-packet", "sequence": 22, "action": "shift-tab", "source": "021-shift-tab", "seen": "Paint elevation -0.06 focused, West Step disabled while field owns focus", "packet_sha256": "c3fba770561b6abc13b65562820d3d7e451fb7d2f015a031c45a307324e01269"}
+{"ms": 500833531, "event": "key", "key": "Shift+Tab"}
+{"ms": 500834477, "event": "capture", "name": "022-shift-tab", "sha256": "467d8cda9c0720a32b5b2518306fc9c9b2c9f5e2e2b2db06df072e9899cbe0f1"}
+{"ms": 500834478, "event": "saved-model-asserted", "capture": "022-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500837290, "event": "operator-packet", "sequence": 23, "action": "shift-tab", "source": "022-shift-tab", "seen": "Zoom minus focus West Step enabled again #30", "packet_sha256": "8692297787841d4cb7e72a7b4d4bb03ce0d37f33324c717b4a89777bb12be99a"}
+{"ms": 500837291, "event": "key", "key": "Shift+Tab"}
+{"ms": 500838177, "event": "capture", "name": "023-shift-tab", "sha256": "a0bfa08b2dc511cf3cdb710f9db36794fb447a279f4f050e55d6942e810e1876"}
+{"ms": 500838177, "event": "saved-model-asserted", "capture": "023-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500841289, "event": "operator-packet", "sequence": 24, "action": "shift-tab", "source": "023-shift-tab", "seen": "Zoom plus focus West Step still unfocused", "packet_sha256": "a7ac5427616306f82c4e219c1a5fd22185933e8eb7b680a72c28b7fe0e281ff6"}
+{"ms": 500841290, "event": "key", "key": "Shift+Tab"}
+{"ms": 500842168, "event": "capture", "name": "024-shift-tab", "sha256": "315b10d23328b580189fc98764f73e700e280195d1a4705d3f4b068848b2705a"}
+{"ms": 500842168, "event": "saved-model-asserted", "capture": "024-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500844327, "event": "operator-packet", "sequence": 25, "action": "shift-tab", "source": "024-shift-tab", "seen": "Move focus Pointer remains active #30", "packet_sha256": "7c01f1d08531603161f5054e4f32a5334d8dd0f2a99dd6174f53391cd41708ed"}
+{"ms": 500844328, "event": "key", "key": "Shift+Tab"}
+{"ms": 500845203, "event": "capture", "name": "025-shift-tab", "sha256": "8c067c01bb85344ee873bb54bd71d274c593a80c2a7011745dbc3ea930d09973"}
+{"ms": 500845204, "event": "saved-model-asserted", "capture": "025-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500847413, "event": "operator-packet", "sequence": 26, "action": "shift-tab", "source": "025-shift-tab", "seen": "Pointer focus #30 Ramp West", "packet_sha256": "86eb1447a7e6359ee15ccf3e91cb40ca7862024d3755f2916a9805b18257d96b"}
+{"ms": 500847413, "event": "key", "key": "Shift+Tab"}
+{"ms": 500848298, "event": "capture", "name": "026-shift-tab", "sha256": "63abf19b2c87bcc7a210cda8378b1abe588d94e2b11104c13a4e12a8a6ea0f57"}
+{"ms": 500848299, "event": "saved-model-asserted", "capture": "026-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500857939, "event": "operator-packet", "sequence": 27, "action": "shift-tab", "source": "026-shift-tab", "seen": "Pencil focus Pointer selected West Step still unfocused", "packet_sha256": "a59fa15dd0ecb2c3e3c0076df631d61bae70008c7a415cf4facac959f46cc66e"}
+{"ms": 500857940, "event": "key", "key": "Shift+Tab"}
+{"ms": 500858819, "event": "capture", "name": "027-shift-tab", "sha256": "ec30b8568f0f5f4b650a1dbb78e9c6edf3b16e1555d1784636004eddf7852c9b"}
+{"ms": 500858819, "event": "saved-model-asserted", "capture": "027-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500861431, "event": "operator-packet", "sequence": 28, "action": "shift-tab", "source": "027-shift-tab", "seen": "No visible ring on Step or toolbar #30", "packet_sha256": "77bc0d3d3695c24ff89143c614bd0cb78dbd461157519fa6eea01225ccd23603"}
+{"ms": 500861431, "event": "key", "key": "Shift+Tab"}
+{"ms": 500862311, "event": "capture", "name": "028-shift-tab", "sha256": "e9bf283168007cc448f348d1662e22205857e67fd6b3f98eb80d420683a4bbf2"}
+{"ms": 500862311, "event": "saved-model-asserted", "capture": "028-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500864672, "event": "operator-packet", "sequence": 29, "action": "shift-tab", "source": "028-shift-tab", "seen": "No visible ring on Step #30 Saved", "packet_sha256": "fe58a15927432f34ed46acada448af78a082aaa0cb3f15a8fec06a97e44e93e1"}
+{"ms": 500864672, "event": "key", "key": "Shift+Tab"}
+{"ms": 500865547, "event": "capture", "name": "029-shift-tab", "sha256": "4c48a3afa0d8d0914501c06e1ee410e635c84e4a765cbebf61aaebc3c335f112"}
+{"ms": 500865547, "event": "saved-model-asserted", "capture": "029-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500868007, "event": "operator-packet", "sequence": 30, "action": "shift-tab", "source": "029-shift-tab", "seen": "No visible ring on Step #30 Saved", "packet_sha256": "c9ad285b67a171c99e7baa3c51c5049e1bfb00e6de3ef9cae55691498d91367c"}
+{"ms": 500868007, "event": "key", "key": "Shift+Tab"}
+{"ms": 500868883, "event": "capture", "name": "030-shift-tab", "sha256": "cf1568707f2ed5fefec00be8329cdc694a1962418b97408ec15027bc46666b40"}
+{"ms": 500868884, "event": "saved-model-asserted", "capture": "030-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500871243, "event": "operator-packet", "sequence": 31, "action": "shift-tab", "source": "030-shift-tab", "seen": "Analyze reachability focus #30 West Step enabled", "packet_sha256": "d92145ceaaeb43bcdf10f760c3b55cadebb581948af652ab21de85933fd4dbe1"}
+{"ms": 500871243, "event": "key", "key": "Shift+Tab"}
+{"ms": 500872125, "event": "capture", "name": "031-shift-tab", "sha256": "29f6cc3eb3f11da8b7c91ee40e0f2dde008677f93f2273448bc7999724cca685"}
+{"ms": 500872126, "event": "saved-model-asserted", "capture": "031-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500875639, "event": "operator-packet", "sequence": 32, "action": "shift-tab", "source": "031-shift-tab", "seen": "Overlays focus #30 West Step enabled", "packet_sha256": "cf13442d551f179169191d6789e9688bfb8ddc4867520134361d41e2425c8967"}
+{"ms": 500875640, "event": "key", "key": "Shift+Tab"}
+{"ms": 500876516, "event": "capture", "name": "032-shift-tab", "sha256": "ec30b8568f0f5f4b650a1dbb78e9c6edf3b16e1555d1784636004eddf7852c9b"}
+{"ms": 500876517, "event": "saved-model-asserted", "capture": "032-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500878877, "event": "operator-packet", "sequence": 33, "action": "shift-tab", "source": "032-shift-tab", "seen": "Overlays ring gone Step unfocused #30", "packet_sha256": "73e5ce0cab061c3d7b83988b2696540c91b0fc35c899b9bac1ba905a43e4a472"}
+{"ms": 500878877, "event": "key", "key": "Shift+Tab"}
+{"ms": 500879753, "event": "capture", "name": "033-shift-tab", "sha256": "bab1b4dae753691570ef78967e8ffa3d18854c101b5b2b1a9279aef3fbb4ae79"}
+{"ms": 500879753, "event": "saved-model-asserted", "capture": "033-shift-tab", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500883369, "event": "operator-packet", "sequence": 34, "action": "keyboard-step", "source": "033-shift-tab", "seen": "focus: Step West to #10; white ring beside selected Ramp #30 Pointer -0.06 Rev1 Saved", "packet_sha256": "d1f8f8382f64668af9cb4357de29b3ebe0dcc6112386356333b0ab8c465a0fe8"}
+{"ms": 500883369, "event": "key", "key": "Space"}
+{"ms": 500884244, "event": "capture", "name": "034-keyboard-step", "sha256": "9c0d07823f4217384c59c55a6da38f282eb3d05e37118b5b9edff852e1ba19e6"}
+{"ms": 500884244, "event": "saved-model-asserted", "capture": "034-keyboard-step", "file_sha256": "b4a4e83b5a05260b0a88d5b9510654b1b086ae6f2df84fdf39e9987bcd317c79", "canonical_sha256": "2ed52c528dbdc057bf62e36f2048ac0509b516a075d05630ae7e0745159e708a"}
+{"ms": 500886403, "event": "operator-packet", "sequence": 35, "action": "save-step", "source": "034-keyboard-step", "seen": "Step West to #10 selected #30 Pointer -0.06 Map1 Rev2 Unsaved", "packet_sha256": "7484ddc1b129a50f63ade2c48bbf29aded5dfab3f7ece37a245aeb97ecc591d5"}
+{"ms": 500886403, "event": "key", "key": "Ctrl+S"}
+{"ms": 500887284, "event": "capture", "name": "035-save-step", "sha256": "3d05ecc29e1b6abe46df16f29895544fb2e4bff7c6a128f1dfcce72e9c624b32"}
+{"ms": 500887284, "event": "saved-model-asserted", "capture": "035-save-step", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 500892256, "event": "saved-model-asserted", "capture": "035-save-step", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 500892256, "event": "operator-packet", "sequence": 36, "action": "finish", "source": "035-save-step", "seen": "Map1 Rev2 Saved #30 Pointer -0.06 Step West to #10 selected. Door highlighted only in Pencil", "packet_sha256": "f5e951b1e466bbf52298ec154f66fa5908f5cba85a2ca78ec4de2be2e1c905df"}

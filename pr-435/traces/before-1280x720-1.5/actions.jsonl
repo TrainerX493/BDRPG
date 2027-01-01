@@ -1,0 +1,17 @@
+{"ms": 500898953, "event": "capture", "name": "0-start", "sha256": "111cc691adaed1947e460ae255ad0f75fa9c629f52400b3846725fe886f811c0"}
+{"ms": 500898957, "event": "saved-model-asserted", "capture": "0-start", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500900965, "event": "operator-packet", "sequence": 1, "action": "brush", "source": "0-start", "seen": "Map 1 Three tiles Revision 0 Saved Pencil Floor elevation -0.06", "packet_sha256": "47ff196b6aae702a6d86beec002428d4a66b03cfbbd3d2211110ed1fa43cfbe3"}
+{"ms": 500900966, "event": "key", "key": "Ctrl+Shift+D"}
+{"ms": 500901960, "event": "capture", "name": "001-brush", "sha256": "98210e47f8f27572f70257cb0512d5c1317124f4f2d1b875af6b95ffdabfe616"}
+{"ms": 500901960, "event": "saved-model-asserted", "capture": "001-brush", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500903969, "event": "operator-packet", "sequence": 2, "action": "outliner", "source": "001-brush", "seen": "Door highlighted Pencil Map 1 Revision 0 Saved Outliner beside Map List", "packet_sha256": "de445e4a7553371a93d9732b6c7b2dfd2c9be142765610f2813587286710101e"}
+{"ms": 500903969, "event": "click", "at": [149, 91], "button": "left"}
+{"ms": 500905211, "event": "capture", "name": "002-outliner", "sha256": "a2276b0424aa963adcba8592b094c2c5d8f80a49e9bdfbe062c373fc32cdedb2"}
+{"ms": 500905211, "event": "saved-model-asserted", "capture": "002-outliner", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500907573, "event": "operator-packet", "sequence": 3, "action": "center", "source": "002-outliner", "seen": "Pointer Paint elevation -0.06 Tile Space #10 (0,0) under Elev. 0 Door unhighlighted", "packet_sha256": "5d1d3eaedd0772375e5959872ea349649f5f444c2c1a2526fe3f342c6e4195a7"}
+{"ms": 500907573, "event": "click", "at": [103, 215], "button": "left"}
+{"ms": 500908004, "event": "move", "at": [680, 642]}
+{"ms": 500909233, "event": "capture", "name": "003-center", "sha256": "712e35ad2c50f594cc562a11211c19cf046c6debd9b426ccc2aa803f165f0e1a"}
+{"ms": 500909233, "event": "saved-model-asserted", "capture": "003-center", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500912649, "event": "saved-model-asserted", "capture": "003-center", "file_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd", "canonical_sha256": "01a450f7f17b1a48b895ca8c0cb163a7d6014470edc3084dbe2287cf794d0ff6"}
+{"ms": 500912649, "event": "operator-packet", "sequence": 4, "action": "finish", "source": "003-center", "seen": "Map 1 Revision 0 Saved Pointer -0.06 #10 Smooth uphill Step East to #30 Step West to #20 full Inspector no finish controls. Door highlight Pencil only", "packet_sha256": "313bb8cd250a58116e9fed7cf323f052b5eaeabc4e2b86970f2411402779bd18"}

@@ -1,0 +1,67 @@
+{"ms": 501617121, "event": "capture", "name": "0-start", "sha256": "111cc691adaed1947e460ae255ad0f75fa9c629f52400b3846725fe886f811c0"}
+{"ms": 501617123, "event": "saved-model-asserted", "capture": "0-start", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501619935, "event": "operator-packet", "sequence": 1, "action": "brush", "source": "0-start", "seen": "Map List active Map 1 Three tiles Revision 0 Saved Door Ctrl+Shift+D", "packet_sha256": "cb688f06d84efd24a7fd26329ce07341a58502fb6806453040ec570a28c8be03"}
+{"ms": 501619935, "event": "key", "key": "Ctrl+Shift+D"}
+{"ms": 501620149, "event": "move", "at": [245, 642]}
+{"ms": 501621120, "event": "capture", "name": "001-brush", "sha256": "71aab845efe3358d44e8c411c533412eda5ee903fdf4b8eda156b1ca79245ee0"}
+{"ms": 501621120, "event": "saved-model-asserted", "capture": "001-brush", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501623582, "event": "operator-packet", "sequence": 2, "action": "context-map2", "source": "001-brush", "seen": "Door highlighted Pencil -0.06 active Map 1, Map 2 Blocked rise row", "packet_sha256": "9a1bc1059d4e1ae1b430dfcb38754886995bdc8df0f16524770d81aca77e2094"}
+{"ms": 501623582, "event": "click", "at": [95, 181], "button": "right"}
+{"ms": 501624957, "event": "capture", "name": "002-context-map2", "sha256": "92296c8dcff15678c458072a0ea6837b722f8bc044cb71e9f5f128eeb533bd49"}
+{"ms": 501624957, "event": "saved-model-asserted", "capture": "002-context-map2", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501627669, "event": "operator-packet", "sequence": 3, "action": "context-open", "source": "002-context-map2", "seen": "Map 2 Blocked rise context menu Open above Compare with this map", "packet_sha256": "cb6b3221d03e376a8d82f6ba460b1ba854635810d63b0c1b98dcdd54b4cb95f0"}
+{"ms": 501627670, "event": "click", "at": [133, 204], "button": "left"}
+{"ms": 501628198, "event": "move", "at": [241, 643]}
+{"ms": 501629189, "event": "capture", "name": "003-context-open", "sha256": "ebfaa87ab6c03d0bc2cdbf4840975e2fed76f6389cefe634590deec02266cc96"}
+{"ms": 501629189, "event": "saved-model-asserted", "capture": "003-context-open", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501632102, "event": "operator-packet", "sequence": 4, "action": "blocked-outliner", "source": "003-context-open", "seen": "active Map 2 Blocked rise amber row blue map tab footer Revision 0 Saved Inspector 2 Boundaries 1 Door 0.0 Outliner", "packet_sha256": "463e0b9cdd3646e28dcd4b445a61a8ffdc2f06c9212f7a79856df9e3f404cde2"}
+{"ms": 501632103, "event": "click", "at": [143, 91], "button": "left"}
+{"ms": 501632549, "event": "move", "at": [242, 645]}
+{"ms": 501633591, "event": "capture", "name": "004-blocked-outliner", "sha256": "3521aa39a7069ce7db4e4a9dd2cfdb40893d413ce35f2e1d6e72651971eb6f4c"}
+{"ms": 501633591, "event": "saved-model-asserted", "capture": "004-blocked-outliner", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501636604, "event": "operator-packet", "sequence": 5, "action": "blocked-center", "source": "004-blocked-outliner", "seen": "Open map 2 Blocked rise active tab Pointer 0.0 Tile Space #10 (0,0) Elev 0", "packet_sha256": "7f39d3a5a668b08da1f52557b44e0500e08bd4cfa906df5f437d3e348e3cabbc"}
+{"ms": 501636604, "event": "click", "at": [96, 212], "button": "left"}
+{"ms": 501637050, "event": "move", "at": [241, 646]}
+{"ms": 501638292, "event": "capture", "name": "005-blocked-center", "sha256": "929a3ccb30212fb972117ca50108a9e3d21eee42e60d8e4295e72cf84515d8cc"}
+{"ms": 501638292, "event": "saved-model-asserted", "capture": "005-blocked-center", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501641406, "event": "operator-packet", "sequence": 6, "action": "reveal", "source": "005-blocked-center", "seen": "active Map 2 Tile Space #10 Step East to #30 Blocked by wall Step West to #20 Default East controls clipped", "packet_sha256": "22d63b7c31388406add14a495a3fc0cd3ff5a20ffe95d2a8b6c69af37c5cadc3"}
+{"ms": 501641407, "event": "wheel", "at": [1110, 348], "steps": -3, "modifier": null}
+{"ms": 501641805, "event": "move", "at": [242, 648]}
+{"ms": 501643024, "event": "capture", "name": "006-reveal", "sha256": "929a3ccb30212fb972117ca50108a9e3d21eee42e60d8e4295e72cf84515d8cc"}
+{"ms": 501643024, "event": "saved-model-asserted", "capture": "006-reveal", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501645986, "event": "operator-packet", "sequence": 7, "action": "reveal", "source": "006-reveal", "seen": "Map 2 #10 East Default still clipped at Diagnostics, scroll within Inspector", "packet_sha256": "93bc23ada1c827740c983338441dd166934b016b8201b22b7a7ab46e804b3e0b"}
+{"ms": 501645986, "event": "wheel", "at": [935, 385], "steps": 4, "modifier": null}
+{"ms": 501646386, "event": "move", "at": [242, 648]}
+{"ms": 501647588, "event": "capture", "name": "007-reveal", "sha256": "9d60feb48d45c4f04a7b71fb4b2aaa84b0758dc6efe9421d66025fc431adcb84"}
+{"ms": 501647588, "event": "saved-model-asserted", "capture": "007-reveal", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501650551, "event": "operator-packet", "sequence": 8, "action": "reveal", "source": "007-reveal", "seen": "Map 2 #10 East Default visible, controls below clip", "packet_sha256": "93026a03c625020fb8025a7402b23cd3ee963d0d62c005448d610a1c1793d99f"}
+{"ms": 501650551, "event": "wheel", "at": [935, 367], "steps": 6, "modifier": null}
+{"ms": 501650951, "event": "move", "at": [242, 648]}
+{"ms": 501652155, "event": "capture", "name": "008-reveal", "sha256": "e7b32f720ac009f1805d89c7f34a714240b291f53437023a53e66a08fefb1694"}
+{"ms": 501652156, "event": "saved-model-asserted", "capture": "008-reveal", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501655219, "event": "operator-packet", "sequence": 9, "action": "reveal", "source": "008-reveal", "seen": "East Default Step Ramp cut off at bottom of Inspector", "packet_sha256": "414b10a74963ac0f84447d449ddd4861e1a3433d2c9630eae4bf15186c0c18a2"}
+{"ms": 501655220, "event": "wheel", "at": [945, 352], "steps": 8, "modifier": null}
+{"ms": 501655619, "event": "move", "at": [242, 648]}
+{"ms": 501656835, "event": "capture", "name": "009-reveal", "sha256": "f8df7ba87f03afec8e16705a7e0a6eeeda9138d523aee381cdfc7dd06ad720f5"}
+{"ms": 501656835, "event": "saved-model-asserted", "capture": "009-reveal", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501659798, "event": "operator-packet", "sequence": 10, "action": "blocked-ramp", "source": "009-reveal", "seen": "active Map 2 #10 Pointer 0.0 Step East to #30 Blocked by wall West Step East Default Ramp button", "packet_sha256": "5fba706084ab2ff91367e786676f660e1c7631e57846ca701ca75f8643eefef6"}
+{"ms": 501659799, "event": "click", "at": [849, 393], "button": "left"}
+{"ms": 501660235, "event": "move", "at": [242, 647]}
+{"ms": 501661447, "event": "capture", "name": "010-blocked-ramp", "sha256": "0a4ac04f0e8fb32523086e084dc5e2d84d36fbaeadd780f6e1542492b07b9eaa"}
+{"ms": 501661447, "event": "saved-model-asserted", "capture": "010-blocked-ramp", "file_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911", "canonical_sha256": "decfda12da9e8ae81835a31b440d138f80f3c14e5537e57816843294bd678ea7"}
+{"ms": 501664108, "event": "operator-packet", "sequence": 11, "action": "save-blocked", "source": "010-blocked-ramp", "seen": "Map 2 Revision 1 Unsaved Ramp inactive East to #30 Blocked by wall West #20 Step #10 Pointer 0.0", "packet_sha256": "9a58d4b5d83af26bf32b82df3b9da0f3f62b54b5d705ee3a05c3fa1596c9e83b"}
+{"ms": 501664109, "event": "key", "key": "Ctrl+S"}
+{"ms": 501665108, "event": "capture", "name": "011-save-blocked", "sha256": "7878f0b58272d439aac919aec1c35254cda8608461faa045c6ded46fae1b5100"}
+{"ms": 501665108, "event": "saved-model-asserted", "capture": "011-save-blocked", "file_sha256": "ea8291d69a9cd8ed236d55253f396ffeb1b6a8161739c942dc0ddaece980dfa9", "canonical_sha256": "bf38e38a8d35116ac6ff3ee2a06d6e56b6eb447c15a922f117892cada23e91c6"}
+{"ms": 501668423, "event": "operator-packet", "sequence": 12, "action": "reveal", "source": "011-save-blocked", "seen": "Map 2 Revision 1 Saved Ramp inactive East to #30 Blocked by wall selected Ramp partly clipped", "packet_sha256": "8ca29425efee7138f2f4015516118e4d6495288eb7c7531f584c7471e6d03a73"}
+{"ms": 501668424, "event": "wheel", "at": [982, 361], "steps": 5, "modifier": null}
+{"ms": 501668823, "event": "move", "at": [242, 648]}
+{"ms": 501670028, "event": "capture", "name": "012-reveal", "sha256": "6b2ae8e933024a5752b24bd12b7468b9ceefdd5c197d4eeacb4b4492e244ab39"}
+{"ms": 501670028, "event": "saved-model-asserted", "capture": "012-reveal", "file_sha256": "ea8291d69a9cd8ed236d55253f396ffeb1b6a8161739c942dc0ddaece980dfa9", "canonical_sha256": "bf38e38a8d35116ac6ff3ee2a06d6e56b6eb447c15a922f117892cada23e91c6"}
+{"ms": 501672890, "event": "operator-packet", "sequence": 13, "action": "reveal", "source": "012-reveal", "seen": "Map 2 #10 East Ramp selected blue partially clipped at bottom", "packet_sha256": "1d7a5bcc4caa07cf3c795362d90ede8f4975a21008641d2deca422d636589cdb"}
+{"ms": 501672890, "event": "wheel", "at": [962, 352], "steps": 4, "modifier": null}
+{"ms": 501673292, "event": "move", "at": [242, 648]}
+{"ms": 501674495, "event": "capture", "name": "013-reveal", "sha256": "8c7e7e79232bb895c0a66462e82f258172136825c7d0c001b479ea63dda85b29"}
+{"ms": 501674495, "event": "saved-model-asserted", "capture": "013-reveal", "file_sha256": "ea8291d69a9cd8ed236d55253f396ffeb1b6a8161739c942dc0ddaece980dfa9", "canonical_sha256": "bf38e38a8d35116ac6ff3ee2a06d6e56b6eb447c15a922f117892cada23e91c6"}
+{"ms": 501679218, "event": "saved-model-asserted", "capture": "013-reveal", "file_sha256": "ea8291d69a9cd8ed236d55253f396ffeb1b6a8161739c942dc0ddaece980dfa9", "canonical_sha256": "bf38e38a8d35116ac6ff3ee2a06d6e56b6eb447c15a922f117892cada23e91c6"}
+{"ms": 501679218, "event": "operator-packet", "sequence": 14, "action": "finish", "source": "013-reveal", "seen": "Map 2 Revision 1 Saved #10 Pointer 0.0 East to #30 selected Ramp inactive Blocked by wall West Step #20", "packet_sha256": "29fe9bd300c8738d4d9bef70e5c72810b1c673046cf0038ac5ad75afaecf3eab"}

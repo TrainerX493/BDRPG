@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "step": "5-preview",
+  "reason": null,
+  "editor_sha256": "63f8d70ca0ebaed67cf4afffa071564489c840f0e0fb519bb812e6cba4dc809c",
+  "project_sha256": "bc371291ea7f15b8fb663cd1592f52addc1b7a40c97a62eb67b9e021aa66f6c7",
+  "size": "1280x720",
+  "scale": 1,
+  "renderer": "gles2",
+  "editor_args": [],
+  "steps_sha256": null,
+  "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3"
+}

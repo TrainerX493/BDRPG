@@ -1,0 +1,127 @@
+{
+  "trial": "d1b0b5c3deb951b79a618c1bc0ad03c0a2013910",
+  "base": "785a6ef5c80fbb64cf0def7555966b02a1cdbbd0",
+  "product_head": "31274923aa3fd4f884909a9491ac0a1602512e87",
+  "ordinary_fixture_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd",
+  "supplement_fixture_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911",
+  "arms": {
+    "after-1280x720-1": {
+      "status": "passed",
+      "result_sha256": "a746703a8283a2bead242548d3968cea80d081a1d57f3e98cb4d15518e354836",
+      "actions_sha256": "497f83e83fa77228a03b5bdddd233eca876646b39c7bfd578876703c7420b340",
+      "captures": 36,
+      "operator_packets": 36,
+      "final_model_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911",
+      "model_evidence_sha256": "133a3c44aa7eff645f0468d6383cba796c6ccb0bca9e83c046140f5c99e71b68"
+    },
+    "after-1280x720-1.5": {
+      "status": "failed",
+      "result_sha256": "f5d8d2e6ad2e7d01e4428cdd3b493807e868553a1a38605316578cc52836288f",
+      "actions_sha256": "7b5325ab74ed273422dce33504009b2f827855fb2b6eb19f0f5d1801f893fd59",
+      "captures": 42,
+      "operator_packets": 41,
+      "final_model_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911",
+      "model_evidence_sha256": "24ad77898925bd63d9ab1edf709c381a3d756dc64ed8d3cea97d0d582fb35242"
+    },
+    "after-1366x768-1": {
+      "status": "passed",
+      "result_sha256": "3c2cc12c9bc8d4756cfb0a30baa614a87a2050daa5c96a325046310374f260fe",
+      "actions_sha256": "b96769c1bca86b4417b65123f9cd13a182d9bfba391837cb64ce53a8c1b7db29",
+      "captures": 32,
+      "operator_packets": 32,
+      "final_model_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911",
+      "model_evidence_sha256": "58ae6a422c73002326c5b843b1ffb2750a269f2bbeeb997697cdd763ed4a328b"
+    },
+    "after-1366x768-1.5": {
+      "status": "passed",
+      "result_sha256": "b2d28c4b2e378c9dbb13618e5763a12a9a72e2cb7f3ce05a489b02269cfdaf10",
+      "actions_sha256": "e24ed898a1b391e1e4a08e10a04f88270736611e786f5bdbf7d06738afcf9a53",
+      "captures": 30,
+      "operator_packets": 30,
+      "final_model_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911",
+      "model_evidence_sha256": "5a8fd69d0890f59e44839513723c5350e21d6730aa6a0cdeff2baa233d84a6ed"
+    },
+    "before-1280x720-1": {
+      "status": "passed",
+      "result_sha256": "454da19b9f54849b580c0c6e8cf0f305be7c6f284db7c213652804d39391bd71",
+      "actions_sha256": "4005aeb27737f77aa78634752a21edea87404762608ad9f016f26a5008626ecb",
+      "captures": 4,
+      "operator_packets": 4,
+      "final_model_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd",
+      "model_evidence_sha256": "d1378249ea4de24a2cba46b7dba8390dbcedd8fe3238752c91d9b6c2450b99d9"
+    },
+    "before-1280x720-1.5": {
+      "status": "passed",
+      "result_sha256": "746f3672072a97ce1d0a4b559ea7077cdc440335343b2006da6dc754af1d7672",
+      "actions_sha256": "724e2093773667c240b2f685c00d56360d4e6f9b0a948615ec1634935ed1704d",
+      "captures": 4,
+      "operator_packets": 4,
+      "final_model_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd",
+      "model_evidence_sha256": "d1378249ea4de24a2cba46b7dba8390dbcedd8fe3238752c91d9b6c2450b99d9"
+    },
+    "before-1366x768-1": {
+      "status": "passed",
+      "result_sha256": "8a8944480ea6ea19b076fbe46f6b96040563474d100c61b0dc3a0699ae268197",
+      "actions_sha256": "521e08211f81678c47b4c905b0790b7de89434f1a30dddbfb96b7447fa5bde6c",
+      "captures": 4,
+      "operator_packets": 4,
+      "final_model_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd",
+      "model_evidence_sha256": "d1378249ea4de24a2cba46b7dba8390dbcedd8fe3238752c91d9b6c2450b99d9"
+    },
+    "before-1366x768-1.5": {
+      "status": "passed",
+      "result_sha256": "d42c567369330a4bc8be1de3c9e8a816e04dd8c172ca3c3254d18a5e1c2cc0af",
+      "actions_sha256": "a9d633a60ed1fd2be8f4ab6c8adf00a2485aa31bc5eeaa045036e418c0a95bf9",
+      "captures": 4,
+      "operator_packets": 4,
+      "final_model_sha256": "e986eabca025cc3ca42f4675e37a573c1fffabf00881793c84a2d1fcf9a7d5fd",
+      "model_evidence_sha256": "d1378249ea4de24a2cba46b7dba8390dbcedd8fe3238752c91d9b6c2450b99d9"
+    },
+    "stock": {
+      "status": "passed",
+      "result_sha256": "80156442636fbfc0d28d87199a48b132a66f3b557a7f09b9fe73238464e31374",
+      "actions_sha256": "c8768b5681d868fbde9187a532e41aa4445d4cf2896a6a54405652f2d251dbbd",
+      "captures": 8,
+      "operator_packets": 0,
+      "final_model_sha256": "c42eecf1b08badc2d4096508e97bfc41c9e9e1de4bc8b07fd0a15f20aff09282"
+    },
+    "blocked-only-after": {
+      "status": "passed",
+      "result_sha256": "c24daab1364ecbf932a9cb4dd8d7236e037e13d650d566377bb48530fb799747",
+      "actions_sha256": "c2ecd00028727fc32b3460eca3ab42e36b7e386e20041b8cafa1b8746522c5e9",
+      "captures": 14,
+      "operator_packets": 14,
+      "final_model_sha256": "ea8291d69a9cd8ed236d55253f396ffeb1b6a8161739c942dc0ddaece980dfa9",
+      "model_evidence_sha256": "dc9f20f0e5491c698598a1a791eb2fc36f531e3dcda3e1ac010b17f45bcc96df"
+    },
+    "diagnostic-after": {
+      "status": "passed",
+      "result_sha256": "c24daab1364ecbf932a9cb4dd8d7236e037e13d650d566377bb48530fb799747",
+      "actions_sha256": "5e6c439ecfa26d62cd7064341d5f7e8b301e87ec29cb2385b0b9b796d4301222",
+      "captures": 17,
+      "operator_packets": 17,
+      "final_model_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911",
+      "model_evidence_sha256": "a6f42afb849cbe4b81fcc07007d68232038a1de336de25b0d5cdb50f6e4dff0d"
+    },
+    "diagnostic-before": {
+      "status": "passed",
+      "result_sha256": "4f3bd62f22ed9ef1748a15e8c235d86803c0b89abd6f489800e05ae99eaca010",
+      "actions_sha256": "dbfe9b2baae55804fa0c554e5713511b61a8f2233808e1ffbb02827f4d4f6eb4",
+      "captures": 17,
+      "operator_packets": 17,
+      "final_model_sha256": "dd4dc6bd507a8b6c53531dac1ab96cfc5deadfd288946157c2c2c375660e3911",
+      "model_evidence_sha256": "a6f42afb849cbe4b81fcc07007d68232038a1de336de25b0d5cdb50f6e4dff0d"
+    }
+  },
+  "limitations": [
+    "Three matched terminal pairs passed. The fourth before passed, original candidate terminal failed after an intentional input stop; ordinary interactions and full saves were independently verified, and separately scoped blocked-wall case passed in a new session. No four terminal pairs claim.",
+    "New explicit keyboard-focused Enter matched old/current; prior combined click+Enter cause not established.",
+    "Brush highlighting is hidden in Pointer. Do not claim that screenshots alone proved hidden brush state.",
+    "First native launcher stopped before input due mistaken variable expansion; no denied path retried. Second stopped after actual Map List mismatch. Original raw trace/result/status preserved; prior stop image only local-path footer message redacted."
+  ],
+  "raw_event_sha256": {
+    "native-events.jsonl": "2b9448f2d5981a399581c7d982b6140ca9982bd19dc49c6e7f3d838b62d5c76c",
+    "native-r2-events.jsonl": "c248a9699cdd1c38021358b240cfa9960c25259fe43233c5703a392efe10e998",
+    "native-r3-events.jsonl": "da78f78586d0106de5c00460cfcc908d2abeddb7f645baeb1573558d41c7f0b5"
+  }
+}
