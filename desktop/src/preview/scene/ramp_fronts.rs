@@ -45,6 +45,10 @@ pub(super) fn draw(
             let [a, middle, b] = map.side_profile(id, side);
             (height(map.floors()[&id]) + middle, [a - middle, b - middle])
         });
+        let [(lower, here), (upper, there)] = floors;
+        if (lower - upper).abs() < 1e-9 && here == there {
+            continue;
+        }
         let axis = 2 - super::ascent_axis(ramp.ascent).0;
         let cell = map.floors()[&ramp.from];
         faces(map, cell, axis, ramp.ascent, floors, &mut project);
@@ -262,10 +266,11 @@ mod tests {
         }
     }
 
-    /// Ramps up around one corner, each floor 0.3 above the last.
-    fn around_a_corner(count: usize, back: bool) -> CompiledMap {
+    /// Ramps up around one corner, each floor 0.3 above the last. Numbered from the top
+    /// if `falling`, and then with a door on the second ramp.
+    fn around_a_corner(count: usize, back: bool, falling: bool) -> CompiledMap {
         let ring = [[0, 0], [1, 0], [1, 1], [0, 1]];
-        let id = |i: usize| NodeId(i as u64 + 1);
+        let id = |i: usize| NodeId(if falling { count - i } else { i + 1 } as u64);
         let mut edits: Vec<_> = (0..count)
             .map(|i| {
                 let [x, z] = ring[if back { (4 - i % 4) % 4 } else { i % 4 }];
@@ -274,29 +279,38 @@ mod tests {
             })
             .collect();
         edits.extend((1..count).map(|i| Edit::SetFinish(id(i - 1), id(i), Finish::Ramp)));
+        if falling {
+            let door = Boundary {
+                id: BoundaryId(1),
+                kind: BoundaryKind::Door,
+            };
+            edits.push(Edit::SetBoundary(id(1), Side::South, door));
+        }
         Dungeon::default().edited(&edits).unwrap().compile()
     }
 
     #[test]
     fn a_face_closes_each_ramp_at_the_corner_it_winds_around() {
-        for back in [false, true] {
+        for (back, falling) in [(false, false), (true, false), (false, true)] {
             // Short of a full turn, the floors meet there and there is nothing to close.
-            assert!(collect(&around_a_corner(4, back)).is_empty());
+            assert!(collect(&around_a_corner(4, back, falling)).is_empty());
             for count in [5, 9] {
-                let map = around_a_corner(count, back);
+                let map = around_a_corner(count, back, falling);
+                assert_eq!(map.ramps().len(), count - 1);
                 let fronts = collect(&map);
                 assert_eq!(fronts.len(), count - 1);
-                for (i, ramp) in map.ramps().values().enumerate() {
+                for ramp in map.ramps().values() {
                     // A triangle from the middle of the shared side to the corner, 0.75 m high
                     // there: from the lower floor's height to the upper one's.
                     let axis = 2 - ascent_axis(ramp.ascent).0;
-                    let middle = 0.75 * i as f64 + 0.375;
+                    let lower = map.floors()[&ramp.from].level;
+                    let middle = map.dimensions().height(lower) + 0.375;
                     let found: Vec<_> = fronts
                         .iter()
                         .filter(|(block, ..)| (block.min[1] - middle + 0.375).abs() < 1e-9)
                         .collect();
                     let [(block, foot, crest)] = found[..] else {
-                        panic!("{} faces on ramp {i}", found.len());
+                        panic!("{} faces on the ramp from {lower:?}", found.len());
                     };
                     assert_eq!([block.min[2 - axis], block.max[2 - axis]], [2.; 2]);
                     let outer = [1_f64, 3.][usize::from(block.min[axis] == 2.)];
@@ -318,7 +332,7 @@ mod tests {
         let (size, eye) = ([344, 240], [0.2, 0.9, 1.]);
         let focal = 172. / 40_f64.to_radians().tan();
         let image = render(
-            &around_a_corner(5, false),
+            &around_a_corner(5, false, false),
             eye,
             std::f64::consts::FRAC_PI_2,
             size,
