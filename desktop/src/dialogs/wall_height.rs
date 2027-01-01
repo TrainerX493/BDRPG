@@ -4017,15 +4017,10 @@ fn i382_mixed_owner_wall_opening_suffix_is_applied_only_deliberately() {
             println!(
                 "I382 wall {case:?} raw={raw}: after_deliberate_mm={actual} rev_delta={delta}"
             );
-            if matches!(
-                case,
-                I382Case::Both | I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
-            ) {
-                if (focused, text.as_str(), actual, delta) != (true, "1.5", 3750, 1) {
-                    discrepancies.push(format!(
-                        "wall {case:?} raw={raw}: positive split/suffix control did not reach 1.5"
-                    ));
-                }
+            if accepts_suffix && (focused, text.as_str(), actual, delta) != (true, "1.5", 3750, 1) {
+                discrepancies.push(format!(
+                    "wall {case:?} raw={raw}: positive split/suffix control did not reach 1.5"
+                ));
             }
             outcomes.push((focused, text, disabled, actual, delta));
         }

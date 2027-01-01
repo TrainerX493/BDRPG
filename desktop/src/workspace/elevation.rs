@@ -758,7 +758,7 @@ mod tests {
                     .with_pixels_per_point(scale)
                     .build_ui_state(
                         |ui, (before, level, msg, after)| {
-                            claim_elevation_click_text(ui.ctx(), map);
+                            claim_elevation_click_text(ui.ctx(), map, None);
                             ui.add(egui::TextEdit::singleline(before).id(left));
                             field(ui, level, msg, MapId(1), false);
                             ui.memory_mut(|mem| mem.interested_in_focus(right, ui.layer_id()));
@@ -1196,15 +1196,11 @@ fn i382_mixed_owner_floor_opening_suffix_and_prior_find_ownership() {
                 {
                     discrepancies.push(format!("floor Ambiguous prior_find={prior_find} raw={raw}: fresh recovery did not paint .63"));
                 }
-                if matches!(
-                    case,
-                    I382Case::Both | I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
-                ) {
-                    if (focused, level, delta) != (true, Elevation::from_tenths(63).unwrap(), 1)
-                        || prior_find && case != I382Case::SuffixOnly && query != expected_query
-                    {
-                        discrepancies.push(format!("floor {case:?} prior_find={prior_find} raw={raw}: positive split/suffix control disagrees"));
-                    }
+                if accepts_suffix
+                    && ((focused, level, delta) != (true, Elevation::from_tenths(63).unwrap(), 1)
+                        || prior_find && case != I382Case::SuffixOnly && query != expected_query)
+                {
+                    discrepancies.push(format!("floor {case:?} prior_find={prior_find} raw={raw}: positive split/suffix control disagrees"));
                 }
                 outcomes.push((
                     focused,
