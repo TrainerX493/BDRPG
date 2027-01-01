@@ -2188,11 +2188,101 @@ fn back_never_takes_over_a_held_forward_or_the_other_way_round() {
 }
 
 #[test]
-fn ambiguous_and_out_of_range_steps_repeat_their_nudge() {
+fn the_only_open_stacked_route_uses_the_walks_own_revision_until_reload() {
+    use bdrpg::navigation::{LinkId, Traversal};
+    use bdrpg::spatial::Elevation;
+    use editor_model::Tool;
+
+    let root = tempfile::tempdir().unwrap();
+    let origin = NodeId(1);
+    let lower = NodeId(2);
+    let upper = NodeId(3);
+    let low = LinkId::Neighbor(origin, lower);
+    let high = LinkId::Neighbor(origin, upper);
+    let mut e = editor(
+        root.path(),
+        Dungeon::default()
+            .edited(&[
+                Edit::Paint(origin, Cell::new(0, 0, 0)),
+                Edit::Paint(lower, Cell::new(0, -1, 0)),
+                Edit::Paint(upper, Cell::new(0, -1, 1)),
+                Edit::SetExteriorWalls(false),
+                Edit::SetStart(Some(origin)),
+            ])
+            .unwrap(),
+    );
+    let s = &mut e.session;
+    assert!(matches!(
+        s.compiled().traversal(low),
+        Some(Traversal::Blocked(_))
+    ));
+    assert_eq!(s.compiled().traversal(high), Some(&Traversal::Walk));
+    let start = Player::launch(s.compiled(), None).unwrap();
+    let mut old = playing(s, start);
+    let mut fresh = playing(s, start);
+
+    // On the new authored revision, only the lower floor remains and its path is clear.
+    s.elevation = Elevation::from_level(1);
+    stroke(s, Tool::Erase, (0, -1));
+    assert!(s.map().dungeon().floors().contains_key(&lower));
+    assert!(!s.map().dungeon().floors().contains_key(&upper));
+    assert_eq!(s.compiled().traversal(low), Some(&Traversal::Walk));
+    assert_eq!(s.compiled().traversal(high), None);
+    let document = s.map().dungeon().clone();
+    let revision = s.revision();
+    let history = (s.can_undo(), s.can_redo(), s.unsaved());
+    old.sync(s);
+    fresh.sync(s);
+
+    // No Reload: the already running Preview still uses the clear upper route of r0.
+    old.command(s, Control::Forward);
+    let walk = old.walk.as_ref().unwrap();
+    assert_eq!(walk.revision, 0);
+    assert_eq!(walk.player.node, upper);
+    assert_eq!(walk.motion.as_ref().unwrap().link, Some(high));
+    assert!(walk.blocked.is_none() && walk.bump.is_none());
+
+    // Reload explicitly adopts the edited revision before the fresh step.
+    fresh.walk.as_mut().unwrap().reload(s);
+    fresh.command(s, Control::Forward);
+    let walk = fresh.walk.as_ref().unwrap();
+    assert_eq!(walk.revision, revision);
+    assert_eq!(walk.player.node, lower);
+    assert_eq!(walk.motion.as_ref().unwrap().link, Some(low));
+    assert!(walk.blocked.is_none() && walk.bump.is_none());
+    assert_eq!(s.map().dungeon(), &document);
+    assert_eq!(s.revision(), revision);
+    assert_eq!((s.can_undo(), s.can_redo(), s.unsaved()), history);
+}
+
+#[test]
+fn blocked_ambiguous_and_out_of_range_steps_repeat_their_nudge() {
+    use bdrpg::dungeon::{Boundary, BoundaryId, BoundaryKind};
+    use bdrpg::metrics::Dimensions;
+    use bdrpg::navigation::{LinkId, Traversal};
+
     let root = tempfile::tempdir().unwrap();
     let north = |id, level| Edit::Paint(NodeId(id), Cell::new(0, -1, level));
     for (edits, reason) in [
-        (vec![north(2, 0), north(3, 1)], "multiple routes this way"),
+        (
+            vec![
+                north(2, 0),
+                north(3, 1),
+                Edit::SetDimensions(Dimensions {
+                    door_height_mm: 100,
+                    ..Dimensions::default()
+                }),
+                Edit::SetBoundary(
+                    NodeId(1),
+                    Side::North,
+                    Boundary {
+                        id: BoundaryId(1),
+                        kind: BoundaryKind::Door,
+                    },
+                ),
+            ],
+            "multiple routes this way",
+        ),
         (vec![north(2, 8)], "elevation difference exceeds step limit"),
     ] {
         let mut all = vec![
@@ -2203,6 +2293,16 @@ fn ambiguous_and_out_of_range_steps_repeat_their_nudge() {
         all.extend(edits);
         let dir = tempfile::tempdir_in(root.path()).unwrap();
         let e = editor(dir.path(), Dungeon::default().edited(&all).unwrap());
+        if reason == "multiple routes this way" {
+            for target in [NodeId(2), NodeId(3)] {
+                assert!(matches!(
+                    e.session
+                        .compiled()
+                        .traversal(LinkId::Neighbor(NodeId(1), target)),
+                    Some(Traversal::Blocked(_))
+                ));
+            }
+        }
         for (control, facing) in [
             (Control::Forward, Side::North),
             (Control::Run, Side::North),
