@@ -12,4 +12,4 @@ Tallest body that fits everywhere, in mm, at default sizes. The player is 1,800 
 | 0.30 | 2,250 | 1,781 / 1,687 / 937 | 2,343 |
 | 0.40 | 3,000 | 2,375 / 2,250 / 1,250 | 3,125 |
 
-`tests/graded_spirals.rs` checks these, at six rises and both ways around.
+`tests/graded_spirals.rs` walks the player up and down 1 to 4 turns at six rises and both ways around, and checks the limit of 2,343 at 0.30.

@@ -2,7 +2,7 @@
 
 | Review | Revision | Verdict |
 |---|---|---|
-| R1 | `7a7dcdd9` | PASS WITH FOLLOW-UPS |
+| [R1](https://github.com/TrainerX493/BDRPG/pull/448#issuecomment-8269835356) | `7a7dcdd9` | PASS WITH FOLLOW-UPS |
 
 R1 compared the old kernel with the new one on 420,000 generated maps. All 340,037 without a full turn of ramps are the same in every shape, route and stand. In the others, ways that ramps shut although steps leave them open fell from 103,153 to 18,443. It checked 624,260 walks against the drawn floors, and every gap between the two floors of a ramp is closed exactly once.
 
