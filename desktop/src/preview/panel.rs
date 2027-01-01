@@ -951,6 +951,9 @@ impl Walk {
                 let scroll = egui::ScrollArea::vertical()
                     .id_salt("routes-scroll")
                     .max_height(height)
+                    // Give the first and last glyphs real space from the
+                    // scroll clip, including fractional-scale pixel rounding.
+                    .content_margin(egui::Margin::symmetric(0, 4))
                     // A keyboard page is a discrete move, not an unfinished
                     // animation target. Wheel and touch keep egui's scrolling.
                     .animated(false);
