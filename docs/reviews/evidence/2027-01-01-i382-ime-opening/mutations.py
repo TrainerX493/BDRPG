@@ -2,9 +2,10 @@
 import subprocess,re,os,sys
 W=os.path.join(sys.argv[1],''); N='desktop/src/numeric_draft.rs'
 M=[
-("M1 refuse winit's pair",N,"if text.is_empty()\n                    && matches!(\n                        events.get(at + 1),\n                        Some(Event::Ime(egui::ImeEvent::Commit(_)))\n                    ) => {}","if false && text.is_empty() => {}"),
-("M2 accept a lone clear",N,"if text.is_empty()\n                    && matches!(\n                        events.get(at + 1),\n                        Some(Event::Ime(egui::ImeEvent::Commit(_)))\n                    ) => {}","if text.is_empty() => {}"),
-("M3 accept a live Preedit before a Commit",N,"if text.is_empty()\n                    && matches!(","if matches!("),
+("M1 refuse the empty Preedits",N,"if text.is_empty() && (at < press || at > release) => {}","if false && text.is_empty() => {}"),
+("M2 accept an empty Preedit inside the click",N,"if text.is_empty() && (at < press || at > release) => {}","if text.is_empty() => {}"),
+("M3 accept a live Preedit",N,"if text.is_empty() && (at < press || at > release) => {}","if at < press || at > release => {}"),
+("M3b accept a live Preedit after the click only",N,"if text.is_empty() && (at < press || at > release) => {}","if text.is_empty() && at < press || at > release => {}"),
 ("M4 accept a commit inside the click",N,"                    suffix = true;\n                } else {\n                    return None;\n                }","                    suffix = true;\n                }"),
 ("M5 accept an unsettled origin",N,"if !prior.settled\n        ||","if"),
 ("M6 ignore pending numeric state",N,"        || !mixed_numeric_idle(ctx)\n",""),

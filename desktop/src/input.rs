@@ -2597,17 +2597,20 @@ pub(crate) enum I382Case {
     /// `Both` and `Split` as winit sends them, with an empty Preedit before each Commit.
     PlatformBoth,
     PlatformSplit,
+    /// `PlatformBoth` from an input method that clears its composition after each Commit too.
+    ClearedBoth,
     Ambiguous,
     PriorPreedit,
     MixedPreedit,
     EmptyTerminal,
     Between,
-    LoneClear,
+    ClearBetween,
+    LiveAfter,
 }
 
 #[cfg(test)]
 impl I382Case {
-    pub(crate) const ALL: [Self; 8] = [
+    pub(crate) const ALL: [Self; 9] = [
         Self::SuffixOnly,
         Self::PrefixOnly,
         Self::Both,
@@ -2615,6 +2618,7 @@ impl I382Case {
         Self::SplitPrefix,
         Self::PlatformBoth,
         Self::PlatformSplit,
+        Self::ClearedBoth,
         Self::Ambiguous,
     ];
 
@@ -2628,15 +2632,17 @@ impl I382Case {
                 | Self::SplitPrefix
                 | Self::PlatformBoth
                 | Self::PlatformSplit
+                | Self::ClearedBoth
         )
     }
 
-    pub(crate) const FIND_NEGATIVES: [Self; 5] = [
+    pub(crate) const FIND_NEGATIVES: [Self; 6] = [
         Self::PriorPreedit,
         Self::MixedPreedit,
         Self::EmptyTerminal,
         Self::Between,
-        Self::LoneClear,
+        Self::ClearBetween,
+        Self::LiveAfter,
     ];
 
     pub(crate) fn batches(self, pos: egui::Pos2, suffix: &'static str) -> Vec<Vec<I382Input>> {
@@ -2658,8 +2664,21 @@ impl I382Case {
                 vec![[vec![Preedit(""), prefix], click, vec![Preedit(""), after]].concat()]
             }
             Self::PlatformSplit => vec![vec![Preedit(""), prefix], click, vec![Preedit(""), after]],
-            // A cleared composition with no commit is not a standalone commit.
-            Self::LoneClear => vec![[vec![prefix, Preedit("")], click, vec![after]].concat()],
+            Self::ClearedBoth => vec![[
+                vec![Preedit(""), prefix, Preedit("")],
+                click,
+                vec![Preedit(""), after, Preedit("")],
+            ]
+            .concat()],
+            Self::ClearBetween => vec![vec![
+                prefix,
+                Move(pos),
+                Button(pos, PointerButton::Primary, true),
+                Preedit(""),
+                Button(pos, PointerButton::Primary, false),
+                after,
+            ]],
+            Self::LiveAfter => vec![[vec![prefix], click, vec![after, Preedit("7")]].concat()],
             Self::PriorPreedit => vec![
                 vec![Preedit("7")],
                 [vec![prefix], click, vec![after]].concat(),

@@ -5,7 +5,9 @@
 
 A zwp_input_method_v2 client on the private Sway types the text. SIGSTOP holds the editor while Sway
 queues its input, so one update reads all of it. The same input in separate updates is the control.
-Both must leave 9 in Find and 0.63 in Elevation, and the first paint must use 0.63."""
+Both must leave 9 in Find and 0.63 in Elevation, and the first paint must use 0.63.
+The one update runs twice: the second time the client sends one more empty update after each text, as an
+input method may."""
 import glob, json, os, signal, struct, subprocess, time
 
 # Outliner, Find, Elevation and the empty cell (2, 0), in physical pixels, and how much of the top to compare.
@@ -50,13 +52,14 @@ class Ime:
     def active(self):
         return self.count(0) > self.count(1)
 
-    def commit(self, text):
+    def commit(self, text, clear=False):
         assert self.active(), "the input method isn't active"
         raw = text.encode() + b"\0"
         self.check.record("ime commit", text=text, activated=self.count(0), deactivated=self.count(1), done=self.count(5))
         self.s.send(self.im, 0, struct.pack("<I", len(raw)) + raw + b"\0" * (-len(raw) % 4))
-        self.s.send(self.im, 3, struct.pack("<I", self.count(5)))
-        self.s.roundtrip()
+        for _ in range(2 if clear else 1):
+            self.s.send(self.im, 3, struct.pack("<I", self.count(5)))
+            self.s.roundtrip()
 
 
 def refocus(check):
@@ -74,12 +77,22 @@ def run(check):
     ime, seat = Ime(check), check.seat
     refocus(check)
 
-    def fields(name):
-        """Find and the toolbar, with the pointer out of the way."""
-        check.move(check.size[0] // 2, check.size[1] - 3)
-        check.capture(name)
+    def fields():
+        """Find and the toolbar."""
         picture, row = check.pixels(), check.size[0] * 3
         return [picture[y * row:y * row + right * 3] for y in range(bottom)]
+
+    def show(name):
+        """Save the picture with the pointer out of the way."""
+        check.move(check.size[0] // 2, check.size[1] - 3)
+        check.capture(name)
+
+    def same():
+        """Whether the fields match the control at some moment: the text caret blinks."""
+        try:
+            return check.until(lambda: fields() == separate, 3, "same fields")
+        except TimeoutError:
+            return False
 
     def click_raw(at):
         check.record("click", at=at, button="left")
@@ -109,30 +122,36 @@ def run(check):
     click_raw(elevation); wait()
     check.until(ime.active, 5, "active input method in Elevation")
     ime.commit("0.63"); wait()
-    separate = fields("2-separate-updates")
+    show("2-separate-updates")
+    separate = fields()
     clear()
 
-    check.step("one update: 9 in Find, click Elevation, 0.63")
-    check.click(*find)
-    check.until(ime.active, 5, "active input method in Find"); wait()
-    os.kill(editor, signal.SIGSTOP)
-    check.record("editor held")
-    ime.commit("9")
-    click_raw(elevation)
-    ime.commit("0.63")
-    time.sleep(0.2)
-    check.record("editor released")
-    os.kill(editor, signal.SIGCONT)
-    wait()
-    together = fields("3-one-update")
+    together = []
+    for name, cleared in (("3-one-update", False), ("4-one-update-cleared", True)):
+        check.step(f"{name}: 9 in Find, click Elevation, 0.63")
+        check.click(*find)
+        check.until(ime.active, 5, "active input method in Find"); wait()
+        os.kill(editor, signal.SIGSTOP)
+        check.record("editor held")
+        ime.commit("9", cleared)
+        click_raw(elevation)
+        ime.commit("0.63", cleared)
+        time.sleep(0.2)
+        check.record("editor released")
+        os.kill(editor, signal.SIGCONT)
+        wait()
+        show(name)
+        together.append(same())
+        if not cleared:
+            clear()
 
     check.step("first paint after the one update")
     check.click(*cell)
     check.key("Ctrl+S"); wait()
-    check.capture("4-painted")
+    check.capture("5-painted")
     floors = json.loads((check.project / "project.json").read_text())["maps"][0]["records"]["floors"]
     check.record("saved floors", floors=floors)
     levels = [floor["level_tenths"] for _, floor in floors if (floor["x"], floor["z"]) == (2, 0)]
-    if together != separate or levels != [63]:
-        raise AssertionError(f"one update gave {'the same' if together == separate else 'other'} Find and "
-                             f"Elevation fields, and the paint's level is {levels}, not [63]")
+    if together != [True, True] or levels != [63]:
+        raise AssertionError(f"same Find and Elevation as separate updates: {together} without and with the extra "
+                             f"empty update; the paint's level is {levels}, expected [63]")
