@@ -1,0 +1,24 @@
+running 2 tests
+test input::map_list_delayed_address_specimen::delayed_map_list_address_after_deleting_earlier_row ... old AccessKit node #6493091516244372075, current #6493091516244372075, aliased=true
+
+thread 'input::map_list_delayed_address_specimen::delayed_map_list_address_after_deleting_earlier_row' (284840) panicked at src/input.rs:2883:9:
+assertion `left == right` failed: delayed addressed row selected a different live map; old=#6493091516244372075 current=#6493091516244372075
+  left: MapId(3)
+ right: MapId(1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test input::map_list_delayed_address_specimen::delayed_map_list_address_after_opening_same_numbered_project ... old AccessKit node #6493091516244372075, current #6493091516244372075, aliased=true
+
+thread 'input::map_list_delayed_address_specimen::delayed_map_list_address_after_opening_same_numbered_project' (284849) panicked at src/input.rs:2937:9:
+assertion `left == right` failed: delayed addressed row selected a different live map; old=#6493091516244372075 current=#6493091516244372075
+  left: MapId(2)
+ right: MapId(1)
+FAILED
+
+failures:
+
+failures:
+    input::map_list_delayed_address_specimen::delayed_map_list_address_after_deleting_earlier_row
+    input::map_list_delayed_address_specimen::delayed_map_list_address_after_opening_same_numbered_project
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 749 filtered out; finished in 0.03s
