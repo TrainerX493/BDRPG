@@ -1,0 +1,424 @@
+{
+  "status": "all applicable scoped native, current local release/writer and final stock complete; final exact evidence-only CI pending",
+  "historical_evidence_pin": "df90bf180e2e42e9c516482ab8500c9d6708d02a/pr-451",
+  "current_qualification": {
+    "status": "pass",
+    "refs": {
+      "refs/heads/master": "ce2638c394c7848f8d7572cf5cde9d5c3a0ccf5e",
+      "refs/pull/451/head": "d297bada40ac2dc0b2445c248d993f39d4bee8e5",
+      "refs/pull/451/merge": "a4842658f2ca8114e78c0590fc5cb215f128ce42"
+    },
+    "actual_free": {
+      "at": 1798782020.7756138,
+      "btrfs_min": 27292037120,
+      "btrfs_statfs": 27292037120,
+      "statfs": 27292037120,
+      "minimum": 27292037120
+    },
+    "candidate": {
+      "commit": "a4842658f2ca8114e78c0590fc5cb215f128ce42",
+      "tree": "779edc3cfae485e2f03bfc4736b27c27e27c15cc",
+      "sha256": "5cf5f247857df063d74e648ebb382cb868faaf66d12163a065eb9a9f4dc8fdd0",
+      "bytes": 102120120,
+      "source_stamps": [
+        {
+          "path": "desktop/target/release/build/bdrpg-editor/7a9bfd6c136fa5c1/run/stdout",
+          "sha256": "3edd7c2f132bbf96e30ad5e91ce3c3f4dccc6951c86a6879f53731e19dc81bd6"
+        }
+      ],
+      "normal_CACHEDIR_TAG": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2"
+    },
+    "before": {
+      "commit": "59299367b39b1088c43d369907ebbbd2f2ea42f1",
+      "tree": "1727315471527c7b61714520892ce35772692699",
+      "sha256": "6fa722b182e077f7237d080cb09f0d23e066ca5fd77f897119fb92d4afb3112e",
+      "bytes": 102116864,
+      "source_stamps": [
+        {
+          "path": "desktop/target/release/build/bdrpg-editor/7a9bfd6c136fa5c1/run/stdout",
+          "sha256": "c9f304fdc785d3fa855ffcdf0c956977759a2fef1d83fc5b20bf89fda7964970"
+        }
+      ],
+      "normal_CACHEDIR_TAG": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2"
+    },
+    "before_product_equivalence": "current master differs from old exact before source only by README/showcase documentation; old clean binary preserved, both actual future roles use current post-reboot host runtime",
+    "runtime": {
+      "kernel": "7.3.11-2-omarchy",
+      "glibc": "glibc 2.44+r95+ga19add984c22-1.1",
+      "renderer_packages": "mesa 1:26.3.1-3\nvulkan-intel 1:26.3.1-3\nsway 1:1.12-4\nwayland 1.26.0-1\nlibdrm 2.4.134-1",
+      "boot_started": "2026-12-31 22:22:12"
+    },
+    "old_candidate_archive_sha256": "040154134bf7515ecb56af19b092d71c85149828dad5b2c57dd105cb376b3b28",
+    "prior_trial": "f6cd7a92a9575c494e61c10716211f545bce633d",
+    "historical_first_pair_evidence": "df90bf180e2e42e9c516482ab8500c9d6708d02a/pr-451"
+  },
+  "qualification_raw_sha256": "493505e69faaa892ced8db6366f9d4435fda93f00c46c825d234aaf126ff828a",
+  "qualification_manifest_sha256": "3a91fb24de5a31603aad0a16ac8b14a0c9b3cd81babce8d3a0e6e4ceb82ec179",
+  "current_local_stages": [
+    {
+      "stage": "candidate-release",
+      "command": [
+        "bash",
+        "tools/build-desktop.sh"
+      ],
+      "seconds": 18.727206604000003,
+      "exit": 0,
+      "min_free_bytes": 27361615872,
+      "raw_receipt_sha256": "6bb10e8c2b9e4f49b6ea6cdd94771ceecd48104f351ac706cfa1fe4c597fb4ec",
+      "raw_log_sha256": "189af096a450d7bab87bda16e5fe02b230c571fa65e0e939ecb6175e415c063e"
+    },
+    {
+      "stage": "writer",
+      "command": [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        "MemoryMax=6G",
+        "-p",
+        "MemorySwapMax=0",
+        "--",
+        "bash",
+        "tools/verify-desktop.sh"
+      ],
+      "seconds": 86.96469270000011,
+      "exit": 0,
+      "min_free_bytes": 27292037120,
+      "raw_receipt_sha256": "1a37717822cb6e85b890ce9ec2b411585251c1d5b69a5aa18bcd6ea2f6d40599",
+      "raw_log_sha256": "571351b1b319d91b6b85321bb462ea622ebac963307ef83afe85609c793de4e7"
+    }
+  ],
+  "hosted": {
+    "pr_desktop": 53095075487,
+    "pr_verify": 53095075483,
+    "push_verify": 53095069173,
+    "applicable_jobs": 8
+  },
+  "native_cases": [
+    {
+      "case": "before-1280x720-1.5",
+      "result": {
+        "status": "passed",
+        "step": "await finish",
+        "reason": null,
+        "editor_sha256": "6fa722b182e077f7237d080cb09f0d23e066ca5fd77f897119fb92d4afb3112e",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_file_hashes": {
+        "actions.jsonl": "b5ea131a40086570a3b6770e9ff09f926ee33823390d1cb3f23deab9139a3222",
+        "model-evidence.jsonl": "5eab60ae0f3eaa386b82f15f18ddce376db7dbbf287a766e02a9570cb3a310d0",
+        "result.json": "ca5046fd3e1b09a79cc01f1c86373aa59ee5365bf0792ad4990f51db112391b2"
+      },
+      "raw_arm_manifest_sha256": "af71a4a51a265b417c9c7c213da5272afe2b074f20fdff90b34c874b71ba2cde",
+      "trace_path_redactions": 0,
+      "packets": 26,
+      "model_checks": 27,
+      "saves": {
+        "saved-save-internal.json": "aaa4e7189d1f6ef6576a909461fcf9701c85fe1aec5c93db4944fa857f93d6c4",
+        "saved-save-paste.json": "2b0e8ab88ad462f06e86fd4460ac7bb1bf4d0d53efadc39abfcf3a88911aaee7",
+        "saved-save-redo.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-removed.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-undo.json": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278"
+      },
+      "final_project_sha256": "2b0e8ab88ad462f06e86fd4460ac7bb1bf4d0d53efadc39abfcf3a88911aaee7",
+      "terminal_ack_sha256": "ffaee340bf10e5273bc77c883688fa4e05dbe9c14881b8e561e8769c922d4c0c"
+    },
+    {
+      "case": "after-1280x720-1.5",
+      "result": {
+        "status": "passed",
+        "step": "await finish",
+        "reason": null,
+        "editor_sha256": "5cf5f247857df063d74e648ebb382cb868faaf66d12163a065eb9a9f4dc8fdd0",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1280x720",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_file_hashes": {
+        "actions.jsonl": "52a550557c07977d6d31b92f22469e757bd8b64097c5f70b34c967fc38cd9fda",
+        "model-evidence.jsonl": "679d5f7f924a7136369c91c6ede4d40b7d6eab58f95430487d9a340e3f6b4850",
+        "result.json": "9b26c54b7e2eba5b69848fd7a6d1beafc89b7b14309dccdba856fbc62c8d25a6"
+      },
+      "raw_arm_manifest_sha256": "49f9d288328b90a19df75c62c7d47a16bfd8b42ed83fb80b1763372fb36997d8",
+      "trace_path_redactions": 0,
+      "packets": 33,
+      "model_checks": 34,
+      "saves": {
+        "saved-save-cancel.json": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "saved-save-internal.json": "aaa4e7189d1f6ef6576a909461fcf9701c85fe1aec5c93db4944fa857f93d6c4",
+        "saved-save-paste.json": "2b0e8ab88ad462f06e86fd4460ac7bb1bf4d0d53efadc39abfcf3a88911aaee7",
+        "saved-save-redo.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-removed.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-undo.json": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278"
+      },
+      "final_project_sha256": "2b0e8ab88ad462f06e86fd4460ac7bb1bf4d0d53efadc39abfcf3a88911aaee7",
+      "terminal_ack_sha256": "52c1b3118978e0b42bd859fa4f3ee5b5a9cb548d165ae43b251dcbd970df303f"
+    },
+    {
+      "case": "before-1366x768-1",
+      "result": {
+        "status": "passed",
+        "step": "await finish",
+        "reason": null,
+        "editor_sha256": "6fa722b182e077f7237d080cb09f0d23e066ca5fd77f897119fb92d4afb3112e",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1366x768",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_file_hashes": {
+        "actions.jsonl": "bdf88c6ad82f2b5a9f906a6e905b547cb90f65e3af5a4bb818e28450cad5bafb",
+        "model-evidence.jsonl": "48cf0c7742350f8d50ce1ecc3578018cd5d05aa92c92f747d6cdee0314b8362f",
+        "result.json": "c8ff4fa60e9e95b20d76c1ecd2969cfb042d70edf7489ce4684956173eb36056"
+      },
+      "raw_arm_manifest_sha256": "58d71f2412733900cabad072ea3493b5e3c603d50a6893e7d0cc1f33c1dae051",
+      "trace_path_redactions": 0,
+      "packets": 13,
+      "model_checks": 14,
+      "saves": {
+        "saved-save-redo.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-removed.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-undo.json": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278"
+      },
+      "final_project_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+      "terminal_ack_sha256": "1c8ebf13618dd90a73f21ff0740330324590a87947c71aa68295231bf6c21b5c"
+    },
+    {
+      "case": "after-1366x768-1",
+      "result": {
+        "status": "passed",
+        "step": "await finish",
+        "reason": null,
+        "editor_sha256": "5cf5f247857df063d74e648ebb382cb868faaf66d12163a065eb9a9f4dc8fdd0",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1366x768",
+        "scale": 1.0,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_file_hashes": {
+        "actions.jsonl": "36c98f7d7fd719ac17afde6c81eb6c7f82acaa74a04db0652216ee1a5de6cc00",
+        "model-evidence.jsonl": "092f5b35baf2fafb0be4aabcd62746b89e768df36c8d13ab0c775588d97941b8",
+        "result.json": "a1ace40ddbcab744d01a35647d6f11983a61bb07258f473d7e00413b38f82e5a"
+      },
+      "raw_arm_manifest_sha256": "9ba10b51404e59bfa47d6c39f1f871ef719fe545ffd12b5a328a9ce5d2c43359",
+      "trace_path_redactions": 0,
+      "packets": 17,
+      "model_checks": 18,
+      "saves": {
+        "saved-save-cancel.json": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "saved-save-redo.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-removed.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-undo.json": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278"
+      },
+      "final_project_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+      "terminal_ack_sha256": "6532dcbb077dd51f7556aec66a82e601ba8ab108c5e808f70b8af6df6c26a9f1"
+    },
+    {
+      "case": "before-1366x768-1.5",
+      "result": {
+        "status": "passed",
+        "step": "await finish",
+        "reason": null,
+        "editor_sha256": "6fa722b182e077f7237d080cb09f0d23e066ca5fd77f897119fb92d4afb3112e",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1366x768",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_file_hashes": {
+        "actions.jsonl": "6464f46d4acb02fc3b0a5e39b348ffd325d438e90828141b1f14cc32d68abc2c",
+        "model-evidence.jsonl": "48cf0c7742350f8d50ce1ecc3578018cd5d05aa92c92f747d6cdee0314b8362f",
+        "result.json": "e1cd65475c3a363db9b9080e296f54e9c2468b6d90bb81950dff5f8837e64716"
+      },
+      "raw_arm_manifest_sha256": "151761d6759040608994888f00341665d203da8f8b52dd64165e253e662c7024",
+      "trace_path_redactions": 0,
+      "packets": 13,
+      "model_checks": 14,
+      "saves": {
+        "saved-save-redo.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-removed.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-undo.json": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278"
+      },
+      "final_project_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+      "terminal_ack_sha256": "700099be0c6c9879defbc0fd84b615efd9a0257d1c9e2bc0aa5282a8c4f6ec6e"
+    },
+    {
+      "case": "after-1366x768-1.5",
+      "result": {
+        "status": "passed",
+        "step": "await finish",
+        "reason": null,
+        "editor_sha256": "5cf5f247857df063d74e648ebb382cb868faaf66d12163a065eb9a9f4dc8fdd0",
+        "project_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "size": "1366x768",
+        "scale": 1.5,
+        "renderer": "gles2",
+        "editor_args": [
+          "--map",
+          "1",
+          "--elevation",
+          "0",
+          "--view",
+          "2,0.5,30",
+          "--grid",
+          "on"
+        ],
+        "steps_sha256": "a2da7035ed86eb18056996dc2b6e2a6d504d0447a8a0a49002cd8839b9afe282",
+        "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+      },
+      "raw_file_hashes": {
+        "actions.jsonl": "7e93b21b5befe68c95070cf486ba7cb04078cb863d41241d904ef5a11a4145a5",
+        "model-evidence.jsonl": "092f5b35baf2fafb0be4aabcd62746b89e768df36c8d13ab0c775588d97941b8",
+        "result.json": "a7f0b2587fcc6705a006cf5bec8956b11cc86b75e7c888680443a7426fdca8f5"
+      },
+      "raw_arm_manifest_sha256": "39eb17ba2fe6505648b959181a3dc2f9443eff49f0453502267c1d858a0d0a9e",
+      "trace_path_redactions": 0,
+      "packets": 17,
+      "model_checks": 18,
+      "saves": {
+        "saved-save-cancel.json": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278",
+        "saved-save-redo.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-removed.json": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+        "saved-save-undo.json": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278"
+      },
+      "final_project_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f",
+      "terminal_ack_sha256": "721c963303c0f05764723e3ad0f3c9cb26814aca84e179812e188cddb4c6d081"
+    }
+  ],
+  "postreboot_partial": {
+    "credited_complete": false,
+    "reason": "Required literal focus: high omitted from actual observation text; no stage24 ACK or typing keys, actual focused field screenshot independently verified. Original complete partial archive intact; one explicit ordinary retry completed.",
+    "raw_archive_manifest_sha256": "4de2b86d8de0999f9d6918980b9c9f316320bac018e3b42de29d8c1481bc8759",
+    "actual_focus_capture_sha256": "21f900e37a76c2887a49780677d0df17c6c6c67d3174473b15d7096acf8be70f",
+    "raw_trace_sha256": "1cd0ed812ee18d2556c8f83f0b89eff5dc1be009707f0c607d6e777752df2f0c",
+    "last_complete_stage": 23
+  },
+  "images": {
+    "compact-before-direct-cut.png": [
+      "before-1280x720-1.5",
+      "008-first-removal.png"
+    ],
+    "compact-after-cut-warning.png": [
+      "after-1280x720-1.5",
+      "008-first-removal.png"
+    ],
+    "compact-after-cancel.png": [
+      "after-1280x720-1.5",
+      "009-cancel.png"
+    ],
+    "compact-after-old-copy-90deg.png": [
+      "after-1280x720-1.5",
+      "011-move-paste-check.png"
+    ],
+    "compact-after-valid-carried-paste.png": [
+      "after-1280x720-1.5",
+      "029-move-paste.png"
+    ],
+    "compact-after-restored-pair.png": [
+      "after-1280x720-1.5",
+      "031-end-paste.png"
+    ]
+  },
+  "stock": {
+    "result": {
+      "status": "passed",
+      "step": "5-preview",
+      "reason": null,
+      "editor_sha256": "5cf5f247857df063d74e648ebb382cb868faaf66d12163a065eb9a9f4dc8fdd0",
+      "project_sha256": "bc371291ea7f15b8fb663cd1592f52addc1b7a40c97a62eb67b9e021aa66f6c7",
+      "size": "1280x720",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [],
+      "steps_sha256": null,
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+    },
+    "actual_helper_exit": 0,
+    "helper_seconds": 11.63,
+    "actual_native_check_sha256": "4da2aa29ec6baca60466f8bfc6b8cd12c8d3da5b88e55d88293b229c696800ed",
+    "helper_sha256": "b32895f2533be25f4a35eef12c7834b28f0b2716361ce06a749a19b24b229772",
+    "raw_manifest_sha256": "9fa5e7925607d9f5d202316e7af9a048e725586d3a318b59d236fc8a3fcf1d9a",
+    "raw_trace_sha256": "d7d3285778ce6a7f53858d8c1358dad7cc5b8a900233952e1fabf60bfd353173",
+    "saved_file_sha256": "c42eecf1b08badc2d4096508e97bfc41c9e9e1de4bc8b07fd0a15f20aff09282",
+    "saved_complete_model": "exact input plus floor291 at (79,1,0), node allocator291; 159 floors/196 boundaries",
+    "samples": [
+      {
+        "event": "samples",
+        "key": "Up",
+        "taken": 38,
+        "blank": 0
+      },
+      {
+        "event": "samples",
+        "key": "Right",
+        "taken": 38,
+        "blank": 0
+      }
+    ],
+    "runtime_limitation": "Sway logged nonfatal EGL_BAD_ALLOC device enumeration twice, missing swaybg and backend DRM FD; actual GLES2 private compositor and Vulkan Intel Iris Xe editor, verified stock passed; installed renderer hashes not loaded-library trace."
+  }
+}

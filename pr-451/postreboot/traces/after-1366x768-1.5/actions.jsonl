@@ -1,0 +1,69 @@
+{"ms": 2302989, "event": "capture", "name": "0-start", "sha256": "3ee789fb5b092b4a43ef84b511ae7805a281460c158bc604064e73c69dfbf93a"}
+{"ms": 2302992, "event": "saved-model-asserted", "capture": "0-start", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2313184, "event": "operator-packet", "sequence": 1, "action": "select-tool", "source": "0-start", "seen": "Map 1 Finishes, Pencil Floor, elevation 0.0 Band 0, Auto Wall off, six tiles, zero boundaries, Revision 0 Saved. Select Ctrl+M visible.", "packet_sha256": "05dfbd79f593d4e7effe29d833d3df07cc3af4fdd7b69a858b82cb5d7466d94a"}
+{"ms": 2313185, "event": "key", "key": "Ctrl+M"}
+{"ms": 2314202, "event": "capture", "name": "001-select-tool", "sha256": "117218f7518df0d89b6107ad87ea58d1d0547f0c8c75faee785f99858d9b6a56"}
+{"ms": 2314202, "event": "saved-model-asserted", "capture": "001-select-tool", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2317014, "event": "operator-packet", "sequence": 2, "action": "floors-only", "source": "001-select-tool", "seen": "Select highlighted, Floors checked, Active elevation highlighted, Walls, doors, openings checked at 338 114. Revision 0 Saved.", "packet_sha256": "fa00438ca506ba83b45e2f7eaea37f1870a26fcf165569d5074d0804cb108909"}
+{"ms": 2317014, "event": "click", "at": [338, 114], "button": "left"}
+{"ms": 2318252, "event": "capture", "name": "002-floors-only", "sha256": "28e3ae206ccbba94945382d6f307b70da4bb89f6593ac2e28be1bacb66468ffa"}
+{"ms": 2318253, "event": "saved-model-asserted", "capture": "002-floors-only", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2321666, "event": "operator-packet", "sequence": 3, "action": "select-one", "source": "002-floors-only", "seen": "Floors on, Walls, doors, openings off, Active elevation at 0.0. Center of left cluster spans x480–523 y427–471. Drag inside that tile only. Revision 0 Saved.", "packet_sha256": "c50e7e02a7d9faebe696536682f12a3605532bce12ef15a3fa272851cd3ce3be"}
+{"ms": 2321666, "event": "drag", "at": [491, 439], "by": [21, 21], "button": "left"}
+{"ms": 2322847, "event": "move", "at": [780, 650]}
+{"ms": 2323847, "event": "capture", "name": "003-select-one", "sha256": "2324f25b152ecac05ffb9835fa9c580f0910384b127117980f30894596b36d6c"}
+{"ms": 2323847, "event": "saved-model-asserted", "capture": "003-select-one", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2326660, "event": "operator-packet", "sequence": 4, "action": "copy", "source": "003-select-one", "seen": "Cyan dashed frame on one center tile. Canvas and Inspector both show 1 × 1 · 1 floor · 0 sides. Revision 0 Saved, Select with Floors only.", "packet_sha256": "179228759af5e176e167a21d57238100177638a65f808bbe614ae364f8b15ee3"}
+{"ms": 2326660, "event": "key", "key": "Ctrl+C"}
+{"ms": 2327680, "event": "capture", "name": "004-copy", "sha256": "f0b24fc7345604c14a1b6f28caaf8551dd2a2083dc6724cf79032aa1f58ccc72"}
+{"ms": 2327681, "event": "saved-model-asserted", "capture": "004-copy", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2330795, "event": "operator-packet", "sequence": 5, "action": "status-copy", "source": "004-copy", "seen": "Copied 1 floor and 0 sides. Left out 2 Steps and 1 Ramp. Full notice visible along lower bar. Cyan 1 floor 0 sides, Revision 0 Saved.", "packet_sha256": "1718625694221417e5612529667592239b6062fbd0630af2de2d122c062f5355"}
+{"ms": 2330795, "event": "move", "at": [770, 752]}
+{"ms": 2332603, "event": "capture", "name": "005-status-copy", "sha256": "79df593e3ec3b94585b27f3b81805ac2e3cd51c8637ee3212ec32c95941dbbe5"}
+{"ms": 2332603, "event": "saved-model-asserted", "capture": "005-status-copy", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2335515, "event": "operator-packet", "sequence": 6, "action": "first-removal", "source": "005-status-copy", "seen": "Copied 1 floor and 0 sides. Left out 2 Steps and 1 Ramp fully visible after hover. One cyan center floor and 0 sides, six tiles, Revision 0 Saved. Ctrl+X.", "packet_sha256": "e0564b90bbc382e45268bd5cb2087ce989a710eaa237f72b4e36183b30595b4b"}
+{"ms": 2335516, "event": "key", "key": "Ctrl+X"}
+{"ms": 2336773, "event": "capture", "name": "006-first-removal", "sha256": "a408626919b79e3953d4b9cd76ef3874ac7eb64b44b19e615f891fb0d642badf"}
+{"ms": 2336773, "event": "saved-model-asserted", "capture": "006-first-removal", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2339887, "event": "operator-packet", "sequence": 7, "action": "cancel", "source": "006-first-removal", "seen": "Cut more than the selection? Cutting the selection also removes 2 Steps and 1 Ramp. Undo brings it all back. Six tiles, cyan 1 floor 0 sides, Revision 0 Saved. Modal Cancel right of Cut.", "packet_sha256": "fe3688831a995e733253f717291d8a5c29f9f7655f3d465498b3c7e1323edfb3"}
+{"ms": 2339887, "event": "click", "at": [426, 420], "button": "left"}
+{"ms": 2341119, "event": "capture", "name": "007-cancel", "sha256": "36aac7035d05007a192a0d375fa79aad1c08f183632a3475790991632840cc54"}
+{"ms": 2341119, "event": "saved-model-asserted", "capture": "007-cancel", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2343982, "event": "operator-packet", "sequence": 8, "action": "save-cancel", "source": "007-cancel", "seen": "Cut cancelled. Nothing changed. Dialog gone, same cyan center 1 × 1 · 1 floor · 0 sides, six tiles, Revision 0 Saved. Save original.", "packet_sha256": "0e29ffcb7fdba50e1c43c3fc5e76dc4eaead6b38e9b1bec647ce56c448e97cf9"}
+{"ms": 2343983, "event": "key", "key": "Ctrl+S"}
+{"ms": 2345054, "event": "capture", "name": "008-save-cancel", "sha256": "d7cf2a5765c0facbeed5cfd5422d74e845c8bb1ba6e618e994124052540ce980"}
+{"ms": 2345055, "event": "saved-model-asserted", "capture": "008-save-cancel", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2347717, "event": "operator-packet", "sequence": 9, "action": "second-removal", "source": "008-save-cancel", "seen": "Saved path in status, Revision 0 Saved. Same cyan 1 floor and 0 sides, six tiles, Floors only and Active elevation. Repeat Ctrl+X.", "packet_sha256": "fd756a79a768590978127b5dec5c3f38c41d01c043cd564d7734853f5b1e446b"}
+{"ms": 2347717, "event": "key", "key": "Ctrl+X"}
+{"ms": 2349003, "event": "capture", "name": "009-second-removal", "sha256": "c41a0fe1c1a8cf06a40eafed9c635452bdf9620c68fe031c6eaab5084afcd403"}
+{"ms": 2349004, "event": "saved-model-asserted", "capture": "009-second-removal", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2352318, "event": "operator-packet", "sequence": 10, "action": "accept", "source": "009-second-removal", "seen": "Cut more than the selection? Cutting the selection also removes 2 Steps and 1 Ramp. Undo brings it all back. Revision 0 Saved, six tiles, cyan 1 floor 0 sides. Modal Cut left of Cancel.", "packet_sha256": "f39ba5dbb1d2dbd3fe63271c9599cb636c7819b0f5c4e1ac4f4780145b3aa007"}
+{"ms": 2352318, "event": "click", "at": [358, 420], "button": "left"}
+{"ms": 2353551, "event": "capture", "name": "010-accept", "sha256": "f894f8ba8283c8fd576394568c14228f108e8278bb7a596d5997cea056b56e10"}
+{"ms": 2353551, "event": "saved-model-asserted", "capture": "010-accept", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2358020, "event": "operator-packet", "sequence": 11, "action": "status-removal", "source": "010-accept", "seen": "Cut 1 floor and 0 sides. The copy left out 2 Steps and 1 Ramp. Center empty, no cyan selection, Inspector shows 5 Tile Spaces, 0 Boundaries. Revision 1 Unsaved.", "packet_sha256": "9f43352c617b5c922cc824b309af6328d5ace63f084f966c1273dc597240243f"}
+{"ms": 2358020, "event": "move", "at": [804, 752]}
+{"ms": 2359818, "event": "capture", "name": "011-status-removal", "sha256": "48509bbc9af90da729faa1182101ffc22af4c88df5405bbce4a04ea52c7ad4f4"}
+{"ms": 2359818, "event": "saved-model-asserted", "capture": "011-status-removal", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2362831, "event": "operator-packet", "sequence": 12, "action": "save-removed", "source": "011-status-removal", "seen": "Full notice after hover reads Cut 1 floor and 0 sides. The copy left out 2 Steps and 1 Ramp. Revision 1 Unsaved, 5 tiles, empty center and no selection. Save removed model.", "packet_sha256": "4da80dcc07259e05fcbef480c0f3169eea7272779cb29fad6337280a6106fa1b"}
+{"ms": 2362831, "event": "key", "key": "Ctrl+S"}
+{"ms": 2364094, "event": "capture", "name": "012-save-removed", "sha256": "91c330819e0a1c8e73f19154c682cef66b4614fbd56d86ea87f7a45e0d9180a6"}
+{"ms": 2364094, "event": "saved-model-asserted", "capture": "012-save-removed", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 2366906, "event": "operator-packet", "sequence": 13, "action": "undo", "source": "012-save-removed", "seen": "Revision 1 Saved, tooltip shows saved project in after-1366x768-1.5, five tiles with center absent and no selection. Undo once.", "packet_sha256": "206e66ddbaaed4cd34c4d3e546393c1b3ef1cfb2b51237f4781f2635272f759f"}
+{"ms": 2366906, "event": "key", "key": "Ctrl+Z"}
+{"ms": 2367942, "event": "capture", "name": "013-undo", "sha256": "b91fe87957b3912bfa6541554af8b005a22f1f46b169cfd9bd1b69bf460d144b"}
+{"ms": 2367942, "event": "saved-model-asserted", "capture": "013-undo", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 2370804, "event": "operator-packet", "sequence": 14, "action": "save-undo", "source": "013-undo", "seen": "Undo restored the center and full six-tile layout, zero boundaries, Revision 0 Unsaved. Save for exact original finishes and model check.", "packet_sha256": "266847ae6c6d0232b1964d8c78f015a75cce90fb983757e1038b632a9a403d45"}
+{"ms": 2370804, "event": "key", "key": "Ctrl+S"}
+{"ms": 2371827, "event": "capture", "name": "014-save-undo", "sha256": "514ba83fcab326aa138b67bf6be614b9ce9406e7cc25be256af18939fcc90d18"}
+{"ms": 2371828, "event": "saved-model-asserted", "capture": "014-save-undo", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2374289, "event": "operator-packet", "sequence": 15, "action": "redo", "source": "014-save-undo", "seen": "Revision 0 Saved, six tiles including center, zero boundaries, project save tooltip. Redo once.", "packet_sha256": "8b06462f16c5662c6c3c9e88e35e2b807a8a24fc82e0d4a1f068a5de1bea6981"}
+{"ms": 2374289, "event": "key", "key": "Ctrl+Y"}
+{"ms": 2375309, "event": "capture", "name": "015-redo", "sha256": "3268fd4b8237b8c6e103c4c2ff19590835343fa912131d3957880afeeacafe81"}
+{"ms": 2375309, "event": "saved-model-asserted", "capture": "015-redo", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 2378070, "event": "operator-packet", "sequence": 16, "action": "save-redo", "source": "015-redo", "seen": "Redo returned to Revision 1 Unsaved with five tiles, empty center, no cyan selection, zero boundaries. Save removed state again.", "packet_sha256": "b40bbd1a77f5dbea2105c5b740f760ce765c324ca8d0a5cbbb84e3704e27dedc"}
+{"ms": 2378071, "event": "key", "key": "Ctrl+S"}
+{"ms": 2379093, "event": "capture", "name": "016-save-redo", "sha256": "91c330819e0a1c8e73f19154c682cef66b4614fbd56d86ea87f7a45e0d9180a6"}
+{"ms": 2379093, "event": "saved-model-asserted", "capture": "016-save-redo", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 2382558, "event": "operator-packet", "sequence": 17, "action": "finish", "source": "016-save-redo", "seen": "Revision 1 Saved, five tiles with center absent, unselected, zero boundaries, Floors only and Active elevation. Saved project tooltip for this arm. Redo save matches removed state.", "packet_sha256": "5bb2b82fe75e79ab95a3a3effc8eb4726e13a4002383d3e0509806e4185c029d"}
+{"ms": 2382558, "event": "saved-model-asserted", "capture": "016-save-redo", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}

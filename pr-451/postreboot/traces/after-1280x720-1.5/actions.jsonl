@@ -1,0 +1,137 @@
+{"ms": 1638895, "event": "capture", "name": "0-start", "sha256": "e711480ba8531b3958c9582b64df99641bb264666c98430c157817c515c64f49"}
+{"ms": 1638900, "event": "saved-model-asserted", "capture": "0-start", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1646030, "event": "operator-packet", "sequence": 1, "action": "select-tool", "source": "0-start", "seen": "Map 1 Finishes Pencil Elevation 0.0 Band 0 Revision 0 Saved, Select Ctrl+M", "packet_sha256": "1185faa8ac3845d47cf479d4046fdc0c2a6089b0e6006fd61b7586491bad1f71"}
+{"ms": 1646030, "event": "key", "key": "Ctrl+M"}
+{"ms": 1647023, "event": "capture", "name": "001-select-tool", "sha256": "4d1c40dad89925de1218a2a3a1c64074d4e550c8b052e40381d295f9d0526e6d"}
+{"ms": 1647023, "event": "saved-model-asserted", "capture": "001-select-tool", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1649384, "event": "operator-packet", "sequence": 2, "action": "floors-only", "source": "001-select-tool", "seen": "Select, Floors and Walls, doors, openings checked, Active elevation, Revision 0 Saved", "packet_sha256": "41fe58dd405c68e3dd2f6e18f10e2d076214b307651c83950df385fc5a616bff"}
+{"ms": 1649384, "event": "click", "at": [339, 141], "button": "left"}
+{"ms": 1650597, "event": "capture", "name": "002-floors-only", "sha256": "e683823f38033181d57e9005d0a2dacf8d5c9eee8f58fd0d8c6a473b50a5b57f"}
+{"ms": 1650597, "event": "saved-model-asserted", "capture": "002-floors-only", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1653108, "event": "operator-packet", "sequence": 3, "action": "select-one", "source": "002-floors-only", "seen": "Floors checked Walls, doors, openings off Active elevation. Center floor x438–482 y417–460", "packet_sha256": "8c733b478540b5ec07224e1978f555bbdead1bd83ac899cc6e2b14a6e7206e29"}
+{"ms": 1653108, "event": "drag", "at": [451, 430], "by": [19, 18], "button": "left"}
+{"ms": 1655058, "event": "capture", "name": "003-select-one", "sha256": "c354622927778e19166c5d2394e96e981ffb04b271a0dc41c46aafecda12440f"}
+{"ms": 1655058, "event": "saved-model-asserted", "capture": "003-select-one", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1657718, "event": "operator-packet", "sequence": 4, "action": "copy", "source": "003-select-one", "seen": "Cyan center frame 1 × 1 · 1 floor · 0 sides Revision 0 Saved", "packet_sha256": "bd9f551d4cf7a099bef3aa33056343a2dbbf1ee60d2593f3a25e5e7a397f0fbe"}
+{"ms": 1657719, "event": "key", "key": "Ctrl+C"}
+{"ms": 1658729, "event": "capture", "name": "004-copy", "sha256": "77cb9b26bbfbdd35675e6a8674e44c96b845e481caedecd15d11843eabccd235"}
+{"ms": 1658729, "event": "saved-model-asserted", "capture": "004-copy", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1661492, "event": "operator-packet", "sequence": 5, "action": "status-copy", "source": "004-copy", "seen": "Copied 1 floor and 0 sides. Left out 2 Steps and 1 Ramp. Revision 0 Saved", "packet_sha256": "2515e33cd6f3536d0cae87b692ed6671a2639fc3cb82f6fbf16d6d7d7e7011d6"}
+{"ms": 1661492, "event": "move", "at": [794, 703]}
+{"ms": 1663260, "event": "capture", "name": "005-status-copy", "sha256": "2c3000bf45262bc58317cee5eb76bf7e5e8e37fcd4d332ad4c1dfd55b8dec565"}
+{"ms": 1663261, "event": "saved-model-asserted", "capture": "005-status-copy", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1665671, "event": "operator-packet", "sequence": 6, "action": "edit-menu", "source": "005-status-copy", "seen": "Copied 1 floor and 0 sides. Left out 2 Steps and 1 Ramp. Edit menu top left", "packet_sha256": "65d7bec333e4f4d9b74147d2da958de3b9f412e1557239d4edc975f4731be95d"}
+{"ms": 1665671, "event": "click", "at": [80, 17], "button": "left"}
+{"ms": 1667038, "event": "capture", "name": "006-edit-menu", "sha256": "3f0085f8da7d4caa12060d11100afe75d020f68bfafea0878f3c96821dd7e47b"}
+{"ms": 1667038, "event": "saved-model-asserted", "capture": "006-edit-menu", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1669297, "event": "operator-packet", "sequence": 7, "action": "turn-copy", "source": "006-edit-menu", "seen": "Edit menu Turn copy right R above Mirror copy", "packet_sha256": "ce15ece95f821fc8bb255d888b5ad309b397db76fd20a3522dc7056796dc4d62"}
+{"ms": 1669297, "event": "click", "at": [146, 302], "button": "left"}
+{"ms": 1670500, "event": "capture", "name": "007-turn-copy", "sha256": "a40041a80c1283b30e0ea5aa2e0a0bd455a3b62365666293c36a03da4faf6a8c"}
+{"ms": 1670501, "event": "saved-model-asserted", "capture": "007-turn-copy", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1672860, "event": "operator-packet", "sequence": 8, "action": "first-removal", "source": "007-turn-copy", "seen": "Turned the copy. The next paste lands at 90° Revision 0 Saved, 1 floor 0 sides", "packet_sha256": "9936d723abe1d10e98be1185334605c1ab01683359c9ea1c97577eb2209ce0b8"}
+{"ms": 1672860, "event": "key", "key": "Ctrl+X"}
+{"ms": 1674097, "event": "capture", "name": "008-first-removal", "sha256": "ffd0c6777d1142bc76c8b13e06a7670eb871ee40a8f4820dbc3af6ab18999aec"}
+{"ms": 1674098, "event": "saved-model-asserted", "capture": "008-first-removal", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1677462, "event": "operator-packet", "sequence": 9, "action": "cancel", "source": "008-first-removal", "seen": "Cut more than the selection? Cutting the selection also removes 2 Steps and 1 Ramp. Undo brings it all back. Revision 0 Saved 1 floor 0 sides Cancel right of Cut", "packet_sha256": "87a923bfa1a073bb62a405782a4df4f04a43c74d31fe8c585a609eb89b36cc43"}
+{"ms": 1677463, "event": "click", "at": [387, 396], "button": "left"}
+{"ms": 1678667, "event": "capture", "name": "009-cancel", "sha256": "c82a4d46a3b9e61e25f78e83843c73b7ff169ce5ba536fead5d96c427ff1e14b"}
+{"ms": 1678667, "event": "saved-model-asserted", "capture": "009-cancel", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1681328, "event": "operator-packet", "sequence": 10, "action": "start-paste-check", "source": "009-cancel", "seen": "Cut cancelled. Nothing changed. Modal closed, cyan 1 × 1 · 1 floor · 0 sides, Revision 0 Saved", "packet_sha256": "8f95d6ace91c5a93deb6d53fdfe48f10c2bee00f781bd7bf5664113624080fc2"}
+{"ms": 1681329, "event": "key", "key": "Ctrl+V"}
+{"ms": 1682321, "event": "capture", "name": "010-start-paste-check", "sha256": "21af6f1a64b442473547b62a687928996a920b2394087932fbcb9d94fe95790d"}
+{"ms": 1682321, "event": "saved-model-asserted", "capture": "010-start-paste-check", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1684983, "event": "operator-packet", "sequence": 11, "action": "move-paste-check", "source": "010-start-paste-check", "seen": "Paste green one cell 90° · elevation 0, empty cell x527–572 y326–371, Revision 0 Saved", "packet_sha256": "70408d5ba0666a69c0a2b97f15302e46815335d6890a47df3074dadb9f82dfb1"}
+{"ms": 1684983, "event": "move", "at": [549, 348]}
+{"ms": 1685953, "event": "capture", "name": "011-move-paste-check", "sha256": "ded84ea94fe5de7e459f5a4b99354740ea2241217da8c36d4e5c995a89a0468e"}
+{"ms": 1685954, "event": "saved-model-asserted", "capture": "011-move-paste-check", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1688313, "event": "operator-packet", "sequence": 12, "action": "cancel-paste-check", "source": "011-move-paste-check", "seen": "Green single cell at 549,348 clear of geometry, 90° · elevation 0, center remains selected, Revision 0 Saved", "packet_sha256": "036718357bcf5b3542f978eaa9005850779ffa04455095f87024d734afde7a50"}
+{"ms": 1688313, "event": "key", "key": "Escape"}
+{"ms": 1689331, "event": "capture", "name": "012-cancel-paste-check", "sha256": "c917fee447e759ededc5e44fb1092b6024bc75e9fcc8a32d4a53d99f4c16681e"}
+{"ms": 1689331, "event": "saved-model-asserted", "capture": "012-cancel-paste-check", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1691690, "event": "operator-packet", "sequence": 13, "action": "save-cancel", "source": "012-cancel-paste-check", "seen": "Paste ended, empty cell, cyan center 1 × 1 · 1 floor · 0 sides Revision 0 Saved", "packet_sha256": "c24cb541cd3924a8a70d86987f2be28b31285a83ecf29e3d71a7ee3cc1419a8f"}
+{"ms": 1691690, "event": "key", "key": "Ctrl+S"}
+{"ms": 1692690, "event": "capture", "name": "013-save-cancel", "sha256": "77e2014b81cc90fd692c9f2a82a6c4aba40bc1c89bba4ccbaf41e4e4ed847717"}
+{"ms": 1692690, "event": "saved-model-asserted", "capture": "013-save-cancel", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1696003, "event": "operator-packet", "sequence": 14, "action": "second-removal", "source": "013-save-cancel", "seen": "Revision 0 Saved, six tile spaces, original center selected 1 floor 0 sides, no paste mode", "packet_sha256": "013444eb6585ad82898906a37be35133f11d2b3b0662ce8ad56944a2440a804b"}
+{"ms": 1696004, "event": "key", "key": "Ctrl+X"}
+{"ms": 1697238, "event": "capture", "name": "014-second-removal", "sha256": "a570d59b8be1da853c0dcf8709f55499d7660311dd10677a033020bb9ac2ee13"}
+{"ms": 1697238, "event": "saved-model-asserted", "capture": "014-second-removal", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1700802, "event": "operator-packet", "sequence": 15, "action": "accept", "source": "014-second-removal", "seen": "Cut more than the selection? Cutting the selection also removes 2 Steps and 1 Ramp. Undo brings it all back. Revision 0 Saved 1 floor 0 sides. Cut left of Cancel", "packet_sha256": "9fa1af4601f5d2e1ecc2777a1185f38729a2532f2558fb67b87775ddf5f653f1"}
+{"ms": 1700802, "event": "click", "at": [317, 395], "button": "left"}
+{"ms": 1702003, "event": "capture", "name": "015-accept", "sha256": "249749d993cdd6b26f43141931f12870f321abfc51432a80fd756473f01dee94"}
+{"ms": 1702003, "event": "saved-model-asserted", "capture": "015-accept", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1705216, "event": "operator-packet", "sequence": 16, "action": "status-removal", "source": "015-accept", "seen": "Cut 1 floor and 0 sides. The copy left out 2 Steps and 1 Ramp. Revision 1 Unsaved, 5 tile spaces, center empty, no selection", "packet_sha256": "11cfa385eef2e2013525ece37377262fb2f15f924f1c489f4f96ab801c193bc5"}
+{"ms": 1705217, "event": "move", "at": [844, 703]}
+{"ms": 1706987, "event": "capture", "name": "016-status-removal", "sha256": "d6814735cdb9476f081700c7bc05508e5c746ec26d77673b1012605676113e2e"}
+{"ms": 1706987, "event": "saved-model-asserted", "capture": "016-status-removal", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1709499, "event": "operator-packet", "sequence": 17, "action": "save-removed", "source": "016-status-removal", "seen": "Cut 1 floor and 0 sides. The copy left out 2 Steps and 1 Ramp. Revision 1 Unsaved center empty", "packet_sha256": "de2b8a38912877ec9098c3cdf2ae33d40ba36b0d033528d9f3bd0006395b3428"}
+{"ms": 1709499, "event": "key", "key": "Ctrl+S"}
+{"ms": 1710735, "event": "capture", "name": "017-save-removed", "sha256": "11fdef761945b78cf259e13c40327dc0e923d4721f38808ba067770ad321992a"}
+{"ms": 1710735, "event": "saved-model-asserted", "capture": "017-save-removed", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 1712793, "event": "operator-packet", "sequence": 18, "action": "undo", "source": "017-save-removed", "seen": "Revision 1 Saved, 5 tile spaces, center empty no selection", "packet_sha256": "ec8de70be9567cbf6ae4e29a5f63dd12b0795d18c274b52efa0d49f0e505363d"}
+{"ms": 1712793, "event": "key", "key": "Ctrl+Z"}
+{"ms": 1713787, "event": "capture", "name": "018-undo", "sha256": "3c3206aa5463f5d9af469c48b9a0cea542b60aa78d629f2a72c82af51e7102ec"}
+{"ms": 1713787, "event": "saved-model-asserted", "capture": "018-undo", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 1715997, "event": "operator-packet", "sequence": 19, "action": "save-undo", "source": "018-undo", "seen": "Revision 0 Unsaved, 6 tile spaces center restored, original footprint", "packet_sha256": "7cd8d2ce151dd09a7f87eac8f5f5e8f52634e098f744e84222dc18225f9117be"}
+{"ms": 1715997, "event": "key", "key": "Ctrl+S"}
+{"ms": 1716996, "event": "capture", "name": "019-save-undo", "sha256": "b9d4ce85a2b881f913ab385f2602bfa1cfb9ba9770a843aad025b7d824a98b96"}
+{"ms": 1716996, "event": "saved-model-asserted", "capture": "019-save-undo", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1719305, "event": "operator-packet", "sequence": 20, "action": "redo", "source": "019-save-undo", "seen": "Revision 0 Saved, original six tile spaces with center", "packet_sha256": "181afeab6f03a3510f329f2757585776e8d17006f3b827617917724d401b793a"}
+{"ms": 1719306, "event": "key", "key": "Ctrl+Y"}
+{"ms": 1720299, "event": "capture", "name": "020-redo", "sha256": "5c24cf3e2c3faaad185dab0c2f8734321b687208fb61f67c801ebf826a46f12e"}
+{"ms": 1720299, "event": "saved-model-asserted", "capture": "020-redo", "file_sha256": "62f7ad2d67edc3fc3febe69be90e67866275aab6a9674259d27618dc7422b278", "canonical_sha256": "0782d16bfb968d1bd1d87bce5be5b89261af128adc09458b3eaa0af13bf906d9"}
+{"ms": 1722509, "event": "operator-packet", "sequence": 21, "action": "save-redo", "source": "020-redo", "seen": "Revision 1 Unsaved, center gone, 5 tile spaces", "packet_sha256": "db0f9b19fe2825a0c4b20d3bcd7ff2113675561a8dc98a60b2683362a4cc05e9"}
+{"ms": 1722509, "event": "key", "key": "Ctrl+S"}
+{"ms": 1723513, "event": "capture", "name": "021-save-redo", "sha256": "11fdef761945b78cf259e13c40327dc0e923d4721f38808ba067770ad321992a"}
+{"ms": 1723513, "event": "saved-model-asserted", "capture": "021-save-redo", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 1725875, "event": "operator-packet", "sequence": 22, "action": "range", "source": "021-save-redo", "seen": "Revision 1 Saved 5 tile spaces, Floors on sides off, Range below Active elevation", "packet_sha256": "d2ac1f8624cbdbf44b31941d7700538e52db43abdffc768c65139184ca4d5d97"}
+{"ms": 1725875, "event": "click", "at": [361, 173], "button": "left"}
+{"ms": 1727086, "event": "capture", "name": "022-range", "sha256": "4356cc829c53be24f05be60b149ec36be564b30c8bb8c16ef5b8f38ce78cce05"}
+{"ms": 1727086, "event": "saved-model-asserted", "capture": "022-range", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 1729698, "event": "operator-packet", "sequence": 23, "action": "focus-high", "source": "022-range", "seen": "Range selected, 0.00 to 0.00, right numeric field after to, Floors on sides off Revision 1 Saved", "packet_sha256": "9d4ceafe589ccabb2d989168cd0b98e8894347effa2bc1c90c9d3b64ba8d3fa9"}
+{"ms": 1729699, "event": "click", "at": [522, 173], "button": "left"}
+{"ms": 1731056, "event": "capture", "name": "023-focus-high", "sha256": "4afa8594a60a3236927292f24c4007c0718b85417d25a230f52e3f908663ef4d"}
+{"ms": 1731056, "event": "saved-model-asserted", "capture": "023-focus-high", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 1733514, "event": "operator-packet", "sequence": 24, "action": "type-high", "source": "023-focus-high", "seen": "focus: high 0.00 selected in blue with bright focus outline on the right Range text editor, low 0.00", "packet_sha256": "03f51ab7e03e101b227cc9bca26613d40aba56bb8ce51ce2f56ac67c1cf724e6"}
+{"ms": 1733514, "event": "key", "key": "Ctrl+A"}
+{"ms": 1733742, "event": "key", "key": "0"}
+{"ms": 1734049, "event": "key", "key": "."}
+{"ms": 1734364, "event": "key", "key": "3"}
+{"ms": 1734688, "event": "key", "key": "0"}
+{"ms": 1735008, "event": "key", "key": "Enter"}
+{"ms": 1736080, "event": "capture", "name": "024-type-high", "sha256": "2f2aeebe66b3e6f92ede3335465deb5232e40af1ee94a49e21ee8eb6f432e3ba"}
+{"ms": 1736080, "event": "saved-model-asserted", "capture": "024-type-high", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 1739244, "event": "operator-packet", "sequence": 25, "action": "select-two", "source": "024-type-high", "seen": "Range 0.00 to 0.30, Elevation 0.0, Floors on sides off, right pair x572–617–662 y416–461 Revision 1 Saved", "packet_sha256": "38847a7c942d5af388e085b50b5a7b269c319d2d117c2d84fad8060818ea3a3a"}
+{"ms": 1739244, "event": "drag", "at": [595, 438], "by": [45, 0], "button": "left"}
+{"ms": 1741200, "event": "capture", "name": "025-select-two", "sha256": "41a94fded240c2b43ed338949606c9a2375051eb1a950eda6116707237047204"}
+{"ms": 1741200, "event": "saved-model-asserted", "capture": "025-select-two", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 1744162, "event": "operator-packet", "sequence": 26, "action": "cut-internal", "source": "025-select-two", "seen": "Cyan right pair 2 × 1 · 2 floors · 0 sides, Tile Space #6 at 0.3 · Empty at 0, Revision 1 Saved", "packet_sha256": "755478e332cef3db04c172f82318536895b48b11befa76fbad24c02f2c6b7d0e"}
+{"ms": 1744163, "event": "key", "key": "Ctrl+X"}
+{"ms": 1745186, "event": "capture", "name": "026-cut-internal", "sha256": "e034a25bd3be44475b50cfd0f1b14d85c83b96ba3db03f3662cb6559508b6823"}
+{"ms": 1745186, "event": "saved-model-asserted", "capture": "026-cut-internal", "file_sha256": "a7bd4e14234c5313155e981ae6ba954c8cc7f3df290103ad895718dbe1d6d81f", "canonical_sha256": "5e889465096e98e7d58fd16e0de78162c62c3d9aeb266259c2f597d5cfc63535"}
+{"ms": 1747697, "event": "operator-packet", "sequence": 27, "action": "save-internal", "source": "026-cut-internal", "seen": "Cut 2 floors and 0 sides, no modal, Revision 2 Unsaved, 3 tile spaces, right pair empty", "packet_sha256": "1a7b7bf37117acc0e88690a7b4e619cb33acac87ac38d33bced7ad59582313a3"}
+{"ms": 1747697, "event": "key", "key": "Ctrl+S"}
+{"ms": 1748813, "event": "capture", "name": "027-save-internal", "sha256": "0f701ef4b49c51069e807458b3d94dfb1fa19b35c11a7942b353826482007812"}
+{"ms": 1748813, "event": "saved-model-asserted", "capture": "027-save-internal", "file_sha256": "aaa4e7189d1f6ef6576a909461fcf9701c85fe1aec5c93db4944fa857f93d6c4", "canonical_sha256": "385090552451bbecb7db79dbddf9a1a4451244700363c5238dd579357b0eb283"}
+{"ms": 1751473, "event": "operator-packet", "sequence": 28, "action": "paste-internal", "source": "027-save-internal", "seen": "Revision 2 Saved, 3 tile spaces, original pair empty at x572–662 y416–461, Range 0.00 to 0.30", "packet_sha256": "33fdfc5ae2bcbe5f3c19818eb94d18cf857ec6a8f1b983e4b8e29b26c6abee96"}
+{"ms": 1751473, "event": "key", "key": "Ctrl+V"}
+{"ms": 1752467, "event": "capture", "name": "028-paste-internal", "sha256": "8b17ceeb18c3ff8c6ab1f9180e3e6197d2e57e12774480cfda2bd357a4a301bc"}
+{"ms": 1752467, "event": "saved-model-asserted", "capture": "028-paste-internal", "file_sha256": "aaa4e7189d1f6ef6576a909461fcf9701c85fe1aec5c93db4944fa857f93d6c4", "canonical_sha256": "385090552451bbecb7db79dbddf9a1a4451244700363c5238dd579357b0eb283"}
+{"ms": 1755079, "event": "operator-packet", "sequence": 29, "action": "move-paste", "source": "028-paste-internal", "seen": "Paste green two cells 0° · elevation 0, Revision 2 Saved, original empty pair midpoint x617 y438", "packet_sha256": "49a59386e327c05165ab9a44a2a4c613f64762676f873eaf996b1b9f6116dfc9"}
+{"ms": 1755079, "event": "move", "at": [617, 438]}
+{"ms": 1756050, "event": "capture", "name": "029-move-paste", "sha256": "2f9ed63f5992c7c392f48e9d7ab28445c8cbe380b814d85ca33ecbe384add7e6"}
+{"ms": 1756050, "event": "saved-model-asserted", "capture": "029-move-paste", "file_sha256": "aaa4e7189d1f6ef6576a909461fcf9701c85fe1aec5c93db4944fa857f93d6c4", "canonical_sha256": "385090552451bbecb7db79dbddf9a1a4451244700363c5238dd579357b0eb283"}
+{"ms": 1768255, "event": "operator-packet", "sequence": 30, "action": "place-paste", "source": "029-move-paste", "seen": "Green dashed pair x572–660 y416–459 inset on original empty grid x572/617/662 y416–461, no clash, 0° · elevation 0, Revision 2 Saved, crosshair 617,438", "packet_sha256": "a124b1b6de331883a034910ef201d67faf2e1af53f2b90e331c43baeabb6e3b5"}
+{"ms": 1768255, "event": "click", "at": [617, 438], "button": "left"}
+{"ms": 1769456, "event": "capture", "name": "030-place-paste", "sha256": "cce78ee36d71c5816e8212c423145a30d704a7e00176c14747668d06303becb9"}
+{"ms": 1769456, "event": "saved-model-asserted", "capture": "030-place-paste", "file_sha256": "aaa4e7189d1f6ef6576a909461fcf9701c85fe1aec5c93db4944fa857f93d6c4", "canonical_sha256": "385090552451bbecb7db79dbddf9a1a4451244700363c5238dd579357b0eb283"}
+{"ms": 1772720, "event": "operator-packet", "sequence": 31, "action": "end-paste", "source": "030-place-paste", "seen": "Revision 3 Unsaved, 5 tile spaces, red repeat preview 0° · elevation 0 · can’t paste: a floor is already at 3, 0 elevation 0", "packet_sha256": "b45e4cd850479308bfdd2880f314a268de8ff91f9d3c69fa69ef215c808d07a4"}
+{"ms": 1772720, "event": "key", "key": "Escape"}
+{"ms": 1773715, "event": "capture", "name": "031-end-paste", "sha256": "1a026509e95d3f5cc710cc460af67153e6e56ada69f01821999801ac216f01af"}
+{"ms": 1773715, "event": "saved-model-asserted", "capture": "031-end-paste", "file_sha256": "aaa4e7189d1f6ef6576a909461fcf9701c85fe1aec5c93db4944fa857f93d6c4", "canonical_sha256": "385090552451bbecb7db79dbddf9a1a4451244700363c5238dd579357b0eb283"}
+{"ms": 1776327, "event": "operator-packet", "sequence": 32, "action": "save-paste", "source": "031-end-paste", "seen": "Paste ended, restored pair on right, 5 tile spaces, Range 0.00 to 0.30, Revision 3 Unsaved", "packet_sha256": "11d13859cbd92e7128d2c1cc41b5a4445944900a866d175db1bc80ae848746ac"}
+{"ms": 1776327, "event": "key", "key": "Ctrl+S"}
+{"ms": 1777324, "event": "capture", "name": "032-save-paste", "sha256": "ab0e2f853ffc38bdac96a36d7e369748c3c60d2adcea3be28525bf31cf9570c9"}
+{"ms": 1777324, "event": "saved-model-asserted", "capture": "032-save-paste", "file_sha256": "2b0e8ab88ad462f06e86fd4460ac7bb1bf4d0d53efadc39abfcf3a88911aaee7", "canonical_sha256": "79e87a251564dc768c5cd045c57dbc11031094876dda0e6b78a25a7f7e1378eb"}
+{"ms": 1780788, "event": "operator-packet", "sequence": 33, "action": "finish", "source": "032-save-paste", "seen": "Revision 3 Saved, 5 tile spaces, restored pair, Range 0.00 to 0.30, Floors on sides off, paste ended, full canonical save ACK", "packet_sha256": "a0803e7c43db05f8020ac1e7843421f8313e23328f7c77dc0b42a0c89892a676"}
+{"ms": 1780789, "event": "saved-model-asserted", "capture": "032-save-paste", "file_sha256": "2b0e8ab88ad462f06e86fd4460ac7bb1bf4d0d53efadc39abfcf3a88911aaee7", "canonical_sha256": "79e87a251564dc768c5cd045c57dbc11031094876dda0e6b78a25a7f7e1378eb"}
