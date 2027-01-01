@@ -306,6 +306,7 @@ struct Editor {
     /// Keeps the Map View options bar at its tallest brush's height.
     options_bar: workspace::OptionsBar,
     opening_keys: Option<shortcuts::OpeningKeys>,
+    mixed_numeric_origin: Option<numeric_draft::MixedOriginStamp>,
     pressed_keys: Option<(egui::Id, Vec<egui::Event>)>,
     lost_press: Option<f64>,
     left_open: bool,
@@ -357,6 +358,7 @@ impl Editor {
             number_fields: Vec::new(),
             options_bar: workspace::OptionsBar::default(),
             opening_keys: None,
+            mixed_numeric_origin: None,
             pressed_keys: None,
             lost_press: None,
             left_open: true,
@@ -367,6 +369,7 @@ impl Editor {
     }
 
     fn replace_session(&mut self, session: Session) {
+        self.mixed_numeric_origin = None;
         self.selected = session.map_id();
         self.tabs = workspace::MapTabs::new(session.map_id());
         self.inventory = None;
@@ -716,6 +719,7 @@ fn ui(
     workspace::show(&mut root, editor);
     editor.play.set_native_mouse_held(None);
     dialogs::show(&ctx, editor, parent, adapter_interrupted);
+    numeric_draft::remember_mixed_origin(&ctx, editor);
     if editor.quit {
         exit.write(AppExit::Success);
     }

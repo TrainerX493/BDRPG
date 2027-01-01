@@ -196,8 +196,12 @@ fn adjust_unfocused(ui: &Ui, id: Id, height: &mut Elevation, interactive: bool) 
     resolved
 }
 
-pub(crate) fn claim_elevation_click_text(ctx: &egui::Context, map: MapId) -> bool {
-    numeric_draft::claim_click_text(ctx, FieldOwner::Floor(map))
+pub(crate) fn claim_elevation_click_text(
+    ctx: &egui::Context,
+    map: MapId,
+    mixed: Option<&numeric_draft::MixedOpeningProof>,
+) -> bool {
+    numeric_draft::claim_click_text_with_mixed(ctx, FieldOwner::Floor(map), mixed)
 }
 
 pub(super) use crate::numeric_draft::restore_opening_click_focus_policy;
@@ -912,4 +916,314 @@ mod tests {
             }
         }
     }
+}
+
+#[test]
+fn i382_mixed_owner_floor_opening_suffix_and_prior_find_ownership() {
+    use crate::input::{EditorInputHarness, I382Case};
+    use crate::{canvas::View, Editor};
+    use bdrpg::spatial::Cell;
+
+    let mut discrepancies = Vec::new();
+    for (prior_find, initial_query) in [(false, ""), (true, ""), (true, "7")] {
+        for case in I382Case::ALL.into_iter().chain(I382Case::FIND_NEGATIVES) {
+            let rejected = I382Case::FIND_NEGATIVES.contains(&case);
+            if rejected && (!prior_find || !initial_query.is_empty())
+                || !initial_query.is_empty() && case != I382Case::Both
+            {
+                continue;
+            }
+            let mut outcomes = Vec::new();
+            for raw in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let mut editor = crate::shortcuts::tests::editor(root.path());
+                // A real authored Outliner row makes its Find field available.
+                editor.session.begin_stroke((0.5, 0.5));
+                editor.session.finish_stroke().unwrap();
+                editor.session.save().unwrap();
+                editor.canvas.set_view(View::new(egui::vec2(0.5, 0.5), 40.));
+                let mut h = EditorInputHarness::new(editor);
+                h.i382_settle(1.);
+                let outliner = h.position("Outliner");
+                h.i382_click(2., outliner);
+                let floor_label = format!(
+                    "Floor {}",
+                    h.world()
+                        .resource::<Editor>()
+                        .keymap
+                        .hint(crate::shortcuts::Action::Brush(editor_model::Tool::Floor))
+                );
+                let floor = h.position(&floor_label);
+                h.i382_click(3., floor);
+                h.i382_settle(3.1);
+                let e = h.world().resource::<Editor>();
+                assert_eq!(e.session.tool, editor_model::Tool::Floor);
+                assert_eq!(e.canvas.mode(), crate::canvas::MapMode::Pencil);
+                assert!(e.inventory.is_some());
+                let before = e.session.map().dungeon().clone();
+                let original = e.session.elevation;
+                let revision = e.session.revision();
+                let undo = e.session.can_undo();
+                let redo = e.session.can_redo();
+                let selected = e.inspected();
+                let field = e.number_fields[0];
+                let find = crate::workspace::find_id();
+                let ctx = h.i382_context();
+                assert!(!ctx.text_edit_focused());
+                assert!(!ctx.memory(|m| m.has_focus(field) || m.has_focus(find)));
+                let initial_pos = ctx.read_response(field).unwrap().interact_rect.center();
+                let prior = ctx.read_response(find).unwrap().interact_rect.center();
+                if prior_find {
+                    h.i382_click(4., prior);
+                    let ctx = h.i382_context();
+                    assert!(ctx.text_edit_focused());
+                    assert!(ctx.memory(|m| m.has_focus(find) && !m.has_focus(field)));
+                    if !initial_query.is_empty() {
+                        h.i382_batch(4.1, raw, &[crate::input::I382Input::Commit(initial_query)]);
+                        h.i382_settle(4.11);
+                    }
+                }
+                let ctx = h.i382_context();
+                let pos = ctx.read_response(field).unwrap().interact_rect.center();
+                assert_eq!(
+                    pos, initial_pos,
+                    "actual numeric hit rectangle remains stable"
+                );
+                assert_eq!(ctx.memory(|m| m.has_focus(find)), prior_find);
+                let e = h.world().resource::<Editor>();
+                assert_eq!(e.inventory.as_ref().unwrap().i382_query(), initial_query);
+                assert_eq!(e.session.elevation, original);
+                let mut time = 5.;
+                for (index, batch) in case.batches(pos, "0.63").into_iter().enumerate() {
+                    h.i382_batch(time, raw, &batch);
+                    h.i382_settle(time + 0.01);
+                    time += 1.;
+                    let e = h.world().resource::<Editor>();
+                    assert_eq!(e.session.map().dungeon(), &before);
+                    assert_eq!(e.session.revision(), revision);
+                    assert_eq!((e.session.can_undo(), e.session.can_redo()), (undo, redo));
+                    assert!(e.session.clipboard().is_none());
+                    assert_eq!(e.session.tool, editor_model::Tool::Floor);
+                    assert_eq!(e.inspected(), selected);
+                    assert!(!e.canvas.right_active() && !e.canvas.palette_open());
+                    if prior_find
+                        && index == 0
+                        && matches!(case, I382Case::Split | I382Case::SplitPrefix)
+                    {
+                        let observed = e.inventory.as_ref().unwrap().i382_query();
+                        println!("I382 floor {case:?} prior_find={prior_find} raw={raw}: prefix_only_find={observed:?}");
+                        if observed != "9" {
+                            discrepancies.push(format!("floor {case:?} raw={raw}: independent split prior-owner control query={observed:?}"));
+                        }
+                    }
+                    if case == I382Case::PriorPreedit && index == 0 {
+                        let ctx = h.i382_context();
+                        assert!(ctx.memory(|m| m.has_focus(find) && !m.has_focus(field)));
+                        assert!(ctx.text_edit_focused(), "prior preedit's actual Find owner");
+                    }
+                }
+                let ctx = h.i382_context();
+                let focused = ctx.memory(|m| m.has_focus(field));
+                let old_focused = ctx.memory(|m| m.has_focus(find));
+                let draft = ctx
+                    .data(|d| d.get_temp::<Draft>(field.with("elevation_draft")))
+                    .map(|d| (d.text, d.edited));
+                let e = h.world().resource::<Editor>();
+                let query = e.inventory.as_ref().unwrap().i382_query().to_owned();
+                let pre = e.session.elevation;
+                println!(
+                    "I382 floor {case:?} prior_find={prior_find} raw={raw}: focus_new={focused} focus_old={old_focused} draft={draft:?} find={query:?} base_ticks={} rev_delta={}",
+                    pre.tenths(), e.session.revision() - revision
+                );
+
+                // The new exception must not admit pending or same-batch composition,
+                // an empty terminal, or a productive edit inside the opening gesture.
+                // Do not prescribe the prior Find composition's exact text here.
+                assert_eq!(pre, original, "{case:?} raw={raw}: no implicit submission");
+                if rejected {
+                    assert!(
+                        match draft.as_ref() {
+                            Some((text, edited)) => text == "0.0" && !edited,
+                            None => !focused,
+                        },
+                        "{case:?} raw={raw}: changed or unowned numeric draft {draft:?}"
+                    );
+                    // Composition-specific prior query text is not inferred.
+                    // Retain its actual raw/direct oracle below, including focus.
+                    if case == I382Case::Between {
+                        assert_eq!(query, "980.63", "closed edits stay with prior Find");
+                    }
+                    outcomes.push((focused, old_focused, draft, query, pre, pre, false, 0));
+                    h.i382_key(
+                        time + 1.,
+                        bevy::input::keyboard::KeyCode::Escape,
+                        bevy::input::keyboard::Key::Escape,
+                    );
+                    let ctx = h.i382_context();
+                    let fresh = ctx.read_response(field).unwrap().interact_rect.center();
+                    h.i382_batch(
+                        time + 2.,
+                        raw,
+                        &I382Case::SuffixOnly.batches(fresh, "0.63")[0],
+                    );
+                    h.i382_settle(time + 2.01);
+                    let ctx = h.i382_context();
+                    assert!(ctx.memory(|m| m.has_focus(field)), "{case:?}: fresh focus");
+                    let fresh = ctx
+                        .data(|d| d.get_temp::<Draft>(field.with("elevation_draft")))
+                        .expect("fresh draft after conservative rejection");
+                    assert_eq!((fresh.text.as_str(), fresh.edited), ("0.63", true));
+                    let e = h.world().resource::<Editor>();
+                    assert_eq!(e.session.map().dungeon(), &before);
+                    assert_eq!(e.session.revision(), revision);
+                    assert_eq!(e.session.elevation, original);
+                    assert_eq!((e.session.can_undo(), e.session.can_redo()), (undo, redo));
+                    continue;
+                }
+                let accepts_suffix = matches!(
+                    case,
+                    I382Case::Both | I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
+                );
+                assert!(focused && !old_focused, "{case:?} raw={raw}: numeric owner");
+                assert_eq!(
+                    draft,
+                    Some((
+                        if accepts_suffix { "0.63" } else { "0.0" }.into(),
+                        accepts_suffix
+                    )),
+                    "{case:?} raw={raw}: exact numeric draft"
+                );
+                let expected_query = if prior_find {
+                    match case {
+                        I382Case::SuffixOnly => initial_query.to_owned(),
+                        I382Case::Ambiguous => "90.63".into(),
+                        _ => format!("{initial_query}9"),
+                    }
+                } else {
+                    String::new()
+                };
+                assert_eq!(
+                    query, expected_query,
+                    "{case:?} raw={raw}: exact prior Find edit"
+                );
+
+                // Deliberate fresh recovery from the ambiguous gesture,
+                // not a claim that its rejected input belongs to either.
+                if case == I382Case::Ambiguous {
+                    h.i382_key(
+                        time + 1.,
+                        bevy::input::keyboard::KeyCode::Escape,
+                        bevy::input::keyboard::Key::Escape,
+                    );
+                    let ctx = h.i382_context();
+                    let fresh = ctx.read_response(field).unwrap().interact_rect.center();
+                    h.i382_batch(
+                        time + 2.,
+                        raw,
+                        &I382Case::SuffixOnly.batches(fresh, "0.63")[0],
+                    );
+                    h.i382_settle(time + 2.01);
+                    time += 2.;
+                }
+                h.i382_key(
+                    time + 1.,
+                    bevy::input::keyboard::KeyCode::Enter,
+                    bevy::input::keyboard::Key::Enter,
+                );
+                let e = h.world().resource::<Editor>();
+                let level = e.session.elevation;
+                assert_eq!(e.session.map().dungeon(), &before);
+                assert_eq!(e.session.revision(), revision);
+                assert_eq!((e.session.can_undo(), e.session.can_redo()), (undo, redo));
+                let (frame, view) = e.canvas.drawn.unwrap();
+                let paint = view.to_screen(frame, egui::pos2(2.5, 0.5));
+                h.i382_click(time + 2., paint);
+                let e = h.world().resource::<Editor>();
+                let delta = e.session.revision() - revision;
+                let painted = e
+                    .session
+                    .map()
+                    .dungeon()
+                    .at(Cell { x: 2, z: 0, level })
+                    .is_some();
+                println!(
+                    "I382 floor {case:?} prior_find={prior_find} raw={raw}: submitted_ticks={} painted={painted} rev_delta={delta}",
+                    level.tenths()
+                );
+                assert!(
+                    delta <= 1,
+                    "no extra authoring transaction after deliberate submission"
+                );
+                if delta == 0 {
+                    assert_eq!(e.session.map().dungeon(), &before);
+                    assert!(!painted);
+                } else {
+                    assert!(painted, "exact submitted height is used by first paint");
+                    let after = e.session.map().dungeon();
+                    assert_eq!(after.floors().len(), before.floors().len() + 1);
+                    for (id, cell) in before.floors().iter() {
+                        assert_eq!(after.floors().get(id), Some(cell));
+                    }
+                    for (edge, boundary) in before.boundaries().iter() {
+                        assert_eq!(after.boundaries().get(edge), Some(boundary));
+                    }
+                    // Compare the entire resulting Dungeon with an independent
+                    // fresh fixture's single ordinary stroke at the submitted
+                    // level; don't infer model equivalence from one ID alone.
+                    let oracle_root = tempfile::tempdir().unwrap();
+                    let mut oracle = crate::shortcuts::tests::editor(oracle_root.path());
+                    oracle.session.begin_stroke((0.5, 0.5));
+                    oracle.session.finish_stroke().unwrap();
+                    assert_eq!(oracle.session.map().dungeon(), &before);
+                    oracle.session.elevation = level;
+                    oracle.session.begin_stroke((2.5, 0.5));
+                    oracle.session.finish_stroke().unwrap();
+                    assert_eq!(after, oracle.session.map().dungeon());
+                }
+                assert!(e.session.clipboard().is_none());
+                let expected_level = if accepts_suffix || case == I382Case::Ambiguous {
+                    Elevation::from_tenths(63).unwrap()
+                } else {
+                    original
+                };
+                assert_eq!(
+                    (level, painted, delta),
+                    (expected_level, true, 1),
+                    "{case:?} raw={raw}: one deliberate first paint at submitted level"
+                );
+                if case == I382Case::Ambiguous
+                    && (level, delta) != (Elevation::from_tenths(63).unwrap(), 1)
+                {
+                    discrepancies.push(format!("floor Ambiguous prior_find={prior_find} raw={raw}: fresh recovery did not paint .63"));
+                }
+                if matches!(
+                    case,
+                    I382Case::Both | I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
+                ) {
+                    if (focused, level, delta) != (true, Elevation::from_tenths(63).unwrap(), 1)
+                        || prior_find && case != I382Case::SuffixOnly && query != expected_query
+                    {
+                        discrepancies.push(format!("floor {case:?} prior_find={prior_find} raw={raw}: positive split/suffix control disagrees"));
+                    }
+                }
+                outcomes.push((
+                    focused,
+                    old_focused,
+                    draft,
+                    query,
+                    pre,
+                    level,
+                    painted,
+                    delta,
+                ));
+            }
+            if outcomes[0] != outcomes[1] {
+                discrepancies.push(format!("floor prior_find={prior_find} {case:?}: exact ordered/raw disagreement: {outcomes:?}"));
+            }
+        }
+    }
+    assert!(
+        discrepancies.is_empty(),
+        "I382 floor observations: {discrepancies:#?}"
+    );
 }

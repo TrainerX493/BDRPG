@@ -2573,3 +2573,207 @@ fn raw_tab_before_secondary_press_keeps_the_existing_focus_traversal_owner() {
     assert_eq!(e.session.map().dungeon(), &before);
     assert_eq!(e.session.revision(), revision);
 }
+
+// #382 committed mixed-owner regressions. These named tests compare
+// actual WindowEvent/typed delivery with an independently constructed ordered
+// egui input sequence. No product behavior is altered.
+#[cfg(test)]
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum I382Input {
+    Move(egui::Pos2),
+    Button(egui::Pos2, PointerButton, bool),
+    Commit(&'static str),
+    Preedit(&'static str),
+}
+
+#[cfg(test)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum I382Case {
+    SuffixOnly,
+    PrefixOnly,
+    Both,
+    Split,
+    SplitPrefix,
+    Ambiguous,
+    PriorPreedit,
+    MixedPreedit,
+    EmptyTerminal,
+    Between,
+}
+
+#[cfg(test)]
+impl I382Case {
+    pub(crate) const ALL: [Self; 6] = [
+        Self::SuffixOnly,
+        Self::PrefixOnly,
+        Self::Both,
+        Self::Split,
+        Self::SplitPrefix,
+        Self::Ambiguous,
+    ];
+
+    pub(crate) const FIND_NEGATIVES: [Self; 4] = [
+        Self::PriorPreedit,
+        Self::MixedPreedit,
+        Self::EmptyTerminal,
+        Self::Between,
+    ];
+
+    pub(crate) fn batches(self, pos: egui::Pos2, suffix: &'static str) -> Vec<Vec<I382Input>> {
+        use I382Input::*;
+        let prefix = Commit("9");
+        let click = vec![
+            Move(pos),
+            Button(pos, PointerButton::Primary, true),
+            Button(pos, PointerButton::Primary, false),
+        ];
+        let after = Commit(suffix);
+        match self {
+            Self::SuffixOnly => vec![[click, vec![after]].concat()],
+            Self::PrefixOnly => vec![[vec![prefix], click].concat()],
+            Self::Both => vec![[vec![prefix], click, vec![after]].concat()],
+            Self::Split => vec![vec![prefix], click, vec![after]],
+            Self::SplitPrefix => vec![vec![prefix], [click, vec![after]].concat()],
+            Self::PriorPreedit => vec![
+                vec![Preedit("7")],
+                [vec![prefix], click, vec![after]].concat(),
+            ],
+            Self::MixedPreedit => vec![[vec![Preedit("7"), prefix], click, vec![after]].concat()],
+            Self::EmptyTerminal => vec![[vec![Commit(""), prefix], click, vec![after]].concat()],
+            Self::Between => vec![vec![
+                prefix,
+                Move(pos),
+                Button(pos, PointerButton::Primary, true),
+                Commit("8"),
+                Button(pos, PointerButton::Primary, false),
+                after,
+            ]],
+            Self::Ambiguous => vec![[
+                vec![prefix],
+                click,
+                vec![
+                    Button(pos, PointerButton::Secondary, true),
+                    after,
+                    Button(pos, PointerButton::Secondary, false),
+                ],
+            ]
+            .concat()],
+        }
+    }
+}
+
+#[cfg(test)]
+impl EditorInputHarness {
+    pub(crate) fn i382_context(&mut self) -> egui::Context {
+        let entity = self.context();
+        self.world_mut()
+            .get_mut::<bevy_egui::EguiContext>(entity)
+            .unwrap()
+            .get_mut()
+            .clone()
+    }
+
+    pub(crate) fn i382_node_id(&self, label: &str) -> egui::accesskit::NodeId {
+        self.nodes
+            .iter()
+            .find(|(_, node)| node.label() == Some(label))
+            .map(|(id, _)| *id)
+            .unwrap_or_else(|| panic!("missing actual accessible widget {label:?}"))
+    }
+
+    pub(crate) fn i382_disabled(&self, label: &str) -> Option<bool> {
+        self.nodes
+            .iter()
+            .find(|(_, node)| node.label() == Some(label))
+            .map(|(_, node)| node.is_disabled())
+    }
+
+    pub(crate) fn i382_click(&mut self, time: f64, pos: egui::Pos2) {
+        let w = self.window();
+        self.step_at(
+            time,
+            vec![
+                raw_move(w, pos),
+                raw_primary(w, true),
+                raw_primary(w, false),
+            ],
+        );
+        self.step_at(time + 0.01, vec![]);
+    }
+
+    pub(crate) fn i382_settle(&mut self, time: f64) {
+        self.step_at(time, vec![]);
+        self.step_at(time + 0.01, vec![]);
+    }
+
+    pub(crate) fn i382_key(&mut self, time: f64, key_code: KeyCode, logical_key: Key) {
+        let w = self.window();
+        let press = raw_key(w, key_code, logical_key);
+        let mut release = press.clone();
+        let WindowEvent::KeyboardInput(input) = &mut release else {
+            unreachable!();
+        };
+        input.state = ButtonState::Released;
+        self.step_at(time, vec![press, release]);
+        self.i382_settle(time + 0.01);
+    }
+
+    pub(crate) fn i382_batch(&mut self, time: f64, raw: bool, batch: &[I382Input]) {
+        use I382Input::*;
+        let w = self.window();
+        // Explicit independent ordered oracle (not a copy of actual adapter
+        // output), including all pointer positions, buttons and IME commits.
+        let expected: Vec<Event> = batch
+            .iter()
+            .map(|e| match *e {
+                Move(pos) => Event::PointerMoved(pos),
+                Button(pos, button, pressed) => Event::PointerButton {
+                    pos,
+                    button,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                },
+                Commit(text) => Event::Ime(egui::ImeEvent::Commit(text.into())),
+                Preedit(text) => Event::Ime(egui::ImeEvent::Preedit {
+                    text: text.into(),
+                    active_range_chars: None,
+                }),
+            })
+            .collect();
+        let incoming: Vec<WindowEvent> = batch
+            .iter()
+            .map(|e| match *e {
+                Move(pos) => raw_move(w, pos),
+                Button(_, PointerButton::Primary, pressed) => raw_primary(w, pressed),
+                Button(_, PointerButton::Secondary, pressed) => raw_secondary(w, pressed),
+                Button(..) => panic!("unsupported investigation button"),
+                Commit(text) => raw_commit(w, text),
+                Preedit(text) => raw_preedit(w, text),
+            })
+            .collect();
+        let world = self.world();
+        let settings = world.resource::<EguiGlobalSettings>();
+        assert!(settings.enable_ime);
+        assert!(!settings.input_system_settings.run_write_ime_messages_system);
+        let local = world.get::<EguiContextSettings>(self.context()).unwrap();
+        assert!(local.enable_ime && local.input_system_settings.run_write_ime_messages_system);
+        self.produce(if raw { incoming } else { vec![] });
+        assert!(!self.interrupted(), "actual adapter interrupted");
+        let context = self.context();
+        let mut input = self.world_mut().get_mut::<EguiInput>(context).unwrap();
+        if raw {
+            assert_eq!(
+                input.events, expected,
+                "actual stock/ordered adapter output"
+            );
+        } else {
+            assert!(
+                input.events.is_empty(),
+                "ordered control had extra raw input"
+            );
+            input.events = expected;
+        }
+        input.time = Some(time);
+        self.finish();
+    }
+}

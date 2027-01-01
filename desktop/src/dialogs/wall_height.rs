@@ -3891,3 +3891,152 @@ fn mismatched_stock_modal_release_preserves_draft_and_prompt() {
         );
     }
 }
+
+#[test]
+fn i382_mixed_owner_wall_opening_suffix_is_applied_only_deliberately() {
+    use crate::input::{EditorInputHarness, I382Case};
+
+    // The modal has one visible editable field. No artificial second focused
+    // owner is inserted under the modal; its prefix is genuinely unowned.
+    let mut discrepancies = Vec::new();
+    for case in I382Case::ALL {
+        let mut outcomes = Vec::new();
+        for raw in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let mut editor = crate::shortcuts::tests::editor(root.path());
+            let map = editor.session.map_id();
+            super::ask_wall_height(&mut editor, map);
+            let mut h = EditorInputHarness::new(editor);
+            h.i382_settle(1.);
+            let pos = h.position(FIELD);
+            let field = h.i382_node_id(FIELD);
+            let ctx = h.i382_context();
+            let focused_field = |ctx: &Context| {
+                ctx.memory(|m| m.focused().is_some_and(|id| id.accesskit_id() == field))
+            };
+            assert!(!focused_field(&ctx), "{case:?}: already editing wall");
+            assert!(
+                !h.i382_context().text_edit_focused(),
+                "{case:?}: prior text owner"
+            );
+            let e = h.world().resource::<Editor>();
+            let before = e.session.map().dungeon().clone();
+            let prompt = e.prompt;
+            let rev = e.session.revision();
+            assert_eq!(before.dimensions().wall_height_mm, 3000);
+            let mut time = 2.;
+            for batch in case.batches(pos, "1.5") {
+                h.i382_batch(time, raw, &batch);
+                h.i382_settle(time + 0.01);
+                time += 1.;
+                let e = h.world().resource::<Editor>();
+                assert_eq!(e.session.map().dungeon(), &before);
+                assert_eq!(e.session.revision(), rev);
+                assert_eq!(e.prompt, prompt, "modal replaced before deliberate action");
+                assert!(matches!(e.dialog, Some(Dialog::WallHeight(_))));
+            }
+            let focused = focused_field(&h.i382_context());
+            let e = h.world().resource::<Editor>();
+            let Some(Dialog::WallHeight(draft)) = &e.dialog else {
+                panic!("wall prompt disappeared");
+            };
+            let text = draft.text.clone();
+            let entered_change = entered(before.dimensions(), &text)
+                .filter(|&mm| mm != before.dimensions().wall_height_mm);
+            let disabled = h.i382_disabled("Apply");
+            let would_apply = entered_change.filter(|_| disabled == Some(false));
+            println!(
+                "I382 wall {case:?} raw={raw}: focus={focused} draft={text:?} pre_mm={} rev_delta={} apply_candidate={entered_change:?} actual_apply_disabled={disabled:?}",
+                before.dimensions().wall_height_mm,
+                e.session.revision() - rev
+            );
+            assert_eq!(e.session.map().dungeon(), &before);
+            assert_eq!(e.session.revision(), rev);
+
+            // Apply only if the actually observed current draft differs and
+            // is valid. In an ambiguous gesture, use Cancel instead and
+            // demonstrate a genuinely fresh opening after the observation.
+            if case == I382Case::Ambiguous {
+                let cancel = h.position("Cancel");
+                h.i382_click(time + 1., cancel);
+                let e = h.world().resource::<Editor>();
+                assert!(e.dialog.is_none());
+                assert_eq!(e.session.map().dungeon(), &before);
+                assert_eq!(e.session.revision(), rev);
+                super::ask_wall_height(&mut h.world_mut().resource_mut::<Editor>(), map);
+                h.i382_settle(time + 2.);
+                let fresh = h.position(FIELD);
+                h.i382_batch(
+                    time + 3.,
+                    raw,
+                    &I382Case::SuffixOnly.batches(fresh, "1.5")[0],
+                );
+                h.i382_settle(time + 3.01);
+                let e = h.world().resource::<Editor>();
+                let Some(Dialog::WallHeight(draft)) = &e.dialog else {
+                    panic!("fresh wall prompt disappeared");
+                };
+                println!(
+                    "I382 wall Ambiguous recovery raw={raw}: fresh draft={:?}",
+                    draft.text
+                );
+                if draft.text == "1.5" && h.i382_disabled("Apply") == Some(false) {
+                    let apply = h.position("Apply");
+                    h.i382_click(time + 4., apply);
+                } else {
+                    discrepancies.push(format!("wall recovery raw={raw}: fresh Apply not ready"));
+                }
+            } else if would_apply.is_some() {
+                let apply = h.position("Apply");
+                h.i382_click(time + 1., apply);
+            }
+            let e = h.world().resource::<Editor>();
+            let actual = e.session.map().dungeon().dimensions().wall_height_mm;
+            let delta = e.session.revision() - rev;
+            let accepts_suffix = matches!(
+                case,
+                I382Case::Both | I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
+            );
+            assert_eq!(
+                (focused, text.as_str(), disabled),
+                (
+                    true,
+                    if accepts_suffix { "1.5" } else { "1.2" },
+                    Some(!accepts_suffix)
+                ),
+                "{case:?} raw={raw}: exact pre-Apply draft"
+            );
+            let expected = if accepts_suffix || case == I382Case::Ambiguous {
+                Some(3750)
+            } else {
+                None
+            };
+            if (actual, delta) != (expected.unwrap_or(3000), u64::from(expected.is_some())) {
+                discrepancies.push(format!("wall {case:?} raw={raw}: deliberate Apply/recovery disagrees with exact observed control"));
+            }
+            println!(
+                "I382 wall {case:?} raw={raw}: after_deliberate_mm={actual} rev_delta={delta}"
+            );
+            if matches!(
+                case,
+                I382Case::Both | I382Case::SuffixOnly | I382Case::Split | I382Case::SplitPrefix
+            ) {
+                if (focused, text.as_str(), actual, delta) != (true, "1.5", 3750, 1) {
+                    discrepancies.push(format!(
+                        "wall {case:?} raw={raw}: positive split/suffix control did not reach 1.5"
+                    ));
+                }
+            }
+            outcomes.push((focused, text, disabled, actual, delta));
+        }
+        if outcomes[0] != outcomes[1] {
+            discrepancies.push(format!(
+                "wall {case:?}: exact ordered/raw disagreement: {outcomes:?}"
+            ));
+        }
+    }
+    assert!(
+        discrepancies.is_empty(),
+        "I382 wall observations: {discrepancies:#?}"
+    );
+}
