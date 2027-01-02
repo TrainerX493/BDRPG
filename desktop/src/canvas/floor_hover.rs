@@ -13,7 +13,7 @@ use editor_model::{
 
 /// The same nearest cardinal edge as the stroke preview, with its side relative
 /// to the hovered cell rather than the edge's canonical endpoints.
-fn hover_cell(point: (f32, f32), brush: Elevation) -> (Cell, Side) {
+pub(super) fn hover_cell(point: (f32, f32), brush: Elevation) -> (Cell, Side) {
     let cell = Cell {
         x: point.0.floor() as i32,
         z: point.1.floor() as i32,
@@ -31,7 +31,7 @@ fn floor_name(id: NodeId, level: Elevation) -> String {
     format!("Tile Space #{} at {}", id.0, display_elevation(level))
 }
 
-fn connection(session: &Session, id: NodeId, side: Side) -> String {
+pub(super) fn connection(session: &Session, id: NodeId, side: Side) -> String {
     let map = session.map().dungeon();
     let here = map.floors()[&id];
     let Some(to) = map.finish_neighbor(id, side) else {
@@ -70,6 +70,14 @@ fn connection(session: &Session, id: NodeId, side: Side) -> String {
     )
 }
 
+pub(super) fn valid_hover_point(point: (f32, f32)) -> bool {
+    [point.0, point.1].into_iter().all(|p| {
+        p.is_finite()
+            && f64::from(p.floor()) >= f64::from(i32::MIN)
+            && f64::from(p.floor()) <= f64::from(i32::MAX)
+    })
+}
+
 impl Plan {
     pub(super) fn floor_hover_label(
         &self,
@@ -79,11 +87,7 @@ impl Plan {
     ) -> Option<String> {
         // Do not invent a tile at a saturated integer coordinate when panning
         // outside the representable map.
-        if [point.0, point.1].into_iter().any(|p| {
-            !p.is_finite()
-                || f64::from(p.floor()) < f64::from(i32::MIN)
-                || f64::from(p.floor()) > f64::from(i32::MAX)
-        }) {
+        if !valid_hover_point(point) {
             return None;
         }
         let (cell, side) = hover_cell(point, brush);

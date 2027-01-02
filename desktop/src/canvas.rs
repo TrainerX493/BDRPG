@@ -10,6 +10,7 @@ use bevy_egui::egui::{self, pos2, vec2, Color32, Mesh, Pos2, Rect, Sense, Vec2};
 use editor_model::{nearest_edge, BrushShape, BrushSize, FillError, Session, Tool};
 use std::collections::BTreeMap;
 
+mod boundary_hover;
 mod custom_surfaces;
 mod floor_hover;
 
@@ -298,6 +299,9 @@ impl Plan {
         let brush_height = display_elevation(brush);
         if session.tool == Tool::Floor {
             return self.floor_hover_label(session, point, brush);
+        }
+        if matches!(session.tool, Tool::Wall | Tool::Door) {
+            return self.boundary_hover_label(session, point, brush);
         }
         if session.tool.paints_boundaries() {
             let side = nearest_edge(point, brush).endpoints();
@@ -2307,7 +2311,11 @@ impl Canvas {
             if let Some(hint) = hint {
                 let cursor = view.to_screen(frame, pos2(point.0, point.1));
                 let floor = session.tool == Tool::Floor;
-                let width = if floor {
+                let boundary = matches!(session.tool, Tool::Wall | Tool::Door);
+                let follows_pointer = floor || boundary;
+                let width = if boundary {
+                    painter.clip_rect().width().min(320.)
+                } else if floor {
                     painter.clip_rect().width()
                 } else {
                     frame.width()
@@ -2318,7 +2326,7 @@ impl Canvas {
                     HOVER_SIDE,
                     (width - 16.).max(1.),
                 );
-                let pos = if floor {
+                let pos = if follows_pointer {
                     // Both faces of the hovered edge and all actual stamped
                     // edges are relevant in Finish-only. Reserve the real
                     // outside stroke as well as its incident cells.
@@ -2336,13 +2344,29 @@ impl Canvas {
                                 target.union(outline_rect(edge).expand(outline_width))
                             })
                     };
-                    floor_hover::label_position(
+                    let pos = floor_hover::label_position(
                         painter.clip_rect(),
                         target,
                         cursor,
                         text.size(),
                         &reserved,
-                    )
+                    );
+                    if boundary {
+                        // The Floor hint keeps its existing small-frame fallback.
+                        // The new boundary hint is omitted if it would cover the
+                        // actual edge footprint or a previous selection caption.
+                        pos.filter(|&pos| {
+                            boundary_hover::clear_boundary_label(
+                                painter.clip_rect(),
+                                target,
+                                pos,
+                                text.size(),
+                                &reserved,
+                            )
+                        })
+                    } else {
+                        pos
+                    }
                 } else {
                     // Preserve existing non-Floor hints and their placement.
                     let mut pos = frame.left_bottom() + vec2(8., -text.size().y - 8.);
