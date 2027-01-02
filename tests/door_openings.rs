@@ -590,15 +590,21 @@ fn meets(route: &[[f64; 3]], block: &Block, dims: Dimensions, slack: f64) -> boo
 }
 
 /// The new frame is a part of the old one, so a way that a door blocks was blocked before.
-/// Everything else in a map is as it was.
+/// Other capped walls may change which routes as a whole are clear.
 #[test]
 fn a_raised_opening_never_closes_a_way() {
+    const ORIGINAL_ROUNDS: usize = 1_500;
+    const ROUNDS: usize = 7_500;
+    let started = std::time::Instant::now();
     let mut random = Random(162);
     let (mut raised, mut gone, mut opened, mut shut, mut on_ramps) = (0, 0, 0, 0, 0);
     let (mut nominal_raised, mut nominal_gone, mut nominal_opened, mut nominal_on_ramps) =
         (0, 0, 0, 0);
     let (mut capped, mut cap_removed_bar) = (0, 0);
-    for round in 0..1_500 {
+    // Keep the original fixed-seed 1,500-map prefix. Shortened frames
+    // legitimately leave fewer blocked doors; sample further to retain the
+    // same absolute encounter coverage, rather than lowering its floors.
+    for round in 0..ROUNDS {
         let (authored, map, limit_mm) = random_map(&mut random);
         let dims = map.dimensions();
         let joined = observed_joined(&map);
@@ -677,6 +683,12 @@ fn a_raised_opening_never_closes_a_way() {
                 }
             }
         }
+        if round + 1 == ORIGINAL_ROUNDS {
+            println!(
+                "original prefix {ORIGINAL_ROUNDS} maps in {:.3}s: {raised} raised, {gone} without a bar, {opened} opened, {on_ramps} on a ramp, {shut} shut; {nominal_raised} nominal raised, {nominal_gone} nominal without a bar, {nominal_opened} nominal opened, {nominal_on_ramps} nominal on a ramp; {capped} capped, {cap_removed_bar} bar removed by cap",
+                started.elapsed().as_secs_f64()
+            );
+        }
     }
     // Fixed seed, so these only fail if the generator stops reaching a kind of door.
     let seen = format!(
@@ -686,7 +698,7 @@ fn a_raised_opening_never_closes_a_way() {
         "{nominal_raised} nominal raised, {nominal_gone} nominal without a bar, \
          {nominal_opened} nominal opened, {nominal_on_ramps} nominal on a ramp"
     );
-    println!("{seen}; {nominal_seen}; {capped} capped, {cap_removed_bar} bar removed by cap");
+    println!("{ROUNDS} maps in {:.3}s: {seen}; {nominal_seen}; {capped} capped, {cap_removed_bar} bar removed by cap", started.elapsed().as_secs_f64());
     assert!(raised > 1_000 && gone > 1_000 && shut > 1_000, "{seen}");
     assert!(opened > 1_000 && on_ramps > 200, "{seen}");
     assert!(

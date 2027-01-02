@@ -510,8 +510,20 @@ mod tests {
         };
         let hall = Dungeon::default()
             .edited(&[
-                Edit::Paint(HOME, Cell::new(0, 0, 4)),
-                Edit::Paint(NodeId(2), Cell::new(0, -1, 4)),
+                Edit::Paint(
+                    HOME,
+                    Cell {
+                        level: Elevation::from_tenths(90).unwrap(),
+                        ..Cell::new(0, 0, 0)
+                    },
+                ),
+                Edit::Paint(
+                    NodeId(2),
+                    Cell {
+                        level: Elevation::from_tenths(30).unwrap(),
+                        ..Cell::new(0, -1, 0)
+                    },
+                ),
                 Edit::Paint(NodeId(3), Cell::new(0, 0, 0)),
             ])
             .unwrap();
@@ -523,7 +535,7 @@ mod tests {
                     Edit::SetBoundary(HOME, North, door),
                 ])
                 .unwrap()
-                .compile_with_ordinary_step_mm(250);
+                .compile_with_ordinary_step_mm(1500);
             assert_eq!(
                 map.links()[&LinkId::Neighbor(HOME, NodeId(2))].travel,
                 Travel::Door(door.id)
@@ -996,8 +1008,8 @@ mod tests {
                     ..Dimensions::default()
                 }),
                 Edit::Paint(HOME, Cell::new(0, 0, 0)),
-                Edit::Paint(NodeId(2), Cell::new(0, -1, 0)),
-                Edit::Paint(NodeId(3), Cell::new(0, -1, 1)),
+                Edit::Paint(NodeId(2), Cell::new(0, -1, 1)),
+                Edit::Paint(NodeId(3), Cell::new(0, -1, 2)),
                 Edit::SetBoundary(
                     HOME,
                     North,
@@ -1021,8 +1033,8 @@ mod tests {
             Forward,
             North,
             &[
-                "Tile Space #2 at Elevation 0.00: blocked by Door #1",
-                "Tile Space #3 at Elevation 0.10: blocked by Door #1",
+                "Tile Space #2 at Elevation 0.10: blocked by Door #1",
+                "Tile Space #3 at Elevation 0.20: blocked by Door #1",
             ],
         );
     }
