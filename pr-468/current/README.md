@@ -1,0 +1,22 @@
+# #449 / PR #468 · exact wall-cap verification
+
+Product head 003164dd587e3598a2439cb02ee21fec22941693; base 2802bb56f246573dc179a6a2cf21141e46bc089b; actual merge trial bcea96109ba569137c7db8f9846e7ecb7e1b6ae5 (tree e59dbfe402714d729c29561e205242c5f936290d). Normal current candidate release SHA256 40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de; qualified actual before release SHA256 37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685 embeds historical trial 2577b4c1, whose current-master delta is two review Markdown files only. Source/runtime/build/native inputs were independently equal; these are **fresh actual before captures**, not relabeled historical screenshots.
+
+## Visible results · actual same synthetic fixture, 1366×768 @1, Front
+
+| Surface | Before | After | Actual visible relation |
+|---|---|---|---|
+| Wall | [before](before/wall-front.png) | [after](after/wall-front.png) | Flat cap at qualifying roof; foot still reaches ramp. |
+| Door | [before](before/door-front.png) | [after](after/door-front.png) | Jambs cap; surviving horizontal lintel and open center remain. |
+| No Bar | [before](before/no-bar-front.png) | [after](after/no-bar-front.png) | Thin old bar gone; both jambs remain. |
+
+Exact original unedited PNGs, fixture SHA256 b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28; Gles2 on Intel Iris Xe / Mesa 26.3.1, same flags and appearance. [Visual pairs](visual-pairs.json) records source-image hashes, matched scene rectangles and descriptive changed pixels (3,393 / 5,119 / 5,004 of 1,049,088). Fitted changed geometry can change raster extents: pixels are not a metre measurement. A narrow serrated raster seam where roof/crest coincide was visible in Iso; no open gap observed. Independent compiled probes establish 3.75→3.50m cap, base .75m, retained lintel from 2.95m, removed former lintel from 3.55m, unaffected Full3.75m. Both Ramp routes remain traversable.
+
+## Actual verification
+
+- [Verification receipts](verification.json): unchanged-master documented #97 replay byte-identical all 7,021 answers; candidate regeneration/replay same 2,003 ordered maps /16,038 individual queries, 1,034 geometry rows and 855 answer rows/2,831 individual answers changed as measured; zero gained/258 lost contacts, unrelated answers unchanged. No signed law/model/proof changed.
+- Current exact hosted 12 jobs green, root472 passed/14 expected ignored, Desktop759 default/release and765 remote, Chromium3. All ten scoped clean stages including writer759, input matrix and portal controls, passed. Actual two isolated exact compiled fixture tests and nine control specimens/17 intended named failures independently audited. Same-seed fixed 7,500 sample passed original coverage floors; preserved 1,500 prefix had297 shut, expanded sample1,310, not a replacement threshold.
+- [Native receipts](native-receipts.json): 8 full matched arms, 4 sizes/scales (1280×720 and1366×768 each1/1.5), 176 actual authorized packets, 184 model rows and unchanged fixture bytes. Independent visual/receipt review and final aggregate verified each; all four pairs had exact same Full Front/Iso and all five Preview movement images, true actor1 East→2 East→2 South→2 East→1 East, then stopped. Every changed Wall/Door/No Bar scene visibly shows intended geometry. Equal scene hashes are not physical pixel metrology. Final standard Lantern Abbey smoke ran last; paint/save/pan/zoom, sampled Up/Right38+38, zero blanks, exact model addition floor291(79,1,0), allocator290→291 and all other model data unchanged.
+- Original stopped attempts are **not** counted: initial coverage/fixture CI failure before correction; two pre-test control-parser mistakes, later exact successful compile requalified without rebuilding; one unknown native termination exit143, one helper-only signal trace (no listed delivered signal and normal exit1 on OCR), other explicitly reported exact-label OCR false negatives and one operator-only stage-reader timeout. Corrected strict machine checks, not weaker acceptance. All original result/trace digests retained in receipts; raw private output preserved. No inference that tracing prevented/caused anything.
+
+No new route policy, true sloped ceiling clipping (#450), alternate renderer/hardware or unrelated structural geometry is claimed. Raw original artifacts and partials are retained privately until normal retirement eligibility is established.

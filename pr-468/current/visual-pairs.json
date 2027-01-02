@@ -1,0 +1,138 @@
+{
+  "pairs": [
+    {
+      "name": "wall-front",
+      "meaning": "Raised/sloped historical crest becomes flat at qualifying roof, lower foot remains on ramp.",
+      "size": "1366x768",
+      "scale": 1,
+      "view": "Front",
+      "same_fixture": true,
+      "before": {
+        "image": "before/wall-front.png",
+        "sha256": "04192db6b8d85f5ed4f685c2097a94dc9d0e0d1a975be2ced51ce720b6658493",
+        "capture": "001-wall-front",
+        "editor_sha256": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+        "scene": {
+          "box": [
+            1016,
+            75,
+            1356,
+            380
+          ],
+          "non_dominant": 32161,
+          "pixels": 103700,
+          "rgb_sha256": "b0d6b091b3bbfb58e1c36527a0db23a0481bbee62b8460234182cee150871154"
+        }
+      },
+      "after": {
+        "image": "after/wall-front.png",
+        "sha256": "45fb95cc374f1000c99af9e1f8a17e98cbd69dc913232d5c44596cd1ace7818d",
+        "capture": "001-wall-front",
+        "editor_sha256": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+        "scene": {
+          "box": [
+            1016,
+            75,
+            1356,
+            380
+          ],
+          "non_dominant": 32999,
+          "pixels": 103700,
+          "rgb_sha256": "b2985a62dc97bdbd6b5d32b60e011229f79517c068bb7cfcd277cb8170d162ba"
+        }
+      },
+      "changed_full_pixels": 3393,
+      "total_pixels": 1049088
+    },
+    {
+      "name": "door-front",
+      "meaning": "Both jambs and surviving bar capped, opening remains.",
+      "size": "1366x768",
+      "scale": 1,
+      "view": "Front",
+      "same_fixture": true,
+      "before": {
+        "image": "before/door-front.png",
+        "sha256": "e3949c3b2faf715a50d0868e24d0abaa9e9009e09f176656fc4aa237561fbbc6",
+        "capture": "012-door-front",
+        "editor_sha256": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+        "scene": {
+          "box": [
+            1016,
+            75,
+            1356,
+            380
+          ],
+          "non_dominant": 18135,
+          "pixels": 103700,
+          "rgb_sha256": "ae83ae73815b96c2d861bce2d6228e7945a14135af4343cb4a4eef3549073c4e"
+        }
+      },
+      "after": {
+        "image": "after/door-front.png",
+        "sha256": "6cc8ff45e9db1f8c80d417215ecb025a5c7550b780254fe45e30fd40c4150c86",
+        "capture": "012-door-front",
+        "editor_sha256": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+        "scene": {
+          "box": [
+            1016,
+            75,
+            1356,
+            380
+          ],
+          "non_dominant": 17775,
+          "pixels": 103700,
+          "rgb_sha256": "9987da442d9c3b84c6e1ab135f5d394946acdcd9692fa17b7ab94fcb773e1478"
+        }
+      },
+      "changed_full_pixels": 5119,
+      "total_pixels": 1049088
+    },
+    {
+      "name": "no-bar-front",
+      "meaning": "Bar above cap removed; both capped jambs remain.",
+      "size": "1366x768",
+      "scale": 1,
+      "view": "Front",
+      "same_fixture": true,
+      "before": {
+        "image": "before/no-bar-front.png",
+        "sha256": "7044d7b7ca835bc5044edaac0c3095b6217fb48e2b68ce48006834bf6bbab2af",
+        "capture": "016-no-bar-front",
+        "editor_sha256": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+        "scene": {
+          "box": [
+            1016,
+            75,
+            1356,
+            380
+          ],
+          "non_dominant": 15495,
+          "pixels": 103700,
+          "rgb_sha256": "632e9f37c68d77b61e18e935de1d7a865f6ed7f8a6e8bca5b1bb34205f8de3e7"
+        }
+      },
+      "after": {
+        "image": "after/no-bar-front.png",
+        "sha256": "b4ad9077ab93a94c91008c8767f57252d148e4ce4450a71cb008dfd0c694db23",
+        "capture": "016-no-bar-front",
+        "editor_sha256": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+        "scene": {
+          "box": [
+            1016,
+            75,
+            1356,
+            380
+          ],
+          "non_dominant": 13995,
+          "pixels": 103700,
+          "rgb_sha256": "70fbd93a4ff57523b4c6c689b93b094cde6e21aa50da37136ca1880f15b328c4"
+        }
+      },
+      "changed_full_pixels": 5004,
+      "total_pixels": 1049088
+    }
+  ],
+  "actual_original_pngs": true,
+  "metric_limit": "Changing fitted extents and raster seam mean pixel differences are descriptive, not physical cap measurement. Direct compiled probes establish exact heights."
+}

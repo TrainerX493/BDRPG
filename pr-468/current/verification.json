@@ -1,0 +1,677 @@
+{
+  "product_head": "003164dd587e3598a2439cb02ee21fec22941693",
+  "base": "2802bb56f246573dc179a6a2cf21141e46bc089b",
+  "executed_trial": "bcea96109ba569137c7db8f9846e7ecb7e1b6ae5",
+  "trial_tree": "e59dbfe402714d729c29561e205242c5f936290d",
+  "actual_binaries": {
+    "before": {
+      "commit": "2577b4c13bfbd67c7c4d9c6bd50b6615866a34c3",
+      "tree": "af98d1b6ccff17c58925203eb09c191353ce00bc",
+      "sha256": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "bytes": 102212448,
+      "normal_CACHEDIR_TAG": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2"
+    },
+    "candidate": {
+      "commit": "bcea96109ba569137c7db8f9846e7ecb7e1b6ae5",
+      "tree": "e59dbfe402714d729c29561e205242c5f936290d",
+      "sha256": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+      "bytes": 102214256,
+      "normal_CACHEDIR_TAG": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2"
+    }
+  },
+  "before_qualification": "Historical exact 2577b4c1 release; current master differs only two review Markdown files; all product/build/native inputs byte-identical and same actual host runtime. Fresh current before screenshots, no historical stamp relabel.",
+  "runtime": {
+    "kernel": "7.3.11-2-omarchy",
+    "glibc": "glibc 2.44+r95+ga19add984c22-1.1",
+    "renderer_packages": "mesa 1:26.3.1-3\nvulkan-intel 1:26.3.1-3\nsway 1:1.12-4\nwayland 1.26.0-1\nlibdrm 2.4.134-1"
+  },
+  "hosted": {
+    "push_verify": 53234410549,
+    "pr_verify": 53234415118,
+    "push_desktop": 53234410567,
+    "pr_desktop": 53234415114,
+    "root_passed": 472,
+    "root_expected_ignored": 14,
+    "root_failed": 0,
+    "desktop_default_release": 759,
+    "desktop_remote": 765,
+    "chromium": 3,
+    "all_12_jobs_success": true
+  },
+  "replay": {
+    "baseline": {
+      "status": "PASS",
+      "commit": "2802bb56f246573dc179a6a2cf21141e46bc089b",
+      "tree": "4ddda55de8154fbdfedde2565970131c4a071472",
+      "answers": {
+        "scenes": {
+          "lines": 3002,
+          "replayed_sha256": "867765d4e13a31ac25dc65616aae3a0ea8abbe9476a49ee8457ccc6415f80f58",
+          "tracked_sha256": "867765d4e13a31ac25dc65616aae3a0ea8abbe9476a49ee8457ccc6415f80f58",
+          "byte_identical": true,
+          "question_sha256": "ae05ee1de20098aa7efe1c574db78e9b3a26a7f78ff564a2415b0b70b07fbc01"
+        },
+        "maps": {
+          "lines": 2003,
+          "replayed_sha256": "957d389be915178812f3679b95a0c80a574500fe31ac410a1c26691b662ef27c",
+          "tracked_sha256": "957d389be915178812f3679b95a0c80a574500fe31ac410a1c26691b662ef27c",
+          "byte_identical": true,
+          "question_sha256": "88ce468ac49eba1eba683d05ea30d835df099acaf33698880c416248d0d36f78"
+        },
+        "plans": {
+          "lines": 2000,
+          "replayed_sha256": "cb1036a11e94f1b0729761a1596ae3eddf649dadfa20b7dbbe5d975d0ba0506c",
+          "tracked_sha256": "cb1036a11e94f1b0729761a1596ae3eddf649dadfa20b7dbbe5d975d0ba0506c",
+          "byte_identical": true,
+          "question_sha256": "d39f3ce12e87c4f4bea87faaa3809deac705298a921d8851879285c5ec284c6b"
+        },
+        "headings": {
+          "lines": 16,
+          "replayed_sha256": "ecfb711436ce759f9ced12b6f565ac8244499905a9bb7c49fd707fb3a7181ec7",
+          "tracked_sha256": "ecfb711436ce759f9ced12b6f565ac8244499905a9bb7c49fd707fb3a7181ec7",
+          "byte_identical": true
+        }
+      },
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "source_manifest_sha256": "c5b38da4e70f9e497ede4033fc104e30fb73a11a24ba29c8e13e97df410f74b6"
+    },
+    "baseline_seal_sha256": "2b01689996d13ce9d4a5a07cfe0ea06e36b10d5aafce10c1dff1f9710e65ea74",
+    "candidate_generation": {
+      "status": "actual-replay-complete-uninstalled",
+      "source_commit": "832a353a4f0e2d2beca6290dd4b98d0217fa61fd",
+      "source_tree": "3ca8c982b76ba60fa3304a60fa9588b8611dfb44",
+      "base_commit": "2802bb56f246573dc179a6a2cf21141e46bc089b",
+      "answers": {
+        "scenes": {
+          "lines": 3002,
+          "replayed_sha256": "867765d4e13a31ac25dc65616aae3a0ea8abbe9476a49ee8457ccc6415f80f58",
+          "tracked_before_sha256": "867765d4e13a31ac25dc65616aae3a0ea8abbe9476a49ee8457ccc6415f80f58",
+          "byte_identical_to_before": true,
+          "question_sha256": "ae05ee1de20098aa7efe1c574db78e9b3a26a7f78ff564a2415b0b70b07fbc01",
+          "question_before_sha256": "ae05ee1de20098aa7efe1c574db78e9b3a26a7f78ff564a2415b0b70b07fbc01"
+        },
+        "maps": {
+          "lines": 2003,
+          "replayed_sha256": "8c75957ae351bd0d7c8b236ef842b2030b4163e19eaf2da788d3b97e10b1bf8e",
+          "tracked_before_sha256": "957d389be915178812f3679b95a0c80a574500fe31ac410a1c26691b662ef27c",
+          "byte_identical_to_before": false,
+          "question_sha256": "e7c99b4b54b42314ddaaf2e4e5d27f1d7a52de6bf52594b423b77e75d0ed257a",
+          "question_before_sha256": "88ce468ac49eba1eba683d05ea30d835df099acaf33698880c416248d0d36f78"
+        },
+        "plans": {
+          "lines": 2000,
+          "replayed_sha256": "cb1036a11e94f1b0729761a1596ae3eddf649dadfa20b7dbbe5d975d0ba0506c",
+          "tracked_before_sha256": "cb1036a11e94f1b0729761a1596ae3eddf649dadfa20b7dbbe5d975d0ba0506c",
+          "byte_identical_to_before": true,
+          "question_sha256": "d39f3ce12e87c4f4bea87faaa3809deac705298a921d8851879285c5ec284c6b",
+          "question_before_sha256": "d39f3ce12e87c4f4bea87faaa3809deac705298a921d8851879285c5ec284c6b"
+        },
+        "headings": {
+          "lines": 16,
+          "replayed_sha256": "ecfb711436ce759f9ced12b6f565ac8244499905a9bb7c49fd707fb3a7181ec7",
+          "tracked_before_sha256": "ecfb711436ce759f9ced12b6f565ac8244499905a9bb7c49fd707fb3a7181ec7",
+          "byte_identical_to_before": true
+        }
+      },
+      "maps_changes": {
+        "same_corpus_rows": 2003,
+        "same_ordered_body_and_queries": true,
+        "individual_queries": 16038,
+        "changed_geometry_questions": 1034,
+        "changed_answer_payload_rows": 855,
+        "changed_individual_answers": 2831,
+        "gained_contacts": 0,
+        "lost_contacts": 258,
+        "both_contacts_different_leg": 97,
+        "both_contacts_different_distance": 731,
+        "both_contacts_different_rank": 2469,
+        "both_contacts_different_tag": 1279,
+        "unchanged_geometry_identical_question_and_answer": true
+      },
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "unchanged_source_manifest_sha256": "c5b38da4e70f9e497ede4033fc104e30fb73a11a24ba29c8e13e97df410f74b6"
+    },
+    "candidate_seal_sha256": "a3a15dffee997b23ff30ae12678e73338dd76bdb13d615ae78ffad76538da4a8",
+    "installed_maps_sha256": "8c75957ae351bd0d7c8b236ef842b2030b4163e19eaf2da788d3b97e10b1bf8e",
+    "no_signed_law_model_or_proof_changes": true
+  },
+  "clean": {
+    "stage_receipts": [
+      {
+        "stage": "root-types",
+        "exit": 0,
+        "elapsed_seconds": 5.028,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "87a5e7fcf20c55256d651cd9ce2eefda2a7f7f8f4332537c854fd82fad5afd08",
+        "log_sha256": "df4f29b20c8e51e600717d5adcc84f149393c03aa322988f2062bfd6a1b1b6b2"
+      },
+      {
+        "stage": "model-types",
+        "exit": 0,
+        "elapsed_seconds": 1.77,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "8de40ac4c79a6576c4815623ef9032b8b80d7c3904a0c005731e450a79ccf0b6",
+        "log_sha256": "de4073a06250444830db3063acd24a68b337107115d920d4ece813e20ed36995"
+      },
+      {
+        "stage": "wasm-types",
+        "exit": 0,
+        "elapsed_seconds": 0.416,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "d8b5377802a35941cb88503cd88827c9b94d0d22922c5a5abfd42d2deeaf64fe",
+        "log_sha256": "4bb30803e3f521d5b98a20213d985983f3ef44f61d2f1bb5d83bb18cd83b1e9a"
+      },
+      {
+        "stage": "root-affected-tests",
+        "exit": 0,
+        "elapsed_seconds": 24.136,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "e6d5c75f52adecf9a6e69b439ba7f3e9e7e1f7cba62c8a2103629409d31766aa",
+        "log_sha256": "36cd7e3f5b55630e874af383d4ee25e36fd93d5a6b9dea58f3f2f0783f2a00cc"
+      },
+      {
+        "stage": "root-flat-tests",
+        "exit": 0,
+        "elapsed_seconds": 4.384,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "ebe9f9754b55f8d37eb916a28d2b0cb413c0239a6730252079ab7e9ce0992cce",
+        "log_sha256": "e9a702cb82e34e2cf06a45c10ef6a179fcab328085349d109b50d466a3fc16e4"
+      },
+      {
+        "stage": "model-session-test",
+        "exit": 0,
+        "elapsed_seconds": 5.529,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "a12dda59747f9ca6522d52d36be49c5841e1a45fc58c414e3d89a6b06e96e44b",
+        "log_sha256": "8c13ae2787f96ebf5ac0d5c834c8a085534af57d6a8016d02f24f69d999e6e42"
+      },
+      {
+        "stage": "desktop-types",
+        "exit": 0,
+        "elapsed_seconds": 74.268,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "f5168c18132821b9ef308bc764f8a3214fae003dec4f1a1c16f1fa33b8c7060e",
+        "log_sha256": "68b3d2ab039c7364cebfa5dca4287fd4e94b6a45b84554d5ff5f0fda01989d30"
+      },
+      {
+        "stage": "desktop-types-remote",
+        "exit": 0,
+        "elapsed_seconds": 52.696,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "3bc3e01f9e9824c5f71f2f8f9037f3cd604adae4f5117015dca79c90ef033af2",
+        "log_sha256": "84cfc26516ca3dbc3b98f97e21016a5733409b5bc271c470b028ce1dd01e3f24"
+      },
+      {
+        "stage": "candidate-release",
+        "exit": 0,
+        "elapsed_seconds": 392.306,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "8fb3c945e203dff8c8973aa29d9030078f765b7b21284ee1a2b7b8d9811563a4",
+        "log_sha256": "afef4d4473570fe6fe8b647732dbc2b10629aa6e246c0ac336232c7d50b6e6e2"
+      },
+      {
+        "stage": "writer",
+        "exit": 0,
+        "elapsed_seconds": 91.25,
+        "physical_floor_6GiB_preserved": true,
+        "receipt_sha256": "029b7875fbee0de43c029041c64d1476c61a71eedfde40892f3c0596d675b580",
+        "log_sha256": "6805daffc277300043d104c603371e2be8e754ac8bf62543246273f25a7eb778"
+      }
+    ],
+    "seal_sha256": "d07aca5c053c00f0147bbe9ba72bc2cab8adaa178550d1676e045a4169da85a9",
+    "writer_tests": 759,
+    "portal_mutations_intended": 2,
+    "input_combinations": 12,
+    "root_coverage_actual": [
+      "original prefix 1500 maps in 3.310s: 1491 raised, 4766 without a bar, 4754 opened, 996 on a ramp, 297 shut; 2237 nominal raised, 1517 nominal without a bar, 3686 nominal opened, 850 nominal on a ramp; 4813 capped, 3249 bar removed by cap",
+      "7500 maps in 15.544s: 7635 raised, 23539 without a bar, 23548 opened, 4918 on a ramp, 1310 shut; 11472 nominal raised, 7340 nominal without a bar, 18378 nominal opened, 4210 nominal on a ramp; 23377 capped, 16199 bar removed by cap"
+    ]
+  },
+  "initial_nonpassing_ci": {
+    "root_failure_log_sha256": "e8ea9bc4f5791937434994b05dfe015a14d043199f52e5d702553b655571aca2",
+    "desktop_failure_log_sha256": "237d5511b1f2954eee7f6c939c123050483c2f616d785bbba83aad678815e77c",
+    "correction": "Fixed sample seed162 7,500 rounds with original 1,500 prefix retained and all encounter thresholds unchanged; five old full-height-dependent fixture assumptions use true alternative blockers; no product/law/coverage weakening."
+  },
+  "actual_fixture_probes": {
+    "fixture_sha256": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+    "roles": {
+      "before": {
+        "actual_exit": 0,
+        "elapsed_seconds": 6.461804298,
+        "test_executable_sha256": "ade04cab5e408d4b337bcd4d632de3ffa60bfd179186077c0089059af7c82f69",
+        "log_sha256": "48fce53e25e3adbe9fc4e8cc220fbd7cc3c5aaa9df28e3552975ab071fe22ab5"
+      },
+      "after": {
+        "actual_exit": 0,
+        "elapsed_seconds": 6.5712651,
+        "test_executable_sha256": "3768b5666b23d9161e5d6fd9ff8bba497bf2e1b7275db36ade6e316fa8a2d5f4",
+        "log_sha256": "52dc5d8ff08576526cacc5ede07b40e06f754c3a52ae9956ed623b84368aa758"
+      }
+    },
+    "seal_sha256": "31d89a723a871c2990040212b4489ca0101a5d55e366a85217df77f9fa38b8fa",
+    "actual_four_map_result": "Both roles import exact fixture and traverse Ramp 1→2→1. Compiled Wall 3.75→3.50m; Door capped jambs and retained lintel bottom2.95; No Bar prior lintel bottom3.55 removed; Full3.75 unchanged. Base .75m, exact width/depth/IDs preserved."
+  },
+  "controls": [
+    {
+      "specimen": "M01-cap-omitted",
+      "source": "src/navigation.rs",
+      "patch_sha256": "4a321d2f9d7abddf539c484432a2cb247cb1f88338f0422f6a79d21a53c81cc8",
+      "dirty_sha256": "1088b01d2b8d64b30b1ed15bbc4fd7c46409cba38f50051369c7de000d7b204e",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "seal_sha256": "1e4f5629c8e4d33b025c0a2c5ea3e8036d194b5dab02fa20ed61931b5546423c",
+      "compiled_artifacts": [
+        {
+          "target": "traversal",
+          "sha256": "c5c066a70bc1ca498c7260bdb97809da09c33d0270afe047ed5391084ac5d1e9"
+        },
+        {
+          "target": "lib",
+          "sha256": "358bb39f16769b6b01699c868edd938b1adc0ff0797882777cdfa9a9ad09cf0c"
+        },
+        {
+          "target": "bend_models",
+          "sha256": "49e1675c77b2ddf27021712527bf37caedf1dcf6c4ea931b668ccdca0a079739"
+        }
+      ],
+      "checks": [
+        {
+          "test": "authored_wall_cap_uses_the_lowest_qualifying_incident_floor",
+          "assertion_file": "tests/traversal.rs",
+          "line": 91,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed: extra=[(1, 0, 70), (1, 0, 71), (1, 0, 90)], graph limit=0\n  left: 30000\n right: 17750",
+          "artifact_sha256": "c5c066a70bc1ca498c7260bdb97809da09c33d0270afe047ed5391084ac5d1e9",
+          "stdout_sha256": "4a63984271e7bcf85f13c1654787ee7269e9f8e57ebdc7a8c05113d27bff72cf",
+          "stderr_sha256": "4234ff4a80822e2cf036f68148ba420a1527586232f63d95285d9b5fefc1b781"
+        },
+        {
+          "test": "upper_walk_crosses_lower_wall_only_when_clear",
+          "assertion_file": "tests/traversal.rs",
+          "line": 291,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: 3.0\n right: 1.0",
+          "artifact_sha256": "c5c066a70bc1ca498c7260bdb97809da09c33d0270afe047ed5391084ac5d1e9",
+          "stdout_sha256": "a95a8573d56aa0134f51c451c8a577924f5131090d4821b241077ca78a2d3b24",
+          "stderr_sha256": "729f0979d2a9e63ba50f27d6fa58116644350d8f58fbb9149c1b6c6259bcf9ea"
+        },
+        {
+          "test": "navigation::flat_support_trace::ordinary_wall_wins_equal_roof_entry_on_the_compiled_walk",
+          "assertion_file": "src/navigation/flat_support_trace.rs",
+          "line": 579,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: Block { min: [2000.0, 0.0, 1700.0], max: [4000.0, 3000.0, 2300.0] }\n right: Block { min: [2000.0, 0.0, 1700.0], max: [4000.0, 1000.0, 2300.0] }",
+          "artifact_sha256": "358bb39f16769b6b01699c868edd938b1adc0ff0797882777cdfa9a9ad09cf0c",
+          "stdout_sha256": "adca3a11b90dcb8362c6748392d4f14e514dbb6bb34948258d6aabd4906882a8",
+          "stderr_sha256": "921c01075e289fdcb83363078e5a64fdf323ed6d6c5b29841637fc05e07c2605"
+        },
+        {
+          "test": "authored_maps_match_the_first_contact_model",
+          "assertion_file": "tests/bend_models.rs",
+          "line": 758,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed: 2 to 1 in Map { dims: Dimensions { cell_mm: 2880, wall_height_mm: 3000, wall_thickness_mm: 1919, elevation_mm: 250, door_width_mm: 1200, door_height_mm: 2200, step_mm: 250, eye_mm: 1650, body_height_mm: 1800, body_width_mm: 500 }, subdivisions: 6, exterior_walls: false, floors: {1: Cell { x: 0, z: 0, level: Elevation(40) }, 2: Cell { x: 1, z: 0, level: Elevation(40) }, 3: Cell { x: 0, z: 0, level: Elevation(0) }}, boundaries: {1: (3, East, Wall)}, surfaces: {1: Surface { min: [4, 0], max: [6, 6], level: Elevation(50) }}, portals: [] }\n  left: Some(Blocked(AuthoredBoundary(Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(1))))\n right: Some(Blocked(Surface(Custom(SurfaceId(1)))))",
+          "artifact_sha256": "49e1675c77b2ddf27021712527bf37caedf1dcf6c4ea931b668ccdca0a079739",
+          "stdout_sha256": "e423a1984d3581f5f55341ccdb3ac9c559384a01eeaa50fbf39fedb7d71f103a",
+          "stderr_sha256": "627c056b15b8eb927fae7673447a639c9f1cf20e8806a167c3ecc05248a17d73"
+        }
+      ]
+    },
+    {
+      "specimen": "M02-cutoff-69",
+      "source": "src/navigation.rs",
+      "patch_sha256": "4b61a4d6b607fe62d9a444912993e693c2e86a734ed1026d7cc54220c34c4ee7",
+      "dirty_sha256": "de621f4d280b3ef0a5fe5fa75379b1d8eeb53077f70f8009ee5eb1ee8db7a24e",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "seal_sha256": "fd9e32712dfb2acfbdb4e264be636e2d33dbdec7609a2bae07e2a2453e27701b",
+      "compiled_artifacts": [
+        {
+          "target": "traversal",
+          "sha256": "8f269f8d95e7db3371b51529f82cb10007e5d128930d40cf5872a8c4d04c8d3f"
+        }
+      ],
+      "checks": [
+        {
+          "test": "authored_wall_cap_uses_the_lowest_qualifying_incident_floor",
+          "assertion_file": "tests/traversal.rs",
+          "line": 91,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed: extra=[(1, 0, 70)], graph limit=0\n  left: 17500\n right: 30000",
+          "artifact_sha256": "8f269f8d95e7db3371b51529f82cb10007e5d128930d40cf5872a8c4d04c8d3f",
+          "stdout_sha256": "371a3c0c26908af0eb6f69bd840682e59f61f36cfee5868ad3077d35af9fd69a",
+          "stderr_sha256": "67e2f5c74f77a017ca425e00ed54073dba704b2279ca3b3c9e359f25fd9341ca"
+        }
+      ]
+    },
+    {
+      "specimen": "M03-first-incident-only",
+      "source": "src/navigation.rs",
+      "patch_sha256": "6f2febcef307ec313e3fdac5607735f3609bed7de7b16b87f5fd83abbeeff16a",
+      "dirty_sha256": "9b800b21ddc9df737e30b8e85177b7ce60907c5cc0f2633cc301194ad304dcca",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "seal_sha256": "7ccb24752ff2c606f18abc7d1fa9e5e612033953ebffbce0308fe05ca9c61f17",
+      "compiled_artifacts": [
+        {
+          "target": "traversal",
+          "sha256": "fb16ca785289ba3541946924d08c7adfa65d017ef94d4371502371610730ad66"
+        }
+      ],
+      "checks": [
+        {
+          "test": "shared_wall_cap_is_independent_of_which_floor_authored_it",
+          "assertion_file": "tests/traversal.rs",
+          "line": 138,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: 20000\n right: 7500",
+          "artifact_sha256": "fb16ca785289ba3541946924d08c7adfa65d017ef94d4371502371610730ad66",
+          "stdout_sha256": "7e532a313e533d1b23c98a0bc21127735ada0ed23f10de9512bc06d93aab74ee",
+          "stderr_sha256": "41df5812382a1d8091bce5edb12ab008c8157a41f214e96c073320fcdaefd5cd"
+        },
+        {
+          "test": "capped_wall_handles_extreme_cells_and_signed_elevations",
+          "assertion_file": "tests/traversal.rs",
+          "line": 207,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: -81890000\n right: -81919750",
+          "artifact_sha256": "fb16ca785289ba3541946924d08c7adfa65d017ef94d4371502371610730ad66",
+          "stdout_sha256": "acd0369d08df108aa2d5779a45b7a7c88b18fd9dd0fae0ba9da88a30787b3f54",
+          "stderr_sha256": "8af95d675eedd2b51a208fa817c586701dcb943364959f27a699b461a9a232b7"
+        }
+      ]
+    },
+    {
+      "specimen": "M04-custom-roof",
+      "source": "src/navigation.rs",
+      "patch_sha256": "aa2dfe0da69e1712a7762f979eef770cf7af9f1cb035d2651750c15e2d168329",
+      "dirty_sha256": "828856cdca7988cc798534551e341923223d3838834ec6ec3de0d076b14b04ed",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "seal_sha256": "f637d424c5fbe9fcccd4b79df992b240876176f3e17e51277665f5ab4d4b6b42",
+      "compiled_artifacts": [
+        {
+          "target": "traversal",
+          "sha256": "b578759485b102be20b012f82aaeed59f27425c2bc3b9d5d5dd907e8b638a753"
+        }
+      ],
+      "checks": [
+        {
+          "test": "wall_cap_ignores_custom_surfaces_and_keeps_nominal_dimensions",
+          "assertion_file": "tests/traversal.rs",
+          "line": 172,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: -1233\n right: 18630",
+          "artifact_sha256": "b578759485b102be20b012f82aaeed59f27425c2bc3b9d5d5dd907e8b638a753",
+          "stdout_sha256": "4b3e052623cb53c7b91ff660cf0928b35b084d35336ca5f97d610a0912e85b92",
+          "stderr_sha256": "644e10b87997677c376bb225d91de2e0b0e7817efd5128395e1b25b104909409"
+        }
+      ]
+    },
+    {
+      "specimen": "M05-zero-lintel",
+      "source": "src/navigation.rs",
+      "patch_sha256": "f7a815ddf8c7c5c494d5d22e6dd8714fc69caa86b3b46648351fe2aef78a64f1",
+      "dirty_sha256": "3c4223bb408c5e11d17503e0998c3ebd22005795e96b05c54e7f5749bb0f8385",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "seal_sha256": "8a795e79173ada7662d3df01062c10c0ec0f7420f9ab2ee11290e82492c2b7e6",
+      "compiled_artifacts": [
+        {
+          "target": "traversal",
+          "sha256": "4bd676c479d8792cd161e9b8b0244238a21f629c34251c39bf1310b001a83c8e"
+        },
+        {
+          "target": "door_openings",
+          "sha256": "dbf6d859d0b0e47fcdafc8277eac88b3f033a318c956d048f6f91f8cf9fad785"
+        }
+      ],
+      "checks": [
+        {
+          "test": "door_uses_the_wall_cap_without_new_lintel_or_opening_geometry",
+          "assertion_file": "tests/traversal.rs",
+          "line": 230,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: 3\n right: 2",
+          "artifact_sha256": "4bd676c479d8792cd161e9b8b0244238a21f629c34251c39bf1310b001a83c8e",
+          "stdout_sha256": "531f830945f838ff52ca93f62dcb774e1a61d51b343dfd2b0e4ced6f5191bf91",
+          "stderr_sha256": "c064d7f6ce1a799d5404af6cc84853d664d08911be786925edbb7cb39f70d70f"
+        },
+        {
+          "test": "only_the_bars_bottom_rises_and_a_bar_without_height_is_left_out",
+          "assertion_file": "tests/door_openings.rs",
+          "line": 317,
+          "actual_exit": 101,
+          "actual_panic_payload": "32",
+          "artifact_sha256": "dbf6d859d0b0e47fcdafc8277eac88b3f033a318c956d048f6f91f8cf9fad785",
+          "stdout_sha256": "3ae7e5ff5e6a864f4c15fed62b2cddc98b83b380f0dfd5c2a9eaa5114ead5ca0",
+          "stderr_sha256": "dde32f5b391f9d71768c632cd1b1abfa51ac30bcfb52b5bd07c9fdb60fb9838b"
+        }
+      ]
+    },
+    {
+      "specimen": "M06-wall-not-in-collision",
+      "source": "src/navigation.rs",
+      "patch_sha256": "a1326e5ab2bd8046e82c9682e00f610b7ad98126f0a8e515990a15d1665df80a",
+      "dirty_sha256": "939820b8061b9a5693d68313ac84cd8104e2f8935ee71b42cfb7ecfe2c566a45",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "seal_sha256": "55fcdbfb4aca5b5fa5acff0f4e3c7b064ac64b78b43b1ecaf89b774d69948779",
+      "compiled_artifacts": [
+        {
+          "target": "traversal",
+          "sha256": "e8d32cf23975bbc3482d940185a6ec3014de705ddefdf02a5e3cc4a84799bb32"
+        },
+        {
+          "target": "reachability",
+          "sha256": "249630ce115fa7666a149b5bb4509a8b8ca5b1acca841b1071bb6df892c07e81"
+        },
+        {
+          "target": "session",
+          "sha256": "792a4a4ea9051a0b91f3d8fb8f44e9b51218d7e665b63a22cdbd3bab2b6dff7a"
+        }
+      ],
+      "checks": [
+        {
+          "test": "a_capped_lower_wall_still_blocks_an_asymmetric_upper_link",
+          "assertion_file": "tests/traversal.rs",
+          "line": 263,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: Some(Walk)\n right: Some(Blocked(AuthoredBoundary(Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(1))))",
+          "artifact_sha256": "e8d32cf23975bbc3482d940185a6ec3014de705ddefdf02a5e3cc4a84799bb32",
+          "stdout_sha256": "4a86e6ecd6d151c43c57881dc178acfaf64f1762b495b69d32ed0f8f30ece5e6",
+          "stderr_sha256": "1879f70d9fca52d70ee720c8e5e326d347d51a6cc1c987c786d85e59238937cf"
+        },
+        {
+          "test": "a_blocked_walk_reports_the_obstruction_it_meets_first",
+          "assertion_file": "tests/traversal.rs",
+          "line": 558,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: Some(Walk)\n right: Some(Blocked(AuthoredBoundary(Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(1))))",
+          "artifact_sha256": "e8d32cf23975bbc3482d940185a6ec3014de705ddefdf02a5e3cc4a84799bb32",
+          "stdout_sha256": "ed6e2fca815931a7ca7f9e5926dd58006195c0ca305a23247122b2c24ed9d52e",
+          "stderr_sha256": "260809215dc06e0f8acff1389e7d6ea476c688202f5d38b91763d7883260a2c7"
+        },
+        {
+          "test": "a_usable_portal_beside_a_blocked_walk_to_the_same_space_is_followed",
+          "assertion_file": "tests/reachability.rs",
+          "line": 338,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: Some(Walk)\n right: Some(Blocked(AuthoredBoundary(Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(1))))",
+          "artifact_sha256": "249630ce115fa7666a149b5bb4509a8b8ca5b1acca841b1071bb6df892c07e81",
+          "stdout_sha256": "bf19434b73d205d5e8fe051ce6abf08e76c9bc78942cf43cfeb6f69068d95eec",
+          "stderr_sha256": "64277f86b7cbbf3056a73ba9cc17fd1fb7574bb12a501ba1fb41f8fc54de4e9c"
+        },
+        {
+          "test": "diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start",
+          "assertion_file": "crates/editor-model/tests/session.rs",
+          "line": 2506,
+          "actual_exit": 101,
+          "actual_panic_payload": "assertion `left == right` failed\n  left: [Rejected(Rejection { error: Edit(MissingNode(NodeId(99))), target: Map }), BlockedStart(NodeId(1), Surface(Floor(NodeId(3)))), BlockedLink { id: Neighbor(NodeId(1), NodeId(2)), cause: Surface(Floor(NodeId(3))), via: Some((Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(9))) }, BlockedLink { id: Neighbor(NodeId(2), NodeId(1)), cause: Surface(Floor(NodeId(3))), via: Some((Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(9))) }, ObstructedFloor(NodeId(1), Surface(Floor(NodeId(3))))]\n right: [Rejected(Rejection { error: Edit(MissingNode(NodeId(99))), target: Map }), BlockedStart(NodeId(1), Surface(Floor(NodeId(3)))), BlockedLink { id: Neighbor(NodeId(1), NodeId(2)), cause: Surface(Floor(NodeId(3))), via: Some((Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(9))) }, BlockedLink { id: Neighbor(NodeId(2), NodeId(1)), cause: Surface(Floor(NodeId(3))), via: Some((Edge { start: [1, 0], end: [1, 1], level: Elevation(0) }, BoundaryId(9))) }, BlockedLink { id: Neighbor(NodeId(5), NodeId(6)), cause: AuthoredBoundary(Edge { start: [3, 0], end: [3, 1], level: Elevation(0) }, BoundaryId(10)), via: None }, BlockedLink { id: Neighbor(NodeId(6), NodeId(5)), cause: AuthoredBoundary(Edge { start: [3, 0], end: [3, 1], level: Elevation(0) }, BoundaryId(10)), via: None }, ObstructedFloor(NodeId(1), Surface(Floor(NodeId(3))))]",
+          "artifact_sha256": "792a4a4ea9051a0b91f3d8fb8f44e9b51218d7e665b63a22cdbd3bab2b6dff7a",
+          "stdout_sha256": "157e5872ff812f7ac4bd10a48fb0563ed65fa38693501a3d30974ff70c9be8c0",
+          "stderr_sha256": "f6f8552631235e209bbdf61bd2c656974c9a4780456b7e107af3346c815f4fec"
+        }
+      ]
+    },
+    {
+      "specimen": "M07-sloping-short-crest",
+      "source": "desktop/src/preview/scene/grade_walls.rs",
+      "patch_sha256": "bfb85ba826c71b52aa198bd3a28185b0a3c824e5ac65f07e5b4cf95b37d690c2",
+      "dirty_sha256": "802b1924e05b8db35cf627ec9215b483ed5b1c2b2b9af15b7797098151999c04",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "seal_sha256": "b9e5a0d6b10ea829c9097bbe4d0cd242559fd00cfc4ff26eefafd99eb7fc48ca",
+      "compiled_artifacts": [
+        {
+          "target": "desktop",
+          "sha256": "74188640f3a026f42564c1970900d9490065b234bde3fb365017b2e5a623562c"
+        }
+      ],
+      "checks": [
+        {
+          "test": "preview::scene::tests::shortened_ramp_flanks_keep_contact_under_a_flat_compiled_cap",
+          "assertion_file": "desktop/src/preview/scene.rs",
+          "line": 1285,
+          "actual_exit": 101,
+          "actual_panic_payload": "North West onward=false Wall 2200 capped=true: drawn [0.5625, 3.3125], expected [0.5625, 3.5]",
+          "artifact_sha256": "74188640f3a026f42564c1970900d9490065b234bde3fb365017b2e5a623562c",
+          "stdout_sha256": "f242b301d66239c4110664484fd21e2158a1a2cf5891495369d577727c1060b2",
+          "stderr_sha256": "a825a850b976502fdde4f60f74dfd505d191c2b2a8a2e6fc989fe4ae5fe16df6"
+        }
+      ]
+    },
+    {
+      "specimen": "M08-flat-short-foot",
+      "source": "desktop/src/preview/scene/grade_walls.rs",
+      "patch_sha256": "11764af8e79f6369985c1804b0b845b3db25e79f7e4e89b86d6b1b7a49f2f7e4",
+      "dirty_sha256": "2919db366fe6c1f598120eafead6b06fac98a4bdf7e84e72e04cbc63bd44bf59",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "seal_sha256": "5cb730a02b7ebf6681c9cd0e3eb353fb83913020f18644cbe0936f0967890ca8",
+      "compiled_artifacts": [
+        {
+          "target": "desktop",
+          "sha256": "818ebbf24df96e0d6667e2eeb682f3f9af9136998cad51cb99f2f2a9bc11bc49"
+        }
+      ],
+      "checks": [
+        {
+          "test": "preview::scene::tests::shortened_ramp_flanks_keep_contact_under_a_flat_compiled_cap",
+          "assertion_file": "desktop/src/preview/scene.rs",
+          "line": 1285,
+          "actual_exit": 101,
+          "actual_panic_payload": "North West onward=false Wall 2200 capped=true: drawn [0.75, 3.5], expected [0.375, 3.5]",
+          "artifact_sha256": "818ebbf24df96e0d6667e2eeb682f3f9af9136998cad51cb99f2f2a9bc11bc49",
+          "stdout_sha256": "c0c7dad8fc93a11998826925207a243b9c7633737b59198b3b0c6f4a287ce3cd",
+          "stderr_sha256": "29a1a6d9631ce88fae266f59b398325deae8742c3fca5d4910cc7ae9139418aa"
+        }
+      ]
+    },
+    {
+      "specimen": "M09-upward-short-foot",
+      "source": "desktop/src/preview/scene/grade_walls.rs",
+      "patch_sha256": "e972b2f347cc63651bd14965d6edb4b2e6389e05567ad23daddc084e89ac22f9",
+      "dirty_sha256": "3977cc063c69fc4bfbeafd3123c2c4121bd67915dd24f2d30eef37eb7ae05dc8",
+      "normal_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "seal_sha256": "a760bf0353b966a3f2a18fad3020b0ea70582989f1f115e3b9378c44e9e2ea93",
+      "compiled_artifacts": [
+        {
+          "target": "desktop",
+          "sha256": "7f66817726fbb40760471acaee4c94632aea9bbbf82e02b7d04db020edd8607e"
+        }
+      ],
+      "checks": [
+        {
+          "test": "preview::scene::tests::shortened_ramp_flanks_keep_contact_under_a_flat_compiled_cap",
+          "assertion_file": "desktop/src/preview/scene.rs",
+          "line": 1285,
+          "actual_exit": 101,
+          "actual_panic_payload": "North West onward=true Wall 2200 capped=true: drawn [1.125, 3.5], expected [0.75, 3.5]",
+          "artifact_sha256": "7f66817726fbb40760471acaee4c94632aea9bbbf82e02b7d04db020edd8607e",
+          "stdout_sha256": "0469de95c833d08126b7440f1801b9680dbd6c78824fff8730ba0c84ddd6bafd",
+          "stderr_sha256": "020014da40bd37dfbd3de4a16417762dbea849b95bef567e650459902250b223"
+        }
+      ]
+    }
+  ],
+  "control_pretest_stops": [
+    {
+      "description": "First M01 compile exit0; parser assumed lib target.kind, actual declared cdylib+rlib. No named test ran.",
+      "events_sha256": "2b5ad4a045b7120d3daadefa13e7d572929c5a23da33921a3a5b284115b925cd"
+    },
+    {
+      "description": "Exact retained compile resume first source had truncated stderr pin; no named test or write. Corrected against original immutable digest.",
+      "events_sha256": "e0964550020507ae0494b5e861985589e07613ddd8e41081ae73ff3ee7793e2f"
+    },
+    {
+      "description": "R3 actual requalification of original M01 compile without recompile, four unattempted named checks plus eight fresh specimens. All seventeen intended assertions observed.",
+      "events_sha256": "9165c29f416ef2599cead6aef2ed681e0ed67c5f97b57f997a73c8782f019ee1"
+    }
+  ],
+  "native_partial_uncredited": [
+    {
+      "classification": "direction-crop false negative, first before 1280@1",
+      "status": "failed",
+      "step": "wall-side",
+      "reason": "AssertionError: actual Geometry Side required: 'Preview Fiti Frame |lso'",
+      "result_sha256": "d91d19e58b5655de8f432b5ce2b2ceb6d084660a0a3a8e861ea87cb1aa44c39c",
+      "trace_sha256": "c183d0751dc25ac58c35abbd0ea4bad457895a7cce9af0a782a142dad5fcbf50",
+      "acknowledged_packets": 1,
+      "credited": false
+    },
+    {
+      "classification": "unexplained ordinary child exit143, tight before",
+      "status": "interrupted",
+      "step": "await wall-side",
+      "reason": "no reason recorded: still running, or killed before it could finish",
+      "result_sha256": "87b3a4f292c6c874ca647c5f1a1dfb1830643a847ca2f04fc1101112d906ac8f",
+      "trace_sha256": "8f429f51b50db849ac0160fef48535b2642e5b05ee4dfcfd3c7b43051746fb24",
+      "acknowledged_packets": 1,
+      "credited": false
+    },
+    {
+      "classification": "helper-only trace: playing-toolbar OCR false negative, no delivered listed signal",
+      "status": "failed",
+      "step": "play",
+      "reason": "AssertionError: actual playing controls required: 'Stop Hold Shift to run'",
+      "result_sha256": "979119ac7c05213409a858038a1566152d5476650531b0c2f7d9c0d763b48b6f",
+      "trace_sha256": "aa393c9a7054fcd7ebd184e593ad8d7d08dc2418c57cf7d7691481c0af14ab12",
+      "acknowledged_packets": 4,
+      "credited": false,
+      "trace_only_normal_exit1_sha256": "15ca85304dc1f85963965fab888af57401f5c91a2de8865960a0106864812877"
+    },
+    {
+      "classification": "tight before map-name whitespace OCR false negative",
+      "status": "failed",
+      "step": "open-no-bar",
+      "reason": "AssertionError: actual footer Map 3: No Bar Revision0 Saved required; OCR 'Map 3:NoBar = Revision0 = Saved = Playabl'",
+      "result_sha256": "f290de58319ce92076e97d6c1003682955d4553edbfe35b1136902b0b0bb0c89",
+      "trace_sha256": "1e16a99d2b079831e52af2dcebfd10dd939487f32456d7ed79fdd80581686b07",
+      "acknowledged_packets": 14,
+      "credited": false
+    },
+    {
+      "classification": "last before stopped-control OCR false negative",
+      "status": "failed",
+      "step": "wall-preview",
+      "reason": "AssertionError: actual stopped Play control required: ''",
+      "result_sha256": "6eeab01a4d6854f61ba55e57aaa44ded252ff0a3d78f2d9126f7aded02925585",
+      "trace_sha256": "35b494036854eba003f725cee7e2b124d73783dadb61af6dcadaf79dac401daf",
+      "acknowledged_packets": 3,
+      "credited": false
+    },
+    {
+      "classification": "last before exact actor glyph OCR false negative",
+      "status": "failed",
+      "step": "look-wall",
+      "reason": "AssertionError: actual actor #2 South r0 required: 'Tile Space #?2 - South - r0'",
+      "result_sha256": "3d292128f4179fd87e5ec874b6c21237e1fed9df2cfb451358a9201d0ee9da04",
+      "trace_sha256": "156859f2be6676a5503828ab2dbf4ecefe0fefe560692a48ea1f9c84968ae5a0",
+      "acknowledged_packets": 6,
+      "credited": false
+    },
+    {
+      "classification": "last after operator treated provisional result as terminal; 180-second command timeout",
+      "status": "failed",
+      "step": "await wall-side",
+      "reason": "TimeoutError: no operator command 2 (wall-side) within 180 s",
+      "result_sha256": "c511846174e6b0b364e87d0ab55635bc5c8c5328747b8466d3da4849978a3812",
+      "trace_sha256": "3efe877c38f7e805777795437a8779e9792a19d5e835910e1df0365ffed1c340",
+      "acknowledged_packets": 1,
+      "credited": false
+    }
+  ]
+}

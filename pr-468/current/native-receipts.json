@@ -1,0 +1,894 @@
+{
+  "arms": [
+    {
+      "arm": "wall-cap-before-1280x720-1",
+      "actions": 22,
+      "model_rows": 23,
+      "editor": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "fixture": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "result": "e3f69232ab6abc0f65c25570bca68674e263542b3b81da110c0fa178c1d2c2a0",
+      "trace": "6fc168a91fc806f817831de9e2d921b291cfe4a917a4a99270a1d90d3adb2a2f",
+      "models": "b91b322be241b12d348f007231abbcde40766346b1eed067e8697e7e5895ff1d",
+      "observations": "9ade0f5d51c937515ee6bfe8f96943f82ad4a712d6d90902d2c3553bed1c4ac9",
+      "scene_digests": {
+        "wall-front": "abf627cfbe1e3b260144735f68436ff6acae058bae45ac766e0ee0eb95307ac1",
+        "wall-side": "900285ed13354ee74843899166fd7c735bb37e1bd24972c90331d4135cfe07e7",
+        "wall-iso": "fc9c9fc99d8b714be52fc80189d0ba9f631d276364f98d28057b590a60c23060",
+        "play": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5",
+        "ramp-up": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d",
+        "look-wall": "4d679ff7cc0b276861a28c6487c03171f734606548d2b61f473cdbf382941bad",
+        "face-east": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d",
+        "ramp-down": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5",
+        "door-front": "e3bab5da14020554881afe15a5a25159f8388bedd1306bcb7fcacef1d576050b",
+        "door-iso": "8d81104cca270ca97dd247ad89356a7cfba16ebddf440d9eee96cfef641ae3a5",
+        "no-bar-front": "0e89f1175619326d303caaef433e60cdc0b278b341d11239b86929d975ec7172",
+        "no-bar-iso": "57ef19f4f7a222a2393fdf50df818786dc01d6ad73698b3e313bdb8b3506da23",
+        "full-front": "a48ace7681551fbe596e1dc231fe49797294d4d8463045ecbc9de835462a3908",
+        "full-iso": "a7e3cbf063c7960fb5ab9317a3669736d219e819ca92d643fd693861a85bf50c",
+        "finish": "a7e3cbf063c7960fb5ab9317a3669736d219e819ca92d643fd693861a85bf50c"
+      },
+      "renderer": "gles2",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+      "turn_delta": 38000,
+      "actual_steps_sha256": "835c083787c9eb3aba693336674d0fdc45a44e24892f360c25fd2b50332a9074",
+      "actual_size": "1280x720",
+      "actual_scale": 1.0,
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0.5,-0.5,30",
+        "--grid",
+        "on"
+      ],
+      "unmodified_project_sha256": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "route_observations": [
+        {
+          "action": "play",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "db4cb65dc30e8b260d191558a9d2764e144f75ce73a1388ca1e87d95c819e3f0",
+          "scene_rgb_sha256": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5"
+        },
+        {
+          "action": "ramp-up",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "eb5365a66ecc9716dd36f9677236cdff9d8b77111e2a838450dc2ba917380e7c",
+          "scene_rgb_sha256": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d"
+        },
+        {
+          "action": "look-wall",
+          "actual_actor": [
+            2,
+            "South"
+          ],
+          "mode": "Playing",
+          "image_sha256": "c4b610c8a6d94621e834e96c8eea321582cde1a0b7f2ff05ddc13a109834fa45",
+          "scene_rgb_sha256": "4d679ff7cc0b276861a28c6487c03171f734606548d2b61f473cdbf382941bad"
+        },
+        {
+          "action": "face-east",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "eb5365a66ecc9716dd36f9677236cdff9d8b77111e2a838450dc2ba917380e7c",
+          "scene_rgb_sha256": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d"
+        },
+        {
+          "action": "ramp-down",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "db4cb65dc30e8b260d191558a9d2764e144f75ce73a1388ca1e87d95c819e3f0",
+          "scene_rgb_sha256": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5"
+        },
+        {
+          "action": "stop",
+          "actual_actor": null,
+          "mode": "Stopped",
+          "image_sha256": "b40ea71d07456119d102a29345f1547d9e6f76ebd536aaa558882a72d58994ba",
+          "scene_rgb_sha256": null
+        }
+      ]
+    },
+    {
+      "arm": "wall-cap-after-1280x720-1",
+      "actions": 22,
+      "model_rows": 23,
+      "editor": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+      "fixture": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "result": "8464d74b0a1e75a21819ec71a4f29f430884a1377736b5cab33c153dc0aeb3e3",
+      "trace": "0fbf5f2c542cf0fc747eda0188d9964f7db66963614c55e5a9a350224a4597f9",
+      "models": "6beaa38e55bc16a080d0e74e668c5b37dae9c254a29b7aa37a5cbe8a773ccab4",
+      "observations": "3271efd3f1352f70c8e278d11d185749d00dedbf58703af11759c8831646a5d4",
+      "scene_digests": {
+        "wall-front": "73ecd9fb46732dd5d55d65381fba8aa05d327c9c6c44a974f30c5747cacf335b",
+        "wall-side": "34104dbade2b89ae9d4343788a4e2c8935ee29c7d6e00d7146d2a076a3b30943",
+        "wall-iso": "280971192e1cf8883db0cf744b0e812a5d7c541906a3cca876da9eb8f50d8f56",
+        "play": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5",
+        "ramp-up": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d",
+        "look-wall": "4d679ff7cc0b276861a28c6487c03171f734606548d2b61f473cdbf382941bad",
+        "face-east": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d",
+        "ramp-down": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5",
+        "door-front": "b9b8207c96b4e166fd441496cede34489041e27d1bd8ac235eba4eb1820a1404",
+        "door-iso": "5d389a610829cb6b5ddf40795299f5cb02de7aebbcdce71454e115bfb5c84a0b",
+        "no-bar-front": "be9aa2b629c9c2b267ae8f1b3ac3608281f3e8c140707a69de5069895594831f",
+        "no-bar-iso": "d55278667cd5e20fa1014e39a4f526c47e414da1885f48d6bf977d3448b4721f",
+        "full-front": "a48ace7681551fbe596e1dc231fe49797294d4d8463045ecbc9de835462a3908",
+        "full-iso": "a7e3cbf063c7960fb5ab9317a3669736d219e819ca92d643fd693861a85bf50c",
+        "finish": "a7e3cbf063c7960fb5ab9317a3669736d219e819ca92d643fd693861a85bf50c"
+      },
+      "renderer": "gles2",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+      "turn_delta": 38000,
+      "actual_steps_sha256": "835c083787c9eb3aba693336674d0fdc45a44e24892f360c25fd2b50332a9074",
+      "actual_size": "1280x720",
+      "actual_scale": 1.0,
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0.5,-0.5,30",
+        "--grid",
+        "on"
+      ],
+      "unmodified_project_sha256": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "route_observations": [
+        {
+          "action": "play",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "db4cb65dc30e8b260d191558a9d2764e144f75ce73a1388ca1e87d95c819e3f0",
+          "scene_rgb_sha256": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5"
+        },
+        {
+          "action": "ramp-up",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "eb5365a66ecc9716dd36f9677236cdff9d8b77111e2a838450dc2ba917380e7c",
+          "scene_rgb_sha256": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d"
+        },
+        {
+          "action": "look-wall",
+          "actual_actor": [
+            2,
+            "South"
+          ],
+          "mode": "Playing",
+          "image_sha256": "c4b610c8a6d94621e834e96c8eea321582cde1a0b7f2ff05ddc13a109834fa45",
+          "scene_rgb_sha256": "4d679ff7cc0b276861a28c6487c03171f734606548d2b61f473cdbf382941bad"
+        },
+        {
+          "action": "face-east",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "eb5365a66ecc9716dd36f9677236cdff9d8b77111e2a838450dc2ba917380e7c",
+          "scene_rgb_sha256": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d"
+        },
+        {
+          "action": "ramp-down",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "db4cb65dc30e8b260d191558a9d2764e144f75ce73a1388ca1e87d95c819e3f0",
+          "scene_rgb_sha256": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5"
+        },
+        {
+          "action": "stop",
+          "actual_actor": null,
+          "mode": "Stopped",
+          "image_sha256": "b40ea71d07456119d102a29345f1547d9e6f76ebd536aaa558882a72d58994ba",
+          "scene_rgb_sha256": null
+        }
+      ]
+    },
+    {
+      "arm": "wall-cap-before-1280x720-1.5",
+      "actions": 22,
+      "model_rows": 23,
+      "editor": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "fixture": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "result": "4e6afc22896df32b39be7f58801513cf856e3bcc033594a4c4875cba5f4fbaa1",
+      "trace": "539a9d62050be9af78c01bfdec3dfd5f9961d9fbc9b29fc627c133285fa5ef13",
+      "models": "2559244b358c7da5349565cc0494088e4f0c95076e61b05bea84cd78371d730e",
+      "observations": "caa89cd66d875177f5ebc47d1428671f9565fd076138555ff97830000b297c01",
+      "scene_digests": {
+        "wall-front": "0536a791c98b83d7d06f2031904fcf7888e295845721b5157a778b18fc838dcf",
+        "wall-side": "2d90e19d95573035aa4e374b38ee390a8ecd95cbcc69cc405a8b26ae07b6f475",
+        "wall-iso": "8a10cf54d4ea3de63f5d9ad5ce7e10c623bbb51e801de480a1864ca3759dad87",
+        "play": "42614e4a45013b8c2e71af72d0480d44b305a63cabb8adf9a7ee5e973c241c6e",
+        "ramp-up": "819af647350b45aaa53f5737838f7020dd88122657f8cbd7c1d475cebcb7ec6d",
+        "look-wall": "d8d6c09443c06c90474656787638f7415ac63a96723fdb6c622ff40d8dc11e32",
+        "face-east": "819af647350b45aaa53f5737838f7020dd88122657f8cbd7c1d475cebcb7ec6d",
+        "ramp-down": "42614e4a45013b8c2e71af72d0480d44b305a63cabb8adf9a7ee5e973c241c6e",
+        "door-front": "7c3b36977c8514f37787da2e5f2c49f506b603eca688a5eb16e5048226e8d27b",
+        "door-iso": "a2007795c418da3f85e5468a1d832d6e172c81dac47193820e509d615ca4460c",
+        "no-bar-front": "6ca08e6b33699794f84ee42f034a5764b3a4df4c5c962ffe9388f14ed961ff4c",
+        "no-bar-iso": "1a8e9d86151b4e5053330236ad27408f00864bb7d95429dce9c6041413bf7642",
+        "full-front": "a0e2df46d12d2a2dd2d3931fed92a038638f2ca288e076b1715ef53acca45357",
+        "full-iso": "2bb4b5b4c48b98e8606cd406c15b6f43364b01d134600abe8a58ea95c9a8eb85",
+        "finish": "2bb4b5b4c48b98e8606cd406c15b6f43364b01d134600abe8a58ea95c9a8eb85"
+      },
+      "renderer": "gles2",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+      "turn_delta": 54000,
+      "actual_steps_sha256": "d89292009b7e5e51ccf1a460193f994b290fcf402b38eea57aab409718b586ce",
+      "actual_size": "1280x720",
+      "actual_scale": 1.5,
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0.5,-0.5,30",
+        "--grid",
+        "on"
+      ],
+      "unmodified_project_sha256": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "route_observations": [
+        {
+          "action": "play",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "b0b1df7cb50d873714635e6d680b3f0eb54dd700b34fe5af40dd78b7ef57f421",
+          "scene_rgb_sha256": "42614e4a45013b8c2e71af72d0480d44b305a63cabb8adf9a7ee5e973c241c6e"
+        },
+        {
+          "action": "ramp-up",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "4cfc7bbbdaf391607f7325a38a3892525e659ce6af88e27e505b8cca48a5230c",
+          "scene_rgb_sha256": "819af647350b45aaa53f5737838f7020dd88122657f8cbd7c1d475cebcb7ec6d"
+        },
+        {
+          "action": "look-wall",
+          "actual_actor": [
+            2,
+            "South"
+          ],
+          "mode": "Playing",
+          "image_sha256": "2bfe6cac657127b4c2b8f933a8eaebdc61c2443255dabbc960321e6ae9a1fbdc",
+          "scene_rgb_sha256": "d8d6c09443c06c90474656787638f7415ac63a96723fdb6c622ff40d8dc11e32"
+        },
+        {
+          "action": "face-east",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "4cfc7bbbdaf391607f7325a38a3892525e659ce6af88e27e505b8cca48a5230c",
+          "scene_rgb_sha256": "819af647350b45aaa53f5737838f7020dd88122657f8cbd7c1d475cebcb7ec6d"
+        },
+        {
+          "action": "ramp-down",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "b0b1df7cb50d873714635e6d680b3f0eb54dd700b34fe5af40dd78b7ef57f421",
+          "scene_rgb_sha256": "42614e4a45013b8c2e71af72d0480d44b305a63cabb8adf9a7ee5e973c241c6e"
+        },
+        {
+          "action": "stop",
+          "actual_actor": null,
+          "mode": "Stopped",
+          "image_sha256": "d087776ffcc34fcb93fe30688e9ae1702ccdf116104d7cd71ce319909677093e",
+          "scene_rgb_sha256": null
+        }
+      ]
+    },
+    {
+      "arm": "wall-cap-after-1280x720-1.5",
+      "actions": 22,
+      "model_rows": 23,
+      "editor": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+      "fixture": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "result": "ccead5703711c8b4a5c2427cd9017631ea65a8d68d7e91bc34f36806936a2210",
+      "trace": "bbbab1fff1f475efbebc0fb3bfc2707158d4482ee1d36915c8e5c0095e3dc3ea",
+      "models": "ab2669fb1203ded31707fc2ec42f5e3389cbe4fb8e847d61a06cc4f690c766f0",
+      "observations": "c690a6bf291924287720790d5b93116151079fa7420db09071c5d73715c14805",
+      "scene_digests": {
+        "wall-front": "a3209899c4815a04c6038158c5776932ec9a52e43a2c7cd2627efdec7677e40b",
+        "wall-side": "99bf2877da6c0451ce0c3cf9a4ac7cd72199a8c78597ffc9e7c8bea20a906c18",
+        "wall-iso": "6417b853a814932224d76978dcf89af708264e8d524d7565556dc3a254db3591",
+        "play": "42614e4a45013b8c2e71af72d0480d44b305a63cabb8adf9a7ee5e973c241c6e",
+        "ramp-up": "819af647350b45aaa53f5737838f7020dd88122657f8cbd7c1d475cebcb7ec6d",
+        "look-wall": "d8d6c09443c06c90474656787638f7415ac63a96723fdb6c622ff40d8dc11e32",
+        "face-east": "819af647350b45aaa53f5737838f7020dd88122657f8cbd7c1d475cebcb7ec6d",
+        "ramp-down": "42614e4a45013b8c2e71af72d0480d44b305a63cabb8adf9a7ee5e973c241c6e",
+        "door-front": "43e0ecf30efdcacceb27f35de4fe92a891ff4d18fe60d3cae845c852494004aa",
+        "door-iso": "be4f60d1be2e0aa2e2641a628c4f7b43e9ac0747312e7745e989961b5c573af0",
+        "no-bar-front": "1ae4736c0490ae4a155915d09348924d71346b08985c3ce31a9b9d7ff921a372",
+        "no-bar-iso": "8e24cb7fdff0208ebcfa3ce9cce4438c615c4a0df35e637798a23134adaffada",
+        "full-front": "a0e2df46d12d2a2dd2d3931fed92a038638f2ca288e076b1715ef53acca45357",
+        "full-iso": "2bb4b5b4c48b98e8606cd406c15b6f43364b01d134600abe8a58ea95c9a8eb85",
+        "finish": "2bb4b5b4c48b98e8606cd406c15b6f43364b01d134600abe8a58ea95c9a8eb85"
+      },
+      "renderer": "gles2",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+      "turn_delta": 54000,
+      "actual_steps_sha256": "d89292009b7e5e51ccf1a460193f994b290fcf402b38eea57aab409718b586ce",
+      "actual_size": "1280x720",
+      "actual_scale": 1.5,
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0.5,-0.5,30",
+        "--grid",
+        "on"
+      ],
+      "unmodified_project_sha256": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "route_observations": [
+        {
+          "action": "play",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "b0b1df7cb50d873714635e6d680b3f0eb54dd700b34fe5af40dd78b7ef57f421",
+          "scene_rgb_sha256": "42614e4a45013b8c2e71af72d0480d44b305a63cabb8adf9a7ee5e973c241c6e"
+        },
+        {
+          "action": "ramp-up",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "4cfc7bbbdaf391607f7325a38a3892525e659ce6af88e27e505b8cca48a5230c",
+          "scene_rgb_sha256": "819af647350b45aaa53f5737838f7020dd88122657f8cbd7c1d475cebcb7ec6d"
+        },
+        {
+          "action": "look-wall",
+          "actual_actor": [
+            2,
+            "South"
+          ],
+          "mode": "Playing",
+          "image_sha256": "2bfe6cac657127b4c2b8f933a8eaebdc61c2443255dabbc960321e6ae9a1fbdc",
+          "scene_rgb_sha256": "d8d6c09443c06c90474656787638f7415ac63a96723fdb6c622ff40d8dc11e32"
+        },
+        {
+          "action": "face-east",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "4cfc7bbbdaf391607f7325a38a3892525e659ce6af88e27e505b8cca48a5230c",
+          "scene_rgb_sha256": "819af647350b45aaa53f5737838f7020dd88122657f8cbd7c1d475cebcb7ec6d"
+        },
+        {
+          "action": "ramp-down",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "b0b1df7cb50d873714635e6d680b3f0eb54dd700b34fe5af40dd78b7ef57f421",
+          "scene_rgb_sha256": "42614e4a45013b8c2e71af72d0480d44b305a63cabb8adf9a7ee5e973c241c6e"
+        },
+        {
+          "action": "stop",
+          "actual_actor": null,
+          "mode": "Stopped",
+          "image_sha256": "d087776ffcc34fcb93fe30688e9ae1702ccdf116104d7cd71ce319909677093e",
+          "scene_rgb_sha256": null
+        }
+      ]
+    },
+    {
+      "arm": "wall-cap-before-1366x768-1",
+      "actions": 22,
+      "model_rows": 23,
+      "editor": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "fixture": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "result": "ab064f6c9a853534d2baf286fddfb0d524f056221ab50efcbd1934acd56d33ce",
+      "trace": "8896533802e5422541c4277527cfd5404ab2e7ad7fbdf83dddfff980f1b7055b",
+      "models": "3370bb2f9db5f9b39a9c811fea86742a0647eab1ffaee90d7b1693fe03a5af40",
+      "observations": "2fc6925ac0956105f5b1dcb672b38ffb97188cc07bd0ec6709123954194f4f80",
+      "scene_digests": {
+        "wall-front": "b0d6b091b3bbfb58e1c36527a0db23a0481bbee62b8460234182cee150871154",
+        "wall-side": "44624c1a3302586dcea19a0f02e59e5a514325a5a0db26f8ecafe7add8a44de6",
+        "wall-iso": "754efc45184b4d2d7058153abcce46e49a7c50706a28818c01f10a90090954b9",
+        "play": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5",
+        "ramp-up": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d",
+        "look-wall": "4d679ff7cc0b276861a28c6487c03171f734606548d2b61f473cdbf382941bad",
+        "face-east": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d",
+        "ramp-down": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5",
+        "door-front": "ae83ae73815b96c2d861bce2d6228e7945a14135af4343cb4a4eef3549073c4e",
+        "door-iso": "0576c4793b726cb8780e71ead40be5a195c26b8f0172d99fb4a9cf25d508ed94",
+        "no-bar-front": "632e9f37c68d77b61e18e935de1d7a865f6ed7f8a6e8bca5b1bb34205f8de3e7",
+        "no-bar-iso": "a76c3881a54322ac43f52de102ffc6adf73e4f1189fb3757878228192db87dab",
+        "full-front": "c49228d358ebe011ea4b7aa9cc6f174fe1a56215d4599298f8c05e3a072d2d7b",
+        "full-iso": "20a8f333a4e78e37b459886b1ee1707b15d1a5888f3f66b88f2fdf9afed7c135",
+        "finish": "20a8f333a4e78e37b459886b1ee1707b15d1a5888f3f66b88f2fdf9afed7c135"
+      },
+      "renderer": "gles2",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+      "turn_delta": 38000,
+      "actual_steps_sha256": "d89292009b7e5e51ccf1a460193f994b290fcf402b38eea57aab409718b586ce",
+      "actual_size": "1366x768",
+      "actual_scale": 1.0,
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0.5,-0.5,30",
+        "--grid",
+        "on"
+      ],
+      "unmodified_project_sha256": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "route_observations": [
+        {
+          "action": "play",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "a63d3fbb14150fc11b657e579da2fcc5cbc64a2665c0b29c00e61d61e5dfb8c6",
+          "scene_rgb_sha256": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5"
+        },
+        {
+          "action": "ramp-up",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "da744737727392bfd59287edc560a941a256a5f9b29edd7e1de3b5295e04b814",
+          "scene_rgb_sha256": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d"
+        },
+        {
+          "action": "look-wall",
+          "actual_actor": [
+            2,
+            "South"
+          ],
+          "mode": "Playing",
+          "image_sha256": "6a9494abffe9442b186ece28fa7988714109e5f6d1a617babcb75e99e0b50c6f",
+          "scene_rgb_sha256": "4d679ff7cc0b276861a28c6487c03171f734606548d2b61f473cdbf382941bad"
+        },
+        {
+          "action": "face-east",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "da744737727392bfd59287edc560a941a256a5f9b29edd7e1de3b5295e04b814",
+          "scene_rgb_sha256": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d"
+        },
+        {
+          "action": "ramp-down",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "a63d3fbb14150fc11b657e579da2fcc5cbc64a2665c0b29c00e61d61e5dfb8c6",
+          "scene_rgb_sha256": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5"
+        },
+        {
+          "action": "stop",
+          "actual_actor": null,
+          "mode": "Stopped",
+          "image_sha256": "7862c08212277794ff52124d6ecb385a6207882410bf069ee1fc034373ba64c5",
+          "scene_rgb_sha256": null
+        }
+      ]
+    },
+    {
+      "arm": "wall-cap-after-1366x768-1",
+      "actions": 22,
+      "model_rows": 23,
+      "editor": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+      "fixture": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "result": "d595c55678b35d5ad99cf7795247aa04e99a7839e0b5984ffe6737c0fd9ef79d",
+      "trace": "6804b6d7f05264d2e23d83549d9496a1ab53e39a6bcf5466706400a60991abd2",
+      "models": "a092c5aa372cf2a085d0d653bed39291c635baf88d34440499569b1f1c801c33",
+      "observations": "d8ee270f61eabe79304b9f636a35d106063ceacf5641bd3dbe287a54fd5d9283",
+      "scene_digests": {
+        "wall-front": "b2985a62dc97bdbd6b5d32b60e011229f79517c068bb7cfcd277cb8170d162ba",
+        "wall-side": "02d15b7ddecce27bfb9572b3753ad7b10c94fa2a9518d3b2426845c2b05b59a2",
+        "wall-iso": "b799d84fbc2ff5f381d239c5e41f9564d7a00156e2ecdb95b87da5aad8c387c2",
+        "play": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5",
+        "ramp-up": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d",
+        "look-wall": "4d679ff7cc0b276861a28c6487c03171f734606548d2b61f473cdbf382941bad",
+        "face-east": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d",
+        "ramp-down": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5",
+        "door-front": "9987da442d9c3b84c6e1ab135f5d394946acdcd9692fa17b7ab94fcb773e1478",
+        "door-iso": "3fdb28b876c2662d889afc2649aac2a19de99629d6f051c45f536b336bcca6b6",
+        "no-bar-front": "70fbd93a4ff57523b4c6c689b93b094cde6e21aa50da37136ca1880f15b328c4",
+        "no-bar-iso": "26eb5ee67495a983bd1ce69088c65e7636642f4101616e3c577ecfe3db323d18",
+        "full-front": "c49228d358ebe011ea4b7aa9cc6f174fe1a56215d4599298f8c05e3a072d2d7b",
+        "full-iso": "20a8f333a4e78e37b459886b1ee1707b15d1a5888f3f66b88f2fdf9afed7c135",
+        "finish": "20a8f333a4e78e37b459886b1ee1707b15d1a5888f3f66b88f2fdf9afed7c135"
+      },
+      "renderer": "gles2",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+      "turn_delta": 38000,
+      "actual_steps_sha256": "d89292009b7e5e51ccf1a460193f994b290fcf402b38eea57aab409718b586ce",
+      "actual_size": "1366x768",
+      "actual_scale": 1.0,
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0.5,-0.5,30",
+        "--grid",
+        "on"
+      ],
+      "unmodified_project_sha256": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "route_observations": [
+        {
+          "action": "play",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "a63d3fbb14150fc11b657e579da2fcc5cbc64a2665c0b29c00e61d61e5dfb8c6",
+          "scene_rgb_sha256": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5"
+        },
+        {
+          "action": "ramp-up",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "da744737727392bfd59287edc560a941a256a5f9b29edd7e1de3b5295e04b814",
+          "scene_rgb_sha256": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d"
+        },
+        {
+          "action": "look-wall",
+          "actual_actor": [
+            2,
+            "South"
+          ],
+          "mode": "Playing",
+          "image_sha256": "6a9494abffe9442b186ece28fa7988714109e5f6d1a617babcb75e99e0b50c6f",
+          "scene_rgb_sha256": "4d679ff7cc0b276861a28c6487c03171f734606548d2b61f473cdbf382941bad"
+        },
+        {
+          "action": "face-east",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "da744737727392bfd59287edc560a941a256a5f9b29edd7e1de3b5295e04b814",
+          "scene_rgb_sha256": "a0c71164ef9d4bf9b9f3e0bae1cdd57ab74f80be57dbd9f16310abc2d6115e3d"
+        },
+        {
+          "action": "ramp-down",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "a63d3fbb14150fc11b657e579da2fcc5cbc64a2665c0b29c00e61d61e5dfb8c6",
+          "scene_rgb_sha256": "a44728ed64c36b5d8b9e000e5818262d01950778b7a17663f858c579d6d651d5"
+        },
+        {
+          "action": "stop",
+          "actual_actor": null,
+          "mode": "Stopped",
+          "image_sha256": "7862c08212277794ff52124d6ecb385a6207882410bf069ee1fc034373ba64c5",
+          "scene_rgb_sha256": null
+        }
+      ]
+    },
+    {
+      "arm": "wall-cap-before-1366x768-1.5",
+      "actions": 22,
+      "model_rows": 23,
+      "editor": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "fixture": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "result": "8b168456f40e2459b6ca9947023ae75f3ff9c6865674ad7af12b3ad28851ca5d",
+      "trace": "bf3388caf0e2900b5ce6cdc42d2be6a58ed6eb84313cc557c9cb94c221c57001",
+      "models": "cb46f75338ba3c3d99b089971b3978993151f0a1ca4b0e16aca2cbcf2aeba249",
+      "observations": "6979bfbcb27832a4f9367edb8a4010333b2fad4ae5586d9df233b09a47fb100b",
+      "scene_digests": {
+        "wall-front": "78a5902e2c3e1621e1858b112ec3169ef05bc382a0f6fff3d2f26c283695e3f7",
+        "wall-side": "a6d477baeb2422fdfd7914e050ee9a6b8a3aab86e09c1e14398b414f3a3d6a38",
+        "wall-iso": "f4ced791f9307c82ae78d12bf9473f0ecb90a71aa3144451a57d0d02bc6da67b",
+        "play": "595bf9d3ece16848a13e2b7c3ba960a91b873ee98c1822db943fb34aa07683d3",
+        "ramp-up": "b25ffd3b495be7d37a96bae83bcc06fbb8faaa46e8478fbe61c37168f3b1f1d3",
+        "look-wall": "9849365a3a21de75bb268ae7ec9571389d1644ea29d92fba0d147b8bcef8b61b",
+        "face-east": "b25ffd3b495be7d37a96bae83bcc06fbb8faaa46e8478fbe61c37168f3b1f1d3",
+        "ramp-down": "595bf9d3ece16848a13e2b7c3ba960a91b873ee98c1822db943fb34aa07683d3",
+        "door-front": "4b0ec02ddc21850078815c6c24dac6e56fdf6b331807132e32b1f41c54aa47d8",
+        "door-iso": "d1d0adbc860213f267201a16430e2e494606bf4840da36ab085dffe21a96fbf6",
+        "no-bar-front": "83f88c1e427f0d3153fdb26a41a688c20e752f0d61138dab6058861304f3b499",
+        "no-bar-iso": "1c4b9a734c641ecb6d743d6820fd324bff3ae02c468560437a0cded7a94f962e",
+        "full-front": "b9c68de224d8cbb02a7a0267616b4e739024fcd84375a9628ba116e964c17d29",
+        "full-iso": "2b9928f6cb096f5bbd57dd49dd2d16b4e450ae0f1e33e61936f0066c3b9bedcc",
+        "finish": "2b9928f6cb096f5bbd57dd49dd2d16b4e450ae0f1e33e61936f0066c3b9bedcc"
+      },
+      "renderer": "gles2",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+      "turn_delta": 61200,
+      "actual_steps_sha256": "d1faea2185d9a5daa7b0a0c310b3fee07b75c5e1d3b8dddf0e3d668757e36dce",
+      "actual_size": "1366x768",
+      "actual_scale": 1.5,
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0.5,-0.5,30",
+        "--grid",
+        "on"
+      ],
+      "unmodified_project_sha256": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "route_observations": [
+        {
+          "action": "play",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "6891e9ae858affbc2572649999320953dcb77511b83be753118d9781611d1181",
+          "scene_rgb_sha256": "595bf9d3ece16848a13e2b7c3ba960a91b873ee98c1822db943fb34aa07683d3"
+        },
+        {
+          "action": "ramp-up",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "264fd77c72f89155fc3785b6078646715082c0ad89299508d891c3b10403d7b2",
+          "scene_rgb_sha256": "b25ffd3b495be7d37a96bae83bcc06fbb8faaa46e8478fbe61c37168f3b1f1d3"
+        },
+        {
+          "action": "look-wall",
+          "actual_actor": [
+            2,
+            "South"
+          ],
+          "mode": "Playing",
+          "image_sha256": "294404dedb66b51cf18493f6ebcd568500c2ca5019090bf07bb800c7dcb461ec",
+          "scene_rgb_sha256": "9849365a3a21de75bb268ae7ec9571389d1644ea29d92fba0d147b8bcef8b61b"
+        },
+        {
+          "action": "face-east",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "264fd77c72f89155fc3785b6078646715082c0ad89299508d891c3b10403d7b2",
+          "scene_rgb_sha256": "b25ffd3b495be7d37a96bae83bcc06fbb8faaa46e8478fbe61c37168f3b1f1d3"
+        },
+        {
+          "action": "ramp-down",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "6891e9ae858affbc2572649999320953dcb77511b83be753118d9781611d1181",
+          "scene_rgb_sha256": "595bf9d3ece16848a13e2b7c3ba960a91b873ee98c1822db943fb34aa07683d3"
+        },
+        {
+          "action": "stop",
+          "actual_actor": null,
+          "mode": "Stopped",
+          "image_sha256": "620e6dfe8e9dbdd835c4b27c42f7534fe39c3569003bcfde0426c28cb53abbaf",
+          "scene_rgb_sha256": null
+        }
+      ]
+    },
+    {
+      "arm": "wall-cap-after-1366x768-1.5",
+      "actions": 22,
+      "model_rows": 23,
+      "editor": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+      "fixture": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "result": "6b2b789f6a865ad81019b9a3a4c816614df495e14fc368a0846182f306ad4e68",
+      "trace": "19c886e15110d71d455731cb27210cfd8378a42d347d9349cef399f97627562f",
+      "models": "b503f8d54572d2ee80e121ff84f696f92ace7231ee837bfbd73fb7f9cf57f4eb",
+      "observations": "0c6d110ce0836fef1b33aedbfe9418b1807e3bd565d550d8c274ca13acb7f26f",
+      "scene_digests": {
+        "wall-front": "64e3cfb7ce2b4d659e5c10e1038719f4e9be26163ec5b5b51830b4289c37d6b1",
+        "wall-side": "81b99c1716ae24c0f2cd07dc4a761210a4c353588231b5f8fd7d1f47cf5acac4",
+        "wall-iso": "122c548190dd675bcc469cfbde87aa9107bdf913080cad1608e5734b19ddfab1",
+        "play": "595bf9d3ece16848a13e2b7c3ba960a91b873ee98c1822db943fb34aa07683d3",
+        "ramp-up": "b25ffd3b495be7d37a96bae83bcc06fbb8faaa46e8478fbe61c37168f3b1f1d3",
+        "look-wall": "9849365a3a21de75bb268ae7ec9571389d1644ea29d92fba0d147b8bcef8b61b",
+        "face-east": "b25ffd3b495be7d37a96bae83bcc06fbb8faaa46e8478fbe61c37168f3b1f1d3",
+        "ramp-down": "595bf9d3ece16848a13e2b7c3ba960a91b873ee98c1822db943fb34aa07683d3",
+        "door-front": "e7726afd58c15ef08c4944e255eadcf7c307ebf9261ec957146722f3510c97cb",
+        "door-iso": "515ee71a0f40959a6079d506e15aacbe095a6e32b19037558e06f90dbc4778e3",
+        "no-bar-front": "d1b61ed62e959fdfa0439b1ca29441efe9a2e2a56eac7d592200a6f30761fc95",
+        "no-bar-iso": "ca0e7a26f41574deb3e7fae8b60715976dcb321c4b35bd6bf6031ecc608b65ab",
+        "full-front": "b9c68de224d8cbb02a7a0267616b4e739024fcd84375a9628ba116e964c17d29",
+        "full-iso": "2b9928f6cb096f5bbd57dd49dd2d16b4e450ae0f1e33e61936f0066c3b9bedcc",
+        "finish": "2b9928f6cb096f5bbd57dd49dd2d16b4e450ae0f1e33e61936f0066c3b9bedcc"
+      },
+      "renderer": "gles2",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+      "turn_delta": 61200,
+      "actual_steps_sha256": "d1faea2185d9a5daa7b0a0c310b3fee07b75c5e1d3b8dddf0e3d668757e36dce",
+      "actual_size": "1366x768",
+      "actual_scale": 1.5,
+      "editor_args": [
+        "--map",
+        "1",
+        "--elevation",
+        "0",
+        "--view",
+        "0.5,-0.5,30",
+        "--grid",
+        "on"
+      ],
+      "unmodified_project_sha256": "b0874c3a65b986ce71ff80a277b4fa1422d4bdf6224f1e6e27a7c05597d3fa28",
+      "route_observations": [
+        {
+          "action": "play",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "6891e9ae858affbc2572649999320953dcb77511b83be753118d9781611d1181",
+          "scene_rgb_sha256": "595bf9d3ece16848a13e2b7c3ba960a91b873ee98c1822db943fb34aa07683d3"
+        },
+        {
+          "action": "ramp-up",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "264fd77c72f89155fc3785b6078646715082c0ad89299508d891c3b10403d7b2",
+          "scene_rgb_sha256": "b25ffd3b495be7d37a96bae83bcc06fbb8faaa46e8478fbe61c37168f3b1f1d3"
+        },
+        {
+          "action": "look-wall",
+          "actual_actor": [
+            2,
+            "South"
+          ],
+          "mode": "Playing",
+          "image_sha256": "294404dedb66b51cf18493f6ebcd568500c2ca5019090bf07bb800c7dcb461ec",
+          "scene_rgb_sha256": "9849365a3a21de75bb268ae7ec9571389d1644ea29d92fba0d147b8bcef8b61b"
+        },
+        {
+          "action": "face-east",
+          "actual_actor": [
+            2,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "264fd77c72f89155fc3785b6078646715082c0ad89299508d891c3b10403d7b2",
+          "scene_rgb_sha256": "b25ffd3b495be7d37a96bae83bcc06fbb8faaa46e8478fbe61c37168f3b1f1d3"
+        },
+        {
+          "action": "ramp-down",
+          "actual_actor": [
+            1,
+            "East"
+          ],
+          "mode": "Playing",
+          "image_sha256": "6891e9ae858affbc2572649999320953dcb77511b83be753118d9781611d1181",
+          "scene_rgb_sha256": "595bf9d3ece16848a13e2b7c3ba960a91b873ee98c1822db943fb34aa07683d3"
+        },
+        {
+          "action": "stop",
+          "actual_actor": null,
+          "mode": "Stopped",
+          "image_sha256": "620e6dfe8e9dbdd835c4b27c42f7534fe39c3569003bcfde0426c28cb53abbaf",
+          "scene_rgb_sha256": null
+        }
+      ]
+    }
+  ],
+  "aggregate_raw_sha256": "c9b4b2ee1101e0b4e2055eb658460bae5a8f6f30f31e6b414b333ce1e5950029",
+  "total_arms": 8,
+  "total_packets": 176,
+  "total_model_rows": 184,
+  "same_per_role_model": true,
+  "equal_scene_hashes_all_pairs": [
+    "full-front",
+    "full-iso",
+    "play",
+    "ramp-up",
+    "look-wall",
+    "face-east",
+    "ramp-down"
+  ],
+  "stock_last": {
+    "result": {
+      "status": "passed",
+      "step": "5-preview",
+      "reason": null,
+      "editor_sha256": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+      "project_sha256": "bc371291ea7f15b8fb663cd1592f52addc1b7a40c97a62eb67b9e021aa66f6c7",
+      "size": "1280x720",
+      "scale": 1,
+      "renderer": "gles2",
+      "editor_args": [],
+      "steps_sha256": null,
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3"
+    },
+    "result_sha256": "497140a10f347fabfdcda5417c94f86d579406c626ed6876f6c5967d552963f1",
+    "trace_sha256": "118fbb147424bb93815920928e214b390546d3bbef06867fc065d9e57996b035",
+    "samples": [
+      {
+        "key": "Up",
+        "taken": 38,
+        "blank": 0
+      },
+      {
+        "key": "Right",
+        "taken": 38,
+        "blank": 0
+      }
+    ],
+    "output_project_sha256": "c42eecf1b08badc2d4096508e97bfc41c9e9e1de4bc8b07fd0a15f20aff09282",
+    "exact_model_change": {
+      "maps": 1,
+      "added_floor_id": 291,
+      "record": {
+        "x": 79,
+        "z": 1,
+        "level_tenths": 0
+      },
+      "node_allocator": [
+        290,
+        291
+      ],
+      "other_data_unchanged": true
+    }
+  }
+}
