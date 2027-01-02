@@ -42,6 +42,7 @@ pub(crate) struct Diagnostics {
     hidden: BTreeSet<Kind>,
     markers: overlays::Markers,
     pub(crate) show_links: bool,
+    show_physical_verdicts: bool,
     links: Option<overlays::Links>,
 }
 
@@ -60,6 +61,7 @@ impl Default for Diagnostics {
             hidden: BTreeSet::new(),
             markers: overlays::Markers::default(),
             show_links: false,
+            show_physical_verdicts: false,
             links: None,
         }
     }
@@ -181,6 +183,15 @@ impl Diagnostics {
             ui.menu_button("Overlays", |ui| {
                 ui.checkbox(&mut self.show_links, "Links")
                     .on_hover_text("Links touching this elevation. Cyan lines connect neighbours. Violet arrows show portals. A link need not be passable.");
+                ui.add_enabled_ui(self.show_links, |ui| {
+                    ui.checkbox(&mut self.show_physical_verdicts, "Physical verdicts")
+                        .on_hover_text("Show the compiled clearance of ordinary neighbour links, not permission or route selection.");
+                    if self.show_physical_verdicts {
+                        ui.label("Solid: all clear\nDashed: all blocked\nDash-dot: mixed\nDotted: unknown");
+                        ui.label("×N: stacked pairs.\nBoth directions count.\nZoom in for short links and counts.");
+                        ui.label("Physical only, not permission.\nNo line does not mean clear.\nPortals stay violet.");
+                    }
+                });
                 ui.separator();
                 ui.checkbox(&mut self.show_markers, "Markers")
                     .on_hover_text("Show problems from the filtered list on the map.");

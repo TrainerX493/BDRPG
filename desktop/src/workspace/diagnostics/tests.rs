@@ -416,3 +416,274 @@ fn filtering_keeps_the_diagnosis_and_a_map_switch_never_reuses_its_row_number() 
     h.run();
     assert!(h.state().canvas.diagnostics.selected().is_none());
 }
+
+/// Clear east, three mixed north destinations, a narrow blocked doorway
+/// elsewhere, a wall (no ordinary link) and an authored portal.
+pub(super) fn verdict_fixture() -> Dungeon {
+    use bdrpg::dungeon::{Boundary, BoundaryKind, Transition, TransitionKind};
+    use bdrpg::metrics::Dimensions;
+
+    Dungeon::default()
+        .edited(&[
+            Edit::SetDimensions(Dimensions {
+                body_height_mm: 500,
+                eye_mm: 400,
+                door_width_mm: 499,
+                ..Dimensions::default()
+            }),
+            Edit::Paint(NodeId(1), Cell::new(0, 0, 0)),
+            Edit::Paint(NodeId(2), Cell::new(0, -1, 4)),
+            Edit::Paint(NodeId(100), Cell::new(0, -1, -4)),
+            Edit::Paint(NodeId(101), Cell::new(0, -1, -3)),
+            Edit::Paint(NodeId(50), Cell::new(1, 0, 0)),
+            Edit::Paint(NodeId(200), Cell::new(3, 2, 0)),
+            Edit::Paint(NodeId(201), Cell::new(4, 2, 0)),
+            Edit::SetBoundary(
+                NodeId(200),
+                Side::East,
+                Boundary {
+                    id: BoundaryId(57),
+                    kind: BoundaryKind::Door,
+                },
+            ),
+            Edit::Paint(NodeId(202), Cell::new(6, 2, 0)),
+            Edit::Paint(NodeId(203), Cell::new(7, 2, 0)),
+            Edit::SetBoundary(
+                NodeId(202),
+                Side::East,
+                Boundary {
+                    id: BoundaryId(58),
+                    kind: BoundaryKind::Wall,
+                },
+            ),
+            Edit::AddTransition(Transition {
+                id: TransitionId(61),
+                from: NodeId(50),
+                to: NodeId(201),
+                kind: TransitionKind::Portal,
+            }),
+            Edit::SetStart(Some(NodeId(1))),
+        ])
+        .unwrap()
+}
+
+fn link_strokes(h: &App) -> Vec<([Pos2; 2], egui::Stroke)> {
+    h.output()
+        .shapes
+        .iter()
+        .filter_map(|s| match &s.shape {
+            egui::Shape::LineSegment { points, stroke }
+                if [overlays::GENERATED, overlays::AMBER, overlays::AUTHORED]
+                    .contains(&stroke.color) =>
+            {
+                Some((*points, *stroke))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn along(h: &App, [a, b]: [(f32, f32); 2]) -> Vec<egui::Stroke> {
+    let a = point(h, a.0, a.1);
+    let b = point(h, b.0, b.1);
+    let d = b - a;
+    let on = |p: Pos2| {
+        let delta = p - a;
+        let t = delta.dot(d) / d.length_sq();
+        (-0.001..=1.001).contains(&t) && (delta - d * t).length() < 0.05
+    };
+    link_strokes(h)
+        .into_iter()
+        .filter_map(|(ends, stroke)| {
+            (stroke.color != overlays::AUTHORED && ends.into_iter().all(on)).then_some(stroke)
+        })
+        .collect()
+}
+
+fn stack_badge(h: &App) -> bool {
+    h.output().shapes.iter().any(|shape| {
+        matches!(
+            &shape.shape,
+            egui::Shape::Text(text) if text.galley.job.text == "×3"
+        )
+    })
+}
+
+#[test]
+fn physical_verdicts_switch_patterns_without_changing_ports_or_map() {
+    let root = tempfile::tempdir().unwrap();
+    let map = verdict_fixture();
+    for size in [vec2(1280., 720.), vec2(1366., 768.)] {
+        for scale in [1., 1.5] {
+            let mut h = app(&root, map.clone(), size, scale);
+            h.state_mut().canvas.set_view(View::new(vec2(3.5, 1.), 32.));
+            h.run();
+            let mixed = [(0.5, -0.5), (0.5, 0.5)];
+            let clear = [(0.5, 0.5), (1.5, 0.5)];
+            let blocked = [(3.5, 2.5), (4.5, 2.5)];
+            let wall = [(6.5, 2.5), (7.5, 2.5)];
+            assert!(!h.state().canvas.diagnostics.show_physical_verdicts);
+            toggle(&mut h, "Markers");
+            toggle(&mut h, "Links");
+            let before = link_strokes(&h);
+            let portal = |h: &App| {
+                link_strokes(h)
+                    .into_iter()
+                    .filter(|(_, stroke)| stroke.color == overlays::AUTHORED)
+                    .collect::<Vec<_>>()
+            };
+            let portal_before = portal(&h);
+            assert!(!portal_before.is_empty());
+            assert_eq!(
+                along(&h, mixed),
+                [egui::Stroke::new(1.3, overlays::GENERATED); 3]
+            );
+            assert_eq!(
+                along(&h, clear),
+                [egui::Stroke::new(1.3, overlays::GENERATED)]
+            );
+            assert_eq!(
+                along(&h, blocked),
+                [egui::Stroke::new(1.3, overlays::GENERATED)]
+            );
+            assert!(along(&h, wall).is_empty());
+
+            let original = &h.state().session;
+            let brush = original.tool;
+            let layer = original.elevation;
+            toggle(&mut h, "Physical verdicts");
+            assert!(h.state().canvas.diagnostics.show_physical_verdicts);
+            h.get_by_label("Overlays").click();
+            h.run();
+            let legend = "Solid: all clear\nDashed: all blocked\nDash-dot: mixed\nDotted: unknown";
+            assert!(h.query(By::new().role(Role::Label).value(legend)).is_some());
+            h.key_press(egui::Key::Escape);
+            h.run();
+            assert_eq!(
+                along(&h, clear),
+                [egui::Stroke::new(1.8, overlays::GENERATED)]
+            );
+            assert_eq!(
+                along(&h, blocked),
+                [egui::Stroke::new(1.8, overlays::AMBER); 4]
+            );
+            assert_eq!(
+                along(&h, mixed),
+                [
+                    egui::Stroke::new(1.8, overlays::GENERATED),
+                    egui::Stroke::new(1.8, overlays::AMBER),
+                    egui::Stroke::new(1.8, overlays::GENERATED),
+                    egui::Stroke::new(1.8, overlays::AMBER),
+                ]
+            );
+            assert!(stack_badge(&h));
+            assert!(along(&h, wall).is_empty());
+            assert_eq!(portal(&h), portal_before);
+            toggle(&mut h, "Physical verdicts");
+            assert_eq!(link_strokes(&h), before);
+            assert!(!stack_badge(&h));
+            let e = h.state();
+            assert_eq!(e.session.map().dungeon(), &map);
+            assert_eq!(
+                (e.session.tool, e.session.elevation, e.session.revision()),
+                (brush, layer, 0)
+            );
+            assert!(!e.session.unsaved() && !e.session.can_undo() && !e.session.can_redo());
+
+            // The coloured overlay never owns ordinary Map View clicks.
+            toggle(&mut h, "Physical verdicts");
+            h.get_by_role_and_label(Role::Button, "Pointer").click();
+            h.run();
+            let at = point(&h, 1.5, 0.5);
+            click(&mut h, at);
+            let e = h.state();
+            assert_eq!(
+                e.canvas.inspection.current(&e.session),
+                Some(Target::Tile(NodeId(50)))
+            );
+            assert_eq!(e.session.revision(), 0);
+            h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::E);
+            h.run();
+            let at = point(&h, 1.5, 0.5);
+            click(&mut h, at);
+            let e = h.state();
+            assert!(!e.session.map().dungeon().floors().contains_key(&NodeId(50)));
+            assert_eq!(e.session.revision(), 1);
+            assert!(e.session.can_undo());
+            assert!(along(&h, clear).is_empty());
+        }
+    }
+}
+
+#[test]
+fn physical_verdicts_refresh_after_level_edit_undo_and_project_replacement() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = app(&root, verdict_fixture(), vec2(1366., 768.), 1.);
+    let initial_view = View::new(vec2(3.5, 1.), 32.);
+    h.state_mut().canvas.set_view(initial_view);
+    h.run();
+    let mixed = [(0.5, -0.5), (0.5, 0.5)];
+    let blocked = [(3.5, 2.5), (4.5, 2.5)];
+    toggle(&mut h, "Markers");
+    toggle(&mut h, "Links");
+    toggle(&mut h, "Physical verdicts");
+    assert!(stack_badge(&h));
+
+    h.state_mut().session.elevation = Elevation::from_level(4);
+    h.run();
+    assert!(!stack_badge(&h));
+    assert_eq!(
+        along(&h, mixed),
+        [egui::Stroke::new(1.8, overlays::GENERATED)]
+    );
+    assert!(along(&h, blocked).is_empty());
+    h.state_mut().session.elevation = Elevation::from_level(0);
+    h.run();
+    assert!(stack_badge(&h));
+    assert_eq!(
+        along(&h, blocked),
+        [egui::Stroke::new(1.8, overlays::AMBER); 4]
+    );
+
+    let s = &mut h.state_mut().session;
+    s.tool = editor_model::Tool::Clear;
+    s.begin_stroke((4., 2.5));
+    assert!(s.finish_stroke().unwrap());
+    h.run();
+    assert_eq!(
+        along(&h, blocked),
+        [egui::Stroke::new(1.8, overlays::GENERATED)]
+    );
+    assert!(h.state_mut().session.undo());
+    h.run();
+    assert_eq!(
+        along(&h, blocked),
+        [egui::Stroke::new(1.8, overlays::AMBER); 4]
+    );
+    assert!(h.state_mut().session.redo());
+    h.run();
+    assert_eq!(
+        along(&h, blocked),
+        [egui::Stroke::new(1.8, overlays::GENERATED)]
+    );
+
+    h.state_mut().open_from_list(MapId(2));
+    h.run();
+    assert!(link_strokes(&h).is_empty());
+    assert!(!stack_badge(&h));
+    h.state_mut().open_from_list(MapId(1));
+    h.state_mut().canvas.set_view(initial_view);
+    h.run();
+    assert!(stack_badge(&h));
+    let replacement = tempfile::tempdir().unwrap();
+    let mut project = Project::default();
+    project.add_map("Other".into(), Dungeon::default()).unwrap();
+    project.save(replacement.path()).unwrap();
+    let session = Session::open(replacement.path(), None).unwrap();
+    h.state_mut().replace_session(session);
+    h.run();
+    assert!(link_strokes(&h).is_empty());
+    assert!(!h.state().canvas.diagnostics.show_physical_verdicts);
+    assert!(!h.state().canvas.diagnostics.show_links);
+    assert_eq!(h.state().session.revision(), 0);
+}
