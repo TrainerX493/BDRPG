@@ -1,0 +1,489 @@
+{
+  "builds": {
+    "before": {
+      "bytes": 102193800,
+      "commit": "4f3c4ab9a599585914586074cfecf621a0c99fc6",
+      "normal_CACHEDIR_TAG": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "sha256": "20dd4be99c5cfba632b149b7a12caf5208e16cafab68fe44f6489ae2f0fcc7de",
+      "source_stamp_sha256": [
+        "056a9718e05d5783a3a0f71f8a65728fe8f1ea7f8303dd7be9dad82174da36c7"
+      ],
+      "tree": "0fa952d34da0ac24d856fd8634a019c990a52532"
+    },
+    "candidate": {
+      "bytes": 102212448,
+      "commit": "2577b4c13bfbd67c7c4d9c6bd50b6615866a34c3",
+      "normal_CACHEDIR_TAG": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "sha256": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "source_stamp_sha256": [
+        "ae7f35120048919de36f93530852564f83b87fa892bad0b4bdf3796bfe9e2233"
+      ],
+      "tree": "af98d1b6ccff17c58925203eb09c191353ce00bc"
+    }
+  },
+  "clean": {
+    "before-release": {
+      "exit": 0,
+      "log": {
+        "bytes": 12944,
+        "sha256": "40f1ae19b8cf748b9a4542f0a403abb7a784af9fb1721254c181d47f4b72e181"
+      },
+      "receipt": {
+        "bytes": 5923,
+        "sha256": "a6e223744f090f6e87c26c63d43b2971c954451ebe5aab22a2938b95267a2742"
+      },
+      "sampled_min": 213016272896,
+      "seconds": 391.2502168859937
+    },
+    "candidate-release": {
+      "exit": 0,
+      "log": {
+        "bytes": 12941,
+        "sha256": "ff3a2ac0e8d2687b0a1d9569de146aff0bf46a86f284b644b789d516bd5a669e"
+      },
+      "receipt": {
+        "bytes": 5749,
+        "sha256": "9ccd7efa107ac8c9aebc166ed936f720ab47652e3f8217db4053596395e4cec1"
+      },
+      "sampled_min": 211682078720,
+      "seconds": 386.02038899599575
+    },
+    "desktop-types": {
+      "exit": 0,
+      "log": {
+        "bytes": 13016,
+        "sha256": "63248b6245dc8993275eaeae972ff92ff50aea2e908a2d253e42719cb1780b29"
+      },
+      "receipt": {
+        "bytes": 2306,
+        "sha256": "e37318d690cce99139a2a1b07c14c42d2435ac6120a59eb46628aa46aa8a8e41"
+      },
+      "sampled_min": 212685811712,
+      "seconds": 69.3050818979973
+    },
+    "desktop-types-remote": {
+      "exit": 0,
+      "log": {
+        "bytes": 6990,
+        "sha256": "4f197de9426f9d678e07dc96613f2a00a04a31b908f592adc69de4f122e3489e"
+      },
+      "receipt": {
+        "bytes": 2171,
+        "sha256": "14d4ad93fc30164133b9fa8a29ab2633cc1e0700d2bf87a12495729a38e87a00"
+      },
+      "sampled_min": 212408233984,
+      "seconds": 52.768227235996164
+    },
+    "writer": {
+      "exit": 0,
+      "log": {
+        "bytes": 86527,
+        "sha256": "9902353dd56902f9af94a4fb875d17e3cecce26c0cbe7243e0ad09f9a81f4360"
+      },
+      "receipt": {
+        "bytes": 2556,
+        "sha256": "f247f418ef67d1dae8838584920aa079de88082a90c40a196dc4bdf04a27f144"
+      },
+      "sampled_min": 211624722432,
+      "seconds": 93.64695322800253
+    }
+  },
+  "clean_manifest": {
+    "bytes": 1105,
+    "sha256": "864970f456fe59d6d2e55a4edd58aaabbfd626c5ea6185caab805c7ada1c6902"
+  },
+  "controls": {
+    "A-ordinal": {
+      "artifact_sha256": [
+        "3639f056c1ec724f62fa44e47764dd4213ca68ca4c573be49dde6a35c58b2320"
+      ],
+      "compile_sampled_min": 210921545728,
+      "compile_seconds": 419.59339917798934,
+      "dirty_sha256": "74f57a0a5334615931bf07acb4e8e5de1698913be9d2460ebcd7bacb05b4325d",
+      "manifest": {
+        "bytes": 850,
+        "sha256": "1c52b306e78e9724fa1b79b459685d31949a7a3fe46d164412ee7f45ea0e223c"
+      },
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "observed": [
+        {
+          "artifact_sha256": "3639f056c1ec724f62fa44e47764dd4213ca68ca4c573be49dde6a35c58b2320",
+          "assertion_file": "desktop/src/input.rs",
+          "clean_assertion_line": 3133,
+          "dirty_assertion_line": 3133,
+          "exit": 101,
+          "stderr_sha256": "736869095921e93a145a5e211424d8b4199d0c21682729b3f9792d80adcaeb88",
+          "stdout_sha256": "ff5611fe7ac701dbaf7ac8a6edf2ca8ef697b1616256a8cbe525b4e15037ebb3",
+          "test": "input::map_list_delayed_address::delayed_map_list_address_after_deleting_earlier_row"
+        }
+      ],
+      "patch_sha256": "5abf7caa4e4b323bebea165deef78f4e274ff36b63e85c04913259386ca32b74",
+      "status": "actual-intended-failures-observed",
+      "terminal": {
+        "bytes": 1634,
+        "sha256": "d03b578168591d0947a85ce8cd45289e603c6d14865e3f86673306dc2d157113"
+      }
+    },
+    "B-generation": {
+      "artifact_sha256": [
+        "5f27e16221ad8d38e23b0fb189791dc69c7d08d311958d3640f2cdfa6100854c"
+      ],
+      "compile_sampled_min": 210210275328,
+      "compile_seconds": 423.2670146709861,
+      "dirty_sha256": "ff270906c5167738806292ef36fece0a0c97999f762ccfe2a646f806a3b51cab",
+      "manifest": {
+        "bytes": 1097,
+        "sha256": "f5c67bce4cb8f1a518f0c484d66f54b8849dfa4c3f45323002abc32f0c03201b"
+      },
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "observed": [
+        {
+          "artifact_sha256": "5f27e16221ad8d38e23b0fb189791dc69c7d08d311958d3640f2cdfa6100854c",
+          "assertion_file": "desktop/src/input.rs",
+          "clean_assertion_line": 3192,
+          "dirty_assertion_line": 3192,
+          "exit": 101,
+          "stderr_sha256": "999dc0c2119e36759face27f3f1cd6f7eca0172726c2aecb890f925cf960bbc8",
+          "stdout_sha256": "c56af7e8248be8fd409229b9ff38e992b704940ee654a0f4b9da03dd1e4b756f",
+          "test": "input::map_list_delayed_address::delayed_map_list_address_after_opening_same_numbered_project"
+        },
+        {
+          "artifact_sha256": "5f27e16221ad8d38e23b0fb189791dc69c7d08d311958d3640f2cdfa6100854c",
+          "assertion_file": "desktop/src/input.rs",
+          "clean_assertion_line": 3241,
+          "dirty_assertion_line": 3241,
+          "exit": 101,
+          "stderr_sha256": "43f5bd1d02bdd0de0b3c59b84c40d012f1b29bc802fc7b297a81f1825f4166eb",
+          "stdout_sha256": "4aae48013d913685cd031ab45480e3d0f94278bf7bfd89f5ad929471db867b00",
+          "test": "input::map_list_delayed_address::delayed_map_list_address_after_reopening_same_path"
+        }
+      ],
+      "patch_sha256": "577349effff42bfb8c34a8cafb213117a0219eaab387401e9792c4fe3ea64ce2",
+      "status": "actual-intended-failures-observed",
+      "terminal": {
+        "bytes": 2406,
+        "sha256": "6be772118536451731b8d6ea79678c87bd097cfd48c1ff36460ef6b1f72d6494"
+      }
+    },
+    "C-name": {
+      "artifact_sha256": [
+        "b29a3b952de93a290b56af8fc6d0f7b7508631b5bf189a7e0fe8fd31bfbde5ff"
+      ],
+      "compile_sampled_min": 209480708096,
+      "compile_seconds": 416.5738911040098,
+      "dirty_sha256": "d8cbeb9bbf199f21c8219690d9704892ac65c1b1fe6e6937d0646d7d1d88ac0d",
+      "manifest": {
+        "bytes": 850,
+        "sha256": "1a1b8d10c25636c54f3e108bb6fd91a7562d0528dffca31b553225bb753429a1"
+      },
+      "normal_marker": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "observed": [
+        {
+          "artifact_sha256": "b29a3b952de93a290b56af8fc6d0f7b7508631b5bf189a7e0fe8fd31bfbde5ff",
+          "assertion_file": "desktop/src/input.rs",
+          "clean_assertion_line": 3342,
+          "dirty_assertion_line": 3342,
+          "exit": 101,
+          "stderr_sha256": "52f7eaae4bf7808de34fe21bfec8d15e2b7e16025a2c2518d091e941b68e79bb",
+          "stdout_sha256": "5dd1c7311c6c6a27ce26bf56c501af1cca7e9517f87583640973098ac5d8ae46",
+          "test": "input::map_list_delayed_address::map_list_address_survives_committed_rename"
+        }
+      ],
+      "patch_sha256": "4ad0c947614d148215aef1d87e1fad1762216e8024df25fed9c6a6010f09bd65",
+      "status": "actual-intended-failures-observed",
+      "terminal": {
+        "bytes": 1616,
+        "sha256": "4d75a8c19c7a6d68798c9eebe2116a3d058c2fb4f2399ac82bb1e132594dfe80"
+      }
+    }
+  },
+  "historical_exclusion": "Older e18b285e scope is historical, six false declared keyboard switches not credited, unknown external interruptions not current sample. First current operator voluntary wait occurred before helper/input; existing authorized session continued once, actual helper launched once only.",
+  "hosted": {
+    "pr_desktop": 53222716412,
+    "pr_verify": 53222716406,
+    "push_desktop": 53222710510,
+    "push_verify": 53222710549
+  },
+  "native": {
+    "map-list-after-1280x720-1": {
+      "actions": 27,
+      "allocator": 10,
+      "arm": "map-list-after-1280x720-1",
+      "canonical_delete": "7ed68c0fc7715206a92fbf439ed11b5e7ad06c189324093cafe25a7ded22aa76",
+      "canonical_rename": "f161d134099cedcd8ca2960622ae598deef03099c098a116df1b03f7887b855d",
+      "editor": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "geometry_delta": {
+        "double-anchor": 9034,
+        "enter-walk": 9146
+      },
+      "model_rows": 28,
+      "models": "0d1ef0a246526b9730de5a63cd5cd219c02bed6b7d57ed126195faa8c791f838",
+      "observations": {
+        "bytes": 10069,
+        "sha256": "6ac375fc5622e6a569bfbbe2081e8ea0041d2097f2f1b321054104574d9aa123"
+      },
+      "result": "d4cd9a691a69e38fcebc0acfe2c8fe8633986e0a021c1ad0f920841e89f934dc",
+      "revision": 0,
+      "saved_model": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88",
+      "trace": "1ddb16ee6e459221b4746fe6e6dd2df97f931eee48abdfd3bb1cd27da7a46aac"
+    },
+    "map-list-after-1280x720-1.5": {
+      "actions": 32,
+      "allocator": 10,
+      "arm": "map-list-after-1280x720-1.5",
+      "canonical_delete": "7ed68c0fc7715206a92fbf439ed11b5e7ad06c189324093cafe25a7ded22aa76",
+      "canonical_rename": "f161d134099cedcd8ca2960622ae598deef03099c098a116df1b03f7887b855d",
+      "editor": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "geometry_delta": {
+        "double-anchor": 13962,
+        "enter-walk": 13893
+      },
+      "model_rows": 33,
+      "models": "73f7749e98a2525a1fc395fdc4f5c49847316c7396c3ff80070b3f09e2ac279b",
+      "observations": {
+        "bytes": 14206,
+        "sha256": "8bf615451370fd58b6ef063eb93b6941cbaa22d42824585ad4d25014f8976b42"
+      },
+      "result": "1642f48d870707fefbe8363e21f8c18f7dd114302e51a1738deb8ba8c55eaadd",
+      "revision": 0,
+      "saved_model": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88",
+      "trace": "c6bcc3051f0b9f027010c43968b54ee51fe0ff9506a65de77a2c60ff1adbf206"
+    },
+    "map-list-after-1366x768-1": {
+      "actions": 27,
+      "allocator": 10,
+      "arm": "map-list-after-1366x768-1",
+      "canonical_delete": "7ed68c0fc7715206a92fbf439ed11b5e7ad06c189324093cafe25a7ded22aa76",
+      "canonical_rename": "f161d134099cedcd8ca2960622ae598deef03099c098a116df1b03f7887b855d",
+      "editor": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "geometry_delta": {
+        "double-anchor": 9167,
+        "enter-walk": 8107
+      },
+      "model_rows": 28,
+      "models": "da44885cec49941c0e696fa7d14d143ba7eff91aaf3a20cc6c89f381a8ce6f28",
+      "observations": {
+        "bytes": 10776,
+        "sha256": "e899d17bd80b014074b492ec52813f11d2b5687df1539a2b1568cd6ca3057d32"
+      },
+      "result": "cf7c66b48a5c336d7a46bce18f91ec79fdbacd702e3554122851634764fa70d3",
+      "revision": 0,
+      "saved_model": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88",
+      "trace": "7e09f9ea7eea97bd23eeeda5f0acc035ea9e5fe0d2c8e20f760d05b527d366ab"
+    },
+    "map-list-after-1366x768-1.5": {
+      "actions": 27,
+      "allocator": 10,
+      "arm": "map-list-after-1366x768-1.5",
+      "canonical_delete": "7ed68c0fc7715206a92fbf439ed11b5e7ad06c189324093cafe25a7ded22aa76",
+      "canonical_rename": "f161d134099cedcd8ca2960622ae598deef03099c098a116df1b03f7887b855d",
+      "editor": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "geometry_delta": {
+        "double-anchor": 11081,
+        "enter-walk": 10399
+      },
+      "model_rows": 28,
+      "models": "b33874392cc5423b3d01a8b31de20f364030246c9352a5e6a496ca3a03edadd2",
+      "observations": {
+        "bytes": 10255,
+        "sha256": "6eb693f08d59a4a584875c3b784e60e8f35882a1676d15a06abf5b8bc24d30d2"
+      },
+      "result": "15f98b09984edc06c22c08499c1409db8aa9a680504ae7bd62e323e64e67130e",
+      "revision": 0,
+      "saved_model": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88",
+      "trace": "3671a607fdca5038ffa8f8bd122f178a6b7d8c2f3895d992ada75acb814f9f4d"
+    },
+    "map-list-before-1280x720-1": {
+      "actions": 27,
+      "allocator": 10,
+      "arm": "map-list-before-1280x720-1",
+      "canonical_delete": "7ed68c0fc7715206a92fbf439ed11b5e7ad06c189324093cafe25a7ded22aa76",
+      "canonical_rename": "f161d134099cedcd8ca2960622ae598deef03099c098a116df1b03f7887b855d",
+      "editor": "20dd4be99c5cfba632b149b7a12caf5208e16cafab68fe44f6489ae2f0fcc7de",
+      "geometry_delta": {
+        "double-anchor": 9034,
+        "enter-walk": 9146
+      },
+      "model_rows": 28,
+      "models": "e0354e72f48d8abb787bff7c3bd7d129940dbdf9d73c69bb09eceea8ef9625a8",
+      "observations": {
+        "bytes": 9407,
+        "sha256": "4562e6fd6c11b0b267326a6acc5a3bd017a8fed45277ac5df604bab3e035fe88"
+      },
+      "result": "d4f11994dacccbc7f5885dccf46cbd0fca1a2c1554ec15c575ecc30cb78c3c39",
+      "revision": 0,
+      "saved_model": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88",
+      "trace": "9c67201345b88b9d33e86058ae7498f4282460a5e70bbefdb66a4f4347285a08"
+    },
+    "map-list-before-1280x720-1.5": {
+      "actions": 31,
+      "allocator": 10,
+      "arm": "map-list-before-1280x720-1.5",
+      "canonical_delete": "7ed68c0fc7715206a92fbf439ed11b5e7ad06c189324093cafe25a7ded22aa76",
+      "canonical_rename": "f161d134099cedcd8ca2960622ae598deef03099c098a116df1b03f7887b855d",
+      "editor": "20dd4be99c5cfba632b149b7a12caf5208e16cafab68fe44f6489ae2f0fcc7de",
+      "geometry_delta": {
+        "double-anchor": 13962,
+        "enter-walk": 13893
+      },
+      "model_rows": 32,
+      "models": "5564b9d7d311d472a3328f37aac7bcf6b39b94c11c793a99e55f32582f837871",
+      "observations": {
+        "bytes": 12259,
+        "sha256": "236867ebed2f4a8fa41491e29fc6b99f3004d4d0cb09c8432c24398741503808"
+      },
+      "result": "6837cdb4436df6d2b8b3e492c4fe0268c06b0f84673a42ecf3b0031679ea5d83",
+      "revision": 0,
+      "saved_model": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88",
+      "trace": "fc398ef58482d39f41df9b6258bbcd032492f4f9a9406f35fbe68f4b5c5a0aff"
+    },
+    "map-list-before-1366x768-1": {
+      "actions": 27,
+      "allocator": 10,
+      "arm": "map-list-before-1366x768-1",
+      "canonical_delete": "7ed68c0fc7715206a92fbf439ed11b5e7ad06c189324093cafe25a7ded22aa76",
+      "canonical_rename": "f161d134099cedcd8ca2960622ae598deef03099c098a116df1b03f7887b855d",
+      "editor": "20dd4be99c5cfba632b149b7a12caf5208e16cafab68fe44f6489ae2f0fcc7de",
+      "geometry_delta": {
+        "double-anchor": 9167,
+        "enter-walk": 8107
+      },
+      "model_rows": 28,
+      "models": "9a10007065f967a63197c796152fe38bb3413bc1f2a8d27eec5687c24e9ce234",
+      "observations": {
+        "bytes": 10655,
+        "sha256": "4773bb41b9ed619275af4da37d8eb22a2ac3fe1c335bf54d9b60434c80fe196f"
+      },
+      "result": "3c019e4812ce98f67d5ac4470be6cb73a531837bc5503751724b8b34eecb0fd5",
+      "revision": 0,
+      "saved_model": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88",
+      "trace": "39e9b01c506a21ab23fc5276402d2ac327bd654435d1d1e3628a1325437cd9ca"
+    },
+    "map-list-before-1366x768-1.5": {
+      "actions": 27,
+      "allocator": 10,
+      "arm": "map-list-before-1366x768-1.5",
+      "canonical_delete": "7ed68c0fc7715206a92fbf439ed11b5e7ad06c189324093cafe25a7ded22aa76",
+      "canonical_rename": "f161d134099cedcd8ca2960622ae598deef03099c098a116df1b03f7887b855d",
+      "editor": "20dd4be99c5cfba632b149b7a12caf5208e16cafab68fe44f6489ae2f0fcc7de",
+      "geometry_delta": {
+        "double-anchor": 11081,
+        "enter-walk": 10399
+      },
+      "model_rows": 28,
+      "models": "1927fa6b576b19738d676db2ab40c0c0119ca4561a490580ad29bbaa020e4e3b",
+      "observations": {
+        "bytes": 9488,
+        "sha256": "2fcfb9a8ae2e9ff7555df59da470986e6a25fda72c1bdd23dfb2d286c2427cad"
+      },
+      "result": "06ee1ed0445f5c4bbd0c5f49cde84ddd15301650324c50feccd3721584d8f921",
+      "revision": 0,
+      "saved_model": "b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88",
+      "trace": "199b2c4f3c42718178feb9bc13d314ae859f195336b53db6a18edb42aa3d184f"
+    }
+  },
+  "native_fixture_sha256": "2c2aafd3aeaca5649bb7da49ccd428d2cc312d1df3ca2d5cfa0c9f59c08cf6f0",
+  "native_machine_audit": {
+    "bytes": 4156,
+    "sha256": "7a33fe017c3b2eb7cc3c953cc08403bcda69307c2cb8bd4a8be0189891f5b60b"
+  },
+  "native_steps_sha256": "f5a64a9c014306a3729e235ffa05c2a5336d94a38360ac126a102e90af907e4a",
+  "representative_images": {
+    "actual-enter-both-1280-1.5.png": {
+      "after": "014-enter-walk.png",
+      "after_sha256": "7f9901945cc1f8fa8cef3e14dc9c2003f77b471df1df4c69931dbbe219547b5b",
+      "before": "014-enter-walk.png",
+      "before_sha256": "7f9901945cc1f8fa8cef3e14dc9c2003f77b471df1df4c69931dbbe219547b5b",
+      "note": "byte-identical actual before/after: one unmodified original published; no duplicated image"
+    },
+    "actual-rename-both-1280-1.5.png": {
+      "after": "019-type-rename.png",
+      "after_sha256": "c7dc1314a10b933d05f7df945f2e4433963065c8fa1464598ca504973ff520ac",
+      "before": "019-type-rename.png",
+      "before_sha256": "c7dc1314a10b933d05f7df945f2e4433963065c8fa1464598ca504973ff520ac",
+      "note": "byte-identical actual before/after: one unmodified original published; no duplicated image"
+    }
+  },
+  "reviewed": {
+    "head": "e0684591b2cf710c5ae542297bcc990784c325bf",
+    "master": "4f3c4ab9a599585914586074cfecf621a0c99fc6",
+    "tree": "af98d1b6ccff17c58925203eb09c191353ce00bc",
+    "trial": "2577b4c13bfbd67c7c4d9c6bd50b6615866a34c3"
+  },
+  "runtime": {
+    "boot_started": "2026-12-31 22:22:12",
+    "glibc": "glibc 2.44+r95+ga19add984c22-1.1",
+    "kernel": "7.3.11-2-omarchy",
+    "renderer_packages": "mesa 1:26.3.1-3\nvulkan-intel 1:26.3.1-3\nsway 1:1.12-4\nwayland 1.26.0-1\nlibdrm 2.4.134-1"
+  },
+  "signal_trace": {
+    "actual_terminal": "exit 0; no SIGTERM/SIGINT/SIGHUP delivered to traced helper",
+    "arm": "map-list-after-1280x720-1.5",
+    "scope": "helper only; no timing equivalence or inference about previous signal",
+    "sha256": "9031a66b3848cecbbcc551267d0382e3f9ecbb4c048ea24d0ff170f450b77a65"
+  },
+  "stock": {
+    "actions_receipt": {
+      "bytes": 1968,
+      "sha256": "b4e2947dafc365c40c61cbf1f57fd44b16e2c0fccd0c3c512b1933eb2d3a9005"
+    },
+    "result": {
+      "editor_args": [],
+      "editor_sha256": "37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685",
+      "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) \u00b7 Mesa 26.3.1-arch1.3",
+      "project_sha256": "bc371291ea7f15b8fb663cd1592f52addc1b7a40c97a62eb67b9e021aa66f6c7",
+      "reason": null,
+      "renderer": "gles2",
+      "scale": 1,
+      "size": "1280x720",
+      "status": "passed",
+      "step": "5-preview",
+      "steps_sha256": null
+    },
+    "result_receipt": {
+      "bytes": 423,
+      "sha256": "b31fd966a7ed7bd6eb23e7b9a58edcc1e017d89bc2a2db7adf09545dae11b926"
+    },
+    "saved_model": {
+      "bytes": 58301,
+      "sha256": "c42eecf1b08badc2d4096508e97bfc41c9e9e1de4bc8b07fd0a15f20aff09282"
+    },
+    "verified_scope": {
+      "Preview_picture_rows": 194,
+      "Right_changed_pixels": 48652,
+      "Up_changed_pixels": 54292,
+      "allocator_after": 291,
+      "allocator_before": 290,
+      "blank_frames": 0,
+      "boundaries": 196,
+      "floors_after": 159,
+      "floors_before": 158,
+      "only_added_floor": 291,
+      "paint_pixels": 729,
+      "position": [
+        79,
+        1,
+        0
+      ],
+      "remaining_model": "canonical exactly equal except stated intended floor and allocator",
+      "samples_each": 38,
+      "tile_widths": [
+        27,
+        27,
+        33
+      ],
+      "unchanged_floor": 265,
+      "unchanged_start_floor": 288,
+      "unchanged_start_heading": "north"
+    }
+  },
+  "writer": {
+    "input_combinations": 12,
+    "missing_bus_probe": "pass",
+    "portal_deliberate_failures": 2,
+    "portal_modes": 11,
+    "tests_failed": 0,
+    "tests_ignored": 0,
+    "tests_passed": 758
+  }
+}

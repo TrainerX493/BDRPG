@@ -1,0 +1,26 @@
+# #463 / PR #466 — current exact requalification, PASS
+
+Source head `e0684591b2cf710c5ae542297bcc990784c325bf`, current master after #467 `4f3c4ab9a599585914586074cfecf621a0c99fc6`, actual executed trial `2577b4c13bfbd67c7c4d9c6bd50b6615866a34c3`, tree `af98d1b6ccff17c58925203eb09c191353ce00bc`. Fresh clean master and candidate normal release binaries, not historical equivalence: master SHA `20dd4be99c5cfba632b149b7a12caf5208e16cafab68fe44f6489ae2f0fcc7de`, candidate `37d86a4b84cbf6d555d2f311cebfe7c4e3a2de89b0463aded4f50202b1883685`. Same actual private Sway/GLES2/Intel Iris Xe Mesa26.3.1 host cohort (editor Vulkan). Exact [receipt summary](receipt-summary.json) pins stage, artifact, source stamp, assertion and action/model/result hashes; full original private receipts retained.
+
+## Executed verification
+
+- All 12 exact hosted jobs passed with checkout logs verified: [push Desktop](https://github.com/TrainerX493/BDRPG/actions/runs/53222710510), [PR Desktop](https://github.com/TrainerX493/BDRPG/actions/runs/53222716412), [push Verify](https://github.com/TrainerX493/BDRPG/actions/runs/53222710549), [PR Verify](https://github.com/TrainerX493/BDRPG/actions/runs/53222716406). Desktop default/release758, remote764, Verify root466/14 expected ignored/0 failure and Chromium3. Exact standalone current default and remote type checks, both release builds, writer758/0 (all four #463 and five #382 regressions), 12 input combinations, portal modes/missing bus plus two intended portal failures all PASS.
+- Three fresh independently compiled deliberate breaks, four required exact single-test exit101 intended failures, not compile failures: ordinal alias wrong Map3 selection at unchanged input.rs:3133; missing document generation wrong Map2 selection both different project and same-path at3192/3241; mutable name salt changed same row address on rename at3342. All corresponding current clean writer tests pass; actual test artifacts, patches, normal markers, stamps and terminal manifests independently verified.
+- Eight complete current real native arms across four matched configurations, all 225 actual packets/ACKs, actual viewport raster OCR/geometry gate and exact canonical project checks. Separate independent machine and visual reviews PASS, then the final full machine replay audit PASS before stock. Every arm really inspects Walk while Anchor active, Tab to Pier and one Shift+Tab to focused Walk, Enter to Map3, real rapid double Anchor, context Rename court2 and Save, named context Delete confirmation and Save, fresh survivor Walk inspection and Undo with revision0 and allocator10 unchanged. Every final save hash `b39aa656fec0d8d19b7553ddd49607b923b16709dd6c5855c16e854e5a4aeb88`.
+
+| Native pair | Before / after packets | Enter Walk / double Anchor actual changed pixels (identical before & after) |
+| --- | ---: | ---: |
+| 1280×720 @1 | 27 / 27 | 9146 / 9034 |
+| 1280×720 @1.5 | 31 / 32 | 13893 / 13962 |
+| 1366×768 @1 | 27 / 27 | 8107 / 9167 |
+| 1366×768 @1.5 | 27 / 27 | 10399 / 11081 |
+
+Tight scroll before two, candidate three extra visibility-driven wheel requests, both select Garden10 fully visible only after actual observation. [Actual Enter before and after](actual-enter-both-1280-1.5.png) and [actual committed rename before and after](actual-rename-both-1280-1.5.png): each pair byte-identical, so one unaltered original represents both; no duplicated near-identical images or private save-path footers.
+
+First current tight candidate alone used owner-authorized signal-only helper strace, no attach/follow, unchanged normal scope and guards. Trace SHA `9031a66b3848cecbbcc551267d0382e3f9ecbb4c048ea24d0ff170f450b77a65`: normal exit0, no delivered SIGTERM/SIGINT/SIGHUP to that helper. No timing-equivalence claim and no attribution of old unexplained termination. Initial current operator voluntarily awaited explicit confirmation before any helper/input existed; same session then received exact already-approved authorization and ran the first actual trace once. Older e18b285e [parked receipt](https://github.com/TrainerX493/BDRPG/tree/4d15066acede1641a088f379e3468e98a2e54ddb/pr-466) remains historical: false declarations withdrawn, interruptions retained; no historical arms credited as current.
+
+## Final standard stock last
+
+After the current eight-arm independent audit, the unchanged Lantern Abbey standard check passed paint/save, pan, zoom and Preview Up/Right, 38 samples each with zero blanks. Independent actual audit: only new floor291 at (79,1,0), allocator290→291, 158→159 floors, 196 boundaries unchanged, other canonical model fields and Start288 north/route floor265 unchanged. Measured 729 paint pixels, actual 27→27→33 tile widths, Preview motion Up54,292/Right48,652 changed pixels. Terminal result `passed`, step `5-preview`. No build or further native action after this stock check.
+
+The exact addressed-accessibility defect is established by real compiled raw addressed-input regressions and distinct deliberate breaks. Native checks verify ordinary pointer/keyboard/context/scroll and model parity, not OS accessibility dispatch timing or destructive wrong-map selection. No model, persistence or signed-law changes. No outstanding review finding.
