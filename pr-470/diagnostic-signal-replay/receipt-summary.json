@@ -1,0 +1,103 @@
+{
+  "classification": "one historical diagnostic replay; not new merge qualification",
+  "executed_trial": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+  "integrated_master": "a5c858374685a2a0af25e00134da2c53ac26f459",
+  "candidate_binary_sha256": "c12e2f7a7e4575a7889beb72e7dcf84c66b58d08a005cef2467ad4b05613292b",
+  "fixture_sha256": "022c6fa420000cf6306f2928a8d377b5fe6c5a1c573612725097676bfb06c692",
+  "steps_sha256": "fc4b9783be3198f159afe35a02384c9ace2a10d4a7b09d5d3261e9c623061a19",
+  "native": {
+    "size": "1366x768",
+    "scale": 1.5,
+    "packets": 17,
+    "acks": 17,
+    "screenshots": 17,
+    "model_rows": 18,
+    "screenshots_byte_identical_to_previous_verified_candidate": true,
+    "model_fixture_unchanged": true,
+    "result_sha256": "3980e2e12dd5312a5d7b247f2b08f8700adfc35423a7dfb4749993642051a3bc",
+    "actions_sha256": "d1cdcdd73f23f1655912f0bd9bc1aeb4893b3a6bb76c658f6e97fc7e9531176d",
+    "models_sha256": "1d7e10eedba48d8a1bf7c6c08fff319cb6e36e86381681d8aaf171303d990dab",
+    "helper_exit": 0,
+    "wrapper_exit": 0,
+    "operator_exit": 0
+  },
+  "observer": {
+    "source_plan_sha256": "f36238b0cb08e40afbc5c7dda92950b1741ebd871f33049e3c967d4de2437e31",
+    "source_sha256": "1d10d564e09c3162aa5f90731a67972440ea73e905b361e6a884725e011fb58b",
+    "gate_c_sha256": "cb7dea0b90bf86ee77fe032d2807898c28ab2c0f9ec133d58c4547c296629df3",
+    "gate_elf_sha256": "77652c0ad825b70bc25b1f20e36924cd95e48e2da81ab666794602e2889a0dbe",
+    "bpf_elf_sha256": "2a6dc893d4ebdd601ac04f81475ca49335ea6782fc3152bd90213d257a7cd382",
+    "bpf_source_sha256": "c9481c6dfadc640b242ee02dfa7ed217067473203b5503015114b5d63f95aa81",
+    "bpf_abi_sha256": "d279f6055d5b59d13e4b93705530ccd5aaf6da087efcc9191898bede9e0396d1",
+    "two_exact_leaders": {
+      "wrapper": {
+        "admitted_to_exit_s": 96.382829566,
+        "exec_verified_to_exit_s": 96.362395977
+      },
+      "helper": {
+        "admitted_to_exit_s": 94.45464734,
+        "exec_verified_to_exit_s": 94.434252673
+      }
+    },
+    "matching_records": 0,
+    "lost_records": 0,
+    "cleanup_verified": true,
+    "observer_exit": 0,
+    "raw_private_observer_sha256": "4d1a4bbaff9eebbd9e23c0a1d79746a1cd833323bc7fb9804e0327ace631e574"
+  },
+  "strace": {
+    "both_normal_exit_only": true,
+    "helper_raw_sha256": "c1315361c0b1a4a3db8991ee75d31da15a7955d6b922299f5be5ff6d8e013c5d",
+    "wrapper_raw_sha256": "37ec6bfa9c980d6ab3f045cb9d22b8e39c35a61dc0217f5e91d3e1be3f57f674"
+  },
+  "telemetry": {
+    "samples": 95,
+    "sampled_span_s": 94.061,
+    "scope_peak_bytes": 508071936,
+    "scope_max_sampled_current_bytes": 483635200,
+    "cpu_delta_seconds": 14.075507,
+    "max_interval_cpu_cores": 1.194,
+    "host_min_available_kib": 22804528,
+    "host_max_sampled_busy_percent": 23.58,
+    "observed_memory_events_zero": true,
+    "observed_swap_zero": true,
+    "observed_throttle_zero": true,
+    "kernel_aggregate_journal_query": "unavailable (exit 1)",
+    "raw_private_samples_sha256": "d06308a20e235c03cbe4a7925ef80477dd173264762c68b7217d10df45383096",
+    "observed_scope_memory_psi_zero": true,
+    "sampled_host_memory_psi_averages_zero": true,
+    "sampled_host_memory_psi_cumulative_increase": 0
+  },
+  "controlled_witnesses": {
+    "caught_term_tracefs": {
+      "receipt_sha256": "09444bf6a1a4f5b1b4372a50db7d4d1d21f4275b98bf337af0ba74a1c93bf417",
+      "records": 2,
+      "loss": 0,
+      "handled_exit": 42,
+      "cleanup_verified": true
+    },
+    "task_identity": {
+      "receipt_sha256": "cf66240a3df36b611433eed853c3b52eaebac98dd1c09606943af519063c14fe",
+      "admitted_records": 2,
+      "unregistered_records": 0,
+      "loss": 0,
+      "both_handled_exit": 42,
+      "cleanup_verified": true
+    },
+    "peer_exec": {
+      "receipt_sha256": "8ed9db5f774dcf29d0d8a2df1f8d3d96107a2f7f09097a7e1f6d43b2a88402b7",
+      "records": 2,
+      "loss": 0,
+      "ordinary_handled_exit": 42,
+      "same_task_marker_retained": true,
+      "cleanup_verified": true
+    }
+  },
+  "limits": [
+    "no observed recurrence in this single replay",
+    "only selected signal types directed to two exact admitted leader tasks during coverage",
+    "numeric generation context is not authenticated external sender",
+    "no historical sender/cause or timing equivalence claim",
+    "no duplicated screenshots or raw process data"
+  ]
+}
