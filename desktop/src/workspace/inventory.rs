@@ -25,6 +25,7 @@ pub(crate) struct Inventory {
     replay_typing: Vec<egui::Event>,
     find_hold: FindHold,
     edited_while_held: bool,
+    find_ime: Option<FindIme>,
 }
 
 /// IDs are unique within a kind, so one number can name a Tile Space, its Start
@@ -516,6 +517,40 @@ struct FindTyping {
     events: Vec<egui::Event>,
 }
 
+// Read-only admission evidence for a later numeric opening, not a second
+// editor or a replacement for egui's private IME cursor state.
+#[derive(Clone, Copy)]
+struct FindIme {
+    source: (MapId, u64),
+    pass: u64,
+    closed: bool,
+}
+
+fn observed_find_ime(mut closed: bool, events: &[egui::Event]) -> bool {
+    use egui::{Event, ImeEvent};
+    // Only an uninterrupted owned IME stream can certify an actual terminal.
+    let terminal_certain = events.iter().all(|event| {
+        matches!(
+            event,
+            Event::PointerMoved(_) | Event::Ime(ImeEvent::Preedit { .. } | ImeEvent::Commit(_))
+        )
+    });
+    for event in events {
+        match event {
+            Event::Ime(ImeEvent::Preedit { text, .. }) if !matches!(text.as_str(), "\n" | "\r") => {
+                closed = text.is_empty() && (closed || terminal_certain);
+            }
+            Event::Ime(ImeEvent::Commit(text)) if !matches!(text.as_str(), "\n" | "\r") => {
+                closed = closed || terminal_certain;
+            }
+            Event::Ime(ImeEvent::Preedit { .. } | ImeEvent::Commit(_)) => {}
+            Event::Ime(_) => closed = false,
+            _ => {}
+        }
+    }
+    closed
+}
+
 fn is_keyboard_event(event: &egui::Event) -> bool {
     matches!(
         event,
@@ -600,6 +635,21 @@ impl Editor {
                 .is_some_and(|(map, _)| map == self.session.map_id())
             && has_outliner_items(self.session.map().dungeon())
             && allowed(ctx, self)
+    }
+
+    pub(crate) fn find_ime_closed(&self, ctx: &egui::Context, pass: u64) -> bool {
+        let source = (self.session.map_id(), self.session.revision());
+        self.find_shown(ctx)
+            && self.inventory.as_ref().is_some_and(|inventory| {
+                inventory.source == Some(source)
+                    && matches!(inventory.find_hold, FindHold::None)
+                    && inventory.after_find_press.is_none()
+                    && inventory.replay_typing.is_empty()
+                    && !inventory.edited_while_held
+                    && inventory
+                        .find_ime
+                        .is_some_and(|ime| ime.source == source && ime.pass == pass && ime.closed)
+            })
     }
 
     pub(crate) fn focus_pressed_find(&mut self, ctx: &egui::Context) {
@@ -712,8 +762,15 @@ impl Editor {
     }
 }
 
-fn show_find_field(ui: &mut Ui, inventory: &mut Inventory, width: f32) {
+fn show_find_field(ui: &mut Ui, inventory: &mut Inventory, width: f32, source: (MapId, u64)) {
     let id = find_id();
+    let pass = ui.ctx().cumulative_pass_nr();
+    let owns_ime = ui.memory(|memory| memory.owns_ime_events(id));
+    let prior_closed = !owns_ime
+        || inventory.source.is_none()
+        || inventory.find_ime.is_some_and(|ime| {
+            ime.source == source && ime.pass.checked_add(1) == Some(pass) && ime.closed
+        });
     if inventory.source.is_none() {
         // The widget ID survives map switches. Its undo history must not.
         TextEdit::store_state(ui.ctx(), id, Default::default());
@@ -747,7 +804,17 @@ fn show_find_field(ui: &mut Ui, inventory: &mut Inventory, width: f32) {
     if !inserting {
         edit = edit.hint_text("Find by ID");
     }
+    // Observe exactly the effective events the native TextEdit is about to
+    // receive, including its own replay. An unfocused TextEdit explicitly
+    // resets its IME selection in egui; private cursor state is not guessed.
+    let closed =
+        !owns_ime || focused && ui.input(|input| observed_find_ime(prior_closed, &input.events));
     let mut field = edit.show(ui);
+    inventory.find_ime = Some(FindIme {
+        source,
+        pass,
+        closed,
+    });
     let response = field
         .response
         .response
@@ -913,7 +980,7 @@ pub(super) fn show(ui: &mut Ui, editor: &mut Editor) {
     ui.horizontal(|ui| {
         let clear = 21.;
         let width = ui.available_width() - clear - ui.spacing().item_spacing.x;
-        show_find_field(ui, inventory, width.max(0.));
+        show_find_field(ui, inventory, width.max(0.), source);
         let button = ui
             .add_enabled_ui(!inventory.query.is_empty(), |ui| {
                 ui.add_sized(
@@ -1463,6 +1530,13 @@ fn start_facing_controls_follow_the_editable_elevations() {
         if let Some(reason) = reason {
             harness.get_by_label(reason);
         }
+    }
+}
+
+#[cfg(test)]
+impl Inventory {
+    pub(super) fn i382_query(&self) -> &str {
+        &self.query
     }
 }
 
