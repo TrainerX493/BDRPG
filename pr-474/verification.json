@@ -1,0 +1,1047 @@
+{
+  "base_master": "a5c858374685a2a0af25e00134da2c53ac26f459",
+  "before_provenance": "Historical #470 executed trialccb7d91c, actual SHAc12e2f7a; exact current mastera5c85837 differs only by two review Markdown files. All product/build/native inputs and runtime independently equivalent; no build relabel or historical capture credit.",
+  "candidate_binary_sha256": "8327b0e513141fb331a6bb74328d07a9a2e27516b8d4c2a5c8c98743261c9e93",
+  "clean_stages": [
+    {
+      "exit": 0,
+      "log_sha256": "c62639eb680127f618308da81e6db6959e6cf9fe66b2d96eac06a4f98a54d0de",
+      "raw_receipt_sha256": "bc65558c1d168b625328bcfae1158327eee2ced6ec5cf157efb7b7b813bca246",
+      "resource_floor_pass": true,
+      "seconds": 70.081,
+      "stage": "desktop-types"
+    },
+    {
+      "exit": 0,
+      "log_sha256": "73a6aef591873d051803295394d8befea75de13c04f48e816578123355d2bb29",
+      "raw_receipt_sha256": "3d6c14a42b7f8cc0ea206c83794adaa3832702a485f796df16f928dabb7b2d64",
+      "resource_floor_pass": true,
+      "seconds": 54.241,
+      "stage": "desktop-types-remote"
+    },
+    {
+      "exit": 0,
+      "log_sha256": "cd37b44575a0d97d1ca10bfbe847b73f3cf798bf730c397e7d7bef0447a94703",
+      "raw_receipt_sha256": "d9fb2b00dae016a81670f20318d1c44b0809b2b1dbd52a420b03b767802f1ebc",
+      "resource_floor_pass": true,
+      "seconds": 386.957,
+      "stage": "candidate-release"
+    },
+    {
+      "exit": 0,
+      "log_sha256": "baf1333e6d12c137745c733dda906c3660f5364913c6ab30fc17b174b0779bd7",
+      "raw_receipt_sha256": "9bd380b06bc32cb7b794b4ec6402988882adab807848dcf50efa2bba4c697481",
+      "resource_floor_pass": true,
+      "seconds": 95.006,
+      "stage": "writer"
+    }
+  ],
+  "controls": [
+    {
+      "artifact_sha256": "51fcc593c2bd1396afe4e97aae7a27c5a2e9f89efca32ea99efc23218d3bca3d",
+      "assertion_file": "desktop/src/workspace/diagnostics/overlays.rs",
+      "clean_assertion_line": 475,
+      "compile_exit": 0,
+      "compile_seconds": 414.115,
+      "dirty_assertion_line": 475,
+      "ordinary_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "receipt_sha256": "14a18881784502b740a1207ed27a43dc3db2c9e77c917d0e8aeadc3f18410532",
+      "specimen": "M01-one-direction",
+      "stderr_sha256": "03f833f7d10c40f895d9473c91deb0a5fe6b32a6c29dbb2d15a88a5d9a08ebb3",
+      "stdout_sha256": "8f0045b9f3f053df0ebaf7cced021e17a20c5ea8f0c51319acb9b49915f0f791",
+      "test": "workspace::diagnostics::overlays::tests::physical_verdicts_classify_both_directions_and_unknowns",
+      "test_exit": 101
+    },
+    {
+      "artifact_sha256": "ec0159469b3a7f1b9208097d62b6e6cc550903743c82da474a9f8b34ea8378d0",
+      "assertion_file": "desktop/src/workspace/diagnostics/overlays.rs",
+      "clean_assertion_line": 503,
+      "compile_exit": 0,
+      "compile_seconds": 428.832,
+      "dirty_assertion_line": 503,
+      "ordinary_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "receipt_sha256": "20c5c5a1f1f437ccc1c1862d7ef27cf8f2b6b678e7663d5b820a270cb47560d8",
+      "specimen": "M02-stack-count-collapsed",
+      "stderr_sha256": "15a2fd97d87834c2cd965ce8d3c5b955782d7da2d5cbd9f4f845da0bef8951bd",
+      "stdout_sha256": "be03a7d4e11f2c86e99b76ddfb28c6947a1437fa11177fa8a3d58008cab224fd",
+      "test": "workspace::diagnostics::overlays::tests::physical_links_group_exact_stacks_and_filter_the_active_elevation",
+      "test_exit": 101
+    },
+    {
+      "artifact_sha256": "0e5c01103bc01bf6a96246c71940f0c5b8bc3bb59c5e5d00bc3090ab458065bc",
+      "assertion_file": "desktop/src/workspace/diagnostics/tests.rs",
+      "clean_assertion_line": 562,
+      "compile_exit": 0,
+      "compile_seconds": 422.712,
+      "dirty_assertion_line": 562,
+      "ordinary_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "receipt_sha256": "a951d60f0f10fe4d6cc88ce68e8ebaca400f4016069fd15079ae7b888b8aa3cb",
+      "specimen": "M03-physical-mode-omitted",
+      "stderr_sha256": "ee0d556cf5801906be2f85c9bad189c6011addd2b3cbb5ee9b38aa4235ec0839",
+      "stdout_sha256": "a4943e4944695d3d5e46eaeac2f5df46414778b013007835ec12dbddeef91080",
+      "test": "workspace::diagnostics::tests::physical_verdicts_switch_patterns_without_changing_ports_or_map",
+      "test_exit": 101
+    },
+    {
+      "artifact_sha256": "9f1c679db887f8ee712c8bdff90170a44d9a529bf679baa21895165263cc06b0",
+      "assertion_file": "desktop/src/workspace/diagnostics/tests.rs",
+      "clean_assertion_line": 653,
+      "compile_exit": 0,
+      "compile_seconds": 423.923,
+      "dirty_assertion_line": 653,
+      "ordinary_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "receipt_sha256": "a5c79f7aba12d5089c5de4e9bf1d5b7330743a9816c964d47851ecf50f8223d3",
+      "specimen": "M04-revision-cache-not-invalidated",
+      "stderr_sha256": "63de875908d975d7d1976db1dccbe9d7faf29c9c0bd5745eb04cd123955f5cbd",
+      "stdout_sha256": "77c0cca8d21d99662e7e28a99f54bdb1275533a1823e95e01a3db6c0c1161e8b",
+      "test": "workspace::diagnostics::tests::physical_verdicts_refresh_after_level_edit_undo_and_project_replacement",
+      "test_exit": 101
+    },
+    {
+      "artifact_sha256": "fd3c1ef493929b84836ab5f34e738aa89aa95309eb4cef27141781c6431949d6",
+      "assertion_file": "desktop/src/workspace/diagnostics/overlays.rs",
+      "clean_assertion_line": 529,
+      "compile_exit": 0,
+      "compile_seconds": 423.215,
+      "dirty_assertion_line": 529,
+      "ordinary_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "receipt_sha256": "28b82baca2c9708a2dd1aa4c7e60b32213f1c63f1287616d9e0f68875f353cea",
+      "specimen": "M05-active-level-ignored-for-ordinary-links",
+      "stderr_sha256": "040927cb0ad4d90aaa836eee16f207a12d14556593a85ef8919941c314243991",
+      "stdout_sha256": "bdf8b7096549c2baf14638f5fd7fef431845b0082d7db370041738178aff6db5",
+      "test": "workspace::diagnostics::overlays::tests::physical_links_group_exact_stacks_and_filter_the_active_elevation",
+      "test_exit": 101
+    },
+    {
+      "artifact_sha256": "e3709fafdf64d8201d22ee95cf2ff60ea841ee735bfc9a4124a8ad0599bd356d",
+      "assertion_file": "desktop/src/workspace/diagnostics/overlays.rs",
+      "clean_assertion_line": 545,
+      "compile_exit": 0,
+      "compile_seconds": 419.875,
+      "dirty_assertion_line": 545,
+      "ordinary_marker_sha256": "6d9d1d216e0f83abc5e5662ca62c92b4f23009466b54fa27321a69acdb778bb2",
+      "receipt_sha256": "89ef7b83d58df88ec884a6f93521003f9b9478b31011d3fc4ed6a3581e1c9927",
+      "specimen": "M06-projected-identity-rounding",
+      "stderr_sha256": "4cc4b7123f72af04f6dabcc97d543a1974a3e91dad466c8dd9b935c74875e369",
+      "stdout_sha256": "6d211d4186a88cb59f5a436a35afa528085110d61c52a5be418a6844731e93ec",
+      "test": "workspace::diagnostics::overlays::tests::physical_links_group_exact_stacks_and_filter_the_active_elevation",
+      "test_exit": 101
+    }
+  ],
+  "controls_seal_sha256": "3770c2de10edb11c40b394b17835df566e8c0cc644095eaed2b57c5afc3ef466",
+  "executed_merge_trial": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+  "executed_tree": "da4f3f97711e9e5347006c82dc810bf0a0fa5174",
+  "hosted_clean_counterparts": {
+    "workspace::diagnostics::overlays::tests::physical_links_group_exact_stacks_and_filter_the_active_elevation": {
+      "actual_log_line": "tests\tRun cargo test --locked\t2027-01-02T08:49:43.8004464Z test workspace::diagnostics::overlays::tests::physical_links_group_exact_stacks_and_filter_the_active_elevation ... ok",
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "job": 164982000725,
+      "log_sha256": "ddf8efb3381ed44dd3820c6163f2a47c001a73766ee16c881380f485656ea7ae",
+      "run": 53274299951
+    },
+    "workspace::diagnostics::overlays::tests::physical_verdicts_classify_both_directions_and_unknowns": {
+      "actual_log_line": "tests\tRun cargo test --locked\t2027-01-02T08:49:43.8006895Z test workspace::diagnostics::overlays::tests::physical_verdicts_classify_both_directions_and_unknowns ... ok",
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "job": 164982000725,
+      "log_sha256": "ddf8efb3381ed44dd3820c6163f2a47c001a73766ee16c881380f485656ea7ae",
+      "run": 53274299951
+    },
+    "workspace::diagnostics::tests::physical_verdicts_refresh_after_level_edit_undo_and_project_replacement": {
+      "actual_log_line": "tests\tRun cargo test --locked\t2027-01-02T08:49:44.5248286Z test workspace::diagnostics::tests::physical_verdicts_refresh_after_level_edit_undo_and_project_replacement ... ok",
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "job": 164982000725,
+      "log_sha256": "ddf8efb3381ed44dd3820c6163f2a47c001a73766ee16c881380f485656ea7ae",
+      "run": 53274299951
+    },
+    "workspace::diagnostics::tests::physical_verdicts_switch_patterns_without_changing_ports_or_map": {
+      "actual_log_line": "tests\tRun cargo test --locked\t2027-01-02T08:49:45.0018562Z test workspace::diagnostics::tests::physical_verdicts_switch_patterns_without_changing_ports_or_map ... ok",
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "job": 164982000725,
+      "log_sha256": "ddf8efb3381ed44dd3820c6163f2a47c001a73766ee16c881380f485656ea7ae",
+      "run": 53274299951
+    }
+  },
+  "hosted_exact_ci": [
+    {
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "conclusion": "SUCCESS",
+      "job": 164982000463,
+      "log_sha256": "74496bfbf6cdae461737953c16512857af32256e7656434030d268f37a56a4d4",
+      "name": "checks and build",
+      "run": 53274299951,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274299951/job/164982000463",
+      "workflow": "desktop editor"
+    },
+    {
+      "checked_out": "e3bb60733fd25d2365a22f46ca010f144ca29920",
+      "conclusion": "SUCCESS",
+      "job": 164981989182,
+      "log_sha256": "6ae355aa26d53beae1da9bd39fbb7c3d332b71ae2a62bded3861144a02773bde",
+      "name": "checks and build",
+      "run": 53274296364,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274296364/job/164981989182",
+      "workflow": "desktop editor"
+    },
+    {
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "conclusion": "SUCCESS",
+      "job": 164982000519,
+      "log_sha256": "ac18f6734757234cd6ff3157fb2754501e82f108ab08957dfb4aa8c0d21d91b8",
+      "name": "verify",
+      "run": 53274299922,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274299922/job/164982000519",
+      "workflow": "verify"
+    },
+    {
+      "checked_out": "e3bb60733fd25d2365a22f46ca010f144ca29920",
+      "conclusion": "SUCCESS",
+      "job": 164981988810,
+      "log_sha256": "40eb42538fdf680c52d146b4d2e147df25f0327f1d70f23e469e09e80cc190e1",
+      "name": "verify",
+      "run": 53274296338,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274296338/job/164981988810",
+      "workflow": "verify"
+    },
+    {
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "conclusion": "SUCCESS",
+      "job": 164982000725,
+      "log_sha256": "ddf8efb3381ed44dd3820c6163f2a47c001a73766ee16c881380f485656ea7ae",
+      "name": "tests",
+      "run": 53274299951,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274299951/job/164982000725",
+      "workflow": "desktop editor"
+    },
+    {
+      "checked_out": "e3bb60733fd25d2365a22f46ca010f144ca29920",
+      "conclusion": "SUCCESS",
+      "job": 164981989262,
+      "log_sha256": "894407eb897c8ec0e2a1f1a9523e8b14e24b0b0130dd0e451e1081e7bfe536f8",
+      "name": "tests",
+      "run": 53274296364,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274296364/job/164981989262",
+      "workflow": "desktop editor"
+    },
+    {
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "conclusion": "SUCCESS",
+      "job": 164982000811,
+      "log_sha256": "c287c45f88f89a1eeb27c19e3268bb140f3b37eab1e30fa90d2e3ba18636e12e",
+      "name": "tests with remote control",
+      "run": 53274299951,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274299951/job/164982000811",
+      "workflow": "desktop editor"
+    },
+    {
+      "checked_out": "e3bb60733fd25d2365a22f46ca010f144ca29920",
+      "conclusion": "SUCCESS",
+      "job": 164981989196,
+      "log_sha256": "9bbd64965a6e06e8ab53b7b4c76047c845915528e9c5c54589c82dc4a76c3e38",
+      "name": "tests with remote control",
+      "run": 53274296364,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274296364/job/164981989196",
+      "workflow": "desktop editor"
+    },
+    {
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "conclusion": "SUCCESS",
+      "job": 164982000953,
+      "log_sha256": "e3cd7c55210e35e3996a6e3d6c7a6af77069571a2047819a2764ea8a03302c6a",
+      "name": "release build and native checks",
+      "run": 53274299951,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274299951/job/164982000953",
+      "workflow": "desktop editor"
+    },
+    {
+      "checked_out": "e3bb60733fd25d2365a22f46ca010f144ca29920",
+      "conclusion": "SUCCESS",
+      "job": 164981988960,
+      "log_sha256": "3a5166572715e432060f03a67a6170d9b2d1e5f350c44eeb53e9301ed2d331e3",
+      "name": "release build and native checks",
+      "run": 53274296364,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274296364/job/164981988960",
+      "workflow": "desktop editor"
+    },
+    {
+      "checked_out": "d0c936ab9a42a1daf0df9ae75866830a6944f44c",
+      "conclusion": "SUCCESS",
+      "job": 164982000739,
+      "log_sha256": "2c3fa5638716416eaf8cc3688dea41df17b496642d40067efb970a7033654c13",
+      "name": "release-tests",
+      "run": 53274299922,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274299922/job/164982000739",
+      "workflow": "verify"
+    },
+    {
+      "checked_out": "e3bb60733fd25d2365a22f46ca010f144ca29920",
+      "conclusion": "SUCCESS",
+      "job": 164981989009,
+      "log_sha256": "9f1c4b7dbff6a957636fa14d3c2d09b719d4c3900af4e838c258a232f7dcf051",
+      "name": "release-tests",
+      "run": 53274296338,
+      "url": "https://github.com/TrainerX493/BDRPG/actions/runs/53274296338/job/164981989009",
+      "workflow": "verify"
+    }
+  ],
+  "issue": 473,
+  "limitations": [
+    "Optional physical display is not runtime permission or route choice.",
+    "Mixed stack count badge hides middle of very short line at tested zoom; visible cyan/amber portions, complete actual legend and exact unit controls establish the intended pattern without claiming hidden pixels.",
+    "Selected-task observer covers only exact admitted wrapper/helper leader task identities and selected signals; no events observed in credited arms, not evidence of historic sender, system-wide absence or timing equivalence.",
+    "Telemetry is bounded actual own-scope and host aggregate; no I/O field in native sampler, kernel journal grep no indicator/exit may be unavailable; no causal inference or global no-OOM proof.",
+    "Only synthetic fixtures and two selected representative full original screenshot pairs published; raw private paths or raw signal/telemetry logs retained privately."
+  ],
+  "native": {
+    "actual_inputs": 216,
+    "arms": [
+      {
+        "actual_inputs": 24,
+        "actual_origin": [
+          468,
+          366
+        ],
+        "default_crop": [
+          [
+            240,
+            112
+          ],
+          "86117e78c69155bc584c70624ff91935b7e1ff84b6c09fb6840975a0d465fe2c"
+        ],
+        "erased_sha256": "981bbd9f139263e02a433a9972dd96da690a17a098e291cd2e1cc0614e6c03fe",
+        "final_plain_crop": [
+          [
+            240,
+            112
+          ],
+          "1d237a44b5264b1b69e3c366e2afc78eb8da7206145b0601c784a9f77dc98234"
+        ],
+        "label": "physical-links-before-1280x720-1",
+        "model_sha256": "c807b89d657c3d44d91b712c1be61f3450689418c7816f236f4f551491475282",
+        "observer_and_telemetry": {
+          "duration_seconds": 114.082,
+          "host_min_MemAvailable_kib": 23046584,
+          "kernel_aggregate_indicator_count": 0,
+          "kernel_aggregate_query_exit": 1,
+          "ordinary_sampler_journal_helper_exit": {
+            "helper_exit": 0,
+            "journal_summary_exit": 0,
+            "observer_exit": 0
+          },
+          "own_journal_exit": 0,
+          "own_memory_events_max": {
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0
+          },
+          "own_peak_memory_bytes": 494985216,
+          "own_peak_sampled_cpu_cores": 1.081,
+          "own_swap_current_max_bytes": 0,
+          "pressure": {
+            "host_cpu_avg10_max": 0.0,
+            "host_memory_avg10_max": 0.0,
+            "own_cpu_avg10_max": 0.0,
+            "own_memory_avg10_max": 0.0
+          },
+          "qualified_samples": 114,
+          "samples_with_unavailable_metric": 0,
+          "selected_task_observer": {
+            "cleanup_verified": true,
+            "helper_trace_sha256": "735d0ac2491805ffeecd429a3fb3a3827b9b0d19c37cb32b79440952f66a1969",
+            "lost": 0,
+            "matched": 0,
+            "observer_log_sha256": "f927eae6db33945e7fd4d8152efc88cbc3dcb53464721a5e6c7eb3a30da55102",
+            "roles": [
+              "helper",
+              "wrapper"
+            ],
+            "wrapper_trace_sha256": "afe3a350dd80645f06e3f8e38e6614c88726f78d66374bc98689129b8c957336"
+          },
+          "telemetry_raw_sha256": "8b6d097088c5dccfc6005c2698926b86a2f9d8480164b1984ba92365023e52fa"
+        },
+        "packet_count": 20,
+        "plain_crop": [
+          [
+            240,
+            112
+          ],
+          "1d237a44b5264b1b69e3c366e2afc78eb8da7206145b0601c784a9f77dc98234"
+        ],
+        "result_sha256": "d8187081db368a2260b047e5ee060ac769005934fc7022005b40ad33d6693207",
+        "visual_review": "independent actual visual PASS within scope; candidate mixed short segment partly hidden by count badge; complete hidden pattern not inferred"
+      },
+      {
+        "actual_inputs": 30,
+        "actual_origin": [
+          468,
+          366
+        ],
+        "default_crop": [
+          [
+            240,
+            112
+          ],
+          "86117e78c69155bc584c70624ff91935b7e1ff84b6c09fb6840975a0d465fe2c"
+        ],
+        "erased_sha256": "981bbd9f139263e02a433a9972dd96da690a17a098e291cd2e1cc0614e6c03fe",
+        "final_plain_crop": [
+          [
+            240,
+            112
+          ],
+          "1d237a44b5264b1b69e3c366e2afc78eb8da7206145b0601c784a9f77dc98234"
+        ],
+        "label": "physical-links-after-1280x720-1",
+        "model_sha256": "c807b89d657c3d44d91b712c1be61f3450689418c7816f236f4f551491475282",
+        "observer_and_telemetry": {
+          "duration_seconds": 147.099,
+          "host_min_MemAvailable_kib": 22851364,
+          "kernel_aggregate_indicator_count": 0,
+          "kernel_aggregate_query_exit": 1,
+          "ordinary_sampler_journal_helper_exit": {
+            "helper_exit": 0,
+            "journal_summary_exit": 0,
+            "observer_exit": 0
+          },
+          "own_journal_exit": 0,
+          "own_memory_events_max": {
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0
+          },
+          "own_peak_memory_bytes": 503762944,
+          "own_peak_sampled_cpu_cores": 1.552,
+          "own_swap_current_max_bytes": 0,
+          "pressure": {
+            "host_cpu_avg10_max": 0.03,
+            "host_memory_avg10_max": 0.0,
+            "own_cpu_avg10_max": 0.0,
+            "own_memory_avg10_max": 0.0
+          },
+          "qualified_samples": 147,
+          "samples_with_unavailable_metric": 0,
+          "selected_task_observer": {
+            "cleanup_verified": true,
+            "helper_trace_sha256": "196a13be382d707ad004efeb6f72d1216ed3339d96172b41b0c842d883d7d7d3",
+            "lost": 0,
+            "matched": 0,
+            "observer_log_sha256": "caca9f41288a955553d01e510ad9c4c59bbb77d102947b746fd25e7d94797661",
+            "roles": [
+              "helper",
+              "wrapper"
+            ],
+            "wrapper_trace_sha256": "43eda692848af97aa467a0a2d6d53e8ca4ac4a67c1879622b03b3faee4928c31"
+          },
+          "telemetry_raw_sha256": "6868847c1483b069dc4d6e7a198ca0ae210e70bc543ef8ae1cd65873f45c4b20"
+        },
+        "packet_count": 24,
+        "plain_crop": [
+          [
+            240,
+            112
+          ],
+          "1d237a44b5264b1b69e3c366e2afc78eb8da7206145b0601c784a9f77dc98234"
+        ],
+        "result_sha256": "ac969acf4fc92231c9d23cfe36592581e790a16f67c2440fd7ec52eb3ba94a08",
+        "visual_review": "independent actual visual PASS within scope; candidate mixed short segment partly hidden by count badge; complete hidden pattern not inferred"
+      },
+      {
+        "actual_inputs": 24,
+        "actual_origin": [
+          383,
+          414
+        ],
+        "default_crop": [
+          [
+            360,
+            168
+          ],
+          "0a7acfbd7cf1415c5f6914410912ca662d48526114b24b3f00d8bda9a6105025"
+        ],
+        "erased_sha256": "981bbd9f139263e02a433a9972dd96da690a17a098e291cd2e1cc0614e6c03fe",
+        "final_plain_crop": [
+          [
+            360,
+            168
+          ],
+          "157a86522a3a19efddbf9d33fe7d2afe61b046b3f28dafc49a63c4b1d46adea9"
+        ],
+        "label": "physical-links-before-1280x720-1.5",
+        "model_sha256": "c807b89d657c3d44d91b712c1be61f3450689418c7816f236f4f551491475282",
+        "observer_and_telemetry": {
+          "duration_seconds": 114.077,
+          "host_min_MemAvailable_kib": 22850904,
+          "kernel_aggregate_indicator_count": 0,
+          "kernel_aggregate_query_exit": 1,
+          "ordinary_sampler_journal_helper_exit": {
+            "helper_exit": 0,
+            "journal_summary_exit": 0,
+            "observer_exit": 0
+          },
+          "own_journal_exit": 0,
+          "own_memory_events_max": {
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0
+          },
+          "own_peak_memory_bytes": 506826752,
+          "own_peak_sampled_cpu_cores": 1.132,
+          "own_swap_current_max_bytes": 0,
+          "pressure": {
+            "host_cpu_avg10_max": 0.0,
+            "host_memory_avg10_max": 0.0,
+            "own_cpu_avg10_max": 0.0,
+            "own_memory_avg10_max": 0.0
+          },
+          "qualified_samples": 114,
+          "samples_with_unavailable_metric": 0,
+          "selected_task_observer": {
+            "cleanup_verified": true,
+            "helper_trace_sha256": "c0482b2069e69adac441faaa2b93abfdeb8a3b27207d79bfa2fc57b5daf13bac",
+            "lost": 0,
+            "matched": 0,
+            "observer_log_sha256": "e3746aa797319e55cd9e4cd0084c1ba3f6f1a896e37dcb2fcd58cac47261f804",
+            "roles": [
+              "helper",
+              "wrapper"
+            ],
+            "wrapper_trace_sha256": "9f3987a3a05ea815ef8f0f9e0c3f30044d1a741ddc2a254629c383db595559c8"
+          },
+          "telemetry_raw_sha256": "b7b792e2c75bfc90da079919f2abd7a68e21003e3df8c4841ee5ef43d0ea106f"
+        },
+        "packet_count": 20,
+        "plain_crop": [
+          [
+            360,
+            168
+          ],
+          "157a86522a3a19efddbf9d33fe7d2afe61b046b3f28dafc49a63c4b1d46adea9"
+        ],
+        "result_sha256": "51ae37e2434ee8fb17d187db99dd9289827004156b544f22d659b7f876f59014",
+        "visual_review": "independent actual visual PASS within scope; candidate mixed short segment partly hidden by count badge; complete hidden pattern not inferred"
+      },
+      {
+        "actual_inputs": 30,
+        "actual_origin": [
+          383,
+          414
+        ],
+        "default_crop": [
+          [
+            360,
+            168
+          ],
+          "0a7acfbd7cf1415c5f6914410912ca662d48526114b24b3f00d8bda9a6105025"
+        ],
+        "erased_sha256": "981bbd9f139263e02a433a9972dd96da690a17a098e291cd2e1cc0614e6c03fe",
+        "final_plain_crop": [
+          [
+            360,
+            168
+          ],
+          "157a86522a3a19efddbf9d33fe7d2afe61b046b3f28dafc49a63c4b1d46adea9"
+        ],
+        "label": "physical-links-after-1280x720-1.5",
+        "model_sha256": "c807b89d657c3d44d91b712c1be61f3450689418c7816f236f4f551491475282",
+        "observer_and_telemetry": {
+          "duration_seconds": 138.096,
+          "host_min_MemAvailable_kib": 22948252,
+          "kernel_aggregate_indicator_count": 0,
+          "kernel_aggregate_query_exit": 1,
+          "ordinary_sampler_journal_helper_exit": {
+            "helper_exit": 0,
+            "journal_summary_exit": 0,
+            "observer_exit": 0
+          },
+          "own_journal_exit": 0,
+          "own_memory_events_max": {
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0
+          },
+          "own_peak_memory_bytes": 507310080,
+          "own_peak_sampled_cpu_cores": 1.174,
+          "own_swap_current_max_bytes": 0,
+          "pressure": {
+            "host_cpu_avg10_max": 0.0,
+            "host_memory_avg10_max": 0.0,
+            "own_cpu_avg10_max": 0.0,
+            "own_memory_avg10_max": 0.0
+          },
+          "qualified_samples": 138,
+          "samples_with_unavailable_metric": 0,
+          "selected_task_observer": {
+            "cleanup_verified": true,
+            "helper_trace_sha256": "9bfe62f21982e2cd87fabece79e3299b3e458a548306602d38ccd22216ab8447",
+            "lost": 0,
+            "matched": 0,
+            "observer_log_sha256": "5f0965d61f739f16173e981f7b573f855a9d1e3a6ed8ffb73d5eb69347d30a2d",
+            "roles": [
+              "helper",
+              "wrapper"
+            ],
+            "wrapper_trace_sha256": "5da33eaaea8276023aa0249ae5948d76fd6a4c1773a958e565fbfdaab5d5f828"
+          },
+          "telemetry_raw_sha256": "94393e4b7a488212bd2d26066625ed55be2bd56b1332023ed5f6fe1138e6338e"
+        },
+        "packet_count": 24,
+        "plain_crop": [
+          [
+            360,
+            168
+          ],
+          "157a86522a3a19efddbf9d33fe7d2afe61b046b3f28dafc49a63c4b1d46adea9"
+        ],
+        "result_sha256": "5064dc6d96ffdcaf965dc78c392998c722a23a1b2cc6fa7edf3101daa3eae002",
+        "visual_review": "independent actual visual PASS within scope; candidate mixed short segment partly hidden by count badge; complete hidden pattern not inferred"
+      },
+      {
+        "actual_inputs": 24,
+        "actual_origin": [
+          511,
+          390
+        ],
+        "default_crop": [
+          [
+            240,
+            112
+          ],
+          "d82b2f1d313169089ddf76b5633aa3fc6ad24a8cebed2fffff7f1554b3886b6a"
+        ],
+        "erased_sha256": "981bbd9f139263e02a433a9972dd96da690a17a098e291cd2e1cc0614e6c03fe",
+        "final_plain_crop": [
+          [
+            240,
+            112
+          ],
+          "1d237a44b5264b1b69e3c366e2afc78eb8da7206145b0601c784a9f77dc98234"
+        ],
+        "label": "physical-links-before-1366x768-1",
+        "model_sha256": "c807b89d657c3d44d91b712c1be61f3450689418c7816f236f4f551491475282",
+        "observer_and_telemetry": {
+          "duration_seconds": 121.086,
+          "host_min_MemAvailable_kib": 23059244,
+          "kernel_aggregate_indicator_count": 0,
+          "kernel_aggregate_query_exit": 1,
+          "ordinary_sampler_journal_helper_exit": {
+            "helper_exit": 0,
+            "journal_summary_exit": 0,
+            "observer_exit": 0
+          },
+          "own_journal_exit": 0,
+          "own_memory_events_max": {
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0
+          },
+          "own_peak_memory_bytes": 506986496,
+          "own_peak_sampled_cpu_cores": 1.113,
+          "own_swap_current_max_bytes": 0,
+          "pressure": {
+            "host_cpu_avg10_max": 0.18,
+            "host_memory_avg10_max": 0.0,
+            "own_cpu_avg10_max": 0.0,
+            "own_memory_avg10_max": 0.0
+          },
+          "qualified_samples": 121,
+          "samples_with_unavailable_metric": 0,
+          "selected_task_observer": {
+            "cleanup_verified": true,
+            "helper_trace_sha256": "98e291d50ac01ca51742541a0787b1a08732745c5782bf33bfe24dc2909c79ee",
+            "lost": 0,
+            "matched": 0,
+            "observer_log_sha256": "7e08c8e1d78f9e227d06fd600b0225b4ad1d9c37f888d3f0fc156846c03f827b",
+            "roles": [
+              "helper",
+              "wrapper"
+            ],
+            "wrapper_trace_sha256": "f7a39dee2f0670c04b8baced289f98adf1f8d8ce7d5890a84c862e12bf768e57"
+          },
+          "telemetry_raw_sha256": "f7b73d9a7f9cc758127b4197208c283b1d3e489c6ebe18c5b574b5271418db97"
+        },
+        "packet_count": 20,
+        "plain_crop": [
+          [
+            240,
+            112
+          ],
+          "1d237a44b5264b1b69e3c366e2afc78eb8da7206145b0601c784a9f77dc98234"
+        ],
+        "result_sha256": "0c9baf2a77d0af765630bcd23808df5e62e41406d1beda75c6af00f3558ae961",
+        "visual_review": "independent actual visual PASS within scope; candidate mixed short segment partly hidden by count badge; complete hidden pattern not inferred"
+      },
+      {
+        "actual_inputs": 30,
+        "actual_origin": [
+          511,
+          390
+        ],
+        "default_crop": [
+          [
+            240,
+            112
+          ],
+          "d82b2f1d313169089ddf76b5633aa3fc6ad24a8cebed2fffff7f1554b3886b6a"
+        ],
+        "erased_sha256": "981bbd9f139263e02a433a9972dd96da690a17a098e291cd2e1cc0614e6c03fe",
+        "final_plain_crop": [
+          [
+            240,
+            112
+          ],
+          "1d237a44b5264b1b69e3c366e2afc78eb8da7206145b0601c784a9f77dc98234"
+        ],
+        "label": "physical-links-after-1366x768-1",
+        "model_sha256": "c807b89d657c3d44d91b712c1be61f3450689418c7816f236f4f551491475282",
+        "observer_and_telemetry": {
+          "duration_seconds": 140.094,
+          "host_min_MemAvailable_kib": 23084496,
+          "kernel_aggregate_indicator_count": 0,
+          "kernel_aggregate_query_exit": 1,
+          "ordinary_sampler_journal_helper_exit": {
+            "helper_exit": 0,
+            "journal_summary_exit": 0,
+            "observer_exit": 0
+          },
+          "own_journal_exit": 0,
+          "own_memory_events_max": {
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0
+          },
+          "own_peak_memory_bytes": 509693952,
+          "own_peak_sampled_cpu_cores": 1.11,
+          "own_swap_current_max_bytes": 0,
+          "pressure": {
+            "host_cpu_avg10_max": 0.0,
+            "host_memory_avg10_max": 0.0,
+            "own_cpu_avg10_max": 0.0,
+            "own_memory_avg10_max": 0.0
+          },
+          "qualified_samples": 140,
+          "samples_with_unavailable_metric": 0,
+          "selected_task_observer": {
+            "cleanup_verified": true,
+            "helper_trace_sha256": "ffc4f051235389ba0b1518ae0549ac56bea761c50067fad709e35c667fc51d91",
+            "lost": 0,
+            "matched": 0,
+            "observer_log_sha256": "77840c5cde63db115a7fad42e24c5899d3ccd50b052cb8bb60dfe72c7e42045d",
+            "roles": [
+              "helper",
+              "wrapper"
+            ],
+            "wrapper_trace_sha256": "98550eb62c94e9ff5439f23ab0a4dce11373554a4e5ebfa0273bcaad7c2198d5"
+          },
+          "telemetry_raw_sha256": "950ede23b4abb6d7af976b9134c1841c4ada4f34d056538a356002fd5a4cc2c9"
+        },
+        "packet_count": 24,
+        "plain_crop": [
+          [
+            240,
+            112
+          ],
+          "1d237a44b5264b1b69e3c366e2afc78eb8da7206145b0601c784a9f77dc98234"
+        ],
+        "result_sha256": "c5afe486c2b6817d19c5b5da64d380c89f4726dfd9d10f89a8632d3c4a58b77b",
+        "visual_review": "independent actual visual PASS within scope; candidate mixed short segment partly hidden by count badge; complete hidden pattern not inferred"
+      },
+      {
+        "actual_inputs": 24,
+        "actual_origin": [
+          425,
+          425
+        ],
+        "default_crop": [
+          [
+            360,
+            168
+          ],
+          "3a6f76e4e9ca3a9e3eaeff348a0e6425579ee6e330a646a5d8915b57e1e270fd"
+        ],
+        "erased_sha256": "981bbd9f139263e02a433a9972dd96da690a17a098e291cd2e1cc0614e6c03fe",
+        "final_plain_crop": [
+          [
+            360,
+            168
+          ],
+          "814e4e302977a79ea96c3ca017831f610401efd3d2e4241b410a8ea516d63d80"
+        ],
+        "label": "physical-links-before-1366x768-1.5",
+        "model_sha256": "c807b89d657c3d44d91b712c1be61f3450689418c7816f236f4f551491475282",
+        "observer_and_telemetry": {
+          "duration_seconds": 132.09,
+          "host_min_MemAvailable_kib": 22847944,
+          "kernel_aggregate_indicator_count": 0,
+          "kernel_aggregate_query_exit": 1,
+          "ordinary_sampler_journal_helper_exit": {
+            "helper_exit": 0,
+            "journal_summary_exit": 0,
+            "observer_exit": 0
+          },
+          "own_journal_exit": 0,
+          "own_memory_events_max": {
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0
+          },
+          "own_peak_memory_bytes": 513036288,
+          "own_peak_sampled_cpu_cores": 1.178,
+          "own_swap_current_max_bytes": 0,
+          "pressure": {
+            "host_cpu_avg10_max": 0.0,
+            "host_memory_avg10_max": 0.0,
+            "own_cpu_avg10_max": 0.0,
+            "own_memory_avg10_max": 0.0
+          },
+          "qualified_samples": 132,
+          "samples_with_unavailable_metric": 0,
+          "selected_task_observer": {
+            "cleanup_verified": true,
+            "helper_trace_sha256": "f98c51f1943a82608b63c0b50d76ef37c44bc961365f0eece2f9c0768f3a42de",
+            "lost": 0,
+            "matched": 0,
+            "observer_log_sha256": "7ec4812e8ead5ee82303fb4add02028620a6e759d2450ad82a6c4e7ee2623f4f",
+            "roles": [
+              "helper",
+              "wrapper"
+            ],
+            "wrapper_trace_sha256": "9e2979123e7bce144cc4d781462a2c7ffde2eead5b8d725a6f0ba39683a252e3"
+          },
+          "telemetry_raw_sha256": "eeb2c22ec3d090bdb21de9a8573975ceb4b68eac499a14f8dd7fe97a58052a56"
+        },
+        "packet_count": 20,
+        "plain_crop": [
+          [
+            360,
+            168
+          ],
+          "814e4e302977a79ea96c3ca017831f610401efd3d2e4241b410a8ea516d63d80"
+        ],
+        "result_sha256": "4ed8eef5e827cb26dd3ec4bd61289b0d837e989a4a3ba05076b2b3df136a4d90",
+        "visual_review": "independent actual visual PASS within scope; candidate mixed short segment partly hidden by count badge; complete hidden pattern not inferred"
+      },
+      {
+        "actual_inputs": 30,
+        "actual_origin": [
+          425,
+          425
+        ],
+        "default_crop": [
+          [
+            360,
+            168
+          ],
+          "3a6f76e4e9ca3a9e3eaeff348a0e6425579ee6e330a646a5d8915b57e1e270fd"
+        ],
+        "erased_sha256": "981bbd9f139263e02a433a9972dd96da690a17a098e291cd2e1cc0614e6c03fe",
+        "final_plain_crop": [
+          [
+            360,
+            168
+          ],
+          "814e4e302977a79ea96c3ca017831f610401efd3d2e4241b410a8ea516d63d80"
+        ],
+        "label": "physical-links-after-1366x768-1.5",
+        "model_sha256": "c807b89d657c3d44d91b712c1be61f3450689418c7816f236f4f551491475282",
+        "observer_and_telemetry": {
+          "duration_seconds": 143.097,
+          "host_min_MemAvailable_kib": 22694564,
+          "kernel_aggregate_indicator_count": 0,
+          "kernel_aggregate_query_exit": 1,
+          "ordinary_sampler_journal_helper_exit": {
+            "helper_exit": 0,
+            "journal_summary_exit": 0,
+            "observer_exit": 0
+          },
+          "own_journal_exit": 0,
+          "own_memory_events_max": {
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0
+          },
+          "own_peak_memory_bytes": 515805184,
+          "own_peak_sampled_cpu_cores": 1.194,
+          "own_swap_current_max_bytes": 0,
+          "pressure": {
+            "host_cpu_avg10_max": 0.0,
+            "host_memory_avg10_max": 0.0,
+            "own_cpu_avg10_max": 0.0,
+            "own_memory_avg10_max": 0.0
+          },
+          "qualified_samples": 143,
+          "samples_with_unavailable_metric": 0,
+          "selected_task_observer": {
+            "cleanup_verified": true,
+            "helper_trace_sha256": "c3f2919569d031c2e2630d858a0fbe3e4b47ea251e0b57aa67edb04079e908ca",
+            "lost": 0,
+            "matched": 0,
+            "observer_log_sha256": "9263d3c9a8c3976e4c23e9c78e7beccdf3e423bb6000e54c2f84e47b3ac62f27",
+            "roles": [
+              "helper",
+              "wrapper"
+            ],
+            "wrapper_trace_sha256": "d32f375484721911efdec6400abdf002c702c80301e03491ffb8226e99f75031"
+          },
+          "telemetry_raw_sha256": "81ffa9ec77aa86040ee444f984267dbdd16f98ad12364492ec9a7ffea8f29805"
+        },
+        "packet_count": 24,
+        "plain_crop": [
+          [
+            360,
+            168
+          ],
+          "814e4e302977a79ea96c3ca017831f610401efd3d2e4241b410a8ea516d63d80"
+        ],
+        "result_sha256": "39b26635ad96a20a1d2c7c1acad2a8c890c45f95a1a17136cc9cf45832cfd49c",
+        "visual_review": "independent actual visual PASS within scope; candidate mixed short segment partly hidden by count badge; complete hidden pattern not inferred"
+      }
+    ],
+    "configuration_count": 4,
+    "packet_count": 176,
+    "standard_stock_last": {
+      "added_floor_cell": [
+        79,
+        1,
+        0
+      ],
+      "added_floor_id": 291,
+      "allocator_after": 291,
+      "allocator_before": 290,
+      "candidate_sha256": "8327b0e513141fb331a6bb74328d07a9a2e27516b8d4c2a5c8c98743261c9e93",
+      "capture_count": 8,
+      "fixture_sha256": "bc371291ea7f15b8fb663cd1592f52addc1b7a40c97a62eb67b9e021aa66f6c7",
+      "observer_and_telemetry": {
+        "duration_seconds": 9.01,
+        "host_min_MemAvailable_kib": 24146616,
+        "kernel_aggregate_indicator_count": 0,
+        "kernel_aggregate_query_exit": 1,
+        "ordinary_sampler_journal_helper_exit": {
+          "helper_exit": 0,
+          "journal_summary_exit": 0,
+          "observer_exit": 0
+        },
+        "own_journal_exit": 0,
+        "own_memory_events_max": {
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "own_peak_memory_bytes": 605274112,
+        "own_peak_sampled_cpu_cores": 0.839,
+        "own_swap_current_max_bytes": 0,
+        "pressure": {
+          "host_cpu_avg10_max": 0.02,
+          "host_memory_avg10_max": 0.0,
+          "own_cpu_avg10_max": 0.0,
+          "own_memory_avg10_max": 0.0
+        },
+        "qualified_samples": 9,
+        "samples_with_unavailable_metric": 0,
+        "selected_task_observer": {
+          "cleanup_verified": true,
+          "helper_trace_sha256": "79c2187c6f466ed5a702fdc8a8bd81ff7556e8ff8ae8174d903c68dd66f1a260",
+          "lost": 0,
+          "matched": 0,
+          "observer_log_sha256": "a849c7792fbd531079340ce46d15753f7a0313f5ded0640d50a2d991097e80d0",
+          "roles": [
+            "helper",
+            "wrapper"
+          ],
+          "wrapper_trace_sha256": "0a3bb72451029705b67624ecf3fb3630a9c320cdd437c74cc935f649496437ef"
+        },
+        "telemetry_raw_sha256": "d274244037d379c5b237b57d2e048bf971f78a28c586d901cdcaac55c0590d96"
+      },
+      "preview_actual_actor_route": [
+        "#288 North r1",
+        "#265 North r1",
+        "#265 East r1"
+      ],
+      "result_sha256": "de66f0e5a1c6b55d8abfdb56638a5e382bd1198cc8aa1453272bf8371521461c",
+      "samples": [
+        {
+          "blank": 0,
+          "key": "Up",
+          "taken": 38
+        },
+        {
+          "blank": 0,
+          "key": "Right",
+          "taken": 38
+        }
+      ],
+      "saved_project_sha256": "c42eecf1b08badc2d4096508e97bfc41c9e9e1de4bc8b07fd0a15f20aff09282",
+      "scale": 1,
+      "size": "1280x720",
+      "standard_helper_no_custom_steps": true,
+      "status": "passed",
+      "step": "5-preview"
+    }
+  },
+  "pull_request": 474,
+  "qualified_before_binary_sha256": "c12e2f7a7e4575a7889beb72e7dcf84c66b58d08a005cef2467ad4b05613292b",
+  "qualified_before_producer": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+  "qualified_before_tree": "785b81376d6687632f0253d897b9dc5cee1cc862",
+  "reviewed_head": "e3bb60733fd25d2365a22f46ca010f144ca29920",
+  "runtime": {
+    "glibc": "glibc 2.44+r95+ga19add984c22-1.1",
+    "gpu": "Intel(R) Iris(R) Xe Graphics (TGL GT2) · Mesa 26.3.1-arch1.3",
+    "kernel": "7.3.11-2-omarchy",
+    "renderer": "gles2",
+    "renderer_packages": [
+      "mesa 1:26.3.1-3",
+      "vulkan-intel 1:26.3.1-3",
+      "sway 1:1.12-4",
+      "wayland 1.26.0-1",
+      "libdrm 2.4.134-1"
+    ]
+  },
+  "uncredited_attempts": [
+    {
+      "attempt": "R2 before startup",
+      "classification": "ordinary pre-input setup error: required canonical native output parent absent; exact historical silent shell line not recorded",
+      "helper_admitted": false,
+      "input_packets": 0,
+      "native_credit": false,
+      "observer_status": "cleanup then incomplete HOLD",
+      "wrapper_exit": 1
+    },
+    {
+      "actual_ocr": "Map 1: Links f",
+      "attempt": "R3 before startup",
+      "classification": "initial footer OCR crop entered next label; optional sampler/journal inherited stale scope literal",
+      "helper_exit": 1,
+      "input_packets": 0,
+      "native_credit": false,
+      "observer_lost": 0,
+      "observer_matched": 0
+    },
+    {
+      "attempt": "retained packet writer parse-only errors",
+      "classification": "syntax error before any packet/action execution; corrected prior to sole actual first packet; independent raw ACK and input audit verified no duplication",
+      "native_credit": "no separate test"
+    }
+  ],
+  "writer": {
+    "clean_seal_sha256": "a199594cac911e835780ff4adfde117fb82d9071e9a763e89691e7700514dd92",
+    "failed": 0,
+    "release_tests_passed": 767,
+    "two_expected_picker_mutation_failures_observed": true
+  }
+}
