@@ -560,11 +560,264 @@ fn classify_pointer(ctx: &egui::Context, shown: &ShownField) -> (Gesture, Option
     (Gesture::None, None)
 }
 
+// Only the two certified prior owners are eligible for the mixed IME fallback.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MixedOrigin {
+    Unowned,
+    Find,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct OriginState {
+    owner: FieldOwner,
+    revision: u64,
+    prompt: u64,
+    focus: Option<Id>,
+    origin: MixedOrigin,
+}
+
+pub(crate) struct MixedOriginStamp {
+    state: OriginState,
+    pass: u64,
+    settled: bool,
+}
+
+pub(crate) struct MixedOpeningProof {
+    owner: FieldOwner,
+    events: Vec<Event>,
+    press: usize,
+    release: usize,
+}
+
+// A closed prior owner must still be the same *actual* focus/document. An
+// ordinary focused button has no editable owner; a numeric or other text
+// widget is not admitted. This observes the UI, not an OS composition promise.
+fn mixed_origin_state(
+    ctx: &egui::Context,
+    editor: &crate::Editor,
+    find_pass: u64,
+) -> Option<OriginState> {
+    use crate::dialogs::Dialog;
+    if !editor.was_focused
+        || !ctx.input(|input| input.focused && !input.events.contains(&Event::WindowFocused(false)))
+        || editor.renaming.is_some()
+        || editor.session.stroke().is_some()
+        || editor.canvas.palette_owns_input()
+        || editor.canvas.right_active()
+        || editor.canvas.selecting.marquee_active()
+        || editor.canvas.selecting.paste_pressed()
+        || editor.canvas.selecting.pasting()
+        || editor.canvas.move_active()
+        || egui::Popup::is_any_open(ctx)
+        || editor.opening_keys.is_some()
+        || editor.pressed_keys.is_some()
+    {
+        return None;
+    }
+    let map = editor.session.map_id();
+    let owner = match &editor.dialog {
+        None => FieldOwner::Floor(map),
+        Some(Dialog::WallHeight(_)) => FieldOwner::Wall(map, editor.prompt),
+        _ => return None,
+    };
+    let focus = ctx.memory(|memory| memory.focused());
+    let origin = if focus == Some(crate::workspace::find_id()) {
+        if owner != FieldOwner::Floor(map) || !editor.find_ime_closed(ctx, find_pass) {
+            return None;
+        }
+        MixedOrigin::Find
+    } else {
+        if ctx.text_edit_focused() || focus.is_some_and(|id| editor.number_fields.contains(&id)) {
+            return None;
+        }
+        MixedOrigin::Unowned
+    };
+    Some(OriginState {
+        owner,
+        revision: editor.session.revision(),
+        prompt: editor.prompt,
+        focus,
+        origin,
+    })
+}
+
+/// At the end of a real rendered UI pass, remember a conservative origin
+/// certificate. A focus/document transition requires fresh settled passes.
+pub(crate) fn remember_mixed_origin(ctx: &egui::Context, editor: &mut crate::Editor) {
+    let pass = ctx.cumulative_pass_nr();
+    let previous = editor.mixed_numeric_origin.take();
+    editor.mixed_numeric_origin = mixed_origin_state(ctx, editor, pass).map(|state| {
+        let settled = previous
+            .as_ref()
+            .is_some_and(|prior| prior.pass.checked_add(1) == Some(pass) && prior.state == state);
+        MixedOriginStamp {
+            state,
+            pass,
+            settled,
+        }
+    });
+}
+
+// This is intentionally not a general keyboard segmentation algorithm. The
+// only new batch shape is closed standalone commits, one primary click, and
+// distinct closed standalone commits after its release. Everything else keeps
+// the existing conservative path.
+fn mixed_commit_edges(events: &[Event]) -> Option<(usize, usize)> {
+    let gesture = single_primary_gesture(events)?;
+    let (press, release) = (gesture.press?, gesture.release?);
+    if press >= release {
+        return None;
+    }
+    let mut prefix = false;
+    let mut suffix = false;
+    for (at, event) in events.iter().enumerate() {
+        match event {
+            Event::PointerMoved(pos) if pos.x.is_finite() && pos.y.is_finite() => {}
+            Event::PointerButton {
+                pos,
+                button: PointerButton::Primary,
+                pressed,
+                modifiers,
+            } if pos.x.is_finite()
+                && pos.y.is_finite()
+                && modifiers.is_none()
+                && ((at == press && *pressed) || (at == release && !*pressed)) => {}
+            // winit clears the composition with an empty Preedit right before every
+            // Commit, and some input methods clear it again afterwards. With nothing
+            // being composed that changes nothing. Any other Preedit is a composition.
+            Event::Ime(egui::ImeEvent::Preedit { text, .. })
+                if text.is_empty() && (at < press || at > release) => {}
+            Event::Ime(egui::ImeEvent::Commit(text))
+                if !text.is_empty() && !text.contains(['\r', '\n']) =>
+            {
+                if at < press {
+                    prefix = true;
+                } else if at > release {
+                    suffix = true;
+                } else {
+                    return None;
+                }
+            }
+            _ => return None,
+        }
+    }
+    (prefix && suffix).then_some((press, release))
+}
+
+// Reject outstanding numeric state before resume/advance_external_gesture
+// can remove it. Only immediately relevant drawn fields/pending keys count;
+// stale hidden-field entries are not a permanent input veto.
+fn mixed_numeric_idle(ctx: &egui::Context) -> bool {
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data(|data| {
+        [
+            Id::new("floor_numeric_draft"),
+            Id::new("wall_numeric_draft"),
+        ]
+        .into_iter()
+        .all(|slot| {
+            let recent = |at: u64| at.checked_add(1).is_some_and(|next| next >= pass);
+            if data
+                .get_temp::<OpeningKeys>(slot)
+                .is_some_and(|p| recent(p.pass))
+                || data
+                    .get_temp::<OpeningTab>(slot)
+                    .is_some_and(|p| recent(p.pass))
+                || data
+                    .get_temp::<FieldPress>(slot)
+                    .is_some_and(|p| recent(p.pass))
+            {
+                return false;
+            }
+            let Some(shown) = data.get_temp::<ShownField>(slot).filter(|s| recent(s.pass)) else {
+                return true;
+            };
+            !data
+                .get_temp::<Composition>(shown.id.with("numeric_preedit"))
+                .is_some_and(|p| p.owner == shown.owner && recent(p.pass))
+                && !data
+                    .get_temp::<InterruptedComposition>(shown.id.with("numeric_ime_interrupted"))
+                    .is_some_and(|p| {
+                        p.owner == shown.owner
+                            && (p.terminal == Terminal::Awaiting || recent(p.pass))
+                    })
+                && !data
+                    .get_temp::<BlockedPreeditGesture>(shown.id.with("blocked_preedit_gesture"))
+                    .is_some_and(|p| p.owner == shown.owner && (p.held || recent(p.pass)))
+        })
+    })
+}
+
+/// Capture the original ordered event vector before any other router can
+/// prepend, remove, or attribute editing input to a field.
+pub(crate) fn mixed_opening_proof(
+    ctx: &egui::Context,
+    editor: &crate::Editor,
+) -> Option<MixedOpeningProof> {
+    let (press, release) = ctx.input(|input| mixed_commit_edges(&input.events))?;
+    let prior = editor.mixed_numeric_origin.as_ref()?;
+    let pass = ctx.cumulative_pass_nr();
+    if !prior.settled
+        || prior.pass.checked_add(1) != Some(pass)
+        || mixed_origin_state(ctx, editor, prior.pass) != Some(prior.state)
+        || prior
+            .state
+            .focus
+            .is_some_and(|id| !ctx.memory(|memory| memory.had_focus_last_frame(id)))
+        || !mixed_numeric_idle(ctx)
+    {
+        return None;
+    }
+    Some(MixedOpeningProof {
+        owner: prior.state.owner,
+        events: ctx.input(|input| input.events.clone()),
+        press,
+        release,
+    })
+}
+
+fn verified_mixed_click(
+    ctx: &egui::Context,
+    shown: &ShownField,
+    proof: &MixedOpeningProof,
+) -> bool {
+    if shown.owner != proof.owner
+        || ctx.memory(|memory| memory.has_focus(shown.id) || memory.had_focus_last_frame(shown.id))
+    {
+        return false;
+    }
+    let points = ctx.input(|input| {
+        if input.events != proof.events
+            || input.pointer.primary_down()
+            || input.pointer.button_double_clicked(PointerButton::Primary)
+            || input.pointer.button_triple_clicked(PointerButton::Primary)
+        {
+            return None;
+        }
+        let point = |at| match input.events.get(at) {
+            Some(Event::PointerButton { pos, .. }) => Some(*pos),
+            _ => None,
+        };
+        Some((point(proof.press)?, point(proof.release)?))
+    });
+    points.is_some_and(|(press, release)| {
+        point_in_field(ctx, shown, press) && point_in_field(ctx, shown, release)
+    })
+}
+
 // Owner-specific early routing. A reserved suffix belongs to the verified
 // native caret, not to the widget egui may already be about to focus on Tab.
 // Both the workspace router and a standalone dialog harness may call this;
 // the second call in the same pass must not reclassify modified events.
 pub(crate) fn claim_click_text(ctx: &egui::Context, owner: FieldOwner) -> bool {
+    claim_click_text_with_mixed(ctx, owner, None)
+}
+
+pub(crate) fn claim_click_text_with_mixed(
+    ctx: &egui::Context,
+    owner: FieldOwner,
+    mixed: Option<&MixedOpeningProof>,
+) -> bool {
     let pass = ctx.cumulative_pass_nr();
     if let Some(p) = ctx
         .data(|data| data.get_temp::<PointerPlan>(owner.slot()))
@@ -607,6 +860,9 @@ pub(crate) fn claim_click_text(ctx: &egui::Context, owner: FieldOwner) -> bool {
         ctx.memory_mut(|mem| mem.move_focus(egui::FocusDirection::None));
     }
     let (gesture, start) = classify_pointer(ctx, &shown);
+    let mixed = mixed.filter(|proof| {
+        !focused && gesture == Gesture::Click && verified_mixed_click(ctx, &shown, proof)
+    });
     let mut routed = PointerPlan {
         id: shown.id,
         owner,
@@ -626,9 +882,15 @@ pub(crate) fn claim_click_text(ctx: &egui::Context, owner: FieldOwner) -> bool {
                 })
         } else {
             gesture == Gesture::Click
-                && ctx
-                    .read_response(shown.id)
-                    .is_some_and(|widget| click_start(&widget, true).is_some())
+                && ctx.read_response(shown.id).is_some_and(|widget| {
+                    click_start(&widget, true).is_some()
+                        || replay.is_none()
+                            && mixed.is_some_and(|proof| {
+                                widget.enabled()
+                                    && widget.clicked_by(PointerButton::Primary)
+                                    && ctx.input(|input| input.events == proof.events)
+                            })
+                })
         };
         if eligible {
             // For a true opening click, preserve the old click-only rule;
@@ -1839,4 +2101,263 @@ impl Opening {
             forward,
         }
     }
+}
+
+#[test]
+fn i382_pending_numeric_markers_are_not_idle() {
+    let ctx = egui::Context::default();
+    let pass = ctx.cumulative_pass_nr();
+    let id = Id::new("i382-test-field");
+    let root = tempfile::tempdir().unwrap();
+    let editor = crate::shortcuts::tests::editor(root.path());
+    let owner = FieldOwner::Floor(editor.session.map_id());
+    ctx.data_mut(|data| {
+        data.insert_temp(
+            owner.slot(),
+            ShownField {
+                id,
+                owner,
+                pass,
+                rect: egui::Rect::from_min_max(egui::pos2(0., 0.), egui::pos2(20., 20.)),
+                layer: egui::LayerId::background(),
+                enabled: true,
+            },
+        )
+    });
+    assert!(mixed_numeric_idle(&ctx));
+    let preedit = id.with("numeric_preedit");
+    ctx.data_mut(|data| {
+        data.insert_temp(
+            preedit,
+            Composition {
+                owner,
+                pass,
+                original: "0.0".into(),
+                cursor: None,
+                undoer: Default::default(),
+            },
+        )
+    });
+    assert!(!mixed_numeric_idle(&ctx), "pending native preedit");
+    ctx.data_mut(|data| data.remove::<Composition>(preedit));
+    assert!(mixed_numeric_idle(&ctx));
+    let interrupted = id.with("numeric_ime_interrupted");
+    ctx.data_mut(|data| {
+        data.insert_temp(
+            interrupted,
+            InterruptedComposition {
+                owner,
+                pass,
+                terminal: Terminal::Awaiting,
+                external: true,
+            },
+        )
+    });
+    assert!(!mixed_numeric_idle(&ctx), "awaiting interrupted terminal");
+    ctx.data_mut(|data| data.remove::<InterruptedComposition>(interrupted));
+    assert!(mixed_numeric_idle(&ctx));
+    let held = id.with("blocked_preedit_gesture");
+    ctx.data_mut(|data| {
+        data.insert_temp(
+            held,
+            BlockedPreeditGesture {
+                owner,
+                pass,
+                held: true,
+            },
+        )
+    });
+    assert!(!mixed_numeric_idle(&ctx), "blocked held gesture");
+    ctx.data_mut(|data| data.remove::<BlockedPreeditGesture>(held));
+    assert!(mixed_numeric_idle(&ctx));
+    ctx.data_mut(|data| {
+        data.insert_temp(
+            owner.slot(),
+            OpeningKeys {
+                owner,
+                field: id,
+                pass,
+                keys: vec![Event::Ime(egui::ImeEvent::Commit("7".into()))],
+            },
+        )
+    });
+    assert!(!mixed_numeric_idle(&ctx), "pending deferred opening key");
+    ctx.data_mut(|data| data.remove::<OpeningKeys>(owner.slot()));
+    assert!(mixed_numeric_idle(&ctx));
+    ctx.data_mut(|data| {
+        data.insert_temp(
+            owner.slot(),
+            FieldPress {
+                owner,
+                id,
+                pass,
+                editing: true,
+            },
+        )
+    });
+    assert!(!mixed_numeric_idle(&ctx), "pending opening press");
+    ctx.data_mut(|data| data.remove::<FieldPress>(owner.slot()));
+    assert!(mixed_numeric_idle(&ctx));
+}
+
+#[test]
+fn i382_stale_origin_or_focus_certificate_refuses_and_fresh_open_recovers() {
+    use crate::input::{EditorInputHarness, I382Case};
+    use crate::Editor;
+
+    // Use a real shown modal and actual raw adapter. Inject only the stale
+    // certificate, not a different product implementation or guessed input.
+    // The old pointer guards alone could subsume a natural prompt transition;
+    // retaining a stale certificate on a fully shown replacement isolates
+    // the new owner-binding admission condition.
+    for stale in [
+        "prompt",
+        "revision",
+        "focus",
+        "unsettled",
+        "composition",
+        "interrupted",
+        "held",
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        let map = editor.session.map_id();
+        crate::dialogs::ask_wall_height(&mut editor, map);
+        let mut h = EditorInputHarness::new(editor);
+        h.i382_settle(1.);
+        let old_prompt = h.world().resource::<Editor>().prompt;
+        crate::dialogs::ask_wall_height(&mut h.world_mut().resource_mut::<Editor>(), map);
+        h.i382_settle(2.);
+        let pos = h.position("Height (floor scale)");
+        let before = h
+            .world()
+            .resource::<Editor>()
+            .session
+            .map()
+            .dungeon()
+            .clone();
+        let rev = h.world().resource::<Editor>().session.revision();
+        {
+            let mut e = h.world_mut().resource_mut::<Editor>();
+            let stamp = e.mixed_numeric_origin.as_mut().expect("settled real modal");
+            assert!(stamp.settled, "{stale}: real prior certificate");
+            match stale {
+                "prompt" => {
+                    stamp.state.prompt = old_prompt;
+                    stamp.state.owner = FieldOwner::Wall(map, old_prompt);
+                }
+                "revision" => stamp.state.revision = rev + 1,
+                "focus" => stamp.state.focus = Some(Id::new("i382-unknown-prior-focus")),
+                "unsettled" => stamp.settled = false,
+                "composition" | "interrupted" | "held" => {}
+                _ => unreachable!(),
+            }
+        }
+        if matches!(stale, "composition" | "interrupted" | "held") {
+            let ctx = h.i382_context();
+            let owner = FieldOwner::Wall(map, h.world().resource::<Editor>().prompt);
+            let shown = ctx
+                .data(|data| data.get_temp::<ShownField>(owner.slot()))
+                .expect("actual shown current wall field");
+            let id = shown.id;
+            let pass = shown.pass;
+            ctx.data_mut(|data| match stale {
+                "composition" => data.insert_temp(
+                    id.with("numeric_preedit"),
+                    Composition {
+                        owner,
+                        pass,
+                        original: "1.2".into(),
+                        cursor: None,
+                        undoer: Default::default(),
+                    },
+                ),
+                "interrupted" => data.insert_temp(
+                    id.with("numeric_ime_interrupted"),
+                    InterruptedComposition {
+                        owner,
+                        pass,
+                        terminal: Terminal::Awaiting,
+                        external: true,
+                    },
+                ),
+                "held" => data.insert_temp(
+                    id.with("blocked_preedit_gesture"),
+                    BlockedPreeditGesture {
+                        owner,
+                        pass,
+                        held: true,
+                    },
+                ),
+                _ => unreachable!(),
+            });
+            assert!(!mixed_numeric_idle(&ctx), "{stale}: actual pending marker");
+        }
+        h.i382_batch(3., true, &I382Case::Both.batches(pos, "1.5")[0]);
+        h.i382_settle(3.01);
+        assert_eq!(
+            h.i382_disabled("Apply"),
+            Some(true),
+            "{stale}: unauthorized suffix"
+        );
+        let e = h.world().resource::<Editor>();
+        assert_eq!(e.session.map().dungeon(), &before);
+        assert_eq!(e.session.revision(), rev);
+
+        let cancel = h.position("Cancel");
+        h.i382_click(4., cancel);
+        assert!(h.world().resource::<Editor>().dialog.is_none());
+        crate::dialogs::ask_wall_height(&mut h.world_mut().resource_mut::<Editor>(), map);
+        h.i382_settle(5.);
+        let fresh = h.position("Height (floor scale)");
+        h.i382_batch(6., true, &I382Case::Both.batches(fresh, "1.5")[0]);
+        h.i382_settle(6.01);
+        assert_eq!(
+            h.i382_disabled("Apply"),
+            Some(false),
+            "{stale}: fresh verified mixed opening"
+        );
+        let e = h.world().resource::<Editor>();
+        assert_eq!(e.session.map().dungeon(), &before);
+        assert_eq!(e.session.revision(), rev);
+        let apply = h.position("Apply");
+        h.i382_click(7., apply);
+        let e = h.world().resource::<Editor>();
+        assert_eq!(e.session.map().dungeon().dimensions().wall_height_mm, 3750);
+        assert_eq!(e.session.revision(), rev + 1);
+    }
+}
+
+#[test]
+fn i382_replacing_document_invalidates_actual_prior_certificate() {
+    use crate::input::EditorInputHarness;
+    use crate::Editor;
+
+    let root = tempfile::tempdir().unwrap();
+    let mut h = EditorInputHarness::new(crate::shortcuts::tests::editor(root.path()));
+    h.i382_settle(1.);
+    assert!(h
+        .world()
+        .resource::<Editor>()
+        .mixed_numeric_origin
+        .is_some());
+    let new_root = tempfile::tempdir().unwrap();
+    let session = crate::shortcuts::tests::editor(new_root.path()).session;
+    {
+        let mut e = h.world_mut().resource_mut::<Editor>();
+        assert_eq!(e.session.map_id(), session.map_id(), "reused typed map ID");
+        assert_eq!(e.session.revision(), session.revision(), "reused revision");
+        e.replace_session(session);
+        assert!(
+            e.mixed_numeric_origin.is_none(),
+            "document identity beats reused map ID"
+        );
+    }
+    // New owner may be certified only by actual newly rendered passes.
+    h.i382_settle(2.);
+    let e = h.world().resource::<Editor>();
+    assert!(e
+        .mixed_numeric_origin
+        .as_ref()
+        .is_some_and(|stamp| stamp.settled));
 }

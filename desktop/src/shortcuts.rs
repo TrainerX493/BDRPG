@@ -607,6 +607,7 @@ fn without_shift(editor: &Editor, key: KeyboardShortcut) -> Option<KeyboardShort
 }
 
 pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&HeldKeys>) {
+    let mixed = crate::numeric_draft::mixed_opening_proof(ctx, editor);
     let wall_owner = matches!(editor.dialog, Some(dialogs::Dialog::WallHeight(_)))
         .then(|| crate::numeric_draft::FieldOwner::Wall(editor.session.map_id(), editor.prompt));
     crate::numeric_draft::discard_replaced_wall_prompt(ctx, wall_owner);
@@ -623,14 +624,18 @@ pub fn route_native(ctx: &egui::Context, editor: &mut Editor, keys: Option<&Held
     hold_pressed_keys(ctx, editor, number.as_ref());
     if editor.was_focused && matches!(editor.dialog, Some(dialogs::Dialog::WallHeight(_))) {
         let owner = crate::numeric_draft::FieldOwner::Wall(editor.session.map_id(), editor.prompt);
-        crate::numeric_draft::claim_click_text(ctx, owner);
+        crate::numeric_draft::claim_click_text_with_mixed(ctx, owner, mixed.as_ref());
     }
     let can_open_elevation = input_allowed
         && !editor.canvas.palette_owns_input()
         && editor.session.stroke().is_none()
         && !egui::Popup::is_any_open(ctx);
     let elevation_click = can_open_elevation
-        && crate::workspace::claim_elevation_click_text(ctx, editor.session.map_id());
+        && crate::workspace::claim_elevation_click_text(
+            ctx,
+            editor.session.map_id(),
+            mixed.as_ref(),
+        );
     let pass = ctx.cumulative_pass_nr();
     // Actual current/previous text and numeric focus keeps its input. An
     // ordinary focused button alone is not an input owner. Once admitted,

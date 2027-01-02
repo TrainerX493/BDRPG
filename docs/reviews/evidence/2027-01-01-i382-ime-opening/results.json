@@ -1,0 +1,146 @@
+[
+ {
+  "run": "ime-after-1280x720-1.5",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "6f64bafe1bc752bfd49c130231d1352c9a3d3214a0d2ec0e9f21ae6248e3e949",
+  "steps_sha256": "33b1c59729e0b4c6b412d1367d4c693a7d3fbd3819eba767f7e4d3eca22382c8",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "ime-after-1280x720-1",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "6f64bafe1bc752bfd49c130231d1352c9a3d3214a0d2ec0e9f21ae6248e3e949",
+  "steps_sha256": "33b1c59729e0b4c6b412d1367d4c693a7d3fbd3819eba767f7e4d3eca22382c8",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "ime-after-1366x768-1.5",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "6f64bafe1bc752bfd49c130231d1352c9a3d3214a0d2ec0e9f21ae6248e3e949",
+  "steps_sha256": "33b1c59729e0b4c6b412d1367d4c693a7d3fbd3819eba767f7e4d3eca22382c8",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "ime-after-1366x768-1",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "6f64bafe1bc752bfd49c130231d1352c9a3d3214a0d2ec0e9f21ae6248e3e949",
+  "steps_sha256": "33b1c59729e0b4c6b412d1367d4c693a7d3fbd3819eba767f7e4d3eca22382c8",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "ime-before-1280x720-1.5",
+  "status": "failed",
+  "reason": "AssertionError: same Find and Elevation as separate updates: [False, False] without and with the extra empty update; the paint's level is [0], expected [63]",
+  "editor_sha256": "c3412cde0b7b7f7cc5a3900c07c38fd925426180a55b9d002e274edc8637c239",
+  "steps_sha256": "33b1c59729e0b4c6b412d1367d4c693a7d3fbd3819eba767f7e4d3eca22382c8",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "ime-before-1280x720-1",
+  "status": "failed",
+  "reason": "AssertionError: same Find and Elevation as separate updates: [False, False] without and with the extra empty update; the paint's level is [0], expected [63]",
+  "editor_sha256": "c3412cde0b7b7f7cc5a3900c07c38fd925426180a55b9d002e274edc8637c239",
+  "steps_sha256": "33b1c59729e0b4c6b412d1367d4c693a7d3fbd3819eba767f7e4d3eca22382c8",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "ime-before-1366x768-1.5",
+  "status": "failed",
+  "reason": "AssertionError: same Find and Elevation as separate updates: [False, False] without and with the extra empty update; the paint's level is [0], expected [63]",
+  "editor_sha256": "c3412cde0b7b7f7cc5a3900c07c38fd925426180a55b9d002e274edc8637c239",
+  "steps_sha256": "33b1c59729e0b4c6b412d1367d4c693a7d3fbd3819eba767f7e4d3eca22382c8",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "ime-before-1366x768-1",
+  "status": "failed",
+  "reason": "AssertionError: same Find and Elevation as separate updates: [False, False] without and with the extra empty update; the paint's level is [0], expected [63]",
+  "editor_sha256": "c3412cde0b7b7f7cc5a3900c07c38fd925426180a55b9d002e274edc8637c239",
+  "steps_sha256": "33b1c59729e0b4c6b412d1367d4c693a7d3fbd3819eba767f7e4d3eca22382c8",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "numeric-after-1280x720-1.5",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "6f64bafe1bc752bfd49c130231d1352c9a3d3214a0d2ec0e9f21ae6248e3e949",
+  "steps_sha256": "a3c521fb3935328118956abe632b5e5198d78d9f6a6283e1df61289726815874",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "numeric-after-1280x720-1",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "6f64bafe1bc752bfd49c130231d1352c9a3d3214a0d2ec0e9f21ae6248e3e949",
+  "steps_sha256": "a3c521fb3935328118956abe632b5e5198d78d9f6a6283e1df61289726815874",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "numeric-after-1366x768-1.5",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "6f64bafe1bc752bfd49c130231d1352c9a3d3214a0d2ec0e9f21ae6248e3e949",
+  "steps_sha256": "a3c521fb3935328118956abe632b5e5198d78d9f6a6283e1df61289726815874",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "numeric-after-1366x768-1",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "6f64bafe1bc752bfd49c130231d1352c9a3d3214a0d2ec0e9f21ae6248e3e949",
+  "steps_sha256": "a3c521fb3935328118956abe632b5e5198d78d9f6a6283e1df61289726815874",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "numeric-before-1280x720-1.5",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "c3412cde0b7b7f7cc5a3900c07c38fd925426180a55b9d002e274edc8637c239",
+  "steps_sha256": "a3c521fb3935328118956abe632b5e5198d78d9f6a6283e1df61289726815874",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "numeric-before-1280x720-1",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "c3412cde0b7b7f7cc5a3900c07c38fd925426180a55b9d002e274edc8637c239",
+  "steps_sha256": "a3c521fb3935328118956abe632b5e5198d78d9f6a6283e1df61289726815874",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "numeric-before-1366x768-1.5",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "c3412cde0b7b7f7cc5a3900c07c38fd925426180a55b9d002e274edc8637c239",
+  "steps_sha256": "a3c521fb3935328118956abe632b5e5198d78d9f6a6283e1df61289726815874",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ },
+ {
+  "run": "numeric-before-1366x768-1",
+  "status": "passed",
+  "reason": null,
+  "editor_sha256": "c3412cde0b7b7f7cc5a3900c07c38fd925426180a55b9d002e274edc8637c239",
+  "steps_sha256": "a3c521fb3935328118956abe632b5e5198d78d9f6a6283e1df61289726815874",
+  "renderer": "pixman",
+  "gpu": "llvmpipe (LLVM 20.1.2, 256 bits) \u00b7 Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+ }
+]
