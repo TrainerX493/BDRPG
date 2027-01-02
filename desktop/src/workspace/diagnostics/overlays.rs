@@ -359,6 +359,11 @@ impl Links {
         let mut authored = Vec::new();
         let mut groups = BTreeMap::<Cells, Verdicts>::new();
         for (&id, link) in compiled.links() {
+            // As in plain Links before physical mode, skip reverse pairs
+            // before looking up their floors.
+            if !physical && matches!(id, LinkId::Neighbor(a, b) if a > b) {
+                continue;
+            }
             let (a, b) = (compiled.floors()[&link.from], compiled.floors()[&link.to]);
             if a.level != level && b.level != level {
                 continue;

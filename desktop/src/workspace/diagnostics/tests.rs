@@ -589,6 +589,28 @@ fn physical_verdicts_switch_patterns_without_changing_ports_or_map() {
                 (brush, layer, 0)
             );
             assert!(!e.session.unsaved() && !e.session.can_undo() && !e.session.can_redo());
+
+            // The coloured overlay never owns ordinary Map View clicks.
+            toggle(&mut h, "Physical verdicts");
+            h.get_by_role_and_label(Role::Button, "Pointer").click();
+            h.run();
+            let at = point(&h, 1.5, 0.5);
+            click(&mut h, at);
+            let e = h.state();
+            assert_eq!(
+                e.canvas.inspection.current(&e.session),
+                Some(Target::Tile(NodeId(50)))
+            );
+            assert_eq!(e.session.revision(), 0);
+            h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::E);
+            h.run();
+            let at = point(&h, 1.5, 0.5);
+            click(&mut h, at);
+            let e = h.state();
+            assert!(!e.session.map().dungeon().floors().contains_key(&NodeId(50)));
+            assert_eq!(e.session.revision(), 1);
+            assert!(e.session.can_undo());
+            assert!(along(&h, clear).is_empty());
         }
     }
 }
