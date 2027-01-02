@@ -32,7 +32,7 @@ fn units(dims: Dimensions, mm10: i64) -> String {
         let sign = if ticks < 0 { "-" } else { "" };
         let ticks = ticks.unsigned_abs();
         let mut text = format!("{sign}{}.{}", ticks / 100, (ticks % 100) / 10);
-        if ticks % 10 != 0 {
+        if !ticks.is_multiple_of(10) {
             text.push(char::from(b'0' + (ticks % 10) as u8));
         }
         text
