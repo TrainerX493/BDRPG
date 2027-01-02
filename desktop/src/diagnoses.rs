@@ -453,13 +453,28 @@ mod tests {
     #[test]
     fn the_gate_is_not_the_lower_wall_and_permission_is_not_an_obstruction() {
         let dir = tempfile::tempdir().unwrap();
-        let upper = Cell::new(0, 0, 0);
-        let lower = Cell::new(0, 0, -8);
+        let upper = Cell {
+            level: Elevation::from_tenths(90).unwrap(),
+            ..Cell::new(0, 0, 0)
+        };
+        let other = Cell {
+            level: Elevation::from_tenths(30).unwrap(),
+            ..Cell::new(1, 0, 0)
+        };
+        let lower = Cell::new(0, 0, 0);
         let gate = Face(upper.edge(Side::East), BoundaryId(71));
         let base = Dungeon::default()
             .edited(&[
+                // Once the wall opens, the lower branch also has to clear the
+                // upper floor overhead. A slightly shorter body makes that
+                // branch clear without changing the wall contact on the upper link.
+                Edit::SetDimensions(Dimensions {
+                    body_height_mm: 1450,
+                    eye_mm: 1400,
+                    ..Dimensions::default()
+                }),
                 Edit::Paint(NodeId(1), upper),
-                Edit::Paint(NodeId(2), Cell::new(1, 0, 0)),
+                Edit::Paint(NodeId(2), other),
                 Edit::Paint(NodeId(3), lower),
                 Edit::SetStart(Some(NodeId(1))),
                 Edit::SetBoundary(
@@ -492,7 +507,7 @@ mod tests {
             );
             assert!(problems[0]
                 .detail
-                .contains("Blocked by Wall #86 · (1, 0) to (1, 1), elev. -0.8"));
+                .contains("Blocked by Wall #86 · (1, 0) to (1, 1), elev. 0"));
             assert!(problems[0].context.contains("Via Door #71"));
             let clear = map.edited(&[Edit::Open(NodeId(3), Side::East)]).unwrap();
             let session = open(&dir, clear);

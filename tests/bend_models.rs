@@ -216,6 +216,33 @@ impl Map {
             })
     }
 
+    /// Independent ordinary-ceiling rule over authored records and this model's
+    /// own line geometry. Only the two incident columns can qualify.
+    fn capped_top(&self, place: Wall) -> i128 {
+        let (ends, base) = place;
+        let height = |ticks| self.height(Elevation::from_tenths(ticks).unwrap(), 0);
+        let nominal = height(base) + 10 * i128::from(self.dims.wall_height_mm);
+        let supporting: BTreeSet<_> = self
+            .floors
+            .values()
+            .filter(|c| c.level.tenths() == base)
+            .map(|c| (c.x, c.z))
+            .collect();
+        self.floors
+            .values()
+            .filter(|&&c| Side::ALL.into_iter().any(|side| line(c, side) == ends))
+            .filter(|c| {
+                let minimum = if supporting.contains(&(c.x, c.z)) {
+                    base
+                } else {
+                    base + 70
+                };
+                c.level.tenths() > minimum
+            })
+            .map(|c| height(c.level.tenths()))
+            .fold(nominal, i128::min)
+    }
+
     /// A wall, or the parts of a door: both jambs and what is above the opening. That counts
     /// from the highest floor that the door joins. From the frame's top up, nothing is above.
     fn blocks(&self, place: Wall, door: bool) -> Vec<[Place; 2]> {
@@ -224,7 +251,7 @@ impl Map {
         let level = Elevation::from_tenths(level).unwrap();
         let along = usize::from(x == end_x) * 2;
         let corner = [x, z].map(|c| self.mm(i128::from(c) * i128::from(d.cell_mm)));
-        let (floor, top) = (self.height(level, 0), self.height(level, d.wall_height_mm));
+        let (floor, top) = (self.height(level, 0), self.capped_top(place));
         let part = |from: i128, to: i128, bottom: i128| {
             let mut low = [corner[0], bottom, corner[1]];
             let mut high = [corner[0], top, corner[1]];

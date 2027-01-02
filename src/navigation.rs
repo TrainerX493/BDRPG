@@ -66,14 +66,49 @@ pub struct PlanBoundary {
     pub blocks: Vec<Block>,
 }
 
+/// The lowest qualifying ordinary floor in either incident column, capped at the
+/// nominal wall top. A column with a floor at the boundary's base supports the
+/// boundary; the other column's ordinary nearby steps are not ceilings.
+/// This physical rule is independent of a caller's graph admission limit.
+fn boundary_top_mm10(dungeon: &Dungeon, edge: Edge) -> i64 {
+    let dimensions = dungeon.dimensions();
+    let base = edge.level();
+    let nominal = dimensions.height_mm10(base) + i64::from(dimensions.wall_height_mm) * 10;
+    let [[x, z], [end_x, _]] = edge.endpoints();
+    // An edge can lie one coordinate beyond the representable Cell range.
+    let other = if x != end_x { (x, z - 1) } else { (x - 1, z) };
+    [(x, z), other]
+        .into_iter()
+        .filter_map(|(x, z)| {
+            let at = Cell {
+                x: i32::try_from(x).ok()?,
+                z: i32::try_from(z).ok()?,
+                level: base,
+            };
+            let skip = if dungeon.at(at).is_some() {
+                0
+            } else {
+                DEFAULT_ORDINARY_STEP_TICKS as i32
+            };
+            let ceiling = dungeon
+                .floors_within_ticks(at, u32::MAX)
+                .find(|(cell, _)| cell.level.tenths() > base.tenths() + skip)?
+                .0
+                .level;
+            Some(dimensions.height_mm10(ceiling))
+        })
+        .fold(nominal, i64::min)
+}
+
 /// A door's opening counts from the highest floor joined through it (owner decision,
-/// 2026-12-28). That moves only the bottom of the lintel. The jambs and the frame's top stay
-/// with the painted floor, so the frame blocks nothing that a level doorway leaves open.
+/// 2026-12-28). That moves only the bottom of the lintel; jambs start at the
+/// painted floor. The wall or door frame ends at the same compiled ceiling cap.
 fn boundary_blocks(
     edge: Edge,
     kind: BoundaryKind,
     dimensions: Dimensions,
     highest_joined: Elevation,
+    top: i64,
 ) -> Vec<Block> {
     let [[x, z], [end_x, _]] = edge.endpoints();
     let along_x = x != end_x;
@@ -81,7 +116,6 @@ fn boundary_blocks(
     let half = f64::from(dimensions.wall_thickness_mm) / 2.0;
     let (x, z) = (x as f64 * cell, z as f64 * cell);
     let bottom = dimensions.height_mm10(edge.level());
-    let top = bottom + i64::from(dimensions.wall_height_mm) * 10;
     let section = |from: f64, to: f64, low: i64| {
         let low = low as f64 / 10.0;
         let high = top as f64 / 10.0;
@@ -243,7 +277,8 @@ impl Dungeon {
         for (&edge, &boundary) in self.boundaries().iter() {
             let highest = highest_joined.get(&edge).copied();
             let highest = highest.unwrap_or(edge.level());
-            let blocks = boundary_blocks(edge, boundary.kind, dimensions, highest);
+            let top = boundary_top_mm10(self, edge);
+            let blocks = boundary_blocks(edge, boundary.kind, dimensions, highest, top);
             for &block in &blocks {
                 insert(Obstruction::AuthoredBoundary(edge, boundary.id), block);
             }

@@ -2573,12 +2573,17 @@ fn routes_popup_displays_mixed_contacts_and_keyboard_scrolls_all_blocked_candida
     let origin = NodeId(1);
     let mut edits = vec![
         Edit::SetDimensions(Dimensions {
-            door_height_mm: 100,
+            // The highest destination is 1.525 m, giving a 1.925 m lintel.
+            // A level head clears it, but taller lifts still meet the door;
+            // lower routes instead enter the densely stacked floor slabs.
+            door_height_mm: 400,
             ..Dimensions::default()
         }),
         Edit::Paint(origin, Cell::new(0, 0, 0)),
     ];
-    for (i, level) in (-60..=60).step_by(5).enumerate() {
+    // No shared base-level floor: a higher nearby floor across the door
+    // is a step destination, not a cap. Keep 25 ordered destinations.
+    for (i, level) in (-59..=61).step_by(5).enumerate() {
         edits.push(Edit::Paint(
             NodeId(i as u64 + 2),
             Cell {
@@ -2601,7 +2606,7 @@ fn routes_popup_displays_mixed_contacts_and_keyboard_scrolls_all_blocked_candida
     ]);
     let map = Dungeon::default().edited(&edits).unwrap();
     let compiled = map.compile();
-    let expected: Vec<_> = (-60..=60)
+    let expected: Vec<_> = (-59..=61)
         .step_by(5)
         .enumerate()
         .map(|(i, level)| {
@@ -2623,6 +2628,18 @@ fn routes_popup_displays_mixed_contacts_and_keyboard_scrolls_all_blocked_candida
             )
         })
         .collect();
+    assert!(
+        expected
+            .iter()
+            .any(|row| row.ends_with("blocked by Door #1")),
+        "a real door contact must remain in the long list"
+    );
+    assert!(
+        expected
+            .iter()
+            .any(|row| row.contains("blocked by Tile Space #")),
+        "a real floor contact must remain in the long list"
+    );
     let dir = tempfile::tempdir().unwrap();
     let mut h = harness(editor(dir.path(), map.clone()));
     h.get_by_label("Play").click();
@@ -2776,8 +2793,10 @@ fn blocked_ambiguous_and_out_of_range_steps_repeat_their_nudge() {
     for (edits, reason) in [
         (
             vec![
-                north(2, 0),
-                north(3, 1),
+                // Both are nearby destinations but neither shares the
+                // origin's base, so neither caps this short doorway.
+                north(2, 1),
+                north(3, 2),
                 Edit::SetDimensions(Dimensions {
                     door_height_mm: 100,
                     ..Dimensions::default()

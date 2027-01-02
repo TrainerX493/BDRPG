@@ -592,7 +592,9 @@ mod tests {
                 let edge = cells[r.below(cells.len() as u64) as usize]
                     .edge(Side::ALL[r.below(4) as usize]);
                 let kind = [BoundaryKind::Wall, BoundaryKind::Door][r.below(2) as usize];
-                for block in boundary_blocks(edge, kind, dimensions, edge.level()) {
+                let top = dimensions.height_mm10(edge.level())
+                    + i64::from(dimensions.wall_height_mm) * 10;
+                for block in boundary_blocks(edge, kind, dimensions, edge.level(), top) {
                     insert(&mut world, block);
                 }
             }
@@ -601,9 +603,11 @@ mod tests {
                     if r.below(4) == 0 {
                         let edge = cell.edge(side);
                         let wall = BoundaryKind::Wall;
+                        let top = dimensions.height_mm10(edge.level())
+                            + i64::from(dimensions.wall_height_mm) * 10;
                         insert(
                             &mut world,
-                            boundary_blocks(edge, wall, dimensions, edge.level())[0],
+                            boundary_blocks(edge, wall, dimensions, edge.level(), top)[0],
                         );
                     }
                 }

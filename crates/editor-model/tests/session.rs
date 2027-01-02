@@ -2432,7 +2432,7 @@ fn fill_refuses_elevations_outside_the_editor_range() {
 #[test]
 fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_start() {
     use bdrpg::layout::SurfaceRef;
-    use bdrpg::navigation::{LinkId, Obstruction};
+    use bdrpg::navigation::{LinkId, Obstruction, Traversal};
     use editor_model::Diagnostic::*;
 
     let dir = TestDir::new();
@@ -2442,7 +2442,12 @@ fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_
     };
     let gate_edge = Cell::new(0, 0, 0).edge(Side::East);
     let via = Some((gate_edge, gate.id));
-    let blocked_by_gate = Obstruction::AuthoredBoundary(gate_edge, gate.id);
+    let wall = Boundary {
+        id: BoundaryId(10),
+        kind: BoundaryKind::Wall,
+    };
+    let wall_edge = Cell::new(2, 0, 0).edge(Side::East);
+    let blocked_by_wall = Obstruction::AuthoredBoundary(wall_edge, wall.id);
     let mut editor = session_with(
         &dir,
         &[
@@ -2450,10 +2455,14 @@ fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_
             Cell::new(1, 0, 0),
             Cell::new(0, 0, 4),
             Cell::new(2, 0, 0),
+            Cell::new(2, 0, 9),
+            Cell::new(3, 0, 3),
         ],
         &[
             Edit::SetBoundary(NodeId(1), Side::East, gate),
-            // 1 mm too low for the body, whichever floor the doorway counts from.
+            Edit::SetBoundary(NodeId(4), Side::East, wall),
+            // Nominally 1 mm too low; the own-column roof now caps the frame
+            // below this lintel, leaving the ceiling as the actual blocker.
             Edit::SetDimensions(bdrpg::metrics::Dimensions {
                 door_height_mm: 1799,
                 ..bdrpg::metrics::Dimensions::default()
@@ -2480,21 +2489,40 @@ fn diagnostics_keep_link_order_and_report_a_blocked_floor_even_after_moving_the_
             cause: ceiling,
             via,
         },
-        // The taller Tile Space now enters ordinary adjacency but the door
-        // geometry still blocks the new routes, in stable neighbor order.
+        // The distinct asymmetric .30/.90 link has no door via, but clips
+        // the lower Wall. The unrelated lower exit remains usable.
         BlockedLink {
-            id: LinkId::Neighbor(NodeId(2), NodeId(3)),
-            cause: blocked_by_gate,
+            id: LinkId::Neighbor(NodeId(5), NodeId(6)),
+            cause: blocked_by_wall,
             via: None,
         },
         BlockedLink {
-            id: LinkId::Neighbor(NodeId(3), NodeId(2)),
-            cause: blocked_by_gate,
+            id: LinkId::Neighbor(NodeId(6), NodeId(5)),
+            cause: blocked_by_wall,
             via: None,
         },
         ObstructedFloor(NodeId(1), ceiling),
     ];
     assert_eq!(editor.diagnostics().collect::<Vec<_>>(), expected);
+    // The old upper doorway walks now clear the capped frame. Also retain
+    // an ordinary distinct lower exit after moving Start.
+    for (from, to) in [(2, 3), (3, 2), (2, 4), (4, 2)] {
+        assert_eq!(
+            editor
+                .compiled()
+                .traversal(LinkId::Neighbor(NodeId(from), NodeId(to))),
+            Some(&Traversal::Walk),
+            "{from}->{to}"
+        );
+    }
+    for (from, to) in [(4, 6), (6, 4)] {
+        assert_eq!(
+            editor
+                .compiled()
+                .traversal(LinkId::Neighbor(NodeId(from), NodeId(to))),
+            None
+        );
+    }
     assert!(editor.set_start(NodeId(2)).unwrap());
     assert_eq!(editor.diagnostics().collect::<Vec<_>>(), expected[2..]);
 }

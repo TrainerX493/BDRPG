@@ -33,11 +33,254 @@ fn boundary(kind: BoundaryKind) -> Boundary {
     }
 }
 
+// Exact tenths of a millimeter from the public, meter-scaled compiled geometry.
+fn block_top_mm10(block: &bdrpg::navigation::Block) -> i64 {
+    (block.max[1] * 10_000.0).round() as i64
+}
+
+fn ticks(x: i32, z: i32, level: i32) -> Cell {
+    Cell {
+        x,
+        z,
+        level: Elevation::from_tenths(level).unwrap(),
+    }
+}
+
+#[test]
+fn authored_wall_cap_uses_the_lowest_qualifying_incident_floor() {
+    // Each case starts with the same one authored edge. Levels are saved ticks;
+    // with default dimensions a tick is 25 mm.
+    for (extra, expected) in [
+        (vec![], 120),
+        (vec![(0, 0, -1), (0, 1, 1), (1, 1, 2)], 120),
+        (vec![(1, 0, 70)], 120),
+        (vec![(1, 0, 70), (1, 0, 71), (1, 0, 90)], 71),
+        (vec![(0, 0, 70), (1, 0, 71)], 70),
+        (vec![(0, 0, 71)], 71),
+        (vec![(0, 0, 90), (1, 0, 80)], 80),
+        (vec![(1, 0, 0), (1, 0, 1), (0, 0, 80)], 1),
+        (vec![(1, 0, 0), (0, 0, 1)], 1),
+        (vec![(1, 0, 121), (0, 0, 121)], 120),
+    ] {
+        let owner = ticks(0, 0, 0);
+        let mut edits = vec![Edit::Paint(A, owner)];
+        // IDs and insertion order do not select the roof. In particular, the
+        // farther roof in a stack may have the lower ID.
+        edits.extend(
+            extra
+                .iter()
+                .rev()
+                .zip(2..)
+                .map(|(&(x, z, level), id)| Edit::Paint(NodeId(id), ticks(x, z, level))),
+        );
+        edits.push(Edit::SetBoundary(
+            A,
+            Side::East,
+            boundary(BoundaryKind::Wall),
+        ));
+        let dungeon = Dungeon::default().edited(&edits).unwrap();
+        for graph_limit in [0, 250, 3000] {
+            let compiled = dungeon.compile_with_ordinary_step_mm(graph_limit);
+            let wall = &compiled.boundaries()[0];
+            assert_eq!(
+                (wall.edge, wall.boundary),
+                (owner.edge(Side::East), boundary(BoundaryKind::Wall))
+            );
+            assert_eq!(wall.blocks.len(), 1);
+            assert_eq!(wall.blocks[0].min[1], 0.0);
+            assert_eq!(
+                block_top_mm10(&wall.blocks[0]),
+                i64::from(expected) * 250,
+                "extra={extra:?}, graph limit={graph_limit}"
+            );
+            assert_eq!(compiled.boundaries().len(), 1);
+        }
+    }
+}
+
+#[test]
+fn shared_wall_cap_is_independent_of_which_floor_authored_it() {
+    let left = ticks(-2, -3, -10);
+    for side in Side::ALL {
+        let right = left.neighbor(side).unwrap();
+        let below = pair(left, right)
+            .edited(&[
+                Edit::Paint(
+                    NodeId(3),
+                    Cell {
+                        level: Elevation::from_tenths(80).unwrap(),
+                        ..left
+                    },
+                ),
+                Edit::Paint(
+                    NodeId(4),
+                    Cell {
+                        level: Elevation::from_tenths(30).unwrap(),
+                        ..right
+                    },
+                ),
+            ])
+            .unwrap();
+        let a = below
+            .edited(&[Edit::SetBoundary(A, side, boundary(BoundaryKind::Wall))])
+            .unwrap()
+            .compile();
+        let b = below
+            .edited(&[Edit::SetBoundary(
+                B,
+                side.opposite(),
+                boundary(BoundaryKind::Wall),
+            )])
+            .unwrap()
+            .compile();
+        assert_eq!(a.boundaries(), b.boundaries());
+        assert_eq!(a.boundaries()[0].edge, left.edge(side));
+        assert_eq!(block_top_mm10(&a.boundaries()[0].blocks[0]), 30 * 250);
+    }
+}
+
+#[test]
+fn wall_cap_ignores_custom_surfaces_and_keeps_nominal_dimensions() {
+    let dims = Dimensions {
+        elevation_mm: 137,
+        wall_height_mm: 2000,
+        ..Dimensions::default()
+    };
+    // Change only valid dimensions: door opening height must remain below
+    // nominal height, even though this fixture paints a Wall rather than Door.
+    let dims = Dimensions {
+        door_height_mm: 1800,
+        ..dims
+    };
+    let owner = ticks(0, 0, -10);
+    let base = Dungeon::default()
+        .edited(&[
+            Edit::SetDimensions(dims),
+            Edit::Paint(A, owner),
+            Edit::Layout(LayoutEdit::AddSurface(
+                SurfaceId(1),
+                Surface {
+                    min: [0, 0],
+                    max: [4, 4],
+                    level: Elevation::from_tenths(-9).unwrap(),
+                },
+            )),
+            Edit::SetBoundary(A, Side::East, boundary(BoundaryKind::Wall)),
+        ])
+        .unwrap();
+    let nominal = base.compile();
+    assert_eq!(
+        block_top_mm10(&nominal.boundaries()[0].blocks[0]),
+        -10 * 137 + 20_000
+    );
+    let capped = base.edited(&[Edit::Paint(B, ticks(0, 0, -8))]).unwrap();
+    assert_eq!(capped.dimensions(), dims);
+    assert_eq!(
+        block_top_mm10(&capped.compile().boundaries()[0].blocks[0]),
+        -8 * 137
+    );
+}
+
+#[test]
+fn capped_wall_handles_extreme_cells_and_signed_elevations() {
+    for (x, z, side) in [
+        (i32::MIN, 0, Side::West),
+        (i32::MAX, 0, Side::East),
+        (0, i32::MIN, Side::North),
+        (0, i32::MAX, Side::South),
+    ] {
+        for (base, top) in [
+            (Elevation::MIN_TENTHS, Elevation::MIN_TENTHS + 1),
+            (Elevation::MAX_TENTHS - 1, Elevation::MAX_TENTHS),
+        ] {
+            let owner = ticks(x, z, base);
+            let compiled = Dungeon::default()
+                .edited(&[
+                    Edit::Paint(A, owner),
+                    Edit::Paint(B, ticks(x, z, top)),
+                    Edit::SetBoundary(A, side, boundary(BoundaryKind::Wall)),
+                ])
+                .unwrap()
+                .compile();
+            let wall = &compiled.boundaries()[0];
+            assert_eq!(wall.edge, owner.edge(side));
+            assert_eq!(block_top_mm10(&wall.blocks[0]), i64::from(top) * 250);
+            assert_eq!(
+                (wall.blocks[0].min[1] * 10_000.0).round() as i64,
+                i64::from(base) * 250
+            );
+        }
+    }
+}
+
+#[test]
+fn door_uses_the_wall_cap_without_new_lintel_or_opening_geometry() {
+    // The level door's nominal lintel begins at 88 ticks. A qualifying
+    // ordinary floor at exactly that height must not create a zero-height bar.
+    for (roof, parts) in [(70, 2), (88, 2), (89, 3), (120, 3)] {
+        let base = pair(ticks(0, 0, 0), ticks(1, 0, 0))
+            .edited(&[
+                Edit::Paint(NodeId(3), ticks(0, 0, roof)),
+                Edit::SetBoundary(A, Side::East, boundary(BoundaryKind::Door)),
+            ])
+            .unwrap();
+        let compiled = base.compile();
+        let frame = &compiled.boundaries()[0];
+        assert_eq!(frame.boundary, boundary(BoundaryKind::Door));
+        assert_eq!(frame.blocks.len(), parts);
+        for block in &frame.blocks {
+            assert_eq!(block_top_mm10(block), i64::from(roof) * 250);
+        }
+        if parts == 3 {
+            assert_eq!(frame.blocks[2].min[1], 2.2);
+        }
+        let opening = base.edited(&[Edit::Open(A, Side::East)]).unwrap().compile();
+        assert_eq!(
+            opening.boundaries()[0].boundary,
+            boundary(BoundaryKind::Opening)
+        );
+        assert!(opening.boundaries()[0].blocks.is_empty());
+    }
+}
+
+#[test]
+fn a_capped_lower_wall_still_blocks_an_asymmetric_upper_link() {
+    let lower = ticks(0, 0, 0);
+    let from = ticks(1, 0, 30);
+    let to = ticks(0, 0, 90);
+    let base = pair(from, to)
+        .edited(&[
+            Edit::Paint(NodeId(3), lower),
+            Edit::SetBoundary(NodeId(3), Side::East, boundary(BoundaryKind::Wall)),
+        ])
+        .unwrap();
+    let compiled = base.compile();
+    let wall = &compiled.boundaries()[0];
+    assert_eq!(block_top_mm10(&wall.blocks[0]), 90 * 250);
+    let cause = Obstruction::AuthoredBoundary(lower.edge(Side::East), BoundaryId(1));
+    for id in [EDGE, LinkId::Neighbor(B, A)] {
+        assert_eq!(compiled.links()[&id].travel, Travel::Walk);
+        assert_eq!(compiled.traversal(id), Some(&Traversal::Blocked(cause)));
+    }
+    let opened = base
+        .edited(&[Edit::Open(NodeId(3), Side::East)])
+        .unwrap()
+        .compile();
+    assert_eq!(opened.traversal(EDGE), Some(&Traversal::Walk));
+    assert_eq!(
+        opened.traversal(LinkId::Neighbor(B, A)),
+        Some(&Traversal::Walk)
+    );
+}
+
 #[test]
 fn upper_walk_crosses_lower_wall_only_when_clear() {
     let lower = Cell::new(0, 0, 0);
     let cause = Obstruction::AuthoredBoundary(lower.edge(Side::East), BoundaryId(1));
-    for (level, expected) in [(4, Traversal::Blocked(cause)), (12, Traversal::Walk)] {
+    let back = LinkId::Neighbor(B, A);
+    // These two original level walks now clear the wall: its supporting
+    // column supplies the upper floor (1 m and the nominal 3 m respectively).
+    for level in [4, 12] {
         let map = pair(Cell::new(0, 0, level), Cell::new(1, 0, level))
             .edited(&[
                 Edit::Paint(NodeId(3), lower),
@@ -45,23 +288,54 @@ fn upper_walk_crosses_lower_wall_only_when_clear() {
             ])
             .unwrap()
             .compile();
-        assert_eq!(map.links()[&EDGE].travel, Travel::Walk);
-        assert_eq!(map.traversal(EDGE), Some(&expected));
+        assert_eq!(
+            map.boundaries()[0].blocks[0].max[1],
+            f64::from(level) * 0.25
+        );
+        for id in [EDGE, back] {
+            assert_eq!(map.links()[&id].travel, Travel::Walk);
+            assert_eq!(map.traversal(id), Some(&Traversal::Walk));
+        }
         assert_eq!(map.traversals().len(), map.links().len());
         for &id in map.links().keys() {
             assert_eq!(map.traversals().get(&id), map.traversal(id));
         }
         let mut player = map.try_preview().unwrap();
-        match expected {
-            Traversal::Blocked(cause) => {
-                assert_eq!(
-                    player.try_follow(EDGE, |_| panic!("physical check precedes permission")),
-                    Err(FollowError::Blocked(cause))
-                );
-                assert_eq!(player.current(), A);
-            }
-            _ => assert!(player.follow(EDGE)),
-        }
+        assert!(player.follow(EDGE));
+        assert!(player.follow(back));
+    }
+
+    // The opposing 0.30 floor does not cap this wall; the own-column
+    // 0.90 floor does. The step still intersects the shorter wall.
+    let from = Cell {
+        level: Elevation::from_tenths(30).unwrap(),
+        ..Cell::new(1, 0, 0)
+    };
+    let to = Cell {
+        level: Elevation::from_tenths(90).unwrap(),
+        ..lower
+    };
+    let map = pair(from, to)
+        .edited(&[
+            Edit::Paint(NodeId(3), lower),
+            Edit::SetBoundary(NodeId(3), Side::East, boundary(BoundaryKind::Wall)),
+        ])
+        .unwrap()
+        .compile();
+    assert_eq!(map.boundaries()[0].blocks[0].max[1], 2.25);
+    assert_eq!(map.traversals().len(), map.links().len());
+    for &id in map.links().keys() {
+        assert_eq!(map.traversals().get(&id), map.traversal(id));
+    }
+    for (id, start) in [(EDGE, A), (back, B)] {
+        assert_eq!(map.links()[&id].travel, Travel::Walk);
+        assert_eq!(map.traversal(id), Some(&Traversal::Blocked(cause)));
+        let mut player = map.try_preview_at(start).expect("standing is clear");
+        assert_eq!(
+            player.try_follow(id, |_| panic!("physical check precedes permission")),
+            Err(FollowError::Blocked(cause))
+        );
+        assert_eq!(player.current(), start);
     }
 }
 
@@ -191,70 +465,103 @@ fn doorway_uses_configured_geometry_and_separate_runtime_permission() {
 fn ordinary_lower_exterior_wall_can_be_opened() {
     let lower = Cell::new(0, 0, 0);
     let edge = lower.edge(Side::East);
-    let base = pair(Cell::new(0, 0, 4), Cell::new(1, 0, 4))
+    let from = Cell {
+        level: Elevation::from_tenths(30).unwrap(),
+        ..Cell::new(1, 0, 0)
+    };
+    let to = Cell {
+        level: Elevation::from_tenths(90).unwrap(),
+        ..lower
+    };
+    let base = pair(from, to)
         .edited(&[
             Edit::Paint(NodeId(3), lower),
             Edit::SetExteriorWalls(true),
             Edit::SetBoundary(NodeId(3), Side::East, boundary(BoundaryKind::Wall)),
         ])
         .unwrap();
-    let walled = base.compile_with_ordinary_step_mm(250);
+    assert!(base.exterior_walls());
+    let walled = base.compile();
     let wall = &walled.boundaries()[0];
     assert_eq!(
         (wall.edge, wall.boundary),
         (edge, boundary(BoundaryKind::Wall))
     );
     assert_eq!(wall.blocks[0].min[0], 1.9);
-    assert_eq!(
-        walled.traversal(EDGE),
-        Some(&Traversal::Blocked(Obstruction::AuthoredBoundary(
-            edge,
-            BoundaryId(1)
-        )))
-    );
+    assert_eq!(wall.blocks[0].max[1], 2.25);
+    let back = LinkId::Neighbor(B, A);
+    for id in [EDGE, back] {
+        assert_eq!(walled.links()[&id].travel, Travel::Walk);
+        assert_eq!(
+            walled.traversal(id),
+            Some(&Traversal::Blocked(Obstruction::AuthoredBoundary(
+                edge,
+                BoundaryId(1)
+            )))
+        );
+    }
     let opened = base.edited(&[Edit::Open(NodeId(3), Side::East)]).unwrap();
+    assert!(opened.exterior_walls());
     assert_eq!(opened.boundaries()[&edge], boundary(BoundaryKind::Opening));
-    let open = opened.compile_with_ordinary_step_mm(250);
+    let open = opened.compile();
+    assert_eq!(
+        open.boundaries()[0].boundary,
+        boundary(BoundaryKind::Opening)
+    );
     assert!(open.boundaries()[0].blocks.is_empty());
-    assert!(open.try_preview().unwrap().follow(EDGE));
+    let mut player = open.try_preview().unwrap();
+    assert!(player.follow(EDGE));
+    assert!(player.follow(back));
 }
 
-/// R1's two-obstruction walk: an overhead slab 0.25 m ahead of the body meets it at
-/// fraction 0.125, before the lower Wall at 0.325, though compile inserts walls first.
+/// A 0.30-to-0.90 step meets a slab at x=1.25 m, then the wall at x=1.65 m.
+/// On the initial horizontal leg the head is at 2.55 m; the slab is at 2 m
+/// and the capped wall ends at 2.25 m. Both are real obstructions, despite
+/// compile inserting the wall before the slab.
 #[test]
 fn a_blocked_walk_reports_the_obstruction_it_meets_first() {
-    let lower = Cell::new(0, 0, 0);
+    let lower = Cell::new(1, 0, 0);
     let slab = SurfaceId(1);
-    let base = pair(Cell::new(0, 0, 4), Cell::new(1, 0, 4))
-        .edited(&[
-            Edit::Paint(NodeId(3), lower),
-            Edit::SetBoundary(NodeId(3), Side::East, boundary(BoundaryKind::Wall)),
-        ])
+    let from = Cell {
+        level: Elevation::from_tenths(30).unwrap(),
+        ..Cell::new(0, 0, 0)
+    };
+    let to = Cell {
+        level: Elevation::from_tenths(90).unwrap(),
+        ..lower
+    };
+    let base = pair(from, to)
+        .edited(&[Edit::Paint(NodeId(3), lower)])
         .unwrap();
-    let both = base
-        .edited(&[Edit::Layout(LayoutEdit::AddSurface(
-            slab,
-            Surface {
-                min: [3, 0],
-                max: [5, 4],
-                level: Elevation::from_level(9),
-            },
-        ))])
-        .unwrap()
-        .compile_with_ordinary_step_mm(250);
-    assert_eq!(
-        both.traversal(EDGE),
-        Some(&Traversal::Blocked(Obstruction::Surface(
-            SurfaceRef::Custom(slab)
-        )))
-    );
-    assert_eq!(
-        base.compile_with_ordinary_step_mm(250).traversal(EDGE),
-        Some(&Traversal::Blocked(Obstruction::AuthoredBoundary(
-            lower.edge(Side::East),
-            BoundaryId(1),
-        )))
-    );
+    let wall = Edit::SetBoundary(NodeId(3), Side::West, boundary(BoundaryKind::Wall));
+    let roof = Edit::Layout(LayoutEdit::AddSurface(
+        slab,
+        Surface {
+            min: [3, 0],
+            max: [5, 4],
+            level: Elevation::from_tenths(80).unwrap(),
+        },
+    ));
+    let wall_cause = Obstruction::AuthoredBoundary(lower.edge(Side::West), BoundaryId(1));
+    let slab_cause = Obstruction::Surface(SurfaceRef::Custom(slab));
+    let clear = base.compile();
+    assert_eq!(clear.traversal(EDGE), Some(&Traversal::Walk));
+    for (edits, expected) in [
+        (vec![wall.clone()], wall_cause),
+        (vec![roof.clone()], slab_cause),
+        (vec![wall, roof], slab_cause),
+    ] {
+        let map = base.edited(&edits).unwrap().compile();
+        assert_eq!(map.links()[&EDGE].travel, Travel::Walk);
+        assert!(map.try_preview_at(B).is_ok(), "arrival standing is clear");
+        let mut player = map.try_preview().expect("start standing is clear");
+        assert_eq!(map.traversal(EDGE), Some(&Traversal::Blocked(expected)));
+        assert_eq!(
+            player.try_follow(EDGE, |_| panic!("physical check precedes permission")),
+            Err(FollowError::Blocked(expected))
+        );
+        assert_eq!(player.current(), A);
+    }
 }
 
 #[test]
@@ -381,7 +688,8 @@ fn lower_wall_blocks_an_upper_walk_at_extreme_cells() {
     for (x, z) in [(i32::MIN, i32::MIN), (i32::MAX - 1, i32::MAX)] {
         let lower = Cell::new(x, z, 0);
         let cause = Obstruction::AuthoredBoundary(lower.edge(Side::East), BoundaryId(1));
-        for (level, expected) in [(4, Traversal::Blocked(cause)), (12, Traversal::Walk)] {
+        let back = LinkId::Neighbor(B, A);
+        for level in [4, 12] {
             let map = pair(Cell::new(x, z, level), Cell::new(x + 1, z, level))
                 .edited(&[
                     Edit::Paint(NodeId(3), lower),
@@ -389,7 +697,38 @@ fn lower_wall_blocks_an_upper_walk_at_extreme_cells() {
                 ])
                 .unwrap()
                 .compile();
-            assert_eq!(map.traversal(EDGE), Some(&expected), "{lower:?} at {level}");
+            for id in [EDGE, back] {
+                assert_eq!(
+                    map.traversal(id),
+                    Some(&Traversal::Walk),
+                    "{lower:?} at {level}"
+                );
+            }
+        }
+
+        let from = Cell {
+            level: Elevation::from_tenths(30).unwrap(),
+            ..Cell::new(x + 1, z, 0)
+        };
+        let to = Cell {
+            level: Elevation::from_tenths(90).unwrap(),
+            ..lower
+        };
+        let map = pair(from, to)
+            .edited(&[
+                Edit::Paint(NodeId(3), lower),
+                Edit::SetBoundary(NodeId(3), Side::East, boundary(BoundaryKind::Wall)),
+            ])
+            .unwrap()
+            .compile();
+        assert_eq!(map.boundaries()[0].blocks[0].max[1], 2.25);
+        for id in [EDGE, back] {
+            assert_eq!(map.links()[&id].travel, Travel::Walk);
+            assert_eq!(
+                map.traversal(id),
+                Some(&Traversal::Blocked(cause)),
+                "{lower:?} {id:?}"
+            );
         }
     }
 }
