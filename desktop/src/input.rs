@@ -2822,3 +2822,545 @@ impl EditorInputHarness {
         self.finish();
     }
 }
+
+// #463: already-delivered delayed AccessKit actions must not retarget Map List rows.
+// Observe addresses from real UI output; no OS screen-reader latency claim.
+#[cfg(test)]
+mod map_list_delayed_address {
+    use super::*;
+    use crate::{
+        canvas::MapMode,
+        dialogs::{self, After, Dialog},
+        inspect::Target,
+        Editor,
+    };
+    use bdrpg::{project::MapId, records::MapRecords, spatial::Elevation};
+    use editor_model::{Clipboard, Orientation, Session, Tool};
+    use egui::accesskit::{Action, ActionRequest, Node, NodeId, Role, TreeId};
+    use std::{collections::BTreeMap, path::PathBuf};
+
+    #[derive(Clone, Debug, Eq, PartialEq)]
+    struct MapReceipt {
+        id: MapId,
+        name: String,
+        records: MapRecords,
+        revision: u64,
+        undo_depth: usize,
+        can_undo: bool,
+        can_redo: bool,
+    }
+
+    fn maps(s: &Session) -> Vec<MapReceipt> {
+        s.project()
+            .maps()
+            .iter()
+            .map(|(&id, m)| MapReceipt {
+                id,
+                name: m.name.clone(),
+                records: m.dungeon().records(),
+                revision: s.map_revision(id),
+                undo_depth: m.retained_undo_depth(),
+                can_undo: m.can_undo(),
+                can_redo: m.can_redo(),
+            })
+            .collect()
+    }
+
+    #[derive(Debug, Eq, PartialEq)]
+    struct Receipt {
+        active: MapId,
+        directory: PathBuf,
+        maps: Vec<MapReceipt>,
+        unsaved: bool,
+        manifest: Vec<u8>,
+        feedback: Option<String>,
+        tool: Tool,
+        mode: MapMode,
+        elevation: Elevation,
+        inspected: Option<Target>,
+        clipboard: Option<Clipboard>,
+        orientation: Orientation,
+    }
+
+    fn receipt(h: &EditorInputHarness) -> Receipt {
+        let e = h.world().resource::<Editor>();
+        Receipt {
+            active: e.session.map_id(),
+            directory: e.session.directory().to_owned(),
+            maps: maps(&e.session),
+            unsaved: e.session.unsaved(),
+            manifest: std::fs::read(e.session.directory().join("project.json")).unwrap(),
+            feedback: e.message.clone(),
+            tool: e.session.tool,
+            mode: e.canvas.mode(),
+            elevation: e.session.elevation,
+            inspected: e.inspected(),
+            clipboard: e.session.clipboard().cloned(),
+            orientation: e.session.orientation(),
+        }
+    }
+
+    fn selected(h: &EditorInputHarness) -> MapId {
+        h.world().resource::<Editor>().selected
+    }
+
+    // Compare the actual adjacent retained history states, not just flags,
+    // restoring the exact current state before the UI run.
+    type Revision = (MapRecords, u64);
+    type Edges = BTreeMap<MapId, (Option<Revision>, Option<Revision>)>;
+
+    fn history_edges(s: &mut Session) -> Edges {
+        let active = s.map_id();
+        let ids: Vec<_> = s.project().maps().keys().copied().collect();
+        let state = |s: &Session| (s.map().dungeon().records(), s.revision());
+        let mut result = BTreeMap::new();
+        for id in ids {
+            assert!(s.open_map(id));
+            let current = state(s);
+            let prior = if s.can_undo() {
+                assert!(s.undo());
+                let value = state(s);
+                assert!(s.redo());
+                assert_eq!(state(s), current);
+                Some(value)
+            } else {
+                None
+            };
+            let future = if s.can_redo() {
+                assert!(s.redo());
+                let value = state(s);
+                assert!(s.undo());
+                assert_eq!(state(s), current);
+                Some(value)
+            } else {
+                None
+            };
+            result.insert(id, (prior, future));
+        }
+        assert!(s.open_map(active));
+        result
+    }
+
+    fn populate(s: &mut Session, names: [&str; 2], offset: f32) {
+        assert_eq!(s.add_map(names[0]).unwrap(), MapId(2));
+        assert_eq!(s.add_map(names[1]).unwrap(), MapId(3));
+        for n in 1..=3 {
+            assert!(s.open_map(MapId(n)));
+            for x in [offset + n as f32 * 4. + 0.5, offset + n as f32 * 4. + 2.5] {
+                s.begin_stroke((x, 0.5));
+                assert!(s.finish_stroke().unwrap());
+            }
+            assert!(s.undo());
+            assert!(s.can_undo() && s.can_redo());
+        }
+        assert!(s.open_map(MapId(1)));
+        s.save().unwrap();
+        assert!(!s.unsaved());
+    }
+
+    fn actionable<'a>(h: &'a EditorInputHarness, label: &str) -> (NodeId, &'a Node) {
+        let matches: Vec<_> = h
+            .nodes
+            .iter()
+            .filter(|(_, node)| {
+                node.label() == Some(label)
+                    && node.role() == Role::Button
+                    && node.supports_action(Action::Click)
+                    && !node.is_disabled()
+            })
+            .map(|(id, node)| (*id, node))
+            .collect();
+        assert_eq!(
+            matches.len(),
+            1,
+            "expected one drawn enabled clickable Button for {label:?}"
+        );
+        matches[0]
+    }
+
+    fn address(h: &EditorInputHarness, label: &str) -> NodeId {
+        actionable(h, label).0
+    }
+
+    fn position(h: &EditorInputHarness, label: &str) -> egui::Pos2 {
+        let bounds = actionable(h, label)
+            .1
+            .bounds()
+            .unwrap_or_else(|| panic!("missing actual accessible bounds for {label:?}"));
+        assert!(
+            bounds.x0.is_finite()
+                && bounds.y0.is_finite()
+                && bounds.x1.is_finite()
+                && bounds.y1.is_finite()
+                && bounds.x0 < bounds.x1
+                && bounds.y0 < bounds.y1
+        );
+        egui::pos2(
+            ((bounds.x0 + bounds.x1) / 2.) as f32,
+            ((bounds.y0 + bounds.y1) / 2.) as f32,
+        )
+    }
+
+    fn deliver(h: &mut EditorInputHarness, time: f64, node: NodeId) {
+        h.produce(vec![]);
+        let context = h.context();
+        {
+            let mut input = h.world_mut().get_mut::<EguiInput>(context).unwrap();
+            input.time = Some(time);
+            // Inject the already-delivered accessibility request at the egui
+            // input boundary. Raw pointer steps still use the stock producer.
+            input
+                .events
+                .push(Event::AccessKitActionRequest(ActionRequest {
+                    target_tree: TreeId::ROOT,
+                    target_node: node,
+                    action: Action::Click,
+                    data: None,
+                }));
+        }
+        h.finish();
+    }
+
+    fn diagnose(
+        h: &mut EditorInputHarness,
+        delayed: NodeId,
+        current: &str,
+        expected: MapId,
+        time: f64,
+    ) -> (MapId, MapId, NodeId) {
+        let before = receipt(h);
+        let before_selected = selected(h);
+        assert_eq!(before_selected, MapId(1));
+        let fresh = address(h, current);
+        println!(
+            "old AccessKit node {delayed:?}, current {fresh:?}, aliased={}",
+            delayed == fresh
+        );
+        deliver(h, time, delayed);
+        let stale_selected = selected(h);
+        let stale_effect = receipt(h);
+
+        // The positive control must not pass vacuously if the old request
+        // already selected the fresh row. First select map 1 deliberately.
+        let neutral = address(h, "1  Map 1");
+        deliver(h, time + 0.1, neutral);
+        assert_eq!(selected(h), MapId(1));
+        assert_eq!(
+            receipt(h),
+            before,
+            "fresh neutral row changed authored state"
+        );
+        let fresh = address(h, current);
+        deliver(h, time + 0.2, fresh);
+        assert_eq!(
+            selected(h),
+            expected,
+            "fresh addressed current row did not work"
+        );
+        assert_eq!(receipt(h), before, "fresh row changed authored state");
+        assert_eq!(
+            stale_effect, before,
+            "delayed addressed row changed authored state"
+        );
+        (stale_selected, before_selected, fresh)
+    }
+
+    #[test]
+    fn delayed_map_list_address_after_deleting_earlier_row() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        populate(&mut editor.session, ["Court", "Walk"], 0.);
+        let mut expected_history = history_edges(&mut editor.session);
+        expected_history.remove(&MapId(2));
+        let mut h = EditorInputHarness::new(editor);
+        let w = h.window();
+        h.step_at(1., vec![]);
+        h.step_at(1.01, vec![]);
+        let delayed = address(&h, "2  Court");
+        let surviving_address = address(&h, "3  Walk");
+        let before_delete = receipt(&h);
+        assert!(!before_delete.unsaved);
+
+        // Genuine Map List context menu, not a direct delete_map call.
+        let row = position(&h, "2  Court");
+        h.step_at(
+            2.,
+            vec![
+                raw_move(w, row),
+                raw_secondary(w, true),
+                raw_secondary(w, false),
+            ],
+        );
+        h.step_at(2.01, vec![]);
+        let item = position(&h, "Delete…");
+        h.step_at(
+            2.1,
+            vec![
+                raw_move(w, item),
+                raw_primary(w, true),
+                raw_primary(w, false),
+            ],
+        );
+        h.step_at(2.11, vec![]);
+        assert!(matches!(
+            h.world().resource::<Editor>().dialog,
+            Some(Dialog::Delete(MapId(2)))
+        ));
+        let confirm = position(&h, "Delete");
+        h.step_at(2.2, vec![raw_move(w, confirm), raw_primary(w, true)]);
+        h.step_at(2.21, vec![raw_primary(w, false)]);
+        h.step_at(2.22, vec![]);
+        let after_delete = receipt(&h);
+        assert!(h.world().resource::<Editor>().dialog.is_none());
+        assert_eq!(after_delete.active, MapId(1));
+        assert!(after_delete.unsaved);
+        assert_eq!(after_delete.manifest, before_delete.manifest);
+        let expected_maps: Vec<_> = before_delete
+            .maps
+            .into_iter()
+            .filter(|m| m.id != MapId(2))
+            .collect();
+        assert_eq!(
+            after_delete.maps, expected_maps,
+            "legitimate delete changed survivors"
+        );
+        // Compare adjacent history on the surviving maps after both controls
+        // even if the delayed activation itself later fails the assertion.
+        let (stale_selected, before_selected, fresh) =
+            diagnose(&mut h, delayed, "3  Walk", MapId(3), 3.);
+        let actual_history = history_edges(&mut h.world_mut().resource_mut::<Editor>().session);
+        assert_eq!(actual_history, expected_history);
+        assert_eq!(
+            stale_selected, before_selected,
+            "delayed addressed row selected a different live map; old={delayed:?} current={fresh:?}"
+        );
+        assert_ne!(delayed, fresh, "retired row address aliases live row");
+        assert_eq!(
+            surviving_address, fresh,
+            "surviving map lost its stable address"
+        );
+    }
+
+    #[test]
+    fn delayed_map_list_address_after_opening_same_numbered_project() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        populate(&mut editor.session, ["Court", "Walk"], 0.);
+        let old_path = editor.session.directory().join("project.json");
+        let old_bytes = std::fs::read(&old_path).unwrap();
+        let next = root.path().join("second-project");
+        let mut next_session = Session::create(&next).unwrap();
+        populate(&mut next_session, ["New Court", "New Walk"], 20.);
+        let expected_maps: Vec<_> = maps(&next_session)
+            .into_iter()
+            .map(|m| (m.id, m.name, m.records))
+            .collect();
+        drop(next_session);
+
+        let mut h = EditorInputHarness::new(editor);
+        h.step_at(1., vec![]);
+        h.step_at(1.01, vec![]);
+        let delayed = address(&h, "2  Court");
+
+        // Production open completion seam after a path was chosen. The
+        // clean old project needs no Unsaved prompt or actual file picker.
+        dialogs::request(
+            &mut h.world_mut().resource_mut::<Editor>(),
+            After::Open(next.clone()),
+        );
+        h.step_at(2., vec![]);
+        h.step_at(2.01, vec![]);
+        let opened = receipt(&h);
+        assert_eq!(opened.directory, next);
+        assert_eq!(opened.active, MapId(1));
+        assert!(!opened.unsaved);
+        assert!(opened
+            .maps
+            .iter()
+            .all(|m| m.revision == 0 && m.undo_depth == 0 && !m.can_undo && !m.can_redo));
+        assert_eq!(
+            opened
+                .maps
+                .iter()
+                .map(|m| (m.id, m.name.clone(), m.records.clone()))
+                .collect::<Vec<_>>(),
+            expected_maps
+        );
+        let (stale_selected, before_selected, fresh) =
+            diagnose(&mut h, delayed, "2  New Court", MapId(2), 3.);
+        assert_eq!(std::fs::read(&old_path).unwrap(), old_bytes);
+        assert_eq!(
+            stale_selected, before_selected,
+            "delayed addressed row selected a different live map; old={delayed:?} current={fresh:?}"
+        );
+        assert_ne!(delayed, fresh, "retired document address aliases live row");
+    }
+
+    #[test]
+    fn delayed_map_list_address_after_reopening_same_path() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        populate(&mut editor.session, ["Court", "Walk"], 0.);
+        let path = editor.session.directory().to_owned();
+        let mut h = EditorInputHarness::new(editor);
+        h.step_at(1., vec![]);
+        h.step_at(1.01, vec![]);
+        let delayed = address(&h, "2  Court");
+        let old = receipt(&h);
+        assert!(!old.unsaved);
+
+        // Same pathname still creates a new incarnation via the real Open completion.
+        dialogs::request(
+            &mut h.world_mut().resource_mut::<Editor>(),
+            After::Open(path.clone()),
+        );
+        h.step_at(2., vec![]);
+        h.step_at(2.01, vec![]);
+        let opened = receipt(&h);
+        assert_eq!(opened.directory, path);
+        assert_eq!(opened.active, MapId(1));
+        assert_eq!(opened.manifest, old.manifest);
+        assert!(!opened.unsaved);
+        assert!(opened
+            .maps
+            .iter()
+            .all(|m| m.revision == 0 && m.undo_depth == 0 && !m.can_undo && !m.can_redo));
+        assert_eq!(
+            opened
+                .maps
+                .iter()
+                .map(|m| (&m.id, &m.name, &m.records))
+                .collect::<Vec<_>>(),
+            old.maps
+                .iter()
+                .map(|m| (&m.id, &m.name, &m.records))
+                .collect::<Vec<_>>()
+        );
+        let (stale_selected, before_selected, fresh) =
+            diagnose(&mut h, delayed, "2  Court", MapId(2), 3.);
+        assert_eq!(
+            stale_selected, before_selected,
+            "delayed same-path address selected a live map; old={delayed:?} current={fresh:?}"
+        );
+        assert_ne!(
+            delayed, fresh,
+            "same-path reopen reused a retired row address"
+        );
+    }
+
+    #[test]
+    fn map_list_address_survives_committed_rename() {
+        let root = tempfile::tempdir().unwrap();
+        let mut editor = crate::shortcuts::tests::editor(root.path());
+        populate(&mut editor.session, ["Court", "Walk"], 0.);
+        let expected_history = history_edges(&mut editor.session);
+        let mut h = EditorInputHarness::new(editor);
+        let w = h.window();
+        h.step_at(1., vec![]);
+        h.step_at(1.01, vec![]);
+        let original_address = address(&h, "2  Court");
+        let sibling_address = address(&h, "3  Walk");
+        let mut expected = receipt(&h);
+        assert!(!expected.unsaved);
+
+        // The actual row context menu enters the real rename TextEdit, which starts
+        // a selected-all fresh draft. Only the same typed MapId survives the rename.
+        let row = position(&h, "2  Court");
+        h.step_at(
+            2.,
+            vec![
+                raw_move(w, row),
+                raw_secondary(w, true),
+                raw_secondary(w, false),
+            ],
+        );
+        h.step_at(2.01, vec![]);
+        let rename = position(&h, "Rename");
+        h.step_at(
+            2.1,
+            vec![
+                raw_move(w, rename),
+                raw_primary(w, true),
+                raw_primary(w, false),
+            ],
+        );
+        h.step_at(2.11, vec![]);
+        h.step_at(2.12, vec![]);
+        let context = h.context();
+        let focused = h
+            .world_mut()
+            .get_mut::<bevy_egui::EguiContext>(context)
+            .unwrap()
+            .get_mut()
+            .memory(|m| m.focused())
+            .expect("rename field has focus");
+        assert!(h
+            .nodes
+            .iter()
+            .any(|(id, node)| *id == NodeId(focused.value())
+                && node.role() == Role::TextInput
+                && !node.is_disabled()));
+        assert!(h
+            .world()
+            .resource::<Editor>()
+            .renaming
+            .as_ref()
+            .is_some_and(|r| r.id == MapId(2) && r.started));
+        h.step_at(2.2, vec![raw_commit(w, "Gallery")]);
+        assert_eq!(
+            h.world()
+                .resource::<Editor>()
+                .renaming
+                .as_ref()
+                .unwrap()
+                .text,
+            "Gallery"
+        );
+        let enter = raw_key(w, KeyCode::Enter, Key::Enter);
+        let mut release = enter.clone();
+        let WindowEvent::KeyboardInput(input) = &mut release else {
+            unreachable!("raw Enter is keyboard input");
+        };
+        input.state = ButtonState::Released;
+        h.step_at(2.3, vec![enter]);
+        h.step_at(2.31, vec![release]);
+        h.step_at(2.32, vec![]);
+        assert!(h.world().resource::<Editor>().renaming.is_none());
+        expected
+            .maps
+            .iter_mut()
+            .find(|m| m.id == MapId(2))
+            .unwrap()
+            .name = "Gallery".into();
+        expected.unsaved = true;
+        assert_eq!(
+            receipt(&h),
+            expected,
+            "rename changed unrelated authored state"
+        );
+        let current = address(&h, "2  Gallery");
+        assert_eq!(
+            current, original_address,
+            "same map lost its address on rename"
+        );
+        assert_eq!(
+            address(&h, "3  Walk"),
+            sibling_address,
+            "sibling address changed"
+        );
+        let neutral = address(&h, "1  Map 1");
+        deliver(&mut h, 3., neutral);
+        assert_eq!(selected(&h), MapId(1));
+        deliver(&mut h, 3.1, original_address);
+        assert_eq!(
+            selected(&h),
+            MapId(2),
+            "same typed map address no longer selects the renamed map"
+        );
+        assert_eq!(receipt(&h), expected);
+        assert_eq!(
+            history_edges(&mut h.world_mut().resource_mut::<Editor>().session),
+            expected_history
+        );
+    }
+}
