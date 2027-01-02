@@ -1,0 +1,46 @@
+{
+  "title": "PR #468: qualifying upper-floor caps",
+  "base": "2577b4c13bfbd67c7c4d9c6bd50b6615866a34c3",
+  "after": "bcea96109ba569137c7db8f9846e7ecb7e1b6ae5",
+  "createdAt": "2027-01-02T17:56:27.443485+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "wall-front",
+      "name": "wall-front",
+      "note": "Wall crest is flattened at the qualifying upper floor; its lower foot still reaches the ramp. Actual matched 1366x768 physical px, scale 1; Geometry Front, map Wall; capture 001-wall-front; dark theme (observed), synthetic identical fixture; private Sway GLES2, Intel Iris Xe / Mesa 26.3.1-arch1.3. Exact provenance and unavailable conditions in PROVENANCE.md.",
+      "before": "before/wall-front.png",
+      "after": "after/wall-front.png",
+      "beforeSHA256": "04192db6b8d85f5ed4f685c2097a94dc9d0e0d1a975be2ced51ce720b6658493",
+      "afterSHA256": "45fb95cc374f1000c99af9e1f8a17e98cbd69dc913232d5c44596cd1ace7818d",
+      "identical": false,
+      "changedPercent": 0.32,
+      "diff": "diff/wall-front.png"
+    },
+    {
+      "id": "door-front",
+      "name": "door-front",
+      "note": "Door jambs and surviving lintel end at the flat cap; the open center remains. Actual matched 1366x768 physical px, scale 1; Geometry Front, map Door; capture 012-door-front; dark theme (observed), synthetic identical fixture; private Sway GLES2, Intel Iris Xe / Mesa 26.3.1-arch1.3. Exact provenance and unavailable conditions in PROVENANCE.md.",
+      "before": "before/door-front.png",
+      "after": "after/door-front.png",
+      "beforeSHA256": "e3949c3b2faf715a50d0868e24d0abaa9e9009e09f176656fc4aa237561fbbc6",
+      "afterSHA256": "6cc8ff45e9db1f8c80d417215ecb025a5c7550b780254fe45e30fd40c4150c86",
+      "identical": false,
+      "changedPercent": 0.49,
+      "diff": "diff/door-front.png"
+    },
+    {
+      "id": "no-bar-front",
+      "name": "no-bar-front",
+      "note": "The former horizontal bar disappears when its lower edge is not below the cap; both jambs remain. Actual matched 1366x768 physical px, scale 1; Geometry Front, map No Bar; capture 016-no-bar-front; dark theme (observed), synthetic identical fixture; private Sway GLES2, Intel Iris Xe / Mesa 26.3.1-arch1.3. Exact provenance and unavailable conditions in PROVENANCE.md.",
+      "before": "before/no-bar-front.png",
+      "after": "after/no-bar-front.png",
+      "beforeSHA256": "7044d7b7ca835bc5044edaac0c3095b6217fb48e2b68ce48006834bf6bbab2af",
+      "afterSHA256": "b4ad9077ab93a94c91008c8767f57252d148e4ce4450a71cb008dfd0c694db23",
+      "identical": false,
+      "changedPercent": 0.48,
+      "diff": "diff/no-bar-front.png"
+    }
+  ]
+}

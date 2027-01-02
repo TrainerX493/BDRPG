@@ -1,0 +1,58 @@
+{
+  "title": "PR #470: compiled boundary hover readouts",
+  "base": "bcea96109ba569137c7db8f9846e7ecb7e1b6ae5",
+  "after": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+  "createdAt": "2027-01-02T17:56:28.291698+00:00",
+  "diffThreshold": 24,
+  "embedded": true,
+  "pairs": [
+    {
+      "id": "wall-cap",
+      "name": "wall-cap",
+      "note": "Pencil Wall at 0: exact Wall #1 shows base 0, height 0.8 versus map 1.2 and compiled capped top 0.8. Actual matched 1280x720 physical px, scale 1; Map View, Hover fixture (Preview stopped); capture 002-cap-left; dark theme (observed), synthetic identical fixture; private Sway GLES2, Intel Iris Xe / Mesa 26.3.1-arch1.3. Exact provenance and unavailable conditions in PROVENANCE.md.",
+      "before": "before/wall-cap.png",
+      "after": "after/wall-cap.png",
+      "beforeSHA256": "bc3cbea78e60af83b21a740c1cea902874bb7ce4f8742fe52882a9c73c1a1a58",
+      "afterSHA256": "66e49c5d8e4e580645d68a1c11b002050370f31c66d22f552ded1147bcf8fda5",
+      "identical": false,
+      "changedPercent": 0.25,
+      "diff": "diff/wall-cap.png"
+    },
+    {
+      "id": "retained-lintel-tight",
+      "name": "retained-lintel-tight",
+      "note": "Pencil Door at 0: Door #3 readout retains lintel start 0.88 and shows compiled top 0.9, inside tight Map View. Actual matched 1280x720 physical px, scale 1.5; Map View, Hover fixture (Preview stopped); capture 007-retained-lintel; dark theme (observed), synthetic identical fixture; private Sway GLES2, Intel Iris Xe / Mesa 26.3.1-arch1.3. Exact provenance and unavailable conditions in PROVENANCE.md.",
+      "before": "before/retained-lintel-tight.png",
+      "after": "after/retained-lintel-tight.png",
+      "beforeSHA256": "a7d06b6f8b15acfeb2ad457f6da43302c8ca614c13b88f393c7428fdd6476163",
+      "afterSHA256": "50a11a0a0e5b2ef910ae9f5e7db8c126910def4081c294ba3283a42730ba2481",
+      "identical": false,
+      "changedPercent": 0.82,
+      "diff": "diff/retained-lintel-tight.png"
+    },
+    {
+      "id": "no-lintel",
+      "name": "no-lintel",
+      "note": "Pencil Door at 0: Door #4 shows cap 1.0 versus map 1.2, opening setting fallback and actual no-lintel state. Actual matched 1366x768 physical px, scale 1.5; Map View, Hover fixture (Preview stopped); capture 008-no-lintel; dark theme (observed), synthetic identical fixture; private Sway GLES2, Intel Iris Xe / Mesa 26.3.1-arch1.3. Exact provenance and unavailable conditions in PROVENANCE.md.",
+      "before": "before/no-lintel.png",
+      "after": "after/no-lintel.png",
+      "beforeSHA256": "ab46496ab3e98a407949d8afbb13f204e078ba8066e5952d61efa53c7fddb1fa",
+      "afterSHA256": "4178b010047b45b75f4b39be25dd83ab36f5aea3f3a5bfdab8c51e9737e3ca83",
+      "identical": false,
+      "changedPercent": 0.73,
+      "diff": "diff/no-lintel.png"
+    },
+    {
+      "id": "visible-offset",
+      "name": "visible-offset",
+      "note": "Pencil Wall at 0.1: actual visible Wall #1 is at 0, no boundary at the exact brush elevation; readout identifies compiled capped geometry instead of guessing. Actual matched 1366x768 physical px, scale 1; Map View, Hover fixture (Preview stopped); capture 011-visible-offset; dark theme (observed), synthetic identical fixture; private Sway GLES2, Intel Iris Xe / Mesa 26.3.1-arch1.3. Exact provenance and unavailable conditions in PROVENANCE.md.",
+      "before": "before/visible-offset.png",
+      "after": "after/visible-offset.png",
+      "beforeSHA256": "2d8e2878ba144017c3a0861df24683e08685c0eac37da77af77999c2e698b806",
+      "afterSHA256": "529dff9c2103106fb64855c5f5d5edc559b0a9fbeeae3bb832a8ea5e232c1186",
+      "identical": false,
+      "changedPercent": 0.38,
+      "diff": "diff/visible-offset.png"
+    }
+  ]
+}
