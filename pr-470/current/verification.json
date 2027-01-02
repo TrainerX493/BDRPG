@@ -1,0 +1,1426 @@
+{
+  "exact_refs": {
+    "refs/heads/master": "ebd99e4beb1a6cc1bf5e5a2057ab7b4d7fb64691",
+    "refs/pull/470/head": "980943a31e1bc26b2554e6152cf0abf32c8a4549",
+    "refs/pull/470/merge": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc"
+  },
+  "tree": "785b81376d6687632f0253d897b9dc5cee1cc862",
+  "before_assessment": "Historical #468 executed trialbcea9610, actual SHA40a3e487; exact current masterebd99e4b differs only by two review Markdown files. All product/build/native inputs and runtime independently equivalent; no build relabel or historical capture credit.",
+  "before_binary": {
+    "commit": "bcea96109ba569137c7db8f9846e7ecb7e1b6ae5",
+    "tree": "e59dbfe402714d729c29561e205242c5f936290d",
+    "sha256": "40a3e4879967863eac4cb740306906925a2e8eb65927819fbf4bfec8b89d58de",
+    "bytes": 102214256
+  },
+  "candidate_binary": {
+    "commit": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+    "tree": "785b81376d6687632f0253d897b9dc5cee1cc862",
+    "sha256": "c12e2f7a7e4575a7889beb72e7dcf84c66b58d08a005cef2467ad4b05613292b",
+    "bytes": 102216296
+  },
+  "local_clean_seal_sha256": "34d3659411d167a5e8caa7c0590062acd6a4d936870ce9243ee28d56ec552271",
+  "local_stages": [
+    {
+      "stage": "desktop-types",
+      "exit": 0,
+      "seconds": 67.10237411200069,
+      "sampled_min": 201795047424,
+      "log_sha256": "0b325fb742ff36927f581a3d52b04db675dda46ea3bbda67fe0bac43d37ff3c6"
+    },
+    {
+      "stage": "desktop-types-remote",
+      "exit": 0,
+      "seconds": 52.846708637007396,
+      "sampled_min": 201676943360,
+      "log_sha256": "2fe118be646254625648d90fc51aab40335314c0f1511a7a021c4cfea7340d73"
+    },
+    {
+      "stage": "candidate-release",
+      "exit": 0,
+      "seconds": 392.2142753740045,
+      "sampled_min": 200929857536,
+      "log_sha256": "97f8b8cc79ffee664ea9ffc21d4b36bab46d1d92d06fb73962701447ce962a4c"
+    },
+    {
+      "stage": "writer",
+      "exit": 0,
+      "seconds": 92.09828323099646,
+      "sampled_min": 200865157120,
+      "log_sha256": "7916745d2bc19d2531a6c16ad5b7c5053f076ce87eb0419815671e51b7ba89bc"
+    }
+  ],
+  "writer_tests": 763,
+  "hosted": [
+    {
+      "run": 53250595990,
+      "job": 164906733946,
+      "event": "pull_request",
+      "name": "checks and build",
+      "checkout": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+      "log_sha256": "2261f2c7b5b282a08806416f85bb10cefc65c92f2de312ee3ac6f74790214d52",
+      "rust_test_counts": []
+    },
+    {
+      "run": 53250592613,
+      "job": 164906722878,
+      "event": "push",
+      "name": "checks and build",
+      "checkout": "980943a31e1bc26b2554e6152cf0abf32c8a4549",
+      "log_sha256": "8a6efa756dcc6a23418c9fb7a824f931482696c2c9c9dfcd90a85d6e7d64faa6",
+      "rust_test_counts": []
+    },
+    {
+      "run": 53250596001,
+      "job": 164906733513,
+      "event": "pull_request",
+      "name": "verify",
+      "checkout": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+      "log_sha256": "e5c9e2dd8a927742b68f0707c8d2c0f92707313f9da10f1ed0992eeeeb8fc5ed",
+      "rust_test_counts": [
+        [
+          "61",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "2"
+        ],
+        [
+          "16",
+          "0",
+          "0"
+        ],
+        [
+          "8",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "8",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "21",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "15",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "9",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "33",
+          "0",
+          "0"
+        ],
+        [
+          "23",
+          "0",
+          "1"
+        ],
+        [
+          "30",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "28",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "3"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "71",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "run": 53250592660,
+      "job": 164906722715,
+      "event": "push",
+      "name": "verify",
+      "checkout": "980943a31e1bc26b2554e6152cf0abf32c8a4549",
+      "log_sha256": "381417742f0ab6eaa6f74f1601cf15fa25f6430c9924d62cdeb3bca20ae0a8bd",
+      "rust_test_counts": [
+        [
+          "61",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "2"
+        ],
+        [
+          "16",
+          "0",
+          "0"
+        ],
+        [
+          "8",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "8",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "21",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "15",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "9",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "33",
+          "0",
+          "0"
+        ],
+        [
+          "23",
+          "0",
+          "1"
+        ],
+        [
+          "30",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "28",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "3"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "71",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "run": 53250595990,
+      "job": 164906733976,
+      "event": "pull_request",
+      "name": "tests",
+      "checkout": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+      "log_sha256": "ca11027ae01b29dfa067c1d9923ccdd439ba7a81cfb3b54361646dd7d58403bc",
+      "rust_test_counts": [
+        [
+          "763",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "run": 53250592613,
+      "job": 164906722612,
+      "event": "push",
+      "name": "tests",
+      "checkout": "980943a31e1bc26b2554e6152cf0abf32c8a4549",
+      "log_sha256": "ad7608fedf2a99489631b42195c16b25e919c41543673c3593bd0f725be352fe",
+      "rust_test_counts": [
+        [
+          "763",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "run": 53250595990,
+      "job": 164906733660,
+      "event": "pull_request",
+      "name": "tests with remote control",
+      "checkout": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+      "log_sha256": "79e2fa35d7d735cd66eda80990c41e0679ef4627e8842df24cf89223fbdab2c7",
+      "rust_test_counts": [
+        [
+          "769",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "run": 53250592613,
+      "job": 164906722874,
+      "event": "push",
+      "name": "tests with remote control",
+      "checkout": "980943a31e1bc26b2554e6152cf0abf32c8a4549",
+      "log_sha256": "9ca12b20a5b3a876b7c8803b4d14dfaabc494626a5f805dc142b79f4ddaf8c68",
+      "rust_test_counts": [
+        [
+          "769",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "run": 53250595990,
+      "job": 164906734009,
+      "event": "pull_request",
+      "name": "release build and native checks",
+      "checkout": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+      "log_sha256": "a4e73973b4bc5a083d8d5c452954bd69289a1ee707043d2273f813d6d11fc2e2",
+      "rust_test_counts": [
+        [
+          "763",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "run": 53250592613,
+      "job": 164906722812,
+      "event": "push",
+      "name": "release build and native checks",
+      "checkout": "980943a31e1bc26b2554e6152cf0abf32c8a4549",
+      "log_sha256": "37dcf187245dfbfa2dee99f027fcbf235c0196de0d880548da7bd5cfaa5ba5db",
+      "rust_test_counts": [
+        [
+          "763",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "run": 53250596001,
+      "job": 164906733695,
+      "event": "pull_request",
+      "name": "release-tests",
+      "checkout": "ccb7d91c3f0ee3a81c94c5ee85913decf72bcfcc",
+      "log_sha256": "567fc088cfc2b34f405b778184db81779c886c3e32369f3b069d6ec55462bc28",
+      "rust_test_counts": [
+        [
+          "61",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "2"
+        ],
+        [
+          "16",
+          "0",
+          "0"
+        ],
+        [
+          "8",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "8",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "21",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "15",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "9",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "33",
+          "0",
+          "0"
+        ],
+        [
+          "23",
+          "0",
+          "1"
+        ],
+        [
+          "30",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "28",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "3"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "71",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    {
+      "run": 53250592660,
+      "job": 164906722832,
+      "event": "push",
+      "name": "release-tests",
+      "checkout": "980943a31e1bc26b2554e6152cf0abf32c8a4549",
+      "log_sha256": "0ffa2170b88741e3cdae35197d78e2e6ca9d9752f6bdae18b05a3c7c5bea3813",
+      "rust_test_counts": [
+        [
+          "61",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "2"
+        ],
+        [
+          "16",
+          "0",
+          "0"
+        ],
+        [
+          "8",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "8",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "21",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "15",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "9",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "33",
+          "0",
+          "0"
+        ],
+        [
+          "23",
+          "0",
+          "1"
+        ],
+        [
+          "30",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "11",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "28",
+          "0",
+          "0"
+        ],
+        [
+          "5",
+          "0",
+          "0"
+        ],
+        [
+          "4",
+          "0",
+          "3"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ],
+        [
+          "71",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "M01-nominal-instead-of-cap",
+      "source_patch_sha256": "e01422b5422208d389f140f2d21bdaefa5c09bf7aab567052ee8ea30b8e7e45a",
+      "test": "canvas::boundary_hover::tests::wall_readout_uses_current_compiled_cap_and_both_faces_of_exact_identity",
+      "assertion_line": 57,
+      "exit": 101,
+      "artifact_sha256": "3c47edd6d5cc2c0a1ff29b8759c3d0c6098f275ef81d712419ab3bf127c8ddc2",
+      "stdout_sha256": "09705cba4b4931fa0d02f6714cea6d5915bbd30a8d0b79fd95bfbdd7be150801",
+      "stderr_sha256": "66d0229c0ba4550dc45d6ae2ea52143edba0cdc0366a7681410c76707cd82482",
+      "receipt_manifest_sha256": "349b5fa20ccaf3367d953cf3f21554bd15ec28dd77e4e63f596bead89d856b33",
+      "source_test_sha256": "61c00a9a5e4bfa0026e7c124d5c3c86a7ee19ddf7af2588e4b0148d0565bb724"
+    },
+    {
+      "id": "M02-lost-lintel",
+      "source_patch_sha256": "c19db95609feb736966387d9462ae11516bb077ce34e0e98f4a2b8e067a6e6ce",
+      "test": "canvas::boundary_hover::tests::door_readout_distinguishes_lintel_absence_and_current_setting_from_compiled_geometry",
+      "assertion_line": 95,
+      "exit": 101,
+      "artifact_sha256": "7a47e56e7439c463cf731dee44d3fca089a5068feefdb5539486dc2c8f67071f",
+      "stdout_sha256": "6cd6ccb1770d2132be09986c3ac33cfd4ec5d861c4a3134512f0cee10bf13698",
+      "stderr_sha256": "f0e8f006d448558683303605d3788c58ea1da823255a30ded5ceb6321cccf013",
+      "receipt_manifest_sha256": "a8a83c954f1f61767aa1fd5e541b26eb35b5ef1168614542544b5191546f2148",
+      "source_test_sha256": "61c00a9a5e4bfa0026e7c124d5c3c86a7ee19ddf7af2588e4b0148d0565bb724"
+    },
+    {
+      "id": "M03-visible-mislabeled",
+      "source_patch_sha256": "14c54dc167c6d89732f3060ec576d19a47cc61af8670f10f26414f22540c3a2e",
+      "test": "canvas::boundary_hover::tests::visible_boundary_is_not_brush_target_and_exact_connection_does_not_guess",
+      "assertion_line": 166,
+      "exit": 101,
+      "artifact_sha256": "ade09bfb699e14c23a96a9c0eb8d0482cbc67304dc9f8246ad67b25e64147e45",
+      "stdout_sha256": "156fa6c2aec2617537a8e7c57063d534c1763300fcfdd7df864fe2551026c8a1",
+      "stderr_sha256": "ee595d5712fdbb97a4978352cdad708f015736b2c755b61f7ae9a26cacf3ae82",
+      "receipt_manifest_sha256": "34873b092a7067ddf3142d01457ca572a49aae2f0a22cf81dd4116d3599f9fa8",
+      "source_test_sha256": "61c00a9a5e4bfa0026e7c124d5c3c86a7ee19ddf7af2588e4b0148d0565bb724"
+    },
+    {
+      "id": "M04-dispatch-omitted",
+      "source_patch_sha256": "994c20b7f7d200399abb8a6b0cd0ce0dd094aaf71d3a0a0f2a0c912715dc0c2c",
+      "test": "canvas::boundary_hover::tests::routed_boundary_readout_keeps_brush_caption_history_and_current_map",
+      "assertion_line": 267,
+      "exit": 101,
+      "artifact_sha256": "471a7237340b910f1acaf6906f6f48bebe9b4bed634389a99a884903383f53e6",
+      "stdout_sha256": "81cc33e24259af21beb13bd56e0008856cbe2fecafd24e6d0e65284fc30d8343",
+      "stderr_sha256": "5d2e10da3ecc620ac6a3d9e351d05b588ee17308cb396b86d1a7a244ac6269c3",
+      "receipt_manifest_sha256": "e04fa8409016b18247519d7bdd53fb1d290a2f30c902dd97de29ba89efb5e538",
+      "source_test_sha256": "61c00a9a5e4bfa0026e7c124d5c3c86a7ee19ddf7af2588e4b0148d0565bb724"
+    },
+    {
+      "id": "M05-compiled-identity-ignored",
+      "source_patch_sha256": "566b7835a54ad225c6560aad51d6dbe8dd2f43ff286f913032cd91b7ace4178e",
+      "test": "canvas::boundary_hover::tests::door_readout_distinguishes_lintel_absence_and_current_setting_from_compiled_geometry",
+      "assertion_line": 121,
+      "exit": 101,
+      "artifact_sha256": "37755a7814bc80075835bc1cbd6d699db6884b15497870354b2951b693faac5e",
+      "stdout_sha256": "3bc2f906759ccfee13ce6392ec616420073f609b76c05dee1d3961b9c7d5fdde",
+      "stderr_sha256": "04c293a7634d6598d33eca4abdf138931846e3c0fece2885ef2c8b5ee328561b",
+      "receipt_manifest_sha256": "207d1e22abf3eed71403b17e7138292521d591d0fbecfedd394799dea4fc99d0",
+      "source_test_sha256": "61c00a9a5e4bfa0026e7c124d5c3c86a7ee19ddf7af2588e4b0148d0565bb724"
+    },
+    {
+      "id": "M06-footprint-occlusion-allowed",
+      "source_patch_sha256": "15d1029c0a0931c970a2cbc70203af528f5ad03b8064c170ad183b0bb24ce93f",
+      "test": "canvas::boundary_hover::tests::routed_boundary_readout_keeps_brush_caption_history_and_current_map",
+      "assertion_line": 322,
+      "exit": 101,
+      "artifact_sha256": "0f38662a4c4fbf16fca96417426e96e64786d5e4c2cd7a77dba0b0029ba02238",
+      "stdout_sha256": "5b636bed1bf1fc576fabe217e84ae021ac65bde473e34def6cd138df6b5228a0",
+      "stderr_sha256": "a82f2b33d96a10471323843fc71b9c85c509f2136aec15a806d41aeab700d9dc",
+      "receipt_manifest_sha256": "bbf2ca029cde35c7c33d189e4c6c59466b717ae510ecc36343e9122f27d7a8ef",
+      "source_test_sha256": "61c00a9a5e4bfa0026e7c124d5c3c86a7ee19ddf7af2588e4b0148d0565bb724"
+    }
+  ],
+  "controls_seal_sha256": "4dd26929b146db1d4c2f7a71a4235b4328ea2fd2db43e40991cf36c9297be687",
+  "control_results": [
+    101,
+    101,
+    101,
+    101,
+    101,
+    101
+  ]
+}

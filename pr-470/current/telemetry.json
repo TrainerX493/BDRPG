@@ -1,0 +1,163 @@
+{
+  "scope": "1Hz own helper cgroup and aggregate host observes only; stock distinct workload, no causation/timing equivalence. Earlier untraced and separately traced baseline runs predate telemetry. Kernel query unavailable or absent is not proof of no OOM. Empty partial trace is not no-signal evidence.",
+  "diagnostics": [
+    {
+      "arm": "boundary-hover-after-1366x768-1",
+      "sample_count": 84,
+      "sample_interval_seconds": 1,
+      "cgroup_memory_samples": 84,
+      "own_peak_bytes": 502386688,
+      "own_current_max_bytes": 463781888,
+      "own_swap_max_bytes": 0,
+      "own_oom": 0,
+      "own_oom_kill": 0,
+      "own_max_events": 0,
+      "own_cpu_max_sampled_core_equivalent": 0.8649,
+      "host_memory_available_min_kb": 22798388,
+      "unavailable_metric_keys": [],
+      "observer_end": {
+        "wrapper_done": true,
+        "wrapper_parent_alive": true
+      },
+      "samples_sha256": "4edc977f4713ca15414c5ea1f711b784841ace9294183bcaf2f73eb357783c79",
+      "kernel_query_exit": 1,
+      "kernel_evidence_available": false,
+      "trace_sha256": "df40f0201535629b95023b7d4d4529ae4e0fec40d884ad724acb8a282a1592cf",
+      "trace_empty": false,
+      "wrapper_exit": 0,
+      "telemetry_status": {
+        "observer_exit": 0,
+        "journal_summary_exit": 0,
+        "helper_exit": 0
+      },
+      "trace_normal_exit0": true
+    },
+    {
+      "arm": "boundary-hover-before-1366x768-1.5",
+      "sample_count": 89,
+      "sample_interval_seconds": 1,
+      "cgroup_memory_samples": 89,
+      "own_peak_bytes": 494612480,
+      "own_current_max_bytes": 488800256,
+      "own_swap_max_bytes": 0,
+      "own_oom": 0,
+      "own_oom_kill": 0,
+      "own_max_events": 0,
+      "own_cpu_max_sampled_core_equivalent": 1.2235,
+      "host_memory_available_min_kb": 23361344,
+      "unavailable_metric_keys": [],
+      "observer_end": {
+        "wrapper_done": true,
+        "wrapper_parent_alive": true
+      },
+      "samples_sha256": "d39b5e5e4dfe8f066ac683e67ea0c70e4036f718bf36329ddd67cb631b214913",
+      "kernel_query_exit": 1,
+      "kernel_evidence_available": false,
+      "trace_sha256": "1ad92fc1fda121c5c2905235db0595717d8773937e9f4053c47de1086ef54bbb",
+      "trace_empty": false,
+      "wrapper_exit": 0,
+      "telemetry_status": {
+        "observer_exit": 0,
+        "journal_summary_exit": 0,
+        "helper_exit": 0
+      },
+      "trace_normal_exit0": true
+    },
+    {
+      "arm": "boundary-hover-after-1366x768-1.5",
+      "sample_count": 103,
+      "sample_interval_seconds": 1,
+      "cgroup_memory_samples": 103,
+      "own_peak_bytes": 508678144,
+      "own_current_max_bytes": 438173696,
+      "own_swap_max_bytes": 0,
+      "own_oom": 0,
+      "own_oom_kill": 0,
+      "own_max_events": 0,
+      "own_cpu_max_sampled_core_equivalent": 1.2097,
+      "host_memory_available_min_kb": 23029332,
+      "unavailable_metric_keys": [],
+      "observer_end": {
+        "wrapper_done": false,
+        "wrapper_parent_alive": false
+      },
+      "samples_sha256": "cede84e1ed4698dfba7416e8b27bb25d246fcdfd66b4af5446be7560a0b16677",
+      "kernel_query_exit": null,
+      "kernel_evidence_available": false,
+      "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "trace_empty": true,
+      "trace_normal_exit0": false
+    },
+    {
+      "arm": "stock",
+      "sample_count": 9,
+      "sample_interval_seconds": 1,
+      "cgroup_memory_samples": 9,
+      "own_peak_bytes": 554844160,
+      "own_current_max_bytes": 544915456,
+      "own_swap_max_bytes": 0,
+      "own_oom": 0,
+      "own_oom_kill": 0,
+      "own_max_events": 0,
+      "own_cpu_max_sampled_core_equivalent": 0.9146,
+      "host_memory_available_min_kb": 23788304,
+      "unavailable_metric_keys": [],
+      "observer_end": {
+        "wrapper_done": true,
+        "wrapper_parent_alive": true
+      },
+      "samples_sha256": "bdfd4b78c3837223df30a771e83189ecbf3bc40fc5ed587f1b1c97acd3fb2201",
+      "kernel_query_exit": 1,
+      "kernel_evidence_available": false,
+      "trace_sha256": "b29ed0b1d9bb4eb3541067b06f5a1423459a57e8f5fb2d8d5432147345968a56",
+      "trace_empty": false,
+      "wrapper_exit": 0,
+      "telemetry_status": {
+        "observer_exit": 0,
+        "journal_summary_exit": 0,
+        "helper_exit": 0
+      },
+      "trace_normal_exit0": true
+    },
+    {
+      "arm": "final candidate dual trace",
+      "sample_count": 89,
+      "sample_interval_seconds": 1,
+      "cgroup_memory_samples": 88,
+      "own_peak_bytes": 495771648,
+      "own_current_max_bytes": 466550784,
+      "own_swap_max_bytes": 0,
+      "own_oom": 0,
+      "own_oom_kill": 0,
+      "own_max_events": 0,
+      "own_cpu_max_sampled_core_equivalent": 1.185,
+      "host_memory_available_min_kb": 23098664,
+      "unavailable_metric_keys": [
+        "own_cpu_pressure",
+        "own_memory_current",
+        "own_memory_events",
+        "own_memory_peak",
+        "own_memory_pressure",
+        "own_memory_swap_current"
+      ],
+      "observer_end": {
+        "wrapper_done": true,
+        "wrapper_parent_alive": true
+      },
+      "samples_sha256": "a6f3f067b87d7eacad241bda8bb3166ed92f8fde1bbda151a63017b1d5149c13",
+      "kernel_query_exit": 1,
+      "kernel_evidence_available": false,
+      "trace_sha256": "833f66b80239586f1552fb7443c91db160f9b9aefb94715981b031c07ad7c9e4",
+      "trace_empty": false,
+      "wrapper_exit": 0,
+      "telemetry_status": {
+        "observer_exit": 0,
+        "journal_summary_exit": 0,
+        "helper_exit": 0
+      },
+      "trace_normal_exit0": true,
+      "outer_trace_sha256": "81c18d9e8b0b368b10b99f41396ec1d3fecafad486128905fd2f9b39d02ce5ab",
+      "outer_normal_exit0": true
+    }
+  ]
+}

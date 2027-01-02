@@ -1,0 +1,50 @@
+[
+  {
+    "name": "wall-cap",
+    "description": "Wall #1 exact current cap vs nominal map height",
+    "before": {
+      "path": "before/wall-cap.png",
+      "sha256": "bc3cbea78e60af83b21a740c1cea902874bb7ce4f8742fe52882a9c73c1a1a58"
+    },
+    "after": {
+      "path": "after/wall-cap.png",
+      "sha256": "66e49c5d8e4e580645d68a1c11b002050370f31c66d22f552ded1147bcf8fda5"
+    }
+  },
+  {
+    "name": "retained-lintel-tight",
+    "description": "Door #3 actual cap with positive retained lintel at tight view",
+    "before": {
+      "path": "before/retained-lintel-tight.png",
+      "sha256": "a7d06b6f8b15acfeb2ad457f6da43302c8ca614c13b88f393c7428fdd6476163"
+    },
+    "after": {
+      "path": "after/retained-lintel-tight.png",
+      "sha256": "50a11a0a0e5b2ef910ae9f5e7db8c126910def4081c294ba3283a42730ba2481"
+    }
+  },
+  {
+    "name": "no-lintel",
+    "description": "Door #4 actual cap, no lintel; corrected final full arm",
+    "before": {
+      "path": "before/no-lintel.png",
+      "sha256": "ab46496ab3e98a407949d8afbb13f204e078ba8066e5952d61efa53c7fddb1fa"
+    },
+    "after": {
+      "path": "after/no-lintel.png",
+      "sha256": "4178b010047b45b75f4b39be25dd83ab36f5aea3f3a5bfdab8c51e9737e3ca83"
+    }
+  },
+  {
+    "name": "visible-offset",
+    "description": "Legacy offset caption vs actual visible non-target identity/height",
+    "before": {
+      "path": "before/visible-offset.png",
+      "sha256": "2d8e2878ba144017c3a0861df24683e08685c0eac37da77af77999c2e698b806"
+    },
+    "after": {
+      "path": "after/visible-offset.png",
+      "sha256": "529dff9c2103106fb64855c5f5d5edc559b0a9fbeeae3bb832a8ea5e232c1186"
+    }
+  }
+]
