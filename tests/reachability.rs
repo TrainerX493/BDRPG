@@ -227,13 +227,64 @@ fn walls_split_neighbors_and_doors_join_them() {
     }
 }
 
+/// A is the opposing .30 floor, B is the .90 roof over the walled zero
+/// floor, and C is an ordinary lower exit. The wall's own-column cap
+/// leaves the B/A step physically blocked without suppressing its link.
+fn capped_wall_rooms(extra: &[Edit]) -> Dungeon {
+    let lower = NodeId(9);
+    let mut edits = vec![
+        Edit::Paint(A, Cell::new(0, 0, 3)),
+        Edit::Paint(B, Cell::new(1, 0, 9)),
+        Edit::Paint(C, Cell::new(-1, 0, 3)),
+        Edit::Paint(lower, Cell::new(1, 0, 0)),
+        Edit::SetBoundary(
+            lower,
+            Side::West,
+            Boundary {
+                id: BoundaryId(1),
+                kind: BoundaryKind::Wall,
+            },
+        ),
+        Edit::SetStart(Some(A)),
+    ];
+    edits.extend_from_slice(extra);
+    Dungeon::default().edited(&edits).unwrap()
+}
+
 #[test]
 fn a_link_with_a_blocked_traversal_is_not_followed() {
-    // A and B stand at elevation 4 over a walled lower floor; the walk between them
-    // clips the wall, so the link exists but its traversal is blocked both ways.
     let lower = NodeId(9);
-    let build = |level| {
-        Dungeon::default()
+    let wall = Obstruction::AuthoredBoundary(Cell::new(1, 0, 0).edge(Side::West), BoundaryId(1));
+    let blocked = capped_wall_rooms(&[]).compile();
+    for (from, to) in [(A, B), (B, A)] {
+        assert_eq!(
+            blocked.traversal(LinkId::Neighbor(from, to)),
+            Some(&Traversal::Blocked(wall))
+        );
+    }
+    for (from, to) in [(A, lower), (lower, A)] {
+        assert_eq!(blocked.traversal(LinkId::Neighbor(from, to)), None);
+    }
+    for (from, to) in [(A, C), (C, A)] {
+        assert_eq!(
+            blocked.traversal(LinkId::Neighbor(from, to)),
+            Some(&Traversal::Walk)
+        );
+    }
+    assert_eq!(
+        analyze(&blocked).unwrap(),
+        Report {
+            start: A,
+            reachable: ids(&[A, C]),
+            unreachable: ids(&[B, lower]),
+            no_way_back: BTreeSet::new(),
+        }
+    );
+
+    // The two formerly contrasted same-height upper walks now both clear:
+    // the wall ends at its own column's first upper floor (or nominal top).
+    for level in [4, 12] {
+        let map = Dungeon::default()
             .edited(&[
                 Edit::Paint(A, Cell::new(0, 0, level)),
                 Edit::Paint(B, Cell::new(1, 0, level)),
@@ -249,52 +300,62 @@ fn a_link_with_a_blocked_traversal_is_not_followed() {
                 Edit::SetStart(Some(A)),
             ])
             .unwrap()
-    };
-    let blocked = build(4).compile();
-    assert!(matches!(
-        blocked.traversal(LinkId::Neighbor(A, B)),
-        Some(Traversal::Blocked(_))
-    ));
-    let found = analyze(&blocked).unwrap();
-    assert_eq!(found.reachable, ids(&[A]));
-    assert_eq!(found.unreachable, ids(&[B, lower]));
-    // Raised clear of the wall, the same link is walkable both ways.
-    let clear = report(&build(12));
-    assert_eq!(clear.reachable, ids(&[A, B]));
-    assert!(clear.no_way_back.is_empty());
+            .compile();
+        for (from, to) in [(A, B), (B, A)] {
+            assert_eq!(
+                map.traversal(LinkId::Neighbor(from, to)),
+                Some(&Traversal::Walk)
+            );
+        }
+        assert_eq!(
+            analyze(&map).unwrap(),
+            Report {
+                start: A,
+                reachable: ids(&[A, B]),
+                unreachable: ids(&[lower]),
+                no_way_back: BTreeSet::new(),
+            }
+        );
+    }
 }
 
 #[test]
 fn a_usable_portal_beside_a_blocked_walk_to_the_same_space_is_followed() {
-    // The walk A -> B is blocked and comes first among A's exits; a portal A -> B beside it
-    // works. Every candidate is tried, so B is reached, and the walk back is blocked too.
+    // A -> B has a blocked walk before its portal in link order. The
+    // independent ordinary lower exit C must still work and return.
     let lower = NodeId(9);
-    let map = Dungeon::default()
-        .edited(&[
-            Edit::Paint(A, Cell::new(0, 0, 4)),
-            Edit::Paint(B, Cell::new(1, 0, 4)),
-            Edit::Paint(lower, Cell::new(0, 0, 0)),
-            Edit::SetBoundary(
-                lower,
-                Side::East,
-                Boundary {
-                    id: BoundaryId(1),
-                    kind: BoundaryKind::Wall,
-                },
-            ),
-            portal(1, A, B),
-            Edit::SetStart(Some(A)),
-        ])
-        .unwrap()
-        .compile();
-    assert!(matches!(
-        map.traversal(LinkId::Neighbor(A, B)),
-        Some(Traversal::Blocked(_))
-    ));
-    let found = analyze(&map).unwrap();
-    assert_eq!(found.reachable, ids(&[A, B]));
-    assert_eq!(found.unreachable, ids(&[lower]));
-    assert_eq!(found.no_way_back, ids(&[B]));
+    let map = capped_wall_rooms(&[portal(1, A, B)]).compile();
+    let wall = Obstruction::AuthoredBoundary(Cell::new(1, 0, 0).edge(Side::West), BoundaryId(1));
+    let walk = LinkId::Neighbor(A, B);
+    let portal = LinkId::Transition(TransitionId(1));
+    assert_eq!(
+        map.links()
+            .iter()
+            .filter_map(|(&id, link)| (link.from == A && link.to == B).then_some(id))
+            .collect::<Vec<_>>(),
+        [walk, portal]
+    );
+    assert_eq!(map.traversal(walk), Some(&Traversal::Blocked(wall)));
+    assert_eq!(
+        map.traversal(LinkId::Neighbor(B, A)),
+        Some(&Traversal::Blocked(wall))
+    );
+    assert_eq!(map.traversal(portal), Some(&Traversal::Portal));
+    for (from, to) in [(A, C), (C, A)] {
+        assert_eq!(
+            map.traversal(LinkId::Neighbor(from, to)),
+            Some(&Traversal::Walk)
+        );
+    }
+    assert_eq!(
+        analyze(&map).unwrap(),
+        Report {
+            start: A,
+            reachable: ids(&[A, B, C]),
+            unreachable: ids(&[lower]),
+            no_way_back: ids(&[B]),
+        }
+    );
 }
 
 #[test]

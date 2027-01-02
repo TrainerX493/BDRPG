@@ -580,7 +580,9 @@ fn ordinary_wall_wins_equal_roof_entry_on_the_compiled_walk() {
         trace.slabs[0].1,
         Block {
             min: [2_000.0, 0.0, 1_700.0],
-            max: [4_000.0, 3_000.0, 2_300.0],
+            // The ordinary roof in the wall's supporting column caps its top.
+            // The body still overlaps the shortened wall at the same entry.
+            max: [4_000.0, 1_000.0, 2_300.0],
         },
     );
     assert_eq!(
@@ -727,8 +729,10 @@ fn authored_flat_full_scan_matches_the_indexed_walk() {
         // the compiler for solids, the index for candidates or contact for hits.
         let cell = i64::from(dimensions.cell_mm);
         let half_wall = i64::from(dimensions.wall_thickness_mm) / 2;
-        let wall_top = i64::from(dimensions.wall_height_mm);
         let roof_y = i64::from(roof_level) * i64::from(dimensions.elevation_mm);
+        // The only upper floor is in the wall's supporting East column.
+        // Derive its cap directly from these authored integers, not compiled geometry.
+        let wall_top = i64::from(dimensions.wall_height_mm).min(roof_y);
         let boxes = [
             (
                 wall,

@@ -117,8 +117,9 @@ pub(super) fn sloped_floors(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slo
     floors
 }
 
-/// Walls along a ramp stand on the drawn floor and keep their full height
-/// above it, so foot and top share its pitch.
+/// Walls along a ramp normally keep their full height above the drawn floor.
+/// A shortened compiled wall instead keeps its flat cap and may reach down
+/// to the drawn floor, never raising its foot above the compiled base.
 fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
     let mut slopes = Slopes::new();
     if map.ramps().is_empty() || map.boundaries().is_empty() {
@@ -136,16 +137,29 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
                 continue;
             };
             let edge = cell.edge(side);
-            let doorway = match boundary(map, edge) {
+            let (doorway, shortened) = match boundary(map, edge) {
                 Some(plan) if plan.boundary.kind == BoundaryKind::Opening => continue,
-                Some(plan) => doorway_top(plan),
+                Some(plan) => {
+                    // Compare the compiled top with the nominal height using
+                    // the same integer tenths of a millimeter and two metric
+                    // divisions as the compiler. Equal tops stay unshortened.
+                    let nominal_mm10 = i64::from(edge.level().tenths())
+                        * i64::from(dims.elevation_mm)
+                        + i64::from(dims.wall_height_mm) * 10;
+                    let nominal = nominal_mm10 as f64 / 10. / 1000.;
+                    let shortened = plan
+                        .blocks
+                        .first()
+                        .is_some_and(|block| block.max[1] < nominal);
+                    (doorway_top(plan), shortened)
+                }
                 None => continue,
             };
             let beside = neighbor(cell, side);
             for key in [Some((cell.x, cell.z)), beside].into_iter().flatten() {
                 columns.entry(key).or_default();
             }
-            walls.push((id, edge, beside, side, own, doorway));
+            walls.push((id, edge, beside, side, own, doorway, shortened));
         }
     }
     for (&id, &cell) in map.floors().iter() {
@@ -157,7 +171,7 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
     // Along a crossing ramp, the wall takes up this last share of the rise.
     let thickness_share = f64::from(dims.wall_thickness_mm) / f64::from(dims.cell_mm);
     let door_share = f64::from(dims.door_width_mm) / f64::from(dims.cell_mm);
-    for (id, edge, beside, side, own, doorway) in walls {
+    for (id, edge, beside, side, own, doorway, shortened) in walls {
         let cell = map.floors()[&id];
         let own_column = columns[&(cell.x, cell.z)].as_slice();
         let far_column = beside.map_or(&[][..], |key| columns[&key].as_slice());
@@ -180,6 +194,15 @@ fn ramp_sides(map: &CompiledMap, eye: [f64; 3], reach: f64) -> Slopes {
             // Seen from a floor beside the ramp at another level, a rising foot
             // would open a gap that the plain box covers.
             slope.foot = own.map(|rise| rise.min(0.));
+        }
+        if shortened {
+            // Preserve a ramp's lowered foot so no daylight opens above it.
+            // Clamp an upward half to the compiled base and keep every
+            // compiled jamb/lintel and wall top flat at its actual cap.
+            slope.foot = slope.foot.map(|rise| rise.min(0.));
+            slope.crest = [0.; 2];
+            slopes.insert(edge, slope);
+            continue;
         }
         let base = dims.height(cell.level);
         for (half, rise) in slope.crest.iter_mut().enumerate() {

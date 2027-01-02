@@ -1461,15 +1461,21 @@ mod tests {
         let (sloped, level) = ([3.375, 4.125], [3.375, 3.75]);
         let floor = |x, tenths| [Edit::Paint(NodeId(9), at(x, -1, tenths))];
         assert_eq!(top(&[], 2), sloped);
-        // A roof exactly on the level top, under the raised end, and inside the wall.
-        for tenths in [150, 160, 135] {
+        // A roof exactly on the nominal top or under the raised end still
+        // suppresses the unsafe positive crest without changing the low crest.
+        for tenths in [150, 160] {
             assert_eq!(top(&floor(0, tenths), 2), level, "roof at {tenths}");
         }
+        // Inside the nominal wall: the actual compiled cap now shortens both
+        // crests to the authored ceiling, not just the unsafe positive half.
+        assert_eq!(top(&floor(0, 135), 2), [3.375, 3.375], "roof inside wall");
         assert_eq!(top(&floor(0, 170), 2), sloped, "clear roof");
         assert_eq!(top(&floor(1, 150), 2), level, "roof beside");
-        // A terrace part way up the wall is no roof.
+        // Only 60 ticks above the wall's base: the opposite terrace is not
+        // a qualifying ceiling and the ordinary crest keeps its slope.
         assert_eq!(top(&floor(1, 90), 2), sloped, "terrace beside");
-        // A parallel ramp exactly one wall height above leaves room for the slope.
+        // The parallel ramp's middle floor is exactly one wall height above
+        // the base, so the compiled wall is not shortened; the slope fits.
         assert_eq!(top(&climb(11, 120), 4), sloped, "parallel ramp above");
     }
 
@@ -1496,7 +1502,11 @@ mod tests {
             foot_and_top(&parts, 2, 0.)[1]
         };
         // 3.125 m where it crosses the wall, though its own tile is at 4 m.
-        assert_eq!(top([(0, 160), (1, 90)]), 3., "falling away over the wall");
+        // The opposite 90-tick floor qualifies and fixes the new top at its
+        // authored height (2.25 m); slope clipping is not part of this rule.
+        assert_eq!(top([(0, 160), (1, 90)]), 2.25, "falling away over the wall");
+        // Neither authored floor is below the nominal top in these cases:
+        // keep the previous crossing/whole-thickness crest guards.
         assert_eq!(top([(0, 141), (1, 161)]), 3., "climbing away over the wall");
         // 3.9 m at the edge, but 3.8625 m over the near face of the wall.
         assert_eq!(top([(0, 141), (1, 171)]), 3., "low side of the wall");
@@ -1572,10 +1582,12 @@ mod tests {
             let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
             foot_and_top(&parts, 2, 0.)[1]
         };
-        // A ramp falling across the wall, already just under its level top there.
-        assert_eq!(top(30, [at(0, 0, 140), at(1, 0, 90)]), 3.);
-        // A ramp beside the wall that starts under its top and climbs past it.
-        assert_eq!(top(70, [at(1, 0, 118), at(1, -1, 148)]), 3.);
+        // A ramp falling across the wall: the qualified opposite floor at 90
+        // is the lower ceiling, so the new whole-edge cap is 2.25 m.
+        assert_eq!(top(30, [at(0, 0, 140), at(1, 0, 90)]), 2.25);
+        // The adjacent ramp's authored 118-tick floor fixes the cap at
+        // 2.95 m, even if that ramp climbs higher along the edge.
+        assert_eq!(top(70, [at(1, 0, 118), at(1, -1, 148)]), 2.95);
     }
 
     #[test]
@@ -1596,7 +1608,209 @@ mod tests {
             .compile();
         assert_eq!(map.ramps().len(), 2);
         let parts = drawn(&map, at(0, 0, 0).edge(Side::East));
-        assert_eq!(foot_and_top(&parts, 2, 0.)[1], 3.);
+        // The qualified own-column 118-tick floor caps the entire edge at
+        // 2.95 m. Both old crest halves are now fixed at that authored height.
+        for station in [0., 1., 2.] {
+            assert_eq!(foot_and_top(&parts, 2, station)[1], 2.95);
+        }
+    }
+
+    #[test]
+    fn shortened_ramp_flanks_keep_contact_under_a_flat_compiled_cap() {
+        // Default cell=2 m, elevation tick=25 mm. The .30 floor's base is
+        // .75 m, the low ramp corner .375 m, its nominal top 3.75 m.
+        // An own-column roof at 140 ticks caps it to 3.50 m. With an
+        // onward climb the far corner would be 1.125 m; do not raise the
+        // shortened wall's foot above .75 m and expose a new visual gap.
+        // The short door's 2.20 m head (2.95 m) survives that cap while the
+        // 2.80 m head (3.55 m) does not. Neither case invents a lintel.
+        for ascent in Side::ALL {
+            let (axis, positive) = ascent_axis(ascent);
+            let across = 2 - axis;
+            let flanks = grade_walls::flanks(axis);
+            for side in flanks {
+                for onward in [false, true] {
+                    for (kind, door_height_mm, capped) in [
+                        (BoundaryKind::Wall, 2200, false),
+                        (BoundaryKind::Wall, 2200, true),
+                        (BoundaryKind::Door, 2200, false),
+                        (BoundaryKind::Door, 2200, true),
+                        (BoundaryKind::Door, 2800, true),
+                    ] {
+                        let low = at(0, 0, 0);
+                        let middle = Cell {
+                            level: Elevation::from_tenths(30).unwrap(),
+                            ..low.neighbor(ascent).unwrap()
+                        };
+                        let next = Cell {
+                            level: Elevation::from_tenths(60).unwrap(),
+                            ..middle.neighbor(ascent).unwrap()
+                        };
+                        let mut edits = vec![
+                            Edit::Paint(NodeId(1), low),
+                            Edit::Paint(NodeId(2), middle),
+                            Edit::SetFinish(NodeId(1), NodeId(2), Finish::Ramp),
+                            Edit::SetDimensions(Dimensions {
+                                door_height_mm,
+                                ..Dimensions::default()
+                            }),
+                            Edit::SetBoundary(
+                                NodeId(2),
+                                side,
+                                Boundary {
+                                    id: BoundaryId(1),
+                                    kind,
+                                },
+                            ),
+                        ];
+                        if onward {
+                            edits.extend([
+                                Edit::Paint(NodeId(3), next),
+                                Edit::SetFinish(NodeId(2), NodeId(3), Finish::Ramp),
+                            ]);
+                        }
+                        if capped {
+                            edits.push(Edit::Paint(
+                                NodeId(4),
+                                Cell {
+                                    level: Elevation::from_tenths(140).unwrap(),
+                                    ..middle
+                                },
+                            ));
+                        }
+                        let map = Dungeon::default().edited(&edits).unwrap().compile();
+                        let what = format!(
+                            "{ascent:?} {side:?} onward={onward} {kind:?} {door_height_mm} capped={capped}"
+                        );
+                        assert_eq!(map.ramps().len(), if onward { 2 } else { 1 }, "{what}");
+                        let edge = middle.edge(side);
+                        let plan = &map.boundaries()[0];
+                        assert_eq!(plan.edge, edge, "{what}");
+                        assert_eq!(
+                            plan.boundary,
+                            Boundary {
+                                id: BoundaryId(1),
+                                kind
+                            },
+                            "{what}"
+                        );
+                        let center = map.dimensions().center(middle)[axis];
+                        let sign = if positive { 1. } else { -1. };
+                        let rise = |station: f64| {
+                            let up = (station - center) * sign;
+                            0.375 * if onward { up } else { up.min(0.) }
+                        };
+                        let top = if capped { 3.50 } else { 3.75 };
+                        let head = 0.75 + f64::from(door_height_mm) / 1000.;
+                        let door = kind == BoundaryKind::Door;
+                        let lintel = door && head < top;
+                        let spans = if door {
+                            let mut spans =
+                                vec![(center - 1., center - 0.6), (center + 0.6, center + 1.)];
+                            if lintel {
+                                spans.push((center - 0.6, center + 0.6));
+                            }
+                            spans
+                        } else {
+                            vec![(center - 1., center + 1.)]
+                        };
+                        assert_eq!(plan.blocks.len(), spans.len(), "{what}");
+                        let parts = drawn(&map, edge);
+                        let mut used = 0;
+                        for (i, (raw, (start, end))) in plan.blocks.iter().zip(spans).enumerate() {
+                            close([raw.min[axis], raw.max[axis]], [start, end], &what);
+                            let is_lintel = door && i == 2;
+                            let bottom = if is_lintel { head } else { 0.75 };
+                            close([raw.min[1], raw.max[1]], [bottom, top], &what);
+                            let mut coverage = Vec::new();
+                            for &(part, profile) in &parts {
+                                let lo = part.min[axis];
+                                let hi = part.max[axis];
+                                if lo < start - 1e-9 || hi > end + 1e-9 {
+                                    continue;
+                                }
+                                assert!(lo < hi, "{what}");
+                                used += 1;
+                                coverage.push((lo, hi));
+                                close(
+                                    [part.min[across], part.max[across]],
+                                    [raw.min[across], raw.max[across]],
+                                    &what,
+                                );
+                                for station in [lo, (lo + hi) * 0.5, hi] {
+                                    let expected_foot = if is_lintel {
+                                        head
+                                    } else if capped {
+                                        bottom + rise(station).min(0.)
+                                    } else {
+                                        bottom + rise(station)
+                                    };
+                                    let expected_top =
+                                        if capped { top } else { top + rise(station) };
+                                    let heights = match profile {
+                                        Some(Profile::Wall { foot, crest }) => {
+                                            [foot.height_at(station), crest.height_at(station)]
+                                        }
+                                        None => [part.min[1], part.max[1]],
+                                        _ => panic!("{what}: not a wall profile"),
+                                    };
+                                    close(heights, [expected_foot, expected_top], &what);
+                                    assert!(
+                                        part.min[1] <= heights[0] + 1e-9
+                                            && heights[0] < heights[1]
+                                            && heights[1] <= part.max[1] + 1e-9,
+                                        "{what}"
+                                    );
+                                }
+                                if capped {
+                                    assert_eq!(part.max[1], top, "{what}: actual drawn box");
+                                }
+                            }
+                            // Each physical part must have positive, contiguous
+                            // projected coverage, with no lost or extra jamb/bar.
+                            coverage.sort_by(|a, b| a.0.total_cmp(&b.0));
+                            let mut at = start;
+                            for (lo, hi) in coverage {
+                                assert!((lo - at).abs() < 1e-9, "{what}: drawing gap at {at}");
+                                at = hi;
+                            }
+                            assert!((at - end).abs() < 1e-9, "{what}: missing part at {at}");
+                        }
+                        assert_eq!(used, parts.len(), "{what}: stray drawing");
+                        // A representative actual Preview ray from both wall
+                        // faces through the lowered jamb/contact and flat top.
+                        // Keep pixel work compact; all orientations above use
+                        // the same real drawn geometry, not screenshot guesses.
+                        if capped && onward && ascent == Side::North && side == Side::East {
+                            let jamb_station = center - sign * 0.8;
+                            let border = map.dimensions().center(middle)[across] + 1.;
+                            for direction in [-1., 1.] {
+                                let sample = |station, height| {
+                                    let mut eye = [0., height, 0.];
+                                    eye[axis] = station;
+                                    eye[across] = border + direction;
+                                    let mut target = eye;
+                                    target[across] = border;
+                                    look_at_pixel(&map, eye, target)
+                                };
+                                assert_ne!(sample(jamb_station, 0.60), VOID, "{what}: contact");
+                                assert_eq!(sample(jamb_station, 0.40), VOID, "{what}: real void");
+                                assert_ne!(sample(jamb_station, 3.48), VOID, "{what}: cap");
+                                assert_eq!(sample(jamb_station, 3.52), VOID, "{what}: above cap");
+                                if door {
+                                    assert_eq!(sample(center, 1.5), VOID, "{what}: open head");
+                                    assert_eq!(
+                                        sample(center, 3.20) != VOID,
+                                        lintel,
+                                        "{what}: lintel"
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     #[test]
