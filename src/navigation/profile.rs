@@ -140,6 +140,9 @@ fn join_corners(
 ) {
     // Only ramp-connected corners share a height. Floors directly above and
     // below the junction, and walls meeting it, must not enter the average.
+    // Each ramp around a corner leads to the next column, so a fifth floor lies
+    // above or below the first. No height fits both, and an average would take
+    // the headroom between them. Each floor then keeps its own there, zero.
     let height = |id| {
         i128::from(
             dungeon
@@ -159,6 +162,9 @@ fn join_corners(
                 low = low.min(y);
                 high = high.max(y);
             }
+        }
+        if group.len() > 4 {
+            continue;
         }
         for (id, [x, z]) in group {
             tiles.get_mut(&id).unwrap().corners[x][z] = low + high - 2 * height(id);
